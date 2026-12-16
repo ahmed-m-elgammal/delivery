@@ -75,6 +75,9 @@ Widget profileTab({
   required VoidCallback openTerms,
   required VoidCallback openPrivacy,
   required VoidCallback onSignedOut,
+  /// Whether the Account section draws the become-a-rider row at all
+  /// ([riderSelfSignup], read from the dashboard setting at startup).
+  required bool riderSelfSignup,
   String version = appVersion,
 }) => ValueListenableBuilder<bool>(
   valueListenable: riderApproved,
@@ -94,7 +97,7 @@ Widget profileTab({
     extraAccountRows: [
       if (approved)
         const RiderModeRow()
-      else if (riderRequests != null)
+      else if (riderRequests != null && riderSelfSignup)
         RiderRequestRow(
           onAddPhone: () async {
             await openProfileEditor();

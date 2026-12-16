@@ -4,6 +4,7 @@
 // browser, and a decision moves the row the way the server would.
 import { MoneyError } from '../../admin-money/domain/money-error.ts';
 import { demoReadDenied, demoReadFailed } from '../../../lib/demo-fail.ts';
+import type { RoleCode } from '../domain/role-codes.ts';
 import type { AdminRider, RiderDecision, RiderVendorOption } from '../domain/riders.ts';
 import type { RidersRepository } from './riders-repository.ts';
 
@@ -35,6 +36,40 @@ const rider = (
   owesPiasters,
   ...over,
 });
+
+/** Two codes so the card shows a live one and a used-up one. */
+const codes: RoleCode[] = [
+  {
+    id: 'c-1',
+    code: 'RIDERS2026',
+    maxUses: 10,
+    usedCount: 3,
+    expiresAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
+    revokedAt: null,
+    note: 'Launch riders',
+    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    createdBy: 'You',
+    redemptions: [
+      { name: 'محمود سالم', email: 'mahmoud@example.test', redeemedAt: '2026-12-15T09:12:00+00:00' },
+      { name: 'كريم عادل', email: 'karim.rider@example.test', redeemedAt: '2026-12-15T10:40:00+00:00' },
+      { name: 'يوسف سمير', email: 'youssef@example.test', redeemedAt: '2026-12-16T08:02:00+00:00' },
+    ],
+  },
+  {
+    id: 'c-2',
+    code: 'OLDCODE123',
+    maxUses: 1,
+    usedCount: 1,
+    expiresAt: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+    revokedAt: null,
+    note: null,
+    createdAt: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString(),
+    createdBy: 'You',
+    redemptions: [
+      { name: 'هدى مصطفى', email: 'hoda.rider@example.test', redeemedAt: '2026-12-10T11:20:00+00:00' },
+    ],
+  },
+];
 
 const riders: AdminRider[] = [
   rider('r1', 'هدى مصطفى', 'hoda.rider@example.test', '+201000000031', 'requested', 0, {
@@ -96,5 +131,30 @@ export const demoRidersRepository: RidersRepository = {
     row.vendorId = vendor?.id ?? null;
     row.vendorNameAr = vendor?.nameAr ?? '';
     row.vendorNameEn = vendor?.nameEn ?? '';
+  },
+  async codes() {
+    if (demoReadDenied()) throw new MoneyError('notAdmin');
+    if (demoReadFailed('codes')) throw new Error('demo read failed');
+    return codes.map((row) => ({ ...row, redemptions: row.redemptions.map((r) => ({ ...r })) }));
+  },
+  async createCode(uses, expiresAt, note) {
+    generation += 1;
+    codes.unshift({
+      id: `c-${generation}`,
+      code: `DEMO${generation}CODE`.slice(0, 10).toUpperCase(),
+      maxUses: uses,
+      usedCount: 0,
+      expiresAt,
+      revokedAt: null,
+      note: note.trim() === '' ? null : note.trim(),
+      createdAt: new Date().toISOString(),
+      createdBy: 'You',
+      redemptions: [],
+    });
+  },
+  async revokeCode(id) {
+    const row = codes.find((candidate) => candidate.id === id);
+    if (!row) throw new MoneyError('notARider');
+    row.revokedAt = new Date().toISOString();
   },
 };

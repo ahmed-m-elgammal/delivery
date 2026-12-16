@@ -585,6 +585,22 @@
     "description": "Said when a refused request asks again before the server's cooldown since the decision has passed."
   },
   "riderRequestCooldown": "You can ask again a day after the team's answer",
+  "@riderRequestCodeLabel": {
+    "description": "Label of the access code field on the become-a-rider screen."
+  },
+  "riderRequestCodeLabel": "Access code",
+  "@riderRequestCodeSection": {
+    "description": "Heading over the access code field: the team can give a single-use code."
+  },
+  "riderRequestCodeSection": "Have a code?",
+  "@riderRequestCodeSubmit": {
+    "description": "Button that redeems the typed access code."
+  },
+  "riderRequestCodeSubmit": "Use code",
+  "@riderRequestCodeUnusable": {
+    "description": "One line for a code that is wrong, expired, used up or revoked: the app must not say which."
+  },
+  "riderRequestCodeUnusable": "This code didn't work. Check it with the team.",
   "@riderRequestDecidedOn": {
     "description": "When Ali decided, on a rejected or revoked row.",
     "placeholders": {"date": {"type": "String"}}

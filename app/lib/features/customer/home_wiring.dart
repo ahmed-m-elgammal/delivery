@@ -18,6 +18,7 @@ import '../legal/legal_wiring.dart';
 import '../profile/app_version.dart';
 import '../profile/last_order_date.dart';
 import '../profile/profile_wiring.dart';
+import '../rider/rider_wiring.dart';
 
 /// Opens the branch's number in the dialer. The vendor page only offers the
 /// button when the branch has a phone, so the link always has a number.
@@ -180,6 +181,7 @@ Widget customerHome(
         ),
         openTerms: () => openLegal(homeContext, LegalDocument.terms),
         openPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
+        riderSelfSignup: riderSelfSignup,
         onSignedOut: () {
           // the next person to sign in must not find this cart
           w.cart.clear();

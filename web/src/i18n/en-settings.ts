@@ -79,6 +79,8 @@ export const enSettings: Record<string, string> = {
 
   'admin.settings.s.multi_vendor_cart_enabled.label': 'Allow several vendors in a cart',
   'admin.settings.s.multi_vendor_cart_enabled.hint': 'Off means a cart holds one vendor.',
+  'admin.settings.s.rider_self_signup_enabled.label': 'Let customers ask to become a rider',
+  'admin.settings.s.rider_self_signup_enabled.hint': 'Off hides the become-a-rider row in the app. An access code still works either way.',
   'admin.settings.s.max_vendors_per_cart.label': 'Most vendors in a cart',
   'admin.settings.s.max_vendors_per_cart.hint': 'Three or five.',
   'admin.settings.s.extra_vendor_fee_pct.label': 'Fee for each added vendor',

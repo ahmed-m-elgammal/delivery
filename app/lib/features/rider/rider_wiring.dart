@@ -35,6 +35,21 @@ final riderApproved = ValueNotifier<bool>(false);
 /// Account section is not drawn there.
 RiderRequestRepository? riderRequests;
 
+/// Whether the Account section draws the "become a rider" row at all: the
+/// `rider_self_signup_enabled` setting (0204), read once at startup and off
+/// unless the backend says otherwise.
+///
+/// The switch is server-side so Ali can open the row for a review window and
+/// close it again with no release (AGENTS.md rule 5). It hides the door, not the
+/// lock: an access code still redeems while it is off, because the code is what
+/// decides who becomes a rider.
+bool riderSelfSignup = false;
+
+/// Test hook: a known answer for the switch. Production sets [riderSelfSignup]
+/// once, at declaration and again from the settings read in main().
+@visibleForTesting
+void useRiderSelfSignup(bool enabled) => riderSelfSignup = enabled;
+
 /// Where the rider's orders are read, set with [riderAccess]. The home only
 /// builds behind the role gate, so a build without it never reads orders.
 RiderOrdersRepository? riderOrders;

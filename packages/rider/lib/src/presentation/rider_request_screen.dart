@@ -8,6 +8,7 @@ import '../../l10n/rider_localizations.dart';
 import '../domain/rider_request.dart';
 import 'rider_notice.dart';
 import 'rider_stacked_dialog.dart';
+import 'rider_code_field.dart';
 import 'rider_request_view_model.dart';
 
 /// Asks to become a rider, from the customer side of the app.
@@ -104,6 +105,7 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
       RiderRequestRefusalCode.requestCooldown => l10n.riderRequestCooldown,
       RiderRequestRefusalCode.notEligible => l10n.riderRequestNotEligible,
       RiderRequestRefusalCode.notSignedIn => l10n.riderRequestSendFailed,
+      RiderRequestRefusalCode.codeUnusable => l10n.riderRequestCodeUnusable,
       _ => null,
     };
     if (refusal != null && sentence == null) return;
@@ -214,6 +216,7 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
                 ? _viewModel.send
                 : null,
           ),
+          RiderCodeField(viewModel: _viewModel),
         ],
       ),
     );

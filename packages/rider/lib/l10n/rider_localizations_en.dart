@@ -594,6 +594,19 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
+  String get riderRequestCodeLabel => 'Access code';
+
+  @override
+  String get riderRequestCodeSection => 'Have a code?';
+
+  @override
+  String get riderRequestCodeSubmit => 'Use code';
+
+  @override
+  String get riderRequestCodeUnusable =>
+      'This code didn\'t work. Check it with the team.';
+
+  @override
   String get riderRequestLoadError => 'Couldn\'t load your request';
 
   @override

@@ -21,6 +21,7 @@ import 'package:settings/settings.dart';
 
 import 'features/legal/legal_wiring.dart';
 import 'features/profile/profile_wiring.dart';
+import 'features/rider/rider_self_signup.dart';
 import 'features/rider/rider_wiring.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
@@ -174,6 +175,9 @@ void main() async {
       _settingsRepository = settingsRepository(configured: true, push: _push);
       _addressRepository = addressRepository(configured: true);
       connectRider();
+      // the switch that decides whether the Account section offers the
+      // become-a-rider row at all (0204); off unless the backend says so
+      riderSelfSignup = await readRiderSelfSignup(ordersGateway);
       riderOpenLink = await riderDialer();
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every

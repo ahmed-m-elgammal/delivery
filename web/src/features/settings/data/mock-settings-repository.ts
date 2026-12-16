@@ -4,6 +4,7 @@ import type { SettingHistoryEntry, SettingsRepository } from '../domain/settings
 /** The defaults migration 0010 seeds (and 0034, 0037 and 0043 add), for the demo build. */
 export const DEMO_SETTINGS: Readonly<Record<string, SettingValue>> = {
   multi_vendor_cart_enabled: true,
+  rider_self_signup_enabled: false,
   max_vendors_per_cart: 3,
   extra_vendor_fee_pct: 25,
   fee_formula: 'additive',

@@ -98,6 +98,25 @@
   font-size: var(--text-body);
 }
 
+/* One access code: the value and its record on the left, the one action on the
+   right. A code is read off this line and typed on a phone, so it is set in
+   tabular figures with the letter spacing a code needs to be read back. */
+.codeRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
+}
+
+.codeValue {
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
 /* mirrors --phone-breakpoint */
 @media (max-width: 719px) {
   .listSection {

@@ -11,7 +11,7 @@ import '../domain/rider_request.dart';
 /// read every row (0017:79), so without the filter an admin signed in to the app
 /// would read whichever rider row came first instead of their own, and a
 /// customer would be told they were approved.
-class SupabaseRiderRequest implements RiderRequestRepository {
+class SupabaseRiderRequest implements RiderRequestRepository, RiderCodeRedeemer {
   SupabaseRiderRequest(this._client);
 
   factory SupabaseRiderRequest.initialized() =>
@@ -78,6 +78,19 @@ class SupabaseRiderRequest implements RiderRequestRepository {
       throw riderRequestRefusalFromError(e) ?? e;
     }
   }
+
+  /// Redeems a single-use access code (0204). The server normalises it, so the
+  /// dashes and spaces a person types are its business, not this client's.
+  @override
+  Future<RiderRequestState> redeem(String code) async {
+    try {
+      final answer = await _client.rpc<dynamic>(
+          'redeem_role_code', params: {'p_code': code});
+      return riderRequestStateOf(answer as String?);
+    } on PostgrestException catch (e) {
+      throw riderRequestRefusalFromError(e) ?? e;
+    }
+  }
 }
 
 /// The state a `user_roles.status` value stands for. Anything unknown (no row,
@@ -112,6 +125,11 @@ RiderRequestRefusal? riderRequestRefusalFromError(PostgrestException e) {
     'rider:request_changed': RiderRequestRefusalCode.requestChanged,
     'rider:not_eligible': RiderRequestRefusalCode.notEligible,
     'rider:request_cooldown': RiderRequestRefusalCode.requestCooldown,
+    // 0204's code path answers with the same '<prefix>:<code>' shape
+    'role:not_signed_in': RiderRequestRefusalCode.notSignedIn,
+    'role:already_a_rider': RiderRequestRefusalCode.alreadyARider,
+    'role:not_eligible': RiderRequestRefusalCode.notEligible,
+    'role:code_unusable': RiderRequestRefusalCode.codeUnusable,
   };
   for (final entry in codes.entries) {
     if (e.message.contains(entry.key)) return RiderRequestRefusal(entry.value);

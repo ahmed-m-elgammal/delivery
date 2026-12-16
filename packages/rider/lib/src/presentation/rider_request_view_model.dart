@@ -11,9 +11,19 @@ import '../domain/rider_request.dart';
 /// shows after a write is the row the server holds, read again, never this
 /// model's guess at it.
 class RiderRequestViewModel extends ChangeNotifier {
-  RiderRequestViewModel({required this._repository});
+  /// The code path is found in [repository] when it has one: the real
+  /// repository implements [RiderCodeRedeemer], and a fake that does not simply
+  /// leaves the screen with no code field.
+  RiderRequestViewModel({
+    required RiderRequestRepository repository,
+    RiderCodeRedeemer? codes,
+  }) : _repository = repository,
+       _codes = codes ?? (repository is RiderCodeRedeemer ? repository : null);
 
   final RiderRequestRepository _repository;
+
+  /// Null on a build with no backend, and then the screen draws no code field.
+  final RiderCodeRedeemer? _codes;
 
   RiderRequestSnapshot? _snapshot;
   bool _failed = false;
@@ -22,6 +32,8 @@ class RiderRequestViewModel extends ChangeNotifier {
   bool _sendFailed = false;
   RiderRequestRefusalCode? _refusal;
   bool _disposed = false;
+  String _code = '';
+  bool _redeeming = false;
 
   /// Null until the first read finishes.
   RiderRequestSnapshot? get snapshot => _snapshot;
@@ -38,9 +50,9 @@ class RiderRequestViewModel extends ChangeNotifier {
   /// A cancel is in flight.
   bool get cancelling => _cancelling;
 
-  /// Either write is in flight: the screen keeps both buttons off until the
+  /// Any write is in flight: the screen keeps every button off until the
   /// server has answered.
-  bool get busy => _sending || _cancelling;
+  bool get busy => _sending || _cancelling || _redeeming;
 
   /// The server refused the last write, with one of its `rider:<code>` answers.
   /// Null when it failed for a reason that is not the write itself.
@@ -63,6 +75,56 @@ class RiderRequestViewModel extends ChangeNotifier {
   void clearFailure() {
     _sendFailed = false;
     _refusal = null;
+  }
+
+  /// The code the person has typed. It is not trimmed here: the server strips
+  /// spaces and dashes (0204), and the field only checks that something is
+  /// there before it turns its button on.
+  String get code => _code;
+
+  /// A code redemption is in flight.
+  bool get redeeming => _redeeming;
+
+  /// This build can redeem a code at all, which is what draws the field.
+  bool get canUseCode => _codes != null;
+
+  /// The code button is on only with something typed and nothing else in
+  /// flight, and only on a build that can redeem at all.
+  bool get canRedeem => canUseCode && _code.trim().isNotEmpty && !busy;
+
+  /// Typing clears the last refusal: the line is about the code that was sent,
+  /// not about the one being fixed.
+  void setCode(String value) {
+    if (value == _code) return;
+    _code = value;
+    clearFailure();
+    _emit();
+  }
+
+  /// Redeems the typed code. Nothing happens while another write is in flight,
+  /// and nothing on a build with no backend.
+  Future<void> redeem() async {
+    final codes = _codes;
+    final code = _code.trim();
+    if (codes == null || busy || code.isEmpty) return;
+    _redeeming = true;
+    clearFailure();
+    _emit();
+    try {
+      final state = await codes.redeem(code);
+      _snapshot = RiderRequestSnapshot(state: state, phone: _snapshot?.phone);
+      // an accepted code is done: the field is emptied and the screen shows the
+      // approved row the read below brings back
+      if (state == RiderRequestState.approved) _code = '';
+      await _reread();
+    } on RiderRequestRefusal catch (e) {
+      _refusal = e.code;
+      await _afterRefusal(e.code);
+    } on Object {
+      _sendFailed = true;
+    }
+    _redeeming = false;
+    _emit();
   }
 
   Future<void> load() async {

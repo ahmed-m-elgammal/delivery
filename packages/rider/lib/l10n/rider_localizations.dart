@@ -1061,6 +1061,31 @@ abstract class RiderLocalizations {
   /// **'Decided {date}'**
   String riderRequestDecidedOn(String date);
 
+  /// Label of the access code field on the become-a-rider screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Access code'**
+  String get riderRequestCodeLabel;
+
+  /// Heading over the access code field: the team can give a single-use code.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a code?'**
+  String get riderRequestCodeSection;
+
+  /// Button that redeems the typed access code.
+  ///
+  /// In en, this message translates to:
+  /// **'Use code'**
+  String get riderRequestCodeSubmit;
+
+  /// One line for a code that is wrong, expired, used up or revoked: the app
+  /// must not say which.
+  ///
+  /// In en, this message translates to:
+  /// **'This code didn\'t work. Check it with the team.'**
+  String get riderRequestCodeUnusable;
+
   /// The read of the account own row failed.
   ///
   /// In en, this message translates to:
