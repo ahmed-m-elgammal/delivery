@@ -31,6 +31,27 @@ mirrors for RTL.
   `docs/design/tokens.json`. Re-run the script after changing the token file.
 - `src/lib/format.ts` - the only place numbers, money and times become text.
 
+## The admin area
+
+Everything Ali uses is under `/admin/` (`src/app/admin/`), one route per screen,
+each rendering a `src/features/admin-*` folder in the same `domain` / `data` /
+`presentation` split: overview, live board, orders, vendors, menu approvals,
+riders, cash settlement, customers, promos, offers, analytics, growth, dispatch,
+stuck orders, ops, audit log, settings and admins. `docs/admin-dashboard-v1.md`
+lists what each one reads and writes, and which order states each action is
+allowed on.
+
+The shell (`src/features/admin-shell/`) owns the session and the top bar. There
+is no client-side admin gate: a session without the admin role still renders the
+screen, and every read and write behind it answers `not_admin`, which the screen
+words (the admins screen says "This screen is for admins").
+
+Every write that touches money, order status, dispatch, roles or settings is an
+`rpc()` call to a server function in `supabase/migrations/`, and every one of
+those checks `is_admin()` itself, so the browser's copy of the rule is only there
+to keep a button from being offered. The one exception is the offers pop-up
+table, which an admin session writes directly under its own RLS policies.
+
 ## Where the data comes from
 
 Each feature's `data/` folder holds the repository implementations behind one
@@ -47,7 +68,9 @@ Supabase implementation plugs in and which limits shape it.
 Screens that still read a fixture on purpose pass `fixture` to `AppShell`, which
 shows the pill; no vendor screen does that today, because orders, history,
 promos, the menu, hours, payouts, insights and the branch all read the
-database.
+database, and no admin screen does either: every `admin-*` feature has a
+Supabase implementation, and the fixture is only what a build with no Supabase
+values falls back to.
 
 ## Checks
 
