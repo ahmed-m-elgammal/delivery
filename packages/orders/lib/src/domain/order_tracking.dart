@@ -68,6 +68,36 @@ class OrderStepEvent {
   final String actorRole;
 }
 
+/// What a refused part's decision says to the customer (0212, 0217): the reason
+/// code in their own words, and what it cost them. The amounts and the payers
+/// are the ones stamped on the decision when it was made, so a policy change
+/// tomorrow does not rewrite what today cost.
+class OrderPartRefusal {
+  const OrderPartRefusal({
+    required this.reasonCode,
+    this.feePiasters = 0,
+    this.foodPiasters = 0,
+    this.returnablePiasters = 0,
+    this.payerFee,
+    this.payerFood,
+    this.payerReturnable,
+  });
+
+  final String reasonCode;
+  final int feePiasters;
+  final int foodPiasters;
+  final int returnablePiasters;
+  final String? payerFee;
+  final String? payerFood;
+  final String? payerReturnable;
+
+  /// What the customer was charged: only the cost lines the map puts on them.
+  int get chargedPiasters =>
+      (payerFee == 'customer' ? feePiasters : 0) +
+      (payerFood == 'customer' ? foodPiasters : 0) +
+      (payerReturnable == 'customer' ? returnablePiasters : 0);
+}
+
 /// One vendor part's tracking card and timeline (rules-v1 section 4:
 /// one part per vendor, each with its own status and flow).
 class OrderPartTracking {
@@ -92,6 +122,11 @@ class OrderPartTracking {
   /// The part's flow (delivery or pickup variants differ), ordered by
   /// position. Never empty.
   final List<OrderStatusStep> flow;
+
+  /// The refusal decision, when this part was refused. Null for every other
+  /// part, which is why the card can ask one question instead of inferring it
+  /// from a status code.
+  final OrderPartRefusal? refusal;
 
   /// Steps already reached, in order. May be empty before the first
   /// event lands; the part then shows the flow's first step.

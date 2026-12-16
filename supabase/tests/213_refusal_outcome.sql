@@ -7,10 +7,9 @@
 -- part ends as refused, his ledger is charged nothing, and rider_has_active_part
 -- answers false.
 --
--- Also here: the legal states, the refused actor, the second actor, a held
--- part, the payer map as an exception, the admin override (reverse and rewrite,
--- never edit), the customer waiver, theft on a delivered part, and the vendor's
--- refused list. Rolls back. Ids use the fa21 prefix.
+-- Also here: the legal states, the refused actor, a held part, the payer map as
+-- an exception, the admin override (a delta, never a rewrite), the waiver,
+-- theft, and the vendor's refused list. Rolls back. Ids use the fa21 prefix.
 reset role;
 begin;
 
@@ -95,9 +94,7 @@ select t_assert((select status_code from order_parts
   where id = 'fa214000-0000-4000-8000-00000000000a') = 'refused', 'the part ends as refused');
 select t_assert((select derived_status from orders
   where id = 'fa215000-0000-4000-8000-00000000000a') = 'cancelled', 'the order ends cancelled');
--- The part's own step is the claim; rider_has_active_part is about the rider,
--- and this rider still holds four other bags, so it is true for a correct
--- reason and says nothing about this one.
+-- rider_has_active_part is about the rider, who still holds four other bags.
 select t_assert((select status_code from order_parts
   where id = 'fa214000-0000-4000-8000-00000000000a') = 'refused',
   'the refused part is terminal, which is what lets him stop working on it');
@@ -135,8 +132,6 @@ select t_assert((select amount from ledger_entries
 select t_assert(not exists (select 1 from ledger_entries
   where part_id = 'fa214000-0000-4000-8000-00000000000a' and entry_type = 'cash_collected'),
   'the rider is not charged cash for food nobody took');
--- five rows, and named rather than only counted: the fee, its commission, the
--- rider's earning, and the food both ways
 select t_assert((select array_agg(entry_type order by entry_type) from ledger_entries
   where outcome_id = (select id from part_outcomes
                        where part_id = 'fa214000-0000-4000-8000-00000000000a'))
@@ -211,11 +206,35 @@ select t_assert((select coalesce(sum(amount), 0) from ledger_entries
   where part_id = 'fa214000-0000-4000-8000-00000000000a'
     and account_type = 'customer' and entry_type = 'refusal_food_due') = 0,
   'and so is the food');
+-- the money is posted as a delta per cost line and account (0216)
 select t_assert((select count(*) from ledger_entries
-  where part_id = 'fa214000-0000-4000-8000-00000000000a' and reverses_entry_id is not null) = 2,
-  'two reversing rows, one per row the old decision wrote');
+  where part_id = 'fa214000-0000-4000-8000-00000000000a'
+    and reverses_entry_id is not null) = 3,
+  'three deltas: the fee, its commission and the food');
+select t_assert((select coalesce(sum(amount), 0) from ledger_entries
+  where part_id = 'fa214000-0000-4000-8000-00000000000a'
+    and entry_type = 'refusal_food_due' and account_type = 'vendor') = 8000,
+  'the vendor keeps its food: no delta on that line');
+select t_assert((select coalesce(sum(amount), 0) from ledger_entries
+  where part_id = 'fa214000-0000-4000-8000-00000000000a'
+    and entry_type = 'rider_earning') = -2000,
+  'the earning did not change, so nothing was posted for it');
+-- the audit row alone says what the correction cost us
+select t_assert((select jsonb_array_length(diff -> 'money_moved') from audit_log
+  where action = 'admin_change_outcome') = 3,
+  'the audit row carries the money that moved');
+
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fa210000-0000-4000-8000-000000000001"}', false);
+select t_assert(t_o21($q$select admin_change_outcome('fa214000-0000-4000-8000-00000000000c', 'damaged', 'platform', 'platform', null)$q$)
+  = 'ok', 'the admin moves a refused part from the platform back to nobody');
+select t_assert(t_o21($q$select admin_change_outcome('fa214000-0000-4000-8000-00000000000c', 'damaged', 'platform', 'platform', null)$q$)
+  = 'ok', 'the same correction again');
+reset role;
 select t_assert((select count(*) from audit_log
-  where action = 'admin_change_outcome') = 1, 'the change has an audit row');
+  where action = 'admin_change_outcome'
+    and jsonb_array_length(diff -> 'money_moved') = 0) = 1,
+  'a correction that moves no money posts no row, and says so in the audit row');
 
 -- 6. the waiver: a charged customer is not locked out of ordering for ever
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
@@ -285,10 +304,8 @@ select t_assert(not exists (select 1 from jsonb_array_elements(
     vendor_board('fa212000-0000-4000-8000-00000000000a') -> 'orders') c
   where (c ->> 'status') = 'refused'),
   'a refused part is not on the live board');
--- 10. the constraint the reversal relaxes still guards the forward charges:
--- a reversal may sit beside the row it undoes (0218), but a second forward
--- charge still cannot land. This is the half of the index change that must
--- never be traded away.
+-- 10. a delta may sit beside the row it adjusts, but a second forward charge
+-- still cannot land (0218).
 do $$
 begin
   begin
@@ -313,16 +330,9 @@ select t_assert((select count(*) from ledger_entries
     and entry_type = 'refusal_fee' and reverses_entry_id is null) = 1,
   'one forward fee on the order, and the guard that says so still holds');
 
--- 9. and the retired trigger stays retired: a bare refusals row writes no
--- money at all. 0064's trigger had no state guard, so this exact insert on a
--- delivered part used to write the fee, the commission, the rider's earning and
--- the food against a customer whose food had already been delivered. The only
--- way a refusals row is written now is through the outcome function above.
--- The reachable case is the one worth proving: a part at 'cancelled' has no
--- ledger rows, so it passes the ledger guard inside record_refusal_ledger and
--- used to be charged the fee, the commission and the food both ways - money for
--- a part an admin cancelled. A delivered part with cash on it is the narrower
--- case, kept here too.
+-- 9. the retired trigger stays retired: a bare refusals row writes no money.
+-- The reachable case: a part at 'cancelled' has no ledger rows, so it passed
+-- the ledger guard and used to be charged as if the customer refused it.
 insert into refusals (part_id, customer_id) values
   ('fa214000-0000-4000-8000-000000000010', 'fa210000-0000-4000-8000-000000000002'),
   ('fa214000-0000-4000-8000-00000000000f', 'fa210000-0000-4000-8000-000000000002');

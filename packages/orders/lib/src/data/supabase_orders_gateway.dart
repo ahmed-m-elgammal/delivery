@@ -163,7 +163,12 @@ class SupabaseOrdersGateway implements OrdersGateway {
       'total_payable, payment_method, cancelled_at, cancel_reason, '
       'order_parts(id, vendor_id, flow_code, status_code, items_total, '
       'prep_time_min, accepted_at, cancellable_until, vendors(name), '
-      'order_items(variant_id, quantity, unit_price, line_total, options))';
+      'order_items(variant_id, quantity, unit_price, line_total, options), '
+      // the decision, not the status: a refused part is read from the row that
+      // says why and who paid (0212), and the customer policy on that table
+      // admits the order's own customer
+      'part_outcomes(reason_code, fee_piasters, food_piasters, '
+      'returnable_piasters, payer_fee, payer_food, payer_returnable))';
 
   @override
   Future<List<Map<String, dynamic>>> orders({int limit = 20}) async {

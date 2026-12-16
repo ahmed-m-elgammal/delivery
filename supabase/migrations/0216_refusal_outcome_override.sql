@@ -37,14 +37,18 @@ language plpgsql volatile security definer set search_path = public, pg_temp as 
 declare
   v_uid uuid := admin_orders_guard();
   v_old part_outcomes%rowtype;
-  v_part order_parts%rowtype;
-  v_reason refusal_reasons%rowtype;
+  v_order orders%rowtype;
   v_order_id uuid;
+  v_reason refusal_reasons%rowtype;
+  v_rider uuid;
   v_fee_payer text;
   v_food_payer text;
   v_ret_payer text;
   v_note text := nullif(btrim(coalesce(p_note, '')), '');
-  v_reversed int := 0;
+  v_commission bigint;
+  v_earning bigint;
+  v_rows int := 0;
+  v_moved jsonb;
 begin
   if v_note is not null and length(v_note) > 200 then
     raise exception using errcode = 'P0001', message = 'outcome:note_too_long';
@@ -75,8 +79,7 @@ begin
     raise exception using errcode = 'P0001', message = 'outcome:part_not_found';
   end if;
   perform 1 from orders where id = v_order_id for update;
-  select * into v_part from order_parts where id = p_part_id for update;
-
+  select * into v_order from orders where id = v_order_id;
   select * into v_old from part_outcomes where part_id = p_part_id;
   if not found then
     raise exception using errcode = 'P0001', message = 'outcome:not_recorded';
@@ -84,8 +87,8 @@ begin
   if v_old.outcome <> 'refused' then
     raise exception using errcode = 'P0001', message = 'outcome:not_changeable';
   end if;
+  select rider_id into v_rider from order_parts where id = p_part_id;
 
-  -- a null payer re-decides from the map for the new reason
   v_fee_payer := coalesce(p_payer_fee,
     refusal_payer_for(p_reason_code, 'delivery_fee', 'any'), 'customer');
   v_food_payer := coalesce(p_payer_food,
@@ -93,51 +96,113 @@ begin
   v_ret_payer := coalesce(p_payer_returnable,
     refusal_payer_for(p_reason_code, 'food', 'returnable'));
 
-  -- 1. undo the decision's money, one reversing row per row it wrote
-  insert into ledger_entries
-    (account_type, account_id, order_id, part_id, entry_type, amount,
-     reverses_entry_id, note, outcome_id, created_by)
-  select le.account_type, le.account_id, le.order_id, le.part_id, le.entry_type,
-         -le.amount, le.id, 'outcome changed by an admin', v_old.id, v_uid
-    from ledger_entries le
-   where le.outcome_id = v_old.id
-     and le.reverses_entry_id is null;
-  get diagnostics v_reversed = row_count;
+  v_commission := calc_commission(v_order.delivery_fee_total,
+    coalesce((v_order.settings_snapshot ->> 'commission_pct')::numeric,
+             setting_num('commission_pct')));
+  v_earning := v_order.delivery_fee_total - v_commission;
 
-  -- 2. the decision, corrected in place. The corrected set is written by
-  -- refusal_write_money under the same outcome_id, which 0213's net marker
-  -- allows because the old set no longer stands.
+  -- what the corrected decision should have charged, per account and cost line
+  with target(account_type, account_id, entry_type, amount) as (
+    select * from (values
+      ('customer', v_order.customer_id, 'refusal_fee',
+       case when v_fee_payer = 'customer' then v_old.fee_piasters else 0 end),
+      ('platform', platform_account_id(), 'platform_fee',
+       case when v_fee_payer = 'customer' then v_commission else 0 end),
+      ('rider', v_rider, 'adjustment',
+       case when v_fee_payer = 'rider' then v_old.fee_piasters else 0 end),
+      ('vendor', (select vendor_id from order_parts where id = p_part_id),
+       'refusal_food_due',
+       case when v_food_payer in ('customer', 'platform', 'rider')
+            then v_old.food_piasters else 0 end),
+      ('customer', v_order.customer_id, 'refusal_food_due',
+       case when v_food_payer = 'customer' then v_old.food_piasters else 0 end),
+      ('rider', v_rider, 'adjustment',
+       case when v_food_payer = 'rider' then v_old.food_piasters else 0 end),
+      ('vendor', (select vendor_id from order_parts where id = p_part_id),
+       'refusal_food_due',
+       case when v_ret_payer in ('customer', 'platform', 'rider')
+            then v_old.returnable_piasters else 0 end),
+      ('customer', v_order.customer_id, 'refusal_food_due',
+       case when v_ret_payer = 'customer' then v_old.returnable_piasters else 0 end),
+      ('rider', v_rider, 'adjustment',
+       case when v_ret_payer = 'rider' then v_old.returnable_piasters else 0 end),
+      ('rider', v_rider, 'rider_earning',
+       case when v_food_payer <> 'rider' and v_ret_payer is distinct from 'rider'
+            then -v_earning else 0 end)
+    ) t(account_type, account_id, entry_type, amount)
+    where account_id is not null
+  ),
+  now_charged as (
+    select account_type, account_id, entry_type, coalesce(sum(amount), 0) as amount
+      from ledger_entries
+     where outcome_id = v_old.id
+     group by 1, 2, 3
+  ),
+  delta as (
+    select t.account_type, t.account_id, t.entry_type,
+           sum(t.amount) - coalesce(sum(n.amount), 0) as amount
+      from target t
+      left join now_charged n
+        on n.account_type = t.account_type and n.account_id = t.account_id
+       and n.entry_type = t.entry_type
+     group by 1, 2, 3
+  ),
+  posted as (
+    insert into ledger_entries
+      (account_type, account_id, order_id, part_id, entry_type, amount,
+       reverses_entry_id, note, outcome_id, created_by)
+    select d.account_type, d.account_id, v_old.order_id, p_part_id,
+           d.entry_type, d.amount,
+           -- the forward row this delta adjusts, so it sits outside 0218's
+           -- forward-charge indexes; null only when that cost line is new
+           (select min(le.id) from ledger_entries le
+             where le.outcome_id = v_old.id
+               and le.entry_type = d.entry_type
+               and le.account_type = d.account_type
+               and le.reverses_entry_id is null),
+           'refusal correction delta', v_old.id, v_uid
+      from delta d
+     where d.amount <> 0
+    returning account_type, entry_type, amount
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'account', account_type, 'entry_type', entry_type,
+           'amount', amount)), '[]'::jsonb)
+    into v_moved
+    from posted;
+  v_rows := jsonb_array_length(v_moved);
+
+  -- the decision, corrected in place; no money is written by this update
   update part_outcomes
      set reason_code = p_reason_code, actor_id = v_uid, actor_role = 'admin',
          payer_fee = v_fee_payer, payer_food = v_food_payer,
          payer_returnable = v_ret_payer
    where id = v_old.id;
-  perform refusal_write_money(v_old.id);
 
-  -- 3. the refusal counter says the same thing as the decision it points at
   update refusals set reason_code = p_reason_code where outcome_id = v_old.id;
 
+  -- the audit row answers "what did this correction cost us" on its own
   insert into audit_log (actor_id, action, table_name, row_id, diff)
   values (v_uid, 'admin_change_outcome', 'part_outcomes', v_old.id::text,
           jsonb_build_object('part_id', p_part_id, 'order_id', v_old.order_id,
-                             'reversed_rows', v_reversed,
                              'old_reason', v_old.reason_code,
                              'new_reason', p_reason_code,
                              'old_payers', jsonb_build_array(v_old.payer_fee,
                                v_old.payer_food, v_old.payer_returnable),
                              'new_payers', jsonb_build_array(v_fee_payer,
                                v_food_payer, v_ret_payer),
+                             'money_moved', v_moved,
                              'note', v_note));
 
   return jsonb_build_object('outcome_id', v_old.id, 'part_id', p_part_id,
                             'reason', p_reason_code,
                             'payer_fee', v_fee_payer, 'payer_food', v_food_payer,
                             'payer_returnable', v_ret_payer,
-                            'reversed_rows', v_reversed);
+                            'rows_posted', v_rows, 'money_moved', v_moved);
 end $$;
 
 comment on function admin_change_outcome(uuid, text, text, text, text, text) is
-  'Change the reason and the payers on one part''s refusal: reverse the decision''s ledger rows, correct the decision in place, write the corrected money under the same outcome_id. Amounts are carried, never recomputed. Theft is not changeable here (0214 records it).';
+  'Correct one part''s refusal: the reason and the payers change in place, and the money posted is the delta per cost line and account, so no cost line ever has two live versions. reverses_entry_id on a delta names the forward row it adjusts, not a full reversal. A correction that moves no money posts no row.';
 
 revoke execute on function admin_change_outcome(uuid, text, text, text, text, text)
   from public, anon;

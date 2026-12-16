@@ -382,5 +382,63 @@
   "stepRefused": "Refused",
   "@stepRefused": {
     "description": "The step a part ends at when the customer refused the food (0212)."
+  },
+  "refusalReasonWrongItem": "Wrong item",
+  "@refusalReasonWrongItem": {
+    "description": "The customer refused part of their order (0212)."
+  },
+  "refusalReasonMissingItem": "An item was missing",
+  "@refusalReasonMissingItem": {
+    "description": "The customer refused part of their order (0212)."
+  },
+  "refusalReasonDamaged": "The food was damaged",
+  "@refusalReasonDamaged": {
+    "description": "The customer refused part of their order (0212)."
+  },
+  "refusalReasonColdOrNotAsDescribed": "Cold, or not as described",
+  "@refusalReasonColdOrNotAsDescribed": {
+    "description": "The customer refused part of their order (0212)."
+  },
+  "refusalReasonLatePastPromise": "Late past the promised time",
+  "@refusalReasonLatePastPromise": {
+    "description": "The customer refused part of their order (0212)."
+  },
+  "refusalReasonChangedMind": "You changed your mind",
+  "@refusalReasonChangedMind": {
+    "description": "The customer refused part of their order (0212)."
+  },
+  "refusalReasonNoAnswer": "No answer at the door",
+  "@refusalReasonNoAnswer": {
+    "description": "The customer refused part of their order (0212)."
+  },
+  "refusalReasonWrongAddress": "Wrong address",
+  "@refusalReasonWrongAddress": {
+    "description": "The customer refused part of their order (0212)."
+  },
+  "refusalReasonRiderNeverArrived": "The rider never arrived",
+  "@refusalReasonRiderNeverArrived": {
+    "description": "The customer refused part of their order (0212)."
+  },
+  "partRefusedReason": "Refused: {reason}",
+  "@partRefusedReason": {
+    "description": "The customer refused part of their order (0212).",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "partRefusedNoCharge": "You were not charged for this part.",
+  "@partRefusedNoCharge": {
+    "description": "The customer refused part of their order (0212)."
+  },
+  "partRefusedCharged": "You were charged {amount} for this part.",
+  "@partRefusedCharged": {
+    "description": "The customer refused part of their order (0212).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }
