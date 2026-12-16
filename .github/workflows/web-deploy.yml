@@ -58,6 +58,30 @@ jobs:
       - name: typecheck
         run: npm run typecheck
 
+      - name: the menu photo gateway address
+        id: photos
+        # Item photos and the vendor's logo and cover come from workers/menu-photos,
+        # and the dashboard needs its address at build time. It follows from the
+        # worker's name and the account's workers.dev subdomain: tools/cf_worker_url.sh
+        # derives it, exactly as the app release lanes do (docs/mobile-release.md).
+        # The repository variable MENU_PHOTOS_URL overrides it. With neither, the
+        # build carries no address and the photo field says uploads are not set up
+        # in this build: honest, and useless to a vendor who wants to photograph a
+        # dish. So a run without it says so loudly, and still deploys, because a
+        # missing photo address must not take the whole console down.
+        env:
+          OVERRIDE: ${{ vars.MENU_PHOTOS_URL }}
+        run: |
+          url="${OVERRIDE:-}"
+          if [ -z "$url" ]; then url=$(../tools/cf_worker_url.sh marketak-menu-photos); fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "NEXT_PUBLIC_MENU_PHOTOS_URL=$url" >> "$GITHUB_ENV"
+          if [ -z "$url" ]; then
+            echo "::warning::no menu photo address on this run, so the photo field will say uploads are not set up. Set the repository variable MENU_PHOTOS_URL to https://marketak-menu-photos.<subdomain>.workers.dev, or give this job CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID so tools/cf_worker_url.sh can derive it."
+          else
+            echo "menu photos: $url" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: build
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
