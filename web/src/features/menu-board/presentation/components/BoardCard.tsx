@@ -45,7 +45,22 @@ export function BoardCard({
   const photo = itemPhotoUrl(item.imageKey, itemPhotoBaseUrl);
   return (
     <article className={`${styles.card} ${dragging ? styles.cardLifted : ''}`}>
-      {photo === null ? null : <img className={styles.cardPhoto} src={photo} alt="" />}
+      {photo === null ? null : (
+        // The card is 48 CSS px and the picture is 1200: decoding is cheap once
+        // it is here, but the bytes are not, so a board of forty cards must not
+        // fetch forty photos before the vendor can see their own menu. Lazy
+        // defers the ones below the fold; the explicit box reserves the space
+        // so a late photo does not shift the card.
+        <img
+          className={styles.cardPhoto}
+          src={photo}
+          alt=""
+          width={48}
+          height={48}
+          loading="lazy"
+          decoding="async"
+        />
+      )}
       <button type="button" className={styles.cardBody} onClick={() => onOpen(item)} aria-describedby={hintId}>
         <span className={styles.cardName} dir="auto">
           {name}

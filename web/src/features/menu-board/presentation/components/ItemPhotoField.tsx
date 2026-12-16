@@ -35,7 +35,12 @@ export function ItemPhotoField({
           ) : (
             // the same public address a customer's phone reads, so what the
             // vendor sees here is what the app will show
-            <img className={styles.photoImage} src={url} alt={t('itemPhoto.alt', { item: name })} />
+            <img
+              className={styles.photoImage}
+              src={url}
+              alt={t('itemPhoto.alt', { item: name })}
+              decoding="async"
+            />
           )}
         </div>
         <div className={styles.photoActions}>
