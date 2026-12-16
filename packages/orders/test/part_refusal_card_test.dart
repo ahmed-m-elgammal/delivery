@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 import 'package:orders/orders.dart';
 // the card itself is internal to the package; the test reaches it directly
