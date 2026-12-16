@@ -4,6 +4,7 @@
 // stop, used only where something moves from one party to the next, like the
 // money on its way out or the stages an order passes through. It is not a
 // divider and not decoration, so it appears nowhere else.
+import { BidiText } from '@/components/ui/BidiText';
 import layout from './layout.module.css';
 
 export interface RouteStop {
@@ -38,7 +39,9 @@ export function Route({
           <span className={layout.routeText}>
             <span className={layout.routeLabel}>{stop.label}</span>
             <span className={layout.routeValue}>{stop.value}</span>
-            {stop.note ? <span className={layout.routeNote}>{stop.note}</span> : null}
+            {stop.note ? (
+              <BidiText className={layout.routeNote}>{stop.note}</BidiText>
+            ) : null}
           </span>
         </li>
       ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { BidiText } from '@/components/ui/BidiText';
 import { Pill } from '@/components/ui/Pill';
 import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { useI18n } from '@/i18n';
@@ -51,8 +52,8 @@ export function BoardSection({
       aria-label={title}
     >
       <header className={styles.sectionHead}>
-        <h2 className={styles.sectionName} dir="auto">
-          {title}
+        <h2 className={styles.sectionName}>
+          <BidiText>{title}</BidiText>
         </h2>
         <span className={styles.sectionCount}>{countNoun(t, locale, items.length, 'item')}</span>
         {waiting > 0 ? <Pill tone="primary">{waitingCountText(t, locale, waiting)}</Pill> : null}

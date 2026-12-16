@@ -1,0 +1,9 @@
+/* The isolation itself: `dir="auto"` on the element decides the run's direction
+   from its own first strong character, and this keeps that decision inside the
+   element so the surrounding paragraph cannot reorder it. text-align follows the
+   text's own direction, so an Arabic label above a Latin address does not pull
+   the address across the card. */
+.isolate {
+  unicode-bidi: isolate;
+  text-align: start;
+}

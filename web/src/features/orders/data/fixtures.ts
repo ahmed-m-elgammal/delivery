@@ -53,8 +53,10 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       itemCount: 2,
       totalPiasters: 9500,
       payment: 'cash_on_delivery',
-      areaAr: 'شارع البحر',
-      areaEn: 'El Bahr St',
+      // a Latin address on purpose: the demo shows the case that used to put the
+      // house number in the wrong segment (BidiText, components/ui)
+      areaAr: '23 Sharia July, Hada\'iq El Qobbah, Cairo',
+      areaEn: '23 Sharia July, Hada\'iq El Qobbah, Cairo',
       placedAt: iso(nowMs, -22 * MINUTE),
       acceptDeadlineAt: null,
       acceptedAt: iso(nowMs, -19 * MINUTE),

@@ -1,5 +1,6 @@
 'use client';
 
+import { BidiText } from '@/components/ui/BidiText';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -31,7 +32,9 @@ export function AssignPanel({ card }: { card: OrderCardState }) {
         {(card.riders ?? []).map((rider) => (
           <li key={rider.id} className={styles.riderRow}>
             <div className={styles.riderInfo}>
-              <span className={styles.personName}>{rider.name}</span>
+              <span className={styles.personName}>
+                <BidiText>{rider.name}</BidiText>
+              </span>
               <span className={styles.muted}>
                 {t('admin.orders.assign.carrying', { count: formatCount(rider.activeOrders, locale) })}
               </span>

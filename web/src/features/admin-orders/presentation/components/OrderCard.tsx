@@ -1,6 +1,8 @@
 'use client';
 
 import { Avatar } from '@/components/ui/Avatar';
+import { BidiText } from '@/components/ui/BidiText';
+import { Button } from '@/components/ui/Button';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -85,7 +87,7 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
       {row.cancelReason ? (
         <p className={styles.cancelReason}>
           <span className={styles.label}>{t('admin.orders.cancelReason')}</span>{' '}
-          <span dir="auto">{row.cancelReason}</span>
+          <BidiText>{row.cancelReason}</BidiText>
         </p>
       ) : null}
 
@@ -96,7 +98,9 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
         </div>
       ) : null}
 
-      <p className={styles.vendors}>{vendorLabel(row, locale)}</p>
+      <p className={styles.vendors}>
+        <BidiText>{vendorLabel(row, locale)}</BidiText>
+      </p>
 
       <div className={styles.people}>
         <section className={styles.person} aria-label={t('admin.orders.customer')}>
@@ -108,14 +112,12 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
               seed={`${row.customer.name}${row.customer.phone}`}
               label={row.customer.name}
             />
-            {row.customer.name}
+            <BidiText>{row.customer.name}</BidiText>
           </span>
           <a className={styles.phone} href={telHref(row.customer.phone)} dir="ltr">
             {row.customer.phone}
           </a>
-          <span className={styles.address} dir="auto">
-            {row.addressLine}
-          </span>
+          <BidiText className={styles.address}>{row.addressLine}</BidiText>
           {row.location ? (
             <a
               className={styles.inlineLink}
@@ -146,7 +148,7 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
                   seed={`${row.rider.name}${row.rider.phone}`}
                   label={row.rider.name}
                 />
-                {row.rider.name}
+                <BidiText>{row.rider.name}</BidiText>
               </span>
               <a className={styles.phone} href={telHref(row.rider.phone)} dir="ltr">
                 {row.rider.phone}
@@ -171,15 +173,17 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
             })}
           </span>
           <span className={styles.muted}>
-            {row.itemPreview
-              .map((item) =>
-                t('admin.orders.itemLine', {
-                  qty: formatCount(item.quantity, locale),
-                  name: previewName(item, locale),
-                }),
-              )
-              .join(locale === 'ar' ? '، ' : ', ')}
-            {hidden > 0 ? ` ${t('admin.orders.moreItems', { count: formatCount(hidden, locale) })}` : ''}
+            <BidiText>
+              {row.itemPreview
+                .map((item) =>
+                  t('admin.orders.itemLine', {
+                    qty: formatCount(item.quantity, locale),
+                    name: previewName(item, locale),
+                  }),
+                )
+                .join(locale === 'ar' ? '، ' : ', ')}
+              {hidden > 0 ? ` ${t('admin.orders.moreItems', { count: formatCount(hidden, locale) })}` : ''}
+            </BidiText>
           </span>
         </div>
         <div className={styles.money}>
