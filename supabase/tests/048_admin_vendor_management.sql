@@ -90,6 +90,46 @@ select t_assert(t_fails_048($q$select admin_set_vendor_status((select v from t48
 select t_assert(not has_function_privilege('anon', 'admin_create_vendor(text, text, jsonb, text, text)', 'execute'),
   'anon cannot call it');
 
+-- 0208: every one of these writes an audit row naming the admin who did it,
+-- because an admin is asked about a suspension or a staff grant months later and
+-- the trail is the only place that answers
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_create_vendor'
+                    and row_id = (select v from t48 where k = 'v')::text
+                    and actor_id = 'fd800000-0000-4000-8000-000000000001') = 1,
+  'creating a vendor is on the audit log, naming the admin');
+select t_assert((select diff ->> 'slug' from audit_log
+                  where action = 'admin_create_vendor'
+                    and row_id = (select v from t48 where k = 'v')::text) = 't48-shop',
+  'with the slug it was created under');
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_update_vendor'
+                    and row_id = (select v from t48 where k = 'v')::text) = 1,
+  'editing a vendor is on the audit log, once for the save that went through');
+select t_assert((select diff -> 'commission_pct' from audit_log
+                  where action = 'admin_update_vendor'
+                    and row_id = (select v from t48 where k = 'v')::text) = '12.5'::jsonb,
+  'with the field that actually changed');
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_set_vendor_status'
+                    and row_id = (select v from t48 where k = 'v')::text) = 1,
+  'changing a status is on the audit log, and the refused activation left no row');
+select t_assert((select diff ->> 'new' from audit_log
+                  where action = 'admin_set_vendor_status'
+                    and row_id = (select v from t48 where k = 'v')::text) = 'active',
+  'with the status it moved to');
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_assign_vendor_staff'
+                    and row_id = (select v from t48 where k = 'v')::text
+                    and diff ->> 'user_id' = 'fd800000-0000-4000-8000-000000000002') >= 3,
+  'every staff assignment is on the audit log, by id or by phone');
+select t_assert((select diff ->> 'old_role' from audit_log
+                  where action = 'admin_assign_vendor_staff'
+                    and row_id = (select v from t48 where k = 'v')::text
+                    and diff ->> 'role' = 'owner'
+                  order by id desc limit 1) = 'staff',
+  'a role change records the role it replaced');
+
 reset role;
 drop function t_fails_048(text, text);
 rollback;

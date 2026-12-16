@@ -58,6 +58,11 @@ export const AUDIT_ACTIONS = [
   'rider_restored',
   'rider_added_by_admin',
   'rider_account_deleted',
+  // 0208: the vendor actions that write and used to leave no row
+  'admin_create_vendor',
+  'admin_update_vendor',
+  'admin_set_vendor_status',
+  'admin_assign_vendor_staff',
 ] as const;
 
 /**
@@ -65,7 +70,7 @@ export const AUDIT_ACTIONS = [
  * money handed over, or the rules themselves. The filter offers these families
  * instead of fourteen loose codes, and the row says which one it belongs to.
  */
-export type AuditFamily = 'orders' | 'riders' | 'money' | 'settings';
+export type AuditFamily = 'orders' | 'riders' | 'vendors' | 'money' | 'settings';
 
 export const AUDIT_FAMILIES: ReadonlyArray<{
   family: AuditFamily;
@@ -84,6 +89,15 @@ export const AUDIT_FAMILIES: ReadonlyArray<{
       'rider_restored',
       'rider_added_by_admin',
       'rider_account_deleted',
+    ],
+  },
+  {
+    family: 'vendors',
+    actions: [
+      'admin_set_vendor_status',
+      'admin_assign_vendor_staff',
+      'admin_create_vendor',
+      'admin_update_vendor',
     ],
   },
   { family: 'money', actions: ['admin_settle', 'admin_payout'] },
