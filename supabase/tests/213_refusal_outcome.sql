@@ -32,7 +32,8 @@ insert into vendors (id, type_code, slug, name, status) values
   ('fa211000-0000-4000-8000-00000000000a', 'restaurant', 'rf21', '{"ar": "أ", "en": "Vendor 21"}', 'active');
 insert into vendor_branches (id, vendor_id, name, address, phones) values
   ('fa212000-0000-4000-8000-00000000000a', 'fa211000-0000-4000-8000-00000000000a',
-   '{"ar": "فرع", "en": "Branch"}', '{"ar": "شارع", "en": "Street"}', '["01000000000"]');
+   '{"ar": "فرع", "en": "Branch"}', '{"ar": "شارع", "en": "Street"}',
+   array['01000000000']);
 insert into items (id, vendor_id, name, needs_preparation) values
   ('fa213000-0000-4000-8000-00000000000a', 'fa211000-0000-4000-8000-00000000000a', '{"en": "Platter"}', true),
   ('fa213000-0000-4000-8000-00000000000b', 'fa211000-0000-4000-8000-00000000000a', '{"en": "Can"}', false);
@@ -274,6 +275,34 @@ select t_assert(not exists (select 1 from jsonb_array_elements(
     vendor_board('fa212000-0000-4000-8000-00000000000a') -> 'orders') c
   where (c ->> 'status') = 'refused'),
   'a refused part is not on the live board');
+-- 10. the constraint the reversal relaxes still guards the forward charges:
+-- a reversal may sit beside the row it undoes (0218), but a second forward
+-- charge still cannot land. This is the half of the index change that must
+-- never be traded away.
+do $$
+begin
+  begin
+    insert into ledger_entries (account_type, account_id, order_id, entry_type, amount)
+    values ('customer', 'fa210000-0000-4000-8000-000000000002',
+            'fa215000-0000-4000-8000-00000000000d', 'refusal_fee', 100);
+    raise exception 'TEST FAILED: a second forward refusal fee was accepted';
+  exception when unique_violation then null;
+  end;
+  begin
+    insert into ledger_entries (account_type, account_id, order_id, part_id,
+                                entry_type, amount)
+    values ('customer', 'fa210000-0000-4000-8000-000000000002',
+            'fa215000-0000-4000-8000-00000000000d',
+            'fa214000-0000-4000-8000-00000000000d', 'refusal_food_due', 100);
+    raise exception 'TEST FAILED: a second forward food due was accepted';
+  exception when unique_violation then null;
+  end;
+end $$;
+select t_assert((select count(*) from ledger_entries
+  where order_id = 'fa215000-0000-4000-8000-00000000000d'
+    and entry_type = 'refusal_fee' and reverses_entry_id is null) = 1,
+  'one forward fee on the order, and the guard that says so still holds');
+
 -- 9. and the retired trigger stays retired: a bare refusals row writes no
 -- money at all. 0064's trigger had no state guard, so this exact insert on a
 -- delivered part used to write the fee, the commission, the rider's earning and

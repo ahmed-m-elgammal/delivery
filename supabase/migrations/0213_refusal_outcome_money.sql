@@ -83,6 +83,12 @@ language sql stable security definer set search_path = public as $$
           or (entry_type = 'platform_fee' and part_id is null))
 $$;
 
+-- The two-argument writer from 0015/0105 is dropped, not left beside this one:
+-- a six-argument function with every argument defaulted and a two-argument one
+-- make a one- or two-argument call "not unique", and every existing caller in
+-- the suite is exactly that.
+drop function if exists record_refusal_ledger(uuid, uuid);
+
 -- The payer-aware refusal writer. With no payer arguments it is 0105's body
 -- unchanged; the fee, its commission and the rider earning are still written
 -- once per order, by whichever path ledgers first (Q5, L1, L2).

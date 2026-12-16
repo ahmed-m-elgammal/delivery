@@ -238,3 +238,59 @@ revoke all on table refusal_reasons from anon, authenticated;
 grant select on table refusal_reasons to authenticated;
 revoke all on table refusal_payers from anon, authenticated;
 grant select on table refusal_payers to authenticated;
+
+-- 5. The counter is written by the server, not by the caller.
+--
+-- update_refusal_flag (0016, 0092) updates users.refusal_count and is_flagged on
+-- every refusals insert. The account-field guard (0018:7-17, 0039:105-115)
+-- raises 'account-control fields are server-managed' for any caller who is not
+-- an admin, and a rider recording a refusal is not an admin - so the insert
+-- rolled back and a rider could not record a refusal at all.
+--
+-- The guard already has the shape the fix needs: it honours a transaction mark
+-- that a server writer sets (0039:102-104). The mark is set here, the counter is
+-- written, and the mark is put back exactly as it was, so it never outlives the
+-- trigger and a caller cannot ride it to write refusal_count himself.
+create or replace function update_refusal_flag() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  v_window int := coalesce(setting_num('refusal_window_days'), 90);
+  v_flag_at int := coalesce(setting_num('refusal_flag_count'), 2);
+  v_mark text := coalesce(current_setting('marketak.profile_writer', true), '');
+  v_count int;
+begin
+  -- distinct orders, not refusal rows: see the header of 0092
+  select count(distinct p.order_id) into v_count
+    from refusals r join order_parts p on p.id = r.part_id
+   where r.customer_id = new.customer_id
+     and r.at >= now() - make_interval(days => v_window);
+  perform set_config('marketak.profile_writer', 'on', true);
+  update users
+     set refusal_count = v_count,
+         is_flagged = v_count >= v_flag_at
+   where id = new.customer_id;
+  perform set_config('marketak.profile_writer', v_mark, true);
+  return new;
+end;
+$$;
+
+-- 6. The two lookup tables are read-only to every client.
+--
+-- The default grants reach a new table in the public schema, and
+-- refusal_payers decides who pays money. RLS on, a read policy for a signed-in
+-- session, and no write policy at all, so only the definer functions write them
+-- (a table with RLS on and no policy for a command denies that command).
+alter table refusal_reasons enable row level security;
+alter table refusal_payers enable row level security;
+drop policy if exists refusal_reasons_read on refusal_reasons;
+create policy refusal_reasons_read on refusal_reasons for select
+  using ((select auth.uid()) is not null);
+drop policy if exists refusal_payers_read on refusal_payers;
+create policy refusal_payers_read on refusal_payers for select
+  using ((select auth.uid()) is not null);
+revoke all on table refusal_reasons from anon;
+revoke all on table refusal_payers from anon;
+revoke insert, update, delete on table refusal_reasons from authenticated;
+revoke insert, update, delete on table refusal_payers from authenticated;
+grant select on table refusal_reasons to authenticated;
+grant select on table refusal_payers to authenticated;
