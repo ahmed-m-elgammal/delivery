@@ -36,6 +36,22 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
   name_changed: 'admin.audit.key.name_changed',
   supports_pickup: 'admin.audit.key.supports_pickup',
   requested_at: 'admin.audit.key.requested_at',
+  // 0212-0218: a refusal decision, the policy, the override and the waiver
+  outcome: 'admin.audit.key.outcome',
+  actor_role: 'admin.audit.key.actor_role',
+  from_status: 'admin.audit.key.from_status',
+  note: 'admin.audit.key.note',
+  cleared: 'admin.audit.key.cleared',
+  cost_line: 'admin.audit.key.cost_line',
+  item_class: 'admin.audit.key.item_class',
+  payer: 'admin.audit.key.payer',
+  customer: 'admin.audit.key.customer',
+  balance_before: 'admin.audit.key.balance_before',
+  money_moved: 'admin.audit.key.money_moved',
+  old_reason: 'admin.audit.key.old_reason',
+  new_reason: 'admin.audit.key.new_reason',
+  old_payers: 'admin.audit.key.old_payers',
+  new_payers: 'admin.audit.key.new_payers',
   // older than this screen, and still on the trail: promos, rider decisions,
   // a confirmed order
   code: 'admin.audit.key.code',
@@ -54,7 +70,6 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
   status_to: 'admin.audit.key.status_to',
   previous_status: 'admin.audit.key.previous_status',
   by: 'admin.audit.key.by',
-  note: 'admin.audit.key.note',
   released_by: 'admin.audit.key.released_by',
   parts_auto_accepted: 'admin.audit.key.parts_auto_accepted',
   source: 'admin.audit.key.source',
@@ -76,6 +91,46 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
  * link from an unlink. Anything not named here falls back to a plain "Nothing",
  * which is what an empty before/after on a settings change means.
  */
+/**
+ * The three cost lines a refusal decision's payers array is keyed to, in the
+ * order 0216 writes them (fee, food, returnable food). A payer alone does not
+ * say what it pays for, so the screen pairs the two.
+ */
+export const COST_LINE_LABELS: Record<string, string> = {
+  delivery_fee: 'admin.audit.costLine.delivery_fee',
+  food: 'admin.audit.costLine.food',
+  returnable: 'admin.audit.costLine.returnable',
+};
+
+/** The four accounts a decision can put a cost on (refusal_payers, 0212). */
+export const PAYER_LABELS: Record<string, string> = {
+  customer: 'admin.audit.payer.customer',
+  platform: 'admin.audit.payer.platform',
+  vendor: 'admin.audit.payer.vendor',
+  rider: 'admin.audit.payer.rider',
+};
+
+/** ledger_entries.account_type (0008:6). */
+export const ACCOUNT_LABELS: Record<string, string> = {
+  customer: 'admin.audit.account.customer',
+  platform: 'admin.audit.account.platform',
+  vendor: 'admin.audit.account.vendor',
+  rider: 'admin.audit.account.rider',
+};
+
+/** ledger_entries.entry_type (0024:18-21). An unknown code reads as words. */
+export const ENTRY_TYPE_LABELS: Record<string, string> = {
+  cash_collected: 'admin.audit.entryType.cash_collected',
+  rider_earning: 'admin.audit.entryType.rider_earning',
+  vendor_food_due: 'admin.audit.entryType.vendor_food_due',
+  platform_fee: 'admin.audit.entryType.platform_fee',
+  refusal_fee: 'admin.audit.entryType.refusal_fee',
+  refusal_food_due: 'admin.audit.entryType.refusal_food_due',
+  promo_cost: 'admin.audit.entryType.promo_cost',
+  settlement: 'admin.audit.entryType.settlement',
+  adjustment: 'admin.audit.entryType.adjustment',
+};
+
 export const DIFF_NULL_LABELS: Record<string, string> = {
   vendor_id: 'admin.audit.none.vendor_id',
 };

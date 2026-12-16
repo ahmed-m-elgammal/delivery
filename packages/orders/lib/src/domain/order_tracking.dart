@@ -68,6 +68,36 @@ class OrderStepEvent {
   final String actorRole;
 }
 
+/// What a refused part's decision says to the customer (0212, 0217): the reason
+/// code in their own words, and what it cost them. The amounts and the payers
+/// are the ones stamped on the decision when it was made, so a policy change
+/// tomorrow does not rewrite what today cost.
+class OrderPartRefusal {
+  const OrderPartRefusal({
+    required this.reasonCode,
+    this.feePiasters = 0,
+    this.foodPiasters = 0,
+    this.returnablePiasters = 0,
+    this.payerFee,
+    this.payerFood,
+    this.payerReturnable,
+  });
+
+  final String reasonCode;
+  final int feePiasters;
+  final int foodPiasters;
+  final int returnablePiasters;
+  final String? payerFee;
+  final String? payerFood;
+  final String? payerReturnable;
+
+  /// What the customer was charged: only the cost lines the map puts on them.
+  int get chargedPiasters =>
+      (payerFee == 'customer' ? feePiasters : 0) +
+      (payerFood == 'customer' ? foodPiasters : 0) +
+      (payerReturnable == 'customer' ? returnablePiasters : 0);
+}
+
 /// One vendor part's tracking card and timeline (rules-v1 section 4:
 /// one part per vendor, each with its own status and flow).
 class OrderPartTracking {
@@ -79,6 +109,7 @@ class OrderPartTracking {
     required this.flow,
     required this.events,
     this.acceptedAt,
+    this.refusal,
   });
 
   /// Vendor names are backend content and arrive localized.
@@ -92,6 +123,11 @@ class OrderPartTracking {
   /// The part's flow (delivery or pickup variants differ), ordered by
   /// position. Never empty.
   final List<OrderStatusStep> flow;
+
+  /// The refusal decision, when this part was refused. Null for every other
+  /// part, which is why the card can ask one question instead of inferring it
+  /// from a status code.
+  final OrderPartRefusal? refusal;
 
   /// Steps already reached, in order. May be empty before the first
   /// event lands; the part then shows the flow's first step.
@@ -262,18 +298,73 @@ class OrderTrackingDetail {
     );
   }
 
-  /// The headline part: the least-advanced one that is still moving,
-  /// else the first part (an order is only as far along as its
-  /// slowest part).
+  /// The part the one headline line names: the bag still moving, and the
+  /// refusal when nothing is moving.
+  ///
+  /// Two decisions, written down separately because they are not the same one.
+  ///
+  /// The fallback is the rule itself: when nothing is moving there is no moving
+  /// part to name, so the refusal speaks. That answers every ending without a
+  /// further choice - two refused bags show refused, refused beside delivered
+  /// shows refused, an order that all arrived shows delivered.
+  ///
+  /// The moving-bag clause is a second, separate decision: among the bags still
+  /// moving, the LEAST advanced one leads. It used to be the most advanced, and
+  /// that made the line go backwards - bag A advances to on the way, A arrives,
+  /// and the headline drops to the other bag's preparing, which also changes the
+  /// note's vendor and fires the step haptic. A progress line that regresses is
+  /// worse than a dull one. The least advanced bag only ever moves forward, and
+  /// on a single-bag order - the common case - the two answers are the same.
+  ///
+  /// A refused bag is not the headline while anything is moving because the
+  /// headline says what is happening now: the refusal is already on its own card
+  /// with its money line, and the customer who refused knows they refused.
+  ///
+  /// This picks which part's server-set step the headline names; it never
+  /// computes a status. When several bags were refused the first in the order's
+  /// own part list speaks for them, and that list is ordered by the read itself
+  /// (`order_parts.order` on the embed), because PostgREST promises no order
+  /// without one.
   OrderPartTracking get headlinePart {
-    final active = parts.where((p) => !p.isStopped).toList();
-    if (active.isEmpty) return parts.first;
-    var slowest = active.first;
-    for (final part in active) {
-      if (part.currentPosition < slowest.currentPosition) slowest = part;
+    final moving = parts.where((part) => !part.isStopped && !part.isFinished);
+    if (moving.isNotEmpty) {
+      var lead = moving.first;
+      for (final part in moving) {
+        if (part.currentPosition < lead.currentPosition) lead = part;
+      }
+      return lead;
     }
-    return slowest;
+    final refused = refusedParts;
+    if (refused.isNotEmpty) return refused.first;
+    // nothing moving and nothing refused: the order ended, so name how it ended
+    var last = parts.first;
+    for (final part in parts) {
+      if (part.currentPosition > last.currentPosition) last = part;
+    }
+    return last;
   }
+
+  /// The parts are not all on the same step, so the headline above is naming one
+  /// bag rather than the order.
+  bool get partsDisagree {
+    if (parts.length < 2) return false;
+    final code = parts.first.currentStep.code;
+    return parts.any((part) => part.currentStep.code != code);
+  }
+
+  /// The parts that carry a refusal decision.
+  List<OrderPartTracking> get refusedParts =>
+      parts.where((part) => part.refusal != null).toList();
+
+  /// Whether the one headline line needs a vendor beside it.
+  ///
+  /// Two cases, and the second is why this is not just [partsDisagree]: when
+  /// more than one bag was refused every refused part sits on the same step, so
+  /// the parts "agree" - and the vendor is then the only thing that says which
+  /// food is not coming. Naming one bag without naming whose it is would be
+  /// worse than saying nothing.
+  bool get headlineNamesOneBag =>
+      partsDisagree || refusedParts.length > 1;
 
   /// Every part was cancelled or rejected: nothing is on its way, so
   /// the estimate no longer applies.

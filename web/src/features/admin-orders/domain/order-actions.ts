@@ -2,7 +2,7 @@
 // a button shows. The server has the last word on every write; these rules only
 // keep the card from offering what can never work.
 import type { AdminOrderRow, OrderItemPreview, OrderStatusStep } from './orders';
-import type { OrderPart, RefusalResult } from './refusal';
+import type { OrderPart, RefusalReason, RefusalResult } from './refusal';
 
 export interface AdminRider {
   id: string;
@@ -55,7 +55,14 @@ export interface OrderActions {
   /** Releases the confirmation-call hold, so the shop can see the order (0198). */
   confirmOrder: (orderId: string, note: string) => Promise<ActionResult>;
   listParts: (orderId: string) => Promise<OrderPart[]>;
-  recordRefusal: (orderId: string, partId: string, reason: string) => Promise<RefusalResult>;
+  listRefusalReasons: () => Promise<RefusalReason[]>;
+  /** The reason is a code from the policy; the admin's own words go in the note. */
+  recordRefusal: (
+    orderId: string,
+    partId: string,
+    reasonCode: string,
+    note: string,
+  ) => Promise<RefusalResult>;
 }
 
 const isFinal = (row: AdminOrderRow, steps: OrderStatusStep[]) =>
@@ -82,8 +89,22 @@ export function canCancel(row: AdminOrderRow, steps: OrderStatusStep[]): boolean
   return !isFinal(row, steps);
 }
 
-/** A refusal can be recorded on any order that is still open. */
-export const canRefuse = canCancel;
+/**
+ * A refusal is recorded where the rider is at the door with the food, which is
+ * the server's window (0214:82-88): a delivery part at picked_up or on_the_way,
+ * a pickup part at ready_for_pickup. Anything else answers wrong_step, and a
+ * held order answers part_held - so the card offers neither.
+ *
+ * The row's status is the earliest step among its open bags, so a row reading
+ * picked_up or on_the_way has a bag in that window, and a row past it has none.
+ * The card never offers what the server will reject; a wider admin window is a
+ * separate product decision, not this branch.
+ */
+export function canRefuse(row: AdminOrderRow, steps: OrderStatusStep[]): boolean {
+  if (isFinal(row, steps) || row.needsConfirmationCall) return false;
+  if (row.fulfilment === 'pickup') return row.statusCode === 'ready_for_pickup';
+  return WITH_RIDER.has(row.statusCode);
+}
 
 /**
  * A flagged customer's order waits for a confirmation call, and every part of it

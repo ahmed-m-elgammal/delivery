@@ -8,6 +8,7 @@ import type {
   OrderLine,
   OrderStatus,
   OrdersBoard,
+  RefusedPart,
   VendorOrder,
   VendorStep,
 } from './types';
@@ -32,8 +33,21 @@ export interface RawCard {
   rider: { name: string | null; phone: string | null; assigned_at: string } | null;
 }
 
+export interface RawRefused {
+  part_id: string;
+  number: string;
+  reason: string;
+  at: string;
+  food_piasters: number | string;
+  payer_food?: string | null;
+  vendor_paid?: boolean | null;
+  item_count?: number | string | null;
+  customer_name?: string | null;
+}
+
 export interface RawBoard {
   orders: RawCard[];
+  refused?: RawRefused[] | null;
   today_sales_piasters: number | string;
   is_busy?: boolean | null;
   busy_until?: string | null;
@@ -120,9 +134,24 @@ export function parseCard(raw: RawCard): VendorOrder {
   };
 }
 
+export function parseRefused(raw: RawRefused): RefusedPart {
+  return {
+    partId: raw.part_id,
+    number: raw.number,
+    reasonCode: raw.reason,
+    at: raw.at,
+    foodPiasters: Number(raw.food_piasters ?? 0),
+    payerFood: raw.payer_food ?? null,
+    vendorPaid: raw.vendor_paid === true,
+    itemCount: Number(raw.item_count ?? 0),
+    customerName: raw.customer_name ?? '',
+  };
+}
+
 export function parseBoard(raw: RawBoard): OrdersBoard {
   return {
     orders: raw.orders.map(parseCard),
+    refused: (raw.refused ?? []).map(parseRefused),
     todaySalesPiasters: Number(raw.today_sales_piasters),
     isBusy: raw.is_busy === true,
     busyUntil: raw.busy_until ?? null,

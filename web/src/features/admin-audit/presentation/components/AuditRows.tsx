@@ -5,12 +5,13 @@
 // columns and the newest one sits at the top.
 import { Avatar } from '@/components/ui/Avatar';
 import { TableCell, TableRow } from '@/components/ui/Table';
-import { useI18n } from '@/i18n';
-import { formatClock, formatDate, localDay } from '@/lib/format';
+import { useI18n, type Locale } from '@/i18n';
+import { formatAmountFromPiasters, formatClock, formatDate, localDay } from '@/lib/format';
 import {
   AUDIT_ACTIONS,
   actorNameOr,
   describeDiff,
+  type DiffSegment,
   humanizeAction,
   humanizeCode,
   recordCell,
@@ -19,12 +20,38 @@ import {
 import styles from './audit.module.css';
 
 const KNOWN_ACTIONS: string[] = [...AUDIT_ACTIONS];
+
+/**
+ * One segment of a list value as a statement: `Food: Customer`, or
+ * `Food due to the vendor: Customer -80 EGP`. A payer on its own, or a ledger
+ * row as JSON, tells an admin that something changed and not what.
+ */
+function segmentText(
+  segment: DiffSegment,
+  t: (key: string) => string,
+  locale: Locale,
+  unit: string,
+): string {
+  const name = segment.labelKey ? t(segment.labelKey) : segment.labelText ?? '';
+  const value = segment.valueKey ? t(segment.valueKey) : segment.valueText ?? '';
+  const money =
+    segment.piasters === undefined
+      ? ''
+      : [
+          `${formatAmountFromPiasters(segment.piasters, locale)} ${unit}`,
+          // a bare minus sign does not say whether the account was charged or
+          // released, which is the question the row exists to answer
+          segment.piasters < 0 ? t('admin.audit.moneyReleased') : t('admin.audit.moneyCharged'),
+        ].join(' ');
+  const tail = [value, money].filter(Boolean).join(' ');
+  return name && tail ? `${name}: ${tail}` : name || tail;
+}
 /** A raw timestamp in the details reads as a date and a clock instead. */
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}T/;
 
 export function AuditRow({ entry }: { entry: AuditEntry }) {
   const { t, locale } = useI18n();
-  const pairs = describeDiff(entry.diff);
+  const pairs = describeDiff(entry.diff, entry.orderCode);
   const known = KNOWN_ACTIONS.includes(entry.action);
   const actor = actorNameOr(entry.actorName, entry.actorId, t('admin.audit.actorUnknown'));
 
@@ -79,11 +106,15 @@ export function AuditRow({ entry }: { entry: AuditEntry }) {
                   {pair.keyLabelKey ? t(pair.keyLabelKey) : pair.key}
                 </span>
                 <bdi>
-                  {pair.valueLabelKey
-                    ? t(pair.valueLabelKey)
-                    : ISO_DAY.test(pair.value)
-                      ? `${formatDate(localDay(pair.value), locale)} · ${formatClock(pair.value, locale)}`
-                      : pair.value}
+                  {pair.segments && pair.segments.length > 0
+                    ? pair.segments
+                        .map((segment) => segmentText(segment, t, locale, t('common.egp')))
+                        .join(' · ')
+                    : pair.valueLabelKey
+                      ? t(pair.valueLabelKey)
+                      : ISO_DAY.test(pair.value)
+                        ? `${formatDate(localDay(pair.value), locale)} · ${formatClock(pair.value, locale)}`
+                        : pair.value}
                 </bdi>
               </span>
             ))}

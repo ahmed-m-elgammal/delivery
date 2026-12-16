@@ -1,4 +1,5 @@
 import 'rider_order.dart';
+import 'rider_refusal.dart';
 
 /// The step a rider can take next on a bag, or null when there is none.
 /// ready -> picked_up -> on_the_way -> delivered (the order flow, 0005).
@@ -52,4 +53,14 @@ abstract interface class RiderOrderActions {
   /// [AfterPickupException], [NotYourOrderException] or [NotARiderException]
   /// when the backend refuses.
   Future<void> drop(String partId);
+
+  /// Records that the customer refused the food at the door (0214), with the
+  /// reason the rider picked. The part ends as refused, which is what lets him
+  /// end his shift (0188) and take the next order, and the money follows the
+  /// reason map rather than landing on him.
+  ///
+  /// Throws [WrongStepException], [NotYourOrderException],
+  /// [RefusalAlreadyRecordedException] or [RefusalReasonNotAllowedException]
+  /// when the backend refuses.
+  Future<void> refuse(String partId, String reasonCode);
 }

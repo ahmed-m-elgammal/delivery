@@ -42,6 +42,11 @@ export const adminOrdersRepository: AdminOrdersRepository = {
         : [],
     );
   },
+  listRefusalReasons: () =>
+    later([
+      { code: 'wrong_item', nameAr: 'صنف غلط', nameEn: 'Wrong item', actors: ['admin', 'rider'] },
+      { code: 'theft', nameAr: 'سرقة متثبتة', nameEn: 'Proven theft', actors: ['admin'] },
+    ]),
   recordRefusal: (orderId) => {
     const row = findOrder(orderId);
     if (!row) return later({ ok: false as const, reason: 'partNotFound' as const });

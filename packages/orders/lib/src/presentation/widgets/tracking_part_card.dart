@@ -54,6 +54,36 @@ class TrackingPartCard extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ),
+                // A refused part says why, and what it means for the money, in
+                // the customer's own words. Nothing to tap: they refused to the
+                // rider in person, and this is the record of it (0212).
+                if (part.refusal case final refusal?) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.partRefusedReason(
+                      refusalReasonLabel(l10n, refusal.reasonCode),
+                    ),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                  Text(
+                    refusal.chargedPiasters > 0
+                        ? l10n.partRefusedCharged(
+                            l10n.moneyAmount(
+                              AppNumberFormat.egpFromPiasters(
+                                refusal.chargedPiasters,
+                                languageCode,
+                              ),
+                              l10n.currencyEgp,
+                            ),
+                          )
+                        : l10n.partRefusedNoCharge,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

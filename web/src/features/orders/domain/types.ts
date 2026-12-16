@@ -72,8 +72,28 @@ export interface VendorOrder {
   customer?: CustomerInfo | null;
 }
 
+/**
+ * A part a customer refused today (0217): the reason CODE - never the admin's
+ * free text, which can carry customer details - the food it was worth, and
+ * whether the vendor was paid for it out of the refusal.
+ */
+export interface RefusedPart {
+  partId: string;
+  number: string;
+  reasonCode: string;
+  at: string;
+  foodPiasters: number;
+  payerFood: string | null;
+  /** True when the food is paid for by someone other than the vendor. */
+  vendorPaid: boolean;
+  itemCount: number;
+  customerName: string;
+}
+
 export interface OrdersBoard {
   orders: VendorOrder[];
+  /** Today's refusals, newest first. Empty on a board with none. */
+  refused: RefusedPart[];
   todaySalesPiasters: number;
   /** True while the vendor paused new orders (0057). */
   isBusy: boolean;

@@ -90,7 +90,11 @@ test('the audit page reads the feed view, which carries audit rows and settings 
   const page = await repository.list({ actorId: null, action: '', from: '', to: '', offset: 0, limit: 50 });
 
   assert.equal(calls[0].table, 'audit_feed');
-  assert.equal(calls[0].columns, 'id, actor_id, action, table_name, row_id, diff, at');
+  // order_code comes from the feed (0219), so the page never builds a code itself
+  assert.equal(
+    calls[0].columns,
+    'id, actor_id, action, table_name, row_id, diff, at, order_code',
+  );
   assert.ok(!calls.some((call) => call.table === 'audit_log'), 'the page must not read audit_log directly any more');
 
   assert.equal(page.rows.length, 2);

@@ -79,7 +79,10 @@ const num = (value: number | string | null | undefined): number => Number(value 
 
 export function historyState(code: string): HistoryState {
   if (code === 'delivered' || code === 'collected') return 'done';
-  if (code === 'cancelled' || code === 'rejected') return 'lost';
+  // a refused part is lost money in the same sense a cancel is: nobody bought
+  // it, and the vendor is paid out of the refusal (0212). It used to fall
+  // through to 'preparing' and read as still cooking.
+  if (code === 'cancelled' || code === 'rejected' || code === 'refused') return 'lost';
   if (code === 'placed') return 'new';
   if (code === 'ready' || code === 'ready_for_pickup') return 'ready';
   if (code === 'picked_up' || code === 'on_the_way') return 'out';

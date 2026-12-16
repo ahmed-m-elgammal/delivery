@@ -10,6 +10,7 @@ import 'support/fake_account.dart';
 import 'support/fake_shift.dart';
 import 'support/fake_orders.dart';
 import 'support/money_frames.dart';
+import 'support/refusal_frames.dart';
 import 'support/profile_frame.dart';
 
 /// The Wave 1 frames (spec section 9): English and Arabic at text scale 1.0
@@ -243,6 +244,9 @@ void main() {
       await t.tap(find.byType(AppButton).last);
       await t.pumpAndSettle();
     },
+    // The refusal control in the state it is for; where it must not be drawn is
+    // order_cancelled_underneath above. In support/ to stay under the cap.
+    ...refusalCases(frameOrder),
     // The same state one scroll down, where the fee lines live. At 1.3 the cash
     // card is taller than the viewport, so the unscrolled frame stops at the
     // big figure and the two lines that explain it are below the fold: a
@@ -309,7 +313,11 @@ void main() {
   // Cases that only make sense at one scale: order_cancelled_scrolled and
   // cash_note_scrolled show what is below the fold, and at 1.0 the content
   // already fits.
-  const thirteenOnly = {'order_cancelled_scrolled', 'cash_note_scrolled'};
+  const thirteenOnly = {
+    'order_cancelled_scrolled',
+    'cash_note_scrolled',
+    'order_refuse_action',
+  };
 
   // Cases that render exactly once: order_server_total is about which number
   // is printed, which direction and scale do not change, and the payload it

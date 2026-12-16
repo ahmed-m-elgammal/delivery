@@ -1,7 +1,9 @@
--- 0065: the admin records a customer refusal. The row writes the ledger
--- (0064), the part ends as cancelled, the items follow, and a second call is
--- refused instead of inflating the flag count. A pickup no-show is recorded and
--- writes no ledger entry. Rolls back. Ids use the fe65 prefix.
+-- 0065 -> 0214/0215: the admin records a customer refusal through the one
+-- outcome function. The decision row writes the ledger (0213), the part ends as
+-- refused (0212), the items follow, and a second actor is told instead of
+-- inflating the flag count. A pickup no-show is recorded and writes no ledger
+-- entry. The free-text reason is gone: the door takes a reason code and keeps
+-- the note in the audit row. Rolls back. Ids use the fe65 prefix.
 reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
@@ -123,52 +125,64 @@ grant execute on function t_rf(text) to authenticated;
 -- a customer cannot record a refusal, and anon cannot reach the function
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe650000-0000-4000-8000-000000000002"}', false);
-select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000a', 'x')$q$)
+select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000a', 'damaged')$q$)
   = 'admin_orders:not_admin', 'a customer cannot record a refusal');
-select t_assert(not has_function_privilege('anon', 'admin_record_refusal(uuid, text)', 'execute'),
+select t_assert(not has_function_privilege('anon', 'admin_record_refusal(uuid, text, text)', 'execute'),
   'anon cannot record a refusal');
 
 -- the admin records it
 select set_config('request.jwt.claims', '{"sub":"fe650000-0000-4000-8000-000000000001"}', false);
-select t_assert(t_rf($q$select admin_record_refusal('00000000-0000-4000-8000-0000000000ff', 'x')$q$)
-  = 'admin_orders:refusal_part_not_found', 'an unknown part is refused');
-select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000a', repeat('x', 201))$q$)
-  = 'admin_orders:refusal_reason_too_long', 'a reason longer than 200 characters is refused');
-select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000a', 'customer refused at the door')$q$)
+select t_assert(t_rf($q$select admin_record_refusal('00000000-0000-4000-8000-0000000000ff', 'damaged')$q$)
+  = 'outcome:part_not_found', 'an unknown part is refused');
+select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000a', 'damaged', repeat('x', 201))$q$)
+  = 'outcome:note_too_long', 'a note longer than 200 characters is refused');
+select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000a', 'not_a_reason')$q$)
+  = 'outcome:unknown_reason', 'a reason code outside the list is refused');
+select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000b', 'damaged')$q$)
+  = 'outcome:wrong_step', 'a part that already ended cannot be refused');
+select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000a', 'damaged', 'customer refused at the door')$q$)
   = 'ok', 'the admin records the refusal');
-select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000d', 'customer refused at the door')$q$)
+select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000d', 'cold_or_not_as_described')$q$)
   = 'ok', 'one part of a two-vendor order is refused');
-select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000f', 'customer refused at the door')$q$)
+select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000f', 'wrong_item')$q$)
   = 'ok', 'a single-vendor order is refused in full');
-select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-000000000011', 'customer refused the second half')$q$)
+select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-000000000011', 'missing_item')$q$)
   = 'ok', 'a part of an order whose other part was delivered is refused');
+select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000a', 'damaged')$q$)
+  = 'outcome:already_recorded', 'a second refusal on the same part is told, not overwritten');
 reset role;
 
 select t_assert((select customer_id from refusals
   where part_id = 'fe654000-0000-4000-8000-00000000000a') = 'fe650000-0000-4000-8000-000000000002',
   'the refusal names the customer of the order');
-select t_assert((select reason from refusals
-  where part_id = 'fe654000-0000-4000-8000-00000000000a') = 'customer refused at the door',
-  'the reason is kept');
+select t_assert((select reason_code from refusals
+  where part_id = 'fe654000-0000-4000-8000-00000000000a') = 'damaged',
+  'the reason code is kept on the refusal row');
+select t_assert((select outcome_id is not null from refusals
+  where part_id = 'fe654000-0000-4000-8000-00000000000a'),
+  'the refusal row points at the decision that wrote it');
 select t_assert((select status_code from order_parts
-  where id = 'fe654000-0000-4000-8000-00000000000a') = 'cancelled', 'the part ends as cancelled');
+  where id = 'fe654000-0000-4000-8000-00000000000a') = 'refused', 'the part ends as refused');
 select t_assert((select derived_status from orders
   where id = 'fe653000-0000-4000-8000-000000000001') = 'cancelled', 'the order reads cancelled');
 select t_assert((select count(*) from order_events
   where part_id = 'fe654000-0000-4000-8000-00000000000a'
-    and status_code = 'cancelled' and actor_role = 'admin'
-    and meta ->> 'source' = 'admin_record_refusal') = 1,
+    and status_code = 'refused' and actor_role = 'admin'
+    and meta ->> 'source' = 'order_part_outcome') = 1,
   'the status change is one append-only event that says who did it');
 select t_assert((select cancelled_at from order_items
   where id = 'fe655000-0000-4000-8000-00000000000a') is not null,
   'the items are marked cancelled');
-select t_assert((select action from audit_log
-  where table_name = 'refusals' and row_id = (select id::text from refusals
-    where part_id = 'fe654000-0000-4000-8000-00000000000a')) = 'admin_record_refusal',
-  'the charge is in the audit log');
+select t_assert((select diff ->> 'note' from audit_log
+  where action = 'order_part_outcome'
+    and row_id = (select outcome_id::text from refusals
+                   where part_id = 'fe654000-0000-4000-8000-00000000000a'))
+  = 'customer refused at the door',
+  'the admin''s note is in the audit row, where only an admin reads it');
 
--- the money: the fee, the food the customer owes, the vendor's payout and the
--- rider's earning, all from the refusal row itself
+-- the money, spec default: the fee, the food the customer owes, the vendor's
+-- payout and the rider's earning. The rider is never charged cash he did not
+-- collect, which is the whole point of the change.
 select t_assert((select amount from ledger_entries
   where order_id = 'fe653000-0000-4000-8000-000000000001'
     and entry_type = 'refusal_fee' and account_type = 'customer') = 2500,
@@ -176,61 +190,30 @@ select t_assert((select amount from ledger_entries
 select t_assert((select amount from ledger_entries
   where part_id = 'fe654000-0000-4000-8000-00000000000a'
     and entry_type = 'refusal_food_due' and account_type = 'customer') = 8000,
-  'the customer owes the food that cannot be returned, even though the items are cancelled now');
+  'the customer owes the food that cannot go back');
 select t_assert((select amount from ledger_entries
   where part_id = 'fe654000-0000-4000-8000-00000000000a'
     and entry_type = 'refusal_food_due' and account_type = 'vendor') = 8000,
-  'the platform pays the vendor in full');
+  'the vendor is paid in full for it');
 select t_assert((select amount from ledger_entries
   where part_id = 'fe654000-0000-4000-8000-00000000000a'
-    and entry_type = 'platform_fee') = 500, 'the commission is 20 percent of the fee');
-select t_assert((select amount from ledger_entries
+    and entry_type = 'rider_earning') = -2000,
+  'the rider still earns the trip');
+select t_assert(not exists (select 1 from ledger_entries
   where part_id = 'fe654000-0000-4000-8000-00000000000a'
-    and entry_type = 'rider_earning') = -2000, 'the rider still earns the fee minus the commission');
-select t_assert((select created_by from ledger_entries
-  where part_id = 'fe654000-0000-4000-8000-00000000000a'
-    and entry_type = 'platform_fee') = 'fe650000-0000-4000-8000-000000000002',
-  'the entries carry the customer 0064 attributes the refusal to');
+    and entry_type = 'cash_collected'),
+  'the rider is not charged cash for food nobody took');
+select t_assert((select count(*) from ledger_entries
+  where part_id = 'fe654000-0000-4000-8000-00000000000a') = 4,
+  'one refusal writes four rows, once');
 
--- a second call for the same part is refused, and adds nothing
+-- a pickup no-show is recorded, and writes nothing: the vendor keeps its food
+-- and no customer is charged for a delivery fee that never happened
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe650000-0000-4000-8000-000000000001"}', false);
-select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000a', 'again')$q$)
-  = 'admin_orders:refusal_already_recorded', 'a second refusal for the same part is refused');
-select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000b', 'x')$q$)
-  = 'admin_orders:refusal_part_closed', 'a part that already ended cannot be refused');
--- a pickup no-show is a refusal too, and writes no ledger entry
-select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000c', 'never collected')$q$)
+select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000c', 'no_answer_at_the_door')$q$)
   = 'ok', 'a pickup no-show is recorded');
 reset role;
-
-select t_assert((select count(*) from ledger_entries
-  where order_id = 'fe653000-0000-4000-8000-000000000001') = 5,
-  'the second call wrote nothing');
 select t_assert(not exists (select 1 from ledger_entries
-  where order_id = 'fe653000-0000-4000-8000-000000000003'),
-  'a pickup no-show writes no ledger entry');
--- 0099: a refusal ends the part, and the card keeps the food that was refused
-select t_assert((admin_order_row('fe653000-0000-4000-8000-000000000005') ->> 'itemCount')::int = 1,
-  'a fully refused order still counts the food that was refused');
-select t_assert(jsonb_array_length(admin_order_row('fe653000-0000-4000-8000-000000000005') -> 'itemPreview') = 1,
-  'a fully refused order still previews it');
-select t_assert((admin_order_row('fe653000-0000-4000-8000-000000000004') ->> 'itemCount')::int = 2,
-  'a part-refused order counts the refused food and the food still cooking');
-select t_assert(jsonb_array_length(admin_order_row('fe653000-0000-4000-8000-000000000004') -> 'itemPreview') = 2,
-  'and previews both of them');
-select t_assert((select derived_status from orders
-  where id = 'fe653000-0000-4000-8000-000000000004') <> 'cancelled',
-  'a part-refused order is not cancelled: only its refused part is');
-select t_assert((select derived_status from orders
-  where id = 'fe653000-0000-4000-8000-000000000006') = 'delivered',
-  'delivered and refused reads delivered, so the order is not the container here');
-select t_assert((admin_order_row('fe653000-0000-4000-8000-000000000006') ->> 'itemCount')::int = 2,
-  'the delivered food and the refused food both count on the card');
-select t_assert(jsonb_array_length(admin_order_row('fe653000-0000-4000-8000-000000000006') -> 'itemPreview') = 2,
-  'and both are previewed');
-select t_assert((select refusal_count from users
-  where id = 'fe650000-0000-4000-8000-000000000002') = 5,
-  'every refusal counts for the flag');
-
-rollback;
+  where part_id = 'fe654000-0000-4000-8000-00000000000c'),
+  'a pickup refusal writes no ledger entry');

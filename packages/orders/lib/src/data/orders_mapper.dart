@@ -138,9 +138,31 @@ abstract final class OrdersMapper {
       itemCount: _itemCount(parts),
       totalPiasters: _piasters(order['total_payable']),
       vendorCount: parts.length,
-      statusCode: (order['derived_status'] as String?) ?? 'delivered',
+      // an order the server has no derived status for has not been delivered:
+      // defaulting to 'delivered' turned a missing answer into the best possible
+      // one, which is the failure this branch exists to remove
+      statusCode: (order['derived_status'] as String?) ?? 'placed',
       cancelReason: _reason(order['cancel_reason']),
       lines: _reorderLines(parts),
+    );
+  }
+
+  /// The part's refusal decision, from the embedded part_outcomes row (0212).
+  /// PostgREST sends an embedded to-one relationship as an object and an empty
+  /// one as an empty list, so both shapes are read; anything else is no refusal.
+  static OrderPartRefusal? _refusal(Object? raw) {
+    final row = raw is List ? (raw.isEmpty ? null : raw.first) : raw;
+    if (row is! Map) return null;
+    final reason = row['reason_code'] as String?;
+    if (reason == null || reason.isEmpty) return null;
+    return OrderPartRefusal(
+      reasonCode: reason,
+      feePiasters: (row['fee_piasters'] as num?)?.toInt() ?? 0,
+      foodPiasters: (row['food_piasters'] as num?)?.toInt() ?? 0,
+      returnablePiasters: (row['returnable_piasters'] as num?)?.toInt() ?? 0,
+      payerFee: row['payer_fee'] as String?,
+      payerFood: row['payer_food'] as String?,
+      payerReturnable: row['payer_returnable'] as String?,
     );
   }
 
@@ -203,6 +225,7 @@ abstract final class OrdersMapper {
             itemCount: _itemCount([part]),
             totalPiasters: _piasters(part['items_total']),
             flow: flow((part['flow_code'] as String?) ?? '', steps),
+            refusal: _refusal(part['part_outcomes']),
             acceptedAt: _date(part['accepted_at']),
             events: [
               for (final e in events)

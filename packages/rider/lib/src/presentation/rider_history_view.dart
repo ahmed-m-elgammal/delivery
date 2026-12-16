@@ -169,6 +169,7 @@ class _HistoryRow extends StatelessWidget {
       'delivered' => (Icons.check_circle_outline_rounded, l10n.riderStatusDelivered),
       'cancelled' => (Icons.cancel_outlined, l10n.riderStatusCancelled),
       'rejected' => (Icons.block_rounded, l10n.riderStatusRejected),
+      'refused' => (Icons.block_rounded, l10n.riderStatusRefused),
       _ => (Icons.history_rounded, l10n.riderStatusOther),
     };
     final when = entry.at;
@@ -180,7 +181,15 @@ class _HistoryRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: AppIconSize.meta, color: scheme.onSurfaceVariant),
+            Icon(
+              icon,
+              size: AppIconSize.meta,
+              // a refused bag ended badly for the customer, so the icon says so
+              // rather than reading as one more finished job
+              color: entry.status == 'refused'
+                  ? scheme.error
+                  : scheme.onSurfaceVariant,
+            ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(

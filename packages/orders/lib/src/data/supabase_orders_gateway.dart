@@ -163,7 +163,12 @@ class SupabaseOrdersGateway implements OrdersGateway {
       'total_payable, payment_method, cancelled_at, cancel_reason, '
       'order_parts(id, vendor_id, flow_code, status_code, items_total, '
       'prep_time_min, accepted_at, cancellable_until, vendors(name), '
-      'order_items(variant_id, quantity, unit_price, line_total, options))';
+      'order_items(variant_id, quantity, unit_price, line_total, options), '
+      // the decision, not the status: a refused part is read from the row that
+      // says why and who paid (0212), and the customer policy on that table
+      // admits the order's own customer
+      'part_outcomes(reason_code, fee_piasters, food_piasters, '
+      'returnable_piasters, payer_fee, payer_food, payer_returnable))';
 
   @override
   Future<List<Map<String, dynamic>>> orders({int limit = 20}) async {
@@ -171,6 +176,10 @@ class SupabaseOrdersGateway implements OrdersGateway {
         .from('orders')
         .select(_orderColumns)
         .order('placed_at', ascending: false)
+        // the parts come back in a promised order, not in whatever order the
+        // server happened to build them (0217's headline names one bag)
+        .order('accepted_at', ascending: true, referencedTable: 'order_parts')
+        .order('id', ascending: true, referencedTable: 'order_parts')
         .limit(limit);
     return (rows as List).cast<Map<String, dynamic>>();
   }
@@ -181,6 +190,8 @@ class SupabaseOrdersGateway implements OrdersGateway {
         .from('orders')
         .select('$_orderColumns, order_events(status_code, part_id, at, actor_role)')
         .eq('id', orderId)
+        .order('accepted_at', ascending: true, referencedTable: 'order_parts')
+        .order('id', ascending: true, referencedTable: 'order_parts')
         .maybeSingle();
     return row;
   }

@@ -1,4 +1,13 @@
 {
+  "headlineBagNote": "بخصوص شنطة {vendor}",
+  "@headlineBagNote": {
+    "description": "Which bag the tracking headline names, when the order's parts are on different steps.",
+    "placeholders": {
+      "vendor": {
+        "type": "String"
+      }
+    }
+  },
   "activeOrderTitle": "طلب #{orderId} · {status}",
   "activeOrderMeta": "{vendors} · {items} · {payment}",
   "track": "تتبع",
@@ -100,5 +109,67 @@
   "helpWhatsAppMessage": "أهلاً، محتاج مساعدة في طلب رقم {orderId}",
   "trackingEmptyTitle": "مفيش طلب شغال",
   "trackingEmptyMessage": "الطلب الجاري هيظهر هنا",
-  "trackingEmptyAction": "رجوع"
+  "trackingEmptyAction": "رجوع",
+  "stepRefused": "اترفض من العميل",
+  "@stepRefused": {
+    "description": "Arabic: the customer refused it."
+  },
+  "refusalReasonWrongItem": "صنف غلط",
+  "@refusalReasonWrongItem": {
+    "description": "Arabic: the customer is spoken to."
+  },
+  "refusalReasonMissingItem": "كان فيه صنف ناقص",
+  "@refusalReasonMissingItem": {
+    "description": "Arabic: the customer is spoken to."
+  },
+  "refusalReasonDamaged": "الأكل كان تالف",
+  "@refusalReasonDamaged": {
+    "description": "Arabic: the customer is spoken to."
+  },
+  "refusalReasonColdOrNotAsDescribed": "بارد أو مش زي الوصف",
+  "@refusalReasonColdOrNotAsDescribed": {
+    "description": "Arabic: the customer is spoken to."
+  },
+  "refusalReasonLatePastPromise": "متأخر عن الميعاد",
+  "@refusalReasonLatePastPromise": {
+    "description": "Arabic: the customer is spoken to."
+  },
+  "refusalReasonChangedMind": "غيّرت رأيك",
+  "@refusalReasonChangedMind": {
+    "description": "Arabic: the customer is spoken to."
+  },
+  "refusalReasonNoAnswer": "محدش رد على الباب",
+  "@refusalReasonNoAnswer": {
+    "description": "Arabic: the customer is spoken to."
+  },
+  "refusalReasonWrongAddress": "العنوان كان غلط",
+  "@refusalReasonWrongAddress": {
+    "description": "Arabic: the customer is spoken to."
+  },
+  "refusalReasonRiderNeverArrived": "المندوب مجاش",
+  "@refusalReasonRiderNeverArrived": {
+    "description": "Arabic: the customer is spoken to."
+  },
+  "partRefusedReason": "مرفوض: {reason}",
+  "@partRefusedReason": {
+    "description": "Arabic: the customer is spoken to.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "partRefusedNoCharge": "متحسبش عليك حاجة عن الجزء ده.",
+  "@partRefusedNoCharge": {
+    "description": "Arabic: the customer is spoken to."
+  },
+  "partRefusedCharged": "اتحسب عليك {amount} عن الجزء ده.",
+  "@partRefusedCharged": {
+    "description": "Arabic: the customer is spoken to.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

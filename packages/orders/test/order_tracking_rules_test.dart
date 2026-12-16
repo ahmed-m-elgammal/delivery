@@ -197,7 +197,10 @@ void main() {
       expect(part.timeline.last.code, 'rejected');
     });
 
-    test('the headline is the slowest part still moving', () {
+    test('the headline is the bag still moving, the least advanced one', () {
+      // 0217: the headline says what is happening now and must never go
+      // backwards, so the bag furthest behind among those still moving leads;
+      // a stopped part never does.
       final detail = trackingDetail([
         partTracking(['placed', 'accepted', 'preparing', 'ready']),
         partTracking(['placed', 'accepted']),

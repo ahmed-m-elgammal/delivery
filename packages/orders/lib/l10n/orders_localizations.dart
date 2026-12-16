@@ -95,6 +95,12 @@ abstract class OrdersLocalizations {
     Locale('en'),
   ];
 
+  /// Which bag the tracking headline names, when the order's parts are on different steps.
+  ///
+  /// In en, this message translates to:
+  /// **'About your {vendor} bag'**
+  String headlineBagNote(String vendor);
+
   /// Active order card title
   ///
   /// In en, this message translates to:
@@ -494,6 +500,84 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get trackingEmptyAction;
+
+  /// The step a part ends at when the customer refused the food (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get stepRefused;
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong item'**
+  String get refusalReasonWrongItem;
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'An item was missing'**
+  String get refusalReasonMissingItem;
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'The food was damaged'**
+  String get refusalReasonDamaged;
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'Cold, or not as described'**
+  String get refusalReasonColdOrNotAsDescribed;
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'Late past the promised time'**
+  String get refusalReasonLatePastPromise;
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'You changed your mind'**
+  String get refusalReasonChangedMind;
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'No answer at the door'**
+  String get refusalReasonNoAnswer;
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong address'**
+  String get refusalReasonWrongAddress;
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'The rider never arrived'**
+  String get refusalReasonRiderNeverArrived;
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'Refused: {reason}'**
+  String partRefusedReason(String reason);
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'You were not charged for this part.'**
+  String get partRefusedNoCharge;
+
+  /// The customer refused part of their order (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'You were charged {amount} for this part.'**
+  String partRefusedCharged(String amount);
 }
 
 class _OrdersLocalizationsDelegate

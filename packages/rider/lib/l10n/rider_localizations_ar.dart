@@ -13,7 +13,23 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderRequestCooldown => 'تقدر تطلب تاني بعد يوم من رد الفريق';
 
   @override
+  String get riderRequestCodeLabel => 'كود الدخول';
+
+  @override
+  String get riderRequestCodeSection => 'معاك كود؟';
+
+  @override
+  String get riderRequestCodeSubmit => 'استخدم الكود';
+
+  @override
+  String get riderRequestCodeUnusable => 'الكود مش شغال. راجعه مع الفريق.';
+
+  @override
   String get riderRequestNotEligible => 'وضع المندوب متقفل. كلّم الدعم يرجّعوه';
+
+  @override
+  String get riderRequestRejectedCode =>
+      'طلبك اترفض، والكود مش هيغيّر ده. اطلب تاني أو كلّم الفريق.';
 
   @override
   String get riderRequestRefresh => 'اتأكد تاني';
@@ -589,18 +605,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
-  String get riderRequestCodeLabel => 'كود الدخول';
-
-  @override
-  String get riderRequestCodeSection => 'معاك كود؟';
-
-  @override
-  String get riderRequestCodeSubmit => 'استخدم الكود';
-
-  @override
-  String get riderRequestCodeUnusable => 'الكود مش شغال. راجعه مع الفريق.';
-
-  @override
   String get riderRequestLoadError => 'مقدرناش نحمّل طلبك';
 
   @override
@@ -608,10 +612,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderRequestNotApproved => 'ما اتوافقش على طلبك المرة دي';
-
-  @override
-  String get riderRequestRejectedCode =>
-      'طلبك اترفض، والكود مش هيغيّر ده. اطلب تاني أو كلّم الفريق.';
 
   @override
   String get riderRequestPendingBody =>
@@ -833,4 +833,64 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderWriteFailed => 'ما اتغيّرش. جرّب تاني';
+
+  @override
+  String get riderRefuseAction => 'العميل رفض الطلب';
+
+  @override
+  String get riderRefuseTitle => 'العميل رفض ليه؟';
+
+  @override
+  String get riderRefuseBody =>
+      'ده بينهي الطلب للشنطة دي وبيتسجل على العميل. مش هيتحسب عليك.';
+
+  @override
+  String get riderRefuseConfirmTitle => 'تسجّل إن العميل رفض؟';
+
+  @override
+  String riderRefuseConfirmBody(String reason) {
+    return 'السبب: $reason. الطلب بيخلص هنا، وتقدر تقفل الشيفت أو تاخد اللي بعده. مش هينفع ترجع فيه.';
+  }
+
+  @override
+  String get riderRefuseKeep => 'مش دلوقتي';
+
+  @override
+  String get riderRefuseConfirm => 'أيوه، سجّلها';
+
+  @override
+  String get riderRefuseAlreadyRecorded => 'في رفض متسجل على الطلب ده خلاص.';
+
+  @override
+  String get riderRefuseNotAllowed => 'السبب ده مش بيتسجل من هنا.';
+
+  @override
+  String get riderStatusRefused => 'مرفوض';
+
+  @override
+  String get riderRefuseWrongItem => 'صنف غلط';
+
+  @override
+  String get riderRefuseMissingItem => 'فيه صنف ناقص';
+
+  @override
+  String get riderRefuseDamaged => 'الأكل تالف';
+
+  @override
+  String get riderRefuseColdOrNotAsDescribed => 'بارد أو مش زي الوصف';
+
+  @override
+  String get riderRefuseLatePastPromise => 'متأخر عن الميعاد';
+
+  @override
+  String get riderRefuseChangedMind => 'العميل غيّر رأيه';
+
+  @override
+  String get riderRefuseNoAnswer => 'محدش رد على الباب';
+
+  @override
+  String get riderRefuseWrongAddress => 'العنوان غلط';
+
+  @override
+  String get riderRefuseRiderNeverArrived => 'أنا مجتش';
 }

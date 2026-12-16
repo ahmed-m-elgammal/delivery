@@ -2,8 +2,17 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
+import '../domain/rider_refusal.dart';
 
-enum RiderStepProblem { none, wrongStep, notYours, afterPickup, failed }
+enum RiderStepProblem {
+  none,
+  wrongStep,
+  notYours,
+  afterPickup,
+  failed,
+  alreadyRefused,
+  refusalNotAllowed,
+}
 
 /// One order screen: the card, its single next-step button, and the way to hand
 /// the order back. One tap is one call; while it runs the button is busy and a
@@ -17,6 +26,7 @@ class RiderOrderViewModel extends ChangeNotifier {
   bool _changed = false;
   bool _dropped = false;
   bool _refusedPastPickup = false;
+  bool _refused = false;
   bool _disposed = false;
   RiderStepProblem _problem = RiderStepProblem.none;
 
@@ -29,10 +39,30 @@ class RiderOrderViewModel extends ChangeNotifier {
   /// The order is no longer his: the screen closes and the list reloads.
   bool get dropped => _dropped;
 
+  /// The customer refused the food and it is recorded: the screen closes and
+  /// the list reloads, the same as a dropped order.
+  bool get refused => _refused;
+
   RiderStepProblem get problem => _problem;
 
   /// The step the button takes, or null when the bag has none.
   String? get nextAction => nextRiderAction(_order.status);
+
+  /// Whether the customer can refuse this bag right now: the rider is at the
+  /// door with the food (0214). Before pickup there is nothing to refuse, and
+  /// after a refusal there is nothing left to record.
+  ///
+  /// A problem of any kind also closes it, and that is the point of the last
+  /// term: after a failed step the screen still holds the card it loaded, so a
+  /// bag cancelled underneath the rider would keep offering a refusal the
+  /// server can only reject. wrongStep means someone moved the bag, notYours
+  /// means it is not his to refuse, and failed means the state is unknown -
+  /// none of those is a state to offer a control in. Same rule as [canDrop]
+  /// twelve lines up: the client never draws an action that cannot succeed.
+  bool get canRefuse =>
+      !_busy && !_refused && !_dropped &&
+      _problem == RiderStepProblem.none &&
+      refusalAllowedStatuses.contains(_order.status);
 
   /// Whether the way out of this order is still open (0155). The client uses
   /// the same rule the server enforces, so it never offers a control that can
@@ -115,6 +145,39 @@ class RiderOrderViewModel extends ChangeNotifier {
       // action goes away and the line that replaces it says why
       _problem = RiderStepProblem.afterPickup;
       _refusedPastPickup = true;
+      _changed = true;
+    } on NotYourOrderException {
+      _problem = RiderStepProblem.notYours;
+      _changed = true;
+    } catch (_) {
+      _problem = RiderStepProblem.failed;
+    } finally {
+      _busy = false;
+    }
+    if (!_disposed) notifyListeners();
+    return done;
+  }
+
+  /// Records that the customer refused the food, with the reason he picked.
+  /// True when the server took it.
+  Future<bool> refuse(String reasonCode) async {
+    if (_busy || !canRefuse) return false;
+    _busy = true;
+    _problem = RiderStepProblem.none;
+    notifyListeners();
+    var done = false;
+    try {
+      await _actions.refuse(_order.partId, reasonCode);
+      _refused = true;
+      _changed = true;
+      done = true;
+    } on RefusalAlreadyRecordedException {
+      _problem = RiderStepProblem.alreadyRefused;
+      _changed = true;
+    } on RefusalReasonNotAllowedException {
+      _problem = RiderStepProblem.refusalNotAllowed;
+    } on WrongStepException {
+      _problem = RiderStepProblem.wrongStep;
       _changed = true;
     } on NotYourOrderException {
       _problem = RiderStepProblem.notYours;

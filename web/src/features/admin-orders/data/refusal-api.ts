@@ -1,5 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { refusalFailureFor, type OrderPart, type RefusalResult } from '../domain/refusal.ts';
+import {
+  refusalFailureFor,
+  type OrderPart,
+  type RefusalReason,
+  type RefusalResult,
+} from '../domain/refusal.ts';
 import { parseOrderRow } from './order-row.ts';
 import type { AdminOrderRow } from '../domain/orders.ts';
 
@@ -34,11 +39,34 @@ export function createRefusalApi(client: SupabaseClient) {
       if (error) throw new Error(error.message);
       return parseParts((data ?? []) as unknown as PartRow[]);
     },
-    async record(partId: string, reason: string): Promise<RefusalResult> {
-      const trimmed = reason.trim();
+    /** The reasons an admin may record, from the policy the server holds (0215). */
+    async reasons(): Promise<RefusalReason[]> {
+      const { data, error } = await client.rpc('admin_refusal_policy');
+      if (error) throw new Error(refusalFailureFor(error));
+      const rows = ((data as { reasons?: unknown[] } | null)?.reasons ?? []) as Array<{
+        code?: string;
+        name?: { ar?: string; en?: string };
+        actors?: string[];
+      }>;
+      return rows
+        .filter((row) => (row.actors ?? []).includes('admin'))
+        .map((row) => ({
+          code: row.code ?? '',
+          nameAr: row.name?.ar ?? row.name?.en ?? '',
+          nameEn: row.name?.en ?? row.name?.ar ?? '',
+          actors: row.actors ?? [],
+        }));
+    },
+    /**
+     * admin_record_refusal (0215) takes p_part_id, p_reason_code and p_note. It
+     * used to take free text as p_reason; sending that name now is PGRST202 and
+     * the panel recorded nothing while showing a generic failure.
+     */
+    async record(partId: string, reasonCode: string, note: string): Promise<RefusalResult> {
       const { error } = await client.rpc('admin_record_refusal', {
         p_part_id: partId,
-        p_reason: trimmed === '' ? null : trimmed,
+        p_reason_code: reasonCode,
+        p_note: note.trim() === '' ? null : note.trim(),
       });
       return error ? { ok: false, reason: refusalFailureFor(error) } : { ok: true };
     },

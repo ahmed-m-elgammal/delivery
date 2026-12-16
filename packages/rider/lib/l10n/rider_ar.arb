@@ -219,27 +219,27 @@
     "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderSwipePickedUp": {
-  "@riderLocationDenied": {
-    "description": "Arabic: Egyptian, the rider is spoken to."
-  },
-  "@riderLocationOpenSettings": {
-    "description": "Arabic: Egyptian, the rider is spoken to."
-  },
-  "@riderLocationSheetBody": {
-    "description": "Arabic: Egyptian, the rider is spoken to."
-  },
-  "@riderLocationSheetContinue": {
-    "description": "Arabic: Egyptian, the rider is spoken to."
-  },
-  "@riderLocationSheetTitle": {
-    "description": "Arabic: Egyptian, the rider is spoken to."
-  },
-  "@riderLocationSharing": {
-    "description": "Arabic: Egyptian, the rider is spoken to."
-  },
-  "@riderLocationSharingOpen": {
-    "description": "Arabic: Egyptian, the rider is spoken to."
-  },
+    "@riderLocationDenied": {
+      "description": "Arabic: Egyptian, the rider is spoken to."
+    },
+    "@riderLocationOpenSettings": {
+      "description": "Arabic: Egyptian, the rider is spoken to."
+    },
+    "@riderLocationSheetBody": {
+      "description": "Arabic: Egyptian, the rider is spoken to."
+    },
+    "@riderLocationSheetContinue": {
+      "description": "Arabic: Egyptian, the rider is spoken to."
+    },
+    "@riderLocationSheetTitle": {
+      "description": "Arabic: Egyptian, the rider is spoken to."
+    },
+    "@riderLocationSharing": {
+      "description": "Arabic: Egyptian, the rider is spoken to."
+    },
+    "@riderLocationSharingOpen": {
+      "description": "Arabic: Egyptian, the rider is spoken to."
+    },
     "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "riderAccountEntry": "حسابي",
@@ -477,5 +477,86 @@
   "riderVendorSection": "استلم من",
   "riderVersion": "الإصدار {version}",
   "riderWhatsapp": "واتساب",
-  "riderWriteFailed": "ما اتغيّرش. جرّب تاني"
+  "riderWriteFailed": "ما اتغيّرش. جرّب تاني",
+  "riderRefuseAction": "العميل رفض الطلب",
+  "@riderRefuseAction": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseTitle": "العميل رفض ليه؟",
+  "@riderRefuseTitle": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseBody": "ده بينهي الطلب للشنطة دي وبيتسجل على العميل. مش هيتحسب عليك.",
+  "@riderRefuseBody": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseConfirmTitle": "تسجّل إن العميل رفض؟",
+  "@riderRefuseConfirmTitle": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseConfirmBody": "السبب: {reason}. الطلب بيخلص هنا، وتقدر تقفل الشيفت أو تاخد اللي بعده. مش هينفع ترجع فيه.",
+  "@riderRefuseConfirmBody": {
+    "description": "Arabic: Egyptian, the rider is spoken to.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "riderRefuseKeep": "مش دلوقتي",
+  "@riderRefuseKeep": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseConfirm": "أيوه، سجّلها",
+  "@riderRefuseConfirm": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseAlreadyRecorded": "في رفض متسجل على الطلب ده خلاص.",
+  "@riderRefuseAlreadyRecorded": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseNotAllowed": "السبب ده مش بيتسجل من هنا.",
+  "@riderRefuseNotAllowed": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderStatusRefused": "مرفوض",
+  "@riderStatusRefused": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseWrongItem": "صنف غلط",
+  "@riderRefuseWrongItem": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseMissingItem": "فيه صنف ناقص",
+  "@riderRefuseMissingItem": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseDamaged": "الأكل تالف",
+  "@riderRefuseDamaged": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseColdOrNotAsDescribed": "بارد أو مش زي الوصف",
+  "@riderRefuseColdOrNotAsDescribed": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseLatePastPromise": "متأخر عن الميعاد",
+  "@riderRefuseLatePastPromise": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseChangedMind": "العميل غيّر رأيه",
+  "@riderRefuseChangedMind": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseNoAnswer": "محدش رد على الباب",
+  "@riderRefuseNoAnswer": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseWrongAddress": "العنوان غلط",
+  "@riderRefuseWrongAddress": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderRefuseRiderNeverArrived": "أنا مجتش",
+  "@riderRefuseRiderNeverArrived": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  }
 }

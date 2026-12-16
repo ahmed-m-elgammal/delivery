@@ -108,10 +108,18 @@ export interface StatusStepRow {
  * The status_steps table holds one list per flow (delivery, own rider,
  * pickup). The screens need one list of codes: a code takes the earliest
  * position it has in any flow, and is final if any flow ends on it.
+ *
+ * These codes become the orders list's status filter, and that filter reads
+ * `orders.derived_status`. derive_order_status (0026:12-34) only ever returns a
+ * normal step or 'cancelled': a part's own terminal step collapses into
+ * 'cancelled' there. So a part-level ending such as 'refused' (0212) or
+ * 'rejected' is left out - offering it would be a chip that always finds
+ * nothing, because no order ever carries that word.
  */
 export function mergeSteps(rows: StatusStepRow[]): OrderStatusStep[] {
   const byCode = new Map<string, StatusStepRow>();
   for (const row of rows) {
+    if (row.code !== 'cancelled' && (row.kind === 'cancel' || row.kind === 'reject')) continue;
     const seen = byCode.get(row.code);
     if (!seen) byCode.set(row.code, { ...row });
     else
