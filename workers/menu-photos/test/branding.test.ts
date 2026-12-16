@@ -199,7 +199,7 @@ test('anyone can read a stored logo at /brand, and the menu photo route will not
   const read = await worker.fetch(new Request(`https://w.test/brand/${up.key.replace(/^brands\//, '')}`), env());
   assert.equal(read.status, 200);
   assert.equal(read.headers.get('content-type'), 'image/png');
-  assert.equal(read.headers.get('cache-control'), 'public, max-age=86400');
+  assert.equal(read.headers.get('cache-control'), 'public, max-age=31536000, immutable');
   assert.deepEqual(new Uint8Array(await read.arrayBuffer()), new Uint8Array([7, 8]));
 
   // the key pattern is the fence on a route that carries no token, and the two

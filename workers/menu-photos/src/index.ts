@@ -57,12 +57,12 @@ export default {
     // stored object menus/<vendor>/<file>, and only a key the gateway itself
     // would have written is served (photos.ts)
     if (request.method === 'GET' && path.startsWith('/menu/')) {
-      return readPublic(env, `menus/${decodeURIComponent(path.slice('/menu/'.length))}`);
+      return readPublic(env, request, `menus/${decodeURIComponent(path.slice('/menu/'.length))}`);
     }
     // the customer app's read of a logo or cover: /brand/<vendor>/<file> is the
     // stored object brands/<vendor>/<file>
     if (request.method === 'GET' && path.startsWith('/brand/')) {
-      return readPublic(env, `brands/${decodeURIComponent(path.slice('/brand/'.length))}`);
+      return readPublic(env, request, `brands/${decodeURIComponent(path.slice('/brand/'.length))}`);
     }
     // the owner's own picture, for the confirm and cleanup steps of the
     // dashboard: /branding/<key> is the stored object brands/<vendor>/<file>
