@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../domain/auth_exceptions.dart';
+import 'apple_id_token_exchange.dart';
+import 'apple_id_token_source.dart';
 import 'auth_backend.dart';
 import 'auth_config.dart';
 import 'google_id_token_source.dart';
@@ -17,12 +19,21 @@ import 'supabase_auth_gateway.dart';
 /// path needs the project's switch read first. The rule itself is
 /// [ProviderGate], unit tested on its own.
 class SupabaseAuthBackend implements AuthBackend {
-  SupabaseAuthBackend(this._auth, {this.googleNative, this.providerGate});
+  SupabaseAuthBackend(
+    this._auth, {
+    this.googleNative,
+    this.appleNative,
+    this.providerGate,
+  });
 
   final sb.GoTrueClient _auth;
 
   /// Native Google sign-in; null falls back to the browser page.
   final GoogleIdTokenSource? googleNative;
+
+  /// The system Apple sheet and its identity token; null everywhere but iOS
+  /// and macOS, where it falls back to the Supabase page.
+  final AppleIdTokenSource? appleNative;
 
   /// Refuses a provider page the project has switched off, so that failure
   /// shows on the login screen instead of looking like a dismissed sheet.
@@ -41,10 +52,20 @@ class SupabaseAuthBackend implements AuthBackend {
             webClientId.isNotEmpty
         ? NativeGoogleIdTokenSource(serverClientId: webClientId)
         : null;
+    // Apple's sheet is a system sheet: it exists only on Apple's platforms.
+    // kIsWeb is checked first because a browser on an iPhone reports iOS as
+    // its platform, and the web build has no AuthenticationServices to call.
+    final appleNative =
+        !kIsWeb &&
+            (defaultTargetPlatform == TargetPlatform.iOS ||
+                defaultTargetPlatform == TargetPlatform.macOS)
+        ? const NativeAppleIdTokenSource()
+        : null;
     return SupabaseAuthGateway(
       SupabaseAuthBackend(
         sb.Supabase.instance.client.auth,
         googleNative: native,
+        appleNative: appleNative,
         providerGate: ProviderGate(
           SupabaseProviderAvailability(url: url, publishableKey: publishableKey),
         ),
@@ -70,6 +91,22 @@ class SupabaseAuthBackend implements AuthBackend {
       // Android signs in through the picker or not at all: Ali's call on
       // 14 Dec 2026, no browser page on that platform (docs/google-sign-in.md).
       return _signInWithGoogleToken(native);
+    }
+    final apple = appleNative;
+    if (provider == SocialProvider.apple && apple != null) {
+      // Apple's own sheet: no page opens, so there is nothing for the browser
+      // path's gate to protect, but the server still verifies the token and
+      // still refuses a provider that is switched off. It is asked here so the
+      // screen can say which provider is missing instead of a sheet that
+      // closes and does nothing.
+      final appleGate = providerGate;
+      if (appleGate != null && !await appleGate.allows(SocialProvider.apple)) {
+        throw const AuthProviderDisabled();
+      }
+      // the sheet and the token exchange happen in the app, so there is no
+      // page to open: true means the session already exists
+      await _signInWithAppleToken(apple);
+      return true;
     }
     // a browser page for a provider the project has switched off would answer
     // 400 in the tab and never come back, so it is refused here instead
@@ -104,6 +141,18 @@ class SupabaseAuthBackend implements AuthBackend {
     } on sb.AuthException {
       throw const AuthFailed();
     }
+  }
+
+  Future<void> _signInWithAppleToken(AppleIdTokenSource source) {
+    return AppleIdTokenSignIn(
+      source,
+      ({required String idToken, required String nonce}) =>
+          _auth.signInWithIdToken(
+            provider: sb.OAuthProvider.apple,
+            idToken: idToken,
+            nonce: nonce,
+          ),
+    ).run();
   }
 
   @override

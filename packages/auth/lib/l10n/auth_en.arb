@@ -8,6 +8,8 @@
   "@taglineLatin": {"description": "Brand tagline in Latin script, shown on login in both locales"},
   "signInFailed": "Sign-in didn't go through. Please try again.",
   "@signInFailed": {"description": "Shown above the sign-in buttons when Apple or Google sign-in fails"},
+  "signInAppleNotEnabled": "Apple sign-in isn't switched on yet. Please use another way in.",
+  "@signInAppleNotEnabled": {"description": "Shown instead of the generic failure line when the auth server has the Apple provider switched off"},
   "continueWithApple": "Continue with Apple",
   "@continueWithApple": {"description": "Apple sign-in button label"},
   "continueWithGoogle": "Continue with Google",

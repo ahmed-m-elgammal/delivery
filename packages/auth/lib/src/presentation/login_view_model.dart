@@ -19,6 +19,7 @@ class LoginViewModel extends ChangeNotifier {
   LoginOutcome? _outcome;
   LoginOutcome? _pending;
   bool _failed = false;
+  bool _providerDisabled = false;
   bool _disposed = false;
 
   @override
@@ -39,6 +40,12 @@ class LoginViewModel extends ChangeNotifier {
   /// dismissed sheet is not a failure.
   bool get failed => _failed;
 
+  /// True when the failure was the provider being switched off on the auth
+  /// server. The screen names the provider then: telling someone their
+  /// sign-in "didn't go through" when nothing on their side can change it
+  /// sends them round the same loop again.
+  bool get providerDisabled => _providerDisabled;
+
   /// The sign-in option currently in flight, so only its button spins.
   LoginOutcome? get pending => _pending;
 
@@ -56,6 +63,7 @@ class LoginViewModel extends ChangeNotifier {
     _loading = true;
     _pending = outcome;
     _failed = false;
+    _providerDisabled = false;
     _emit();
     try {
       await switch (outcome) {
@@ -66,6 +74,9 @@ class LoginViewModel extends ChangeNotifier {
       _outcome = outcome;
     } on AuthCancelled {
       // the user closed the sheet: stay on the screen, say nothing
+    } on AuthProviderDisabled {
+      _failed = true;
+      _providerDisabled = true;
     } on Exception {
       // TODO(0.30): report the error to Sentry once it is wired.
       _failed = true;
