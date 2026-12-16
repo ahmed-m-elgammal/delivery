@@ -97,9 +97,14 @@ General > Enable access policy (it covers preview deployments and not the
 Until it is switched on, a preview URL is readable by anyone who guesses the
 branch name.
 
-## Open decisions for Ali
+## Decisions behind this build
 
-- Sign-in method: the app rule is Google or Apple only; this build shows email
-  and password for a shared restaurant tablet.
-- The wireframe shows English with an Arabic mirror; this build is Arabic-first
-  with an English switch.
+Both questions this file used to leave open for Ali have been answered.
+
+- Sign-in is email and password for the vendor dashboard. The Google-or-Apple
+  rule was written for the customer and rider app and does not apply here: a
+  shared restaurant tablet signs in with an email and a password, and the field
+  asks for an email, not a phone number.
+- The build is Arabic-first with an English switch and a full right-to-left
+  mirror. The wireframe is drawn in English and every label comes from both
+  translation files.
