@@ -310,3 +310,28 @@ export function IconShield(props: IconProps) {
     </Glyph>
   );
 }
+export function IconSearch(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </Glyph>
+  );
+}
+
+export function IconPlus(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </Glyph>
+  );
+}
+
+export function IconInfo(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5M12 8.2v.1" />
+    </Glyph>
+  );
+}

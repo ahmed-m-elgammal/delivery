@@ -1,98 +1,103 @@
 /* Admin settlements. Sizes, colors and radii come from tokens only. */
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg);
-  max-width: var(--content-max-width);
-  width: 100%;
-  margin-inline: auto;
-}
-
-.headerRow {
+/* The tab row and the screen's refresh sit on one line, so the section below
+   starts with the table instead of a band of empty space. */
+.tabsRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-sm);
+  gap: var(--space-md);
+}
+
+.tabsGrow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.listSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-md) var(--space-2xs);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.name {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.meta {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
+
+.balance {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The balance that runs the other way is the one Marketak pays out, so it is
+   the only figure on the row that carries colour. */
+.balanceOut {
+  color: var(--color-error);
+  font-weight: var(--weight-bold);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
 }
 
 .note,
 .formHint {
   margin: 0;
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-secondary);
   font-size: var(--text-body);
 }
 
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
+/* ---- the sheet ------------------------------------------------------- */
 
-.list {
+.balanceLine {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  justify-content: space-between;
   gap: var(--space-sm);
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
-  background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-.identity {
-  display: flex;
-  flex: 1 1 var(--form-max-width);
-  flex-direction: column;
-  gap: var(--space-2xs);
-}
-
-.name {
-  font-size: var(--text-body-lg);
-  font-weight: var(--weight-bold);
-}
-
-.meta {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-}
-
-.balance,
-.entryAmount {
+  padding-block-end: var(--space-sm);
+  border-block-end: var(--hairline) solid var(--color-chrome-line);
+  font-size: var(--text-title);
   font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
 }
 
-.detail {
-  display: flex;
-  flex: 1 1 100%;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding-top: var(--space-md);
-  border-top: var(--hairline) solid var(--color-border);
+.balanceLabel {
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+  color: var(--color-chrome-text-muted);
 }
 
-.detailTitle {
+.statementTitle {
   margin: 0;
-  font-size: var(--text-body-lg);
+  font-size: var(--text-section);
+  font-weight: var(--weight-strong);
 }
 
 .form {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  max-width: var(--form-max-width);
 }
 
 .formActions {
@@ -119,32 +124,60 @@
   font-size: var(--text-body);
 }
 
+.dayRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+
+.dayField {
+  flex: 1 1 auto;
+  max-width: var(--settings-field-width);
+}
+
 .statement {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .entry {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
   gap: var(--space-md);
-  padding-block: var(--space-xs);
-  border-bottom: var(--hairline) solid var(--color-border);
+  padding-block: var(--space-sm);
+  border-block-end: var(--hairline) solid var(--color-chrome-line);
+}
+
+.entry:last-child {
+  border-block-end: none;
 }
 
 .entryHead {
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
+  min-width: 0;
 }
 
-/* mirrors --phone-breakpoint */
+.entryAmount {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+/* mirrors --phone-breakpoint: on a phone the account, its balance, which way
+   the money moves and the one action are the row */
 @media (max-width: 719px) {
-  .page {
-    padding-inline: var(--space-md);
+  .listSection {
+    padding: var(--space-sm);
+  }
+
+  .listSection table th:nth-child(4),
+  .listSection table td:nth-child(4) {
+    display: none;
   }
 }

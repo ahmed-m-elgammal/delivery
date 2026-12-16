@@ -16,9 +16,9 @@ export function EmptyState({
 }) {
   return (
     <div className={styles.emptyState}>
-      {icon}
+      {icon ? <span className={styles.emptyIcon}>{icon}</span> : null}
       <span className={styles.emptyTitle}>{title}</span>
-      {hint ? <span>{hint}</span> : null}
+      {hint ? <span className={styles.emptyHint}>{hint}</span> : null}
       {action ? <div className={styles.emptyAction}>{action}</div> : null}
     </div>
   );

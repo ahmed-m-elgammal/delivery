@@ -25,4 +25,7 @@ export const arVendorsPlain: Record<string, string> = {
   'admin.plain.vendors.hint.busy': 'شغّال بس واقف عن الطلبات الجديدة دلوقتي.',
   'admin.plain.vendors.hint.draft': 'لسه مش ظاهر، العملاء مش شايفينه.',
   'admin.plain.vendors.hint.suspended': 'مش على التطبيق لحد ما ترجّعه.',
+  'admin.vendors.manage': 'إدارة',
+  'admin.vendors.manageHint': 'الحساب اللي المحل شغّال عليه، وهل بيستقبل طلبات',
+  'admin.vendors.ownerLinked': 'المحل ده ليه حساب مالك بالفعل.',
 };

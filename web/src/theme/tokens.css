@@ -51,6 +51,7 @@
   --board-column-min-width: 200px;
   /* charts (dashboard only) */
   --chart-height: 180px;
+  --chart-height-main: 320px;
   --chart-label-width: 160px;
   --board-sheet-width: 520px;
   --z-sheet: 50;
@@ -58,6 +59,7 @@
   --insights-chart-height: 140px;
   --insights-stat-min-width: 140px;
   --letter-spacing-caps: 0.08em;
+  --letter-spacing-none: 0;
   --letter-spacing-tight: 0.02em;
   --alert-pulse-spread: 6px;
   --focus-ring: 3px;
@@ -80,6 +82,7 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-bold: 700;
+  --weight-strong: 700;
 
   /* elevation */
   --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.06), 0 8px 24px rgba(28, 25, 23, 0.04);
@@ -114,6 +117,10 @@
   /* scrim behind the phone drawer */
   --color-scrim: rgb(28 25 23 / 0.45);
 
+  /* Arabic reads smaller than Latin at the same size, and its dots and marks
+     need more room above and below the line (rtl.md). */
+  --leading-arabic: 1.7;
+
   /* motion */
   --duration-fast: 120ms;
   --duration-pulse: 1600ms;
@@ -122,4 +129,99 @@
 
   /* decorative brand gradient (accent -> primary, brand-v1.md) */
   --gradient-brand: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+
+  /* ---- dashboard chrome (this dashboard only) --------------------------
+     The console is neutral-first: white surfaces, neutral hairlines, and
+     brand crimson kept for actions, the active row and the one signal that
+     needs acting on. These four neutrals belong to the dashboard alone:
+     docs/design/tokens.json and the Flutter app keep their palette
+     (Ali, 15 Dec 2026: dashboard only). Every text token here still clears
+     WCAG AA on the surfaces it is used on: chromeTextMuted is 5.2:1 on the
+     softest of them. */
+  /* A warm grey ramp, not cream paper: the app chose neutral surfaces and the
+     console keeps that, only warmed enough to belong with the crimson. The
+     hairlines are the ink at 8%, which is what a hairline is. */
+  --color-chrome-bg: var(--color-background);
+  --color-chrome-card: var(--color-surface);
+  --color-chrome-line: var(--color-border);
+  --color-chrome-line-strong: var(--color-border);
+  --color-chrome-fill: var(--color-surface-alt);
+  --color-chrome-fill-soft: var(--color-surface-alt);
+  --color-chrome-text: var(--color-text-primary);
+  --color-chrome-text-secondary: var(--color-text-secondary);
+  --color-chrome-text-muted: var(--color-text-secondary);
+
+  /* ---- console sizes and type scale ---------------------------------- */
+  --text-page: var(--text-title);
+  --text-section: var(--text-body-lg);
+  --text-section-lg: var(--text-body-lg);
+  --text-metric: var(--text-headline);
+  --text-metric-lead: var(--text-stat);
+  --text-micro: var(--text-caption);
+  --leading-snug: var(--leading-tight);
+  --control-height: var(--tap-target);
+  --control-height-sm: var(--tap-target);
+  --control-radius: var(--radius-md);
+  --control-padding: var(--space-lg);
+  --nav-row-height: var(--tap-target);
+  --brand-mark-size: var(--brand-mark-sm);
+  --sheet-width: 440px;
+  --empty-icon-size: 44px;
+  --shadow-panel: var(--shadow-card);
+  --shadow-sticky: 0 1px 0 rgba(28, 25, 23, 0.06);
+}
+
+/* ---- admin surface only ------------------------------------------------
+   The console's own scale. The vendor dashboard keeps every value above; the
+   admin shell sets data-surface="admin" on its wrapper, and only the rules
+   under that attribute (and these tokens) change. */
+[data-surface='admin'] {
+  --text-page: 28px;
+  --text-section: 15px;
+  --text-section-lg: 17px;
+  --text-metric: 30px;
+  --text-metric-lead: 34px;
+  --text-micro: 12px;
+  --text-caption: 13px;
+  --leading-snug: 1.35;
+  --control-height: 40px;
+  --control-height-sm: 32px;
+  --control-radius: var(--radius-sm);
+  --control-padding: var(--space-md);
+  /* Rail density: all 18 destinations fit at 900px, and the fade says so
+     when a shorter window cannot (Ali, 15 Dec). */
+  --nav-row-height: 30px;
+  --nav-row-gap: 1px;
+  --nav-group-pad-top: 8px;
+  --nav-group-pad-bottom: 2px;
+  --nav-group-size: 11px;
+  --rail-fade: 18px;
+  --brand-mark-size: var(--icon-button-size);
+  --weight-bold: 600;
+  --weight-strong: 500;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --shadow-panel: 0 1px 2px rgba(28, 25, 23, 0.04), 0 1px 1px rgba(28, 25, 23, 0.03);
+  --color-chrome-bg: #F5F4F2;
+  --color-chrome-card: #FFFFFF;
+  --color-chrome-line: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+  --color-chrome-line-strong: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  --color-chrome-fill: #ECEAE6;
+  --color-chrome-fill-soft: #F7F6F4;
+  --color-chrome-text: #1C1917;
+  --color-chrome-text-secondary: #57534E;
+  --color-chrome-text-muted: #6E6862;
+}
+
+/* Arabic reads smaller than Latin at the same size, and its dots and marks
+   need more room above and below the line (rtl.md). Arabic has no capitals and
+   tracking pulls its joined letters apart, so tracking is 0. */
+[data-surface='admin'][dir='rtl'],
+[dir='rtl'] [data-surface='admin'] {
+  --text-body: 15px;
+  --text-body-lg: 17px;
+  --text-caption: 13px;
+  --leading-body: var(--leading-arabic);
+  --letter-spacing-caps: 0;
+  --letter-spacing-tight: 0;
 }

@@ -11,8 +11,6 @@ export const EXCEPTIONS = new Map([
   ['admin.stuck.count', '«متعطل دلوقتي: {count}»: a figure on its own; the card title carries the noun.'],
   ['insights.soldCount', '«اتباع {count}»: the item line carries the noun, so none follows the count.'],
   ['admin.money.settle.ofAll', '«من {all}»: a position in an of-all pair; the tile label carries the noun.'],
-  ['admin.plain.customers.lead', '«{shown} من {totalCustomers}»: a page position; the noun follows the total, which is routed.'],
-  ['admin.plain.customers.leadNone', '«{shown} من {totalCustomers}»: the same page position.'],
   ['admin.analytics.cash.atRiskHint', '«{hours} س»: a duration with its unit; «س» does not inflect for count.'],
   ['admin.analytics.cash.age', '«{hours} س»: the same unit, does not inflect.'],
   ['admin.orders.elapsedMinutes', '«{minutes} د»: a duration with its unit; «د» does not inflect.'],

@@ -11,6 +11,8 @@ interface DayRow {
   sales: number;
   fees: number;
   income: number;
+  vendor_discount?: number;
+  promo_cost?: number;
 }
 
 interface OverviewRow {
@@ -28,6 +30,9 @@ const figures = (row: DayRow): DayFigures => ({
   salesPiasters: Number(row.sales),
   feesPiasters: Number(row.fees),
   incomePiasters: Number(row.income),
+  // 0193 added these; an older server simply omits them and they read as zero.
+  vendorDiscountPiasters: Number(row.vendor_discount ?? 0),
+  promoCostPiasters: Number(row.promo_cost ?? 0),
 });
 
 /** The server returns one row per Cairo day, newest first. */

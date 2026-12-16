@@ -27,6 +27,8 @@ export const en: Record<string, string> = {
   'common.switchLanguage': 'العربية',
   'common.switchLanguageLabel': 'Switch the language to Arabic',
   'common.signOut': 'Sign out',
+  'common.close': 'Close',
+  'common.moreActions': 'More actions',
 
   'nav.section': 'Vendor dashboard',
   'nav.liveOrders': 'Live orders',

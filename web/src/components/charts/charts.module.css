@@ -327,3 +327,156 @@
     grid-column: 1 / -1;
   }
 }
+
+/* ---- admin surface only --------------------------------------------
+   The rules above are the vendor dashboard's, untouched. Everything
+   below re-applies the console look under [data-surface='admin'], the
+   attribute the admin shell sets and no other screen does. */
+
+:global([data-surface='admin']) .figureMain {
+  --chart-height: var(--chart-height-main);
+}
+
+:global([data-surface='admin']) .grid {
+  stroke: var(--color-chrome-line);
+  stroke-width: var(--hairline);
+}
+
+:global([data-surface='admin']) .area {
+  /* A neutral wash under the crimson line: the one colour that means trouble
+     should not also be the fill of every chart (Ali, 15 Dec). */
+  fill: var(--color-chrome-text-muted);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
+:global([data-surface='admin']) .summary {
+  margin: 0;
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-surface='admin']) .gridValues {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--chart-height);
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+:global([data-surface='admin']) .axis {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 0;
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-surface='admin']) .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
+
+:global([data-surface='admin']) .swatch {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-sm);
+}
+
+:global([data-surface='admin']) .barRow {
+  display: grid;
+  grid-template-columns: minmax(0, var(--chart-label-width)) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-body);
+  min-height: var(--control-height-sm);
+}
+
+:global([data-surface='admin']) .barTrack {
+  display: block;
+  height: var(--space-xs);
+  background: var(--color-chrome-fill);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+/* A ranking has one leader: the largest row carries the accent, the rest step
+   down through the neutral inks, each lighter than the row above it, so the
+   order reads without a dozen accents. */
+:global([data-surface='admin']) .barFill {
+  background: var(--color-chrome-line);
+}
+
+:global([data-surface='admin']) .barRow[data-rank='1'] .barFill {
+  background: var(--color-chrome-text-muted);
+}
+
+:global([data-surface='admin']) .barRow[data-rank='2'] .barFill {
+  background: var(--color-chrome-line-strong);
+}
+
+:global([data-surface='admin']) .barRow[data-lead='true'] .barFill {
+  background: var(--color-primary);
+}
+
+:global([data-surface='admin']) .barRow[data-lead='true'] .barValue {
+  color: var(--color-primary);
+}
+
+:global([data-surface='admin']) .barValue {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+:global([data-surface='admin']) .barNote {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-surface='admin']) .delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-surface='admin']) .deltaWindow {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
+
+:global([data-surface='admin']) .deltaFlat {
+  background: var(--color-chrome-fill);
+  color: var(--color-text-secondary);
+}
+
+:global([data-surface='admin']) .empty {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
+
+@media (max-width: 719px) {
+  :global([data-surface='admin']) .barRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  :global([data-surface='admin']) .barTrack {
+    grid-column: 1 / -1;
+  }
+}

@@ -42,6 +42,7 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.waitingEmptyHint': 'Every part of a platform-rider order has a rider, or none is open.',
 
   'admin.stuck.title': 'Stuck orders',
+  'admin.stuck.now': 'Stuck now',
   'admin.stuck.subtitle': 'Parts sitting past the limit for the step they are on, right now. Limits are settings, not fixed rules.',
   'admin.stuck.asOf': 'As of {time}',
   'admin.stuck.refresh': 'Refresh',

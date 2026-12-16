@@ -78,7 +78,6 @@ export function VendorCreateForm({
       onSubmit={submit}
       aria-label={t('admin.vendors.add')}
     >
-      <h2 className={styles.heading}>{t('admin.vendors.add')}</h2>
       <div className={styles.grid}>
         <TextField label={t('admin.vendors.nameAr')} name="nameAr" value={draft.nameAr}
           error={errorFor('nameAr')}

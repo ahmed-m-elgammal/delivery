@@ -14,7 +14,7 @@ const arDict: Record<string, string> = { ...ar, ...arMoney, ...arPromos };
 const enDict: Record<string, string> = { ...en, ...enMoney, ...enPromos };
 
 test('the settle row carries the action while closed and steps back once the form opens', () => {
-  assert.equal(rowActionVariant(false), 'tonal');
+  assert.equal(rowActionVariant(false), 'secondary');
   assert.equal(rowActionVariant(true), 'ghost');
   assert.equal(rowActionLabelKey(false, 'in'), 'admin.settlements.open');
   assert.equal(rowActionLabelKey(false, 'out'), 'admin.settlements.pay');

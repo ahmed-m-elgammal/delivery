@@ -15,7 +15,11 @@ export default function AdminOrdersPage() {
 
   return (
     <AdminShell activeKey="orders" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.orders.title')} session={session} />
+      <AdminTopBar
+        title={t('admin.orders.title')}
+        subtitle={t('admin.orders.subtitle')}
+        session={session}
+      />
       <OrdersListView state={state} />
     </AdminShell>
   );

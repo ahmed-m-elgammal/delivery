@@ -1,124 +1,204 @@
 'use client';
 
+// Cash settlement: what each rider still owes Marketak, what Marketak owes a
+// rider whose cut came out higher than the cash he collected, and what Marketak
+// owes each vendor for food. One table of accounts, and the ledger and the
+// handover form open in a sheet so the list keeps its place.
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { IconRefresh, IconWallet } from '@/components/ui/icons';
 import { PriceLabel } from '@/components/ui/PriceLabel';
+import { Sheet } from '@/components/ui/Sheet';
+import { Skeleton } from '@/components/ui/Skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeaderCell,
+  TableHead,
+  TableRow,
+} from '@/components/ui/Table';
+import { Tabs, panelId, tabId } from '@/components/ui/Tabs';
+import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatMoney, localDay } from '@/lib/format';
 import { ACCOUNT_TYPES, settleDirectionFor } from '../../domain/settlements';
 import type { SettlementsState } from '../useSettlements';
-import { SettlementsInsight } from './SettlementsInsight';
 import { rowActionLabelKey, rowActionVariant, rowShowsAction } from '../row-action';
 import { AccountStatementList } from './AccountStatementList';
 import { SettleForm } from './SettleForm';
+import { SettlementsInsight } from './SettlementsInsight';
 import styles from './settlements.module.css';
 
 export function SettlementsView({ state }: { state: SettlementsState }) {
   const { t, locale } = useI18n();
-  const name = (account: { nameAr: string; nameEn: string }) => (locale === 'ar' ? account.nameAr : account.nameEn);
+  const name = (account: { nameAr: string; nameEn: string }) =>
+    locale === 'ar' ? account.nameAr : account.nameEn;
+
+  if (state.status === 'error') {
+    return (
+      <div className={layout.page}>
+        <EmptyState
+          icon={<IconWallet size="md" />}
+          title={t(
+            state.loadFailure === 'notAllowed'
+              ? 'admin.settlements.error.notAllowed'
+              : 'admin.settlements.error.load',
+          )}
+          hint={t(
+            state.loadFailure === 'notAllowed'
+              ? 'admin.settlements.error.notAllowedHint'
+              : 'admin.settlements.error.loadHint',
+          )}
+          action={
+            <Button variant="secondary" onClick={state.reload}>
+              {t('common.retry')}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.headerRow}>
-        <p className={styles.note}>{t('admin.settlements.subtitle')}</p>
-        {/* the same secondary Refresh the other money screens carry: without it a
-            stale state on this screen can never be entered or cleared by hand */}
-        {state.status === 'error' ? null : (
-          <Button variant="secondary" onClick={state.reload}>
-            {t('common.refresh')}
-          </Button>
-        )}
-      </div>
-      {/* A chip claims a filter, so it only appears when there is data to claim
-          it for: a first load that failed is the error state and nothing else. */}
-      {state.status === 'error' ? null : (
-        <div className={styles.tabs} role="group" aria-label={t('admin.settlements.typeLabel')}>
-          {ACCOUNT_TYPES.map((type) => (
-            <Button
-              key={type}
-              variant="quiet"
-              aria-pressed={state.type === type}
-              onClick={() => state.setType(type)}
-            >
-              {t(`admin.settlements.tab.${type}`)}
-            </Button>
-          ))}
-        </div>
-      )}
-
-      {state.stale ? <AppStaleBanner /> : null}
-      {state.status === 'loading' ? <p className={styles.note}>{t('common.loading')}</p> : null}
-      {state.status === 'error' ? (
-        <>
-          <EmptyState
-            title={t(
-              state.loadFailure === 'notAllowed'
-                ? 'admin.settlements.error.notAllowed'
-                : 'admin.settlements.error.load',
-            )}
-            hint={t(
-              state.loadFailure === 'notAllowed'
-                ? 'admin.settlements.error.notAllowedHint'
-                : 'admin.settlements.error.loadHint',
-            )}
+    <div className={layout.page}>
+      <div className={styles.tabsRow}>
+        <div className={styles.tabsGrow}>
+          <Tabs
+            idBase="settlements-account"
+            label={t('admin.settlements.typeLabel')}
+            activeKey={state.type}
+            onSelect={(key) => state.setType(key as (typeof ACCOUNT_TYPES)[number])}
+            items={ACCOUNT_TYPES.map((type) => ({ key: type, label: t(`admin.settlements.tab.${type}`) }))}
           />
-          <Button variant="secondary" onClick={state.reload}>
-            {t('common.retry')}
-          </Button>
+        </div>
+        <Button variant="secondary" onClick={state.reload}>
+          <IconRefresh size="sm" />
+          {t('common.refresh')}
+        </Button>
+      </div>
+
+      <div
+        role="tabpanel"
+        id={panelId('settlements-account', state.type)}
+        aria-labelledby={tabId('settlements-account', state.type)}
+      >
+      {state.stale ? <AppStaleBanner /> : null}
+
+      {state.status === 'loading' ? (
+        <>
+          <Skeleton lines={1} />
+          <Skeleton lines={5} title={false} />
         </>
       ) : null}
+
       {state.status === 'ready' && state.accounts.length === 0 ? (
-        <EmptyState title={t(`admin.settlements.${state.type}.empty`)} hint={t('admin.settlements.emptyHint')} />
+        <EmptyState
+          icon={<IconWallet size="md" />}
+          title={t(`admin.settlements.${state.type}.empty`)}
+          hint={t('admin.settlements.emptyHint')}
+        />
       ) : null}
 
       {state.status === 'ready' && state.accounts.length > 0 ? (
         <>
           <SettlementsInsight state={state} />
-          <ul className={styles.list}>
-            {state.accounts.map((account) => {
-              const active = state.selected?.accountId === account.accountId;
-              const direction = settleDirectionFor(state.type, account.balancePiasters);
-              return (
-                <li key={account.accountId} className={styles.row}>
-                  <div className={styles.identity}>
-                    <span className={styles.name}>{name(account)}</span>
-                    <span className={styles.meta}>
-                      {account.lastSettledAt ? (
-                        <>
-                          {t('admin.settlements.lastSettledLabel')}{' '}
-                          {/* the day is a Latin run of its own, or an Arabic
-                              sentence reverses it into 2026-12-05 */}
-                          <span dir="ltr">{formatDate(account.lastSettledAt.slice(0, 10), locale)}</span>
-                        </>
-                      ) : (
-                        t('admin.settlements.neverSettled')
-                      )}
-                    </span>
-                  </div>
-                  <span className={styles.balance}>
-                    <PriceLabel piasters={account.balancePiasters} />
-                  </span>
-                  {rowShowsAction(state.type, account.balancePiasters, active) ? (
-                    <Button
-                      variant={rowActionVariant(active)}
-                      onClick={() => state.select(active ? null : account.accountId)}
-                    >
-                      {t(rowActionLabelKey(active, direction))}
-                    </Button>
-                  ) : null}
-                  {active ? (
-                    <div className={styles.detail}>
-                      <SettleForm state={state} />
-                      <h2 className={styles.detailTitle}>{t('admin.settlements.statementTitle')}</h2>
-                      <AccountStatementList state={state} />
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
+
+          <section className={styles.listSection}>
+            <Table plain label={t(`admin.settlements.tab.${state.type}`)}>
+              <TableHead>
+                <TableRow>
+                  <TableHeaderCell>{t('admin.settlements.colAccount')}</TableHeaderCell>
+                  <TableHeaderCell numeric>{t('admin.settlements.colBalance')}</TableHeaderCell>
+                  <TableHeaderCell>{t('admin.settlements.colDirection')}</TableHeaderCell>
+                  <TableHeaderCell>{t('admin.settlements.colLastSettled')}</TableHeaderCell>
+                  <TableHeaderCell>{''}</TableHeaderCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {state.accounts.map((account) => {
+                  const active = state.selected?.accountId === account.accountId;
+                  const direction = settleDirectionFor(state.type, account.balancePiasters);
+                  return (
+                    <TableRow key={account.accountId}>
+                      <TableCell wrap>
+                        <div className={styles.identity}>
+                          <span className={styles.name}>{name(account)}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell numeric>
+                        <span
+                          className={
+                            direction === 'out'
+                              ? `${styles.balance} ${styles.balanceOut}`
+                              : styles.balance
+                          }
+                        >
+                          {account.balancePiasters < 0 ? (
+                            <bdi dir="ltr">
+                              {formatMoney(account.balancePiasters, locale, t('common.egp'))}
+                            </bdi>
+                          ) : (
+                            <PriceLabel piasters={account.balancePiasters} />
+                          )}
+                        </span>
+                      </TableCell>
+                      <TableCell muted>
+                        {t(
+                          direction === 'in'
+                            ? 'admin.settlements.direction.in'
+                            : direction === 'out'
+                              ? 'admin.settlements.direction.out'
+                              : 'admin.settlements.direction.even',
+                        )}
+                      </TableCell>
+                      <TableCell muted>
+                        {account.lastSettledAt
+                          ? formatDate(localDay(account.lastSettledAt), locale)
+                          : t('admin.settlements.neverSettled')}
+                      </TableCell>
+                      <TableCell>
+                        <div className={styles.actions}>
+                          {rowShowsAction(state.type, account.balancePiasters, active) ? (
+                            <Button
+                              variant={rowActionVariant(active)}
+                              onClick={() => state.select(active ? null : account.accountId)}
+                            >
+                              {t(rowActionLabelKey(active, direction))}
+                            </Button>
+                          ) : null}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </section>
         </>
+      ) : null}
+
+      </div>
+
+      {state.selected ? (
+        <Sheet
+          title={name(state.selected)}
+          description={
+            state.selected.lastSettledAt
+              ? `${t('admin.settlements.lastSettledLabel')} ${formatDate(localDay(state.selected.lastSettledAt), locale)}`
+              : t('admin.settlements.neverSettled')
+          }
+          onClose={() => state.select(null)}
+        >
+          <p className={styles.balanceLine}>
+            <span className={styles.balanceLabel}>{t('admin.settlements.balanceLabel')}</span>
+            <PriceLabel piasters={state.selected.balancePiasters} />
+          </p>
+          <SettleForm state={state} />
+          <h3 className={styles.statementTitle}>{t('admin.settlements.statementTitle')}</h3>
+          <AccountStatementList state={state} />
+        </Sheet>
       ) : null}
     </div>
   );

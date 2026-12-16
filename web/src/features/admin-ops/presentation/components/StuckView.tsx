@@ -4,16 +4,27 @@ import { BarList } from '@/components/charts/BarList';
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { StatRow, StatTile } from '@/components/ui/StatTile';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  TableRowHeader,
+} from '@/components/ui/Table';
+import { InsightCard, InsightDetails } from '@/components/insight/Insight';
+import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { useNow } from '@/features/orders/presentation/useNow';
-import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatClock, formatCount, formatDecimal } from '@/lib/format';
+import { stepLabelKey } from '@/lib/step-label';
 import { liveMinutes, stuckByWaiting, stuckOrdersByOrder, worstStuck } from '../../domain/ops-insight';
 import { stuckLead } from '../../domain/counts-copy';
-import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
 import type { AdminStuckState } from '../useAdminStuck';
-import styles from './ops.module.css';
 
 /** The elapsed minute count only needs a tick every few seconds. */
 const CLOCK_TICK_MS = 15_000;
@@ -24,21 +35,24 @@ export function StuckView({ state }: { state: AdminStuckState }) {
 
   if (state.status === 'loading') {
     return (
-      <div className={styles.page}>
-        <p className={styles.note}>{t('common.loading')}</p>
+      <div className={layout.page}>
+        <Skeleton lines={2} />
+        <Skeleton lines={4} title={false} />
       </div>
     );
   }
   if (state.status === 'error' || !state.stuck) {
     return (
-      <div className={styles.page}>
+      <div className={layout.page}>
         <EmptyState
           title={t(state.failure === 'notAllowed' ? 'admin.ops.notAllowed' : 'admin.ops.error')}
           hint={t(state.failure === 'notAllowed' ? 'admin.ops.notAllowedHint' : 'admin.ops.errorHint')}
+          action={
+            <Button variant="secondary" onClick={state.reload}>
+              {t('common.retry')}
+            </Button>
+          }
         />
-        <Button variant="secondary" onClick={state.reload}>
-          {t('common.retry')}
-        </Button>
       </div>
     );
   }
@@ -61,11 +75,10 @@ export function StuckView({ state }: { state: AdminStuckState }) {
   const ranked = [...byOrder].sort((a, b) => b.stuckOverMin - a.stuckOverMin).slice(0, 8);
 
   return (
-    <div className={styles.page}>
-      <div className={styles.periodRow}>
-        <p className={styles.note}>{t('admin.stuck.subtitle')}</p>
-        <div className={styles.periodSwitch}>
-          <span className={styles.cardMeta}>{t('admin.stuck.asOf', { time: formatClock(asOf, locale) })}</span>
+    <div className={layout.page}>
+      <div className={layout.toolbar}>
+        <span className={layout.sectionMeta}>{t('admin.stuck.asOf', { time: formatClock(asOf, locale) })}</span>
+        <div className={layout.toolbarEnd}>
           <Button variant="secondary" onClick={state.reload}>
             {t('admin.stuck.refresh')}
           </Button>
@@ -77,72 +90,91 @@ export function StuckView({ state }: { state: AdminStuckState }) {
       {rows.length === 0 ? (
         <EmptyState title={t('admin.stuck.empty')} hint={t('admin.stuck.emptyHint')} />
       ) : (
-        <InsightCard title={t('admin.stuck.title')} meta={t('admin.stuck.count', { count: byOrder.length })}>
-          <InsightLead
-            lead={stuckLead(t, locale, {
-              stuck: byOrder.length,
-              vendor: counts.vendor,
-              rider: counts.rider,
-              customer: counts.customer,
-            })}
-            names={
-              worst
-                ? t('admin.opsplain.stuck.worst', {
+        <>
+          <StatRow columns={4}>
+            <StatTile
+              label={t('admin.stuck.now')}
+              value={formatCount(byOrder.length, locale)}
+              tone="lead"
+            />
+            <StatTile
+              label={t('admin.opsplain.stuck.onVendor')}
+              value={formatCount(counts.vendor, locale)}
+            />
+            <StatTile
+              label={t('admin.opsplain.stuck.onRider')}
+              value={formatCount(counts.rider, locale)}
+            />
+            <StatTile
+              label={t('admin.opsplain.stuck.onCustomer')}
+              value={formatCount(counts.customer, locale)}
+            />
+          </StatRow>
+
+          <InsightCard title={t('admin.stuck.title')} meta={t('admin.stuck.count', { count: byOrder.length })}>
+            <p className={layout.sectionNote}>
+              {stuckLead(t, locale, {
+                stuck: byOrder.length,
+                vendor: counts.vendor,
+                rider: counts.rider,
+                customer: counts.customer,
+              })}
+              {worst
+                ? ` ${t('admin.opsplain.stuck.worst', {
                     code: worst.orderCode,
                     over: minutesText(worst.stuckOverMin, t, locale),
                     who: t(`admin.stuck.waitingMid.${worst.waitingOn}`),
-                  })
-                : null
-            }
-            means={t('admin.opsplain.stuck.means')}
-          />
-          <InsightTiles>
-            <InsightTile label={t('admin.opsplain.stuck.onVendor')} value={formatCount(counts.vendor, locale)} />
-            <InsightTile label={t('admin.opsplain.stuck.onRider')} value={formatCount(counts.rider, locale)} />
-            <InsightTile label={t('admin.opsplain.stuck.onCustomer')} value={formatCount(counts.customer, locale)} />
-          </InsightTiles>
-          <h3 className={styles.subTitle}>{t('admin.opsplain.stuck.bars')}</h3>
-          <BarList
-            items={ranked.map((row) => ({ id: row.partId, label: row.orderCode, value: row.stuckOverMin }))}
-            formatValue={minuteValue}
-            emptyLabel={t('admin.stuck.empty')}
-          />
-          <InsightDetails>
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">{t('admin.stuck.colOrder')}</th>
-                  <th scope="col">{t('admin.stuck.colStatus')}</th>
-                  <th scope="col">{t('admin.stuck.colAge')}</th>
-                  <th scope="col">{t('admin.stuck.colOver')}</th>
-                  <th scope="col">{t('admin.stuck.colWaiting')}</th>
-                  <th scope="col">{t('admin.stuck.colVendor')}</th>
-                  <th scope="col">{t('admin.stuck.colRider')}</th>
-                  <th scope="col">{t('admin.stuck.colAlert')}</th>
-                </tr>
-              </thead>
-              <tbody>
+                  })}`
+                : ''}
+            </p>
+
+            <h3 className={layout.eyebrow}>{t('admin.opsplain.stuck.bars')}</h3>
+            <BarList
+              items={ranked.map((row) => ({
+                id: row.partId,
+                label: row.orderCode,
+                value: row.stuckOverMin,
+              }))}
+              formatValue={minuteValue}
+              emptyLabel={t('admin.stuck.empty')}
+            />
+
+            <Table label={t('admin.stuck.title')}>
+              <TableHead>
+                <TableRow>
+                  <TableHeaderCell>{t('admin.stuck.colOrder')}</TableHeaderCell>
+                  <TableHeaderCell>{t('admin.stuck.colStatus')}</TableHeaderCell>
+                  <TableHeaderCell numeric>{t('admin.stuck.colAge')}</TableHeaderCell>
+                  <TableHeaderCell numeric>{t('admin.stuck.colOver')}</TableHeaderCell>
+                  <TableHeaderCell>{t('admin.stuck.colWaiting')}</TableHeaderCell>
+                  <TableHeaderCell>{t('admin.stuck.colVendor')}</TableHeaderCell>
+                  <TableHeaderCell>{t('admin.stuck.colRider')}</TableHeaderCell>
+                  <TableHeaderCell>{t('admin.stuck.colAlert')}</TableHeaderCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {rows.map((row) => (
-                  <tr key={row.partId}>
-                    <th scope="row">{row.orderCode}</th>
-                    <td>{t(stepLabelKey(row.status))}</td>
-                    <td>{minutesText(row.ageMin, t, locale)}</td>
-                    <td>{minutesText(row.stuckOverMin, t, locale)}</td>
-                    <td>{t(`admin.stuck.waiting.${row.waitingOn}`)}</td>
-                    <td>{locale === 'ar' ? row.vendorAr : row.vendorEn}</td>
-                    <td>{row.rider ?? t('admin.stuck.noRider')}</td>
-                    <td>
+                  <TableRow key={row.partId}>
+                    <TableRowHeader>{row.orderCode}</TableRowHeader>
+                    <TableCell>{t(stepLabelKey(row.status))}</TableCell>
+                    <TableCell numeric>{minutesText(row.ageMin, t, locale)}</TableCell>
+                    <TableCell numeric>{minutesText(row.stuckOverMin, t, locale)}</TableCell>
+                    <TableCell>{t(`admin.stuck.waiting.${row.waitingOn}`)}</TableCell>
+                    <TableCell>{locale === 'ar' ? row.vendorAr : row.vendorEn}</TableCell>
+                    <TableCell>{row.rider ?? t('admin.stuck.noRider')}</TableCell>
+                    <TableCell>
                       {row.alertFiredAt ? formatClock(row.alertFiredAt, locale) : t('admin.stuck.noAlert')}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-            <p className={styles.note}>{t('admin.stuck.note')}</p>
-          </InsightDetails>
-        </InsightCard>
+              </TableBody>
+            </Table>
+
+            <InsightDetails>
+              <p className={layout.sectionNote}>{t('admin.stuck.note')}</p>
+            </InsightDetails>
+          </InsightCard>
+        </>
       )}
     </div>
   );

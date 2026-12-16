@@ -1,14 +1,5 @@
 // Plain-language layer for the riders list (ar).
 export const arRidersPlain: Record<string, string> = {
-  'admin.plain.riders.summaryTitle': 'وضعك النهاردة',
-  'admin.plain.riders.lead.one': 'عندك طيار واحد على الصفحة دي.',
-  'admin.plain.riders.lead.two': 'عندك طيارين على الصفحة دي.',
-  'admin.plain.riders.lead.few': 'عندك {total} طيارين على الصفحة دي.',
-  'admin.plain.riders.lead.many': 'عندك {total} طيار على الصفحة دي.',
-  'admin.plain.riders.lead.other': 'عندك {total} طيار على الصفحة دي.',
-  'admin.plain.riders.leadNone': 'مفيش طيارين على الصفحة دي دلوقتي.',
-  'admin.plain.riders.means':
-    'الطيار مايوصّلش غير لما يكون مقبول. الطلب بيستنى لحد ما توافق عليه، والسحب بيرجّع التوصيل منه.',
   'admin.plain.riders.tileApproved': 'مقبولين',
   'admin.plain.riders.tileApprovedHint': 'يقدروا يوصّلوا',
   'admin.plain.riders.tileRequested': 'مستنيين ردك',
@@ -22,4 +13,15 @@ export const arRidersPlain: Record<string, string> = {
   'admin.plain.riders.hint.revoked': 'اتسحب منه التوصيل.',
   'admin.plain.riders.hint.online': 'مقبول وفاتح دلوقتي.',
   'admin.plain.riders.hint.offline': 'مقبول بس قافل دلوقتي.',
+  'admin.riders.colRider': 'الطيار',
+  'admin.riders.colState': 'وضع السواقة',
+  'admin.riders.colOwes': 'عليه لماركتك',
+  'admin.riders.colVendor': 'المتجر',
+  'admin.riders.colDecision': 'القرار',
+  'admin.riders.tileOwed': 'كاش مع الطيارين',
+  'admin.riders.tileOwedHint': 'بيتسلّم لما تسجّل تسوية',
+  'admin.riders.add': 'اعمل طيار',
+  'admin.riders.cancel': 'إلغاء',
+  'admin.riders.create.emailHint': 'لازم يكون سجّل دخول على التطبيق مرة',
+  'admin.riders.topMeta': 'الصفحة دي',
 };

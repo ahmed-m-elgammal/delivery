@@ -21,6 +21,10 @@ export interface OverviewOrder {
   deliveryMode: 'platform_riders' | 'own_riders';
   itemsPiasters: number;
   deliveryFeePiasters: number;
+  /** Vendor-funded discount on the order's parts (0028: vendor_food_due). */
+  vendorDiscountPiasters?: number;
+  /** Platform-funded promo on the order: parts' promo_discount plus delivery. */
+  promoCostPiasters?: number;
 }
 
 export interface DayFigures {
@@ -36,6 +40,10 @@ export interface DayFigures {
   feesPiasters: number;
   /** The commission Marketak keeps from those fees. */
   incomePiasters: number;
+  /** Discounts the vendors funded, which come off what they are owed. */
+  vendorDiscountPiasters: number;
+  /** Platform-funded promo cost, which comes off the platform's take. */
+  promoCostPiasters: number;
 }
 
 export interface AdminOverview {
@@ -76,6 +84,11 @@ export function summarizeDay(
       (sum, order) => sum + commissionOf(order.deliveryFeePiasters, commissionPct),
       0,
     ),
+    vendorDiscountPiasters: delivered.reduce(
+      (sum, order) => sum + (order.vendorDiscountPiasters ?? 0),
+      0,
+    ),
+    promoCostPiasters: delivered.reduce((sum, order) => sum + (order.promoCostPiasters ?? 0), 0),
   };
 }
 

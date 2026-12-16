@@ -144,4 +144,12 @@ export const enSettings: Record<string, string> = {
   'admin.settings.tab.discovery': 'Arrival estimates',
   'admin.settings.tab.limits': 'Usage limits',
   'admin.settings.tab.history': 'Change log',
+  'admin.settings.history.changes.one': '{count} change',
+  'admin.settings.history.changes.two': '{count} changes',
+  'admin.settings.history.changes.few': '{count} changes',
+  'admin.settings.history.changes.many': '{count} changes',
+  'admin.settings.history.tableWhen': 'When',
+  'admin.settings.history.tableSetting': 'Setting',
+  'admin.settings.history.tableChange': 'Change',
+  'admin.settings.history.tableWho': 'By',
 };

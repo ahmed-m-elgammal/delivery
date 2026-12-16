@@ -15,7 +15,8 @@ export default function AdminStuckPage() {
 
   return (
     <AdminShell activeKey="stuck" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.stuck.title')} session={session} />
+      <AdminTopBar title={t('admin.stuck.title')}
+        subtitle={t('admin.stuck.subtitle')} session={session} />
       <StuckView state={state} />
     </AdminShell>
   );

@@ -5,10 +5,12 @@ export const arMoneyInsight: Record<string, string> = {
   'admin.money.lead.none': 'النهارده جالك طلبات ولسه ولا واحد اتسلّم. الفلوس بتتحسب بس لما الطلب يتسلّم.',
   'admin.money.lead.some': 'النهارده جالك طلبات وفيه منها اللي اتسلّم. المحلات ليها فلوس أكلها، وماركتك بتاخد جزء من مصاريف التوصيل.',
   'admin.money.means': 'الطلبات اللي جت النهارده، وفلوس الأكل اللي هي حق المحلات، والجزء الصغير من مصاريف كل توصيلة اللي هو دخل ماركتك.',
+  'admin.money.split.negative':
+    'البرومو كلف أكتر من العمولة النهاردة، فدخل ماركتك بالسالب.',
   'admin.money.split.title': 'فلوس النهارده رايحة فين',
   'admin.money.split.vendors': 'حق المحلات (الأكل)',
   'admin.money.split.riders': 'مع الطيارين',
-  'admin.money.split.marketak': 'دخل ماركتك',
+  'admin.money.split.marketak': 'ماركتك بعد البرومو',
   'admin.money.split.empty': 'لسه مفيش طلب اتسلّم النهارده.',
   'admin.money.chart.orders': 'الطلبات في آخر أيام',
   'admin.money.chart.placed': 'طلبات جت',

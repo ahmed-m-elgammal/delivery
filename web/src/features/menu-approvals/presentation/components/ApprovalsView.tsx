@@ -1,183 +1,237 @@
 'use client';
 
-import { useState } from 'react';
+// The approvals queue on the shared layer: the numbers first, then one table of
+// what is waiting, and the proposal itself in a side sheet where the decision is
+// made. A row never carries a filled button: the sheet's approve is the one
+// primary action on the screen.
+import { useMemo, useState } from 'react';
+import { Callout } from '@/components/ui/Callout';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LinkButton } from '@/components/ui/LinkButton';
-import { Pill } from '@/components/ui/Pill';
-import { PriceLabel } from '@/components/ui/PriceLabel';
+import { Sheet } from '@/components/ui/Sheet';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { StatRow, StatTile } from '@/components/ui/StatTile';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/ui/Table';
 import { TextField } from '@/components/ui/TextField';
-import { formatPlural } from '@/lib/format';
+import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
+import { formatCount, formatDay } from '@/lib/format';
+import { cairoDayIso } from '@/features/hours/domain/hours';
 import { matchesApprovalQuery, pick, type PendingEdit } from '../../domain/approvals';
+import {
+  APPROVAL_FILTERS,
+  changeKeys,
+  countKinds,
+  filterApprovals,
+  type ApprovalFilter,
+} from '../approval-rows';
 import type { MenuApprovalsState } from '../useMenuApprovals';
-import { MenuPhoto } from './MenuPhoto';
-import { OptionProposal } from './OptionProposal';
+import { ApprovalDetail } from './ApprovalDetail';
 import styles from './approvals.module.css';
-
-function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsState }) {
-  const { t, locale } = useI18n();
-  const busy = state.busyId === edit.id;
-  return (
-    <article className={styles.card}>
-      <span className={styles.name}>
-        <bdi>{pick(edit.name, locale)}</bdi>
-      </span>
-      <span className={styles.meta}>
-        {t('approvals.vendor')}: <bdi>{pick(edit.vendorName, locale)}</bdi>
-      </span>
-      {edit.kind === 'new' ? (
-        <span className={styles.meta}>
-          {t('approvals.category')}: <bdi>{pick(edit.category, locale) || t('approvals.noCategory')}</bdi>
-        </span>
-      ) : (
-        <Pill tone={edit.optionsProblem ? 'neutral' : 'primary'}>
-          {t(
-            edit.optionsProblem
-              ? 'approvals.optionsUnreadableKind'
-              : edit.archive
-                ? 'approvals.archiveKind'
-                : edit.optionGroups !== null
-                  ? 'approvals.optionsKind'
-                  : 'approvals.changeKind',
-          )}
-        </Pill>
-      )}
-      {edit.renameTo ? (
-        <span className={styles.meta}>
-          {t('approvals.renameTo')}: <bdi>{pick(edit.renameTo, locale)}</bdi>
-        </span>
-      ) : null}
-      {edit.moveToCategory ? (
-        <span className={styles.meta}>
-          {t('approvals.categoryTo')}: <bdi>{pick(edit.moveToCategory, locale)}</bdi>
-        </span>
-      ) : null}
-      {edit.archive ? <span className={styles.meta}>{t('approvals.archiveNote')}</span> : null}
-      {edit.preparation === null ? null : (
-        <span className={styles.meta}>
-          {t('approvals.preparation')}: {t(edit.preparation ? 'approvals.preparationOn' : 'approvals.preparationOff')}
-        </span>
-      )}
-      <div className={styles.chips}>
-        {edit.changes.map((change, index) => (
-          <span key={index} className={styles.chip}>
-            {change.label ? <bdi>{pick(change.label, locale)}</bdi> : null}
-            {change.newPricePiasters !== null ? (
-              <>
-                {change.oldPricePiasters !== null ? (
-                  <>
-                    <span className={styles.oldPrice}>
-                      <PriceLabel piasters={change.oldPricePiasters} />
-                    </span>
-                    <span className={styles.meta}>{t('approvals.to')}</span>
-                  </>
-                ) : null}
-                <PriceLabel piasters={change.newPricePiasters} />
-              </>
-            ) : null}
-            {change.available === null ? null : (
-              <Pill tone={change.available ? 'success' : 'warning'}>
-                {t(change.available ? 'approvals.backInStock' : 'menu.out')}
-              </Pill>
-            )}
-          </span>
-        ))}
-        {edit.variants.map((variant, index) => (
-          <span key={index} className={styles.chip}>
-            {variant.label ? <bdi>{pick(variant.label, locale)}</bdi> : null}
-            <PriceLabel piasters={variant.pricePiasters} />
-            {variant.available ? null : <Pill tone="warning">{t('menu.out')}</Pill>}
-          </span>
-        ))}
-      </div>
-      <OptionProposal groups={edit.optionGroups} problem={edit.optionsProblem ?? null} />
-      {edit.photoKey ? <MenuPhoto photoKey={edit.photoKey} /> : null}
-      <div className={styles.actions}>
-        {/* a proposal whose choices cannot be read must not be approved blind */}
-        <Button
-          onClick={() => void state.approve(edit.id)}
-          disabled={state.busyId !== null || Boolean(edit.optionsProblem)}
-        >
-          {busy ? t('approvals.working') : t('approvals.approve')}
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => void state.reject(edit.id)}
-          disabled={state.busyId !== null}
-        >
-          {t('approvals.reject')}
-        </Button>
-      </div>
-    </article>
-  );
-}
 
 export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   const { t, locale } = useI18n();
   const [query, setQuery] = useState('');
-  const shown = state.edits.filter((edit) => matchesApprovalQuery(edit, query));
-  const searching = query.trim() !== '';
-  const pending = (value: number) =>
-    formatPlural(value, locale, t, {
-      one: 'approvals.pending.one',
-      two: 'approvals.pending.two',
-      few: 'approvals.pending.few',
-      many: 'approvals.pending.many',
-    });
+  const [filter, setFilter] = useState<ApprovalFilter>('all');
+  const [openId, setOpenId] = useState<string | null>(null);
 
-  return (
-    <div className={styles.page}>
-      <p className={styles.hint}>{t('approvals.intro')}</p>
-      {state.error ? (
-        <p className={styles.errorText} role="alert">
-          {t(`approvals.error.${state.error}`)}
-        </p>
-      ) : null}
-      {state.loading ? (
-        <p className={styles.hint}>{t('approvals.loading')}</p>
-      ) : state.edits.length === 0 ? (
+  const counts = useMemo(() => countKinds(state.edits), [state.edits]);
+  const searched = state.edits.filter((edit) => matchesApprovalQuery(edit, query));
+  const shown = filterApprovals(searched, filter);
+  const searching = query.trim() !== '';
+  const filtering = filter !== 'all';
+  const open = openId === null ? null : (state.edits.find((edit) => edit.id === openId) ?? null);
+  const nameOf = (edit: PendingEdit) => pick(edit.name, locale);
+  const count = (value: number) => formatCount(value, locale);
+
+  if (state.loading) {
+    return (
+      <div className={layout.page}>
+        <Skeleton lines={1} />
+        <Skeleton lines={6} title={false} />
+      </div>
+    );
+  }
+
+  if (state.edits.length === 0) {
+    return (
+      <div className={layout.page}>
         <EmptyState
           title={t('approvals.empty.title')}
           hint={t('approvals.empty.hint')}
-          action={
-            <LinkButton href="/admin/vendors/">{t('approvals.emptyAction')}</LinkButton>
-          }
+          action={<LinkButton href="/admin/vendors/">{t('approvals.emptyAction')}</LinkButton>}
         />
-      ) : (
-        <>
+      </div>
+    );
+  }
+
+  return (
+    <div className={layout.page}>
+      {state.error ? (
+        <Callout tone="danger">{t(`approvals.error.${state.error}`)}</Callout>
+      ) : null}
+
+      <StatRow columns={4}>
+        <StatTile
+          label={t('approvals.stat.waiting')}
+          value={count(counts.all)}
+          hint={t('approvals.stat.waitingHint')}
+          tone="lead"
+        />
+        <StatTile label={t('approvals.stat.new')} value={count(counts.new)} hint={t('approvals.stat.newHint')} />
+        <StatTile
+          label={t('approvals.stat.change')}
+          value={count(counts.change)}
+          hint={t('approvals.stat.changeHint')}
+        />
+        <StatTile
+          label={t('approvals.stat.broken')}
+          value={count(counts.broken)}
+          hint={t('approvals.stat.brokenHint')}
+          tone={counts.broken > 0 ? 'alert' : 'default'}
+        />
+      </StatRow>
+
+      <div className={layout.toolbar}>
+        <div className={layout.toolbarSearch}>
           <TextField
             label={t('approvals.searchLabel')}
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <div className={styles.chips}>
-            {/* the total is the queue, never the filter: a search does not shrink it */}
-            <Pill tone="primary">{pending(state.edits.length)}</Pill>
-            {searching ? (
-              <Pill tone="neutral">{t('approvals.matching', { shown: shown.length, total: state.edits.length })}</Pill>
-            ) : null}
+        </div>
+        <div className={layout.toolbarFilters} role="group" aria-label={t('approvals.filterLabel')}>
+          {APPROVAL_FILTERS.map((entry) => (
+            <Button
+              key={entry}
+              variant="quiet"
+              aria-pressed={filter === entry}
+              onClick={() => setFilter(entry)}
+            >
+              <span className={styles.filterLabel}>
+                <span>{t(`approvals.filter.${entry}`)}</span>
+                <span className={styles.filterCount}>{count(counts[entry])}</span>
+              </span>
+            </Button>
+          ))}
+        </div>
+        {searching || filtering ? (
+          <div className={layout.toolbarEnd}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setQuery('');
+                setFilter('all');
+              }}
+            >
+              {t('approvals.noMatch.clear')}
+            </Button>
           </div>
-          {shown.length === 0 ? (
-            <EmptyState
-              title={t('approvals.noMatch.title')}
-              hint={t('approvals.noMatch.hint')}
-              action={
-                <Button variant="secondary" onClick={() => setQuery('')}>
-                  {t('approvals.noMatch.clear')}
-                </Button>
-              }
-            />
-          ) : (
-            <section className={styles.list} aria-label={t('approvals.title')}>
-              {shown.map((edit) => (
-                <EditCard key={edit.id} edit={edit} state={state} />
-              ))}
-            </section>
-          )}
-        </>
+        ) : null}
+      </div>
+
+      {shown.length === 0 ? (
+        <EmptyState
+          title={t('approvals.noMatch.title')}
+          hint={t('approvals.noMatch.hint')}
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setQuery('');
+                setFilter('all');
+              }}
+            >
+              {t('approvals.noMatch.clear')}
+            </Button>
+          }
+        />
+      ) : (
+        <Table label={t('approvals.title')}>
+          <TableHead>
+            <TableRow>
+              <TableHeaderCell>{t('approvals.tableItem')}</TableHeaderCell>
+              <TableHeaderCell>{t('approvals.tableVendor')}</TableHeaderCell>
+              <TableHeaderCell>{t('approvals.tableWhat')}</TableHeaderCell>
+              <TableHeaderCell>{t('approvals.tableSent')}</TableHeaderCell>
+              <TableHeaderCell>{''}</TableHeaderCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {shown.map((edit) => (
+              <TableRow key={edit.id}>
+                <TableCell wrap>
+                  <span className={styles.identity}>
+                    <span className={styles.name}>
+                      <bdi>{nameOf(edit) || t('approvals.noName')}</bdi>
+                    </span>
+                    {pick(edit.category, locale) === '' ? null : (
+                      <span className={styles.meta}>
+                        <bdi>{pick(edit.category, locale)}</bdi>
+                      </span>
+                    )}
+                  </span>
+                </TableCell>
+                <TableCell muted wrap>
+                  <bdi>{pick(edit.vendorName, locale)}</bdi>
+                </TableCell>
+                <TableCell wrap>
+                  <span className={styles.what}>
+                    {changeKeys(edit).map((key) => (
+                      <span key={key} className={edit.optionsProblem ? styles.whatBroken : undefined}>
+                        {t(key)}
+                      </span>
+                    ))}
+                  </span>
+                </TableCell>
+                <TableCell muted>
+                  {formatDay(cairoDayIso(new Date(edit.submittedAt).getTime()), locale)}
+                </TableCell>
+                <TableCell>
+                  <Button variant="ghost" onClick={() => setOpenId(edit.id)}>
+                    {t('approvals.review')}
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
+
+      {open ? (
+        <Sheet
+          title={nameOf(open) || t('approvals.noName')}
+          description={t('approvals.sheet.sent', {
+            store: pick(open.vendorName, locale),
+            day: formatDay(cairoDayIso(new Date(open.submittedAt).getTime()), locale),
+          })}
+          onClose={() => setOpenId(null)}
+          footer={
+            <div className={styles.sheetActions}>
+              <Button variant="secondary" disabled={state.busyId !== null} onClick={() => void state.reject(open.id)}>
+                {t('approvals.reject')}
+              </Button>
+              <Button
+                disabled={state.busyId !== null || Boolean(open.optionsProblem)}
+                onClick={() => void state.approve(open.id)}
+              >
+                {state.busyId === open.id ? t('approvals.working') : t('approvals.approve')}
+              </Button>
+            </div>
+          }
+        >
+          <ApprovalDetail edit={open} />
+        </Sheet>
+      ) : null}
     </div>
   );
 }

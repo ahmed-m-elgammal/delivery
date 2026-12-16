@@ -1,48 +1,79 @@
 'use client';
 
+// One row of the trail: when, who, what, on what, and the details the action
+// wrote. A table row rather than a card, so a run of actions reads down the
+// columns and the newest one sits at the top.
+import { Avatar } from '@/components/ui/Avatar';
+import { TableCell, TableRow } from '@/components/ui/Table';
 import { useI18n } from '@/i18n';
-import { formatClock, formatCount, formatDate } from '@/lib/format';
-import { AUDIT_ACTIONS, describeDiff, humanizeAction, humanizeCode, localDay, type AuditEntry } from '../../domain/audit';
+import { formatClock, formatCount, formatDate, localDay } from '@/lib/format';
+import {
+  AUDIT_ACTIONS,
+  describeDiff,
+  humanizeAction,
+  humanizeCode,
+  type AuditEntry,
+} from '../../domain/audit';
 import styles from './audit.module.css';
 
 const KNOWN_ACTIONS: string[] = [...AUDIT_ACTIONS];
 /** A raw timestamp in the details reads as a date and a clock instead. */
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}T/;
 
-/** One row of the trail: when, who, what, and the details the action wrote. */
 export function AuditRow({ entry }: { entry: AuditEntry }) {
   const { t, locale } = useI18n();
   const pairs = describeDiff(entry.diff);
   const known = KNOWN_ACTIONS.includes(entry.action);
+  const actor = entry.actorName ?? t('admin.audit.actorUnknown');
 
   return (
-    <li className={styles.row}>
-      <div className={styles.rowHead}>
-        <span className={styles.action}>
-          {known ? t(`admin.audit.action.${entry.action}`) : humanizeAction(entry.action)}
-        </span>
+    <TableRow>
+      <TableCell muted>
         <span className={styles.when}>
-          {formatDate(localDay(entry.at), locale)} · {formatClock(entry.at, locale)}
+          <span>{formatDate(localDay(entry.at), locale)}</span>
+          <span>{formatClock(entry.at, locale)}</span>
         </span>
-      </div>
-      <div className={styles.rowMeta}>
-        <span className={styles.actor}>{entry.actorName ?? t('admin.audit.actorUnknown')}</span>
-        {entry.tableName ? (
-          <span className={styles.target}>
-            {humanizeCode(entry.tableName)}
-            {entry.rowId ? ` · ${entry.rowId}` : ''}
-          </span>
-        ) : null}
-        <span className={styles.id}>#{formatCount(Number(entry.id), locale)}</span>
-      </div>
-      {pairs.length === 0 ? (
-        <p className={styles.noDetails}>{t('admin.audit.noDetails')}</p>
-      ) : (
-        <dl className={styles.diff}>
-          {pairs.map((pair) => (
-            <div key={pair.key} className={styles.pair} dir="auto">
-              <dt>{pair.keyLabelKey ? t(pair.keyLabelKey) : pair.key}</dt>
-              <dd>
+      </TableCell>
+      <TableCell>
+        <span className={styles.who}>
+          <Avatar
+            label={actor}
+            name={entry.actorName ?? undefined}
+            seed={entry.actorId ?? actor}
+            size="sm"
+          />
+          <span>{actor}</span>
+        </span>
+      </TableCell>
+      <TableCell>
+        {known ? t(`admin.audit.action.${entry.action}`) : humanizeAction(entry.action)}
+      </TableCell>
+      <TableCell muted>
+        <span className={styles.target}>
+          {/* A table name is the database's own identifier, so Arabic keeps it
+              as it is (isolated) instead of reading English words inside an
+              Arabic row; English reads it as words. */}
+          {entry.tableName ? (
+            locale === 'ar' ? (
+              <bdi dir="ltr">{entry.tableName}</bdi>
+            ) : (
+              <span>{humanizeCode(entry.tableName)}</span>
+            )
+          ) : null}
+          {entry.rowId ? <bdi dir="ltr">{entry.rowId}</bdi> : null}
+          <span className={styles.record}>#{formatCount(Number(entry.id), locale)}</span>
+        </span>
+      </TableCell>
+      <TableCell wrap>
+        {pairs.length === 0 ? (
+          <span className={styles.noDetails}>{t('admin.audit.noDetails')}</span>
+        ) : (
+          <span className={styles.details}>
+            {pairs.map((pair) => (
+              <span key={pair.key} className={styles.pair}>
+                <span className={styles.pairKey}>
+                  {pair.keyLabelKey ? t(pair.keyLabelKey) : pair.key}
+                </span>
                 <bdi>
                   {pair.valueLabelKey
                     ? t(pair.valueLabelKey)
@@ -50,11 +81,11 @@ export function AuditRow({ entry }: { entry: AuditEntry }) {
                       ? `${formatDate(localDay(pair.value), locale)} · ${formatClock(pair.value, locale)}`
                       : pair.value}
                 </bdi>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </li>
+              </span>
+            ))}
+          </span>
+        )}
+      </TableCell>
+    </TableRow>
   );
 }

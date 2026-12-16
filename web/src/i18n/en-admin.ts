@@ -3,6 +3,13 @@ import { enOffers } from './en-offers.ts';
 // English copy for the admin area. Mirrors ar-admin.ts (AGENTS.md rule 2).
 export const enAdmin: Record<string, string> = {
   'admin.brandArea': 'Admin dashboard',
+  // Admin sign-in (app/admin/login). The vendor login keeps its own wording;
+  // an admin is never told "Vendor sign-in" (Ali, 15 Dec).
+  'admin.login.title': 'Sign in',
+  'admin.login.subtitle': 'Use your Marketak admin account.',
+  'admin.login.brandTitle': 'Admin console',
+  'admin.login.brandSubtitle': 'Orders, vendors, money and settings in one place.',
+  'admin.login.accountNote': 'Marketak creates admin accounts. Need one? Ask the owner.',
   'admin.nav.vendors': 'Vendors',
   'admin.nav.orders': 'Orders',
   'admin.nav.board': 'Live board',
@@ -19,7 +26,7 @@ export const enAdmin: Record<string, string> = {
   'admin.overview.lost': 'Cancelled or refused',
   'admin.overview.lostHint': 'Placed today, did not complete',
   'admin.overview.sales': 'Food sales',
-  'admin.overview.salesHint': 'Food total of delivered orders. The vendors are owed this.',
+  'admin.overview.salesHint': 'Food total of delivered orders, before any discount the vendor funded.',
   'admin.overview.fees': 'Delivery fees',
   'admin.overview.feesHint': 'Delivered by Marketak riders. Pickup and own-rider orders add none.',
   'admin.overview.income': 'Marketak income',
@@ -62,6 +69,9 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.mode.platform_riders': 'Marketak riders',
   'admin.vendors.mode.own_riders': 'Own riders',
   'admin.vendors.busy': 'Busy, paused',
+  'admin.vendors.tableVendor': 'Vendor',
+  'admin.vendors.tableStatus': 'Status',
+  'admin.vendors.tableDelivery': 'Delivery',
   'admin.vendors.branches': 'Branches',
   'admin.vendors.ordersToday': 'Orders today',
   'admin.vendors.ordersTodayCancelled': 'cancelled',
@@ -69,6 +79,7 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.emptyHint': 'Vendors show up here once they are added.',
   'admin.vendors.noMatch': 'No vendor matches',
   'admin.vendors.noMatchHint': 'Try another name or pick All.',
+  'admin.vendors.noMatchClear': 'Clear the search and filters',
   'admin.vendors.error': 'Could not load the vendors',
   'admin.vendors.errorHint': 'Check the connection and try again.',
   'admin.vendors.add': 'Add a vendor',

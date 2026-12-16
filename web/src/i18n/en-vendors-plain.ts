@@ -26,4 +26,7 @@ export const enVendorsPlain: Record<string, string> = {
   'admin.plain.vendors.hint.busy': 'Live, but paused for new orders right now.',
   'admin.plain.vendors.hint.draft': 'Not live yet, customers cannot see it.',
   'admin.plain.vendors.hint.suspended': 'Off the app until you turn it back on.',
+  'admin.vendors.manage': 'Manage',
+  'admin.vendors.manageHint': 'The login this store runs on, and whether it can take orders',
+  'admin.vendors.ownerLinked': 'This store already has an owner login.',
 };

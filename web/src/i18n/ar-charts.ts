@@ -9,6 +9,10 @@ export const arCharts: Record<string, string> = {
   'admin.charts.summaryFew': 'من {from} إلى {to} في {days} أيام',
   'admin.charts.summaryMany': 'من {from} إلى {to} في {days} يومًا',
   'admin.charts.pointReadout': '{label}: {value}',
+  'admin.charts.pointReadoutPair': '{primary}، {secondary}',
+  'admin.charts.pointListOrder': 'كل يوم: {primary} الأول، وبعده {secondary}.',
+  'admin.charts.pointListDays': 'يوم بيوم',
+  'admin.charts.pointListHours': 'ساعة بساعة',
   'admin.charts.seriesLabel': '{series}: {summary}',
   'admin.charts.twoSeries': '{primary} و{secondary}',
 

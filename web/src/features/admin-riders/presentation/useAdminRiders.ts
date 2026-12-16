@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { afterFailure } from '@/components/ui/stale-state';
 import { failureFromUnknown, type MoneyFailure } from '../../admin-money/domain/money-error';
 import { ridersRepository } from '../data';
 import {
@@ -15,9 +16,13 @@ import {
 
 export interface AdminRidersState {
   status: 'loading' | 'error' | 'ready';
+  /** A refresh failed while the queue is on screen: the rows stay and say so. */
+  stale: boolean;
   visible: AdminRider[];
   vendors: RiderVendorOption[];
   counts: Record<RiderFilter, number>;
+  /** Every rider's cash for Marketak, added up: a total, never the filter's. */
+  holding: number;
   filter: RiderFilter;
   query: string;
   /** The rider being changed right now; one change at a time. */
@@ -46,21 +51,29 @@ export function useAdminRiders(): AdminRidersState {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<MoneyFailure | null>(null);
+  const [stale, setStale] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+  /** Whether the queue holds rows, so a failed refresh keeps them instead of blanking. */
+  const listShown = useRef(false);
+  listShown.current = riders.length > 0;
 
   useEffect(() => {
     let cancelled = false;
-    setStatus('loading');
+    if (!listShown.current) setStatus('loading');
     Promise.all([ridersRepository.list(), ridersRepository.vendors()])
       .then(([list, vendorOptions]) => {
         if (cancelled) return;
         setRiders(list);
         setVendors(vendorOptions);
         setStatus('ready');
+        setStale(false);
       })
       .catch(() => {
-        if (!cancelled) setStatus('error');
+        if (cancelled) return;
+        const next = afterFailure(listShown.current, 'failed');
+        setStatus(next.status);
+        setStale(next.stale);
       });
     return () => {
       cancelled = true;
@@ -113,9 +126,14 @@ export function useAdminRiders(): AdminRidersState {
 
   return {
     status,
+    stale,
     visible: useMemo(() => filterRiders(riders, filter, query), [riders, filter, query]),
     vendors,
     counts: useMemo(() => countRiders(riders), [riders]),
+    holding: useMemo(
+      () => riders.reduce((total, rider) => total + Math.max(0, rider.owesPiasters), 0),
+      [riders],
+    ),
     filter,
     query,
     busyId,
