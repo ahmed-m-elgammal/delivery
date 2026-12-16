@@ -5,6 +5,10 @@
 # passwords each run, and clears only the test vendor's menu rows so every run
 # starts from an empty menu.
 #
+# The vendor is marked is_test (0159) so it never reaches a customer: it was the
+# one fixture on the project without the mark, and it listed as a second "Pizza
+# Corner" beside the real one on the app's home list.
+#
 # Credentials are made here, masked in the Actions log and exported to the
 # next step through $GITHUB_ENV. They are never printed and never stored.
 # The service-role key is fetched with the access token for this job only and
@@ -94,9 +98,13 @@ insert into public.users (id, auth_provider, display_name, email)
 insert into public.user_roles (user_id, role, status, decided_at)
   values (:'vid', 'vendor_staff', 'approved', now()), (:'aid', 'admin', 'approved', now())
   on conflict (user_id, role) do update set status = 'approved';
-insert into public.vendors (type_code, slug, name, status)
-  values ('restaurant', 'pizza-corner-cycle-test', '{"ar": "بيتزا كورنر", "en": "Pizza Corner"}', 'active')
-  on conflict (slug) do update set status = 'active';
+-- is_test (0159), like the six UI e2e kitchens: this is a fixture, and the
+-- customer app's list is catalog_vendor_cards, which skips a test vendor. The
+-- cycle itself reads the vendor row through RLS, which is_test does not touch,
+-- so the vendor is still reachable to this script's own customer-side reads.
+insert into public.vendors (type_code, slug, name, status, is_test)
+  values ('restaurant', 'pizza-corner-cycle-test', '{"ar": "بيتزا كورنر", "en": "Pizza Corner"}', 'active', true)
+  on conflict (slug) do update set status = 'active', is_test = true;
 insert into public.vendor_staff (vendor_id, user_id, staff_role)
   select id, :'vid', 'owner' from public.vendors where slug = 'pizza-corner-cycle-test'
   on conflict (vendor_id, user_id) do nothing;
