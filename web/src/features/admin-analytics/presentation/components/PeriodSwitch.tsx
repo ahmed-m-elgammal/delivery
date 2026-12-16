@@ -1,12 +1,14 @@
 'use client';
 
-import { Tabs } from '@/components/ui/Tabs';
 import { useI18n } from '@/i18n';
+import layout from '@/components/ui/layout.module.css';
 import { KPI_PERIODS, type KpiPeriod } from '../../domain/analytics';
 
-/** Today / 7 days / 30 days, the windows the RPCs take. A tab strip, so the
- *  chosen window is marked by weight and an underline, not by a filled button
- *  that would put a second crimson block on the screen. */
+/** Today / 7 days / 30 days, the windows the RPCs take. The chosen window is
+ *  marked by weight and an underline, not by a filled button that would put a
+ *  second crimson block on the screen. These are toggle buttons rather than a
+ *  tablist: the window narrows every figure on the screen instead of switching
+ *  one panel, so the honest role is a group of pressed buttons. */
 export function PeriodSwitch({
   period,
   onChange,
@@ -16,14 +18,21 @@ export function PeriodSwitch({
 }) {
   const { t } = useI18n();
   return (
-    <Tabs
-      label={t('admin.analytics.periodLabel')}
-      activeKey={period}
-      onSelect={(key) => onChange(key as KpiPeriod)}
-      items={KPI_PERIODS.map((option) => ({
-        key: option,
-        label: t(`admin.analytics.period.${option}`),
-      }))}
-    />
+    <div className={layout.tabs} role="group" aria-label={t('admin.analytics.periodLabel')}>
+      {KPI_PERIODS.map((option) => {
+        const active = option === period;
+        return (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={active}
+            className={active ? `${layout.tab} ${layout.tabActive}` : layout.tab}
+            onClick={() => onChange(option)}
+          >
+            {t(`admin.analytics.period.${option}`)}
+          </button>
+        );
+      })}
+    </div>
   );
 }

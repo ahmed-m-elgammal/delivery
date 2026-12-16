@@ -19,7 +19,7 @@ import {
   TableHead,
   TableRow,
 } from '@/components/ui/Table';
-import { Tabs } from '@/components/ui/Tabs';
+import { Tabs, panelId, tabId } from '@/components/ui/Tabs';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatDate, formatMoney, localDay } from '@/lib/format';
@@ -66,6 +66,7 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
       <div className={styles.tabsRow}>
         <div className={styles.tabsGrow}>
           <Tabs
+            idBase="settlements-account"
             label={t('admin.settlements.typeLabel')}
             activeKey={state.type}
             onSelect={(key) => state.setType(key as (typeof ACCOUNT_TYPES)[number])}
@@ -78,6 +79,11 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
         </Button>
       </div>
 
+      <div
+        role="tabpanel"
+        id={panelId('settlements-account', state.type)}
+        aria-labelledby={tabId('settlements-account', state.type)}
+      >
       {state.stale ? <AppStaleBanner /> : null}
 
       {state.status === 'loading' ? (
@@ -172,6 +178,8 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
           </section>
         </>
       ) : null}
+
+      </div>
 
       {state.selected ? (
         <Sheet

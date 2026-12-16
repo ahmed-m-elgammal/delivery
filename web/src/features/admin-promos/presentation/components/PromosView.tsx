@@ -20,7 +20,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
-import { Tabs } from '@/components/ui/Tabs';
+import { Tabs, panelId, tabId } from '@/components/ui/Tabs';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
@@ -234,11 +234,18 @@ export function PromosView({ state }: { state: AdminPromosState }) {
       </StatRow>
 
       <Tabs
+        idBase="promos-tab"
         items={PROMO_TABS.map((entry) => ({ key: entry, label: t(`adminPromos.tab.${entry}`) }))}
         activeKey={tab}
         onSelect={(key) => setTab(key as PromoTab)}
         label={t('adminPromos.tabLabel')}
       />
+
+      <div
+        role="tabpanel"
+        id={panelId('promos-tab', tab)}
+        aria-labelledby={tabId('promos-tab', tab)}
+      >
 
       {tab === 'platform' ? (
         <>
@@ -324,6 +331,7 @@ export function PromosView({ state }: { state: AdminPromosState }) {
           )}
         </>
       )}
+      </div>
 
       {state.draft ? (
         <Sheet

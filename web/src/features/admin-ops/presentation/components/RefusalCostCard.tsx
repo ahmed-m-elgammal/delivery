@@ -4,7 +4,7 @@ import { BarList } from '@/components/charts/BarList';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { StatRow, StatTile } from '@/components/ui/StatTile';
-import { Tabs } from '@/components/ui/Tabs';
+import { Tabs, panelId, tabId } from '@/components/ui/Tabs';
 import {
   Table,
   TableBody,
@@ -41,6 +41,7 @@ export function RefusalCostCard({
   return (
     <InsightCard title={t('admin.ops.refusal.title')} meta={t(`admin.ops.period.${refusal.period}`)}>
       <Tabs
+        idBase="refusal-group"
         label={t('admin.ops.refusal.groupLabel')}
         activeKey={group}
         onSelect={(key) => onGroup(key as RefusalGroup)}
@@ -49,6 +50,12 @@ export function RefusalCostCard({
           label: t(`admin.ops.refusal.group.${option}`),
         }))}
       />
+
+      <div
+        role="tabpanel"
+        id={panelId('refusal-group', group)}
+        aria-labelledby={tabId('refusal-group', group)}
+      >
 
       {refusal.total.count === 0 ? (
         <EmptyState title={t('admin.ops.refusal.empty')} hint={t('admin.ops.refusal.emptyHint')} />
@@ -142,6 +149,7 @@ export function RefusalCostCard({
           </InsightDetails>
         </>
       )}
+      </div>
     </InsightCard>
   );
 }
