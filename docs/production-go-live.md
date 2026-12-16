@@ -309,7 +309,10 @@ With 0191 applied, the steps are:
    refuses when no `public.users` row has that address, is harmless to run
    twice, and prints the role row it ended with.
 3. Sign in at `https://<dashboard>/login/` and check you land on `/admin/`.
-   A signed-in non-admin is sent to the vendor area instead
+   A session without the admin role is not redirected: it renders the admin
+   screens and every server call behind them answers `not_admin`, so if the
+   figures and lists are empty, check the role before the data
+   (`web/src/features/admin-shell/presentation/useAdminSession.ts`).
 
 **Admins 2, 3 and 4 do not need step 2.** From `0192_admin_invite.sql` an
 existing admin opens `/admin/admins/` on the dashboard, types the address and
@@ -324,15 +327,18 @@ same function, `grant_admin()`, so there is one writer and two callers.
 Step 2 above is still the way to make the **first** admin, because the button
 needs an admin to press it. What is still Ali's: the first login (step 1) and one
 Grant admin run (step 2), on whichever project the dashboards point at.
-   (`web/src/features/auth/presentation/components/SessionGate.tsx`).
-
 Every later admin is made the same way: create the login, then run the
 workflow with their email.
 
 ## 7. Set the business defaults [Ali, on the dashboard]
 
 Sign in as the admin, open `/admin/settings/`. Every business number is a row
-in `settings`, editable here, and every change is kept in the history tab.
+in `settings`, editable here, and every change is kept in the history tab, which
+is also where the audit page reads a settings change from. A key that is defined
+and seeded but read by nothing yet is shown with its bounds and cannot be
+changed, and the row says so: today that is the four `scheduled_*` lead times,
+`pickup_hold_min`, `unavailable_item_cancel_min` and `eta_speed_kmh`. A value you
+set on one of those would change nothing.
 
 Set these before the first order:
 
@@ -505,14 +511,14 @@ summary line that says the object was read back and matched.
   own Pages project, and the test dashboard is untouched (part 10).
 - ~~C. Linking a vendor owner needs a phone that no dashboard screen sets.~~
   Half done. The admin links the owner by the email on their `public.users` row
-  (`admin_assign_vendor_staff_by_email`, migration 0077), so no SQL is needed
-  once that row exists. It does not exist for an email and password login:
-  see J.
+  (`admin_assign_vendor_staff_by_email`, migration 0077), so no SQL is needed.
+  The row exists for an email and password login once J's migration is on the
+  project, which is why the two were tracked together.
 - ~~D. The first admin role can only be granted with SQL.~~ Done, with the same
   condition as C: "Grant admin" in Actions takes an email and grants the role
   on production (`.github/workflows/grant-admin.yml`, part 6). It grants the
-  role to a `public.users` row, so J comes first. A screen inside the dashboard
-  would still be nicer than a workflow run.
+  role to a `public.users` row, which J's migration now creates. The dashboard's
+  own `/admin/admins/` screen does the same job once one admin exists.
 - **E. The service area labels have no screen.** Arish and North Sinai are
   seeded; changing them is SQL.
 - ~~F. No nightly database backup to Cloudflare R2.~~ Done:
@@ -523,12 +529,10 @@ summary line that says the object was read back and matched.
   `app/ios/Runner/GoogleService-Info.plist`). A separate production Firebase
   project means new files there and a new `FCM_SERVICE_ACCOUNT_JSON` for
   `send-push`. Reusing the current Firebase project avoids this.
-- **H. Dashboard sign-in is email and password** while AGENTS.md rule 6 says
-  sign-in is Google or Apple only. That rule is written for the app. Now that J
-  is on the table, the two decisions are the same decision: either the
-  dashboard keeps email and password and the trigger learns to accept it, or
-  staff sign in with Google and the dashboard grows a Google button. Say which
-  in AGENTS.md so the next reader is not surprised.
+- ~~H. Dashboard sign-in is email and password while AGENTS.md rule 6 says
+  sign-in is Google or Apple only.~~ Done: J settled it as email and password for
+  staff, and AGENTS.md rule 6 now says so in the rule itself, so the two do not
+  read as a contradiction.
 - ~~I. A vendor cannot create a promo code.~~ Done: "New code" on `/promos/`
   writes a draft through `vendor_create_promo` (migration 0143), which runs the
   same checks as the admin function and refuses a status from the client; the

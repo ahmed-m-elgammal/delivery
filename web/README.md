@@ -31,6 +31,27 @@ mirrors for RTL.
   `docs/design/tokens.json`. Re-run the script after changing the token file.
 - `src/lib/format.ts` - the only place numbers, money and times become text.
 
+## The admin area
+
+Everything Ali uses is under `/admin/` (`src/app/admin/`), one route per screen,
+each rendering a `src/features/admin-*` folder in the same `domain` / `data` /
+`presentation` split: overview, live board, orders, vendors, menu approvals,
+riders, cash settlement, customers, promos, offers, analytics, growth, dispatch,
+stuck orders, ops, audit log, settings and admins. `docs/admin-dashboard-v1.md`
+lists what each one reads and writes, and which order states each action is
+allowed on.
+
+The shell (`src/features/admin-shell/`) owns the session and the top bar. There
+is no client-side admin gate: a session without the admin role still renders the
+screen, and every read and write behind it answers `not_admin`, which the screen
+words (the admins screen says "This screen is for admins").
+
+Every write that touches money, order status, dispatch, roles or settings is an
+`rpc()` call to a server function in `supabase/migrations/`, and every one of
+those checks `is_admin()` itself, so the browser's copy of the rule is only there
+to keep a button from being offered. The one exception is the offers pop-up
+table, which an admin session writes directly under its own RLS policies.
+
 ## Where the data comes from
 
 Each feature's `data/` folder holds the repository implementations behind one
@@ -47,7 +68,9 @@ Supabase implementation plugs in and which limits shape it.
 Screens that still read a fixture on purpose pass `fixture` to `AppShell`, which
 shows the pill; no vendor screen does that today, because orders, history,
 promos, the menu, hours, payouts, insights and the branch all read the
-database.
+database, and no admin screen does either: every `admin-*` feature has a
+Supabase implementation, and the fixture is only what a build with no Supabase
+values falls back to.
 
 ## Checks
 
@@ -97,9 +120,14 @@ General > Enable access policy (it covers preview deployments and not the
 Until it is switched on, a preview URL is readable by anyone who guesses the
 branch name.
 
-## Open decisions for Ali
+## Decisions behind this build
 
-- Sign-in method: the app rule is Google or Apple only; this build shows email
-  and password for a shared restaurant tablet.
-- The wireframe shows English with an Arabic mirror; this build is Arabic-first
-  with an English switch.
+Both questions this file used to leave open for Ali have been answered.
+
+- Sign-in is email and password for the vendor dashboard. The Google-or-Apple
+  rule was written for the customer and rider app and does not apply here: a
+  shared restaurant tablet signs in with an email and a password, and the field
+  asks for an email, not a phone number.
+- The build is Arabic-first with an English switch and a full right-to-left
+  mirror. The wireframe is drawn in English and every label comes from both
+  translation files.

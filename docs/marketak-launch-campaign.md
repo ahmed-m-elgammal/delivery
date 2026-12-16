@@ -120,7 +120,7 @@ Every post carries the same five tags, in the caption and on the image:
 
 ### 2.5 Vendor intake, the mechanical part
 
-Testers are settled (Ali, 03:43: over 35 in), so there is no tester form. The form to build is the vendor one, under marketakarish@gmail.com: five Arabic fields (business name, what it sells, area or street in Al Arish, phone or WhatsApp, whether they deliver themselves), no login needed to fill, email collected as responder input, duplicates caught by the required phone number. Full spec in `marketak-vendor-form-spec.md`.
+Testers are settled (Ali, 03:43: over 35 in), so there is no tester form. The form to build is the vendor one, under marketakarish@gmail.com: five Arabic fields (business name, what it sells, area or street in Al Arish, phone or WhatsApp, whether they deliver themselves), no login needed to fill, email collected as responder input, duplicates caught by the required phone number. Those five fields are the whole spec: the longer form document this line used to point at is not in this repository.
 
 1. Link the form in the Instagram and TikTok bio, and send it in DMs when a vendor replies to a post.
 2. One of the two constraints in that brief cannot hold in Google Forms: "no login" and "one response per person" are mutually exclusive, because the one-response limit forces respondents to sign in. No login wins for a shop owner in Al Arish.

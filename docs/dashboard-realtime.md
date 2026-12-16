@@ -11,14 +11,20 @@ and payloads stay small.
 modules (AGENTS.md rule 1):
 
 - `domain/` - `types.ts` (the slim DTOs a card renders), `history.ts` (a day
-  and its reconcile) and `orders-repository.ts` (the seam: `loadBoard`,
-  `subscribe`, `accept`, `reject`, `markReady`, `advance`, `history`).
-- `data/` - the fixture implementation used for the screens-first build.
+  and its reconcile), `order-card.ts` (which button a card shows) and
+  `orders-repository.ts` (the seam: `loadBoard`, `subscribe`, `accept`, `reject`,
+  `markReady`, `advance`, `history`).
+- `data/` - the Supabase implementation the dashboards use
+  (`supabase-orders-repository.ts`), the mock behind it for a demo build, and
+  `index.ts`, the composition root that picks one.
 - `presentation/` - one hook for the screen (`useOrdersBoard`), one shared
   ticker (`useNow`) and the alert chime; components only render state.
 
-Swapping the fixtures for Supabase is a change in `data/` plus the one line in
-the composition root that exports `ordersRepository`.
+The screens read the database: `ordersRepository` is the Supabase one whenever
+the build has a URL and a publishable key, and the mock only in the demo build,
+which is the one place the "Demo data" pill shows on its own. Signed-out
+visitors are sent to the login screen by `SessionGate`, which reads the stored
+session before it renders anything.
 
 ## Rules the implementation follows
 
@@ -49,6 +55,11 @@ the composition root that exports `ordersRepository`.
 
 ## Not built yet
 
-- Auth and role scoping (tasks.md 4.1): the login screen is a fixture form.
-- The Supabase repository, the RPCs and the board view itself.
-- The push notification channel next to the sound alert (tasks.md 4.2, 4.10).
+- The push notification channel next to the sound alert (tasks.md 4.10). The
+  chime and the card's deadline are the vendor's only signal that an order is
+  waiting; nothing reaches the tablet when the tab is closed.
+- Optimistic updates, as in rule 5 above: every action waits for the server.
+- A branch switcher: every vendor screen reads the store's oldest active
+  branch. A login that covers more than one store can switch store, and that
+  switch is built; a store with two branches sees one of them and nothing offers
+  the other.

@@ -114,7 +114,7 @@ Ali's call; `placeholders.md` lists it.
 | Field | Value |
 | --- | --- |
 | Content Rights | **Yes, the app contains third-party content.** Menus, prices and shop photos come from the shops; the map is drawn from OpenStreetMap data under ODbL with the credit in `packages/location/lib/src/presentation/map_credit.dart`; fonts are Noto under the OFL, shipped with their licences. What has to exist behind this answer: written permission from each launch shop to use its name, menu and photos. That is a business document, not a repo file. |
-| License Agreement | Apple's standard EULA. The app's own Terms of Service are bundled and reachable in-app (Profile → Legal → Terms of Service), and they carry the 18+ term the rating override rests on. |
+| License Agreement | Apple's standard EULA. The app's own Terms of Service are bundled and reachable in-app from the footer of the Profile screen and of Settings (small text links under the account, `packages/settings/lib/src/presentation/widgets/settings_footer.dart`), and they carry the 18+ term the rating override rests on. |
 | Export compliance (`ITSAppUsesNonExemptEncryption`) | **No** — the app uses HTTPS/TLS only, which is exempt. `app/ios/Runner/Info.plist` already carries `ITSAppUsesNonExemptEncryption = false` (#615), so App Store Connect will not ask the question on every upload. |
 | DSA trader status | Only asked if the app is distributed in the EU. Availability is Egypt only for v1 (see below), so it does not arise. |
 
@@ -122,7 +122,7 @@ Ali's call; `placeholders.md` lists it.
 
 | Field | Value |
 | --- | --- |
-| Version number | `1.0.0`. `app/pubspec.yaml` still says `0.0.1`, and `CFBundleShortVersionString` comes from `FLUTTER_BUILD_NAME`, so the version has to be bumped in the app before the build that is uploaded. |
+| Version number | `1.0.0`. `app/pubspec.yaml` says `version: 1.0.0+4`, and `CFBundleShortVersionString` comes from `FLUTTER_BUILD_NAME`, so the number in App Store Connect and the number in the binary are the same. The build number has to keep going up. |
 | Build number | `1`, and it must increase with every upload |
 | Version release | **Manually release this version.** The launch is Ali's to time, and a manual release leaves the version sitting in Pending Developer Release until he presses the button. |
 | Phased release | Not for 1.0 |

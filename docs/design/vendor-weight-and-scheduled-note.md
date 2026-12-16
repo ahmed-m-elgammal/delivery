@@ -11,6 +11,12 @@ What is already in the database: `items.sold_by_weight`, `items.price_per_kg`,
 final_grams, final_total, actor_id, at)`, which is append only. What is not
 there is the vendor action that writes that event.
 
+Two more things are missing, and together they are why this is more than one
+vendor screen: the customer app drops every sold-by-weight item from the
+catalog, and `place_order` refuses an order that carries one
+(`place_order:weight_item_not_supported`). The path is unbuilt end to end, so a
+confirm-weight button on its own would still sell nothing.
+
 The spec is clear about the rules: the shop confirms the final weight, the price
 is updated before delivery, the vendor's final weight and price stand with no
 approval limit, the customer cannot veto a higher price, and the rider collects

@@ -5,7 +5,7 @@ Status: **approved, build against this.** This is the earnings section of the ri
 ## 0. What the plan says a rider's earnings should show
 
 - **One screen, one tap from the Orders screen.** The Orders screen has two big tabs at the top: «طلبات دلوقتي» / "Now" (the existing list) and «اللي خلّصتها» / "Done" (this screen). There is no separate Earnings screen, no Earnings tab, and no bottom bar. Main's decision, 12:35: "Earnings on the Done screen's header instead of its own screen. One tap deep, no extra entry point."
-- **Data:** `rider_statement(p_limit, p_before)` — already on main, in `0090_rider_online_and_statement.sql`, extended by 0103. No backend work for this screen.
+- **Data:** `rider_statement(p_limit, p_before)` — already on main, in `0090_rider_online_and_statement.sql`, extended by 0103. Its five sums are now written once, in `rider_money_window` (0187), which the shift card reads as well, so this screen and the shift card cannot disagree about the same ledger rows. No backend work for this screen.
 - **What it returns** (0103 at `2c54feed`): `balance`, `earned`, `collected`, `handed_in`, `paid_out`, and the paged `rows`. `handed_in` sums only negative settlement rows and `paid_out` sums only positive ones, so the two directions never mix. This screen uses `balance` and `rows`.
 - **What it shows:** the net position (`balance`) as a header, and the ledger rows under it, paged. Nothing else.
 - **What it does not show, and why** (see §8 and §10): no earnings total, no weekly figure, no daily totals, no cash-in-hand figure, no chips, no "what you're owed".
@@ -92,7 +92,7 @@ Tests: header number equals `balance`; sign words match sign; a negative `settle
 
 No cash figure, no "what you're owed", no weekly or daily totals, no chips, no limit bar, no promise of payment.
 
-One thing is still missing before a windowed figure is possible: `rider_statement` returns all-time figures and only `rows` is paged, so "today" or "this week" has nothing to read. When a period argument lands, a weekly figure is a separate decision.
+The window exists now, and this screen still does not use it. `rider_money_window(rider, from, to)` (0187) sums one period, and the shift card reads it through `rider_shift_summary` (0188) to show one shift's deliveries, collected, earned and net. `rider_statement` itself is still all-time with only `rows` paged, so there is still no "today" or "this week" figure for this screen to print. A windowed figure here is a separate decision; the shift card is where a period figure lives today.
 
 ---
 
