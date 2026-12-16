@@ -116,14 +116,17 @@ select t_assert((select diff -> 'commission_pct' from audit_log
                   where action = 'admin_update_vendor'
                     and row_id = (select v from t48 where k = 'v')::text) = '12.5'::jsonb,
   'with the field that actually changed');
+-- two transitions above went through (active, then suspended); the four refused
+-- calls before them - no vendor, no staff, a bogus status, the owner - write
+-- nothing, which is the half of this that matters
 select t_assert((select count(*) from audit_log
                   where action = 'admin_set_vendor_status'
-                    and row_id = (select v from t48 where k = 'v')::text) = 1,
-  'changing a status is on the audit log, and the refused activation left no row');
-select t_assert((select diff ->> 'new' from audit_log
+                    and row_id = (select v from t48 where k = 'v')::text) = 2,
+  'both status changes are on the audit log, and the refused calls left no row');
+select t_assert((select array_agg(diff ->> 'new' order by id) from audit_log
                   where action = 'admin_set_vendor_status'
-                    and row_id = (select v from t48 where k = 'v')::text) = 'active',
-  'with the status it moved to');
+                    and row_id = (select v from t48 where k = 'v')::text) = array['active', 'suspended'],
+  'with the status each one moved to, in the order they happened');
 select t_assert((select count(*) from audit_log
                   where action = 'admin_assign_vendor_staff'
                     and row_id = (select v from t48 where k = 'v')::text
