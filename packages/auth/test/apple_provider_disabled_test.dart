@@ -72,11 +72,15 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: AuthLocalizations.supportedLocales,
-          home: LoginScreen(onContinue: (_, __) {}, viewModel: vm),
+          home: LoginScreen(onContinue: (_, _) {}, viewModel: vm),
         ),
       );
       await tester.tap(find.text('Continue with Apple'));
-      await tester.pumpAndSettle();
+      // the screen carries a looping animation, so pumpAndSettle never returns:
+      // pump the frame that starts the attempt, then the frame that shows its
+      // answer
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
       expect(
         find.text('Apple sign-in isn\'t switched on yet. '
             'Please use another way in.'),
