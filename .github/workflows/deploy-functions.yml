@@ -83,7 +83,7 @@ jobs:
       # empty, so the fallback to the test pair cannot be reached here
       SUPABASE_PROJECT_REF: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
       SUPABASE_DB_PASSWORD: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
-      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+      SUPABASE_DB_HOST: ${{ (inputs.target || 'test') == 'prod' && vars.SUPABASE_PROD_DB_HOST || vars.SUPABASE_DB_HOST }}
       FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
     steps:
       - uses: actions/checkout@v4

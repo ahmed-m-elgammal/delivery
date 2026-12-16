@@ -13,11 +13,6 @@ name: Shorebird patch (Android)
 on:
   workflow_dispatch:
     inputs:
-      app_env:
-        description: 'Backend the release being patched was built against'
-        type: choice
-        options: [test, prod]
-        default: test
       release_version:
         description: 'Release the users are on, e.g. 1.0.0+1 (not a newer one still in review)'
         required: true
@@ -47,11 +42,38 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          # the backend record is an annotated tag, so the clone has to carry tags
+          fetch-depth: 0
+
+      - name: the backend this release was built with, from its record
+        # No dropdown, on purpose. A patch carries dart-defines, and a patch whose
+        # defines differ from its release's repoints phones that are already on
+        # the store, over the air. Shorebird does not compare them, so the record
+        # the release lane wrote is the only thing that can. No record, no patch.
+        id: record
+        env:
+          V: ${{ inputs.release_version }}
+        run: |
+          tag="release-env-$V"
+          git fetch --tags --force origin >/dev/null 2>&1 || true
+          msg="$(git tag -l --format='%(contents:subject)' "$tag")"
+          if [ -z "$msg" ]; then
+            echo "::error::no backend record for release $V: there is no $tag tag, so this run cannot know whether that release talks to test or production. Nothing patched. Re-run the release lane for $V (it writes the record), or add it deliberately: git tag -a $tag -m '{\"app_env\":\"prod\"}' && git push origin $tag"
+            exit 1
+          fi
+          app_env="$(printf '%s' "$msg" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("app_env",""))' 2>/dev/null || true)"
+          case "$app_env" in
+            prod|test) ;;
+            *) echo "::error::the record for $V does not name app_env test or prod: $msg. Nothing patched."; exit 1 ;;
+          esac
+          echo "app_env=$app_env" >> "$GITHUB_OUTPUT"
+          echo "release $V was built against: $app_env ($msg)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: pick the backend this patch carries
         id: backend
         env:
-          APP_ENV: ${{ inputs.app_env || 'test' }}
+          APP_ENV: ${{ steps.record.outputs.app_env }}
           TEST_URL: ${{ secrets.SUPABASE_URL }}
           TEST_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}

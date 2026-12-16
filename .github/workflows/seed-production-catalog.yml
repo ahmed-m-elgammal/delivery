@@ -1,4 +1,8 @@
 name: Seed production catalog
+# One-time copy of four vendors, 16 Dec 2026. Not the way to add a vendor later:
+# the seed refuses a second run by design, and a fifth vendor belongs in the admin
+# dashboard (create vendor, then assign its owner by email), not in this file.
+#
 # Applies supabase/seed/production-vendor-seed.sql to the production project: the
 # four real vendors with their menus, their prices and their photos, read from
 # the test project on 16 Dec 2026.
@@ -88,3 +92,29 @@ jobs:
             exit 1
           fi
           echo "seeded: 4 vendors, 177 items, 105 photos, prices on 220 variants" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: the photo objects are really in the bucket
+        # The counts above count rows, and the rows carry keys the seed copied
+        # from the test project, so they would pass against an empty bucket. This
+        # fetches three of those keys through the production gateway, so a green
+        # run means the pictures a customer would see are actually served.
+        run: |
+          base="https://marketak-menu-photos-prod.ahmedmelgammal6.workers.dev"
+          keys="menus/594dc6af-ad9e-5fbc-996c-c6faec36f1ae/8af6c2a0-0484-411a-9d9b-f40f46ebbad2.jpg menus/594dc6af-ad9e-5fbc-996c-c6faec36f1ae/ab6f39f5-be2f-4e85-b855-4a60f94d8ac5.jpg brands/6c06baaa-f179-503e-b3e9-bdb01325fb7a/c666a406-5d7c-46fa-994e-2c15c9a89bb7.jpg"
+          bad=0
+          for key in $keys; do
+            case "$key" in
+              menus/*) path="/menu/${key#menus/}" ;;
+              brands/*) path="/brand/${key#brands/}" ;;
+            esac
+            code=$(curl -s -m 30 -o /tmp/object.bin -w '%{http_code}' "$base$path" || echo 000)
+            type=$(file -b --mime-type /tmp/object.bin 2>/dev/null || echo unknown)
+            echo "$code $type $path"
+            [ "$code" = "200" ] || { echo "::error::the gateway answered $code for $path, so that photo would not render"; bad=1; }
+            case "$type" in
+              image/*) ;;
+              *) echo "::error::$path answered $code but not an image ($type)"; bad=1 ;;
+            esac
+          done
+          [ "$bad" = "0" ] || exit 1
+          echo "photo objects: served by the production gateway" | tee -a "$GITHUB_STEP_SUMMARY"
