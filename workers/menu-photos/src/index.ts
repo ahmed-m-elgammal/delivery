@@ -31,13 +31,13 @@ import {
   readBranding,
   uploadBranding,
 } from './branding.ts';
-import { corsHeaders, fail, type Env } from './http.ts';
+import { corsHeaders, fail, type Ctx, type Env } from './http.ts';
 import { deleteItemPhoto, uploadItemPhoto, uploadThumb } from './item-photos.ts';
 import { read, readPublic, upload } from './photos.ts';
 import { translate } from './translate.ts';
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: Ctx): Promise<Response> {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(env) });
     const path = new URL(request.url).pathname.replace(/\/+$/, '');
     // one item's own picture, set by hand: stored like a menu photo, with no
@@ -73,12 +73,12 @@ export default {
     // stored object menus/<vendor>/<file>, and only a key the gateway itself
     // would have written is served (photos.ts)
     if (request.method === 'GET' && path.startsWith('/menu/')) {
-      return readPublic(env, request, `menus/${decodeURIComponent(path.slice('/menu/'.length))}`);
+      return readPublic(env, request, `menus/${decodeURIComponent(path.slice('/menu/'.length))}`, ctx);
     }
     // the customer app's read of a logo or cover: /brand/<vendor>/<file> is the
     // stored object brands/<vendor>/<file>
     if (request.method === 'GET' && path.startsWith('/brand/')) {
-      return readPublic(env, request, `brands/${decodeURIComponent(path.slice('/brand/'.length))}`);
+      return readPublic(env, request, `brands/${decodeURIComponent(path.slice('/brand/'.length))}`, ctx);
     }
     // the owner's own picture, for the confirm and cleanup steps of the
     // dashboard: /branding/<key> is the stored object brands/<vendor>/<file>
