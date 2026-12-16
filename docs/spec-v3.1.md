@@ -60,13 +60,17 @@ Anything unspecified is under Open items, not filled in.
 - **Minimum order** [AGREED]: None.
 - **Busy mode** [AGREED]: Vendor can pause new orders during a rush.
 - **Delivery settings** [AGREED]: Set per vendor, because some vendors use their own riders.
-- **Own-rider vendors** [AGREED]: Pay Ali nothing. Their orders skip the rider list. The vendor marks on the way and delivered. No cash ledger entry for Ali. Their riders see only that vendor's orders. A vendor's rider is a normal rider account (Google or Apple sign-in, driver mode approved by Ali) linked to that vendor. Orders from a linked vendor go to its linked riders, not to Ali's riders, and carry no money for Ali. The rider uses the same app as any rider (Ali, 3 Dec 2026).
+- **Own-rider vendors** [AGREED]: Pay Ali nothing. Their orders skip the rider list. The vendor marks on the way and delivered. No cash ledger entry for Ali. Their riders see only that vendor's orders. A vendor's rider is a normal rider account (Google or Apple sign-in, driver mode approved by Ali) linked to that vendor. Orders from a linked vendor go to its linked riders, not to Ali's riders, and carry no money for Ali. The rider uses the same app as any rider (Ali, 3 Dec 2026). Not built: a linked rider cannot see those orders in the app. The rider list and the rider card refuse a vendor-linked rider, so today the vendor moves the order from the dashboard instead (`docs/open-items.md`, item 6).
 - **Catalog setup** [AGREED]: Ali and the assistant build market catalogs from photos and price lists. Restaurant menus are photos, turned into data in bulk.
 
 ## Rider flow and dispatch
 
 - **Accounts** [AGREED]: Any user can request driver mode. Ali approves it in the admin dashboard, and may link a rider to a vendor there. No separate rider login system (Ali, 3 Dec 2026).
-- **Online and shifts** [AGREED]: Riders go online or offline and start or end a shift. The cash ledger needs this.
+- **Access codes** [AGREED]: Ali can also hand out a code that grants driver mode on the spot, for a batch of riders he has already decided on, so nobody has to be free to approve at the moment an account appears. The code is made in the dashboard with a use count and an expiry, it grants rider and nothing else (never admin), and revoking it stops future uses without touching a rider already approved. A code does not overturn a refusal or a revoke: those still need Ali's restore. The request row and the code field live behind a dashboard switch, so the whole path can be off.
+- **Requests** [AGREED]: A request needs a phone number Ali can ring, and the person who sent it can cancel it. A person he turned down can ask again a day after the decision [MY PICK: the day is a build value, not Ali's number].
+- **Online and shifts** [AGREED]: Riders go online or offline and start or end a shift. The cash ledger needs this. Built: starting a shift opens the period and puts the rider online in one step; a rider cannot be online without an open shift; going offline is a break inside the shift; ending the shift is refused while a delivery he holds is unfinished, and is not refused for unsettled cash; one shift is open per rider.
+- **Handing an order back** [AGREED]: A rider who cannot run a job he took hands the whole order back before pickup and it returns to the open list. After pickup it is a support call, because the cash is in his hand and the ledger is about to be written. Handing back is not a status change, so the customer sees nothing.
+- **Rider pushes** [AGREED]: Two per order, the two that need him to move: the order became his, and the food is ready. A second bag joining an order he already carries is a third, in its own words. Nothing else pushes.
 - **Auto-assign**: SUPERSEDED 3 Dec (Ali 51973730). The system does not assign by distance. Every online rider sees every order in the list, sorted nearest first, and takes the one he wants; an admin can also assign from the live board. Authority for dispatch: `docs/rules-v1.md` section 5 item 2. Old text: The system assigns by distance to a free, nearby rider.
 - **Dispatch steps** [SUPERSEDED 3 Dec, Ali 51973730: every online rider sees every order, nearest first; no chain, no radius]. Old text: Offer to the nearest free rider with a time limit. If declined or timed out, offer to the next nearest, up to 3 riders, then to the open list for all riders. CONFLICT 3 Dec (Ali 51969145): riders have no countdown, orders sit in the list. Open, see rules-v1 Q51.
 - **Dispatch defaults**: removed (no radius, no offer count, no offer time), Ali 51969145 and 51973730.
@@ -114,6 +118,7 @@ Status design [MY PICK, Ali asked for the option that needs no rebuilding and is
 - **Flag** [AGREED]: The system flags a customer after 2 refusals.
 - **Admin decision** [AGREED]: Ali sees the flag and decides whether to block the customer.
 - **Flagged customers** [AGREED]: Need a confirmation call from Ali before the order is dispatched.
+- **Who records it**: Ali, from the dashboard. The rider app has no refusal outcome: a rider at a door with a refused bag calls support.
 
 ## Feature flags and settings
 
@@ -161,6 +166,7 @@ Status design [MY PICK, Ali asked for the option that needs no rebuilding and is
 - No medicine or prescription items.
 - No ratings for restaurants or riders.
 - No live rider map. Status steps only.
+- No proof of delivery: no code, no photo and no signature. The rider marks the order delivered and the app collects nothing at the door.
 - No online payments. Cash on delivery only.
 - No vendor fees or subscriptions.
 - No WhatsApp or SMS notifications. Push only.
