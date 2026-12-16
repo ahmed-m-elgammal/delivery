@@ -22,8 +22,13 @@
 -- user read every key in settings, and 0018 only narrows which keys reach a
 -- client through public_settings_keys(). A secret there is a secret printed on
 -- the front of the app. role_codes and role_code_redemptions therefore have RLS
--- enabled with no policy at all, and the table privileges are revoked, so the
--- only paths in or out are the three functions below.
+-- enabled with no policy at all, so a client's select returns no rows, and every
+-- path in or out is one of the functions below. The select grant stays because
+-- 007z (0033) requires every public table to carry one: a table with no grant
+-- answers 42501 before any policy runs, and an exception list in that guard is
+-- how it stops guarding. The trade is deliberate - a direct read of either table
+-- now looks like an empty table rather than a refusal, and RLS with no policy is
+-- what makes it empty.
 
 -- 1. the code and who used it ------------------------------------------------
 
@@ -66,6 +71,12 @@ alter table role_codes enable row level security;
 alter table role_code_redemptions enable row level security;
 revoke all on table role_codes from public, anon, authenticated;
 revoke all on table role_code_redemptions from public, anon, authenticated;
+-- select only, and RLS with no policy returns no rows: this grant exists so the
+-- privilege guard (007z) still holds for every public table, not to open a path.
+-- Writes stay refused, and the functions are security definer, so they do not
+-- need it either.
+grant select on table role_codes to anon, authenticated, service_role;
+grant select on table role_code_redemptions to anon, authenticated, service_role;
 
 -- 2. the small pieces ---------------------------------------------------------
 

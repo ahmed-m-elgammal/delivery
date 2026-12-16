@@ -76,7 +76,8 @@ select t_assert(not has_function_privilege('anon', 'redeem_role_code(text)', 'ex
 select t_assert(not has_function_privilege('authenticated',
     'money_make_rider(uuid, uuid, uuid, text)', 'execute'), 'make_rider is internal');
 
--- 1. no client can touch either table ----------------------------------------
+-- 1. neither table has a policy, both have RLS on, so a client's read returns
+--    no rows even though 007z (0033) requires the select grant ---------------
 select t_assert((select count(*) from pg_policies
     where schemaname = 'public'
       and tablename in ('role_codes', 'role_code_redemptions')) = 0,
