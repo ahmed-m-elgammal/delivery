@@ -51,6 +51,11 @@ jobs:
         run: python3 tools/check_module_deps.py
       - name: no hardcoded user-visible strings or colors
         run: tools/check_hardcoded_strings.sh
+      - name: every settings key is read, or marked not live with a reason
+        # A key that is saved and read by nothing is a control the dashboard
+        # offers and the product ignores (finding 4). Unread keys that are a
+        # finding of their own are printed every run, not silenced.
+        run: python3 tools/check_settings_read.py
       - name: every release lane passes the defines the app reads
         # A lane that drops one of these compiles the empty fallback into the
         # app, and a release lane can go days without running, so this is
