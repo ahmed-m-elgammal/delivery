@@ -1,0 +1,90 @@
+name: Seed production catalog
+# Applies supabase/seed/production-vendor-seed.sql to the production project: the
+# four real vendors with their menus, their prices and their photos, read from
+# the test project on 16 Dec 2026.
+#
+# Started by hand and never by CI, like Production migrate. The file is a single
+# transaction of its own (it opens with begin and closes with commit), so a
+# failure at any point leaves nothing behind; that is why this job does not pass
+# --single-transaction on top of it. A guard at the top of the file refuses a
+# second run, because the four vendor slugs are unique, and the refusal comes out
+# as a failed step with the guard's own message.
+#
+# The last step reads the counts back and fails unless they are exactly what the
+# file says it writes, so a green run is evidence and not just a job colour.
+#
+# Undo: the commented delete at the end of the seed file. Run it the same way,
+# in one session, and it takes the four vendors and every row under them.
+#
+# Secrets: SUPABASE_PROD_PROJECT_REF, SUPABASE_PROD_DB_PASSWORD.
+# Variable: SUPABASE_PROD_DB_HOST (optional host:port; empty means probe).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seed-production-catalog
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+      # read only, to refuse a run that would seed the test project
+      TEST_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: say so when the production secrets are missing
+        if: env.SUPABASE_PROJECT_REF == '' || env.SUPABASE_DB_PASSWORD == ''
+        run: |
+          echo "::error::nothing seeded: set SUPABASE_PROD_PROJECT_REF and SUPABASE_PROD_DB_PASSWORD first (docs/production-go-live.md part 3)."
+          exit 1
+
+      - name: refuse to run against the test project
+        if: env.SUPABASE_PROJECT_REF != '' && env.SUPABASE_PROJECT_REF == env.TEST_PROJECT_REF
+        run: |
+          echo "::error::nothing seeded: SUPABASE_PROD_PROJECT_REF holds the test project's reference. The test project already has these four vendors."
+          exit 1
+
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: apply the seed, one transaction, refusing a second run
+        run: |
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          CONN="$(source tools/supabase_conn.sh)"
+          echo "seeding ${SUPABASE_PROJECT_REF}"
+          psql "$CONN" -v ON_ERROR_STOP=1 -f supabase/seed/production-vendor-seed.sql
+
+      - name: read the counts back, and fail unless they are the ones the file writes
+        run: |
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          CONN="$(source tools/supabase_conn.sh)"
+          got="$(psql "$CONN" -tA -q -v ON_ERROR_STOP=1 <<'SQL'
+          begin read only;
+          select (select count(*) from public.vendors where id in ('6c06baaa-f179-503e-b3e9-bdb01325fb7a','cee72023-f634-569d-9dd0-78cd81014b7c','594dc6af-ad9e-5fbc-996c-c6faec36f1ae','b2b375a6-f147-572f-8acf-71a8752a417f'))
+            || ' ' || (select count(*) from public.vendor_branches where vendor_id in ('6c06baaa-f179-503e-b3e9-bdb01325fb7a','cee72023-f634-569d-9dd0-78cd81014b7c','594dc6af-ad9e-5fbc-996c-c6faec36f1ae','b2b375a6-f147-572f-8acf-71a8752a417f'))
+            || ' ' || (select count(*) from public.branch_hours h join public.vendor_branches b on b.id = h.branch_id where b.vendor_id in ('6c06baaa-f179-503e-b3e9-bdb01325fb7a','cee72023-f634-569d-9dd0-78cd81014b7c','594dc6af-ad9e-5fbc-996c-c6faec36f1ae','b2b375a6-f147-572f-8acf-71a8752a417f'))
+            || ' ' || (select count(*) from public.categories where vendor_id in ('6c06baaa-f179-503e-b3e9-bdb01325fb7a','cee72023-f634-569d-9dd0-78cd81014b7c','594dc6af-ad9e-5fbc-996c-c6faec36f1ae','b2b375a6-f147-572f-8acf-71a8752a417f'))
+            || ' ' || (select count(*) from public.items where vendor_id in ('6c06baaa-f179-503e-b3e9-bdb01325fb7a','cee72023-f634-569d-9dd0-78cd81014b7c','594dc6af-ad9e-5fbc-996c-c6faec36f1ae','b2b375a6-f147-572f-8acf-71a8752a417f'))
+            || ' ' || (select count(*) from public.item_variants v join public.items i on i.id = v.item_id where i.vendor_id in ('6c06baaa-f179-503e-b3e9-bdb01325fb7a','cee72023-f634-569d-9dd0-78cd81014b7c','594dc6af-ad9e-5fbc-996c-c6faec36f1ae','b2b375a6-f147-572f-8acf-71a8752a417f'))
+            || ' ' || (select count(*) from public.items where image_key is not null and vendor_id in ('6c06baaa-f179-503e-b3e9-bdb01325fb7a','cee72023-f634-569d-9dd0-78cd81014b7c','594dc6af-ad9e-5fbc-996c-c6faec36f1ae','b2b375a6-f147-572f-8acf-71a8752a417f'));
+          commit;
+          SQL
+          )"
+          got="$(printf '%s' "$got" | tr -s ' \n' ' ' | sed -e 's/^ //' -e 's/ $//')"
+          want="4 4 28 20 177 220 105"
+          echo "vendors branches hours categories items variants photos: $got"
+          echo "expected: $want"
+          if [ "$got" != "$want" ]; then
+            echo "::error::the seed did not land as written: expected [$want], got [$got]. Read supabase/seed/production-vendor-seed-map.md before touching anything."
+            exit 1
+          fi
+          echo "seeded: 4 vendors, 177 items, 105 photos, prices on 220 variants" | tee -a "$GITHUB_STEP_SUMMARY"
