@@ -13,10 +13,8 @@
 -- agrees but whose vendor_riders row is missing is still repaired, because that
 -- row is what the dispatch query reads.
 --
--- Numbered 0211: the number is allocated centrally, and it was given after this
--- file was written, so the filename carries no number and the dashboard lane's
--- renumber commit is what puts 0211 on it. Until then the name says what the
--- file does.
+-- 0211: the number is allocated centrally, and it was given after this file was
+-- written, so the renumber commit is what put it on the filename.
 --
 -- Verified by supabase/tests/053_admin_riders_settlements.sql: the second
 -- identical link leaves the row count alone, and the link, the relink and the
