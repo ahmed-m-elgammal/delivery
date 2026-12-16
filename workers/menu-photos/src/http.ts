@@ -15,6 +15,21 @@ export interface R2Like {
   delete(key: string): Promise<void>;
 }
 
+/**
+ * The slice of Cloudflare's Cache API this worker uses, so a test can stand in a
+ * Map for the edge and prove what is stored and what is purged.
+ */
+export interface CacheLike {
+  match(request: Request): Promise<Response | undefined>;
+  put(request: Request, response: Response): Promise<void>;
+  delete(request: Request): Promise<boolean>;
+}
+
+/** The worker's ExecutionContext, as far as this worker needs it. */
+export interface Ctx {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
 export interface Env {
   MENU_PHOTOS: R2Like;
   MENU_AI: { fetch(request: Request): Promise<Response> };
@@ -29,6 +44,14 @@ export interface Env {
   OPERATION_NEURON_CEILING?: string;
   /** "on" turns the translate route on. Off until Ali has read its Arabic refusal. */
   TRANSLATE_ROUTE?: string;
+  /** Stand-in for the edge cache; unset uses Cloudflare's. */
+  PHOTO_CACHE?: CacheLike;
+}
+
+/** The edge cache: the one in the environment for a test, Cloudflare's otherwise. */
+export function photoCache(env: Env): CacheLike | null {
+  if (env.PHOTO_CACHE) return env.PHOTO_CACHE;
+  return typeof caches === 'undefined' ? null : (caches.default as CacheLike);
 }
 
 /**

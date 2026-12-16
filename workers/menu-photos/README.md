@@ -19,6 +19,29 @@ their `vendor_staff` rows. Photos live at `menus/<vendor id>/<uuid>.<ext>`, a
 vendor's logo and cover at `brands/<vendor id>/<uuid>.<ext>`, and the bucket is
 private.
 
+## The edge holds a copy, for an hour
+
+The public read goes through Cloudflare's cache (`caches.default`), keyed on the
+**object key** rather than the request, so a query string or an extra header
+cannot fill the cache with one picture under a dozen names. A second customer of
+the same dish is answered from the edge and the R2 path never runs.
+
+Two lifetimes, deliberately different. The browser is given
+`public, max-age=31536000, immutable`, because the key carries a fresh uuid per
+upload and the bytes at a key never change. The **edge copy** is stored with
+`max-age=3600`: the edge cannot be purged everywhere at once, so an hour is the
+longest a stale copy can survive in a colo that did not handle the change.
+
+`DELETE /photos/<key>` removes the object, its thumbnail, and the edge copies of
+both in the colo that handled the delete (`edge_purged` in its answer says
+whether anything was there to clear). Every other colo drops its copy within the
+hour. A **replaced** picture is a new key, so the hour never applies to the
+picture a vendor is looking at.
+
+The fallback for a missing thumbnail (`x-photo-thumb: missing`) is **never**
+stored: it exists to be replaced the moment a thumbnail is written, and a year of
+a stale fallback would be the bug the fallback was meant to avoid.
+
 ## Two sizes, one upload
 
 Every slot that shows an item photo in either app is 84 logical pixels or less:

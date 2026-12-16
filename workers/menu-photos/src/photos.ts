@@ -5,7 +5,7 @@ import { identify, isAdmin, bearer } from './auth.ts';
 import { neuronsFor, refine, reserve } from './budget.ts';
 import { IMAGE_TYPES, KEY_PATTERN, LIMITS, THUMB_PATTERN, WORST_PHOTO_NEURONS, isPublicKey } from './config.ts';
 import { extractDraft } from './extract.ts';
-import { allowedOrigin, fail, json, type Env } from './http.ts';
+import { allowedOrigin, fail, json, photoCache, type Ctx, type Env } from './http.ts';
 
 export async function upload(env: Env, request: Request): Promise<Response> {
   const caller = await identify(env, request);
@@ -69,9 +69,34 @@ export async function upload(env: Env, request: Request): Promise<Response> {
  * cached for a year rather than a day, and it revalidates for free with the
  * object's own ETag: a phone that already holds the picture sends the tag back
  * and R2 answers with no body, which costs one round trip instead of 250 KB.
+ *
+ * The edge holds a copy too, keyed on the object key rather than the request, so
+ * a second customer of the same dish never wakes the R2 path at all. That copy
+ * is kept for an hour, not the year the browser is given, because the edge cannot
+ * be purged everywhere at once: a delete clears the colo that handled it, and
+ * every other colo drops its copy within the hour. A replaced picture is a new
+ * key, so the hour never applies to the picture a vendor is looking at.
+ *
+ * The fallback below is never put in the edge cache: it exists to be replaced the
+ * moment a thumbnail is written, and a year of a stale fallback is exactly the
+ * bug that would cause.
  */
-export async function readPublic(env: Env, request: Request, key: string): Promise<Response> {
+export async function readPublic(env: Env, request: Request, key: string, ctx?: Ctx): Promise<Response> {
   if (!isPublicKey(key)) return fail(env, 'not_found', 404);
+  const cache = photoCache(env);
+  const cacheKey = cacheKeyOf(key);
+  // a cache that is missing, disabled or unhappy must never fail the request:
+  // the bucket is the source of truth and the edge is an optimisation
+  const cached = cache ? await cache.match(cacheKey).catch(() => undefined) : undefined;
+  if (cached) {
+    // the browser's own revalidation still has to be answered, and answering it
+    // from the cached copy is the whole point: no worker-to-R2 round trip
+    const tag = cached.headers.get('etag');
+    if (tag && request.headers.get('if-none-match') === tag) {
+      return new Response(null, { status: 304, headers: cached.headers });
+    }
+    return cached;
+  }
   const object = await env.MENU_PHOTOS.get(key, { onlyIf: request.headers });
   if (!object) {
     // A thumbnail that is not there yet is a photo uploaded before thumbnails
@@ -106,9 +131,29 @@ export async function readPublic(env: Env, request: Request, key: string): Promi
   };
   // a matching If-None-Match comes back as an object with no body: nothing to send
   if (!object.body) return new Response(null, { status: 304, headers });
-  return new Response(object.body, {
+  const response = new Response(object.body, {
     headers: { ...headers, 'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream' },
   });
+  if (cache) {
+    // the edge copy is the same bytes with a shorter life: an hour here, a year
+    // in the browser, and a delete clears it outright where the delete ran
+    const forEdge = new Response(response.clone().body, {
+      headers: { ...Object.fromEntries(response.headers), 'cache-control': 'public, max-age=3600' },
+    });
+    const put = cache.put(cacheKey, forEdge).catch(() => undefined);
+    if (ctx) ctx.waitUntil(put);
+    else await put;
+  }
+  return response;
+}
+
+/**
+ * The edge cache's key for an object: the object key, never the request, so a
+ * query string or an extra header cannot fill the cache with the same picture
+ * under a dozen names.
+ */
+export function cacheKeyOf(key: string): Request {
+  return new Request(`https://menu-photos.edge/${key}`);
 }
 
 export async function read(env: Env, request: Request, key: string): Promise<Response> {

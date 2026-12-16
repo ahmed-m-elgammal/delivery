@@ -33,7 +33,8 @@
 import { identify, supabaseUrl } from './auth.ts';
 import { reserveUpload } from './allowance.ts';
 import { IMAGE_TYPES, LIMITS, thumbKeyOf } from './config.ts';
-import { fail, json, type Env } from './http.ts';
+import { fail, json, photoCache, type Env } from './http.ts';
+import { cacheKeyOf } from './photos.ts';
 
 interface Picture {
   bytes: ArrayBuffer;
@@ -199,7 +200,17 @@ export async function deleteItemPhoto(env: Env, request: Request, key: string): 
   if (inUse) return fail(env, 'photo_in_use', 409, { key });
   await env.MENU_PHOTOS.delete(key);
   await env.MENU_PHOTOS.delete(thumbKey);
-  return json(env, { deleted: true, key, thumb_key: thumbKey });
+  // and the edge copies, or a colo that already has the picture would keep
+  // serving something the vendor deleted. Only the colo that runs this call can
+  // be cleared from here; the rest drop theirs when the hour is up.
+  const cache = photoCache(env);
+  let purged = false;
+  if (cache) {
+    const photo = await cache.delete(cacheKeyOf(key)).catch(() => false);
+    const thumb = await cache.delete(cacheKeyOf(thumbKey)).catch(() => false);
+    purged = photo || thumb;
+  }
+  return json(env, { deleted: true, key, thumb_key: thumbKey, edge_purged: purged });
 }
 
 /** Whether a live item still points at this key. Unknown is not "no". */
