@@ -65,9 +65,11 @@ The patches are one to two days each. The durable versions are two to three time
 
 ## What is being done now
 
-Refusal is being built in this shape, so it is not thrown away.
+The refusal outcome itself is not built. What exists is one way out of a job that is not a refusal: a rider can hand an order back before pickup (`supabase/migrations/0155_rider_drop_order.sql`), which releases his bags, writes no status, no event and no money, and tells the customer nothing. A customer's refusal is still recorded by an admin (`supabase/migrations/0065_admin_record_refusal.sql`), and the rider app has no outcome to record at a door. So section 1 is still the shape to build, and nothing built so far forecloses it: the hand-back writes nothing an outcome function would have to undo.
 
-The other two are not patched. Proof of delivery especially: a photo collected badly is a privacy problem that cannot be undone, so it waits for the shape above rather than shipping a method before the concept.
+Proof of delivery is not patched, and none of it exists. No code, no photo and no signature is collected at a door: the rider marks the order delivered and the app stores nothing else. A photo collected badly is a privacy problem that cannot be undone, so it waits for the shape above rather than shipping a method before the concept.
+
+Settlement is half-built, in a different shape from section 3. A shift exists as the period (`supabase/migrations/0188_rider_shifts.sql`) and the money is read through one window function (`supabase/migrations/0187_rider_money_window.sql`), so a shift and the money tab cannot disagree about the same rows. But a ledger entry carries no shift, and settlement is still the all-time balance: `admin_settle` settles against the balance, not against a closed period. Giving each entry a shift is still the work.
 
 ## Contradictions and open points, left visible
 
