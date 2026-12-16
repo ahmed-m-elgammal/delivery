@@ -1,6 +1,7 @@
 'use client';
 
 import { Avatar } from '@/components/ui/Avatar';
+import { Button } from '@/components/ui/Button';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -20,7 +21,7 @@ import { orderPlainKey } from '../plain-orders';
 import type { LateLine, LatePart } from '../plain-orders';
 import { cardLateLine, lateMinutesPhrase } from '../plain-orders';
 import { useOrderCard } from '../useOrderCard';
-import { AssignPanel, CancelPanel } from './OrderCardPanels';
+import { AssignPanel, CancelPanel, ConfirmPanel } from './OrderCardPanels';
 import { RefusalPanel } from './RefusalPanel';
 import { OrderCardMenu } from './OrderCardMenu';
 import styles from './order-card.module.css';
@@ -91,7 +92,16 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
 
       {row.needsConfirmationCall || row.fulfilment === 'pickup' ? (
         <div className={styles.flags}>
-          {row.needsConfirmationCall ? <Pill tone="warning">{t('admin.orders.callNeeded')}</Pill> : null}
+          {row.needsConfirmationCall ? (
+            <>
+              <Pill tone="warning">{t('admin.orders.callNeeded')}</Pill>
+              {/* the hold hides every bag from the shop, so the way out sits
+                  next to the pill that announces it (0198) */}
+              <Button variant="secondary" onClick={card.openConfirm}>
+                {t('admin.orders.releaseHold')}
+              </Button>
+            </>
+          ) : null}
           {row.fulfilment === 'pickup' ? <Pill tone="neutral">{t('admin.orders.pickup')}</Pill> : null}
         </div>
       ) : null}
@@ -208,6 +218,7 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
 
       {card.panel === 'assign' ? <AssignPanel card={card} /> : null}
       {card.panel === 'cancel' ? <CancelPanel card={card} /> : null}
+      {card.panel === 'confirm' ? <ConfirmPanel card={card} /> : null}
       {card.panel === 'refuse' ? <RefusalPanel card={card} /> : null}
 
       <footer className={styles.actions}>

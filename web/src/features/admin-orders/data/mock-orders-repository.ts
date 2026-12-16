@@ -1,5 +1,5 @@
 import type { ActionResult } from '../domain/order-actions';
-import { canAssign, canCancel } from '../domain/order-actions';
+import { canAssign, canCancel, canConfirm } from '../domain/order-actions';
 import { pageOf } from '../domain/orders';
 import type { AdminOrdersRepository } from '../domain/orders-repository';
 import { RIDERS, STEPS, allOrders, findOrder, saveOrder } from './mock-order-store';
@@ -47,6 +47,14 @@ export const adminOrdersRepository: AdminOrdersRepository = {
     if (!row) return later({ ok: false as const, reason: 'partNotFound' as const });
     if (!canCancel(row, STEPS)) return later({ ok: false as const, reason: 'closed' as const });
     return later({ ok: true as const, row: saveOrder({ ...row, statusCode: CANCELLED_CODE }) });
+  },
+  confirmOrder: (orderId) => {
+    const row = findOrder(orderId);
+    let result: ActionResult;
+    if (!row) result = { ok: false, reason: 'unavailable' };
+    else if (!canConfirm(row)) result = { ok: false, reason: 'notAllowed' };
+    else result = { ok: true, row: saveOrder({ ...row, needsConfirmationCall: false }) };
+    return later(result);
   },
   cancelOrder: (orderId, reason) => {
     const row = findOrder(orderId);
