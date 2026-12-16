@@ -18,9 +18,9 @@ Anything unspecified is under Open items, not filled in.
 - **Languages** [AGREED]: Arabic and English.
 - **Vendor types** [AGREED]: Restaurants, markets, supermarkets, and stores selling non-prescription items such as skincare. No medicine, meaning nothing that needs a doctor's recommendation or a prescription. There is no pharmacy vendor type (Ali, 3 Dec 2026).
 - **Branches** [AGREED]: A vendor can have several branches. Each branch has its own opening hours, phone numbers, location and preparation time (Ali, 3 Dec 2026). An order part names the branch it is picked up from.
-- **Items sold by weight** [AGREED]: The vendor sets the options customers can buy, typically 125 g, 250 g, 500 g and 1 kg. The shop confirms the final weight, and the price is updated before delivery. The customer pays the final price in cash (Ali, 3 Dec 2026). The vendor's final weight and price stand: there is no approval limit and the customer cannot veto a higher price (Ali, 3 Dec 2026). The customer still sees the final price before delivery, and a customer who refuses the order at the door follows the existing refused-order rule. How the final price is shown to the customer and the rider is open (see Open items).
-- **Pickup orders** [AGREED]: The customer can collect the order from the vendor branch themselves (Ali, 3 Dec 2026). No rider, no delivery fee, no dispatch, and no delivery-fee ledger or commission entry. The customer pays the vendor directly in cash at the branch, so pickup writes no ledger entries [AGREED, Ali 3 Dec 2026]. Pickup has its own status flow, kept as configuration (for example Placed, Accepted, Preparing, Ready for pickup, Collected); exact steps, payment at the branch and pickup cancel rules are open.
-- **Scheduled orders** [AGREED]: Customers can schedule an order for a later time. Ali said this is important. Same day only: a customer can schedule only for a later time on the same day, not for another day (Ali, 3 Dec 2026). The window is the whole day: the customer can pick any time later that day (Ali, 3 Dec 2026). If the vendor is closed at the chosen time, the app tells the customer; whether it blocks that time or offers another time is open. Starting picks, unconfirmed [MY PICK]: the vendor accepts as usual, riders are dispatched about 30 minutes before the slot, free cancel until 1 hour before. Other details are open (see Open items).
+- **Items sold by weight** [AGREED]: The vendor sets the options customers can buy, typically 125 g, 250 g, 500 g and 1 kg. The shop confirms the final weight, and the price is updated before delivery. The customer pays the final price in cash (Ali, 3 Dec 2026). The vendor's final weight and price stand: there is no approval limit and the customer cannot veto a higher price (Ali, 3 Dec 2026). The customer still sees the final price before delivery, and a customer who refuses the order at the door follows the existing refused-order rule. **Not built.** The tables exist and nothing sells a weight item: the app's catalog leaves every sold-by-weight item out of the menu, and the server refuses one at checkout. How the final price is shown to the customer and the rider is still open.
+- **Pickup orders** [AGREED]: The customer can collect the order from the vendor branch themselves (Ali, 3 Dec 2026). No rider, no delivery fee, no dispatch, and no delivery-fee ledger or commission entry. The customer pays the vendor directly in cash at the branch, so pickup writes no ledger entries [AGREED, Ali 3 Dec 2026]. Pickup has its own status flow, kept as configuration. **Built**, for a single-vendor cart: the steps are placed, accepted, preparing, ready for pickup, collected, and the cart refuses pickup when it holds more than one vendor.
+- **Scheduled orders** [AGREED]: Customers can schedule an order for a later time. Ali said this is important. Same day only: a customer can schedule only for a later time on the same day, not for another day (Ali, 3 Dec 2026). The window is the whole day: the customer can pick any time later that day (Ali, 3 Dec 2026). If the vendor is closed at the chosen time, the app tells the customer; whether it blocks that time or offers another time is open. Starting picks, unconfirmed [MY PICK]: the vendor accepts as usual, riders are dispatched about 30 minutes before the slot, free cancel until 1 hour before. **Not built.** Checkout offers ASAP only, and the settings that would drive it are seeded and read by nothing.
 - **Payment** [AGREED]: Cash on delivery only on day one. Other payment systems come later.
 - **Current operation** [AGREED]: Runs on WhatsApp today: about 40 to 50 orders a day, sometimes over 100, with 5 riders. Demand is already validated.
 - **Riders** [AGREED]: Mainly Ali's own riders. Some vendors have their own riders.
@@ -38,18 +38,19 @@ Anything unspecified is under Open items, not filled in.
 
 - **Sign-up** [AGREED]: Google or Apple only. Name, phone number and location come from the profile.
 - **Guest mode** [AGREED]: Guests can browse but cannot order.
-- **Before first order** [AGREED]: A new user cannot order until the profile is complete.
+- **Before first order** [AGREED]: A new user cannot order until the profile is complete. **Built**: name, phone and an address, checked again by the server at place time. A map point on the address is not part of it: a typed address with no pin saves and orders, and the rider's card then says there is no pin and to call on arrival.
 - **Finding vendors** [AGREED]: Each vendor has a profile page. Customers also search by vendor name, catalog, or product name.
-- **Location** [AGREED]: Free map service for locations and distance only. OpenStreetMap for the map, customers drop a pin, and distance is straight-line distance times about 1.3.
+- **Location** [AGREED]: Free map service for locations and distance only. OpenStreetMap for the map, customers drop a pin, and distance is straight-line distance times about 1.3. **Built**, and the pin is the normal path rather than a requirement.
 - **Phone check** [AGREED]: None. The customer completes the profile and the risk on cash orders is accepted at launch, with refusal flags as the control.
-- **Cart** [AGREED]: Multi-vendor carts behind a feature flag (see Feature flags).
-- **Delivery fee shown** [AGREED]: Customer sees the fee, including any higher out-of-range fee, before ordering.
+- **Cart** [AGREED]: Multi-vendor carts behind a feature flag (see Feature flags). **Built and on**: the flag is a settings row, the cart holds up to 3 vendors, and the server refuses a fourth.
+- **Choices and add-ons on an item** [BUILT, no agreed entry]: the build sells an item with sizes (variants) and with option groups, either one answer or several, each choice carrying its own add-on price and a per-size override. The item page shows the server's price for the line the customer configured. Nothing in the agreed spec asked for this and no open question was answered to add it; `docs/open-items.md` still carries the question, so the build is ahead of the decision here.
+- **Delivery fee shown** [AGREED]: Customer sees the fee, including any higher out-of-range fee, before ordering. **Partly built.** The fee on screen is the server's figure for that address, so a higher out-of-range fee is in it, and no address is ever refused. What is missing is the sentence: nothing tells the customer the fee is higher because the address is far from the shop. The range itself has no value yet, so nothing is out of range today.
 - **Order tracking** [AGREED]: Status steps only, no live map.
 - **Cancel** [AGREED]: Limited. Restaurants: up to 5 minutes, or until the vendor accepts, whichever comes first. Markets and supermarkets use the same rule.
 - **Cancel scope** [MY PICK]: Whole order only, no partial cancel. Allowed for 5 minutes or until the vendor accepts, whichever comes first.
 - **Refused order** [AGREED]: A customer who does not take the order pays the delivery fee.
-- **Item runs out after order** [AGREED]: The vendor marks it unavailable and the customer is told. SUPERSEDED 3 Dec (Ali 51969145): the item is cancelled after 3 minutes, no customer decision, the rest of the order continues.
-- **Help** [AGREED]: A help button opens Ali's WhatsApp with the order number filled in. Ali handles refunds. No money moves in the app.
+- **Item runs out after order** [AGREED]: The vendor marks it unavailable and the customer is told. SUPERSEDED 3 Dec (Ali 51969145): the item is cancelled after 3 minutes, no customer decision, the rest of the order continues. **Not built.** The setting that holds the 3 minutes is seeded and read by nothing, so the vendor can only mark the item unavailable for future orders.
+- **Help** [AGREED]: A help button opens Ali's WhatsApp with the order number filled in. Ali handles refunds. No money moves in the app. **Built**, as Call and WhatsApp from one setting: the number is a dashboard value, and a build with no number draws no help control at all rather than a button that does nothing.
 
 ## Vendor flow
 
@@ -81,7 +82,7 @@ Anything unspecified is under Open items, not filled in.
 
 ## Order steps
 
-Seven steps, confirmed by Ali (he asked for at least 5). Each step change sends a push notification. [AGREED]
+Seven steps, confirmed by Ali (he asked for at least 5). Each step change sends the customer a push notification. [AGREED] **Built**: those seven are the seeded delivery flow, the customer's screen renders whatever steps the config returns, and a push per status change is the only thing the notification writer does.
 
 Default steps [MY PICK, Ali to confirm names]: 1 Placed, 2 Accepted, 3 Preparing, 4 Ready, 5 Picked up, 6 On the way, 7 Delivered.
 
@@ -95,7 +96,7 @@ Status design [MY PICK, Ali asked for the option that needs no rebuilding and is
 - **Multi-vendor fee** [AGREED]: Starting values 3 vendors per cart and +25% per added vendor, both settings. Each added vendor raises the delivery fee by a percentage set in settings. Example: flat base 25, then +25% for the second vendor.
 - **Fee formula** [MY PICK]: Two formulas are built and switchable for A/B testing. Default: additive (each added vendor adds the percent of the base, so 3 vendors at 25 base and 25% = 37.5). Alternative: compounding (39.06).
 - **Out of range** [AGREED]: No order is blocked. The customer is told it costs more.
-- **Out-of-range rule** [MY PICK]: Default: double the fee. Alternative setting: switch to per-distance. Ali sets which.
+- **Out-of-range rule** [MY PICK]: per-distance is the default: the extra is the per-km rate on the distance beyond the range, and doubling the fee is the alternative setting. Ali sets which. An earlier draft of this file had the two the other way round; the build follows the per-distance default.
 
 ## Cash ledger
 
@@ -122,7 +123,7 @@ Status design [MY PICK, Ali asked for the option that needs no rebuilding and is
 
 ## Feature flags and settings
 
-- **Multi-vendor cart** [AGREED]: On or off. Maximum vendors per cart is 3 or 5, chosen by Ali. Starting value 3.
+- **Multi-vendor cart** [AGREED]: On or off. Maximum vendors per cart is 3 or 5, chosen by Ali. Starting value 3. **Built and on** at 3 vendors.
 - **Extra vendor fee percent** [AGREED]: A number in settings, not hardcoded. Starting value 25.
 - **Fee formula** [MY PICK]: Additive or compounding.
 - **Commission percent** [AGREED]: About 20 to 30, editable in the admin dashboard. One global value now.
@@ -153,10 +154,10 @@ The screens that exist today, with what each one reads and writes, are listed in
 - **Customer**: Google or Apple identity, name, phone, location pin, profile complete flag, refusal count, flagged, blocked.
 - **Vendor**: One generic entity for every vendor type (restaurant, market, supermarket, store and future kinds); the type is data, not a separate schema (Ali, 3 Dec 2026). Type, profile, opening hours, preparation time, busy mode, delivery mode (platform riders or own riders), fee settings.
 - **Vendor branch**: Vendor, address, location pin, phone numbers, opening hours (split shifts and after-midnight closing allowed), preparation time.
-- **Catalog item**: Vendor, name (Arabic and English), price, photo, available, approval state with pending edits. Weight items: unit, the weight options the vendor allows, and price per unit.
+- **Catalog item**: Vendor, name (Arabic and English), price, photo, available, approval state with pending edits. Weight items add a unit, the weight options the vendor allows and a price per unit, and none of that is orderable yet (see Basics). Sizes are variants, and choices and add-ons are option groups with their own prices.
 - **Scheduled order fields** (details open): scheduled for (a time window on the same day only), accepted by vendor, dispatch start time.
 - **Cart and order**: Customer, one or more vendor parts, delivery fee and formula used, promo, status, timestamps per step, cancel and refusal reason.
-- **Order item**: Order vendor part, item, quantity, price, unavailable flag and the customer's confirm or cancel answer. Weight items also store the ordered weight, the final weight confirmed by the shop, the estimated price and the final price, and who set it and when.
+- **Order item**: Order vendor part, item, quantity, price, the chosen options with their prices at order time, and the unavailable flag. There is no customer confirm or cancel answer on an unavailable item: that rule was replaced by the 3 minute cancel with no customer decision.
 - **Rider**: Created by admin, online state, shifts, current location, cash owed.
 - **Dispatch offer**: Order, rider, sent time, answer (accepted, declined, timed out), step in the chain.
 - **Cash ledger entry**: Rider or vendor, order, amount, type (collected, earned, owed, settled).
