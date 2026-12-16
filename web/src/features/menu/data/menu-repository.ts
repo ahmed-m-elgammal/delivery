@@ -51,6 +51,12 @@ export interface MenuRepository {
   page(query: MenuQuery): Promise<MenuPageResult>;
   /** The in-stock switch. Live at once: running out is not a menu change. */
   setAvailability(itemId: string, available: boolean): Promise<void>;
+  /**
+   * The item's own picture, live at once like the vendor's logo (0194): a
+   * picture is not a price, so it never waits for an admin. A null key takes it
+   * away and the customer app draws the placeholder.
+   */
+  setItemPhoto(itemId: string, key: string | null): Promise<string>;
   /** Queues a rename, category move or removal for admin approval. Removal is an archive. */
   submitItemEdit(vendorId: string, edit: ItemEdit): Promise<void>;
   /** The item's choices as they are live now, in the order the vendor put them in. */
@@ -82,6 +88,19 @@ function text(value: unknown): string {
 function failureFor(error: { code?: string }): MenuError {
   if (error.code === '42501') return new MenuError('notAllowed');
   if (error.code === '23505') return new MenuError('alreadyPending');
+  return new MenuError('failed');
+}
+
+/**
+ * The picture door's refusals (0194): P0001 with 'vendor_item_photo:<code>', so
+ * the code in the message is what the screen localizes.
+ */
+function photoFailureFor(message: string | undefined): MenuError {
+  const code = (message ?? '').split(':')[1]?.trim();
+  if (code === 'not_signed_in') return new MenuError('noSession');
+  if (code === 'not_your_item') return new MenuError('notAllowed');
+  if (code === 'item_not_found') return new MenuError('gone');
+  if (code === 'invalid_key') return new MenuError('invalid');
   return new MenuError('failed');
 }
 
@@ -151,6 +170,17 @@ export function createSupabaseMenuRepository(client: SupabaseClient): MenuReposi
         p_available: available,
       });
       if (error) throw failureFor(error);
+    },
+
+    async setItemPhoto(itemId, key) {
+      // the only writer of items.image_key: a policy limits rows, not columns,
+      // so the vendor's own door is this function and not an update (0189, 0194)
+      const { data, error } = await client.rpc('set_item_photo', {
+        p_item_id: itemId,
+        p_key: key,
+      });
+      if (error) throw photoFailureFor(error.message);
+      return text(data);
     },
 
     async submitItemEdit(vendorId, edit) {

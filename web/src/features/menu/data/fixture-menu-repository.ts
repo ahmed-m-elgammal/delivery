@@ -114,6 +114,11 @@ export function createFixtureMenuRepository(): MenuRepository {
     async setAvailability(itemId, available) {
       items = items.map((item) => (item.id === itemId ? { ...item, available } : item));
     },
+    async setItemPhoto(itemId, key) {
+      // live at once, the way 0194 writes it: nothing waits for an approval
+      items = items.map((item) => (item.id === itemId ? { ...item, imageKey: key ?? '' } : item));
+      return key ?? '';
+    },
     async submitItemEdit(_vendorId, edit: ItemEdit) {
       if (items.some((item) => item.id === edit.itemId && item.pendingEdit)) {
         throw new MenuError('alreadyPending');
@@ -124,10 +129,6 @@ export function createFixtureMenuRepository(): MenuRepository {
               ...item,
               pendingEdit: true,
               pendingCategoryId: edit.kind === 'move' ? edit.categoryId : null,
-              // the demo holds the proposed picture the way the real queue does:
-              // the live one stays until the approval
-              pendingPhotoKey: edit.kind === 'photo' ? edit.photoRef ?? '' : item.pendingPhotoKey,
-              pendingPhotoRemoved: edit.kind === 'photo' && edit.photoRef === null,
             }
           : item,
       );

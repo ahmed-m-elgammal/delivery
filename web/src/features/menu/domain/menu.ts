@@ -165,10 +165,10 @@ export interface MenuRow {
  * and not a rename to the name the item already has. `archive` stands alone by
  * rule (0116 refuses it beside any other key).
  *
- * `photo` carries the item's own picture (0193): the key the gateway answered,
- * or null to take the picture away. It is its own proposal because a picture is
- * not a price: a vendor sets photos one item at a time and sends nothing else
- * with them.
+ * A picture is not here: an item's photo goes live at once through
+ * set_item_photo (0194), never through this queue, because a picture is not a
+ * price. A proposal that carries photo_ref is one an older build queued, and an
+ * admin still approves it.
  */
 export type ItemEdit =
   | {
@@ -182,15 +182,12 @@ export type ItemEdit =
       variants: Array<{ id: string; price: number }>;
     }
   | { kind: 'move'; itemId: string; categoryId: string }
-  | { kind: 'archive'; itemId: string }
-  | { kind: 'photo'; itemId: string; photoRef: string | null };
+  | { kind: 'archive'; itemId: string };
 
 /** The proposed jsonb for an item edit; names are trimmed and a blank language is left out. */
 export function itemEditProposal(edit: ItemEdit): Record<string, unknown> {
   if (edit.kind === 'archive') return { archive: true };
   if (edit.kind === 'move') return { category_id: edit.categoryId };
-  // a null photo_ref is how the vendor takes the picture away (0169)
-  if (edit.kind === 'photo') return { photo_ref: edit.photoRef };
   const proposed: Record<string, unknown> = {};
   if (edit.name) {
     const name: Record<string, string> = {};

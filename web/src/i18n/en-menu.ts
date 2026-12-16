@@ -92,8 +92,8 @@ export const enMenu: Record<string, string> = {
   'itemPhoto.uploading': 'Uploading…',
   'itemPhoto.none': 'No photo',
   'itemPhoto.alt': 'Photo of {item}',
-  'itemPhoto.waiting': 'This picture goes live after an admin approves it.',
-  'itemPhoto.removing': 'This picture comes off the item after an admin approves it.',
+  'itemPhoto.live': 'Saved. Customers see this picture now.',
+  'itemPhoto.legacyWaiting': 'An older photo change for this item is still waiting for an admin. This one is already live.',
   'itemPhoto.error.badType': 'Use a JPG, PNG or WebP picture.',
   'itemPhoto.error.tooLarge': 'That picture is too big. Try a smaller one.',
   'itemPhoto.error.noSession': 'You are signed out. Sign in again, then try.',
@@ -105,5 +105,6 @@ export const enMenu: Record<string, string> = {
   'itemPhoto.error.alreadyPending': 'A change is already waiting for this item. Wait for the decision first.',
   'itemPhoto.error.notAllowed': 'You cannot change this item.',
   'itemPhoto.error.gone': 'This item is no longer on the menu.',
+  'itemPhoto.error.invalid': 'That picture was not stored for this item. Upload it again.',
   'itemPhoto.error.failed': 'Could not reach the server. Check the connection and try again.',
 };

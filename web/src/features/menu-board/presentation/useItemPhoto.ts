@@ -15,9 +15,9 @@ export type ItemPhotoError =
   | 'quota'
   | 'notStored'
   | 'notConnected'
-  | 'alreadyPending'
   | 'notAllowed'
   | 'gone'
+  | 'invalid'
   | 'failed';
 
 export interface ItemPhotoState {
@@ -25,66 +25,65 @@ export interface ItemPhotoState {
   connected: boolean;
   busy: boolean;
   error: ItemPhotoError | null;
-  /** The picture to show: the one a waiting proposal would set, else the live one. */
+  /** True once the server took the picture, until the next change. */
+  saved: boolean;
+  /** The picture to show: the item's own, or the one just written. */
   shownKey: string;
-  /** True when what is shown is waiting for an admin, not what customers see yet. */
-  waiting: boolean;
   choose: (file: File) => Promise<void>;
-  /** Queues taking the picture away; the placeholder comes back on approval. */
+  /** Takes the picture away; the placeholder comes back at once. */
   remove: () => Promise<void>;
 }
 
 /**
- * One item's own picture, set by hand from the item.
+ * One item's own picture, set by hand from the item and live at once.
  *
  * The order is the whole of the safety here, the same order the logo and cover
  * take (0189): shrink, upload, ask the worker whether the picture is really in
- * the bucket, and only then queue the key on the item. A queued proposal is all
- * the browser may do: a picture is a menu change, so it goes live when an admin
- * approves it (AGENTS.md rule 6), and nothing here writes a live row.
+ * the bucket, and only then write the key to the item through set_item_photo
+ * (0194). That function is the only writer of items.image_key, so an item never
+ * points at a picture the bucket does not hold and never at another vendor's.
+ *
+ * Nothing here waits for an admin: Ali's answer (16 Dec 2026) is live straight
+ * away, like the logo, because a picture is not a price.
  */
 export function useItemPhoto({
-  vendorId,
   item,
-  blocked,
-  onQueued,
+  onSaved,
 }: {
-  vendorId: string | null;
   item: MenuItem;
-  /** True when a change is already waiting for this item: the queue takes one. */
-  blocked: boolean;
-  /** Called after a proposal is queued, so the board reads the item again. */
-  onQueued: () => void;
+  /** Called after the server took a change, so the board reads the item again. */
+  onSaved: () => void;
 }): ItemPhotoState {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ItemPhotoError | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [writtenKey, setWrittenKey] = useState<string | null>(null);
 
-  const queue = useCallback(
-    async (photoRef: string | null) => {
-      if (!vendorId) {
-        setError('failed');
-        return;
-      }
+  const write = useCallback(
+    async (key: string | null) => {
       try {
-        await menuRepository.submitItemEdit(vendorId, { kind: 'photo', itemId: item.id, photoRef });
+        const stored = await menuRepository.setItemPhoto(item.id, key);
+        setWrittenKey(stored);
+        setSaved(true);
         setError(null);
-        onQueued();
+        onSaved();
       } catch (caught) {
-        // the insert's own refusals: a second proposal on the item, a store that
-        // is not this vendor's, or a failure to reach the server. Anything else
-        // (a choices-door code, a missing session) is a plain failure here.
+        // the door's own refusals: not this vendor's item, an archived item, or
+        // a key it will not store. Anything else is a plain failure.
         const code = caught instanceof MenuError ? caught.code : 'failed';
         setError(
-          code === 'alreadyPending' || code === 'notAllowed' || code === 'gone' ? code : 'failed',
+          code === 'noSession' || code === 'notAllowed' || code === 'gone' || code === 'invalid'
+            ? code
+            : 'failed',
         );
       }
     },
-    [item.id, onQueued, vendorId],
+    [item.id, onSaved],
   );
 
   const choose = useCallback(
     async (file: File) => {
-      if (blocked || busy) return;
+      if (busy) return;
       const problem = photoProblem(file);
       if (problem) {
         setError(problem);
@@ -97,6 +96,7 @@ export function useItemPhoto({
       }
       setBusy(true);
       setError(null);
+      setSaved(false);
       try {
         const picture = await shrinkItemPhoto(file);
         if (picture.size > MAX_ITEM_PHOTO_BYTES) {
@@ -105,41 +105,42 @@ export function useItemPhoto({
         }
         const key = await gateway.upload(picture);
         // the worker is the only writer of the bucket, so it is the only thing
-        // that can say the picture landed; the key is queued only after it does
+        // that can say the picture landed; the item is pointed at it after that
         if (!(await gateway.confirm(key))) {
           setError('notStored');
           return;
         }
-        await queue(key);
+        await write(key);
       } catch (caught) {
         setError(caught instanceof ItemPhotoGatewayError ? caught.code : 'failed');
       } finally {
         setBusy(false);
       }
     },
-    [blocked, busy, queue],
+    [busy, write],
   );
 
   const remove = useCallback(async () => {
-    if (blocked || busy) return;
+    if (busy) return;
     setBusy(true);
+    setSaved(false);
     try {
-      await queue(null);
+      await write(null);
     } finally {
       setBusy(false);
     }
-  }, [blocked, busy, queue]);
+  }, [busy, write]);
 
   return useMemo(
     () => ({
       connected: itemPhotoGateway !== null,
       busy,
       error,
-      shownKey: item.pendingPhotoKey !== '' ? item.pendingPhotoKey : item.imageKey,
-      waiting: item.pendingPhotoKey !== '' || item.pendingPhotoRemoved,
+      saved,
+      shownKey: writtenKey ?? item.imageKey,
       choose,
       remove,
     }),
-    [busy, error, item.imageKey, item.pendingPhotoKey, item.pendingPhotoRemoved, choose, remove],
+    [busy, error, saved, writtenKey, item.imageKey, choose, remove],
   );
 }

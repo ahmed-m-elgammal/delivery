@@ -38,10 +38,11 @@ same `menus/` prefix so `menu_photo_key_of_vendor` (0168) accepts it and the app
 reads it at the same `/menu/<vendor>/<file>` address, and which never calls the
 model: no draft, no neurons, no quota of the reader's allowance.
 
-The key then rides the approval queue like a price does (`photo_ref` in
-`item_edits.proposed`, 0169), because a menu change goes live only after an admin
-approves it (AGENTS.md rule 6). Nothing about the picture is published by this
-worker.
+The dashboard writes that key straight onto the item with `set_item_photo`
+(0194), the shape `set_vendor_branding` uses for a logo, so the picture is live at
+once and nothing here waits for an admin: a picture is not a price (Ali, 16 Dec
+2026). The older route, a `photo_ref` in `item_edits.proposed` (0169), still
+applies for anything a build from before that queued.
 
 Its uploads are counted per account per UTC day in `item_photo_uploads` (0193),
 with the ceiling in the setting `item_photos_per_day` (60 by default): a route

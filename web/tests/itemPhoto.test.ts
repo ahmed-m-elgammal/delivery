@@ -8,20 +8,44 @@ import {
   itemPhotoUrl,
   photoProblem,
 } from '../src/features/menu/domain/item-photo.ts';
-import { itemEditProposal, parseMenuRow } from '../src/features/menu/domain/menu.ts';
+import { parseMenuRow } from '../src/features/menu/domain/menu.ts';
 import {
   ItemPhotoGatewayError,
   createItemPhotoGateway,
 } from '../src/features/menu/data/item-photo-gateway.ts';
 import { parseEdit } from '../src/features/menu-approvals/domain/approvals.ts';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { MenuError, createSupabaseMenuRepository } from '../src/features/menu/data/menu-repository.ts';
 
 const VENDOR = 'fb910000-0000-4000-8000-00000000000a';
 const KEY = `menus/${VENDOR}/6f1d6c2e-0000-4000-8000-000000000001.jpg`;
 
-test('a picture proposal carries the key the gateway answered, and a removal carries null', () => {
-  assert.deepEqual(itemEditProposal({ kind: 'photo', itemId: 'i', photoRef: KEY }), { photo_ref: KEY });
-  // a null photo_ref is how the vendor takes the picture away (0169)
-  assert.deepEqual(itemEditProposal({ kind: 'photo', itemId: 'i', photoRef: null }), { photo_ref: null });
+test('the picture is written through set_item_photo, at once, and answered back', async () => {
+  const calls: Array<{ rpc: string; args: Record<string, unknown> }> = [];
+  const client = {
+    rpc: async (rpc: string, args: Record<string, unknown>) => {
+      calls.push({ rpc, args });
+      return { data: KEY, error: null };
+    },
+  } as unknown as SupabaseClient;
+  const stored = await createSupabaseMenuRepository(client).setItemPhoto('i1', KEY);
+  assert.equal(stored, KEY);
+  assert.deepEqual(calls, [{ rpc: 'set_item_photo', args: { p_item_id: 'i1', p_key: KEY } }]);
+  // null is how the picture is taken away
+  await createSupabaseMenuRepository(client).setItemPhoto('i1', null);
+  assert.deepEqual(calls[1], { rpc: 'set_item_photo', args: { p_item_id: 'i1', p_key: null } });
+});
+
+test('each refusal 0194 can raise reaches the screen as its own code', async () => {
+  const failure = (message: string) =>
+    createSupabaseMenuRepository({
+      rpc: async () => ({ data: null, error: { message } }),
+    } as unknown as SupabaseClient).setItemPhoto('i1', KEY);
+  await assert.rejects(failure('vendor_item_photo:not_signed_in'), (error: MenuError) => error.code === 'noSession');
+  await assert.rejects(failure('vendor_item_photo:not_your_item'), (error: MenuError) => error.code === 'notAllowed');
+  await assert.rejects(failure('vendor_item_photo:item_not_found'), (error: MenuError) => error.code === 'gone');
+  await assert.rejects(failure('vendor_item_photo:invalid_key'), (error: MenuError) => error.code === 'invalid');
+  await assert.rejects(failure('something else'), (error: MenuError) => error.code === 'failed');
 });
 
 test('the menu read gives the item its picture and the one a waiting proposal would give it', () => {

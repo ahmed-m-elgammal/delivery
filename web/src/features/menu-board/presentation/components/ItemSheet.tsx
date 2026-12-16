@@ -23,7 +23,6 @@ import styles from './board.module.css';
  */
 export function ItemSheet({
   sheet,
-  vendorId,
   busy,
   pending,
   onEdit,
@@ -33,7 +32,6 @@ export function ItemSheet({
   onQueued,
 }: {
   sheet: SheetState;
-  vendorId: string | null;
   busy: boolean;
   /** The database keeps one pending row per item: a second ask is refused. */
   pending: boolean;
@@ -58,15 +56,7 @@ export function ItemSheet({
   const blocked = busy || isPending;
   return (
     <Sheet open title={t('menuBoard.sheetTitle', { item: name })} onClose={requestClose}>
-      <ItemPhotoField
-        item={sheet.item}
-        vendorId={vendorId}
-        blocked={blocked}
-        onQueued={() => {
-          setQueued(true);
-          onQueued();
-        }}
-      />
+      <ItemPhotoField item={sheet.item} onSaved={onQueued} />
       <div className={styles.sheetFields}>
         <TextField
           label={t('details.nameAr')}

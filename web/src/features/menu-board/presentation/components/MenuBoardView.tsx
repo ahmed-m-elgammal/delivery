@@ -24,7 +24,7 @@ import styles from './board.module.css';
  * a queued move the card stays where customers still see it and carries the
  * waiting pill.
  */
-export function MenuBoardView({ state, vendorId }: { state: MenuBoardState; vendorId: string | null }) {
+export function MenuBoardView({ state }: { state: MenuBoardState }) {
   const { t, locale } = useI18n();
   const [actionsFor, setActionsFor] = useState<MenuItem | null>(null);
   const dragging = state.drag;
@@ -249,7 +249,6 @@ export function MenuBoardView({ state, vendorId }: { state: MenuBoardState; vend
       {state.sheet ? (
         <ItemSheet
           sheet={state.sheet}
-          vendorId={vendorId}
           busy={state.busy}
           pending={state.sheet.item.pendingEdit}
           onEdit={state.editSheet}

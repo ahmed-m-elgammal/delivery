@@ -13,21 +13,17 @@ import styles from './board.module.css';
 
 export function ItemPhotoField({
   item,
-  vendorId,
-  blocked,
-  onQueued,
+  onSaved,
 }: {
   item: MenuItem;
-  vendorId: string | null;
-  /** A change is already waiting for this item, so the queue would refuse this one. */
-  blocked: boolean;
-  onQueued: () => void;
+  /** The board reads the item again after the picture landed. */
+  onSaved: () => void;
 }) {
   const { t, locale } = useI18n();
-  const photo = useItemPhoto({ vendorId, item, blocked, onQueued });
+  const photo = useItemPhoto({ item, onSaved });
   const name = itemName(item, locale);
   const url = itemPhotoUrl(photo.shownKey, itemPhotoBaseUrl);
-  const disabled = blocked || photo.busy;
+  const disabled = photo.busy;
 
   return (
     <div className={styles.photoField}>
@@ -69,10 +65,15 @@ export function ItemPhotoField({
         </div>
       </div>
       <p className={styles.hintSoft}>{t('itemPhoto.hint')}</p>
-      {item.pendingPhotoRemoved ? (
-        <p className={styles.hintSoft}>{t('itemPhoto.removing')}</p>
-      ) : photo.waiting ? (
-        <p className={styles.hintSoft}>{t('itemPhoto.waiting')}</p>
+      {/* a proposal an older build queued is still an admin's to approve, and it
+          is the only thing that can still be waiting here */}
+      {item.pendingPhotoRemoved || item.pendingPhotoKey !== '' ? (
+        <p className={styles.hintSoft}>{t('itemPhoto.legacyWaiting')}</p>
+      ) : null}
+      {photo.saved ? (
+        <p className={styles.hintSoft} role="status">
+          {t('itemPhoto.live')}
+        </p>
       ) : null}
       {photo.connected ? null : <p className={styles.hintSoft}>{t('itemPhoto.error.notConnected')}</p>}
       {photo.error ? (
