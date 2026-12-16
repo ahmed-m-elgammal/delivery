@@ -93,6 +93,30 @@ void main() {
         isTrue,
       );
     });
+
+    test('a system-accepted part a rider has picked up closes the window', () {
+      // The server's rule is both halves (0120:63-69): unaccepted only while
+      // accepted_at is null OR the part is still at 'accepted' on a system
+      // event. A no-prep part the rider picked up has accepted_at set and sits
+      // at picked_up, so cancel_order refuses with vendor_accepted. Reading only
+      // "no system event" offered Cancel and then failed on the customer.
+      final part = partTracking(
+        ['placed', 'accepted', 'picked_up'],
+        systemAccept: true,
+      );
+      expect(part.hasAccepted, isTrue);
+      expect(
+        trackingDetail([part]).cancelAvailable(
+          placedAt.add(const Duration(minutes: 2)),
+        ),
+        isFalse,
+      );
+    });
+
+    test('a part the vendor moved on from accepted closes the window', () {
+      final part = partTracking(['placed', 'accepted', 'ready'], systemAccept: true);
+      expect(part.hasAccepted, isTrue);
+    });
   });
 
 

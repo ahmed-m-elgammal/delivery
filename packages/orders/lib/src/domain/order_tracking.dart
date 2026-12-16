@@ -145,9 +145,19 @@ class OrderPartTracking {
   /// window open on it (0120:63-69) - so it must not close the window here
   /// either. An event with no role (an older build's read) counts as the
   /// vendor's, which is what it meant before 0166 existed.
-  bool get hasAccepted => events.any((event) =>
-      event.code == OrderStepCodes.accepted &&
-      event.actorRole != OrderActorRoles.system);
+  bool get hasAccepted {
+    final accepted = events.where((e) => e.code == OrderStepCodes.accepted);
+    if (accepted.isEmpty) return false;
+    // The server's rule (0120:63-69), copied rather than approximated: a part
+    // counts as accepted unless it is still sitting at 'accepted' on an event the
+    // system wrote. A placement-time acceptance (0119, 0166) is not the vendor
+    // taking the order, so the window still runs - but once the part has moved
+    // past 'accepted', or a rider has picked it up, the vendor's acceptance is
+    // real and the window is closed. Asking only for "no system event" offered
+    // Cancel on a picked-up part and the server refused it with vendor_accepted.
+    if (currentStep.code != OrderStepCodes.accepted) return true;
+    return !accepted.any((e) => e.actorRole == OrderActorRoles.system);
+  }
 
   /// A cancel or reject step was reached; the part is finished.
   bool get isStopped => currentStep.kind != OrderStepKind.normal;
