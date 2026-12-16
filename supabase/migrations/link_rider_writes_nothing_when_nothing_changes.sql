@@ -13,8 +13,10 @@
 -- agrees but whose vendor_riders row is missing is still repaired, because that
 -- row is what the dispatch query reads.
 --
--- NUMBER IS UNASSIGNED. Migration numbers are allocated centrally; the filename
--- says what the file does and nothing in it claims a number.
+-- Numbered 0211: the number is allocated centrally, and it was given after this
+-- file was written, so the filename carries no number and the dashboard lane's
+-- renumber commit is what puts 0211 on it. Until then the name says what the
+-- file does.
 --
 -- Verified by supabase/tests/053_admin_riders_settlements.sql: the second
 -- identical link leaves the row count alone, and the link, the relink and the
