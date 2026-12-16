@@ -73,3 +73,20 @@ String vendorCountText(
   int count,
   String languageCode,
 ) => l10n.vendorCountLabel(count, AppNumberFormat.integer(count, languageCode));
+
+/// The words for a refusal reason code (0212), in the customer's own voice. A
+/// code this build has no string for falls back to the code itself rather than
+/// an empty line, the way every other server-supplied code is drawn here.
+String refusalReasonLabel(OrdersLocalizations l10n, String code) =>
+    switch (code) {
+      'wrong_item' => l10n.refusalReasonWrongItem,
+      'missing_item' => l10n.refusalReasonMissingItem,
+      'damaged' => l10n.refusalReasonDamaged,
+      'cold_or_not_as_described' => l10n.refusalReasonColdOrNotAsDescribed,
+      'late_past_promise' => l10n.refusalReasonLatePastPromise,
+      'changed_mind' => l10n.refusalReasonChangedMind,
+      'no_answer_at_the_door' => l10n.refusalReasonNoAnswer,
+      'wrong_address' => l10n.refusalReasonWrongAddress,
+      'rider_never_arrived' => l10n.refusalReasonRiderNeverArrived,
+      _ => code,
+    };

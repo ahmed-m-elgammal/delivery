@@ -262,4 +262,44 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
 
   @override
   String get stepRefused => 'Refused';
+
+  @override
+  String get refusalReasonWrongItem => 'Wrong item';
+
+  @override
+  String get refusalReasonMissingItem => 'An item was missing';
+
+  @override
+  String get refusalReasonDamaged => 'The food was damaged';
+
+  @override
+  String get refusalReasonColdOrNotAsDescribed => 'Cold, or not as described';
+
+  @override
+  String get refusalReasonLatePastPromise => 'Late past the promised time';
+
+  @override
+  String get refusalReasonChangedMind => 'You changed your mind';
+
+  @override
+  String get refusalReasonNoAnswer => 'No answer at the door';
+
+  @override
+  String get refusalReasonWrongAddress => 'Wrong address';
+
+  @override
+  String get refusalReasonRiderNeverArrived => 'The rider never arrived';
+
+  @override
+  String partRefusedReason(String reason) {
+    return 'Refused: $reason';
+  }
+
+  @override
+  String get partRefusedNoCharge => 'You were not charged for this part.';
+
+  @override
+  String partRefusedCharged(String amount) {
+    return 'You were charged $amount for this part.';
+  }
 }

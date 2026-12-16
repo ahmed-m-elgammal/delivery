@@ -109,6 +109,7 @@ class OrderPartTracking {
     required this.flow,
     required this.events,
     this.acceptedAt,
+    this.refusal,
   });
 
   /// Vendor names are backend content and arrive localized.

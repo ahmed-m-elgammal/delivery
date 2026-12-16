@@ -267,4 +267,44 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String get stepRefused => 'اترفض من العميل';
+
+  @override
+  String get refusalReasonWrongItem => 'صنف غلط';
+
+  @override
+  String get refusalReasonMissingItem => 'كان فيه صنف ناقص';
+
+  @override
+  String get refusalReasonDamaged => 'الأكل كان تالف';
+
+  @override
+  String get refusalReasonColdOrNotAsDescribed => 'بارد أو مش زي الوصف';
+
+  @override
+  String get refusalReasonLatePastPromise => 'متأخر عن الميعاد';
+
+  @override
+  String get refusalReasonChangedMind => 'غيّرت رأيك';
+
+  @override
+  String get refusalReasonNoAnswer => 'محدش رد على الباب';
+
+  @override
+  String get refusalReasonWrongAddress => 'العنوان كان غلط';
+
+  @override
+  String get refusalReasonRiderNeverArrived => 'المندوب مجاش';
+
+  @override
+  String partRefusedReason(String reason) {
+    return 'مرفوض: $reason';
+  }
+
+  @override
+  String get partRefusedNoCharge => 'متحسبش عليك حاجة عن الجزء ده.';
+
+  @override
+  String partRefusedCharged(String amount) {
+    return 'اتحسب عليك $amount عن الجزء ده.';
+  }
 }
