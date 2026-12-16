@@ -76,6 +76,17 @@ multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (sta
 - Order status is data, not code [MY PICK]: one part per vendor, each with its own status, the order status derived from its parts, every change an append-only event (status, actor, time), and the steps in a config table (code, order, who can set it, customer text key). Never hardcode the step list as an enum in the app, server or dashboards.
 - Riders are normal users with an approved driver role. A rider linked to a vendor takes only that vendor's orders, with no money for Ali.
 
+## Rule 7: Every behaviour is specified for four sides and the business model
+
+Nothing new is built for one side and left for the others to discover.
+
+- The four sides are the **customer**, the **vendor**, the **rider** and the **admin**. Each one gets its own way to do the thing and its own way to be told about it. A row in a table only one side can read is not a feature, it is half a feature.
+- Where a side genuinely has nothing to do, the change says so and says why, in the PR. Silence is indistinguishable from an oversight.
+- The business model is the fifth question: **who pays, who is paid, who is protected and who carries the risk.** Answer it against the item and cost line rules in `docs/rules-v1.md`, not against whichever side reported the problem. A behaviour that moves money without saying so is a defect even when the code is right.
+- The test a reviewer applies, before approving: **what does the customer see, what does the vendor see, what does the rider do, what does the admin do, and where does the money go.** If any of the five has no answer, the change is not ready.
+
+Why: refusal was built one side at a time, and the other sides arrived as an afterthought. A permission is not a screen, and a rule that lives on one side of the system is a rule the other three sides break by accident.
+
 ## Backend, data and security
 
 - Postgres on Supabase. Every schema change is a migration file in `supabase/migrations`, reviewed in a PR. Never edit the live database by hand.
