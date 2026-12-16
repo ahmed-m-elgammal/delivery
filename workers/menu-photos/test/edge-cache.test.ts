@@ -107,12 +107,14 @@ test('the first read fills the edge and the second never touches the bucket', as
   assert.deepEqual(r2Reads, [KEY], 'the second read went back to R2');
 });
 
-test('the browser is given a year and the edge copy an hour', async () => {
+test('the browser is given a year and the shared cache a minute', async () => {
   stored.set(KEY, { bytes: new Uint8Array([1]).buffer, type: 'image/jpeg' });
   const response = await read(KEY);
   assert.equal(response.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+  // one header, two audiences: the edge reads s-maxage, the browser reads max-age.
+  // Written this way the copy the edge hands back still tells the browser a year.
   const cached = [...edge.values()][0];
-  assert.equal(cached.headers['cache-control'], 'public, max-age=3600');
+  assert.equal(cached.headers['cache-control'], 'public, max-age=31536000, immutable, s-maxage=60');
   assert.equal(cached.headers.etag, '"tag-1"');
 });
 
