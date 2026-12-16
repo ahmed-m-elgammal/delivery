@@ -194,8 +194,14 @@ class FakeActions implements RiderOrderActions {
   /// What rider_drop_order answers: null is the server taking the order back,
   /// anything else is thrown at the caller.
   final Object? dropStep;
+
+  /// What order_part_outcome answers for a refusal: null is the server taking
+  /// it, anything else is thrown at the caller.
+  Object? refuseStep;
+
   final taken = <String>[];
   final dropped = <String>[];
+  final refusals = <String>[];
 
   @override
   Future<RiderOrder> advance(String partId, String action) async {
@@ -210,6 +216,13 @@ class FakeActions implements RiderOrderActions {
   Future<void> drop(String partId) async {
     dropped.add(partId);
     final step = dropStep;
+    if (step != null) throw step;
+  }
+
+  @override
+  Future<void> refuse(String partId, String reasonCode) async {
+    refusals.add('$partId:$reasonCode');
+    final step = refuseStep;
     if (step != null) throw step;
   }
 }

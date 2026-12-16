@@ -71,8 +71,8 @@ begin
         insert into order_events (order_id, part_id, status_code, actor_role)
           values (v_order, v_part, 'delivered', 'rider');
       else
-        insert into refusals (part_id, customer_id) values
-          (v_part, '10500000-0000-4000-8000-000000000001');
+        -- 0213 retires the refusals trigger: the writer is called directly
+        perform record_refusal_ledger(v_part);
       end if;
       perform t_assert((select amount = -1875 from ledger_entries
         where order_id = v_order and entry_type = 'rider_earning'),
@@ -118,8 +118,8 @@ begin
         insert into order_events (order_id, part_id, status_code, actor_role)
           values (v_order, v_part, 'delivered', 'rider');
       else
-        insert into refusals (part_id, customer_id) values
-          (v_part, '10500000-0000-4000-8000-000000000001');
+        -- 0213 retires the refusals trigger: the writer is called directly
+        perform record_refusal_ledger(v_part);
       end if;
       v_expected := -(2500 - calc_commission(2500, v_rate));
       perform t_assert((select amount = v_expected from ledger_entries
@@ -140,8 +140,7 @@ begin
       insert into order_events (order_id, part_id, status_code, actor_role)
           values (v_order, v_part, 'delivered', 'rider');
     else
-      insert into refusals (part_id, customer_id) values
-        (v_part, '10500000-0000-4000-8000-000000000001');
+      perform record_refusal_ledger(v_part);
     end if;
     perform t_assert((select amount = -1876 from ledger_entries
       where order_id = v_order and entry_type = 'rider_earning'),

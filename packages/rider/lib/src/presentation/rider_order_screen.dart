@@ -8,6 +8,7 @@ import '../domain/rider_order_actions.dart';
 import 'rider_order_actions_bar.dart';
 import 'rider_order_sections.dart';
 import 'rider_order_view_model.dart';
+import 'rider_refusal_sheet.dart';
 import 'rider_report_sheet.dart';
 import 'rider_stacked_dialog.dart';
 
@@ -90,6 +91,7 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
         'delivered' => l10n.riderStatusDelivered,
         'cancelled' => l10n.riderStatusCancelled,
         'rejected' => l10n.riderStatusRejected,
+        'refused' => l10n.riderStatusRefused,
         _ => l10n.riderStatusOther,
       };
 
@@ -99,7 +101,7 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
     'accepted' || 'ready' => AppStatusTone.warning,
     'picked_up' || 'on_the_way' => AppStatusTone.inProgress,
     'delivered' => AppStatusTone.success,
-    'cancelled' || 'rejected' => AppStatusTone.danger,
+    'cancelled' || 'rejected' || 'refused' => AppStatusTone.danger,
     _ => AppStatusTone.neutral,
   };
 
@@ -143,6 +145,8 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
     RiderStepProblem.notYours => l10n.riderStepNotYours,
     RiderStepProblem.afterPickup => l10n.riderDropCallSupport,
     RiderStepProblem.failed => l10n.riderStepFailed,
+    RiderStepProblem.alreadyRefused => l10n.riderRefuseAlreadyRecorded,
+    RiderStepProblem.refusalNotAllowed => l10n.riderRefuseNotAllowed,
   };
 
   /// The way out of a job he cannot do. The dialog's filled button is the safe
@@ -159,6 +163,24 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
     );
     if (handedBack != false) return;
     final done = await _viewModel.drop();
+    if (done && mounted) Navigator.of(context).pop(true);
+  }
+
+  /// The customer refused the food. Two taps before anything is sent: the
+  /// reason, then a confirmation that says what it does, because a refusal ends
+  /// the order for this bag.
+  Future<void> _refuse(RiderLocalizations l10n) async {
+    final reason = await showRiderRefusalSheet(context);
+    if (!mounted || reason == null) return;
+    final confirmed = await showRiderStackedDialog(
+      context,
+      title: l10n.riderRefuseConfirmTitle,
+      body: l10n.riderRefuseConfirmBody(riderRefusalReasonLabel(l10n, reason)),
+      primaryLabel: l10n.riderRefuseKeep,
+      secondaryLabel: l10n.riderRefuseConfirm,
+    );
+    if (confirmed != false) return;
+    final done = await _viewModel.refuse(reason);
     if (done && mounted) Navigator.of(context).pop(true);
   }
 
@@ -272,6 +294,17 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                   onOpenMaps: widget.onOpenMaps,
                 ),
                 ItemsSection(order: order),
+                // The customer refused the food. Drawn only where the server
+                // would accept it (at the door, with the food), so the control
+                // can never be offered where it can only fail.
+                if (_viewModel.canRefuse) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AppButton(
+                    label: l10n.riderRefuseAction,
+                    kind: AppButtonKind.text,
+                    onPressed: () => _refuse(l10n),
+                  ),
+                ],
               ],
             ),
             bottomNavigationBar: RiderOrderActionsBar(

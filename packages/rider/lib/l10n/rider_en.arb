@@ -603,7 +603,11 @@
   "riderRequestCodeUnusable": "This code didn't work. Check it with the team.",
   "@riderRequestDecidedOn": {
     "description": "When Ali decided, on a rejected or revoked row.",
-    "placeholders": {"date": {"type": "String"}}
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "@riderRequestLoadError": {
     "description": "The read of the account own row failed."
@@ -658,7 +662,11 @@
   },
   "@riderRequestSentOn": {
     "description": "When the request was sent, on the waiting screen.",
-    "placeholders": {"date": {"type": "String"}}
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "@riderRequestSentWaiting": {
     "description": "The Account row while the request waits for Ali."
@@ -859,27 +867,27 @@
     "description": "Profile button that opens a WhatsApp chat with support"
   },
   "@riderWriteFailed": {
-  "@riderLocationDenied": {
-    "description": "What the rider loses with the location permission off, said without a threat"
-  },
-  "@riderLocationOpenSettings": {
-    "description": "Button that opens the phone settings so location can be turned on"
-  },
-  "@riderLocationSheetBody": {
-    "description": "The one sentence shown before the system location prompt. It says the app is open because the writer only sends while it is (0176)"
-  },
-  "@riderLocationSheetContinue": {
-    "description": "The sheet's one button, which goes on to the system prompt"
-  },
-  "@riderLocationSheetTitle": {
-    "description": "Title of the sheet shown before the system location prompt"
-  },
-  "@riderLocationSharing": {
-    "description": "Title of the line under the online pill that says where the position goes"
-  },
-  "@riderLocationSharingOpen": {
-    "description": "Line under the online pill: the position is only sent while the app is in front"
-  },
+    "@riderLocationDenied": {
+      "description": "What the rider loses with the location permission off, said without a threat"
+    },
+    "@riderLocationOpenSettings": {
+      "description": "Button that opens the phone settings so location can be turned on"
+    },
+    "@riderLocationSheetBody": {
+      "description": "The one sentence shown before the system location prompt. It says the app is open because the writer only sends while it is (0176)"
+    },
+    "@riderLocationSheetContinue": {
+      "description": "The sheet's one button, which goes on to the system prompt"
+    },
+    "@riderLocationSheetTitle": {
+      "description": "Title of the sheet shown before the system location prompt"
+    },
+    "@riderLocationSharing": {
+      "description": "Title of the line under the online pill that says where the position goes"
+    },
+    "@riderLocationSharingOpen": {
+      "description": "Line under the online pill: the position is only sent while the app is in front"
+    },
     "description": "A write did not go through, the screen kept its old state"
   },
   "riderAccountEntry": "Account",
@@ -1130,5 +1138,86 @@
   "riderVendorSection": "Pick up from",
   "riderVersion": "Version {version}",
   "riderWhatsapp": "WhatsApp",
-  "riderWriteFailed": "Didn't change. Try again."
+  "riderWriteFailed": "Didn't change. Try again.",
+  "riderRefuseAction": "Customer refused the order",
+  "@riderRefuseAction": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseTitle": "Why did the customer refuse?",
+  "@riderRefuseTitle": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseBody": "This ends the order for this bag and records it against the customer. It is not charged to you.",
+  "@riderRefuseBody": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseConfirmTitle": "Record that the customer refused?",
+  "@riderRefuseConfirmTitle": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseConfirmBody": "Reason: {reason}. The order ends here, you can end your shift or take the next one. This cannot be undone.",
+  "@riderRefuseConfirmBody": {
+    "description": "English: the rider is spoken to, plainly.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "riderRefuseKeep": "Not now",
+  "@riderRefuseKeep": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseConfirm": "Yes, record it",
+  "@riderRefuseConfirm": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseAlreadyRecorded": "A refusal is already recorded on this order.",
+  "@riderRefuseAlreadyRecorded": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseNotAllowed": "That reason cannot be recorded from here.",
+  "@riderRefuseNotAllowed": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderStatusRefused": "Refused",
+  "@riderStatusRefused": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseWrongItem": "Wrong item",
+  "@riderRefuseWrongItem": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseMissingItem": "An item is missing",
+  "@riderRefuseMissingItem": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseDamaged": "The food is damaged",
+  "@riderRefuseDamaged": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseColdOrNotAsDescribed": "Cold, or not as described",
+  "@riderRefuseColdOrNotAsDescribed": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseLatePastPromise": "Late past the promised time",
+  "@riderRefuseLatePastPromise": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseChangedMind": "The customer changed their mind",
+  "@riderRefuseChangedMind": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseNoAnswer": "No answer at the door",
+  "@riderRefuseNoAnswer": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseWrongAddress": "Wrong address",
+  "@riderRefuseWrongAddress": {
+    "description": "English: the rider is spoken to, plainly."
+  },
+  "riderRefuseRiderNeverArrived": "I never arrived",
+  "@riderRefuseRiderNeverArrived": {
+    "description": "English: the rider is spoken to, plainly."
+  }
 }

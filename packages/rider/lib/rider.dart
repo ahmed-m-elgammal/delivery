@@ -35,6 +35,8 @@ export 'src/presentation/rider_states.dart';
 export 'src/presentation/rider_job_card.dart';
 export 'src/data/supabase_rider_order_actions.dart';
 export 'src/domain/rider_order_actions.dart';
+export 'src/domain/rider_refusal.dart';
+export 'src/presentation/rider_refusal_sheet.dart';
 export 'src/presentation/rider_order_screen.dart';
 export 'src/presentation/rider_order_sections.dart';
 export 'src/presentation/rider_order_view_model.dart';

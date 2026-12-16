@@ -70,8 +70,9 @@ insert into order_parts (id, order_id, vendor_id, flow_code, items_total, delive
   ('fe684000-0000-4000-8000-000000000006', 'fe683000-0000-4000-8000-000000000006',
    'fe681000-0000-4000-8000-00000000000a', 'delivery_platform', 3000, 2000, 'fe680000-0000-4000-8000-000000000012', 25);
 update order_parts set status_code = 'on_the_way' where id = 'fe684000-0000-4000-8000-000000000006';
-insert into refusals (part_id, customer_id, reason) values
-  ('fe684000-0000-4000-8000-000000000006', 'fe680000-0000-4000-8000-000000000002', 'x');
+-- the refusal money is written by the decision (0213); a bare refusals row no
+-- longer writes any, so the writer is called the way the hook calls it
+select record_refusal_ledger('fe684000-0000-4000-8000-000000000006');
 
 -- order 7: a fee booked at 00:30 Cairo yesterday. That is the day before in UTC.
 insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
