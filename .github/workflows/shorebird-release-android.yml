@@ -82,11 +82,12 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: a store build may not go out on the test backend
-        # This lane's ordinary run is a Play upload, so app_env defaults to prod
-        # and a test pair is refused for an aab unless allow_test_store_build is
-        # ticked. An apk is a rehearsal on a real phone and may be test.
+        # This lane's default is test, because it also builds a rehearsal apk and
+        # a rehearsal on production writes real orders. So a test pair is refused
+        # for an aab unless allow_test_store_build is ticked, and a store upload
+        # still cannot go out on test by accident.
         env:
-          APP_ENV: ${{ inputs.app_env || 'prod' }}
+          APP_ENV: ${{ inputs.app_env || 'test' }}
           ARTIFACT: ${{ inputs.artifact }}
           ALLOWED: ${{ inputs.allow_test_store_build }}
         run: |
@@ -108,7 +109,7 @@ jobs:
         # See shorebird-release-ios.yml: the patch lane refuses a version with no
         # record. Written before the build, so an unrecorded release cannot ship.
         env:
-          APP_ENV: ${{ inputs.app_env || 'prod' }}
+          APP_ENV: ${{ inputs.app_env || 'test' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           V="$(sed -n 's/^version:[[:space:]]*//p' app/pubspec.yaml | head -1 | tr -d '[:space:]')"
