@@ -174,6 +174,25 @@ Route 1 is the one to use unless Ali says otherwise: it asks nothing of the
 reviewer and nothing of Ali during review. Route 3 arrived with the access code
 and asks less of everyone, and which route to use is still Ali's call.
 
+### A third route the build now has, and what it changes here
+
+There is a way into the rider side that neither route above describes, and it is
+in the app today. A dashboard switch, `rider_self_signup_enabled`, shows a
+"become a rider" row in the customer app (`0205`), and the screen it opens takes
+an access code that grants the rider role to the signed-in account (`0204`, with
+a use count and an expiry on each code). The switch is off by default, so no
+build has shown that row yet, and with it off the app has nowhere to type a code.
+
+What it means for this folder. The paragraph above, and the Notes text, say the
+operator approves a rider account before the Rider mode row appears. That is no
+longer the only way in: with the switch on and a code in hand, a reviewer could
+take the same path as a rider, which is exactly what `0205`'s own comment says
+the switch is for. Before submitting, either the switch stays off and the Notes
+stay as they are, or it goes on and the Notes gain one line naming the code and
+saying where it comes from. A reviewer who finds a rider door the Notes do not
+mention is the wrong way to disclose it, and a Notes paragraph that says approval
+is the only way in is false the moment the switch is on.
+
 ## What a fresh account can and cannot do from outside Egypt
 
 Checked in the code, not assumed:

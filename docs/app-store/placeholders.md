@@ -45,7 +45,7 @@ lands, and why it cannot be guessed.
 | 15 | Age rating: override to **18+** because the terms require 18 | overridden to 18+ | If he would rather have the 4+ the questionnaire computes, the terms' minimum age has to come down to 13. That is a legal change, not a listing one. |
 | 16 | Alcohol, tobacco and vaping items in the launch catalog: **none**, or present | answered "None" | If a supermarket lists cigarettes, the age rating answer becomes Infrequent and the notes' claims about catalog content need a line. |
 | 17 | Availability: **Egypt only** for 1.0 | Egypt only | Widening to the EU brings the DSA trader declaration; to Korea, a GRAC rating; to China, an ICP filing. |
-| 18 | Version number to ship (the app says `0.0.1`) | `1.0.0` | The build that is uploaded has to carry whatever is chosen |
+| 18 | Version number to ship (the app says `1.0.0+4`) | `1.0.0` | The build that is uploaded has to carry whatever is chosen, and the build number has to keep going up |
 | 19 | The App Store name in both languages | `Marketak: Grocery Delivery` / `ماركتك: توصيل البقالة` | The name is editable until first submission and locked-ish after |
 | 20 | How a review order is handled | the notes tell the reviewer they may place one and cancel it from the order screen | If Ali would rather nobody places a live order, the notes drop that paragraph and the reviewer stops at the Place order button. Someone then has to accept that the ordering flow is reviewed from screenshots only. |
 | 21 | Written permission from each launch shop for its name, menu and photos | assumed held | The Content Rights declaration rests on it |
@@ -63,8 +63,8 @@ lands, and why it cannot be guessed.
 
 Not a placeholder, but it belongs in the same round:
 
-- `app/pubspec.yaml` is at `version: 0.0.1`. `CFBundleShortVersionString` comes
-  from `FLUTTER_BUILD_NAME`, so the version in App Store Connect and the version
-  in the binary are the same number, and today that number is not a 1.0.
+- ~~`app/pubspec.yaml` is at `version: 0.0.1`.~~ Done: it is `1.0.0+4`, so
+  `CFBundleShortVersionString` and the App Store Connect version are the same
+  number.
 - ~~`ITSAppUsesNonExemptEncryption` is missing from `Info.plist`.~~ Done in #615:
   it is `false` there now.
