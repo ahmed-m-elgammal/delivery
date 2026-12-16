@@ -38,6 +38,15 @@ Future<void> loadBrandFonts() async {
   await add('NotoSansArabic', 'NotoSansArabic-Regular.ttf');
   await add('NotoSansArabic', 'NotoSansArabic-Bold.ttf');
   await add('MaterialIcons', 'MaterialIcons-Regular.otf');
+  // Apple's own button widget (sign_in_with_apple) draws its label with
+  // `fontFamily: '.SF Pro Text'` and `inherit: false`, so no theme font can
+  // stand in and every glyph resolves to a missing-glyph box in a golden. The
+  // family only exists on an iPhone, so the harness registers Roboto under that
+  // name: the frame then shows the real layout and readable text, in Roboto
+  // rather than San Francisco. A layout golden is there to catch a moved row,
+  // not to certify a typeface.
+  await add('.SF Pro Text', 'Roboto-Regular.ttf');
+  await add('.SF Pro Text', 'Roboto-Medium.ttf');
   _fontsLoaded = true;
 }
 
