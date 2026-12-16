@@ -26,11 +26,17 @@ NOT_LIVE = {
     'unavailable_item_cancel_min': 'finding 4: the unavailable-item auto-cancel is not built',
     'pickup_hold_min': 'finding 4: nothing holds a pickup order yet',
     'eta_speed_kmh': 'finding 4: the ETA model does not use rider speed yet',
-    'scheduled_order_lead_min': 'finding 4: scheduled orders are not built',
-    'scheduled_order_max_days': 'finding 4: scheduled orders are not built',
-    'scheduled_order_slot_min': 'finding 4: scheduled orders are not built',
-    'scheduled_order_cutoff_min': 'finding 4: scheduled orders are not built',
+    'scheduled_min_lead_min': 'finding 4: scheduled orders are not built',
+    'scheduled_dispatch_lead_min': 'finding 4: scheduled orders are not built',
+    'scheduled_free_cancel_before_min': 'finding 4: scheduled orders are not built',
+    'scheduled_vendor_release_min': 'finding 4: scheduled orders are not built',
 }
+
+# Naming a key is not reading it. The settings screen defines every key it shows
+# and carries a label and a hint for each, so counting those as reads made the
+# check pass on the definition of the very thing it polices - the same failure as
+# a fixture that seeds the row it then asserts on.
+NOT_A_READ = ('web/src/features/settings/', 'web/src/i18n/')
 
 # Unread keys that are a finding of their own, reported rather than silenced.
 # The check prints them every run so they stay visible; an entry comes off the
@@ -41,13 +47,13 @@ UNREAD_AND_REPORTED = {
 
 SEED_FILES = ('supabase/migrations/',)
 # where a read can happen
-READ_ROOTS = ('supabase/migrations/', 'web/src/', 'packages/', 'workers/')
+READ_ROOTS = ('supabase/migrations/', 'web/src/', 'packages/', 'workers/', 'app/')
 WRITE_LINE = re.compile(r'\b(insert\s+into\s+settings|update\s+settings|setting_rules)\b', re.I)
 
 
 def tracked() -> list[Path]:
     files = []
-    for root in ('supabase/migrations', 'web/src', 'packages', 'workers'):
+    for root in ('supabase/migrations', 'web/src', 'packages', 'workers', 'app'):
         base = ROOT / root
         if not base.exists():
             continue
@@ -60,21 +66,32 @@ def tracked() -> list[Path]:
 
 
 def seeded_keys(files: list[Path]) -> dict[str, str]:
-    """key -> the file that seeds it, from `insert into settings (...) values ('key', ...)`."""
+    """key -> the file that defines it, from the settings seed and setting_rules.
+
+    Both are sources: a key with a seeded value and no rule is not editable, and a
+    key with a rule and no value is a control the screen shows as not set. The pairs
+    are read from the whole file rather than one statement at a time, because a
+    description string can carry the semicolon that would end the statement early.
+    """
     keys: dict[str, str] = {}
-    insert = re.compile(r'insert\s+into\s+settings\s*\([^)]*\)\s*values', re.I)
-    pair = re.compile(r"\(\s*'([a-z0-9_]+)'\s*,")
+    value_pair = re.compile(r"\(\s*'([a-z0-9_]+)'\s*,\s*'")
+    rule_pair = re.compile(
+        r"\(\s*'([a-z0-9_]+)'\s*,\s*'(?:int|number|bool|choice|phone|piasters|text)'")
     for path in files:
         rel = str(path.relative_to(ROOT))
         if not rel.startswith(SEED_FILES):
             continue
         text = path.read_text(encoding='utf-8', errors='ignore')
-        for match in insert.finditer(text):
-            # the values list runs to the statement's semicolon
-            tail = text[match.end():]
-            statement = tail.split(';', 1)[0]
-            for key in pair.findall(statement):
-                keys.setdefault(key, rel)
+        if re.search(r'insert\s+into\s+settings\b', text, re.I):
+            for key in value_pair.findall(text):
+                # a settings key is snake_case: this drops a value pair such as
+                # ('bool', 'on') that only looks like one
+                if '_' in key:
+                    keys.setdefault(key, rel)
+        if re.search(r'insert\s+into\s+setting_rules\b', text, re.I):
+            for key in rule_pair.findall(text):
+                if '_' in key:
+                    keys.setdefault(key, rel)
     return keys
 
 
@@ -87,6 +104,8 @@ def read_anywhere(files: list[Path], key: str) -> str | None:
     for path in files:
         rel = str(path.relative_to(ROOT))
         if not rel.startswith(READ_ROOTS):
+            continue
+        if any(rel.startswith(prefix) for prefix in NOT_A_READ):
             continue
         text = path.read_text(encoding='utf-8', errors='ignore')
         if key not in text:

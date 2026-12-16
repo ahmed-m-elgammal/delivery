@@ -34,13 +34,19 @@ export function SettingsCard({ group, state }: { group: SettingGroup; state: Adm
           <li key={def.key} className={styles.row}>
             <div className={styles.rowText}>
               <span className={styles.rowLabel}>{t(`admin.settings.s.${def.key}.label`)}</span>
-              <span className={styles.rowHint}>{t(`admin.settings.s.${def.key}.hint`)}</span>
+              {/* A setting nothing reads gets the truth instead of its promise:
+                  the hint describes an effect the product does not have yet. */}
+              <span className={styles.rowHint}>
+                {def.notLive
+                  ? t('admin.settings.notLive')
+                  : t(`admin.settings.s.${def.key}.hint`)}
+              </span>
             </div>
             <SettingControl
               def={def}
               draft={state.draftFor(def)}
               error={state.errorFor(def)}
-              disabled={saving}
+              disabled={saving || def.notLive === true}
               onChange={(draft) => state.setDraft(def, draft)}
             />
           </li>
