@@ -177,8 +177,8 @@ select t_assert(not exists (select 1 from ledger_entries
   'the map moved the food: the customer is not charged for it');
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
   where part_id = 'fb214000-0000-4000-8000-00000000000b'
-    and account_type = 'platform' and entry_type = 'refusal_food_due') = 8000,
-  'and the platform bears it instead');
+    and account_type = 'platform' and entry_type = 'refusal_food_due') = -8000,
+  'and the platform bears it instead, as a cost: negative on the platform account');
 select t_assert(exists (select 1 from ledger_entries
   where part_id = 'fb214000-0000-4000-8000-00000000000b' and outcome_id is not null),
   'every row the writer posts names the decision that wrote it');
