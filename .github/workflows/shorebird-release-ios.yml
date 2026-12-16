@@ -21,6 +21,11 @@ name: Shorebird release and patch (iOS)
 on:
   workflow_dispatch:
     inputs:
+      app_env:
+        description: 'Backend this build talks to'
+        type: choice
+        options: [test, prod]
+        default: test
       mode:
         description: 'release uploads a new build to App Store Connect; patch updates one already on phones'
         type: choice
@@ -71,6 +76,43 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: pick the backend this build talks to
+        id: backend
+        env:
+          APP_ENV: ${{ inputs.app_env || 'test' }}
+          TEST_URL: ${{ secrets.SUPABASE_URL }}
+          TEST_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          PROD_KEY: ${{ secrets.SUPABASE_PROD_PUBLISHABLE_KEY }}
+        run: |
+          # The one switch between a test build and a production one, the
+          # same way android-aab.yml does it: app_env decides which pair of
+          # Supabase secrets is compiled in. The app's code is the same
+          # either way (docs/play-release.md, "Test and production").
+          case "$APP_ENV" in
+            prod) URL="$PROD_URL"; KEY="$PROD_KEY"
+                  NAMES="SUPABASE_PROD_URL, SUPABASE_PROD_PUBLISHABLE_KEY" ;;
+            test) URL="$TEST_URL"; KEY="$TEST_KEY"
+                  NAMES="SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY" ;;
+            *) echo "::error::app_env must be test or prod, not '$APP_ENV'"; exit 1 ;;
+          esac
+          # No fallback across environments on purpose: a production build that
+          # quietly used the test project would look right and be wrong.
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::error::app_env=$APP_ENV but $NAMES is empty. Add the secrets, or pick the other environment."
+            exit 1
+          fi
+          HOST="${URL#https://}"
+          echo "backend: $APP_ENV -> $HOST" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ '${{ inputs.mode }}' = 'patch' ]; then
+            echo "a patch must be built with the same app_env as the release it patches; this one is $APP_ENV" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            echo "url=$URL"
+            echo "key=$KEY"
+            echo "host=$HOST"
+          } >> "$GITHUB_OUTPUT"
+
       - name: resolve the version
         id: version
         env:
@@ -117,8 +159,6 @@ jobs:
           CERT_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
           PROFILE_FILE: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           # An unset secret or variable reaches the runner as an empty string and
           # nothing warns about it, so every input is checked here, in one pass,
@@ -131,12 +171,13 @@ jobs:
           [ -n "$CERT_PASSWORD" ] || missing="$missing\n  secret IOS_CERTIFICATE_PASSWORD"
           [ -n "$PROFILE_FILE" ] || missing="$missing\n  secret IOS_PROVISION_PROFILE_BASE64 - the App Store profile, base64"
           [ -n "$KEYCHAIN_PASSWORD" ] || missing="$missing\n  secret IOS_KEYCHAIN_PASSWORD - any value, it only unlocks the runner's temporary keychain"
-          [ -n "$SUPABASE_URL" ] || missing="$missing\n  secret SUPABASE_URL"
-          [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || missing="$missing\n  secret SUPABASE_PUBLISHABLE_KEY"
+          # The backend pair is not listed here: the step above already refused a
+          # build whose selected pair is empty, and which pair that is depends on
+          # app_env.
           if [ -n "$missing" ]; then
             echo "::error::The iOS lane is on but some of its inputs are not set. The list is below and in docs/ota-updates.md."
             printf 'missing:%b\n' "$missing"
-            printf '\nAdd them under Settings -> Secrets and variables -> Actions, then run this again. A build without the Supabase pair would be a demo app, so it is refused too.\n'
+            printf '\nAdd them under Settings -> Secrets and variables -> Actions, then run this again. The backend pair for app_env was checked by the step above, so this list is only what else is missing.\n'
             exit 1
           fi
           if [ "${#TEAM}" -ne 10 ]; then
@@ -241,8 +282,8 @@ jobs:
         if: inputs.mode == 'release'
         working-directory: app
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: ${{ steps.backend.outputs.url }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ steps.backend.outputs.key }}
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           V: ${{ steps.version.outputs.value }}
         run: |
@@ -282,8 +323,8 @@ jobs:
         if: inputs.mode == 'patch'
         working-directory: app
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: ${{ steps.backend.outputs.url }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ steps.backend.outputs.key }}
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           V: ${{ steps.version.outputs.value }}
           TRACK: ${{ inputs.track }}
@@ -312,6 +353,7 @@ jobs:
             echo "### iOS ${{ inputs.mode }} for $V"
             if [ -n "$DESCRIPTION" ]; then echo ""; printf '%s\n' "$DESCRIPTION"; fi
             echo ""
+            echo "backend: ${{ inputs.app_env || 'test' }}"
             echo "Xcode: ${{ inputs.xcode }} on macos-26 (keep both for every patch to this release)"
           } >> "$GITHUB_STEP_SUMMARY"
 

@@ -8,6 +8,11 @@ name: Shorebird release (Android)
 on:
   workflow_dispatch:
     inputs:
+      app_env:
+        description: 'Backend this build talks to'
+        type: choice
+        options: [test, prod]
+        default: test
       artifact:
         description: 'aab for Google Play, apk for a rehearsal on a real phone'
         type: choice
@@ -33,6 +38,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: pick the backend this build talks to
+        id: backend
+        env:
+          APP_ENV: ${{ inputs.app_env || 'test' }}
+          TEST_URL: ${{ secrets.SUPABASE_URL }}
+          TEST_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          PROD_KEY: ${{ secrets.SUPABASE_PROD_PUBLISHABLE_KEY }}
+        run: |
+          # The one switch between a test build and a production one, the
+          # same way android-aab.yml does it: app_env decides which pair of
+          # Supabase secrets is compiled in. The app's code is the same
+          # either way (docs/play-release.md, "Test and production").
+          case "$APP_ENV" in
+            prod) URL="$PROD_URL"; KEY="$PROD_KEY"
+                  NAMES="SUPABASE_PROD_URL, SUPABASE_PROD_PUBLISHABLE_KEY" ;;
+            test) URL="$TEST_URL"; KEY="$TEST_KEY"
+                  NAMES="SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY" ;;
+            *) echo "::error::app_env must be test or prod, not '$APP_ENV'"; exit 1 ;;
+          esac
+          # No fallback across environments on purpose: a production build that
+          # quietly used the test project would look right and be wrong.
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::error::app_env=$APP_ENV but $NAMES is empty. Add the secrets, or pick the other environment."
+            exit 1
+          fi
+          HOST="${URL#https://}"
+          echo "backend: $APP_ENV -> $HOST" | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo "url=$URL"
+            echo "key=$KEY"
+            echo "host=$HOST"
+          } >> "$GITHUB_OUTPUT"
+
       - name: refuse to build before the app is initialized with Shorebird
         run: |
           ID=$(sed -n 's/^app_id:[[:space:]]*//p' app/shorebird.yaml | head -1 | tr -d '[:space:]')
@@ -57,11 +96,12 @@ jobs:
 
       - name: a store release must carry the real backend config
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          APP_ENV: ${{ inputs.app_env || 'test' }}
+          SUPABASE_URL: ${{ steps.backend.outputs.url }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ steps.backend.outputs.key }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
-            echo "::error::SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY are not set on this repository: that build would be a demo app with no backend. Set the secrets, then release."
+            echo "::error::app_env=$APP_ENV but the backend pair it needs is empty: that build would be a demo app with no backend. Set the secrets, then release."
             exit 1
           fi
 
@@ -181,8 +221,8 @@ jobs:
       - name: shorebird release android
         working-directory: app
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: ${{ steps.backend.outputs.url }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ steps.backend.outputs.key }}
           GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           V: ${{ steps.version.outputs.value }}
