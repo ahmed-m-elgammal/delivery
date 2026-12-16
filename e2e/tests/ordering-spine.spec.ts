@@ -14,7 +14,7 @@ import { test, expect } from '@playwright/test';
 import { t, piastersFromText } from '../lib/strings';
 import * as api from '../lib/api';
 import { ledgerBalance, ledgerRowsForOrder } from '../lib/ledger';
-import { signInThroughTheForm } from '../lib/session';
+import { chooseStoreIfAsked, signInThroughTheForm } from '../lib/session';
 
 const SLUG = process.env.E2E_VENDOR_SLUG ?? 'demo-marketak-kitchen';
 
@@ -47,6 +47,9 @@ test('the order travels from the customer to the vendor board, to the rider, to 
   await test.step('UI: the vendor signs in on the login screen', async () => {
     await signInThroughTheForm(vendorPage, api.need('E2E_VENDOR_EMAIL'), api.need('E2E_VENDOR_PASSWORD'));
     await expect(vendorPage, 'a vendor lands on the live board').toHaveURL(/\/$/);
+    // the login is staff at several kitchens, so the board asks which store it is
+    // for: the one this order was placed with
+    await chooseStoreIfAsked(vendorPage, vendor.nameEn);
   });
 
   const card = vendorPage.locator(`#order-${partId}`);

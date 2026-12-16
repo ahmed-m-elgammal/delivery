@@ -1,6 +1,6 @@
 // Signing in the way a person does: the real login form on the real screen.
 // The suite never mints a session by hand for a screen it drives.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { t } from './strings.ts';
 
 export async function signInThroughTheForm(page: Page, email: string, password: string): Promise<void> {
@@ -11,4 +11,28 @@ export async function signInThroughTheForm(page: Page, email: string, password: 
   await page.locator('input[autocomplete="current-password"]').fill(password);
   await page.getByRole('button', { name: t('login.submit') }).click();
   await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 45_000 });
+}
+
+/**
+ * A login that is staff at more than one store is asked which store it is
+ * working on before any screen renders. That is a real question the dashboard
+ * asks, not a wall, so the suite answers it the way a person would: it picks the
+ * store the test is about, by name.
+ *
+ * By name, never the first button. Which store sits first depends on what the
+ * seed cleanup left behind, so clicking blind would make the spec pass or fail
+ * on the order of a list, and a store that is missing fails here by name instead
+ * of turning into a 25-second wait for a card that was never going to appear.
+ */
+export async function chooseStoreIfAsked(page: Page, storeName: string): Promise<void> {
+  const question = page.getByText(t('session.chooseStore.title'));
+  const asked = await question
+    .waitFor({ state: 'visible', timeout: 15_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!asked) return;
+  const store = page.getByRole('button', { name: storeName, exact: true });
+  await expect(store, `the store chooser offers ${storeName}`).toBeVisible();
+  await store.click();
+  await expect(question, 'the question gives way to the board').toBeHidden();
 }
