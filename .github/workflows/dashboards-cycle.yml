@@ -5,9 +5,12 @@ name: dashboards cycle
 # its own rows (always, even when the run fails). Passwords are random per run,
 # masked and never printed.
 #
-# Nightly, an hour after the menu cycle: 01:00 UTC is 03:00 in Cairo (UTC+2, no
-# daylight saving). Both write to the same test project, so they are staggered
-# rather than racing. workflow_dispatch is unchanged.
+# Nightly, an hour after the menu cycle: 01:00 UTC, which is 03:00 in Cairo in
+# winter (EET, UTC+2) and 04:00 from late April to late October, because Egypt
+# has observed daylight saving since 2023. The cron stays in UTC so the stagger
+# does not move, only the stated local hour does. Both write to the same test
+# project, so they are staggered rather than racing. workflow_dispatch is
+# unchanged.
 on:
   schedule:
     - cron: '0 1 * * *'
@@ -25,9 +28,12 @@ jobs:
       contents: read
       issues: write
     timeout-minutes: 15
-    # serialised with every other job on the test project (see ci.yml)
+    # Its own group, not the project-wide marketak-test: GitHub keeps one pending
+    # run per group and drops the older pending one, so sharing a group with CI
+    # let a queued nightly disappear with nothing red to show for it. The two
+    # nightlies are an hour apart and do not need to serialise against each other.
     concurrency:
-      group: marketak-test
+      group: nightly-dash
       cancel-in-progress: false
     env:
       CYCLE_TEST_OK: yes
@@ -60,16 +66,20 @@ jobs:
         run: tools/cleanup_dash_cycle.sh
       # The run log needs a token to read and the annotations do not, so a red
       # nightly says which step failed rather than only that the job did.
+      # One label per cycle. The list below filters by label and by nothing else,
+      # so a shared label let a green menu run close the dashboards cycle's open
+      # issue (and the reverse), leaving a red cycle with no issue until its own
+      # next run. A title search would drift; the label is what is already filtered.
       - name: report a nightly failure as one issue
         if: failure() && github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh label create nightly-cycle --force \
-            --description "A nightly cycle on the test project is red" --color B60205
-          open=$(gh issue list --label nightly-cycle --state open --json number -q '.[0].number')
+          gh label create nightly-cycle-dash --force \
+            --description "The dashboards nightly cycle on the test project is red" --color B60205
+          open=$(gh issue list --label nightly-cycle-dash --state open --json number -q '.[0].number')
           if [ -z "$open" ]; then
-            gh issue create --label nightly-cycle \
+            gh issue create --label nightly-cycle-dash \
               --title "Nightly cycle red: dashboards cycle" \
               --body "The dashboards cycle failed on $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (commit $GITHUB_SHA). The failing steps are named in that run's annotations. This issue is reused: the next green nightly closes it."
           else
@@ -80,7 +90,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          open=$(gh issue list --label nightly-cycle --state open --json number -q '.[0].number')
+          open=$(gh issue list --label nightly-cycle-dash --state open --json number -q '.[0].number')
           if [ -n "$open" ]; then
             gh issue close "$open" --comment "Green again on $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (commit $GITHUB_SHA)."
           fi
