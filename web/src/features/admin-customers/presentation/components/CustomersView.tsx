@@ -1,152 +1,179 @@
 'use client';
 
+// Admin customers: who ordered, what came of it, and the refusals that flag
+// them. One table rather than a stack of cards, because these rows are read
+// down a column: the same figure, in the same place, for every customer.
 import { BarList } from '@/components/charts/BarList';
-import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
+import { InsightCard } from '@/components/insight/Insight';
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { IconRefresh, IconUser } from '@/components/ui/icons';
 import { LinkButton } from '@/components/ui/LinkButton';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { StatRow, StatTile } from '@/components/ui/StatTile';
 import { TextField } from '@/components/ui/TextField';
+import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
-import { hasNext, hasPrevious, pageEnd, pageStart } from '../../domain/customers';
-import { customersLead, topRefusers } from '../plain-customers';
-import type { CustomerNoun } from '../plain-customers';
 import { countNoun as countNounOf } from '../../../admin-ops/domain/counts-copy';
+import { hasNext, hasPrevious, pageEnd, pageStart } from '../../domain/customers';
+import { topRefusers } from '../plain-customers';
 import type { AdminCustomersState } from '../useAdminCustomers';
-import { CustomerRow } from './CustomerRow';
+import { CustomerTable } from './CustomerTable';
 import styles from './customers.module.css';
 
 export function CustomersView({ state }: { state: AdminCustomersState }) {
   const { t, locale } = useI18n();
+
+  if (state.status === 'loading') {
+    return (
+      <div className={layout.page}>
+        <Skeleton lines={1} />
+        <Skeleton lines={6} title={false} />
+      </div>
+    );
+  }
+  if (state.status === 'error' || !state.page) {
+    return (
+      <div className={layout.page}>
+        <EmptyState
+          icon={<IconUser size="md" />}
+          title={t('admin.customers.error')}
+          hint={t('admin.customers.errorHint')}
+          action={
+            <Button variant="secondary" onClick={state.reload}>
+              {t('common.retry')}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+
   const page = state.page;
-
-  if (state.status === 'error') {
-    return (
-      <div className={styles.page}>
-        <EmptyState title={t('admin.customers.error')} hint={t('admin.customers.errorHint')} />
-        <Button variant="secondary" onClick={state.reload}>
-          {t('common.retry')}
-        </Button>
-      </div>
-    );
-  }
-  if (!page) {
-    return (
-      <div className={styles.page}>
-        <p className={styles.note}>{t('common.loading')}</p>
-      </div>
-    );
-  }
-
-  const filtered = state.search !== '' || state.flaggedOnly;
   const count = (value: number) => formatCount(value, locale);
-  const countNoun = (value: number, noun: CustomerNoun) => countNounOf(t, locale, value, noun);
+  const countNoun = (value: number, kind: 'order' | 'lastDays') =>
+    countNounOf(t, locale, value, kind);
+  const filtered = state.search !== '' || state.flaggedOnly;
   const flaggedHere = page.rows.filter((row) => row.flagged).length;
   const blockedHere = page.rows.filter((row) => row.isBlocked).length;
-  const lead = customersLead(page, { count, countNoun });
+  const refusalsHere = page.rows.reduce((total, row) => total + row.refusals, 0);
   const top = topRefusers(page.rows, (row) => row.name || row.email || row.id);
-  // Nothing on the page means nothing to count: the card carries the sentence
-  // and stops there, rather than printing three zeroes to prove it.
-  const empty = page.rows.length === 0;
-  return (
-    <div className={styles.page}>
-      <p className={styles.note}>
-        {t('admin.customers.subtitle', {
-          countOrders: countNoun(page.flagAt, 'refusedOrder'),
-          days: countNoun(page.windowDays, 'lastDays'),
-        })}
-      </p>
+  const rows = page.rows;
 
+  return (
+    <div className={layout.page}>
       {state.stale ? <AppStaleBanner /> : null}
 
-      <InsightCard title={t('admin.plain.customers.summaryTitle')}>
-        <InsightLead lead={t(lead.key, lead.vars)} means={t('admin.plain.customers.means')} />
-        {empty ? null : (
-          <>
-            <InsightTiles>
-              <InsightTile
-                label={t('admin.plain.customers.tileTotal')}
-                value={count(page.total)}
-                hint={t('admin.plain.customers.tileTotalHint')}
-              />
-              <InsightTile
-                label={t('admin.plain.customers.tileFlagged')}
-                value={count(flaggedHere)}
-                hint={t('admin.plain.customers.tileFlaggedHint', {
-                  countOrders: countNoun(page.flagAt, 'order'),
-                  days: countNoun(page.windowDays, 'lastDays'),
-                })}
-              />
-              <InsightTile
-                label={t('admin.plain.customers.tileBlocked')}
-                value={count(blockedHere)}
-                hint={t('admin.plain.customers.tileBlockedHint')}
-              />
-            </InsightTiles>
-            <h3 className={styles.subTitle}>{t('admin.plain.customers.topTitle')}</h3>
-            <BarList items={top} formatValue={count} emptyLabel={t('admin.plain.customers.topEmpty')} />
-          </>
-        )}
-      </InsightCard>
+      <StatRow columns={4}>
+        <StatTile
+          label={t('admin.customers.refusals', { days: countNoun(page.windowDays, 'lastDays') })}
+          value={count(refusalsHere)}
+          hint={t('admin.customers.tileRefusalsHint')}
+          tone="lead"
+        />
+        <StatTile
+          label={t('admin.plain.customers.tileFlagged')}
+          value={count(flaggedHere)}
+          hint={t('admin.plain.customers.tileFlaggedHint', {
+            countOrders: countNoun(page.flagAt, 'order'),
+            days: countNoun(page.windowDays, 'lastDays'),
+          })}
+          tone={flaggedHere > 0 ? 'alert' : 'default'}
+        />
+        <StatTile
+          label={t('admin.plain.customers.tileBlocked')}
+          value={count(blockedHere)}
+          hint={t('admin.plain.customers.tileBlockedHint')}
+        />
+        <StatTile
+          label={t('admin.plain.customers.tileTotal')}
+          value={count(page.total)}
+          hint={t('admin.plain.customers.tileTotalHint')}
+        />
+      </StatRow>
 
-      <form
-        className={styles.toolbar}
-        onSubmit={(event) => {
-          event.preventDefault();
-          state.submitSearch();
-        }}
-      >
-        <div className={styles.search}>
-          <TextField
-            label={t('admin.customers.search')}
-            placeholder={t('admin.customers.searchHint')}
-            value={state.draft}
-            onChange={(event) => state.setDraft(event.target.value)}
-          />
-        </div>
-        <Button type="submit" variant="secondary">
-          {t('admin.customers.searchSubmit')}
-        </Button>
-        <Button
-          variant={state.flaggedOnly ? 'primary' : 'secondary'}
-          aria-pressed={state.flaggedOnly}
-          onClick={() => state.setFlaggedOnly(!state.flaggedOnly)}
+      {rows.length === 0 ? null : (
+        <InsightCard
+          title={t('admin.plain.customers.topTitle')}
+          meta={t('admin.customers.topMeta')}
         >
-          {t('admin.customers.flaggedOnly')}
-        </Button>
-      </form>
+          <BarList items={top} formatValue={count} emptyLabel={t('admin.plain.customers.topEmpty')} />
+        </InsightCard>
+      )}
 
-      {page.rows.length === 0 ? (
-        filtered ? (
-          <EmptyState title={t('admin.customers.noMatch')} hint={t('admin.customers.noMatchHint')} />
+      <section className={styles.listSection}>
+        <div className={layout.toolbar}>
+          <form
+            className={`${layout.toolbarSearch} ${styles.searchForm}`}
+            onSubmit={(event) => {
+              event.preventDefault();
+              state.submitSearch();
+            }}
+          >
+            <TextField
+              label={t('admin.customers.search')}
+              placeholder={t('admin.customers.searchHint')}
+              type="search"
+              value={state.draft}
+              onChange={(event) => state.setDraft(event.target.value)}
+            />
+            <Button type="submit" variant="secondary">
+              {t('admin.customers.searchSubmit')}
+            </Button>
+          </form>
+          <div className={layout.toolbarFilters}>
+            <Button
+              variant="quiet"
+              aria-pressed={state.flaggedOnly}
+              onClick={() => state.setFlaggedOnly(!state.flaggedOnly)}
+            >
+              <span className={styles.filterLabel}>
+                <span>{t('admin.customers.flaggedOnly')}</span>
+                <span className={styles.count}>{count(flaggedHere)}</span>
+              </span>
+            </Button>
+          </div>
+          <div className={layout.toolbarEnd}>
+            <Button variant="secondary" onClick={state.reload}>
+              <IconRefresh size="sm" />
+              {t('common.refresh')}
+            </Button>
+          </div>
+        </div>
+
+        {rows.length === 0 ? (
+          filtered ? (
+            <EmptyState
+              icon={<IconUser size="md" />}
+              title={t('admin.customers.noMatch')}
+              hint={t('admin.customers.noMatchHint')}
+              action={
+                <Button variant="secondary" onClick={state.clearSearch}>
+                  {t('admin.customers.noMatchClear')}
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              icon={<IconUser size="md" />}
+              title={t('admin.customers.empty')}
+              hint={t('admin.customers.emptyHint')}
+              action={<LinkButton href="/admin/orders/">{t('admin.customers.emptyAction')}</LinkButton>}
+            />
+          )
         ) : (
-          <EmptyState
-            title={t('admin.customers.empty')}
-            hint={t('admin.customers.emptyHint')}
-            action={
-              <LinkButton href="/admin/orders/">{t('admin.customers.emptyAction')}</LinkButton>
-            }
-          />
-        )
-      ) : (
-        <>
-          <ul className={styles.list} aria-busy={state.status === 'loading'}>
-            {page.rows.map((customer) => (
-              <CustomerRow
-                key={customer.id}
-                customer={customer}
-                flagAt={page.flagAt}
-                windowDays={page.windowDays}
-              />
-            ))}
-          </ul>
+          <CustomerTable rows={rows} windowDays={page.windowDays} />
+        )}
+
+        {rows.length === 0 ? null : (
           <div className={styles.pager}>
             <span className={styles.note}>
               {t('admin.customers.range', {
-                from: formatCount(pageStart(page), locale),
-                to: formatCount(pageEnd(page), locale),
-                total: formatCount(page.total, locale),
+                from: count(pageStart(page)),
+                to: count(pageEnd(page)),
+                total: count(page.total),
               })}
             </span>
             <Button variant="secondary" disabled={!hasPrevious(page)} onClick={state.previous}>
@@ -156,8 +183,8 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
               {t('admin.customers.next')}
             </Button>
           </div>
-        </>
-      )}
+        )}
+      </section>
     </div>
   );
 }

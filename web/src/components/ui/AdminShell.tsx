@@ -23,6 +23,7 @@ import {
 } from './icons';
 import { NavShell, type NavEntry } from './NavShell';
 import { adminInviteEnabled } from '@/features/admin-admins/domain/feature-flag';
+import { isDemoBackend } from '@/lib/supabase';
 import { ADMIN_COMPACT_AT, ADMIN_NAV, ADMIN_PRIMARY_KEYS } from './nav-model';
 
 /** One icon per admin destination, keyed like ADMIN_NAV. */
@@ -49,7 +50,12 @@ const ADMIN_ICONS: Record<string, ReactNode> = {
 
 // A row whose screen needs something this build does not have (the invite needs
 // its edge function deployed) is left out rather than shown and broken.
-const VISIBLE_NAV = ADMIN_NAV.filter((spec) => spec.key !== 'admins' || adminInviteEnabled);
+// The admins row is gated by the invite function, except in a demo build: there
+// the screen renders a demo dataset, so the row has to be reachable without
+// typing its address.
+const VISIBLE_NAV = ADMIN_NAV.filter(
+  (spec) => spec.key !== 'admins' || adminInviteEnabled || isDemoBackend,
+);
 
 const NAV_ITEMS: NavEntry[] = VISIBLE_NAV.map((spec) => ({
   ...spec,
@@ -70,16 +76,20 @@ export function AdminShell({
   children: ReactNode;
 }) {
   return (
-    <NavShell
-      activeKey={activeKey}
-      onSignOut={onSignOut}
-      fixture={fixture}
-      items={NAV_ITEMS}
-      primaryKeys={ADMIN_PRIMARY_KEYS}
-      subtitleKey="admin.brandArea"
-      compactAt={ADMIN_COMPACT_AT}
-    >
-      {children}
-    </NavShell>
+    // The design layer's console rules live under [data-surface='admin'] so the
+    // vendor dashboard keeps its own tokens and CSS untouched (Ali's scope rule).
+    <div data-surface="admin">
+      <NavShell
+        activeKey={activeKey}
+        onSignOut={onSignOut}
+        fixture={fixture}
+        items={NAV_ITEMS}
+        primaryKeys={ADMIN_PRIMARY_KEYS}
+        subtitleKey="admin.brandArea"
+        compactAt={ADMIN_COMPACT_AT}
+      >
+        {children}
+      </NavShell>
+    </div>
   );
 }

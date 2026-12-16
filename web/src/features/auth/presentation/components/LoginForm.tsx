@@ -5,11 +5,13 @@ import { TextField } from '@/components/ui/TextField';
 import { IconEye, IconEyeOff, IconGlobe } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
 import { ForgotForm } from './ForgotForm';
+import { loginCopy, type LoginVariant } from './login-copy';
 import type { LoginState } from '../useVendorLogin';
 import styles from './login.module.css';
 
-export function LoginForm({ state }: { state: LoginState }) {
+export function LoginForm({ state, variant = 'vendor' }: { state: LoginState; variant?: LoginVariant }) {
   const { t, toggleLocale } = useI18n();
+  const copy = loginCopy(variant);
 
   return (
     <section className={styles.formPanel}>
@@ -27,8 +29,8 @@ export function LoginForm({ state }: { state: LoginState }) {
 
       <div className={styles.formBody}>
         <header className={styles.formHeader}>
-          <h1 className={styles.formTitle}>{t('login.title')}</h1>
-          <p className={styles.formSubtitle}>{t('login.subtitle')}</p>
+          <h1 className={styles.formTitle}>{t(copy.title)}</h1>
+          <p className={styles.formSubtitle}>{t(copy.subtitle)}</p>
         </header>
 
         {state.forgotOpen ? (
@@ -91,7 +93,7 @@ export function LoginForm({ state }: { state: LoginState }) {
         )}
 
         <div className={styles.formNotes}>
-          <p>{t('login.accountNote')}</p>
+          <p>{t(copy.accountNote)}</p>
           {state.demo ? <p className={styles.demoHint}>{t('login.demoHint')}</p> : null}
         </div>
       </div>

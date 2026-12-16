@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   title: 'Marketak · ماركتك',
   description: 'Marketak vendor dashboard',
   manifest: '/manifest.webmanifest',
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  icons: { icon: '/icon.png', apple: '/icons/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'ماركتك', statusBarStyle: 'default' },
 };
 

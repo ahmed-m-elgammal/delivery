@@ -27,11 +27,24 @@ export function BarList({
     return <p className={styles.empty}>{emptyLabel}</p>;
   }
   const max = Math.max(...items.map((item) => item.value), 0);
+  // A ranking needs a leader: the largest row is the one that carries the
+  // accent, the rest are neutral steps (Ali, 15 Dec). No leader when there is
+  // nothing to rank.
+  const leadId = max > 0 ? items.find((item) => item.value === max)?.id : undefined;
+  // Rank follows the order the rows are rendered in, not a sorted copy: the
+  // colour has to match the row the reader sees. Three steps below the leader,
+  // each lighter than the one above it.
+  const rank = (index: number) => Math.min(index, 3);
 
   return (
     <ul className={styles.bars}>
       {items.map((item) => (
-        <li key={item.id} className={styles.barRow}>
+        <li
+          key={item.id}
+          className={styles.barRow}
+          data-lead={item.id === leadId ? 'true' : undefined}
+          data-rank={rank(items.indexOf(item))}
+        >
           <span className={styles.barLabel} title={item.label}>
             {item.label}
           </span>

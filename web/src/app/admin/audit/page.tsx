@@ -15,7 +15,8 @@ export default function AdminAuditPage() {
 
   return (
     <AdminShell activeKey="audit" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.audit.title')} session={session} />
+      <AdminTopBar title={t('admin.audit.title')}
+        subtitle={t('admin.audit.subtitle')} session={session} />
       <AuditView state={state} />
     </AdminShell>
   );

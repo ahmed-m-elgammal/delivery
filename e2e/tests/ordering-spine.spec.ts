@@ -106,13 +106,13 @@ test('the order travels from the customer to the vendor board, to the rider, to 
     const riderName = await api.displayName(riderId, adminToken);
 
     await adminPage.goto('/admin/settlements/?lang=en');
-    await adminPage.getByRole('button', { name: t('admin.settlements.tab.vendor') }).click();
+    await adminPage.getByRole('tab', { name: t('admin.settlements.tab.vendor') }).click();
     const vendorRow = adminPage.locator('li').filter({ hasText: vendor.nameEn }).first();
     await expect(vendorRow, `the settlements screen lists ${vendor.nameEn}`).toBeVisible();
     expect(piastersFromText(await vendorRow.innerText()), 'the vendor balance on screen is the ledger sum')
       .toBe(vendorBalance);
 
-    await adminPage.getByRole('button', { name: t('admin.settlements.tab.rider') }).click();
+    await adminPage.getByRole('tab', { name: t('admin.settlements.tab.rider') }).click();
     const riderRow = adminPage.locator('li').filter({ hasText: riderName }).first();
     await expect(riderRow, `the settlements screen lists ${riderName}`).toBeVisible();
     expect(piastersFromText(await riderRow.innerText()), 'the cash with the rider on screen is the ledger sum')

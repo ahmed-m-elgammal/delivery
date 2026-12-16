@@ -238,15 +238,15 @@ test('the approvals search narrows the queue, says when nothing matches, and cle
   try {
     const input = host.querySelector('input[type="search"]') as HTMLInputElement | null;
     assert.ok(input, 'the queue has no search field');
-    assert.equal(host.querySelectorAll('article').length, 3, 'the whole queue should be on screen');
+    assert.equal(host.querySelectorAll('tbody tr').length, 3, 'the whole queue should be on screen');
 
     await type(input, 'pizza');
-    const shown = [...host.querySelectorAll('article')].map((card) => card.textContent ?? '');
+    const shown = [...host.querySelectorAll('tbody tr')].map((row) => row.textContent ?? '');
     assert.equal(shown.length, 1, 'the search did not narrow the queue');
     assert.match(shown[0] ?? '', /Margherita/);
 
     await type(input, 'zzz nothing like this');
-    assert.equal(host.querySelectorAll('article').length, 0);
+    assert.equal(host.querySelectorAll('tbody tr').length, 0);
     assert.match(host.textContent ?? '', /Nothing matches/);
     const clear = [...host.querySelectorAll('button')].find((button) => /Clear the search/.test(button.textContent ?? ''));
     assert.ok(clear, 'the no-match state offers no way back');
@@ -254,7 +254,7 @@ test('the approvals search narrows the queue, says when nothing matches, and cle
     await act(async () => {
       clear?.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
     });
-    assert.equal(host.querySelectorAll('article').length, 3, 'clearing the search did not bring the queue back');
+    assert.equal(host.querySelectorAll('tbody tr').length, 3, 'clearing the search did not bring the queue back');
   } finally {
     await act(async () => root.unmount());
   }
@@ -290,11 +290,11 @@ test('the approvals search finds the queue by store and by category, in either l
   try {
     const input = host.querySelector('input[type="search"]') as HTMLInputElement;
     await type(input, 'abu tarek');
-    assert.equal(host.querySelectorAll('article').length, 2, 'a store search did not find its two items');
+    assert.equal(host.querySelectorAll('tbody tr').length, 2, 'a store search did not find its two items');
     await type(input, 'sides');
-    assert.equal(host.querySelectorAll('article').length, 1, 'a category search did not find the one item');
+    assert.equal(host.querySelectorAll('tbody tr').length, 1, 'a category search did not find the one item');
     await type(input, 'بيتزا كورنر');
-    assert.equal(host.querySelectorAll('article').length, 1, 'the Arabic store name does not match');
+    assert.equal(host.querySelectorAll('tbody tr').length, 1, 'the Arabic store name does not match');
   } finally {
     await act(async () => root.unmount());
   }

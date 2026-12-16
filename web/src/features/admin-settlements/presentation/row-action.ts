@@ -1,14 +1,14 @@
 import type { AccountType, SettleDirection } from '../domain/settlements.ts';
 import { settleDirectionFor } from '../domain/settlements.ts';
 
-/** The row's own button carries the money action while the row is closed, so it
- *  wears the brand tint and reads as the thing to do. Once the form is open the
- *  same button only closes it, so it drops to a plain outline and leaves the
- *  single filled primary to the form's submit. */
-export type RowActionVariant = 'ghost' | 'tonal';
+/** The row's own button is an outline while the row is closed: the money action
+ *  is the one thing to do on the row, but a column of brand-tinted buttons is a
+ *  resting fill on every row. The sheet's submit is the one filled action on the
+ *  screen, so once the row is open the same button drops to plain text. */
+export type RowActionVariant = 'ghost' | 'secondary';
 
 export function rowActionVariant(open: boolean): RowActionVariant {
-  return open ? 'ghost' : 'tonal';
+  return open ? 'ghost' : 'secondary';
 }
 
 /** The row button says what pressing it does: settle up, pay a rider the company

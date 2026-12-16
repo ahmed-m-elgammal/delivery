@@ -52,6 +52,8 @@ export function AreaChart({
   secondaryName,
   unit = 'day',
   peakSentence,
+  size = 'default',
+  readout = 'points',
 }: {
   points: ChartPoint[];
   /** How one value reads in words: used for the gridlines, the readouts and the sentence. */
@@ -63,6 +65,15 @@ export function AreaChart({
   /** The busiest-hour sentence, written by the caller that owns the wording, so
    *  the chart does not keep a second copy of a sentence the page already has. */
   peakSentence?: (hour: string, count: number) => string;
+  /** `main` is the one chart a screen leads with; everything else is smaller. */
+  size?: 'default' | 'main';
+  /**
+   * `points` gives every day a button that reads its value out. `none` draws
+   * the dots without a control, for a screen whose figures are already printed
+   * under the chart: a button that looks pressable and changes nothing is
+   * worse than a dot.
+   */
+  readout?: 'points' | 'none';
 }) {
   const { t, locale, dir } = useI18n();
   const [active, setActive] = useState<number | null>(null);
@@ -97,7 +108,7 @@ export function AreaChart({
   // rather than offer a control that cannot be hit; the sentence, the
   // gridlines and the last value in the legend still say what the line says,
   // and the day values are in the table under Details.
-  const perPoint = ordered.length <= perPointLimit;
+  const perPoint = readout === 'points' && ordered.length <= perPointLimit;
   const grid = gridValues(max);
   const summary = seriesSummary(values);
   // A day of demand is a profile, not a trend: the first and last hours are
@@ -139,7 +150,7 @@ export function AreaChart({
   const yShare = (y: number) => (y / HEIGHT) * 100;
 
   return (
-    <figure className={styles.figure}>
+    <figure className={size === 'main' ? `${styles.figure} ${styles.figureMain}` : styles.figure}>
       {sentence ? <p className={styles.summary}>{sentence}</p> : null}
       <div className={styles.plot}>
         <div
@@ -200,7 +211,23 @@ export function AreaChart({
             />
           ))}
         </svg>
-        {perPoint ? (
+        {readout === 'none' ? (
+          <ul className={styles.points} aria-hidden="true">
+            {ordered.map((point, index) => {
+              const spot = primary[index];
+              if (!spot) return null;
+              return (
+                <li
+                  key={`${point.label}-${index}`}
+                  className={styles.point}
+                  style={{ left: `${xShare(spot.x)}%`, top: `${yShare(spot.y)}%` }}
+                >
+                  <span className={styles.pointDot} />
+                </li>
+              );
+            })}
+          </ul>
+        ) : perPoint ? (
         <ul className={styles.points}>
           {ordered.map((point, index) => {
             const spot = primary[index];
@@ -255,6 +282,35 @@ export function AreaChart({
         </div>
         </div>
       </div>
+      {/* The dots are decorative, so the figures they draw live here: a
+          screen reader gets one line per day with its date and count, and
+          nobody tabs through seven controls that change nothing. Two series
+          are named once at the top rather than on all seven lines, so a
+          listener hears the order once and then just the numbers. */}
+      {readout === 'none' ? (
+        <ul
+          className="visually-hidden"
+          aria-label={unit === 'hour' ? t('admin.charts.pointListHours') : t('admin.charts.pointListDays')}
+        >
+          {hasSecondary && secondaryName ? (
+            <li>{t('admin.charts.pointListOrder', { primary: primaryName, secondary: secondaryName })}</li>
+          ) : null}
+          {ordered.map((point, index) => (
+            <li key={`readout-${point.label}-${index}`}>
+              {t('admin.charts.pointReadout', {
+                label: point.label,
+                value:
+                  hasSecondary && secondaryName
+                    ? t('admin.charts.pointReadoutPair', {
+                        primary: formatValue(point.value),
+                        secondary: formatValue(point.secondary ?? 0),
+                      })
+                    : formatValue(point.value),
+              })}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <figcaption className={styles.legend}>
         <span className={styles.legendItem}>
           <span className={`${styles.swatch} ${styles.swatchPrimary}`} aria-hidden="true" />

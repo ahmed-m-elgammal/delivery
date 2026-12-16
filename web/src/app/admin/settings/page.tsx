@@ -15,7 +15,8 @@ export default function AdminSettingsPage() {
 
   return (
     <AdminShell activeKey="settings" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.settings.title')} session={session} />
+      <AdminTopBar title={t('admin.settings.title')}
+        subtitle={t('admin.settings.subtitle')} session={session} />
       <SettingsView state={state} />
     </AdminShell>
   );

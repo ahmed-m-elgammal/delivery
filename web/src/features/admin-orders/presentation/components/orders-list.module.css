@@ -1,18 +1,8 @@
 /* Admin orders list. Sizes, colors and radii come from tokens only. */
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg);
-  max-width: var(--content-max-width);
-  width: 100%;
-  margin-inline: auto;
-}
-
 .note {
-  color: var(--color-text-secondary);
-  font-size: var(--text-body);
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
 }
 
 .list {
@@ -22,16 +12,44 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  align-items: start;
 }
 
-/* mirrors --phone-breakpoint */
-@media (max-width: 719px) {
-  .page {
-    padding-inline: var(--space-md);
-  }
+.moreRow {
+  display: flex;
+  justify-content: center;
 }
 
-.subTitle {
+/* The stage counts under the summary: plain rows, no rules. Three full-width
+   bars said nothing, and the queue below already carries the shape. */
+.countRows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.countRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block: var(--space-2xs);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
   font-size: var(--text-body);
+}
+
+.countRow:first-child {
+  border-block-start: none;
+}
+
+.countLabel {
+  color: var(--color-text-secondary);
+}
+
+.countValue {
+  font-variant-numeric: tabular-nums;
   font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
 }

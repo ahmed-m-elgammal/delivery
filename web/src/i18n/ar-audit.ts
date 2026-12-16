@@ -57,4 +57,13 @@ export const arAudit: Record<string, string> = {
   'admin.audit.notAllowedHint': 'ادخل بحساب أدمن عشان تشوفه.',
   'admin.audit.failure.notAllowed': 'سجل العمليات للأدمن بس.',
   'admin.audit.failure.failed': 'مقدرناش نحمّله. جرّب تاني.',
+  'admin.audit.tableWhen': 'متى',
+  'admin.audit.tableTarget': 'على',
+  'admin.audit.tableDetails': 'التفاصيل',
+  'admin.audit.readOnly': 'للقراءة فقط، الأحدث أولًا',
+  'admin.audit.family.orders': 'الطلبات',
+  'admin.audit.family.riders': 'الطيارون',
+  'admin.audit.family.money': 'المال',
+  'admin.audit.family.settings': 'الإعدادات',
+  'admin.audit.family.other': 'غير ذلك',
 };

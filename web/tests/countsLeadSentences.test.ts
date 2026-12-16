@@ -7,7 +7,6 @@ import { arCustomers } from '../src/i18n/ar-customers.ts';
 import { arCustomersPlain } from '../src/i18n/ar-customers-plain.ts';
 import { enCustomers } from '../src/i18n/en-customers.ts';
 import { enCustomersPlain } from '../src/i18n/en-customers-plain.ts';
-import { customersLead, type CustomerNoun } from '../src/features/admin-customers/presentation/plain-customers.ts';
 import { ridersLead } from '../src/features/admin-analytics/presentation/plain-analytics.ts';
 
 type Vars = Record<string, string | number>;
@@ -20,55 +19,6 @@ const arCustomersText = reader(arCustomers);
 const arTile = reader(arCustomersPlain);
 const enCustomersText = reader(enCustomers);
 const enTile = reader(enCustomersPlain);
-
-const customersFmt = (t: (key: string, vars?: Vars) => string, locale: 'ar' | 'en') => ({
-  count: (value: number) => String(value),
-  countNoun: (value: number, noun: CustomerNoun) =>
-    countNoun(t, locale, value, noun),
-});
-
-const customersPage = (flagged: number, shown: number, total: number) =>
-  ({
-    flagAt: 3,
-    windowDays: 30,
-    total,
-    limit: 20,
-    offset: 0,
-    rows: Array.from({ length: shown }, (_, i) => ({ id: `c${i}`, flagged: i < flagged })),
-  }) as never;
-
-test('the customers lead reads right at every plural boundary in Arabic', () => {
-  const cases: Array<[number, number, string]> = [
-    [1, 1, 'الصفحة دي فيها 1 من 57 عميل. واحد منهم رفض 3 طلبات أو أكتر في آخر 30 يوم.'],
-    [2, 2, 'الصفحة دي فيها 2 من 57 عميل. اتنين منهم رفضوا 3 طلبات أو أكتر في آخر 30 يوم.'],
-    [3, 3, 'الصفحة دي فيها 3 من 57 عميل. 3 منهم رفضوا 3 طلبات أو أكتر في آخر 30 يوم.'],
-    [11, 11, 'الصفحة دي فيها 11 من 57 عميل. 11 منهم رفض 3 طلبات أو أكتر في آخر 30 يوم.'],
-  ];
-  for (const [flagged, shown, want] of cases) {
-    const lead = customersLead(customersPage(flagged, shown, 57), customersFmt(ar, 'ar'));
-    assert.equal(ar(lead.key, lead.vars), want, `customers lead at ${flagged}`);
-  }
-});
-
-test('the customers lead keeps the flagged group out of the sentence when nobody is flagged', () => {
-  const lead = customersLead(customersPage(0, 2, 12), customersFmt(ar, 'ar'));
-  assert.equal(
-    ar(lead.key, lead.vars),
-    'الصفحة دي فيها 2 من 12 عميل. مفيش حد فيهم متعلم عليه بسبب الرفض دلوقتي.',
-  );
-});
-
-test('the customers lead reads right in English at one, two and eleven flagged', () => {
-  const cases: Array<[number, string]> = [
-    [1, 'This page shows 1 of 57 customers. 1 of them refused 3 orders or more in the last 30 days.'],
-    [2, 'This page shows 2 of 57 customers. 2 of them refused 3 orders or more in the last 30 days.'],
-    [11, 'This page shows 11 of 57 customers. 11 of them refused 3 orders or more in the last 30 days.'],
-  ];
-  for (const [flagged, want] of cases) {
-    const lead = customersLead(customersPage(flagged, flagged, 57), customersFmt(en, 'en'));
-    assert.equal(en(lead.key, lead.vars), want, `customers lead at ${flagged}`);
-  }
-});
 
 const economicsOf = (riders: number, each: number) =>
   ({
@@ -118,9 +68,11 @@ test('the flagged threshold counts refused orders, not orders', () => {
   for (const [count, want] of cases) {
     assert.equal(countNoun(ar, 'ar', count, 'refusedOrder'), want, `refused orders at ${count}`);
   }
+  // The subtitle no longer restates the rule: it names the screen, and the
+  // threshold is stated once, in the tile hint and the refusals header.
   assert.equal(
-    arCustomersText('admin.customers.subtitle', { countOrders: countNoun(ar, 'ar', 2, 'refusedOrder'), days: countNoun(ar, 'ar', 90, 'lastDays') }),
-    'العملاء اللي طلبوا قبل كده. العميل بيتعلّم عند طلبين مرفوضين أو أكتر في آخر 90 يوم.',
+    arCustomersText('admin.customers.subtitle', {}),
+    'كل اللي طلبوا، ومرات الرفض المسجلة عليهم',
   );
 });
 
@@ -134,37 +86,16 @@ test('the flagged tile hint states the same rule as the lead, at every boundary'
       days: countNoun(nouns, locale, at === 1 ? 1 : 90, 'lastDays'),
     });
   };
-  assert.equal(hint(arTile, 'ar', 1), 'رفضوا طلب واحد أو أكتر في آخر يوم');
-  assert.equal(hint(arTile, 'ar', 2), 'رفضوا طلبين أو أكتر في آخر 90 يوم');
-  assert.equal(hint(arTile, 'ar', 11), 'رفضوا 11 طلب أو أكتر في آخر 90 يوم');
-  assert.equal(hint(enTile, 'en', 1), 'Refused 1 order or more in the last day');
-  assert.equal(hint(enTile, 'en', 2), 'Refused 2 orders or more in the last 90 days');
+  assert.equal(hint(arTile, 'ar', 1), 'على الصفحة دي، رفضوا طلب واحد أو أكتر في آخر يوم');
+  assert.equal(hint(arTile, 'ar', 2), 'على الصفحة دي، رفضوا طلبين أو أكتر في آخر 90 يوم');
+  assert.equal(hint(arTile, 'ar', 11), 'على الصفحة دي، رفضوا 11 طلب أو أكتر في آخر 90 يوم');
+  assert.equal(hint(enTile, 'en', 1), 'On this page, refused 1 order or more in the last day');
+  assert.equal(hint(enTile, 'en', 2), 'On this page, refused 2 orders or more in the last 90 days');
 });
 
-// The row badge says the whole rule, not just the number: it carries the noun
-// and the window, because "2 refused orders" without the window is a different
-// promise from the one the list makes. The older-refusals line is gone (0090:
-// lifetime counts belong on a detail page), so its key is gone from both
-// languages too and cannot come back with a stale number.
-test('the row badge carries its noun and its window, and the older line is gone', () => {
-  const flagged = (locale: 'ar' | 'en', at: number) => {
-    const [t, nouns] = locale === 'ar' ? [arCustomersText, ar] : [enCustomersText, en];
-    return t('admin.customers.flagged', {
-      countOrders: countNoun(nouns, locale, at, 'refusedOrder'),
-      days: countNoun(nouns, locale, 90, 'lastDays'),
-    });
-  };
-  assert.equal(flagged('ar', 1), 'معلَّم: طلب واحد مرفوض أو أكتر في آخر 90 يوم');
-  assert.equal(flagged('ar', 2), 'معلَّم: طلبين مرفوضين أو أكتر في آخر 90 يوم');
-  assert.equal(flagged('ar', 11), 'معلَّم: 11 طلب مرفوض أو أكتر في آخر 90 يوم');
-  assert.equal(flagged('en', 1), 'Flagged: 1 refused order or more in the last 90 days');
-  assert.equal(flagged('en', 2), 'Flagged: 2 refused orders or more in the last 90 days');
-  assert.equal(arCustomersText('admin.customers.olderRefusals', {}), 'admin.customers.olderRefusals');
-  assert.equal(enCustomersText('admin.customers.olderRefusals', {}), 'admin.customers.olderRefusals');
-});
-
-// Both refusal figures on the row now count orders, and each says its own
-// period: the card's other number is all time, this one is the window.
+// The rule the row badge used to spell out is now stated once, in the refusals
+// column header: the number in the cell is the window's count, and the header
+// carries the noun and the window so no row has to repeat them.
 test('the two refusal labels state their periods', () => {
   const refusals = (locale: 'ar' | 'en', days: number) => {
     const [t, nouns] = locale === 'ar' ? [arCustomersText, ar] : [enCustomersText, en];

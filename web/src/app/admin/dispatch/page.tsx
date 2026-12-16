@@ -15,7 +15,8 @@ export default function AdminDispatchPage() {
 
   return (
     <AdminShell activeKey="dispatch" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.dispatch.title')} session={session} />
+      <AdminTopBar title={t('admin.dispatch.title')}
+        subtitle={t('admin.dispatch.subtitle')} session={session} />
       <DispatchView state={state} />
     </AdminShell>
   );

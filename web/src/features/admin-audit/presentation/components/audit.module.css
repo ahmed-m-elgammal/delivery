@@ -1,32 +1,19 @@
-/* Admin audit log. Sizes, colors and radii come from tokens only. */
+/* Admin audit log: the filter row, the trail table and its details. Sizes,
+   colors and radii come from tokens only. */
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg);
-  max-width: var(--content-max-width);
-  width: 100%;
-  margin-inline: auto;
-}
-
-.note {
-  color: var(--color-text-secondary);
-  font-size: var(--text-body);
-}
-
-.toolbar {
+.filters {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--space-md);
+  gap: var(--space-sm) var(--space-md);
 }
 
 .actorBox {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  flex: 1 1 var(--form-max-width);
+  flex: 1 1 var(--menu-min-width);
+  min-width: 0;
 }
 
 .matches {
@@ -37,9 +24,9 @@
   padding: var(--space-2xs);
   list-style: none;
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-raised);
 }
 
 .match {
@@ -47,8 +34,8 @@
   justify-content: space-between;
   gap: var(--space-sm);
   width: 100%;
-  min-height: var(--tap-target);
-  padding: var(--space-sm);
+  min-height: var(--control-height);
+  padding-inline: var(--space-sm);
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -60,17 +47,19 @@
 }
 
 .match:hover {
-  background: var(--color-surface-alt);
+  background: var(--color-chrome-fill-soft);
 }
 
 .matchPhone {
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .chosen {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
+  min-height: var(--control-height-sm);
 }
 
 .chosenName {
@@ -82,122 +71,108 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+  min-width: 0;
 }
 
 .label {
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-secondary);
   font-size: var(--text-caption);
 }
 
+/* The action filter, drawn like the text fields beside it so the row reads as
+   one line of controls rather than a form with a browser widget in it. */
 .select {
-  min-height: var(--tap-target);
-  padding-inline: var(--space-sm);
+  height: var(--control-height);
+  min-width: var(--chart-label-width);
+  padding-inline: var(--space-sm) var(--space-md);
   border: var(--hairline) solid var(--color-field-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text-primary);
   font-family: var(--font-ui);
   font-size: var(--text-body);
 }
 
-.error {
-  color: var(--color-error);
-  font-size: var(--text-body);
+/* the same focus as the text fields beside it, so the row has one focus look */
+.select:focus {
+  outline: none;
+  border-color: var(--color-control-border);
+  box-shadow: 0 0 0 var(--focus-ring) var(--color-primary-soft);
 }
 
-.count {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
+.day {
+  flex: 0 0 var(--chart-label-width);
 }
 
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.clear {
+  margin-inline-start: auto;
 }
 
-.row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md);
-  background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-}
-
-.rowHead {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-sm);
-}
-
-.action {
-  font-size: var(--text-body-lg);
-  font-weight: var(--weight-medium);
-}
-
+/* When: the day over its clock, so the column stays narrow and every row keeps
+   the same height. */
 .when {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
   font-variant-numeric: tabular-nums;
 }
 
-.rowMeta {
-  display: flex;
-  flex-wrap: wrap;
+.who {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-sm);
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
+  min-width: 0;
 }
 
-.actor {
-  color: var(--color-text-primary);
-  font-weight: var(--weight-medium);
+.target {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs);
 }
 
-.target,
-.id {
+/* What the action landed on: the table, the row, and the trail's own number,
+   kept apart by a quiet dot instead of running into one string. */
+.target > * + *::before {
+  content: '·';
+  margin-inline-end: var(--space-xs);
+  color: var(--color-chrome-text-muted);
+}
+
+/* The row's own number: a record number, not a count of anything on screen. */
+.record {
+  color: var(--color-chrome-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.diff {
+.details {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin: 0;
+  gap: var(--space-2xs) var(--space-md);
+  font-variant-numeric: tabular-nums;
 }
 
 .pair {
-  display: flex;
-  gap: var(--space-2xs);
-  padding: var(--space-2xs) var(--space-sm);
-  background: var(--color-surface-alt);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-caption);
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  white-space: nowrap;
 }
 
-.pair dt {
-  color: var(--color-text-secondary);
+.pairKey {
+  color: var(--color-chrome-text-muted);
 }
 
-.pair dt::after {
+.pairKey::after {
   content: ':';
-}
-
-.pair dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
+  padding-inline-start: var(--space-2xs);
 }
 
 .noDetails {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+}
+
+.more {
+  display: flex;
+  justify-content: center;
 }

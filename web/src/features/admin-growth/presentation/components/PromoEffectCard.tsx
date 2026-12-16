@@ -1,16 +1,25 @@
 'use client';
 
 import { BarList, type BarItem } from '@/components/charts/BarList';
+import { DeltaBadge } from '@/components/charts/DeltaBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { StatRow, StatTile } from '@/components/ui/StatTile';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  TableRowHeader,
+} from '@/components/ui/Table';
+import { InsightCard, InsightDetails } from '@/components/insight/Insight';
+import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { promoIsEmpty, type PromoEffect } from '../../domain/growth';
-import { DeltaBadge } from '@/components/charts/DeltaBadge';
 import { percentChange } from '../../domain/previous-compare';
-import { moneyText, rateText, countText, plainFormat, percentFormat } from '../cell-text';
+import { countText, moneyText, plainFormat, percentFormat, rateText } from '../cell-text';
 import { promoLead, promoNamed } from '../plain-text';
-import { KpiTile } from './KpiTile';
-import { SectionLead } from './SectionLead';
-import styles from './growth.module.css';
 
 /** Q4: what platform promos cost, and whether the customers came back. */
 export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
@@ -18,52 +27,44 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
   const fmt = plainFormat(t, locale);
   const percent = percentFormat(t, locale);
   const before = promo.previous;
+  const title = t('admin.growth.promo.title');
 
   if (promoIsEmpty(promo)) {
     return (
-      <section className={styles.card}>
-        <header className={styles.cardHead}>
-          <h2 className={styles.cardTitle}>{t('admin.growth.promo.title')}</h2>
-        </header>
+      <InsightCard title={title}>
         <EmptyState title={t('admin.growth.promo.empty')} hint={t('admin.growth.promo.emptyHint')} />
-      </section>
+      </InsightCard>
     );
   }
 
+  const lead = promoLead(promo, fmt);
+  const named = promoNamed(promo, fmt);
   const costBars: BarItem[] = promo.promos.map((row) => ({
     id: row.promoId,
     label: row.code,
     value: row.costPiasters,
     note: t('admin.growth.promo.uses', { count: fmt.countNoun(row.uses, 'use') }),
   }));
-  const rateBars: BarItem[] = promo.promos.map((row) => ({
-    id: row.promoId,
-    label: row.code,
-    value: row.repeatRate ?? 0,
-    note: t('admin.growth.promo.uses', { count: fmt.countNoun(row.uses, 'use') }),
-  }));
 
   return (
-    <section className={styles.card}>
-      <header className={styles.cardHead}>
-        <h2 className={styles.cardTitle}>{t('admin.growth.promo.title')}</h2>
-        <span className={styles.cardMeta}>
-          {t('admin.growth.promo.window', { days: fmt.countNoun(promo.windowDays, 'day') })}
-        </span>
-      </header>
+    <InsightCard
+      title={title}
+      meta={t('admin.growth.promo.window', { days: fmt.countNoun(promo.windowDays, 'day') })}
+    >
+      <p className={layout.sectionNote}>
+        {t(lead.key, lead.vars)}
+        {named ? ` ${t(named.key, named.vars)}` : ''}
+      </p>
 
-      <SectionLead
-        lead={promoLead(promo, fmt)}
-        names={promoNamed(promo, fmt)}
-        means={t('admin.plain.promo.means')}
-      />
-
-      <div className={styles.tiles}>
-        <KpiTile
+      <StatRow columns={3}>
+        <StatTile
           label={t('admin.growth.promo.cost')}
           value={moneyText(promo.total.costPiasters, t, locale)}
-          hint={t('admin.growth.promo.uses', { count: fmt.countNoun(promo.total.uses, 'use') })}
-          delta={
+          hint={t('admin.growth.promo.uses', {
+            count: fmt.countNoun(promo.total.uses, 'use'),
+          })}
+          tone="lead"
+          foot={
             <DeltaBadge
               change={percentChange(promo.total.costPiasters, before?.total.costPiasters ?? null)}
               goodWhen="down"
@@ -71,13 +72,13 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
             />
           }
         />
-        <KpiTile
+        <StatTile
           label={t('admin.growth.promo.repeatRate')}
           value={rateText(promo.total.repeatRate, t, locale)}
           hint={t('admin.growth.promo.baseline', {
             value: rateText(promo.total.baselineRepeatRate, t, locale),
           })}
-          delta={
+          foot={
             <DeltaBadge
               change={percentChange(promo.total.repeatRate, before?.total.repeatRate ?? null)}
               goodWhen="up"
@@ -85,13 +86,13 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
             />
           }
         />
-        <KpiTile
+        <StatTile
           label={t('admin.growth.promo.customers')}
           value={countText(promo.total.customers, locale)}
           hint={t('admin.growth.promo.openWindow', {
             count: fmt.countNoun(promo.total.openWindowCustomers, 'customer'),
           })}
-          delta={
+          foot={
             <DeltaBadge
               change={percentChange(promo.total.customers, before?.total.customers ?? null)}
               goodWhen="up"
@@ -99,59 +100,44 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
             />
           }
         />
-      </div>
+      </StatRow>
 
-      <div className={styles.chartGrid}>
-        <div>
-          <h3 className={styles.subTitle}>{t('admin.growth.visual.promoCost')}</h3>
-          <BarList
-            items={costBars}
-            formatValue={(value) => moneyText(value, t, locale)}
-            emptyLabel={t('admin.growth.visual.rankEmpty')}
-          />
-        </div>
-        <div>
-          <h3 className={styles.subTitle}>{t('admin.growth.visual.promoRepeat')}</h3>
-          <BarList
-            items={rateBars}
-            formatValue={(value) => rateText(value, t, locale)}
-            emptyLabel={t('admin.growth.visual.rankEmpty')}
-          />
-        </div>
-      </div>
+      <h3 className={layout.eyebrow}>{t('admin.growth.visual.promoCost')}</h3>
+      <BarList
+        items={costBars}
+        formatValue={(value) => moneyText(value, t, locale)}
+        emptyLabel={t('admin.growth.visual.rankEmpty')}
+      />
 
-      <details className={styles.details}>
-        <summary className={styles.detailsSummary}>{t('admin.charts.details')}</summary>
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">{t('admin.growth.promo.colCode')}</th>
-                <th scope="col">{t('admin.growth.promo.colUses')}</th>
-                <th scope="col">{t('admin.growth.promo.colCost')}</th>
-                <th scope="col">{t('admin.growth.promo.colCustomers')}</th>
-                <th scope="col">{t('admin.growth.promo.colOrdersAfter')}</th>
-                <th scope="col">{t('admin.growth.promo.colRepeatRate')}</th>
-                <th scope="col">{t('admin.growth.promo.colBaseline')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {promo.promos.map((row) => (
-                <tr key={row.promoId}>
-                  <th scope="row">{row.code}</th>
-                  <td>{countText(row.uses, locale)}</td>
-                  <td>{moneyText(row.costPiasters, t, locale)}</td>
-                  <td>{countText(row.customers, locale)}</td>
-                  <td>{countText(row.ordersAfter, locale)}</td>
-                  <td>{rateText(row.repeatRate, t, locale)}</td>
-                  <td>{rateText(row.baselineRepeatRate, t, locale)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className={styles.note}>{t('admin.growth.promo.note')}</p>
-      </details>
-    </section>
+      <InsightDetails>
+        <Table plain label={title}>
+          <TableHead>
+            <TableRow>
+              <TableHeaderCell>{t('admin.growth.promo.colCode')}</TableHeaderCell>
+              <TableHeaderCell numeric>{t('admin.growth.promo.colUses')}</TableHeaderCell>
+              <TableHeaderCell numeric>{t('admin.growth.promo.colCost')}</TableHeaderCell>
+              <TableHeaderCell numeric>{t('admin.growth.promo.colCustomers')}</TableHeaderCell>
+              <TableHeaderCell numeric>{t('admin.growth.promo.colOrdersAfter')}</TableHeaderCell>
+              <TableHeaderCell numeric>{t('admin.growth.promo.colRepeatRate')}</TableHeaderCell>
+              <TableHeaderCell numeric>{t('admin.growth.promo.colBaseline')}</TableHeaderCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {promo.promos.map((row) => (
+              <TableRow key={row.promoId}>
+                <TableRowHeader>{row.code}</TableRowHeader>
+                <TableCell numeric>{countText(row.uses, locale)}</TableCell>
+                <TableCell numeric>{moneyText(row.costPiasters, t, locale)}</TableCell>
+                <TableCell numeric>{countText(row.customers, locale)}</TableCell>
+                <TableCell numeric>{countText(row.ordersAfter, locale)}</TableCell>
+                <TableCell numeric>{rateText(row.repeatRate, t, locale)}</TableCell>
+                <TableCell numeric>{rateText(row.baselineRepeatRate, t, locale)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <p className={layout.sectionNote}>{t('admin.growth.promo.note')}</p>
+      </InsightDetails>
+    </InsightCard>
   );
 }

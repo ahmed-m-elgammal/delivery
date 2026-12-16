@@ -57,4 +57,13 @@ export const enAudit: Record<string, string> = {
   'admin.audit.notAllowedHint': 'Sign in with an admin account to see it.',
   'admin.audit.failure.notAllowed': 'Only an admin can read the audit log.',
   'admin.audit.failure.failed': 'That did not load. Try again.',
+  'admin.audit.tableWhen': 'When',
+  'admin.audit.tableTarget': 'On',
+  'admin.audit.tableDetails': 'Details',
+  'admin.audit.readOnly': 'Read-only, newest first',
+  'admin.audit.family.orders': 'Orders',
+  'admin.audit.family.riders': 'Riders',
+  'admin.audit.family.money': 'Money',
+  'admin.audit.family.settings': 'Settings',
+  'admin.audit.family.other': 'Other',
 };

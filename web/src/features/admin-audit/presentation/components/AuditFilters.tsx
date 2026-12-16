@@ -1,23 +1,36 @@
 'use client';
 
+// Who did it, what they did, and when: the three filters the trail needs. The
+// action filter is grouped by the work it belongs to, so an admin picks "a rider"
+// instead of hunting fourteen codes, and the days are typed day first in both
+// languages rather than read from a browser field that prints mm/dd/yyyy.
 import { Button } from '@/components/ui/Button';
+import { DateField } from '@/components/ui/DateField';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
-import { AUDIT_ACTIONS } from '../../domain/audit';
+import { AUDIT_FAMILIES, AUDIT_ACTIONS } from '../../domain/audit';
 import type { AdminAuditState } from '../useAdminAudit';
 import styles from './audit.module.css';
 
-/** Who did it, what they did, and when: the three filters the trail needs. */
+const KNOWN: ReadonlyArray<string> = [...AUDIT_ACTIONS];
+const OTHER = 'other';
+
+/** The codes a family does not claim, so an action added later is still reachable. */
+const UNFILED = KNOWN.filter(
+  (code) => !AUDIT_FAMILIES.some((group) => group.actions.includes(code)),
+);
+
 export function AuditFilters({ state }: { state: AdminAuditState }) {
   const { t } = useI18n();
   const showMatches = state.actor === null && state.actorMatches.length > 0;
 
   return (
-    <div className={styles.toolbar}>
+    <div className={styles.filters}>
       <div className={styles.actorBox}>
         <TextField
           label={t('admin.audit.actor')}
           placeholder={t('admin.audit.actorHint')}
+          type="search"
           value={state.actorQuery}
           onChange={(event) => state.setActorQuery(event.target.value)}
         />
@@ -34,12 +47,12 @@ export function AuditFilters({ state }: { state: AdminAuditState }) {
           </ul>
         ) : null}
         {state.actor ? (
-          <div className={styles.chosen}>
+          <span className={styles.chosen}>
             <span className={styles.chosenName}>{state.actor.name}</span>
-            <Button variant="secondary" onClick={state.clearActor}>
+            <Button variant="ghost" onClick={state.clearActor}>
               {t('admin.audit.actorClear')}
             </Button>
-          </div>
+          </span>
         ) : null}
       </div>
 
@@ -51,33 +64,40 @@ export function AuditFilters({ state }: { state: AdminAuditState }) {
           onChange={(event) => state.setAction(event.target.value)}
         >
           <option value="">{t('admin.audit.actionAll')}</option>
-          {AUDIT_ACTIONS.map((code) => (
-            <option key={code} value={code}>
-              {t(`admin.audit.action.${code}`)}
-            </option>
+          {AUDIT_FAMILIES.map((group) => (
+            <optgroup key={group.family} label={t(`admin.audit.family.${group.family}`)}>
+              {group.actions.map((code) => (
+                <option key={code} value={code}>
+                  {t(`admin.audit.action.${code}`)}
+                </option>
+              ))}
+            </optgroup>
           ))}
+          {UNFILED.length > 0 ? (
+            <optgroup label={t(`admin.audit.family.${OTHER}`)}>
+              {UNFILED.map((code) => (
+                <option key={code} value={code}>
+                  {t(`admin.audit.action.${code}`)}
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
         </select>
       </label>
 
-      <TextField
-        label={t('admin.audit.from')}
-        type="date"
-        value={state.from}
-        max={state.to || undefined}
-        onChange={(event) => state.setFrom(event.target.value)}
-      />
-      <TextField
-        label={t('admin.audit.to')}
-        type="date"
-        value={state.to}
-        min={state.from || undefined}
-        onChange={(event) => state.setTo(event.target.value)}
-      />
+      <div className={styles.day}>
+        <DateField label={t('admin.audit.from')} value={state.from} onChange={state.setFrom} />
+      </div>
+      <div className={styles.day}>
+        <DateField label={t('admin.audit.to')} value={state.to} onChange={state.setTo} />
+      </div>
 
       {state.filtered ? (
-        <Button variant="secondary" onClick={state.clearFilters}>
-          {t('admin.audit.clearFilters')}
-        </Button>
+        <div className={styles.clear}>
+          <Button variant="ghost" onClick={state.clearFilters}>
+            {t('admin.audit.clearFilters')}
+          </Button>
+        </div>
       ) : null}
     </div>
   );

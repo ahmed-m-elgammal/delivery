@@ -40,6 +40,7 @@ export const arDispatch: Record<string, string> = {
   'admin.dispatch.waitingEmptyHint': 'كل جزء في طلبات طيارين المنصة معاه طيار، أو مفيش طلب مفتوح.',
 
   'admin.stuck.title': 'الطلبات المتعطلة',
+  'admin.stuck.now': 'متعطلة الآن',
   'admin.stuck.subtitle': 'أجزاء عدّت الحد المسموح للخطوة اللي عليها دلوقتي. الحدود إعدادات، مش قواعد ثابتة.',
   'admin.stuck.asOf': 'آخر تحديث {time}',
   'admin.stuck.refresh': 'تحديث',

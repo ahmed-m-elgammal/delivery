@@ -461,3 +461,307 @@
   text-decoration: underline;
   font: inherit;
 }
+
+/* Outside the admin surface the empty state is the plain block it always was:
+   the icon and the hint take no styling of their own. */
+.emptyIcon {
+  display: contents;
+}
+
+.emptyHint {
+  display: inline;
+}
+
+/* ---- admin surface only --------------------------------------------
+   The rules above are the vendor dashboard's, untouched. Everything
+   below re-applies the console look under [data-surface='admin'], the
+   attribute the admin shell sets and no other screen does. */
+
+:global([data-surface='admin']) .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: var(--control-height);
+  padding-inline: var(--space-md);
+  border-radius: var(--radius-sm);
+  border: var(--hairline) solid transparent;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-body);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  transition:
+  background-color var(--duration-fast) var(--ease-standard),
+  border-color var(--duration-fast) var(--ease-standard),
+  color var(--duration-fast) var(--ease-standard);
+}
+
+:global([data-surface='admin']) .buttonSecondary {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-color: var(--color-chrome-line-strong);
+}
+
+:global([data-surface='admin']) .buttonSecondary:hover:not(:disabled) {
+  background: var(--color-chrome-fill-soft);
+  border-color: var(--color-chrome-text-muted);
+}
+
+:global([data-surface='admin']) .buttonQuiet {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: transparent;
+  font-weight: var(--weight-medium);
+}
+
+:global([data-surface='admin']) .buttonQuiet:hover:not(:disabled) {
+  background: var(--color-chrome-fill);
+  color: var(--color-text-primary);
+}
+
+:global([data-surface='admin']) .buttonQuiet[aria-pressed='true'] {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+  font-weight: var(--weight-strong);
+}
+
+:global([data-surface='admin']) .buttonGhost {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: transparent;
+}
+
+:global([data-surface='admin']) .buttonGhost:hover:not(:disabled) {
+  background: var(--color-chrome-fill);
+  color: var(--color-text-primary);
+}
+
+:global([data-surface='admin']) .buttonTonal {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+  border-color: var(--color-primary-soft);
+  font-weight: var(--weight-bold);
+}
+
+:global([data-surface='admin']) .button:disabled {
+  background: var(--color-chrome-fill);
+  border-color: transparent;
+  color: var(--color-chrome-text-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+:global([data-surface='admin']) .rowAction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--control-height-sm);
+  padding-inline: var(--space-sm);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+:global([data-surface='admin']) .rowAction:hover:not(:disabled) {
+  color: var(--color-text-primary);
+  background: var(--color-chrome-fill);
+}
+
+:global([data-surface='admin']) .rowActionDanger:hover:not(:disabled) {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+}
+
+:global([data-surface='admin']) .sheetTitle {
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+:global([data-surface='admin']) .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--control-height-sm);
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+
+:global([data-surface='admin']) .pillDot::before {
+  content: '';
+  width: var(--space-xs);
+  height: var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  flex: none;
+}
+
+:global([data-surface='admin']) .pillNeutral {
+  border: var(--hairline) solid var(--color-chrome-line-strong);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+:global([data-surface='admin']) .pillPrimary {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+}
+
+:global([data-surface='admin']) .toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--control-height);
+  padding-inline: var(--space-xs);
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+:global([data-surface='admin']) .toggleTrack {
+  position: relative;
+  width: var(--toggle-width);
+  height: var(--toggle-height);
+  border-radius: var(--radius-pill);
+  background: var(--color-chrome-line-strong);
+  transition: background-color var(--duration-base) var(--ease-standard);
+  flex: none;
+}
+
+:global([data-surface='admin']) .fieldLabel {
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+}
+
+:global([data-surface='admin']) .input {
+  width: 100%;
+  min-height: var(--control-height);
+  padding-inline: var(--space-sm);
+  border: var(--hairline) solid var(--color-field-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-body);
+}
+
+:global([data-surface='admin']) .input::placeholder {
+  color: var(--color-chrome-text-muted);
+}
+
+:global([data-surface='admin']) .inputWithTrailing {
+  padding-inline-end: calc(var(--space-sm) + var(--icon-button-size));
+}
+
+:global([data-surface='admin']) .fieldTrailing {
+  position: absolute;
+  inset-inline-end: var(--space-2xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+}
+
+:global([data-surface='admin']) .fieldTrailing:hover {
+  background: var(--color-chrome-fill);
+}
+
+:global([data-surface='admin']) .avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: 50%;
+  background: var(--color-chrome-fill);
+  color: var(--color-text-primary);
+  font-weight: var(--weight-bold);
+  flex: none;
+}
+
+:global([data-surface='admin']) .avatarHue4 {
+  background: var(--color-chrome-fill);
+  color: var(--color-text-primary);
+}
+
+:global([data-surface='admin']) .emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xl) var(--space-lg);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+:global([data-surface='admin']) .emptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--empty-icon-size);
+  height: var(--empty-icon-size);
+  margin-block-end: var(--space-xs);
+  border-radius: var(--radius-md);
+  background: var(--color-chrome-fill);
+  color: var(--color-chrome-text-muted);
+}
+
+:global([data-surface='admin']) .emptyTitle {
+  font-size: var(--text-section);
+  font-weight: var(--weight-strong);
+  color: var(--color-text-primary);
+}
+
+:global([data-surface='admin']) .emptyHint {
+  max-width: var(--form-panel-max-width);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+:global([data-surface='admin']) .emptyAction {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--space-sm);
+}
+
+/* A phone keeps the full tap target: the console's smaller control height is a
+   desk size. The media query wraps the selector; the other way round is not CSS
+   and the browser drops the whole block. */
+@media (max-width: 719px) {
+  :global([data-surface='admin']) .button,
+  :global([data-surface='admin']) .input,
+  :global([data-surface='admin']) .toggle {
+    min-height: var(--tap-target);
+  }
+}
+
+@media (max-width: 719px) {
+  :global([data-surface='admin']) .sheetRoot {
+    align-items: flex-end;
+  }
+
+  :global([data-surface='admin']) .sheetPanel {
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}

@@ -80,5 +80,4 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.riders.colCashHeld': 'نقد يحمله',
   'admin.analytics.percent': '{value}%',
   'admin.analytics.riders.earnersTitle': 'أجر كل طيار',
-  'admin.analytics.riders.deliveriesNote': '{deliveries}',
 };

@@ -3,10 +3,11 @@
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
+import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
-import { OpsPeriodSwitch } from './OpsPeriodSwitch';
 import type { AdminOpsState } from '../useAdminOps';
-import styles from './ops.module.css';
+import { OpsPeriodSwitch } from './OpsPeriodSwitch';
 import { QualityCard } from './QualityCard';
 import { RefusalCostCard } from './RefusalCostCard';
 import { TimingCard } from './TimingCard';
@@ -21,14 +22,15 @@ export function OpsView({ state }: { state: AdminOpsState }) {
 
   if (loading) {
     return (
-      <div className={styles.page}>
-        <p className={styles.note}>{t('common.loading')}</p>
+      <div className={layout.page}>
+        <Skeleton lines={2} />
+        <Skeleton lines={4} title={false} />
       </div>
     );
   }
   if (failed) {
     return (
-      <div className={styles.page}>
+      <div className={layout.page}>
         <EmptyState
           title={t(state.failure === 'notAllowed' ? 'admin.ops.notAllowed' : 'admin.ops.error')}
           hint={t(
@@ -40,35 +42,35 @@ export function OpsView({ state }: { state: AdminOpsState }) {
                   ? 'admin.ops.badGroupHint'
                   : 'admin.ops.errorHint',
           )}
+          action={
+            <Button variant="secondary" onClick={state.reload}>
+              {t('common.retry')}
+            </Button>
+          }
         />
-        <Button variant="secondary" onClick={state.reload}>
-          {t('common.retry')}
-        </Button>
       </div>
     );
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.headerRow}>
-        <p className={styles.note}>{t('admin.ops.subtitle')}</p>
-        {/* the same secondary Refresh the other screens carry: these numbers are
-            read for decisions, so they need a way to be re-read in place */}
-        <Button variant="secondary" onClick={state.reload}>
-          {t('common.refresh')}
-        </Button>
+    <div className={layout.page}>
+      <div className={layout.toolbar}>
+        <OpsPeriodSwitch period={state.period} onChange={state.setPeriod} />
+        <div className={layout.toolbarEnd}>
+          {/* the same secondary Refresh the other screens carry: these numbers are
+              read for decisions, so they need a way to be re-read in place */}
+          <Button variant="secondary" onClick={state.reload}>
+            {t('common.refresh')}
+          </Button>
+        </div>
       </div>
       {state.stale ? <AppStaleBanner /> : null}
-      <div className={styles.periodRow}>
-        <h2 className={styles.cardTitle}>{t('admin.ops.periodTitle')}</h2>
-        <OpsPeriodSwitch period={state.period} onChange={state.setPeriod} />
-      </div>
       {state.timing ? <TimingCard timing={state.timing} /> : null}
       {state.quality ? <QualityCard quality={state.quality} /> : null}
       {state.refusal && state.refusalStatus === 'ready' ? (
         <RefusalCostCard refusal={state.refusal} group={state.group} onGroup={state.setGroup} />
       ) : state.refusalStatus === 'loading' ? (
-        <p className={styles.note}>{t('common.loading')}</p>
+        <Skeleton lines={3} />
       ) : null}
     </div>
   );

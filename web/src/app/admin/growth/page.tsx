@@ -15,7 +15,8 @@ export default function AdminGrowthPage() {
 
   return (
     <AdminShell activeKey="growth" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.growth.title')} session={session} />
+      <AdminTopBar title={t('admin.growth.title')}
+        subtitle={t('admin.growth.subtitle')} session={session} />
       <GrowthView state={state} />
     </AdminShell>
   );

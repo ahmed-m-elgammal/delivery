@@ -37,9 +37,11 @@ function state(riders: AdminRider[]): AdminRidersState {
   for (const rider of riders) counts[rider.status] += 1;
   return {
     status: 'ready',
+    stale: false,
     visible: riders,
     vendors: [],
     counts,
+    holding: riders.reduce((total, rider) => total + Math.max(0, rider.owesPiasters), 0),
     filter: 'requested',
     query: '',
     busyId: null,

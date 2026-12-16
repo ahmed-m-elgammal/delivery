@@ -5,10 +5,12 @@ export const enMoneyInsight: Record<string, string> = {
   'admin.money.lead.none': 'Orders came in today, but none has been delivered yet. Money is only counted once an order is delivered.',
   'admin.money.lead.some': 'Orders came in today and some are already delivered. The vendors are owed their food money, and Marketak keeps a share of each delivery fee.',
   'admin.money.means': 'the orders placed today, the food money that belongs to the vendors, and the small part of each delivery fee that is Marketak income.',
+  'admin.money.split.negative':
+    'Promos cost more than the commission today, so the platform take is negative.',
   'admin.money.split.title': "Where today's money goes",
   'admin.money.split.vendors': 'Owed to vendors (food)',
   'admin.money.split.riders': 'Kept by riders',
-  'admin.money.split.marketak': 'Marketak income',
+  'admin.money.split.marketak': 'Marketak, after promos',
   'admin.money.split.empty': 'Nothing delivered yet today.',
   'admin.money.chart.orders': 'Orders, last days',
   'admin.money.chart.placed': 'Orders placed',

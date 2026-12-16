@@ -343,3 +343,370 @@
     display: none;
   }
 }
+
+/* The rail wrapper keeps the vendor sidebar exactly as it was: the nav fills
+   the space between the brand and the footer, and scrolls inside it. */
+.rail {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---- admin surface only --------------------------------------------
+   The rules above are the vendor dashboard's, untouched. Everything
+   below re-applies the console look under [data-surface='admin'], the
+   attribute the admin shell sets and no other screen does. */
+
+:global([data-surface='admin']) .shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--color-chrome-bg);
+}
+
+:global([data-surface='admin']) .sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-sm);
+  border-inline-end: var(--hairline) solid var(--color-chrome-line);
+  background: var(--color-surface);
+  position: sticky;
+  inset-block-start: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+:global([data-surface='admin']) .brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-inline: var(--space-xs);
+  padding-block: var(--space-2xs);
+}
+
+:global([data-surface='admin']) .brandMark {
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+}
+
+:global([data-surface='admin']) .brandText {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--leading-snug);
+  min-width: 0;
+}
+
+:global([data-surface='admin']) .brandName {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-strong);
+  color: var(--color-text-primary);
+}
+
+:global([data-surface='admin']) .brandSubtitle {
+  font-size: var(--text-micro);
+  color: var(--color-chrome-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:global([data-surface='admin']) .rail {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+:global([data-surface='admin']) .rail::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: var(--rail-fade);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-surface) 0%, transparent),
+    color-mix(in srgb, var(--color-surface) 55%, transparent) 55%,
+    var(--color-surface)
+  );
+}
+
+:global([data-surface='admin']) .rail[data-scrolled-end='true']::after {
+  display: none;
+}
+
+:global([data-surface='admin']) .nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-chrome-text-muted) transparent;
+  padding-block-end: var(--rail-fade);
+  scroll-padding-block-end: var(--rail-fade);
+}
+
+:global([data-surface='admin']) .nav::-webkit-scrollbar {
+  width: var(--space-xs);
+}
+
+:global([data-surface='admin']) .nav::-webkit-scrollbar-thumb {
+  background: var(--color-chrome-text-muted);
+  border-radius: var(--radius-pill);
+}
+
+:global([data-surface='admin']) .navSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+:global([data-surface='admin']) .navGroupTitle {
+  margin: 0;
+  padding-block: var(--nav-group-pad-top) var(--nav-group-pad-bottom);
+  padding-inline: var(--space-sm);
+  font-size: var(--nav-group-size);
+  letter-spacing: 0;
+  font-weight: var(--weight-regular);
+  color: var(--color-chrome-text-muted);
+}
+
+:global([data-surface='admin']) .navList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nav-row-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:global([data-surface='admin']) .navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--nav-row-height);
+  padding-inline: var(--space-sm);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  text-align: start;
+  text-decoration: none;
+}
+
+:global([data-surface='admin']) .navItem:not(:disabled):hover {
+  background: var(--color-chrome-fill);
+  color: var(--color-text-primary);
+}
+
+:global([data-surface='admin']) .navItemActive {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+  font-weight: var(--weight-strong);
+}
+
+:global([data-surface='admin']) .navItemActive:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+}
+
+:global([data-surface='admin']) .navLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:global([data-surface='admin']) .sidebarFooter {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
+  padding-block-start: var(--space-sm);
+  padding-inline: var(--space-xs);
+}
+
+:global([data-surface='admin']) .signOut {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--control-height-sm);
+  padding-inline: var(--space-sm);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+:global([data-surface='admin']) .signOut:hover {
+  background: var(--color-chrome-fill);
+  color: var(--color-text-primary);
+}
+
+:global([data-surface='admin']) .topbarButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+}
+
+:global([data-surface='admin']) .topbarButton:hover {
+  background: var(--color-chrome-fill);
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 899px) {
+  :global([data-surface='admin']) .shell[data-compact-at] {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-end: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+  }
+
+  :global([data-surface='admin']) .shell[data-compact-at] > .sidebar {
+    display: none;
+  }
+
+  :global([data-surface='admin']) .shell[data-compact-at] > .topbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    min-height: var(--topbar-height);
+    padding-inline: var(--space-sm);
+    background: var(--color-surface);
+    border-block-end: var(--hairline) solid var(--color-border);
+  }
+
+  :global([data-surface='admin']) .topbarBrand {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--text-title);
+    font-weight: var(--weight-bold);
+    color: var(--color-text-primary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global([data-surface='admin']) .shell[data-compact-at] > .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    border: none;
+    background: var(--color-scrim);
+  }
+
+  :global([data-surface='admin']) .shell[data-compact-at] > .drawer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--drawer-width);
+    max-width: 86vw;
+    z-index: 40;
+    padding: var(--space-md);
+    background: var(--color-surface);
+    border-inline-end: var(--hairline) solid var(--color-border);
+    overflow-y: auto;
+    transform: translateX(-100%);
+    pointer-events: none;
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+
+  :global([data-surface='admin']) .shell[data-compact-at] > .drawer[data-open='true'] {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  :global([dir='rtl']) :global([data-surface='admin']) .shell[data-compact-at] > .drawer {
+    transform: translateX(100%);
+  }
+
+  :global([dir='rtl']) :global([data-surface='admin']) .shell[data-compact-at] > .drawer[data-open='true'] {
+    transform: translateX(0);
+  }
+
+  :global([data-surface='admin']) .drawerHead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  :global([data-surface='admin']) .drawerHead > .brand {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :global([data-surface='admin']) .shell[data-compact-at] > .tabs {
+    display: flex;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 25;
+    padding-block-end: env(safe-area-inset-bottom);
+    background: var(--color-surface);
+    border-block-start: var(--hairline) solid var(--color-border);
+  }
+
+  :global([data-surface='admin']) .tab {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2xs);
+    min-width: 0;
+    min-height: var(--tap-target);
+    padding-block: var(--space-xs);
+    border: none;
+    background: none;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    text-decoration: none;
+  }
+
+  :global([data-surface='admin']) .tabActive {
+    color: var(--color-primary-deep);
+    font-weight: var(--weight-bold);
+  }
+
+  :global([data-surface='admin']) .tabLabel {
+    max-width: 100%;
+    line-height: var(--leading-tight);
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 899px) {
+  :global([data-surface='admin']) .shell[data-compact-at='768'] {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    padding-block-end: 0;
+  }
+
+  :global([data-surface='admin']) .shell[data-compact-at='768'] > .sidebar {
+    display: flex;
+  }
+
+  :global([data-surface='admin']) .shell[data-compact-at='768'] > .topbar, .shell[data-compact-at='768'] > .tabs, .shell[data-compact-at='768'] > .scrim, .shell[data-compact-at='768'] > .drawer {
+    display: none;
+  }
+}

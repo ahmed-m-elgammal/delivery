@@ -1,6 +1,10 @@
 'use client';
 
+// One group of settings: its rows, then one save for the whole card. A value is
+// written to the database only by that save, so the card is the unit of change.
 import { Button } from '@/components/ui/Button';
+import { Callout } from '@/components/ui/Callout';
+import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { definitionFor, definitionsFor, type SettingGroup } from '../../domain/setting-definitions';
 import type { AdminSettingsState } from '../useAdminSettings';
@@ -17,12 +21,12 @@ export function SettingsCard({ group, state }: { group: SettingGroup; state: Adm
     notice?.key && definitionFor(notice.key) ? t(`admin.settings.s.${notice.key}.label`) : '';
 
   return (
-    <section className={styles.card} aria-labelledby={`settings-${group}`}>
+    <section className={layout.section} aria-labelledby={`settings-${group}`}>
       <header className={styles.cardHead}>
-        <h2 className={styles.cardTitle} id={`settings-${group}`}>
+        <h2 className={layout.sectionTitle} id={`settings-${group}`}>
           {t(`admin.settings.group.${group}.title`)}
         </h2>
-        <p className={styles.cardHint}>{t(`admin.settings.group.${group}.hint`)}</p>
+        <p className={layout.sectionNote}>{t(`admin.settings.group.${group}.hint`)}</p>
       </header>
 
       <ul className={styles.rows}>
@@ -43,14 +47,18 @@ export function SettingsCard({ group, state }: { group: SettingGroup; state: Adm
         ))}
       </ul>
 
+      {notice?.kind === 'error' ? (
+        <Callout tone="danger">
+          {t(`admin.settings.fail.${notice.failure ?? 'failed'}`, { label: failedLabel })}
+        </Callout>
+      ) : null}
+
       <footer className={styles.cardFoot}>
-        <p
-          className={notice?.kind === 'error' ? styles.noticeError : styles.noticeOk}
-          role={notice?.kind === 'error' ? 'alert' : 'status'}
-        >
-          {notice?.kind === 'saved' ? t('admin.settings.saved') : null}
-          {notice?.kind === 'error' ? t(`admin.settings.fail.${notice.failure ?? 'failed'}`, { label: failedLabel }) : null}
-        </p>
+        {notice?.kind === 'saved' ? (
+          <span className={styles.saved} role="status">
+            {t('admin.settings.saved')}
+          </span>
+        ) : null}
         <div className={styles.actions}>
           {dirty ? (
             <Button variant="ghost" disabled={saving} onClick={() => state.discard(group)}>

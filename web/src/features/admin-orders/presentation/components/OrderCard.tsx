@@ -128,6 +128,10 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
           ) : null}
         </section>
 
+        {/* the two stops on this order's route: who it is going to, and who
+            carries it. The tick marks the handover, and only that. */}
+        <span className={styles.routeJoin} aria-hidden="true" />
+
         <section
           className={`${styles.person} ${slot === 'unassigned' && open ? styles.personAlert : ''}`}
           aria-label={t('admin.orders.driver')}

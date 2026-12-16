@@ -59,7 +59,7 @@ export function FilterBar({
   const chip = (item: FilterChip) => (
     <Button
       key={item.key}
-      variant={item.active ? 'tonal' : 'secondary'}
+      variant="quiet"
       aria-pressed={item.active}
       onClick={item.onSelect}
     >

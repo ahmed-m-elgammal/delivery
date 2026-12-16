@@ -17,6 +17,8 @@ export interface AdminCustomersState {
   flaggedOnly: boolean;
   setDraft: (value: string) => void;
   submitSearch: () => void;
+  /** Back to the whole list: text and the flagged chip cleared in one move. */
+  clearSearch: () => void;
   setFlaggedOnly: (value: boolean) => void;
   next: () => void;
   previous: () => void;
@@ -75,6 +77,13 @@ export function useAdminCustomers(): AdminCustomersState {
     setFlagged(value);
   }, []);
 
+  const clearSearch = useCallback(() => {
+    setDraft('');
+    setOffset(0);
+    setSearch('');
+    setFlagged(false);
+  }, []);
+
   return {
     status,
     stale,
@@ -87,6 +96,7 @@ export function useAdminCustomers(): AdminCustomersState {
     flaggedOnly: stale ? shownQuery.current.flaggedOnly : flaggedOnly,
     setDraft,
     submitSearch,
+    clearSearch,
     setFlaggedOnly,
     next: () => {
       if (page && hasNext(page)) setOffset(page.offset + page.limit);

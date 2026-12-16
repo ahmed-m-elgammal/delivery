@@ -80,6 +80,21 @@ export function NavShell({
   const scrollRef = useRef<ScrollLock | null>(null);
   const wasOpenRef = useRef(false);
   const close = useCallback(() => setDrawerOpen(false), []);
+  // The rail scrolls when the viewport cannot hold every destination. The fade
+  // at its foot is the affordance that says so, and it goes away once the last
+  // row is in view.
+  const railRef = useRef<HTMLElement>(null);
+  const [railAtEnd, setRailAtEnd] = useState(false);
+  const readRail = useCallback(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    setRailAtEnd(rail.scrollTop + rail.clientHeight >= rail.scrollHeight - 2);
+  }, []);
+  useEffect(() => {
+    readRail();
+    window.addEventListener('resize', readRail);
+    return () => window.removeEventListener('resize', readRail);
+  }, [readRail, items.length]);
 
   const open = useCallback((event: { currentTarget: HTMLElement }) => {
     openerRef.current = event.currentTarget;
@@ -225,9 +240,17 @@ export function NavShell({
     <div className={shell.shell} data-compact-at={compactAt}>
       <aside className={shell.sidebar}>
         {brand}
-        <nav className={shell.nav} aria-label={t('nav.primary')} inert={!ready}>
-          {sections(items)}
-        </nav>
+        <div className={shell.rail} data-scrolled-end={railAtEnd ? 'true' : 'false'}>
+          <nav
+            className={shell.nav}
+            aria-label={t('nav.primary')}
+            inert={!ready}
+            ref={railRef}
+            onScroll={readRail}
+          >
+            {sections(items)}
+          </nav>
+        </div>
         {account}
       </aside>
 
