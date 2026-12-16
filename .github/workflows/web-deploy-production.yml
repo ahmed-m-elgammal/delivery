@@ -77,6 +77,19 @@ jobs:
           NEXT_PUBLIC_MENU_PHOTOS_URL: ${{ vars.MENU_PHOTOS_PROD_URL }}
         run: npm run build
 
+      - name: the export has to be built against the production project
+        # The step above refuses to start without the values. This one refuses to
+        # publish an export that does not contain them, so a build that fell back
+        # to fixtures for any other reason cannot reach the production address.
+        env:
+          SUPABASE_PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+        run: |
+          if ! grep -rqF -- "$SUPABASE_PROD_URL" out; then
+            echo "::error::out/ does not contain the production Supabase URL, so this export is not a build against the production project. Nothing deployed."
+            exit 1
+          fi
+          echo "the export carries the production Supabase URL" >> "$GITHUB_STEP_SUMMARY"
+
       - name: create the production Pages project (no-op when it exists)
         run: |
           npx wrangler@4 pages project create "$PAGES_PROJECT" --production-branch main 2>&1 | tee /tmp/create.log || true
