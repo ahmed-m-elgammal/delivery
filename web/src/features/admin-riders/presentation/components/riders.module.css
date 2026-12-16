@@ -112,7 +112,7 @@
 
 .codeValue {
   font-weight: var(--weight-bold);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--letter-spacing-caps);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
 }
