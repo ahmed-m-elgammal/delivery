@@ -21,6 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 import { Tabs, panelId, tabId } from '@/components/ui/Tabs';
+import { PlatformPromoRow, VendorPromoRow } from './PromoRows';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
@@ -91,118 +92,9 @@ export function PromosView({ state }: { state: AdminPromosState }) {
           limit: countNoun(t, locale, limit, 'use'),
         });
 
-  const platformRow = (promo: Promo) => (
-    <TableRow key={promo.id}>
-      <TableCell>
-        <span className={styles.code} dir="ltr">
-          {promo.code}
-        </span>
-      </TableCell>
-      <TableCell>
-        <PromoDiscount discountType={promo.discountType} value={promo.value} />
-      </TableCell>
-      <TableCell muted>{t(`adminPromos.applies.${promo.appliesTo}`)}</TableCell>
-      <TableCell muted>{range(promo.startsAt, promo.expiresAt)}</TableCell>
-      <TableCell numeric>{uses(promo.uses, promo.totalLimit)}</TableCell>
-      <TableCell numeric>
-        <PriceLabel piasters={promo.discountGiven} />
-      </TableCell>
-      <TableCell>
-        <span className={styles.state} data-state={promo.state}>
-          {t(`adminPromos.state.${promo.state}`)}
-        </span>
-      </TableCell>
-      <TableCell>
-        <span className={styles.rowActions}>
-          <RowAction
-            kind="edit"
-            label={t('adminPromos.edit')}
-            busy={state.busy}
-            onAct={() => state.edit(promo)}
-          />
-          {promo.state === 'off' ? (
-            <RowAction
-              kind="turnOn"
-              label={t('adminPromos.turnOn')}
-              busy={state.busy}
-              onAct={() => void state.toggle(promo)}
-            />
-          ) : (
-            <RowAction
-              kind="turnOff"
-              label={t('adminPromos.turnOff')}
-              busy={state.busy}
-              confirm={{
-                title: t('adminPromos.confirmTurnOff'),
-                body: t('adminPromos.confirmTurnOffBody'),
-                confirmLabel: t('adminPromos.confirmTurnOffCta'),
-                cancelLabel: t('adminPromos.cancel'),
-              }}
-              onAct={() => void state.toggle(promo)}
-            />
-          )}
-        </span>
-      </TableCell>
-    </TableRow>
-  );
-
-  const vendorRow = (promo: VendorPromo) => (
-    <TableRow key={promo.id}>
-      <TableCell>
-        <span className={styles.code} dir="ltr">
-          {promo.code}
-        </span>
-      </TableCell>
-      <TableCell wrap>
-        <bdi>{locale === 'ar' ? promo.vendorName.ar : promo.vendorName.en}</bdi>
-      </TableCell>
-      <TableCell>
-        <PromoDiscount discountType={promo.discountType} value={promo.value} />
-      </TableCell>
-      <TableCell muted>{range(promo.startsAt, promo.expiresAt)}</TableCell>
-      <TableCell numeric>{uses(promo.uses, promo.totalLimit)}</TableCell>
-      <TableCell numeric>
-        <PriceLabel piasters={promo.discountGiven} />
-      </TableCell>
-      <TableCell>
-        <span className={styles.state} data-state={promo.status}>
-          {t(`adminPromos.vendorStatus.${promo.status}`)}
-        </span>
-      </TableCell>
-      <TableCell>
-        <span className={styles.rowActions}>
-          {canDecide(promo) ? (
-            <>
-              <RowAction
-                kind="turnOn"
-                label={t('adminPromos.approve')}
-                busy={state.busy}
-                confirm={{
-                  title: t('adminPromos.confirmApprove'),
-                  body: t('adminPromos.confirmApproveBody'),
-                  confirmLabel: t('adminPromos.confirmApproveCta'),
-                  cancelLabel: t('adminPromos.cancel'),
-                }}
-                onAct={() => void state.approve(promo)}
-              />
-              <RowAction
-                kind="turnOff"
-                label={t('adminPromos.reject')}
-                busy={state.busy}
-                confirm={{
-                  title: t('adminPromos.confirmReject'),
-                  body: t('adminPromos.confirmRejectBody'),
-                  confirmLabel: t('adminPromos.confirmRejectCta'),
-                  cancelLabel: t('adminPromos.cancel'),
-                }}
-                onAct={() => void state.reject(promo)}
-              />
-            </>
-          ) : null}
-        </span>
-      </TableCell>
-    </TableRow>
-  );
+  const helpers = { t, locale, state, count, range, uses };
+  const platformRow = (promo: Promo) => <PlatformPromoRow key={promo.id} promo={promo} h={helpers} />;
+  const vendorRow = (promo: VendorPromo) => <VendorPromoRow key={promo.id} promo={promo} h={helpers} />;
 
   const visible = filterPromos(state.promos, state.filter);
 
