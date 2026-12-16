@@ -111,6 +111,20 @@ class _Gateway implements OrdersGateway {
   final List<String> readOrderIds = [];
   final List<List<Map<String, dynamic>>> sentLines = [];
 
+  /// What `order_estimate` answers. The default is the shape a backend with
+  /// nothing to estimate sends: nulls, not zeros (0220).
+  Map<String, dynamic> estimate = const {
+    'minutes': null,
+    'en': null,
+    'ar': null,
+  };
+
+  /// Set to make the estimate read fail, as a backend without the function
+  /// would (an older build), so the tracking read can be shown to survive it.
+  Object? estimateFailure;
+
+  final List<String> estimateOrderIds = [];
+
   @override
   Future<String> addAddress({
     required String line,
@@ -136,6 +150,14 @@ class _Gateway implements OrdersGateway {
 
   @override
   Future<List<Map<String, dynamic>>> statusSteps() async => steps;
+
+  @override
+  Future<Map<String, dynamic>> orderEstimate(String orderId) async {
+    estimateOrderIds.add(orderId);
+    final failure = estimateFailure;
+    if (failure != null) throw failure;
+    return estimate;
+  }
 
   @override
   Future<Map<String, dynamic>> publicSettings(List<String> keys) async =>
