@@ -59,6 +59,40 @@
 -- Errors are P0001 with 'order_estimate:<code>' so a caller maps a code and
 -- never shows server text: order_not_found, not_your_order.
 
+-- The Arabic count, in one place on the server.
+--
+-- The rule: the singular for 1, the dual for 2 and only 2, the plural for 3 to
+-- 10, and the singular for everything else - so 11 and up, 12, 22, 102 and 112
+-- included, take the singular.
+--
+-- It is the dashboard's rule, not a second one: web/src/lib/format.ts
+-- (`formatPlural`, the `ar` branch) picks `one` for 1, `two` for 2, `few` for 3
+-- to 10 and `many` for everything else, and web/src/i18n/ar-counts-plural.ts
+-- holds the strings that rule selects, its `many` entries reading "{count} طلب"
+-- with a comment recording that zero goes to `many` as well. The two must stay
+-- in step: a change to the branches in format.ts is a change to this function in
+-- the same commit, with both sides' tests.
+--
+-- The four strings arrive in the same `{count}` shape the dashboard's files use,
+-- so a sentence can be lifted from one to the other. A SQL sentence cannot call
+-- TypeScript, which is why the rule lives here as well as there rather than
+-- inline in each sentence.
+create or replace function ar_count_noun(
+  p_count int,
+  p_one text,
+  p_two text,
+  p_few text,
+  p_many text
+) returns text
+language sql immutable as $$
+  select case
+           when p_count = 1 then p_one
+           when p_count = 2 then p_two
+           when p_count between 3 and 10 then replace(p_few, '{count}', p_count::text)
+           else replace(p_many, '{count}', p_count::text)
+         end
+$$;
+
 create or replace function order_estimate(p_order_id uuid) returns jsonb
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare
@@ -160,12 +194,8 @@ begin
     -- words around it are one decision (Q-J, 51996583). Western digits in both
     -- languages, the repo's rule since 4 Dec.
     'en', 'About ' || v_minutes || ' min',
-    'ar', case
-            when v_minutes = 1 then 'حوالي دقيقة'
-            when v_minutes = 2 then 'حوالي دقيقتين'
-            when v_minutes between 3 and 10 then 'حوالي ' || v_minutes || ' دقائق'
-            else 'حوالي ' || v_minutes || ' دقيقة'
-          end,
+    'ar', 'حوالي ' || ar_count_noun(
+            v_minutes, 'دقيقة', 'دقيقتين', '{count} دقائق', '{count} دقيقة'),
     -- what the number is made of, so a test or a screen can say why
     'prep_min', round(v_prep, 1),
     'travel_min', round(v_km * v_factor / v_speed * 60.0, 1),
@@ -180,5 +210,9 @@ do $grants$ begin
   end if;
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
     grant execute on function order_estimate(uuid) to authenticated;
+    -- a pure helper that reads nothing: it is here so a sentence has one
+    -- plural rule to call, not so it can reach any data
+    grant execute on function ar_count_noun(int, text, text, text, text)
+      to authenticated;
   end if;
 end $grants$;
