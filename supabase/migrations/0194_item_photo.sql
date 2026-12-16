@@ -1,4 +1,4 @@
--- 0193: the vendor sets each item's own picture, by hand, one item at a time.
+-- 0194: the vendor sets each item's own picture, by hand, one item at a time.
 --
 -- What was missing. items.image_key has existed since 0004 and the customer app
 -- already reads it (packages/catalog reads image_key and builds the public

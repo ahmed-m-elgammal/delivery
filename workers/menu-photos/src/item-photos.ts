@@ -9,14 +9,14 @@
 // menus/<vendor>/<uuid>.<ext> and answers its key.
 //
 // The key this route answers is what the dashboard writes straight onto the
-// item with set_item_photo (0194), the shape set_vendor_branding uses for a
+// item with set_item_photo (0195), the shape set_vendor_branding uses for a
 // logo: the picture is live at once and no admin approves it, because a picture
 // is not a price. The older path, a photo_ref queued in item_edits.proposed
 // (0169), still applies for anything a build from before that queued. The
 // customer app already reads items.image_key and draws the picture from
 // /menu/<vendor>/<file>, so nothing in the app changes.
 //
-// An upload reserves the account's day before a byte is stored (0193), the way
+// An upload reserves the account's day before a byte is stored (0194), the way
 // /photos reserves the day's neurons: a refusal happens before anything is
 // written.
 

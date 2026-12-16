@@ -65,11 +65,6 @@ export function ItemPhotoField({
         </div>
       </div>
       <p className={styles.hintSoft}>{t('itemPhoto.hint')}</p>
-      {/* a proposal an older build queued is still an admin's to approve, and it
-          is the only thing that can still be waiting here */}
-      {item.pendingPhotoRemoved || item.pendingPhotoKey !== '' ? (
-        <p className={styles.hintSoft}>{t('itemPhoto.legacyWaiting')}</p>
-      ) : null}
       {photo.saved ? (
         <p className={styles.hintSoft} role="status">
           {t('itemPhoto.live')}

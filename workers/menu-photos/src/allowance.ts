@@ -7,7 +7,7 @@
 // fails closed: a gate that refuses after the bytes are stored is not a gate.
 //
 // Two tables, not one: /branding counts its day in branding_uploads (0190) and
-// the per-item photo route counts its own in item_photo_uploads (0193). A vendor
+// the per-item photo route counts its own in item_photo_uploads (0194). A vendor
 // photographing a whole menu sets far more than the ten pictures a logo and a
 // cover need, and must not spend the branding allowance to do it.
 

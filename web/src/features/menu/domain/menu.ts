@@ -47,7 +47,7 @@ export interface MenuItem {
   pendingCategoryId?: string | null;
   /**
    * The item's own picture, as the gateway stored it (menus/<vendor>/<file>),
-   * or '' when it has none yet. Set by hand from the item (0193), and live only
+   * or '' when it has none yet. Set by hand from the item (0194), and live only
    * after an admin approves the proposal that carries it.
    */
   imageKey: string;
@@ -166,7 +166,7 @@ export interface MenuRow {
  * rule (0116 refuses it beside any other key).
  *
  * A picture is not here: an item's photo goes live at once through
- * set_item_photo (0194), never through this queue, because a picture is not a
+ * set_item_photo (0195), never through this queue, because a picture is not a
  * price. A proposal that carries photo_ref is one an older build queued, and an
  * admin still approves it.
  */

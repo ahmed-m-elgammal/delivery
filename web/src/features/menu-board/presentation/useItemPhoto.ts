@@ -40,7 +40,7 @@ export interface ItemPhotoState {
  * The order is the whole of the safety here, the same order the logo and cover
  * take (0189): shrink, upload, ask the worker whether the picture is really in
  * the bucket, and only then write the key to the item through set_item_photo
- * (0194). That function is the only writer of items.image_key, so an item never
+ * (0195). That function is the only writer of items.image_key, so an item never
  * points at a picture the bucket does not hold and never at another vendor's.
  *
  * Nothing here waits for an admin: Ali's answer (16 Dec 2026) is live straight

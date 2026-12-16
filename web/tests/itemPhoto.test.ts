@@ -1,6 +1,6 @@
 // An item's own picture: the proposal that carries it, the address a customer's
 // phone reads, what a picker may hand over, the gateway calls, and what the
-// admin's queue says about a picture change (0193, workers/menu-photos).
+// admin's queue says about a picture change (0194, workers/menu-photos).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -72,7 +72,7 @@ test('the menu read gives the item its picture and the one a waiting proposal wo
   assert.equal(removal.imageKey, KEY, 'the live picture stays until the removal is approved');
   assert.equal(removal.pendingPhotoRemoved, true);
 
-  // a row that predates 0193 says nothing about a picture and reads as none
+  // a row that predates 0194 says nothing about a picture and reads as none
   const older = parseMenuRow(base);
   assert.equal(older.imageKey, '');
   assert.equal(older.pendingPhotoKey, '');
@@ -146,7 +146,6 @@ test('the admin queue reads a picture change as one, and not the page an import 
     proposed: { photo_ref: KEY },
     items: { name: { en: 'Kebab' } },
   });
-  assert.equal(change.photoChanged, true);
   assert.equal(change.photoKey, KEY);
 
   const removal = parseEdit({
@@ -156,12 +155,10 @@ test('the admin queue reads a picture change as one, and not the page an import 
     proposed: { photo_ref: null },
     items: { name: { en: 'Kofta' } },
   });
-  assert.equal(removal.photoChanged, true);
   assert.equal(removal.photoKey, null, 'a removal names no picture to show');
 
   // a new item from the import carries the page photo: that is where it was read
   // from, not a picture the vendor set on the item
   const imported = parseEdit({ id: 'e3', item_id: null, submitted_at: 'x', proposed: { name: { en: 'Rice' }, photo_ref: KEY } });
-  assert.equal(imported.photoChanged, false);
   assert.equal(imported.photoKey, KEY);
 });

@@ -93,7 +93,6 @@ export const enMenu: Record<string, string> = {
   'itemPhoto.none': 'No photo',
   'itemPhoto.alt': 'Photo of {item}',
   'itemPhoto.live': 'Saved. Customers see this picture now.',
-  'itemPhoto.legacyWaiting': 'An older photo change for this item is still waiting for an admin. This one is already live.',
   'itemPhoto.error.badType': 'Use a JPG, PNG or WebP picture.',
   'itemPhoto.error.tooLarge': 'That picture is too big. Try a smaller one.',
   'itemPhoto.error.noSession': 'You are signed out. Sign in again, then try.',

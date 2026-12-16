@@ -1,4 +1,4 @@
--- 0194: a vendor's own picture goes straight onto the item, and nothing else
+-- 0195: a vendor's own picture goes straight onto the item, and nothing else
 -- does. Holds down: the member writes and clears it, the menu read shows it at
 -- once, a picture filed under another vendor is refused, a member of another
 -- vendor is refused, an archived item is gone, and no client can write the

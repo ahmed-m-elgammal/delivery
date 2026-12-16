@@ -16,7 +16,6 @@ function edit(over: Partial<PendingEdit> = {}): PendingEdit {
     category: { en: 'Mains', ar: 'أطباق' },
     variants: [{ label: { en: 'Large', ar: 'كبير' }, pricePiasters: 4500, available: true }],
     photoKey: null,
-    photoChanged: false,
     optionGroups: null,
     submittedAt: '2026-12-01T10:00:00Z',
     ...over,

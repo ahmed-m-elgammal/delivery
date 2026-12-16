@@ -20,7 +20,6 @@ const edit = (over: Partial<PendingEdit> = {}): PendingEdit => ({
   category: { ar: 'أساسي', en: 'Mains' },
   variants: [],
   photoKey: null,
-  photoChanged: false,
   optionGroups: null,
   submittedAt: '2026-12-07T08:00:00+02:00',
   ...over,

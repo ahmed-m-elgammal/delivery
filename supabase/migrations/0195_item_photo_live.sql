@@ -1,6 +1,6 @@
--- 0194: an item's own picture goes live at once, like the vendor's logo.
+-- 0195: an item's own picture goes live at once, like the vendor's logo.
 --
--- 0193 built the per-item picture through the approval queue: the vendor
+-- 0194 built the per-item picture through the approval queue: the vendor
 -- uploaded one picture of a dish, the dashboard queued it as
 -- item_edits.proposed.photo_ref, and an admin's approval wrote items.image_key.
 -- Ali's answer (16 Dec 2026, through main): live straight away, like the logo

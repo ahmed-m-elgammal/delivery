@@ -1,4 +1,4 @@
--- 0193: the menu read names the picture an item has and the one a waiting
+-- 0194: the menu read names the picture an item has and the one a waiting
 -- proposal would give it or take away; an admin's approval is what writes
 -- items.image_key; a picture filed under another vendor is refused; and the
 -- item photo allowance counts, refuses past its ceiling and does not charge for
@@ -34,7 +34,7 @@ insert into item_variants (id, item_id, label, price, sort_order) values
   ('f193c000-0000-4000-8000-000000000013', 'f193a000-0000-4000-8000-000000000003', '{}', 3000, 1);
 
 -- the sqlstate of a statement, for the one refusal that is not a P0001
-create or replace function t_state_0193(p_sql text) returns text
+create or replace function t_state_0194(p_sql text) returns text
 language plpgsql as $f$
 begin
   execute p_sql;
@@ -42,7 +42,7 @@ begin
 exception when others then
   return sqlstate;
 end $f$;
-grant execute on function t_state_0193(text) to authenticated;
+grant execute on function t_state_0194(text) to authenticated;
 
 -- the vendor photographs one dish and queues it on the item
 set role authenticated;
@@ -126,7 +126,7 @@ insert into item_edits (id, vendor_id, item_id, proposed, submitted_by) values
 reset role;
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"f1931111-1111-4111-8111-111111111111"}', false);
-select t_assert(t_state_0193($q$select approve_item_edit('f193ed00-0000-4000-8000-000000000003')$q$) = '22023',
+select t_assert(t_state_0194($q$select approve_item_edit('f193ed00-0000-4000-8000-000000000003')$q$) = '22023',
   'another vendor''s picture is refused, and the item keeps none');
 reset role;
 select t_assert(
@@ -170,5 +170,5 @@ select t_assert((select count(*) from item_photo_uploads) = 0,
 -- on a ceiling of two
 reset role;
 update settings set value = '60'::jsonb where key = 'item_photos_per_day';
-drop function t_state_0193(text);
+drop function t_state_0194(text);
 rollback;

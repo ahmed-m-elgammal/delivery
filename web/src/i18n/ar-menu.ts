@@ -93,7 +93,6 @@ export const arMenu: Record<string, string> = {
   'itemPhoto.none': 'من غير صورة',
   'itemPhoto.alt': 'صورة {item}',
   'itemPhoto.live': 'اتحفظت. العملاء بيشوفوا الصورة دي دلوقتي.',
-  'itemPhoto.legacyWaiting': 'في تغيير صورة قديم للصنف ده لسه مستني الإدارة. الصورة دي شغالة خلاص.',
   'itemPhoto.error.badType': 'استخدم صورة JPG أو PNG أو WebP.',
   'itemPhoto.error.tooLarge': 'الصورة كبيرة أوي. جرّب واحدة أصغر.',
   'itemPhoto.error.noSession': 'انت مسجل خروج. سجل دخول تاني وجرّب.',
