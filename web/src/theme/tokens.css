@@ -101,6 +101,10 @@
   --brand-logo-size: 72px;
   --brand-cover-width: 360px;
   --brand-cover-height: 140px;
+  /* an item's own picture: the preview in its sheet and the thumbnail on its
+     board card */
+  --item-photo-size: 72px;
+  --item-photo-thumb: 48px;
   --photo-modal-max-width: 1024px;
   --photo-modal-vertical-padding: 128px;
   --photo-modal-image-height: 700px;

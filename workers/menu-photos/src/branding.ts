@@ -18,7 +18,8 @@
 // A replaced picture is a new uuid, so a vendor who uploads a new logo gets a
 // new address and no cache anywhere serves the old one.
 
-import { identify, supabaseUrl } from './auth.ts';
+import { identify } from './auth.ts';
+import { reserveUpload } from './allowance.ts';
 import { BRAND_KEY_PATTERN, IMAGE_TYPES, LIMITS } from './config.ts';
 import { allowedOrigin, fail, json, type Env } from './http.ts';
 
@@ -29,39 +30,6 @@ export const BRANDING_KINDS: BrandingKind[] = ['logo', 'cover'];
 
 export function brandingKind(value: string | null): BrandingKind | null {
   return value === 'logo' || value === 'cover' ? value : null;
-}
-
-type Reservation =
-  | { kind: 'reserved'; used: number; ceiling: number }
-  | { kind: 'refused'; used: number; ceiling: number }
-  | { kind: 'unavailable' };
-
-/**
- * The account's day, counted by the database on the caller's own token
- * (0190), never checked here and spent later: one statement takes the row lock,
- * so two uploads in the same second cannot both see room. Anything but a clear
- * yes is not a yes, so an unreadable answer fails closed.
- */
-async function reserveUpload(env: Env, token: string): Promise<Reservation> {
-  const response = await fetch(`${supabaseUrl(env)}/rest/v1/rpc/branding_reserve_upload`, {
-    method: 'POST',
-    headers: {
-      apikey: env.SUPABASE_ANON_KEY.trim(),
-      authorization: `Bearer ${token}`,
-      'content-type': 'application/json',
-    },
-    body: '{}',
-  }).catch(() => null);
-  if (!response?.ok) return { kind: 'unavailable' };
-  const body = (await response.json().catch(() => null)) as {
-    allowed?: unknown;
-    used?: unknown;
-    ceiling?: unknown;
-  } | null;
-  if (!body || typeof body.allowed !== 'boolean') return { kind: 'unavailable' };
-  const used = typeof body.used === 'number' ? body.used : 0;
-  const ceiling = typeof body.ceiling === 'number' ? body.ceiling : 0;
-  return body.allowed ? { kind: 'reserved', used, ceiling } : { kind: 'refused', used, ceiling };
 }
 
 export async function uploadBranding(
@@ -86,7 +54,7 @@ export async function uploadBranding(
 
   // the picture is good enough to store, so the day is asked for before it is
   // stored: a refused upload leaves nothing behind
-  const reservation = await reserveUpload(env, caller.token);
+  const reservation = await reserveUpload(env, caller.token, 'branding_reserve_upload');
   if (reservation.kind === 'unavailable') return fail(env, 'allowance_unavailable', 502);
   if (reservation.kind === 'refused') {
     return fail(env, 'branding_quota', 429, {

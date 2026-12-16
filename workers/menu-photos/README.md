@@ -7,6 +7,7 @@ between them and publishes nothing.
 | Route | Who | What |
 |---|---|---|
 | `POST /photos` | a signed-in vendor (`Authorization: Bearer <Supabase access token>`), body is the image (`image/jpeg`, `png`, `webp`, up to 2 MB) | stores the photo in R2, asks the menu worker for a draft, answers `{photo_key, published:false, draft}` |
+| `POST /photos/item` | a signed-in vendor, body is the image, same types and cap | stores one item's own picture at `menus/<vendor id>/<uuid>.<ext>`, answers `{kind:"item", key}`. No draft, no model call, no neurons: the reader is for reading a printed menu, not for picturing a sandwich. The key is what the dashboard writes straight onto the item with `set_item_photo` (0195), live at once, with no admin approval |
 | `GET /photos/<photo_key>` | the owning vendor, or an admin | the stored photo |
 | `POST /branding?kind=logo\|cover` | a signed-in vendor, body is the image, same types and cap | stores the vendor's logo or cover at `brands/<vendor id>/<uuid>.<ext>`, answers `{kind, key}`. No draft, no approval queue, no neurons: the key is what the dashboard writes to `vendors.logo_key` or `cover_key` through `set_vendor_branding` (0189) |
 | `GET /brand/<vendor>/<file>` | anybody | a stored logo or cover, the way `/menu/...` serves a menu photo |
@@ -26,6 +27,27 @@ The draft is the menu worker's `/extract` answer unchanged (`workers/menu-ai`).
 It goes to the import screen, the vendor fixes it, it is queued as pending
 `item_edits` rows (migration 0031) and an admin approves it (0032). Only then
 does it reach the live menu. If the draft fails, the stored photo is deleted.
+
+## Two pictures, two jobs
+
+The reader above answers "what is on this printed page": item names and prices.
+It is not how an item gets its picture. Each item carries its own photo, and the
+vendor sets it by hand on the item, one item at a time (Ali, 15 Dec 2026, app
+chat). That picture goes through `POST /photos/item`, which stores it under the
+same `menus/` prefix so `menu_photo_key_of_vendor` (0168) accepts it and the app
+reads it at the same `/menu/<vendor>/<file>` address, and which never calls the
+model: no draft, no neurons, no quota of the reader's allowance.
+
+The dashboard writes that key straight onto the item with `set_item_photo`
+(0195), the shape `set_vendor_branding` uses for a logo, so the picture is live at
+once and nothing here waits for an admin: a picture is not a price (Ali, 16 Dec
+2026). The older route, a `photo_ref` in `item_edits.proposed` (0169), still
+applies for anything a build from before that queued.
+
+Its uploads are counted per account per UTC day in `item_photo_uploads` (0194),
+with the ceiling in the setting `item_photos_per_day` (60 by default): a route
+that writes objects can be called in a loop, and a vendor photographing a whole
+menu must not spend the logo and cover allowance to do it.
 
 ## The spend ledger is keyed on the signed-in user
 

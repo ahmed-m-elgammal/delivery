@@ -9,14 +9,17 @@ import { useI18n } from '@/i18n';
 import { hasSizes, itemName, variantLabel } from '@/features/menu/domain/menu';
 import type { SheetState } from '../useMenuBoard';
 import type { SheetDraft } from '../../domain/itemSheet';
+import { ItemPhotoField } from './ItemPhotoField';
 import { OptionsSection } from './OptionsSection';
 import { Sheet } from './Sheet';
 import styles from './board.module.css';
 
 /**
- * What a drag cannot say: the two names, the preparation switch, a price per
- * size, and the way off the menu. One Send, because the database takes one
- * pending row per item and the server applies every key it is given.
+ * What a drag cannot say: the item's own picture, the two names, the preparation
+ * switch, a price per size, and the way off the menu. One Send for the text,
+ * because the database takes one pending row per item and the server applies
+ * every key it is given; a picture is its own proposal, queued the moment it is
+ * picked.
  */
 export function ItemSheet({
   sheet,
@@ -53,6 +56,7 @@ export function ItemSheet({
   const blocked = busy || isPending;
   return (
     <Sheet open title={t('menuBoard.sheetTitle', { item: name })} onClose={requestClose}>
+      <ItemPhotoField item={sheet.item} onSaved={onQueued} />
       <div className={styles.sheetFields}>
         <TextField
           label={t('details.nameAr')}

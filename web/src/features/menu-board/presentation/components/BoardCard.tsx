@@ -4,6 +4,8 @@ import { useId } from 'react';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
+import { itemPhotoBaseUrl } from '@/features/menu/data';
+import { itemPhotoUrl } from '@/features/menu/domain/item-photo';
 import { hasSizes, itemName, lowestPrice, type MenuItem } from '@/features/menu/domain/menu';
 import { canDrag } from '../../domain/board';
 import styles from './board.module.css';
@@ -37,8 +39,13 @@ export function BoardCard({
   const { t, locale } = useI18n();
   const name = itemName(item, locale);
   const hintId = useId();
+  // the item's own picture, at the address a customer's phone reads. No picture
+  // draws nothing here: a card without one is how the vendor sees what is left
+  // to photograph.
+  const photo = itemPhotoUrl(item.imageKey, itemPhotoBaseUrl);
   return (
     <article className={`${styles.card} ${dragging ? styles.cardLifted : ''}`}>
+      {photo === null ? null : <img className={styles.cardPhoto} src={photo} alt="" />}
       <button type="button" className={styles.cardBody} onClick={() => onOpen(item)} aria-describedby={hintId}>
         <span className={styles.cardName} dir="auto">
           {name}

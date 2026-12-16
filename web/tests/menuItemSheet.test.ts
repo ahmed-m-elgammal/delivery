@@ -13,6 +13,9 @@ const item = (): MenuItem => ({
   needsPreparation: true,
   pendingEdit: false,
   pendingCategoryId: null,
+  imageKey: '',
+  pendingPhotoKey: '',
+  pendingPhotoRemoved: false,
   sortOrder: 1,
   variants: [
     { id: 'v-half', labelAr: '', labelEn: '', pricePiasters: 7000 },

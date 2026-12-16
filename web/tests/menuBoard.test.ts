@@ -25,6 +25,9 @@ const item = (id: string, categoryId: string | null, pendingEdit = false): MenuI
   needsPreparation: true,
   pendingEdit,
   pendingCategoryId: null,
+  imageKey: '',
+  pendingPhotoKey: '',
+  pendingPhotoRemoved: false,
   sortOrder: 1,
   variants: [{ id: `${id}-v`, labelAr: '', labelEn: '', pricePiasters: 1000 }],
 });
