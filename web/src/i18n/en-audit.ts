@@ -58,6 +58,7 @@ export const enAudit: Record<string, string> = {
   'admin.audit.key.new_reason': 'New reason',
   'admin.audit.key.old_payers': 'Old payers',
   'admin.audit.key.new_payers': 'New payers',
+  'admin.audit.key.order_lines_not_posted': 'Order lines not posted',
   'admin.audit.action.admin_settle': 'Settle',
   'admin.audit.action.admin_payout': 'Payout',
   'admin.audit.action.settings_changed': 'Settings change',

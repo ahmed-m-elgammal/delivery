@@ -58,6 +58,7 @@ export const arAudit: Record<string, string> = {
   'admin.audit.key.new_reason': 'السبب الجديد',
   'admin.audit.key.old_payers': 'الدفع القديم',
   'admin.audit.key.new_payers': 'الدفع الجديد',
+  'admin.audit.key.order_lines_not_posted': 'بنود الطلب اللي ماتقيّدتش',
   'admin.audit.action.admin_settle': 'تسوية',
   'admin.audit.action.admin_payout': 'صرف',
   'admin.audit.action.settings_changed': 'تغيير إعدادات',

@@ -52,6 +52,8 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
   new_reason: 'admin.audit.key.new_reason',
   old_payers: 'admin.audit.key.old_payers',
   new_payers: 'admin.audit.key.new_payers',
+  // 0221: a correction names the order-level lines the part never held
+  order_lines_not_posted: 'admin.audit.key.order_lines_not_posted',
   // older than this screen, and still on the trail: promos, rider decisions,
   // a confirmed order
   code: 'admin.audit.key.code',
