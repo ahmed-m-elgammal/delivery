@@ -8,3 +8,6 @@ app/lib/l10n/app_localizations.dart
 goldens/
 packages/*/lib/l10n/*_localizations*.dart
 docs/design/dart/app_colors_tokens.dart
+# a data seed read out of the test project (supabase/seed/production-vendor-seed.sql, 16 Dec 2026)
+# and applied as one transaction; not hand-written source
+supabase/seed/*.sql
