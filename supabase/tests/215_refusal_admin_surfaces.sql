@@ -8,8 +8,10 @@
 -- silently in a later edit.
 --
 -- Fixture note: the outcome row below is stamped payer platform/platform, so
--- 0213's money trigger writes nothing and the waiver is tested against a balance
--- this file creates by hand. A debt is a POSITIVE customer balance, which is what
+-- 0213's trigger charges the CUSTOMER nothing - it still pays the vendor in full
+-- and writes the platform's own refusal_food_due row, which is the point of the
+-- map test in section 5. The waiver is therefore tested against a balance this
+-- file creates by hand: a debt is a POSITIVE customer balance, which is what
 -- place_order reads (0035:96-100). Rolls back; ids use fb21.
 reset role;
 begin;
@@ -181,6 +183,13 @@ select t_assert((select coalesce(sum(amount), 0) from ledger_entries
 delete from refusal_payer_rules
  where reason_code = 'wrong_item' and cost_line in ('food', 'delivery_fee')
    and payer = 'platform';
+
+-- 5b. what a real single-part refusal does to the order's summary: the part is
+-- refused, so the only part is terminal and the order reads cancelled. This is
+-- the state the app actually reaches, unlike the fixture's order A.
+select t_assert((select derived_status from orders
+  where id = 'fb215000-0000-4000-8000-00000000000b') = 'cancelled',
+  'a single-part refusal leaves the order cancelled, through the real path');
 
 -- 6. the customer reads their own decision, and only their own
 set role authenticated;

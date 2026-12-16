@@ -217,6 +217,20 @@ begin
       values
         ('rider', v_part.rider_id, v_order.id, p_part_id, 'adjustment',
          v_food_due, 'refused food borne by the rider', p_outcome_id, p_actor);
+    elsif v_food_payer = 'platform' then
+      -- The platform bears the food, and the vendor is still paid in full above,
+      -- so the cost needs a row of its own: a payable with no payer is the thing
+      -- a ledger exists to prevent, and a promo the platform funds writes its
+      -- cost explicitly for the same reason. The fee case above is different on
+      -- purpose - when the platform bears the fee nobody is paid, so there is no
+      -- payable to account for. admin_revenue (0068) does not count this row;
+      -- whether a platform-borne cost belongs on the revenue screen is a
+      -- separate decision, not this branch's.
+      insert into ledger_entries
+        (account_type, account_id, order_id, part_id, entry_type, amount, outcome_id, created_by)
+      values
+        ('platform', platform_account_id(), v_order.id, p_part_id, 'refusal_food_due',
+         v_food_due, p_outcome_id, p_actor);
     end if;
   end if;
 
@@ -244,6 +258,14 @@ begin
       values
         ('rider', v_part.rider_id, v_order.id, p_part_id, 'adjustment',
          v_returnable, 'refused food borne by the rider', p_outcome_id, p_actor);
+    elsif p_payer_returnable = 'platform' then
+      -- same shape as the non-returnable branch: the vendor is paid in full, so
+      -- the platform's cost is its own row (and 0068 does not count it)
+      insert into ledger_entries
+        (account_type, account_id, order_id, part_id, entry_type, amount, outcome_id, created_by)
+      values
+        ('platform', platform_account_id(), v_order.id, p_part_id, 'refusal_food_due',
+         v_returnable, p_outcome_id, p_actor);
     end if;
   end if;
 end;
