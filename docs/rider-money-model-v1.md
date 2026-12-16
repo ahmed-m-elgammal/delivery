@@ -43,6 +43,21 @@ rider whose cut on an order is larger than the cash he collected reads negative
 (that is the last case in `supabase/tests/093_cash_held_agrees.sql`). Before
 0103 there was no way to pay him.
 
+## The period the money is settled against
+
+A shift is the period a rider works and the period the cash is handed in
+against (0188). `rider_money_window(rider, from, to)` (0187) is the one place
+the five sums are written: `rider_statement` reads the whole account through
+it, and `rider_shift_summary` reads one shift through it, so the money tab and
+the shift card cannot disagree about the same rows.
+
+Two limits are worth knowing. A ledger entry carries no shift, so a shift's
+figures are the entries written between its start and its end, and an entry
+written just after a shift closed belongs to the next period rather than the
+one that was running when the order was delivered. And settlement is still the
+all-time balance: `admin_settle` settles against the balance, not "close this
+shift". The shift card shows what to hand in, and the admin settles it.
+
 ## The delivery split comes from settings, never from a vendor deal
 
 Ali's decision on 6 Dec 2026 (Telegram 66951754): "rider only care for his
@@ -213,6 +228,10 @@ Deliberately not built now, and not to be half-built by accident:
   settings snapshot is the delivery/refusal split, never the vendor part rate.
 - `supabase/migrations/0104_admin_settle_comment.sql` - the comment on
   `admin_settle`, which 0097 wrote when it was the only settlement writer.
+- `supabase/migrations/0187_rider_money_window.sql` - the five sums, written
+  once, over a window; the statement and the shift both read them here.
+- `supabase/migrations/0188_rider_shifts.sql` - the shift as that window, with
+  the start and end functions and the shift summary.
 - `web/src/features/admin-settlements/` - the screen: the Pay direction, the
   method choice, and the two new refusal lines.
 - `packages/rider/` - the rider's side of the same statement: `rider_statement()`
