@@ -56,7 +56,8 @@ export const arSettings: Record<string, string> = {
   'admin.settings.opt.fee_formula.additive': 'جمع ثابت',
   'admin.settings.opt.fee_formula.compounding': 'متراكم',
 
-  'admin.settings.notLive': 'لسه مش شغال. الإعداد بيتحفظ، بس مفيش حاجة بتقراه فمفيش حاجة بتتغير.',
+  'admin.settings.notLive': 'فيه إعدادات هنا لسه مش شغالة: بتتحفظ، بس مفيش حاجة بتقراها، فتغييرها مش هيغيّر حاجة.',
+  'admin.settings.notLiveShort': 'لسه مش شغال',
   'admin.settings.s.delivery_fee_mode.label': 'نوع رسوم التوصيل',
   'admin.settings.s.delivery_fee_mode.hint': 'رسم واحد لكل الطلبات، أو رسم يزيد مع المسافة.',
   'admin.settings.s.base_delivery_fee.label': 'الرسم الأساسي',

@@ -19,6 +19,11 @@ export function SettingsCard({ group, state }: { group: SettingGroup; state: Adm
   const dirty = state.isDirty(group);
   const failedLabel =
     notice?.key && definitionFor(notice.key) ? t(`admin.settings.s.${notice.key}.label`) : '';
+  // A card of nothing but not-live settings has nothing to save: a live-looking
+  // save button under five dead rows is the same defect as a dead input.
+  const rows = definitionsFor(group);
+  const editable = rows.some((def) => def.notLive !== true);
+  const hasNotLive = rows.some((def) => def.notLive === true);
 
   return (
     <section className={layout.section} aria-labelledby={`settings-${group}`}>
@@ -27,6 +32,12 @@ export function SettingsCard({ group, state }: { group: SettingGroup; state: Adm
           {t(`admin.settings.group.${group}.title`)}
         </h2>
         <p className={layout.sectionNote}>{t(`admin.settings.group.${group}.hint`)}</p>
+        {/* said once for the card, so the rows can stay short: five copies of a
+            sentence is noise, and noise is what stops the one row that matters
+            from being read */}
+        {hasNotLive ? (
+          <p className={layout.sectionNote}>{t('admin.settings.notLive')}</p>
+        ) : null}
       </header>
 
       <ul className={styles.rows}>
@@ -38,7 +49,7 @@ export function SettingsCard({ group, state }: { group: SettingGroup; state: Adm
                   the hint describes an effect the product does not have yet. */}
               <span className={styles.rowHint}>
                 {def.notLive
-                  ? t('admin.settings.notLive')
+                  ? t('admin.settings.notLiveShort')
                   : t(`admin.settings.s.${def.key}.hint`)}
               </span>
             </div>
@@ -70,7 +81,8 @@ export function SettingsCard({ group, state }: { group: SettingGroup; state: Adm
         </Callout>
       ) : null}
 
-      <footer className={styles.cardFoot}>
+      {editable ? (
+        <footer className={styles.cardFoot}>
         {notice?.kind === 'saved' ? (
           <span className={styles.saved} role="status">
             {t('admin.settings.saved')}
@@ -86,7 +98,8 @@ export function SettingsCard({ group, state }: { group: SettingGroup; state: Adm
             {saving ? t('admin.settings.saving') : t('admin.settings.save')}
           </Button>
         </div>
-      </footer>
+        </footer>
+      ) : null}
     </section>
   );
 }
