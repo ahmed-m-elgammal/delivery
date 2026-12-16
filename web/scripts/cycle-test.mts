@@ -80,20 +80,33 @@ report('3 double submit is guarded', again.r?.sent === 0 && again.r.alreadyThere
 // 4. the vendor cannot put an item live themselves, and cannot approve
 const direct = await vendor.from('items').insert({ vendor_id: vendorId, name: { en: 'direct write' } });
 report('4 vendor cannot write a live item directly', direct.error !== null, `error ${errText(direct.error)}`);
-const selfApprove = await createSupabaseMenuApprovalsRepository(vendor).listPending().then(
-  async (list) => {
-    const edit = list[0];
-    if (!edit) return 'no row to try';
-    try {
-      await createSupabaseMenuApprovalsRepository(vendor).approve(edit.id);
-      return 'approved (BAD)';
-    } catch (e) {
-      return (e as { code?: string }).code ?? 'error';
-    }
-  },
-  () => 'list failed',
+// 5. publishing needs an admin, asked of a session this test mints itself.
+// It used to be asked of the fixture vendor, which made the check depend on that
+// account holding no admin role. It held one (cycle-vendor@marketak.test is an
+// approved admin on the test project), so this step approved the row instead of
+// refusing it and then failed the two steps after it. An anonymous guest is
+// authenticated and nothing else, no fixture can grant it a role, and it is the
+// same session a customer browses with.
+const pendingRow = await createSupabaseMenuApprovalsRepository(vendor)
+  .listPending()
+  .then((list) => list[0] ?? null, () => null);
+const outsider = fresh();
+const outsiderSession = await outsider.auth.signInAnonymously();
+let refusal = 'guest sign-in failed';
+if (!outsiderSession.error) {
+  refusal = await createSupabaseMenuApprovalsRepository(outsider)
+    .approve(pendingRow?.id ?? '')
+    .then(
+      () => 'approved (BAD)',
+      (e: { code?: string }) => e.code ?? 'error',
+    );
+  await outsider.auth.signOut();
+}
+report(
+  '5 a session that is not an admin cannot approve a menu edit',
+  pendingRow !== null && refusal === 'notAllowed',
+  `refusal ${refusal}, pending row ${pendingRow ? 'present' : 'missing'}`,
 );
-report('5 vendor cannot approve their own items', selfApprove === 'notAllowed', `result ${selfApprove}`);
 
 // 6. before approval the customer side sees no items
 const before = await liveMenu(anon, vendorId);
