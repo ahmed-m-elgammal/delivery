@@ -29,15 +29,33 @@ const menuPhotoBaseUrl = String.fromEnvironment('MENU_PHOTO_BASE_URL');
 /// The customer-readable address of [imageKey], or null when there is nothing
 /// to show: no key, or no photo service configured.
 ///
+/// This is the **thumbnail** address: the gateway stores a 256 px copy beside
+/// every photo as `<uuid>.thumb.jpg`, and every slot in this app that shows an
+/// item photo is 84 logical pixels (252 device pixels at 3x). Asking for the
+/// 1200 px original to fill one is about thirteen times the bytes the screen
+/// uses, which on a slow connection is the difference between a menu that fills
+/// in half a second and one that takes eleven. Pass [full] for the big picture,
+/// which is what a full-screen dish view will want when there is one.
+///
 /// [base] is the address to build on; it defaults to [menuPhotoBaseUrl] and
 /// exists so a test (or a caller that already resolved the address) can supply
 /// one without a compile-time define.
-String? menuPhotoUrl(String? imageKey, {String? base}) {
+String? menuPhotoUrl(String? imageKey, {String? base, bool full = false}) {
   final key = imageKey?.trim() ?? '';
   final address = (base ?? menuPhotoBaseUrl).trim();
   if (key.isEmpty || address.isEmpty) return null;
   // the stored key is menus/<vendor>/<file>; the public route re-adds 'menus/'
-  final path = key.startsWith('menus/') ? key.substring('menus/'.length) : key;
+  var path = key.startsWith('menus/') ? key.substring('menus/'.length) : key;
+  if (!full) path = _thumbPath(path);
   final trimmed = address.replaceAll(RegExp(r'/+$'), '');
   return '$trimmed/menu/$path';
+}
+
+/// `<uuid>.<ext>` becomes `<uuid>.thumb.jpg`: the thumbnail the gateway stores
+/// beside the photo, always JPEG because the dashboard draws it through a canvas.
+String _thumbPath(String path) {
+  final dot = path.lastIndexOf('.');
+  if (dot <= 0) return path + '.thumb.jpg';
+  final stem = path.substring(0, dot);
+  return '$stem.thumb.jpg';
 }

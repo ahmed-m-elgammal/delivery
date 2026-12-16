@@ -3,7 +3,7 @@
 
 import { identify, isAdmin, bearer } from './auth.ts';
 import { neuronsFor, refine, reserve } from './budget.ts';
-import { IMAGE_TYPES, KEY_PATTERN, LIMITS, WORST_PHOTO_NEURONS, isPublicKey } from './config.ts';
+import { IMAGE_TYPES, KEY_PATTERN, LIMITS, THUMB_PATTERN, WORST_PHOTO_NEURONS, isPublicKey } from './config.ts';
 import { extractDraft } from './extract.ts';
 import { allowedOrigin, fail, json, type Env } from './http.ts';
 
@@ -73,7 +73,30 @@ export async function upload(env: Env, request: Request): Promise<Response> {
 export async function readPublic(env: Env, request: Request, key: string): Promise<Response> {
   if (!isPublicKey(key)) return fail(env, 'not_found', 404);
   const object = await env.MENU_PHOTOS.get(key, { onlyIf: request.headers });
-  if (!object) return fail(env, 'not_found', 404);
+  if (!object) {
+    // A thumbnail that is not there yet is a photo uploaded before thumbnails
+    // existed, or one whose thumbnail failed to store. Serving the full picture
+    // costs the bytes the thumbnail was meant to save, but it never leaves a
+    // customer looking at a broken tile or an empty slot: the picture is right,
+    // it is only bigger than it needed to be. Short-lived, so it heals itself
+    // once the thumbnail is written.
+    const match = THUMB_PATTERN.exec(key);
+    if (match) {
+      const original = await env.MENU_PHOTOS.get(`menus/${match[1]}/${match[2]}.jpg`);
+      if (original?.body) {
+        return new Response(original.body, {
+          headers: {
+            'content-type': original.httpMetadata?.contentType ?? 'image/jpeg',
+            'cache-control': 'public, max-age=300',
+            'x-content-type-options': 'nosniff',
+            'access-control-allow-origin': '*',
+            'x-photo-thumb': 'missing',
+          },
+        });
+      }
+    }
+    return fail(env, 'not_found', 404);
+  }
   const headers = {
     etag: object.httpEtag ?? '',
     'cache-control': 'public, max-age=31536000, immutable',

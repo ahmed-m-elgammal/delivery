@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   MAX_PICKED_PHOTO_BYTES,
+  itemPhotoThumbUrl,
   itemPhotoUrl,
   photoProblem,
 } from '../src/features/menu/domain/item-photo.ts';
@@ -176,4 +177,43 @@ test('the admin queue reads a picture change as one, and not the page an import 
   // from, not a picture the vendor set on the item
   const imported = parseEdit({ id: 'e3', item_id: null, submitted_at: 'x', proposed: { name: { en: 'Rice' }, photo_ref: KEY } });
   assert.equal(imported.photoKey, KEY);
+});
+
+test('the thumbnail address is the picture address with .thumb before the extension', () => {
+  assert.equal(
+    itemPhotoThumbUrl(KEY, 'https://photos.test'),
+    `https://photos.test/menu/${VENDOR}/6f1d6c2e-0000-4000-8000-000000000001.thumb.jpg`,
+  );
+  // a picture stored as png still gets a jpeg thumbnail, because the dashboard
+  // draws it through a canvas
+  assert.equal(
+    itemPhotoThumbUrl(`menus/${VENDOR}/abc.png`, 'https://photos.test/'),
+    `https://photos.test/menu/${VENDOR}/abc.thumb.jpg`,
+  );
+  assert.equal(itemPhotoThumbUrl('', 'https://photos.test'), null);
+});
+
+test('one upload carries the picture and its thumbnail, and answers the picture key', async () => {
+  const seen: Array<{ url: string; contentType: string | null; photo: File | null; thumb: File | null }> = [];
+  const gateway = createItemPhotoGateway('https://photos.test', async () => 'token', (async (input, init) => {
+    const form = init?.body instanceof FormData ? init.body : null;
+    seen.push({
+      url: String(input),
+      contentType: new Headers(init?.headers).get('content-type'),
+      photo: (form?.get('photo') as File | null) ?? null,
+      thumb: (form?.get('thumb') as File | null) ?? null,
+    });
+    return Response.json({ kind: 'item', key: KEY, thumb_key: KEY.replace(/\.jpg$/, '.thumb.jpg'), used_uploads: 1, ceiling_uploads: 60 });
+  }) as typeof fetch);
+  const key = await gateway.upload(
+    new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }),
+    new Blob([new Uint8Array([4])], { type: 'image/jpeg' }),
+  );
+  assert.equal(key, KEY);
+  assert.equal(seen.length, 1, 'the upload was not made');
+  assert.equal(seen[0].url, 'https://photos.test/photos/item');
+  // the browser writes the multipart boundary itself
+  assert.equal(seen[0].contentType, null);
+  assert.equal(seen[0].photo?.size, 3);
+  assert.equal(seen[0].thumb?.size, 1);
 });

@@ -5,7 +5,7 @@ import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { itemPhotoBaseUrl } from '@/features/menu/data';
-import { itemPhotoUrl } from '@/features/menu/domain/item-photo';
+import { itemPhotoThumbUrl } from '@/features/menu/domain/item-photo';
 import { hasSizes, itemName, lowestPrice, type MenuItem } from '@/features/menu/domain/menu';
 import { canDrag } from '../../domain/board';
 import styles from './board.module.css';
@@ -42,7 +42,8 @@ export function BoardCard({
   // the item's own picture, at the address a customer's phone reads. No picture
   // draws nothing here: a card without one is how the vendor sees what is left
   // to photograph.
-  const photo = itemPhotoUrl(item.imageKey, itemPhotoBaseUrl);
+  // the 256 px thumbnail, not the 1200 px picture: this slot is 48 CSS px
+  const photo = itemPhotoThumbUrl(item.imageKey, itemPhotoBaseUrl);
   return (
     <article className={`${styles.card} ${dragging ? styles.cardLifted : ''}`}>
       {photo === null ? null : (

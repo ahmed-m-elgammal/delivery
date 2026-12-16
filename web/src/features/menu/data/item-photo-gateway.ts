@@ -27,8 +27,13 @@ export class ItemPhotoGatewayError extends Error {
 }
 
 export interface ItemPhotoGateway {
-  /** Stores one picture and answers its key (menus/<vendor>/<uuid>.<ext>). */
-  upload(picture: Blob): Promise<string>;
+  /**
+   * Stores one picture and, when it is given, the thumbnail that goes beside it,
+   * in one request and under one day's allowance. Answers the picture's key
+   * (menus/<vendor>/<uuid>.<ext>); the thumbnail is at the same address with
+   * `.thumb` before the extension.
+   */
+  upload(picture: Blob, thumb?: Blob): Promise<string>;
   /**
    * True when the key is really in the bucket. The worker is the only writer of
    * the bucket, so it is the only thing that can answer this, and the dashboard
@@ -60,18 +65,30 @@ export function createItemPhotoGateway(
 ): ItemPhotoGateway {
   const base = baseUrl.replace(/\/+$/, '');
   return {
-    async upload(picture) {
+    async upload(picture, thumb) {
       const token = await accessToken();
       if (!token) throw new ItemPhotoGatewayError('noSession');
       const store = storeId();
+      // one request, two sizes: the browser writes the multipart boundary, so
+      // content-type is left to it. A call with no thumbnail keeps the plain
+      // body shape the route has always taken.
+      let payload: BodyInit = picture;
+      let type = picture.type;
+      if (thumb) {
+        const form = new FormData();
+        form.set('photo', picture, 'photo.jpg');
+        form.set('thumb', thumb, 'photo.thumb.jpg');
+        payload = form;
+        type = '';
+      }
       const response = await send(`${base}/photos/item`, {
         method: 'POST',
         headers: {
           authorization: `Bearer ${token}`,
-          'content-type': picture.type,
+          ...(type ? { 'content-type': type } : {}),
           ...(store ? { 'x-vendor-id': store } : {}),
         },
-        body: picture,
+        body: payload,
       }).catch(() => null);
       if (!response) throw new ItemPhotoGatewayError('failed');
       const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;

@@ -100,11 +100,13 @@ export function useItemPhoto({
       setSaved(false);
       try {
         const picture = await shrinkItemPhoto(file);
-        if (picture.size > MAX_ITEM_PHOTO_BYTES) {
+        if (picture.full.size > MAX_ITEM_PHOTO_BYTES) {
           setError('tooLarge');
           return;
         }
-        const key = await gateway.upload(picture);
+        // the picture and its thumbnail in one request: one upload, one day's
+        // allowance, and the small one is what every slot in both apps draws
+        const key = await gateway.upload(picture.full, picture.thumb);
         // the worker is the only writer of the bucket, so it is the only thing
         // that can say the picture landed; the item is pointed at it after that
         if (!(await gateway.confirm(key))) {
