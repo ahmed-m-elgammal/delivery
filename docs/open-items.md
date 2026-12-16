@@ -44,6 +44,11 @@ Business-rule questions keep their own home: section 0 of `docs/rules-v1.md`, an
 
 ## Parked work
 
+- [ ] **The two customer controls the dashboard is missing: block, and waive a refusal debt.**
+  Both are decided and neither is built. `users.is_blocked` exists, `place_order` refuses a blocked customer with `place_order:blocked`, and nothing writes the column: the Customers screen lists who is blocked and offers no control, so blocking a customer means SQL. The same screen is where Ali sees the refusal flag and decides, which is the half that is built. Separately, a customer's unpaid refusal debt blocks their next order (`place_order:outstanding_debt`) and no admin action clears it: `admin_settle` takes riders and vendors only, so the only ways out are the customer paying or SQL.
+  Settled by: a block control and a waive control on the Customers screen, both writing an `audit_log` row, with a ledger `adjustment` for the waiver so the balance walks to zero rather than the row being edited.
+  No decision needed for the waive, which rules-v1 Q23 already settles. The block needs Ali's word on what it should do to a customer mid-order.
+
 - [x] **Vendor renaming, re-categorising and archiving a menu item.**
   The database side is in (0116): a rename, a move to another category, and an archive all go through the same approval queue as a price change, with tests. No vendor screen proposes one yet, so a vendor still cannot ask for it.
   No decision needed. It is a screen to build.
@@ -61,12 +66,22 @@ Business-rule questions keep their own home: section 0 of `docs/rules-v1.md`, an
 
 ## Staff sign-in (checked on the test project, 10 Dec 2026)
 
-- [ ] **1. An email-and-password staff login has no `public.users` row, so the first admin and vendor owner cannot be created.**
+- [x] **1. An email-and-password staff login has no `public.users` row, so the first admin and vendor owner cannot be created.**
   The profile trigger creates a row only when the auth provider is `google` or `apple`. A staff login made with email and password gets no row, lands on "This login is not linked to a store yet", and `save_profile` answers `save_profile:profile_missing`. Without the row, `admin_assign_vendor_staff_by_email` answers `vendor:user_not_found`, and `admin_create_rider` answers `admin_money:user_not_found`; production cannot create its first admin or vendor owner this way.
 
   Two ways out, neither chosen: keep email and password, relax the `users.auth_provider` check to accept `email`, extend `create_user_shell` to every provider except `anonymous`, and add a backfill plus a SQL test; or move staff to Google sign-in, where the trigger already works, and add a backfill plus a Google button in the dashboard. The full fork is in `docs/production-go-live.md`, part 12 J.
 
   Recorded, 10 Dec 2026. Not scheduled. Ali chose to note it, not fix it.
+
+  Fixed, 15 Dec 2026: Ali decided email and password is a supported provider, and
+  `supabase/migrations/0191_profile_row_on_every_sign_in.sql` takes the first way
+  out. It accepts `email` as a provider, makes the trigger fire on the sign-in as
+  well as on the insert, and backfills the accounts already in this state. A
+  password login now gets its `public.users` row on the next sign-in, so the
+  first admin and the first vendor owner can be created without SQL, and
+  `docs/production-go-live.md` parts 6 and 8 work as written. What it does not do
+  is say who may be an admin: that is still a `user_roles` row granted by an
+  existing admin.
 
 ## Multi-vendor app gaps (found in the multi-vendor cart audit, 9 Dec 2026)
 
