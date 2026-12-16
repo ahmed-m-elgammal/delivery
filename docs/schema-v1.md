@@ -1,6 +1,6 @@
 # Marketak (ماركتك) database schema v1 (Postgres on Supabase)
 
-Status: plan only, no migrations yet. Source of truth for product behavior is `docs/spec-v3.1.md`. Tags: AGREED = Ali said it. MY PICK = proposal, Ali can change it. OPEN = needs Ali. Task numbers refer to `tasks.md`.
+Status: built. This file describes the schema as it stands in `supabase/migrations`, and says so where the build went a different way from the plan. Source of truth for product behavior is `docs/spec-v3.1.md`. Tags: AGREED = Ali said it. MY PICK = proposal, Ali can change it. OPEN = needs Ali. Task numbers refer to `tasks.md`.
 
 ## 0. Design decisions
 
@@ -32,9 +32,10 @@ Delete account anonymizes personal fields and keeps order rows for accounting [M
 
 **vendor_types**: `code` (pk, for example restaurant, market, supermarket, store), `name` jsonb, `icon_key`, `sort_order`, `is_active`, `item_attributes_schema` jsonb (JSON schema for `items.attributes`, nullable). Seeded with the four types in the spec. New types are inserts.
 
-**vendors**: `id`, `type_code` (fk), `slug` (unique), `name` jsonb, `description` jsonb, `logo_key`, `cover_key` (R2 object keys), `status` (draft, active, suspended), `delivery_mode` (platform_riders or own_riders) [AGREED], `supports_delivery` bool, `supports_pickup` bool, `supports_scheduled` bool, `is_busy` bool (busy mode [AGREED]) plus `busy_until` timestamptz null (0057: when the current pause ends; null with `is_busy` true means paused until the vendor resumes, and every reader goes through `vendor_is_busy()` so an expired pause never shows as busy), `commission_pct_override` numeric null (reserved, inert for money; still copied to the part for audit, see rider-money-model-v1.md), `attributes` jsonb. The vendor-type difference is only data, there are no per-type columns. There is no per-vendor fee mode or fee value: the fee mode, base fee, per-km rate and `vendor_gap_km` are global settings [SPEC PICK, delegated by Ali 51943159].
+**vendors**: `id`, `type_code` (fk), `slug` (unique), `name` jsonb, `description` jsonb, `logo_key`, `cover_key` (R2 object keys), `status` (draft, active, suspended), `delivery_mode` (platform_riders or own_riders) [AGREED], `supports_delivery` bool, `supports_pickup` bool, `supports_scheduled` bool, `is_busy` bool (busy mode [AGREED]) plus `busy_until` timestamptz null (0057: when the current pause ends; null with `is_busy` true means paused until the vendor resumes, and every reader goes through `vendor_is_busy()` so an expired pause never shows as busy), `commission_pct_override` numeric null (reserved, inert for money; still copied to the part for audit, see rider-money-model-v1.md), `attributes` jsonb. The vendor-type difference is only data, there are no per-type columns. There is no per-vendor fee mode or fee value: the fee mode, base fee, per-km rate and `vendor_gap_km` are global settings [SPEC PICK, delegated by Ali 51943159]. The pause is per vendor, not per branch: `vendor_set_busy` (0057) writes `is_busy` and `busy_until`, a pause ends by itself, and a paused vendor refuses new orders, pickup included, while still showing as open to customers.
 
 **vendor_branches** [AGREED, Ali 3 Dec]: `id`, `vendor_id`, `name` jsonb, `address` jsonb, `phones` text[] (shown with tap to call and WhatsApp), `location` geography, `prep_time_min` int [AGREED: vendor sets prep time], `is_active`. `name` and `address` are stored in both languages, shaped like `items.name` (`{"ar": "...", "en": "..."}`), so the vendor's Arabic and English text never overwrite each other [Ali 54280626]. Index on `location` (gist).
+A vendor writes only the name, the address, the phones and the preparation time of its branch (0051, `update_vendor_branch`); `location` and `is_active` stay with Marketak, and a vendor cannot create a second branch. The first branch is created with the vendor (0055).
 
 **branch_hours**: `branch_id`, `weekday` (0 to 6), `opens` time, `closes` time. Several rows per day allow split shifts. `closes` earlier than `opens` means closing after midnight.
 
@@ -49,6 +50,7 @@ Delete account anonymizes personal fields and keeps order rows for accounting [M
 **categories**: `id`, `vendor_id`, `name` jsonb, `note` jsonb (section text such as "all crepes include cheese"), `sort_order`, `is_active`.
 
 **items**: `id`, `vendor_id`, `category_id`, `name` jsonb, `description` jsonb, `image_key`, `is_available` bool (sold out toggle), `needs_preparation` bool (set by the vendor per product [AGREED, Ali 51957401]), `sold_by_weight` bool, `price_per_kg` bigint null (only weight items), `attributes` jsonb (brand, pack size, recipe components, and so on), `sort_order`, `deleted_at`. Live rows are only approved content.
+The weight columns exist and nothing writes a final weight, so a weight item cannot be sold: the catalog drops it and `place_order` refuses it (0035). `needs_preparation` is the switch that decides whether a part is accepted at placement or waits for the vendor, and it is also what makes a refused item non-returnable.
 
 **item_variants**: `id`, `item_id`, `label` jsonb ("L", "250 g", "12 pieces"), `price` bigint, `weight_g` int null, `pieces` int null, `is_available`, `sort_order`. Every non-weight item has at least one variant (a plain item has one default variant).
 
@@ -60,7 +62,8 @@ Delete account anonymizes personal fields and keeps order rows for accounting [M
 **option_variant_prices**: `option_id`, `variant_id`, `price`. Overrides the option price for a size.
 
 **item_edits** (approval queue) [AGREED: vendor edits go live only after admin approval]: `id`, `vendor_id`, `item_id` null (null means new item), `proposed` jsonb (full proposed item with variants, options and weight options), `status` (pending, approved, rejected), `submitted_by`, `submitted_at`, `reviewed_by`, `reviewed_at`, `review_note`. A server function applies an approved edit in one transaction. The live item stays unchanged until then. Admin sees before and after.
-The sold-out toggle (`is_available`) is instant and needs no approval [AGREED, Ali 3 Dec 2026].
+One pending edit per item (a unique index), so a second proposal for the same item waits for the first to be decided. A live edit carries only the parts the vendor moved: a name, a variant price, the preparation switch, a category move, an archive, or a set of choices, and an archive stands alone (0116, 0169, 0171).
+The sold-out toggle (`is_available`) is instant and needs no approval [AGREED, Ali 3 Dec 2026]. The item's picture is the second vendor write that skips this queue and goes live at once (0195), by Ali's decision on 16 Dec 2026: a picture is not a price. Both are named in `AGENTS.md` rule 6 so nobody moves them into the queue.
 
 ## 4. Status configuration and events (tasks 0.9, 0.17, 1.13, 5.12)
 
@@ -110,11 +113,13 @@ Written by a server function on delivery and on refusal:
 - Own-rider vendor parts: no ledger entries at all [AGREED].
 - Pickup parts: no ledger entries, because the customer pays the vendor in cash at the branch [AGREED, Ali 3 Dec 2026].
 - Rider earning [SPEC PICK, delegated by Ali 51984192]: the delivery fee minus the commission amount (`commission_pct` of the delivery fee, from global settings, snapshotted on the order in `settings_snapshot`; absent snapshot rates fall back to today's global setting). Riders linked to a vendor earn nothing from the platform. The `rider_earning` entry is written on delivery. The rule can change by setting.
+- A refusal credits the vendor `refusal_food_due` for the non-returnable food, the same amount the customer owes under that name, so the platform carries it and the vendor loses nothing; `vendor_food_due` stays exclusive to delivery, which is what keeps the delivered-part guard in the refusal writer unambiguous (0024). Returnable food credits the vendor nothing extra, because it goes back.
 
 ## 8. Promos (tasks 0.19, 1.12, 3.9, 4.8)
 
 **promos**: `id`, `code` (unique, case insensitive), `source` (platform or vendor) [AGREED], `vendor_id` null (required when source is vendor, and the discount then applies only to that vendor's items), `applies_to` (products, delivery_fee, both) [AGREED], `discount_type` (percent, fixed, free_delivery) [SPEC PICK, delegated by Ali 51992654], `value`, `max_discount` null, `starts_at`, `expires_at`, `reuse_mode` (single_use or reusable_until_expiry, set in the promo config [AGREED, Ali 51989885]), `max_discount` and `total_limit` (both optional, set in the promo config [SPEC PICK, delegated by Ali 51992654]), `total_limit` null, `status` (draft, pending, active, rejected, expired), `approved_by`, `funded_by` (vendor or platform, always equal to `source`: the creator pays [SPEC PICK, delegated by Ali 51992654]). Ali approves vendor promos before they go live [AGREED].
 **promo_uses**: `id`, `promo_id`, `user_id`, `order_id`, `amount`, `at`. Unique (promo_id, order_id). Validation and totals are computed on the server.
+A vendor creates a code through `vendor_create_promo` (0143) and it is always a draft: products only, never free delivery, always single use per customer, with no maximum discount and no total use limit, because those three are the admin's fields. The vendor's switch submits it (draft to pending) and never writes active; an admin approves or rejects it (0142), and switching a live code off returns it to draft and clears `approved_by` (0141). The pricing side scopes a vendor code's delivery half to a cart that is entirely that vendor's (0144), and a vendor code cannot be one today.
 
 **offer_popups** (0048): `id`, `title` and `body` (jsonb `{ar, en}`, both required), `promo_code` null (display only, the cart still prices it on the server), `starts_at`, `ends_at`, `is_active`. The public reads only a switched-on row inside its dates; an approved admin reads and writes all rows. Text only in v1, no image column.
 
