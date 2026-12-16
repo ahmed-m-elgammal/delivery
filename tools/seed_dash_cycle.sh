@@ -108,6 +108,14 @@ insert into public.user_roles (user_id, role, status, decided_at)
          (:'aid', 'admin', 'approved', now()),
          (:'cid', 'customer', 'approved', now())
   on conflict (user_id, role) do update set status = 'approved';
+-- Neither the vendor nor the customer fixture may hold an admin role. Something
+-- gave every test login an approved admin row on the test project on 5 Dec (the
+-- invite smoke and the manual grant both write role rows), and a fixture that is
+-- an admin cannot prove a non-admin control: the menu cycle's self-approval step
+-- passed through is_admin() for exactly this reason. seed_order_e2e.sh already
+-- strips this from its own vendor; these two rows were missed.
+delete from public.user_roles
+ where user_id in (:'vid', :'cid') and role = 'admin';
 -- the cycle vendor: active, platform riders, one branch open all day so
 -- place_order accepts an order from it at any hour of the run
 insert into public.vendors (type_code, slug, name, status, delivery_mode)

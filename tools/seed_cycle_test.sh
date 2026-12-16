@@ -108,6 +108,26 @@ insert into public.vendors (type_code, slug, name, status, is_test)
 insert into public.vendor_staff (vendor_id, user_id, staff_role)
   select id, :'vid', 'owner' from public.vendors where slug = 'pizza-corner-cycle-test'
   on conflict (vendor_id, user_id) do nothing;
+-- The fixture vendor must not hold an admin role. Step 5 asks a session that is
+-- not an admin to approve a menu edit and expects a refusal; asked of this
+-- account it approved the row instead, because cycle-vendor@marketak.test has
+-- held an approved admin role on the test project since 5 Dec. The step now
+-- asks a minted guest, but the fixture stays wrong while the role is there: any
+-- future step that asks this vendor for a refusal would pass through is_admin().
+delete from public.user_roles
+ where user_id = :'vid' and role = 'admin';
+-- Fail loudly rather than quietly repairing if something grants it again in the
+-- same run: a fixture that is an admin cannot prove a vendor control.
+select set_config('marketak.cycle_vendor_id', :'vid', true);
+do $guard$
+begin
+  if exists (select 1 from public.user_roles
+              where user_id = current_setting('marketak.cycle_vendor_id')::uuid
+                and role = 'admin') then
+    raise exception 'the cycle vendor still holds an admin role: a vendor control asked of this account would pass through is_admin()';
+  end if;
+end
+$guard$;
 -- the vendor dashboard reads vendor_staff -> vendors -> an active branch, so the
 -- test vendor needs one (created once, reused after)
 insert into public.vendor_branches (vendor_id, name)
