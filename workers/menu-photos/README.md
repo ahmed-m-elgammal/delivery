@@ -152,8 +152,9 @@ side.
 | Service binding to the menu worker | `MENU_AI` (worker `marketak-menu-ai`) |
 | Worker secret (optional) | `INTERNAL_SHARED_SECRET`. Optional because the `MENU_AI` service binding is the only way into the menu worker, which has no public address. Sent as `x-internal-secret` only when set; if the menu worker also holds one, set the same value here. |
 | Vars | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ALLOWED_ORIGIN` |
-| Repo secrets used by deploy | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (and `WORKER_INTERNAL_SECRET`, optional) |
-| Optional repo variable | `DASHBOARD_ORIGIN` (overrides the pinned dashboard address `https://marketak-dashboard.pages.dev`) |
+| Repo secrets used by deploy | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and for `target=prod` `SUPABASE_PROD_URL`, `SUPABASE_PROD_PUBLISHABLE_KEY` (and `WORKER_INTERNAL_SECRET`, optional) |
+| Optional repo variable | `DASHBOARD_ORIGIN` (overrides the pinned dashboard address `https://marketak-dashboard.pages.dev`), `PRODUCTION_DASHBOARD_ORIGIN` (overrides `https://marketak-dashboard-prod.pages.dev`) |
+| Required repo variable for the production dashboard | `MENU_PHOTOS_PROD_URL`, the production worker's address |
 
 Creating the bucket needs the token permission **Workers R2 Storage: Edit**.
 The worker's address is `https://marketak-menu-photos.<account subdomain>.workers.dev`; `tools/cf_worker_url.sh` derives it in CI and the dashboard build picks it up, nobody pastes it.
@@ -163,11 +164,37 @@ requests run typecheck and tests.
 
 Run the tests: `npm ci && npm test`.
 
+## Two workers: test and production
+
+The deploy takes a `target` input. `test` is the default and what a push to
+`main` runs: it deploys `marketak-menu-photos` against the test project and the
+test dashboard, exactly as it always has. `prod` deploys a second worker,
+`marketak-menu-photos-prod`, against `SUPABASE_PROD_URL` and
+`SUPABASE_PROD_PUBLISHABLE_KEY` with `https://marketak-dashboard-prod.pages.dev`
+as its allowed origin. Both workers bind the same R2 bucket and the same
+`marketak-menu-ai` service, so a photo uploaded through either is served by
+both; only the origin each answers and the project each authenticates against
+differ. One worker cannot serve both dashboards, because `ALLOWED_ORIGIN` is a
+single address.
+
+The production worker's address is
+`https://marketak-menu-photos-prod.<account subdomain>.workers.dev`, and that is
+what the repo variable `MENU_PHOTOS_PROD_URL` must hold: the production
+dashboard build reads it, and the photo upload UI stays off while it is empty.
+The prod deploy prints it in the run summary.
+
+A `target=prod` run refuses to start when the production pair is empty or when
+`SUPABASE_PROD_URL` holds the test project's address. It never falls back to the
+test values: a worker that looked right and authenticated against the wrong
+project is the one failure this deploy must not have.
+
 ## Allowed origin
 
 `ALLOWED_ORIGIN` is pinned to the dashboard, `https://marketak-dashboard.pages.dev`
 (no trailing slash), in `wrangler.toml`, and the deploy passes the same value. To
 point the gateway at another address, set the repo variable `DASHBOARD_ORIGIN`;
-it overrides the default. Every route still needs the caller's Supabase bearer
+it overrides the default. The production worker pins
+`https://marketak-dashboard-prod.pages.dev` and takes `PRODUCTION_DASHBOARD_ORIGIN`
+as its override. Every route still needs the caller's Supabase bearer
 token and nothing uses cookies, so the origin is a second fence, not the lock.
 Branch previews of the dashboard use other origins and are not answered.
