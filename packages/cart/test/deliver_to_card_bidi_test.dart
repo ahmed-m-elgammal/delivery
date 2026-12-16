@@ -1,5 +1,4 @@
-import 'package:cart/l10n/cart_localizations.dart';
-import 'package:cart/src/presentation/widgets/deliver_to_card.dart';
+import 'package:cart/cart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

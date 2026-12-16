@@ -108,11 +108,29 @@ void main() {
     await tester.pump();
   }
 
+  /// Waits for something the picker draws only once it has been told what the
+  /// map can do.
+  ///
+  /// The map reports its state after the frame that draws it, and it is only
+  /// mounted once the picker knows a centre (the address's own point, or the
+  /// position the phone knows, which arrives a hop after open). So anything
+  /// that comes from the map's state is a frame or two behind the map itself,
+  /// and a fixed count of pumps is a bet on how many hops there are. This waits
+  /// for the thing, and says so plainly when it never comes.
+  Future<void> pumpUntil(WidgetTester tester, Finder finder) async {
+    for (var i = 0; i < 20; i++) {
+      if (finder.evaluate().isNotEmpty) return;
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(finder, findsWidgets, reason: 'never appeared');
+  }
+
   testWidgets('with no map file the screen says so and offers the way out', (
     tester,
   ) async {
     await open(tester);
     expect(find.text("The map isn't available."), findsOneWidget);
+    await pumpUntil(tester, find.text('Type the address instead'));
     expect(find.text('Type the address instead'), findsOneWidget);
     // the wait's own state must not be on screen at the same time
     expect(find.byType(AppLoadingState), findsNothing);
@@ -120,6 +138,7 @@ void main() {
 
   testWidgets('the way out closes the picker with no point', (tester) async {
     await open(tester);
+    await pumpUntil(tester, find.text('Type the address instead'));
     await tester.tap(find.text('Type the address instead'));
     await tester.pumpAndSettle();
     expect(poppedAtAll, isTrue);
@@ -133,6 +152,9 @@ void main() {
     expect(find.text("The map didn't load."), findsOneWidget);
     expect(find.text("That's usually a connection problem."), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
+    // the escape is the point of this test: a map that failed must not take
+    // the way to a typed address with it
+    await pumpUntil(tester, find.text('Type the address instead'));
     expect(find.text('Type the address instead'), findsOneWidget);
 
     // the point is still obtainable without a map
@@ -194,6 +216,7 @@ void main() {
   ) async {
     await open(tester, location: const _KnownPosition());
     expect(find.text('The map has no point to open on yet.'), findsNothing);
+    await pumpUntil(tester, find.byType(PinMap));
     expect(find.byType(PinMap), findsOneWidget);
   });
 }
