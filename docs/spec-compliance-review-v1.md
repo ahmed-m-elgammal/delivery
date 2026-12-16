@@ -6,6 +6,29 @@ Review of `ahmed-m-elgammal/delivery` at `ddf2c5816d925bed859fdabe271b2b50f12ea1
 
 Labels used: **app is wrong**, **spec is stale**, **unclear**.
 
+## Status since this review
+
+The findings below are a snapshot at `ddf2c581` and the text is left as it was written, so nothing reads as a moving target. This table says which of them the code has since closed, so nobody spends a day on one twice.
+
+| Item | State now |
+| --- | --- |
+| A1 scheduled orders | Still not built. `docs/open-items.md`, "Scheduled orders". |
+| A2 items sold by weight | Still not built. The catalog still drops them and the server still refuses one. |
+| A3 an item runs out after the order | Still not built. `unavailable_item_cancel_min` still has no reader. |
+| A4 a pickup nobody collects | Still not built. `pickup_hold_min` still has no reader. |
+| B1 multi-vendor carts | Half closed. `0160` turned the flag back on and the app now follows it for multi-vendor carts and for re-order. `pickup_multi_vendor_enabled` is still not read; the entry in `docs/open-items.md` says where. |
+| B5 out of range | The spec half is fixed in this pass: `docs/spec-v3.1.md` now says per-distance is the default. The app half was overstated here: the higher fee is in the figure the cart shows, because that figure is `quote_cart`'s total. What is still missing is the line that says why it is higher. |
+| B7 rider push count | Spec half fixed: `docs/spec-v3.1.md` now says a status change pushes to the customer, and the rider side has its own document. |
+| B9 "5 minutes" as a fixed string | Still open. `freeCancelNote` is still a literal in both ARBs. |
+| B10 the estimate line | Still open. Nothing computes an ETA and `eta_speed_kmh` has no reader. |
+| B11 the cart adds up the total itself | Still open, unchanged. |
+| C1 the 9 Dec decisions | Fixed in `docs/spec-v3.1.md`, which now records the multi-vendor flag as on. `docs/decisions-log.md` still has no row for it. |
+| C2 `tasks.md` stale | Fixed for Milestones 0, 1 and 5. The rider, vendor and admin milestones say they are not assessed and keep their boxes. |
+| C3 "No code has been written" | Fixed. |
+| B2, B3, B4, B6, B8, and the "Needs Ali" pair | Not assessed in this pass. They are the rider and dashboard sides, and `docs/open-items.md` carries the two that are open questions for Ali. |
+
+Two things this review did not cover, both closed since: options and add-ons on an item were built (`0164` to `0172`) without the question in `docs/open-items.md` ever being answered, and a customer was never told when the first bag of a multi-vendor order arrived, which `0162` fixed.
+
 ## A. Ordering path: agreed features not built (app is wrong)
 
 ### A1. Scheduled orders, the one Ali called important

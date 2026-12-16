@@ -169,9 +169,9 @@ Rider accounts and the rider's own switches, because dispatch depends on who is 
 ## 6. Cancel and unavailable items
 
 1. Customer cancel: whole order only, no partial cancel [SPEC PICK, version one non-goal]. Allowed for 5 minutes (`cancel_window_min`) or until the vendor accepts, whichever comes first [AGREED, spec]. Markets and supermarkets use the same rule [AGREED].
-2. After that, the Help button opens Ali's WhatsApp with the order number filled in. Ali handles refunds. No money moves in the app [AGREED].
+2. After that, the Help button opens Ali's WhatsApp with the order number filled in. Ali handles refunds. No money moves in the app [AGREED]. Built as two controls from one setting: Call and WhatsApp, both from `help_whatsapp_number`, and a build with no number configured draws neither.
 3. Item runs out after the order [AGREED, Ali 51969145, Q22]: the vendor marks it unavailable (instant), the customer is told, and the item is cancelled after 3 minutes (`unavailable_item_cancel_min`), with the rest of the order continuing and no customer decision. This replaces the earlier "customer confirms or cancels that part".
-   NOT BUILT, all of it except the switch: marking an item unavailable only stops it being ordered again. No order line is marked unavailable, nothing is cancelled on a timer, and the customer is not told. The vendor's routes today are to reject the whole part while no rider is assigned, or to ask Ali to cancel the order.
+   NOT BUILT, all of it except the switch: marking an item unavailable only stops it being ordered again. No order line is marked unavailable, nothing is cancelled on a timer, and the customer is not told. `unavailable_item_cancel_min` is a setting nothing reads, and a line can only be cancelled by cancelling the whole order. The vendor's routes today are to reject the whole part while no rider is assigned, or to ask Ali to cancel the order.
 4. Vendor rejection in a multi-vendor order: the customer chooses to continue with the others or cancel all [AGREED, Q21]. Multi-vendor customer cancel: allowed while at least one vendor has not accepted [SPEC PICK, delegated by Ali, Q20].
    NOT BUILT for the choice: a rejected part ends at rejected and the rest of the order stands. Nothing in the app asks the customer to continue or to cancel all, so a two-vendor order with one rejection carries on without a word.
    The rejection itself is built and wider than "new orders only": a vendor may reject from placed, accepted, preparing or ready, while no part of that order carries a rider. Once a rider is on the order the vendor's window is closed and only an admin can cancel.
@@ -201,7 +201,7 @@ Rider accounts and the rider's own switches, because dispatch depends on who is 
 
 ## 8. Scheduled orders
 
-NOT BUILT, the whole section. The order table has a scheduled time column and the settings below exist, but nothing writes the column, checkout has no way to pick a time, and the vendor board has no bucket for one. Every rule here is the agreed design and none of it runs. `docs/design/vendor-weight-and-scheduled-note.md` holds the shape it would take.
+NOT BUILT, the whole section. The order table has a scheduled time column and the settings below exist, but nothing writes the column: checkout offers ASAP only, an order is released the moment it is placed, and the four `scheduled_*` settings are seeded and read by nothing. Every rule here is the agreed design and none of it runs; `docs/design/vendor-weight-and-scheduled-note.md` holds the shape it would take.
 
 1. Scheduled orders are in version one and are important to Ali [AGREED].
 2. Same day only [AGREED]. The window is the whole day: the customer can pick any time later the same day [AGREED]. Same day means the date in Africa/Cairo.
@@ -214,10 +214,12 @@ NOT BUILT, the whole section. The order table has a scheduled time column and th
 1. The customer can collect the order from the vendor branch themselves [AGREED]. No rider, no dispatch, no delivery fee [AGREED].
 2. The customer pays the vendor at the branch, and no ledger entries are written for pickup [AGREED].
 3. Steps are configuration, so changing them needs no rebuild [AGREED design]: placed, accepted, preparing, ready for pickup, collected [SPEC PICK, delegated by Ali 51996583, Q34]. Cancel: 5 minutes or until accepted (Q35). No-show: marked after 60 minutes, counts as a refusal, no ledger entry (Q36). Single-vendor carts only, setting off by default (Q37). All dashboard settings.
+   - **Built:** the steps above, the cancel rule, no rider, no dispatch, no delivery fee, no ledger entry, and single-vendor pickup, which the cart enforces itself rather than reading `pickup_multi_vendor_enabled`.
+   - **Not built:** the no-show. `pickup_hold_min` has no reader, there is no not-collected step in the pickup flow, and a ready pickup nobody collects stays open and never counts toward the refusal flag.
 
 ## 10. Weight items
 
-NOT BUILT, the whole section. The item tables carry the weight columns and the weight options, and nothing writes a final weight. Worse than missing: a weight item is refused outright at checkout, and the customer app drops weight items from the catalog, so a market cannot sell rice by weight at all today. The one vendor action this needs does not exist, and neither does the pricing path behind it.
+NOT BUILT, the whole section. The item tables carry the weight columns and the weight options, and nothing writes a final weight. Worse than missing: the app's catalog leaves every sold-by-weight item out of the menu, and `place_order` refuses the whole order with `weight_item_not_supported` if one reaches checkout, so a market cannot sell rice by weight at all today. The one vendor action this needs does not exist, and neither does the pricing path behind it.
 
 1. The vendor sets the weight options a customer can buy, typically 125 g, 250 g, 500 g and 1 kg [AGREED].
 2. The shop confirms the final weight, the price updates before delivery, and the customer pays that final price in cash [AGREED]. The vendor's final weight and price stand, with no approval limit [AGREED]. The customer sees the final price before delivery [AGREED].
