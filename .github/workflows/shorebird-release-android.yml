@@ -14,10 +14,10 @@ on:
   workflow_dispatch:
     inputs:
       app_env:
-        description: 'Backend this build talks to. prod is the default on purpose: this lane ships to a store, so choosing test has to be the deliberate act'
+        description: 'Backend this build talks to. test is the default because this lane also builds a rehearsal apk, and a rehearsal on production writes real orders; the guard below refuses app_env=test for an aab, so a store upload still cannot go out on test by accident'
         type: choice
-        options: [prod, test]
-        default: prod
+        options: [test, prod]
+        default: test
       allow_test_store_build:
         description: 'Tick only to put a TEST-backend build in front of a store. Without it a release or an aab refuses app_env=test'
         type: boolean
