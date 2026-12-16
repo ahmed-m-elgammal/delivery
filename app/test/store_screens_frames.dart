@@ -56,6 +56,33 @@ Widget vendorScreen(Locale locale) => MaterialApp(
   ),
 );
 
+/// A basket with every product the fixture carries. The cart is shot at the
+/// top, and a two-item basket is short enough that the promo field comes into
+/// frame; a real family order is taller than the screen, so the field sits
+/// below the fold where docs/app-store/screenshots.md requires it to be.
+InMemoryCartRepository _fullBasket() => InMemoryCartRepository(
+seed: [
+  CartVendorPart(
+    vendor: FakeCatalogRepository.fixtureVendor,
+    lines: [
+      for (final id in const [
+        'chicken-shawarma',
+        'falafel',
+        'mixed-grill',
+        'kofta',
+        'grilled-chicken',
+        'tahini-salad',
+        'pepsi',
+      ])
+        CartLine(
+          product: FakeCatalogRepository.fixtureProduct(id),
+          quantity: 1,
+        ),
+    ],
+  ),
+],
+);
+
 Widget cartScreen(Locale locale, {required bool pickup}) => MaterialApp(
   locale: locale,
   debugShowCheckedModeBanner: false,
@@ -68,11 +95,11 @@ Widget cartScreen(Locale locale, {required bool pickup}) => MaterialApp(
   supportedLocales: CartLocalizations.supportedLocales,
   home: CartScreen(
     viewModel: CartViewModel(
-      cartRepository: InMemoryCartRepository.fixture(),
+      cartRepository: _fullBasket(),
       promoRepository: const FakePromoRepository(),
       ordersRepository: InMemoryOrdersRepository(),
     )..setFulfilment(pickup ? Fulfilment.pickup : Fulfilment.delivery),
-    cartRepository: InMemoryCartRepository.fixture(),
+    cartRepository: _fullBasket(),
     promoRepository: const FakePromoRepository(),
     ordersRepository: InMemoryOrdersRepository(),
     support: (contacts: const SupportContacts(_supportNumber), open: (_) {}),

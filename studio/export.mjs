@@ -101,7 +101,6 @@ for (let i = 0; i < 80; i++) {
 }
 
 const presets = await evaluate(send, 'window.studioAPI.presetList()');
-const shots = await evaluate(send, 'window.studioAPI.shotList()');
 const flagged = await evaluate(send, 'window.studioAPI.flagReport()');
 const bad = flagged.filter((f) => f.en.length || f.ar.length);
 if (bad.length) {
@@ -130,6 +129,11 @@ for (const p of presets) {
       }
       continue;
     }
+    // the preset decides its own list: a shot can be left out of one set
+    const shots = await evaluate(
+      send,
+      `window.studioAPI.shotList(${JSON.stringify(p.id)})`,
+    );
     for (const shotId of shots) {
       const { name, base64 } = await evaluate(
         send,

@@ -90,3 +90,9 @@ That is the rule a later edit is most likely to break.
 The same rule is why Home is rendered with no active promos: the fixture's promo
 carousel carries "20% off delivery" and "Free delivery", which cannot appear in
 the frame. See `docs/app-store/screenshots.md` for the rest of the copy rules.
+
+The cart is shot with the fixture's whole basket, all seven products, for the
+same reason. The longer list pushes the fee card, the promo row and the "Free
+cancel" note below the fold, so the cart and checkout shots show items and
+totals without the promo field in frame. Home is fixed by a state (no promos on
+the fixture); the cart is fixed by the basket length, which is a real cart.
