@@ -7,7 +7,7 @@ between them and publishes nothing.
 | Route | Who | What |
 |---|---|---|
 | `POST /photos` | a signed-in vendor (`Authorization: Bearer <Supabase access token>`), body is the image (`image/jpeg`, `png`, `webp`, up to 2 MB) | stores the photo in R2, asks the menu worker for a draft, answers `{photo_key, published:false, draft}` |
-| `POST /photos/item` | a signed-in vendor, body is the image, same types and cap | stores one item's own picture at `menus/<vendor id>/<uuid>.<ext>`, answers `{kind:"item", key}`. No draft, no model call, no neurons: the reader is for reading a printed menu, not for picturing a sandwich. The key is what the dashboard queues on the item as `item_edits.proposed.photo_ref` (0169) |
+| `POST /photos/item` | a signed-in vendor, body is the image, same types and cap | stores one item's own picture at `menus/<vendor id>/<uuid>.<ext>`, answers `{kind:"item", key}`. No draft, no model call, no neurons: the reader is for reading a printed menu, not for picturing a sandwich. The key is what the dashboard writes straight onto the item with `set_item_photo` (0194), live at once, with no admin approval |
 | `GET /photos/<photo_key>` | the owning vendor, or an admin | the stored photo |
 | `POST /branding?kind=logo\|cover` | a signed-in vendor, body is the image, same types and cap | stores the vendor's logo or cover at `brands/<vendor id>/<uuid>.<ext>`, answers `{kind, key}`. No draft, no approval queue, no neurons: the key is what the dashboard writes to `vendors.logo_key` or `cover_key` through `set_vendor_branding` (0189) |
 | `GET /brand/<vendor>/<file>` | anybody | a stored logo or cover, the way `/menu/...` serves a menu photo |

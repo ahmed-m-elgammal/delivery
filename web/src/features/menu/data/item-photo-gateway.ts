@@ -1,6 +1,7 @@
 // The browser's only way to an item's picture (workers/menu-photos). It sends
-// the picture with the vendor's own sign-in and gets back the key to queue on
-// the item; the gateway holds every secret and calls no model for this route.
+// the picture with the vendor's own sign-in and gets back the key the dashboard
+// then writes onto the item through set_item_photo, which is live at once; the
+// gateway holds every secret and calls no model for this route.
 export type ItemPhotoFailure =
   | 'noSession'
   | 'noVendor'
@@ -25,7 +26,7 @@ export interface ItemPhotoGateway {
   /**
    * True when the key is really in the bucket. The worker is the only writer of
    * the bucket, so it is the only thing that can answer this, and the dashboard
-   * asks before it queues the key on an item.
+   * asks before it writes the key onto the item.
    */
   confirm(key: string): Promise<boolean>;
 }
