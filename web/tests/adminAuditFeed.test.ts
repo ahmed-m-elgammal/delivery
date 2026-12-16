@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createSupabaseAuditRepository } from '../src/features/admin-audit/data/supabase-audit-repository.ts';
+import { AuditError } from '../src/features/admin-audit/domain/audit.ts';
 
 interface Call {
   table: string;
@@ -13,11 +14,14 @@ interface Call {
  * The repository chains order/eq/gte/lte and awaits the result of range, so the
  * builder resolves both when ranged and when awaited directly (the users read).
  */
-function fakeClient(tables: Record<string, unknown[]>, calls: Call[]) {
+function fakeClient(tables: Record<string, unknown[]>, calls: Call[], errors: Record<string, { code?: string; message?: string }> = {}) {
   function builder(table: string) {
     const call: Call = { table, filters: [] };
     calls.push(call);
-    const done = () => ({ data: tables[table] ?? [], error: null, count: (tables[table] ?? []).length });
+    const done = () =>
+      errors[table]
+        ? { data: null, error: errors[table], count: null }
+        : { data: tables[table] ?? [], error: null, count: (tables[table] ?? []).length };
     const chain = {
       select(columns: string) {
         call.columns = columns;
@@ -110,6 +114,40 @@ test('the feed is filtered and paged the same way the audit table was', async ()
   assert.match(filters, /eq action=admin_payout/);
   assert.match(filters, /gte at=/);
   assert.match(filters, /lte at=/);
+});
+
+test('a failed actor lookup fails the page instead of labelling every row unknown', async () => {
+  // the trail loads; only the names read fails. Answering {} here left the page
+  // showing every row as "Unknown admin" - a confident lie about who did what.
+  const calls: Call[] = [];
+  const client = fakeClient(
+    { audit_feed: [SETTLE_ROW], users: [] },
+    calls,
+    { users: { code: '42501', message: 'permission denied for table users' } },
+  );
+  const repository = createSupabaseAuditRepository(client);
+
+  await assert.rejects(
+    () => repository.list({ actorId: null, action: '', from: '', to: '', offset: 0, limit: 50 }),
+    (error: unknown) => error instanceof AuditError && error.code === 'failed',
+  );
+});
+
+test('a names read the database refuses is not reported as being barred from the trail', async () => {
+  // the admin is allowed to read the trail - it just came back. A 42501 from the
+  // names read must not tell them they are not allowed to see the page.
+  const calls: Call[] = [];
+  const client = fakeClient(
+    { audit_feed: [SETTLE_ROW], users: [] },
+    calls,
+    { users: { code: '42501', message: 'permission denied for table users' } },
+  );
+  const repository = createSupabaseAuditRepository(client);
+
+  await assert.rejects(
+    () => repository.list({ actorId: null, action: '', from: '', to: '', offset: 0, limit: 50 }),
+    (error: unknown) => error instanceof AuditError && error.code !== 'notAllowed',
+  );
 });
 
 test('every action the page can show has a label in both languages, so the filter can offer it', async () => {
