@@ -115,6 +115,7 @@ export const arAdmin: Record<string, string> = {
   'admin.orders.step.readyForPickup': 'جاهز للاستلام',
   'admin.orders.step.collected': 'اتسلّم للعميل',
   'admin.orders.step.rejected': 'اترفض',
+  'admin.orders.step.refused': 'اترفض',
   'admin.orders.pickup': 'استلام من الفرع',
   'admin.orders.callNeeded': 'محتاج مكالمة تأكيد',
   'admin.orders.releaseHold': 'افتح الطلب للمحل',

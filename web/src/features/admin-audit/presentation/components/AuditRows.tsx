@@ -22,8 +22,8 @@ import styles from './audit.module.css';
 const KNOWN_ACTIONS: string[] = [...AUDIT_ACTIONS];
 
 /**
- * One segment of a list value as a statement: "Food: Customer", or
- * "Food due to the vendor: Customer -80 EGP". A payer on its own, or a ledger
+ * One segment of a list value as a statement: `Food: Customer`, or
+ * `Food due to the vendor: Customer -80 EGP`. A payer on its own, or a ledger
  * row as JSON, tells an admin that something changed and not what.
  */
 function segmentText(

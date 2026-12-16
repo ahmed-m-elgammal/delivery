@@ -1,12 +1,12 @@
-.wrap { display: flex; flex-direction: column; gap: var(--space-6); }
-.title { font-size: var(--font-sm); font-weight: 600; margin: 0 0 var(--space-3); }
-.muted { color: var(--text-muted); font-size: var(--font-sm); }
-.table { width: 100%; border-collapse: collapse; font-size: var(--font-sm); }
-.table th, .table td { text-align: start; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); }
+.wrap { display: flex; flex-direction: column; gap: var(--space-lg); }
+.title { font-size: var(--text-body); font-weight: 600; margin: 0 0 var(--space-md); }
+.muted { color: var(--color-text-secondary); font-size: var(--text-body); }
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-body); }
+.table th, .table td { text-align: start; padding: var(--space-sm) var(--space-md); border-bottom: var(--hairline) solid var(--color-border); }
 .money { font-variant-numeric: tabular-nums; }
-.subtle { display: block; color: var(--text-muted); font-size: var(--font-xs); }
-.panel { border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-4); background: var(--surface); }
-.field { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--font-sm); margin-bottom: var(--space-3); }
-.row { display: flex; gap: var(--space-3); }
-.error { color: var(--danger); font-size: var(--font-sm); }
-.specDefault { margin: 0 0 var(--space-3); padding-inline-start: var(--space-4); font-size: var(--font-sm); color: var(--text-muted); }
+.subtle { display: block; color: var(--color-text-secondary); font-size: var(--text-caption); }
+.panel { border: var(--hairline) solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-md); background: var(--color-surface); }
+.field { display: flex; flex-direction: column; gap: var(--space-xs); font-size: var(--text-body); margin-bottom: var(--space-md); }
+.row { display: flex; gap: var(--space-md); }
+.error { color: var(--color-error); font-size: var(--text-body); }
+.specDefault { margin: 0 0 var(--space-md); padding-inline-start: var(--space-md); font-size: var(--text-body); color: var(--color-text-secondary); }

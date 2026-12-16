@@ -117,6 +117,7 @@ export const enAdmin: Record<string, string> = {
   'admin.orders.step.readyForPickup': 'Ready for pickup',
   'admin.orders.step.collected': 'Delivered to the customer',
   'admin.orders.step.rejected': 'Rejected',
+  'admin.orders.step.refused': 'Refused',
   'admin.orders.pickup': 'Pickup',
   'admin.orders.callNeeded': 'Confirmation call needed',
   'admin.orders.releaseHold': 'Release the hold',
