@@ -91,13 +91,15 @@ export function RecordRefusalPanel({ state }: { state: AdminRefusalsState }) {
                   .then(() => {
                     setNote('');
                     setOrderCode('');
+                    // a refused part must not stay selectable after it landed
+                    setPartId(null);
                   })
                   .catch(() => undefined);
               }}
             >
               {t('admin.refusals.record.save')}
             </Button>
-            {state.failure ? (
+            {state.failure && state.failureFrom === 'record' ? (
               <p className={styles.error} role="alert">
                 {t(`admin.refusals.failure.${state.failure}`)}
               </p>

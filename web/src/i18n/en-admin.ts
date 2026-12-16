@@ -222,6 +222,8 @@ export const enAdmin: Record<string, string> = {
   'admin.refusals.waive.amount': 'Amount in EGP',
   'admin.refusals.waive.save': 'Waive it',
   'admin.refusals.policy.spec': 'The spec',
+  'admin.refusals.waive.failure.invalidAmount': 'Type an amount in EGP, like 105 or 105.50.',
+  'admin.refusals.policy.specWith': 'The spec ({payer})',
   'admin.refusals.policy.set': 'Save',
   'admin.refusals.failure.wrongStep':
     'A refusal is recorded while the rider is at the door: picked up or on the way, or ready for pickup on a pickup order.',

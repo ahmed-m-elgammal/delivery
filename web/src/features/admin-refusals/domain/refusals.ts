@@ -173,6 +173,25 @@ export const SPEC_DEFAULT: Array<{ costLine: string; itemClass: string; payer: P
   { costLine: 'food', itemClass: 'returnable', payer: 'none' },
 ];
 
+/**
+ * What the admin typed, in piasters, or null when it is not an amount.
+ *
+ * A phone keyboard on an Arabic layout produces Arabic-Indic digits, and a
+ * comma is what a lot of people type for a decimal. Both used to fall through
+ * Number() and land on 0, which the waiver then refused in silence.
+ */
+export function parseEgpAmount(input: string): number | null {
+  const western = input
+    .trim()
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[\s\u00a0]/g, '')
+    .replace(/[\u066b\u060c,]/g, '.');
+  if (western === '' || !/^\d+(\.\d{1,2})?$/.test(western)) return null;
+  const piasters = Math.round(Number(western) * 100);
+  return Number.isFinite(piasters) && piasters > 0 ? piasters : null;
+}
+
 /** The three costs a decision carries, as the row shows them. */
 export function costPiasters(row: RefusalRow): number {
   return row.feePiasters + row.foodPiasters + row.returnablePiasters;

@@ -7,7 +7,7 @@ import { useI18n } from '@/i18n';
 import { formatClock } from '@/lib/format';
 import { stepLabelKey } from '@/lib/step-label';
 import { payerSegments } from '@/features/admin-audit/domain/auditSegments';
-import { costPiasters, type RefusalRow } from '../../domain/refusals';
+import { costPiasters, parseEgpAmount, type RefusalRow } from '../../domain/refusals';
 import type { AdminRefusalsState } from '../useAdminRefusals';
 import { PolicyPanel } from './PolicyPanel';
 import { RecordRefusalPanel } from './RecordRefusalPanel';
@@ -28,6 +28,7 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
   const [payerFood, setPayerFood] = useState('');
   const [note, setNote] = useState('');
   const [waiveAmount, setWaiveAmount] = useState('');
+  const [waiveFailure, setWaiveFailure] = useState<string | null>(null);
 
   if (state.status === 'loading') return <p className={styles.muted}>{t('common.loading')}</p>;
   if (state.status === 'error') {
@@ -182,7 +183,7 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
               {t('common.close')}
             </Button>
           </div>
-          {state.failure ? (
+          {state.failure && (state.failureFrom === 'change' || state.failureFrom === 'waive') ? (
             <p className={styles.error} role="alert">
               {t(`admin.refusals.failure.${state.failure}`)}
             </p>
@@ -204,8 +205,15 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
             <Button
               disabled={state.busy || chosen.customerId === ''}
               onClick={() => {
-                const piasters = Math.round(Number(waiveAmount) * 100);
-                if (!Number.isFinite(piasters) || piasters <= 0) return;
+                // one reader for what was typed: Arabic-Indic digits and a
+                // comma both count, and an amount it cannot read says so
+                // instead of closing nothing in silence
+                const piasters = parseEgpAmount(waiveAmount);
+                if (piasters === null) {
+                  setWaiveFailure('invalidAmount');
+                  return;
+                }
+                setWaiveFailure(null);
                 void state
                   .waive(chosen.customerId, piasters, note)
                   .then(() => {
@@ -218,6 +226,11 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
               {t('admin.refusals.waive.save')}
             </Button>
           </div>
+          {waiveFailure ? (
+            <p className={styles.error} role="alert">
+              {t(`admin.refusals.waive.failure.${waiveFailure}`)}
+            </p>
+          ) : null}
         </section>
       ) : null}
 

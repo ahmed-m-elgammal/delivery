@@ -5,6 +5,13 @@ import { supabaseClient } from '@/lib/supabase';
 import { createRefusalsRepository } from '../data/supabase-refusals-repository';
 import type { RefusalFailure, RefusalPolicy, RefusalRow } from '../domain/refusals';
 
+/**
+ * Which panel asked for the write that failed. One shared failure string used to
+ * render in three places at once, so a policy write also looked like a broken
+ * record panel.
+ */
+export type RefusalFailureFrom = 'load' | 'change' | 'waive' | 'policy' | 'record';
+
 export interface AdminRefusalsState {
   status: 'loading' | 'error' | 'ready';
   rows: RefusalRow[];
@@ -12,6 +19,7 @@ export interface AdminRefusalsState {
   parts: Array<{ id: string; vendorName: string; statusCode: string }> | null;
   policy: RefusalPolicy | null;
   failure: RefusalFailure | null;
+  failureFrom: RefusalFailureFrom | null;
   busy: boolean;
   from: string;
   to: string;
@@ -44,6 +52,7 @@ export function useAdminRefusals(): AdminRefusalsState {
   const [policy, setPolicy] = useState<RefusalPolicy | null>(null);
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
   const [failure, setFailure] = useState<RefusalFailure | null>(null);
+  const [failureFrom, setFailureFrom] = useState<RefusalFailureFrom | null>(null);
   const [busy, setBusy] = useState(false);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -77,14 +86,16 @@ export function useAdminRefusals(): AdminRefusalsState {
    * never changed.
    */
   const act = useCallback(
-    async (run: () => Promise<void>) => {
+    async (run: () => Promise<void>, from: RefusalFailureFrom) => {
       setBusy(true);
       setFailure(null);
+      setFailureFrom(null);
       try {
         await run();
         await load();
       } catch (error) {
         setFailure((error as Error).message as RefusalFailure);
+        setFailureFrom(from);
         throw error;
       } finally {
         setBusy(false);
@@ -99,6 +110,7 @@ export function useAdminRefusals(): AdminRefusalsState {
     parts,
     policy,
     failure,
+    failureFrom,
     busy,
     from,
     to,
@@ -109,25 +121,27 @@ export function useAdminRefusals(): AdminRefusalsState {
       act(async () => {
         const repository = createRefusalsRepository(requireClient());
         setPolicy(await repository.setPayer(reason, costLine, itemClass, payer));
-      }),
+      }, 'policy'),
     changeOutcome: (partId, reason, payerFee, payerFood, note) =>
       act(async () => {
         const repository = createRefusalsRepository(requireClient());
         await repository.changeOutcome(partId, reason, payerFee, payerFood, note);
-      }),
+      }, 'change'),
     waive: (customerId, amount, note) =>
       act(async () => {
         const repository = createRefusalsRepository(requireClient());
         await repository.waive(customerId, amount, note);
-      }),
+      }, 'waive'),
     findParts: async (orderCode) => {
       setFailure(null);
+      setFailureFrom(null);
       try {
         const repository = createRefusalsRepository(requireClient());
         setParts(await repository.partsOfOrder(orderCode));
       } catch (error) {
         setParts([]);
         setFailure((error as Error).message as RefusalFailure);
+        setFailureFrom('record');
       }
     },
     record: (partId, reasonCode, note) =>
@@ -135,6 +149,6 @@ export function useAdminRefusals(): AdminRefusalsState {
         const repository = createRefusalsRepository(requireClient());
         await repository.record(partId, reasonCode, note);
         setParts(null);
-      }),
+      }, 'record'),
   };
 }

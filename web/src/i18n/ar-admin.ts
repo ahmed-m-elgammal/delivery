@@ -220,6 +220,8 @@ export const arAdmin: Record<string, string> = {
   'admin.refusals.waive.amount': 'المبلغ بالجنيه',
   'admin.refusals.waive.save': 'اعفيه',
   'admin.refusals.policy.spec': 'الأصل',
+  'admin.refusals.waive.failure.invalidAmount': 'اكتب مبلغ بالجنيه، زي 105 أو 105.50.',
+  'admin.refusals.policy.specWith': 'الأصل ({payer})',
   'admin.refusals.policy.set': 'احفظ',
   'admin.refusals.failure.wrongStep':
     'الرفض بيتسجّل والمندوب عند الباب: اتسلّم للمندوب أو في الطريق، أو جاهز للاستلام في طلب الاستلام.',

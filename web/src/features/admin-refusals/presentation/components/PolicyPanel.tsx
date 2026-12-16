@@ -19,20 +19,6 @@ export function PolicyPanel({ state }: { state: AdminRefusalsState }) {
       <section className={styles.panel} aria-label={t('admin.refusals.policy.title')}>
         <h2 className={styles.title}>{t('admin.refusals.policy.title')}</h2>
         <p className={styles.muted}>{t('admin.refusals.policy.hint')}</p>
-        {state.policy && state.policy.rules.length === 0 ? (
-          // An empty map is the spec, not a broken screen: say what it means,
-          // and draw no table - a header with no rows under it reads as a
-          // screen that failed to load.
-          <ul className={styles.specDefault}>
-            {SPEC_DEFAULT.map((line) => (
-              <li key={`${line.costLine}-${line.itemClass}`}>
-                {t(`admin.refusals.costLine.${line.costLine}`)} ·{' '}
-                {t(`admin.refusals.itemClass.${line.itemClass}`)} →{' '}
-                {t(`admin.refusals.payer.${line.payer}`)}
-              </li>
-            ))}
-          </ul>
-        ) : null}
         {/* The map is an exception table over the item rule, so the three
             triples are always editable and a row here overrides them. */}
         <table className={styles.table}>
@@ -65,7 +51,11 @@ export function PolicyPanel({ state }: { state: AdminRefusalsState }) {
                         setDraft({ ...draft, [key]: event.target.value })
                       }
                     >
-                      <option value="">{t('admin.refusals.policy.spec')}</option>
+                      <option value="">
+                        {t('admin.refusals.policy.specWith', {
+                          payer: t(`admin.refusals.payer.${line.payer}`),
+                        })}
+                      </option>
                       {(state.policy?.payers ?? []).map((entry) => (
                         <option key={entry.code} value={entry.code}>
                           {locale === 'ar' ? entry.nameAr : entry.nameEn}
@@ -92,6 +82,11 @@ export function PolicyPanel({ state }: { state: AdminRefusalsState }) {
             })}
           </tbody>
         </table>
+        {state.failure && state.failureFrom === 'policy' ? (
+          <p className={styles.error} role="alert">
+            {t(`admin.refusals.failure.${state.failure}`)}
+          </p>
+        ) : null}
         {state.policy && state.policy.rules.length > 0 ? (
         <table className={styles.table}>
           <thead>

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   costPiasters,
+  parseEgpAmount,
   parsePolicy,
   parseRefusals,
   payersOf,
@@ -97,4 +98,19 @@ test('the orders status filter never offers a code derived_status cannot carry',
     { code: 'rejected', position: 91, is_terminal: true, kind: 'reject' },
   ]);
   assert.deepEqual(steps.map((step) => step.code), ['placed', 'cancelled']);
+});
+
+test('an amount the admin typed reads in piasters, however it was typed', () => {
+  assert.equal(parseEgpAmount('105'), 10500);
+  assert.equal(parseEgpAmount(' 105.5 '), 10550);
+  // a comma is what a lot of people type for a decimal, and an Arabic keyboard
+  // produces Arabic-Indic digits
+  assert.equal(parseEgpAmount('105,5'), 10550);
+  assert.equal(parseEgpAmount('١٠٥'), 10500);
+  assert.equal(parseEgpAmount('۱۰۵'), 10500);
+  // anything it cannot read is null, so the panel can say so rather than do nothing
+  assert.equal(parseEgpAmount(''), null);
+  assert.equal(parseEgpAmount('0'), null);
+  assert.equal(parseEgpAmount('abc'), null);
+  assert.equal(parseEgpAmount('10.555'), null);
 });

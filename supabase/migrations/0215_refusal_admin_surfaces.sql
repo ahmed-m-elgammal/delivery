@@ -60,7 +60,6 @@ begin
            p.id as part_id, p.vendor_id,
            ord.id as order_id, order_code(ord.id) as code,
            ord.derived_status, ord.customer_id,
-           ord.customer_id,
            cu.display_name as customer_name,
            v.name as vendor_name,
            au.display_name as actor_name
