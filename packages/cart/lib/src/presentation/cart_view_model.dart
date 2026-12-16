@@ -6,6 +6,7 @@ import 'package:promo/promo.dart';
 
 import 'cart_placer.dart';
 import 'cart_promo.dart';
+import 'cart_promo_repricing.dart';
 import 'cart_quote_reader.dart';
 import 'cart_refresher.dart';
 import 'checkout_address_view_model.dart';
@@ -122,8 +123,9 @@ class CartViewModel extends ChangeNotifier {
   );
 
   /// Re-prices the applied code after the fee, the cart or the address moved.
-  void _repricePromo() => _promo.reprice(
-    lines: _promoLines,
+  void _repricePromo() => repriceAppliedPromo(
+    _promo,
+    parts: parts,
     deliveryFeePiasters: deliveryPiasters,
   );
 
@@ -193,15 +195,6 @@ class CartViewModel extends ChangeNotifier {
   /// (tasks 5.9/5.10 promo apply flow).
   PromoPrice? get appliedPromo => _promo.applied;
 
-  /// The cart as the promo engine takes it: one line per vendor part.
-  List<PromoLine> get _promoLines => [
-    for (final part in parts)
-      PromoLine(
-        vendorId: part.vendor.id,
-        lineTotalPiasters: part.subtotalPiasters,
-      ),
-  ];
-
   /// True while a code is being validated; the view shows the Apply
   /// button loading.
   bool get promoApplying => _promo.applying;
@@ -214,7 +207,7 @@ class CartViewModel extends ChangeNotifier {
   /// replaces the applied one.
   Future<void> applyPromo(String code) => _promo.apply(
     code,
-    lines: _promoLines,
+    lines: promoLinesFor(parts),
     deliveryFeePiasters: deliveryPiasters,
   );
 
