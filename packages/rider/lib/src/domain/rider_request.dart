@@ -94,12 +94,22 @@ enum RiderRequestRefusalCode {
   alreadyARider,
   noRequest,
 
+  /// The code named a code that cannot be used: wrong, expired, used up or
+  /// revoked. One answer for all four, so the screen cannot be asked whether a
+  /// code ever existed (0204).
+  codeUnusable,
+
   /// The row moved under this screen: it was cancelled, asked again, or decided
   /// somewhere else, so the application this screen names is not the one there.
   requestChanged,
 
   /// Driver mode was taken away and only the team puts it back.
   notEligible,
+
+  /// The team turned this account's request down. A code does not overturn
+  /// that decision (0206): the refusal is on the account, not the code, so the
+  /// screen points at asking again and at the team.
+  requestRejected,
 
   /// A refused request asked again before the cooldown since the decision.
   requestCooldown,
@@ -135,4 +145,15 @@ abstract interface class RiderRequestRepository {
   /// The account's own status only, for the Account row: one column read, no
   /// phone and no dates, because the row only needs to know where it stands.
   Future<RiderRequestState> readRole();
+}
+
+/// Redeems a single-use access code that grants driver mode (0204).
+///
+/// Separate from [RiderRequestRepository] on purpose: a build with no backend
+/// has neither, and the request screen must be able to draw the ask flow with no
+/// code field at all, which is what every build before this one does.
+abstract interface class RiderCodeRedeemer {
+  /// Redeems [code] and answers the state the server now holds. Throws
+  /// [RiderRequestRefusal] when the server refuses the code itself.
+  Future<RiderRequestState> redeem(String code);
 }

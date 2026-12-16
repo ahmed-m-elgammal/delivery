@@ -1061,6 +1061,31 @@ abstract class RiderLocalizations {
   /// **'Decided {date}'**
   String riderRequestDecidedOn(String date);
 
+  /// Label of the access code field on the become-a-rider screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Access code'**
+  String get riderRequestCodeLabel;
+
+  /// Heading over the access code field: the team can give a single-use code.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a code?'**
+  String get riderRequestCodeSection;
+
+  /// Button that redeems the typed access code.
+  ///
+  /// In en, this message translates to:
+  /// **'Use code'**
+  String get riderRequestCodeSubmit;
+
+  /// One line for a code that is wrong, expired, used up or revoked: the app
+  /// must not say which.
+  ///
+  /// In en, this message translates to:
+  /// **'This code didn\'t work. Check it with the team.'**
+  String get riderRequestCodeUnusable;
+
   /// The read of the account own row failed.
   ///
   /// In en, this message translates to:
@@ -1078,6 +1103,14 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Not approved this time'**
   String get riderRequestNotApproved;
+
+  /// Said when a turned-down applicant tries a code. The decision stands and
+  /// no code changes it, so it points at the two things that do work: asking
+  /// again (the button on the same screen) and the team.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was turned down, and a code can\'t change that. Ask again or talk to the team.'**
+  String get riderRequestRejectedCode;
 
   /// What happens to a request that is waiting.
   ///

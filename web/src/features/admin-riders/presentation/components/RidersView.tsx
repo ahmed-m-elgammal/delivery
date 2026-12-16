@@ -28,7 +28,9 @@ import { formatCount, formatMoney } from '@/lib/format';
 import { RIDER_FILTERS, type AdminRider } from '../../domain/riders';
 import { ridersOwing, stoppedRiders } from '../plain-riders';
 import type { AdminRidersState } from '../useAdminRiders';
+import { useRoleCodes } from '../useRoleCodes';
 import { RiderForm } from './RiderForm';
+import { RoleCodesCard } from './RoleCodesCard';
 import { RiderTableRow } from './RiderTableRow';
 import styles from './riders.module.css';
 
@@ -36,6 +38,8 @@ export function RidersView({ state }: { state: AdminRidersState }) {
   const { t, locale } = useI18n();
   const [creating, setCreating] = useState(false);
   const addButton = useRef<HTMLButtonElement>(null);
+  // the codes that let a rider in without an approval step (0204)
+  const codes = useRoleCodes();
 
   const closePanel = () => {
     setCreating(false);
@@ -212,6 +216,8 @@ export function RidersView({ state }: { state: AdminRidersState }) {
           </Table>
         )}
       </section>
+
+      <RoleCodesCard state={codes} />
 
       {creating ? (
         <Sheet

@@ -71,6 +71,7 @@ void main() {
           openProfileEditor: () async => false,
           openTerms: () {},
           openPrivacy: () {},
+          riderSelfSignup: true,
           onSignedOut: () {},
         ),
       ),

@@ -79,6 +79,8 @@ export const arSettings: Record<string, string> = {
 
   'admin.settings.s.multi_vendor_cart_enabled.label': 'السماح بأكثر من متجر في السلة',
   'admin.settings.s.multi_vendor_cart_enabled.hint': 'عند الإيقاف تقبل السلة متجرًا واحدًا فقط.',
+  'admin.settings.s.rider_self_signup_enabled.label': 'السماح للعملاء بطلب الانضمام كدليفري',
+  'admin.settings.s.rider_self_signup_enabled.hint': 'عند الإيقاف يختفي صف «اطلب تكون دليفري» من التطبيق. كود الدخول شغال في الحالتين.',
   'admin.settings.s.max_vendors_per_cart.label': 'أقصى عدد متاجر في السلة',
   'admin.settings.s.max_vendors_per_cart.hint': 'ثلاثة أو خمسة.',
   'admin.settings.s.extra_vendor_fee_pct.label': 'رسم كل متجر إضافي',

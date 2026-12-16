@@ -585,6 +585,22 @@
     "description": "Said when a refused request asks again before the server's cooldown since the decision has passed."
   },
   "riderRequestCooldown": "You can ask again a day after the team's answer",
+  "@riderRequestCodeLabel": {
+    "description": "Label of the access code field on the become-a-rider screen."
+  },
+  "riderRequestCodeLabel": "Access code",
+  "@riderRequestCodeSection": {
+    "description": "Heading over the access code field: the team can give a single-use code."
+  },
+  "riderRequestCodeSection": "Have a code?",
+  "@riderRequestCodeSubmit": {
+    "description": "Button that redeems the typed access code."
+  },
+  "riderRequestCodeSubmit": "Use code",
+  "@riderRequestCodeUnusable": {
+    "description": "One line for a code that is wrong, expired, used up or revoked: the app must not say which."
+  },
+  "riderRequestCodeUnusable": "This code didn't work. Check it with the team.",
   "@riderRequestDecidedOn": {
     "description": "When Ali decided, on a rejected or revoked row.",
     "placeholders": {"date": {"type": "String"}}
@@ -602,6 +618,10 @@
     "description": "Said when driver mode was taken away and only the team puts it back."
   },
   "riderRequestNotEligible": "Your rider access is off. Contact support to turn it back on",
+  "@riderRequestRejectedCode": {
+    "description": "Said when a turned-down applicant tries a code. The decision stands and no code changes it, so it points at the two things that do work: asking again (the button on the same screen) and the team."
+  },
+  "riderRequestRejectedCode": "Your request was turned down, and a code can't change that. Ask again or talk to the team.",
   "@riderRequestPendingBody": {
     "description": "What happens to a request that is waiting."
   },

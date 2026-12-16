@@ -114,6 +114,7 @@ void main() {
                     openProfileEditor: () async => false,
                     openTerms: () {},
                     openPrivacy: () {},
+                    riderSelfSignup: true,
                     onSignedOut: () {},
                     version: _previewVersion,
                   ),

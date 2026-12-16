@@ -51,6 +51,7 @@ class _RiderRequestRowState extends State<RiderRequestRow> {
         RiderRequestState.requested => l10n.riderRequestSentWaiting,
         RiderRequestState.rejected => l10n.riderRequestNotApproved,
         RiderRequestState.revoked => l10n.riderAccessOff,
+        RiderRequestState.approved => l10n.riderModeLabel,
         _ => l10n.riderRequestRowHint,
       };
 
@@ -67,8 +68,13 @@ class _RiderRequestRowState extends State<RiderRequestRow> {
       ),
     );
     if (!mounted) return;
-    // a request sent or cancelled on that screen changes this row's line
+    // a request sent or cancelled on that screen changes this row's line; a code
+    // redeemed on it turns driver mode on, and the gate holds that answer, so it
+    // is told here rather than waiting for the next launch
     await viewModel.load();
+    if (viewModel.state == RiderRequestState.approved) {
+      riderApproved.value = true;
+    }
   }
 
   @override

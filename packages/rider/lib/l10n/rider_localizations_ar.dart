@@ -589,6 +589,18 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
+  String get riderRequestCodeLabel => 'كود الدخول';
+
+  @override
+  String get riderRequestCodeSection => 'معاك كود؟';
+
+  @override
+  String get riderRequestCodeSubmit => 'استخدم الكود';
+
+  @override
+  String get riderRequestCodeUnusable => 'الكود مش شغال. راجعه مع الفريق.';
+
+  @override
   String get riderRequestLoadError => 'مقدرناش نحمّل طلبك';
 
   @override
@@ -596,6 +608,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderRequestNotApproved => 'ما اتوافقش على طلبك المرة دي';
+
+  @override
+  String get riderRequestRejectedCode =>
+      'طلبك اترفض، والكود مش هيغيّر ده. اطلب تاني أو كلّم الفريق.';
 
   @override
   String get riderRequestPendingBody =>

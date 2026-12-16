@@ -34,7 +34,7 @@ select t_assert(t_ms($q$select admin_riders_list()$q$) = 'admin_money:not_admin'
 select t_assert(t_ms($q$select admin_settle('vendor', 'fe581000-0000-4000-8000-00000000000a', 100)$q$) = 'admin_money:not_admin',
   'a customer cannot settle');
 select t_assert(not has_function_privilege('authenticated', 'money_balance(text, uuid)', 'execute'), 'helpers are internal');
-select t_assert(not has_function_privilege('authenticated', 'money_make_rider(uuid, uuid)', 'execute'), 'make_rider is internal');
+select t_assert(not has_function_privilege('authenticated', 'money_make_rider(uuid, uuid, uuid, text)', 'execute'), 'make_rider is internal');
 select t_assert(not has_function_privilege('anon', 'admin_settle(text, uuid, bigint, text)', 'execute'), 'anon cannot settle');
 
 -- admin: create a rider from an email, link to a vendor

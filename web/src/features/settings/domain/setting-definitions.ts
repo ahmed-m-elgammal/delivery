@@ -65,6 +65,7 @@ export const SETTING_DEFINITIONS: ReadonlyArray<SettingDefinition> = [
   def('commission_pct', 'commission', 'number', 'percent', { min: 0, max: 100 }),
 
   def('multi_vendor_cart_enabled', 'flags', 'bool', 'none'),
+  def('rider_self_signup_enabled', 'flags', 'bool', 'none'),
   def('max_vendors_per_cart', 'commission', 'choice', 'none', { options: [3, 5] }),
   def('extra_vendor_fee_pct', 'commission', 'number', 'percent', { min: 0, max: 100 }),
   def('fee_formula', 'commission', 'choice', 'none', { options: ['additive', 'compounding'] }),
