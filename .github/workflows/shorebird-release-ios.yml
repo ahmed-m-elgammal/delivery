@@ -18,14 +18,23 @@ name: Shorebird release and patch (iOS)
 # the same runner image, so both jobs here pin the same one. On iOS a patch
 # installs on physical devices only, never the simulator, and the changed Dart
 # runs in an interpreter (unchanged code still runs natively).
+permissions:
+  # the release records the backend it was built with as an annotated tag, and
+  # the patch lane refuses to patch a version with no record
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
       app_env:
-        description: 'Backend this build talks to'
+        description: 'Backend this build talks to. prod is the default on purpose: this lane ships to a store, so choosing test has to be the deliberate act'
         type: choice
-        options: [test, prod]
-        default: test
+        options: [prod, test]
+        default: prod
+      allow_test_store_build:
+        description: 'Tick only to put a TEST-backend build in front of a store. Without it a release or an aab refuses app_env=test'
+        type: boolean
+        default: false
       mode:
         description: 'release uploads a new build to App Store Connect; patch updates one already on phones'
         type: choice
@@ -112,6 +121,60 @@ jobs:
             echo "key=$KEY"
             echo "host=$HOST"
           } >> "$GITHUB_OUTPUT"
+
+      - name: a store build may not go out on the test backend
+        # The ordinary way to run this lane is to pick mode=release and press
+        # Run. If app_env also defaulted to test, that ordinary run would upload
+        # a test-backend build to App Store Connect. So the default is prod, and
+        # this step refuses the test pair for a release unless someone ticked
+        # allow_test_store_build, which is a second, explicit act.
+        env:
+          APP_ENV: ${{ inputs.app_env || 'prod' }}
+          MODE: ${{ inputs.mode }}
+          ALLOWED: ${{ inputs.allow_test_store_build }}
+        run: |
+          if [ "$APP_ENV" != 'test' ]; then
+            echo "app_env=$APP_ENV: a real backend, nothing to refuse"
+            exit 0
+          fi
+          if [ "$ALLOWED" = 'true' ]; then
+            echo "::warning::app_env=test with allow_test_store_build: this run puts a TEST-backend build in front of a store because someone ticked the box"
+            exit 0
+          fi
+          if [ "$MODE" = 'release' ]; then
+            echo "::error::app_env=test would upload a build that talks to the test project to App Store Connect. Pick app_env=prod, or tick allow_test_store_build if a test-backend store build is really what you want. Nothing built."
+            exit 1
+          fi
+          echo "app_env=test, mode=$MODE: a patch follows its release, and the record check decides that"
+
+      - name: record the backend this release is built with
+        # The patch lane refuses to patch a version with no record, because a
+        # patch carrying different dart-defines repoints phones that are already
+        # on the store, over the air, and Shorebird does not compare defines.
+        # Written before the build, so an unrecorded release cannot ship.
+        if: inputs.mode == 'release'
+        env:
+          APP_ENV: ${{ inputs.app_env || 'prod' }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="$(sed -n 's/^version:[[:space:]]*//p' app/pubspec.yaml | head -1 | tr -d '[:space:]')"
+          tag="release-env-$V"
+          msg="{\"app_env\":\"$APP_ENV\",\"workflow\":\"shorebird-release-ios\",\"run\":\"${{ github.run_id }}\"}"
+          git config user.email "agent@marketak.local"
+          git config user.name "Marketak agent"
+          git fetch --tags --force origin >/dev/null 2>&1 || true
+          if git ls-remote --tags origin "refs/tags/$tag" | grep -q .; then
+            have="$(git tag -l --format='%(contents:subject)' "$tag")"
+            if printf '%s' "$have" | grep -q "\"app_env\":\"$APP_ENV\""; then
+              echo "$tag already records app_env=$APP_ENV: $have"
+              exit 0
+            fi
+            echo "::error::$tag already records a different backend ($have). A version cannot change the backend it was built with; raise the version instead."
+            exit 1
+          fi
+          git tag -a "$tag" -m "$msg"
+          git push origin "refs/tags/$tag"
+          echo "recorded $tag: $msg" >> "$GITHUB_STEP_SUMMARY"
 
       - name: resolve the version
         id: version

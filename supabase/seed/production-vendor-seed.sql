@@ -6,6 +6,14 @@
 -- against production by hand: .github/workflows/seed-production-catalog.yml
 -- applies it, and that run is the proof.
 --
+--
+-- ONE TIME. This is a copy of four vendors taken on 16 Dec 2026, and its guard
+-- refuses a second run on purpose. It is not how a vendor is added later: a
+-- fifth vendor goes in through the admin dashboard (admin_create_vendor, then
+-- assign its owner by email), which is the path the product actually offers.
+-- Editing the guard to force this file through would write rows the dashboard
+-- never agreed to.
+--
 -- The map from every test id to the production id it becomes is
 -- production-vendor-seed-map.md beside this file.
 --
