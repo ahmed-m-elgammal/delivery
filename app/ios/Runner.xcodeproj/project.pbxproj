@@ -304,7 +304,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
+			shellScript = "set -e\nBASE=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts\"\nRUN=\"$BASE/firebase-ios-sdk/Crashlytics/run\"\nif [ ! -f \"$RUN\" ]; then\n  for c in \"$BASE\"/*/Crashlytics/run; do\n    if [ -f \"$c\" ]; then RUN=\"$c\"; break; fi\n  done\nfi\nif [ ! -f \"$RUN\" ]; then\n  echo \"error: the Crashlytics run script was not found. Looked for $BASE/firebase-ios-sdk/Crashlytics/run and $BASE/*/Crashlytics/run\" >&2\n  echo \"BUILD_DIR=$BUILD_DIR\" >&2\n  echo \"SourcePackages=$BASE\" >&2\n  if [ -d \"$BASE\" ]; then ls -la \"$BASE\" >&2; else ls -la \"${BUILD_DIR%/Build/*}\" >&2; fi\n  exit 1\nfi\n[ -x \"$RUN\" ] || chmod +x \"$RUN\"\necho \"Crashlytics run script: $RUN\"\n\"$RUN\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
