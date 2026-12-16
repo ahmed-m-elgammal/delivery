@@ -1,6 +1,6 @@
 # Marketak (ماركتك) delivery app spec, version 3.1
 
-Product spec for Ali's multi-vendor delivery app in Egypt, built only from what Ali agreed in the Telegram conversation of 2 to 3 Dec 2026. This file is the record of that agreement and is kept as it was written. The product exists now: `docs/rules-v1.md` carries the same rules with what is built marked on each, `NOT BUILT` where the product does not do it, and the difference named where the build went another way.
+Product spec for Ali's multi-vendor delivery app in Egypt, built only from what Ali agreed in the Telegram conversation of 2 to 3 Dec 2026. This file records what was agreed, not what is built, and it is kept as it was written: the build in `app/`, `packages/`, `web/` and `supabase/` is what the product does, `tasks.md` says which task is built, and `docs/rules-v1.md` carries the same rules with what is built marked on each. Where the build departs from a line here, the departure is written down in `docs/open-items.md`, `docs/decisions-log.md` and the section it belongs to rather than edited into the decision itself. An entry below is marked **Not built** where the product does not do it yet and **Partly built** where it does some of it.
 
 **Tags**
 - AGREED: Ali said or confirmed it.
@@ -141,9 +141,12 @@ Status design [MY PICK, Ali asked for the option that needs no rebuilding and is
 - **Riders** [AGREED]: Create accounts, see online status and shifts.
 - **Cash settlement** [AGREED]: The ledger and settle-up screen.
 - **Promo codes** [AGREED]: Platform promos, and visibility of vendor promos.
-- **Customers and blocks** [AGREED]: Refusal flags, blocks, and the confirmation call for flagged customers.
-- **Delivery fee settings** [AGREED]: Per vendor, plus the settings listed above.
+- **Customers and blocks** [AGREED]: Refusal flags, blocks, and the confirmation call for flagged customers. The flags and the confirmation call are built; blocks are not, and no dashboard control sets one (see `docs/open-items.md`).
+- **Delivery fee settings** [AGREED]: Per vendor, plus the settings listed above. SUPERSEDED: the fee mode, base fee, per-km rate and vendor gap are one global set of settings, not per vendor (`docs/rules-v1.md` Q46); the per-vendor commission column that survives is inert for money.
 - **Reports** [AGREED]: Day one: orders per day, delivery fees, rider cash owed, vendor totals.
+
+The screens that exist today, with what each one reads and writes, are listed in
+`docs/admin-dashboard-v1.md`.
 
 ## Data model outline
 
