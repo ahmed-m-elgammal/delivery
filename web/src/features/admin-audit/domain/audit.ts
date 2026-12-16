@@ -7,12 +7,19 @@
 // The label data lives next door, in auditLabels.ts; re-exported here so a
 // caller that already imports this module keeps working.
 import { DIFF_KEY_LABELS, DIFF_NULL_FALLBACK, DIFF_NULL_LABELS } from './auditLabels.ts';
-import { humanizeCode, moneySegments, payerSegments, type DiffSegment } from './auditSegments.ts';
-import { isId, orderCode, shortId } from './auditIds.ts';
+import {
+  humanizeCode,
+  moneySegments,
+  payerSegments,
+  type DiffPair,
+  type DiffSegment,
+} from './auditSegments.ts';
+import { idShown, isId } from './auditIds.ts';
 
 export { DIFF_KEY_LABELS, DIFF_NULL_FALLBACK, DIFF_NULL_LABELS } from './auditLabels.ts';
 export { humanizeCode, type DiffSegment } from './auditSegments.ts';
-export { orderCode, shortId } from './auditIds.ts';
+export { idShown, shortId } from './auditIds.ts';
+export { type DiffPair } from './auditSegments.ts';
 
 /** One audit_log row, as the screen shows it. */
 export interface AuditEntry {
@@ -26,6 +33,8 @@ export interface AuditEntry {
   rowId: string | null;
   diff: Record<string, unknown> | null;
   at: string;
+  /** The code of the order this row is about, from the server (0219). */
+  orderCode: string | null;
 }
 
 /** An admin the actor filter can pick. */
@@ -208,25 +217,14 @@ export function reasonLabel(value: string): string | null {
   return REASON_LABELS[value] ?? null;
 }
 
-export interface DiffPair {
-  key: string;
-  value: string;
-  /** i18n key for a known diff key, null to show the key as it came. */
-  keyLabelKey: string | null;
-  /** i18n key for a known reason code, null to show the value as written. */
-  valueLabelKey: string | null;
-  /**
-   * Present when the value is a list that only makes sense with its parts
-   * named. The screen then renders these instead of [value]: a payer alone
-   * reads "customer, customer, " and a ledger row alone reads as a cut-off
-   * JSON fragment.
-   */
-  segments?: DiffSegment[];
-}
 
 /** The diff as readable pairs. Long values are cut so one row stays one line, and
  *  a null value keeps its key and reads as a word rather than disappearing. */
-export function describeDiff(diff: Record<string, unknown> | null): DiffPair[] {
+export function describeDiff(
+  diff: Record<string, unknown> | null,
+  /** The order code the server resolved for this row (0219). */
+  orderCode?: string | null,
+): DiffPair[] {
   if (!diff) return [];
   return Object.entries(diff).map(([key, value]) => {
     const segments =
@@ -246,10 +244,13 @@ export function describeDiff(diff: Record<string, unknown> | null): DiffPair[] {
     if (key === 'money_moved') {
       return { key, value: '', keyLabelKey: diffKeyLabel(key), valueLabelKey: 'admin.audit.noMoney' };
     }
-    // an id is not something a person reads (auditIds.ts)
     if ((key === 'order_id' || key === 'part_id') && isId(value)) {
-      const shown = key === 'order_id' ? orderCode(value) : shortId(value);
-      return { key, value: shown, keyLabelKey: diffKeyLabel(key), valueLabelKey: null };
+      return {
+        key,
+        value: idShown(key, value, orderCode),
+        keyLabelKey: diffKeyLabel(key),
+        valueLabelKey: null,
+      };
     }
     const raw = showValue(value);
     const text = looksLikeCode(raw) ? humanizeCode(raw) : raw;
@@ -279,6 +280,7 @@ export interface AuditRowPayload {
   row_id: string | null;
   diff: Record<string, unknown> | null;
   at: string;
+  order_code?: string | null;
 }
 
 /** Turn a database row into the screen's shape. The actor name comes from the caller's lookup. */
@@ -293,6 +295,7 @@ export function parseAuditRow(row: AuditRowPayload, names: Record<string, string
     rowId: row.row_id ?? null,
     diff: row.diff ?? null,
     at: row.at,
+    orderCode: row.order_code ?? null,
   };
 }
 

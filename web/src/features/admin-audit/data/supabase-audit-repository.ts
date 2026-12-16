@@ -16,7 +16,7 @@ import {
 } from '../domain/audit.ts';
 import type { AuditRepository } from './audit-repository.ts';
 
-const ROW_COLUMNS = 'id, actor_id, action, table_name, row_id, diff, at';
+const ROW_COLUMNS = 'id, actor_id, action, table_name, row_id, diff, at, order_code';
 
 interface ActorRow {
   id: string;

@@ -106,6 +106,11 @@ declare
   v_order orders%rowtype;
   v_food_due bigint;
   v_returnable bigint;
+  -- what each account bears across BOTH food classes, before anything is written
+  v_vendor_food bigint := 0;
+  v_customer_food bigint := 0;
+  v_platform_food bigint := 0;
+  v_rider_food bigint := 0;
   v_pct numeric;
   v_commission bigint;
   v_earning bigint;
@@ -191,82 +196,88 @@ begin
        -v_earning, p_outcome_id, p_actor);
   end if;
 
-  -- non-returnable food: the customer owes it by default and the platform pays
-  -- the vendor in full (rules-v1 section 7, Q53). Both rows use
-  -- refusal_food_due: vendor_food_due stays exclusive to delivery, which keeps
-  -- the delivered-part guard above unambiguous.
+  -- The food, both classes, one row per account.
+  --
+  -- A part can carry a non-returnable line and a returnable one at once (a
+  -- grocery order with bread and a hot dish, rules-v1 7.1). Writing the vendor's
+  -- refusal_food_due once per class would be the same (part, entry type, account)
+  -- twice, and 0218's ledger_entries_once_per_part is unique on exactly that
+  -- triple: the second insert raises 23505 and the refusal rolls back. So the
+  -- amounts are summed per account first and written once - the shape 0216
+  -- already uses - which keeps the guard intact for a genuine double charge.
+  --
+  -- Sign: the customer's positive is a debt, because that is what place_order
+  -- reads. The platform's own cost is NEGATIVE, as a platform-funded promo's cost
+  -- is: a positive there would say the platform earned what it just spent. The
+  -- rider's positive is what the rider owes, as the fee branch above writes it.
   v_food_due := refusal_food_piasters(p_part_id, true);
+  v_returnable := refusal_food_piasters(p_part_id, false);
+
   if v_food_due > 0 then
     if v_food_payer in ('customer', 'platform', 'rider') then
-      insert into ledger_entries
-        (account_type, account_id, order_id, part_id, entry_type, amount, outcome_id, created_by)
-      values
-        ('vendor', v_part.vendor_id, v_order.id, p_part_id, 'refusal_food_due',
-         v_food_due, p_outcome_id, p_actor);
+      v_vendor_food := v_vendor_food + v_food_due;
     end if;
     if v_food_payer = 'customer' then
-      insert into ledger_entries
-        (account_type, account_id, order_id, part_id, entry_type, amount, outcome_id, created_by)
-      values
-        ('customer', v_order.customer_id, v_order.id, p_part_id, 'refusal_food_due',
-         v_food_due, p_outcome_id, p_actor);
-    elsif v_food_payer = 'rider' and v_part.rider_id is not null then
-      insert into ledger_entries
-        (account_type, account_id, order_id, part_id, entry_type, amount, note,
-         outcome_id, created_by)
-      values
-        ('rider', v_part.rider_id, v_order.id, p_part_id, 'adjustment',
-         v_food_due, 'refused food borne by the rider', p_outcome_id, p_actor);
+      v_customer_food := v_customer_food + v_food_due;
     elsif v_food_payer = 'platform' then
-      -- The platform bears the food, and the vendor is still paid in full above,
-      -- so the cost needs a row of its own: a payable with no payer is the thing
-      -- a ledger exists to prevent, and a promo the platform funds writes its
-      -- cost explicitly for the same reason. The fee case above is different on
-      -- purpose - when the platform bears the fee nobody is paid, so there is no
-      -- payable to account for. admin_revenue (0068) does not count this row;
-      -- whether a platform-borne cost belongs on the revenue screen is a
-      -- separate decision, not this branch's.
-      insert into ledger_entries
-        (account_type, account_id, order_id, part_id, entry_type, amount, outcome_id, created_by)
-      values
-        ('platform', platform_account_id(), v_order.id, p_part_id, 'refusal_food_due',
-         v_food_due, p_outcome_id, p_actor);
+      v_platform_food := v_platform_food + v_food_due;
+    elsif v_food_payer = 'rider' and v_part.rider_id is not null then
+      v_rider_food := v_rider_food + v_food_due;
     end if;
   end if;
 
   -- returnable food: nothing is owed by default, because the vendor keeps its
   -- goods. A rule that names a payer moves it.
-  v_returnable := refusal_food_piasters(p_part_id, false);
   if v_returnable > 0 and coalesce(p_payer_returnable, 'none') <> 'none' then
     if p_payer_returnable in ('customer', 'platform', 'rider') then
-      insert into ledger_entries
-        (account_type, account_id, order_id, part_id, entry_type, amount, outcome_id, created_by)
-      values
-        ('vendor', v_part.vendor_id, v_order.id, p_part_id, 'refusal_food_due',
-         v_returnable, p_outcome_id, p_actor);
+      v_vendor_food := v_vendor_food + v_returnable;
     end if;
     if p_payer_returnable = 'customer' then
-      insert into ledger_entries
-        (account_type, account_id, order_id, part_id, entry_type, amount, outcome_id, created_by)
-      values
-        ('customer', v_order.customer_id, v_order.id, p_part_id, 'refusal_food_due',
-         v_returnable, p_outcome_id, p_actor);
-    elsif p_payer_returnable = 'rider' and v_part.rider_id is not null then
-      insert into ledger_entries
-        (account_type, account_id, order_id, part_id, entry_type, amount, note,
-         outcome_id, created_by)
-      values
-        ('rider', v_part.rider_id, v_order.id, p_part_id, 'adjustment',
-         v_returnable, 'refused food borne by the rider', p_outcome_id, p_actor);
+      v_customer_food := v_customer_food + v_returnable;
     elsif p_payer_returnable = 'platform' then
-      -- same shape as the non-returnable branch: the vendor is paid in full, so
-      -- the platform's cost is its own row (and 0068 does not count it)
-      insert into ledger_entries
-        (account_type, account_id, order_id, part_id, entry_type, amount, outcome_id, created_by)
-      values
-        ('platform', platform_account_id(), v_order.id, p_part_id, 'refusal_food_due',
-         v_returnable, p_outcome_id, p_actor);
+      v_platform_food := v_platform_food + v_returnable;
+    elsif p_payer_returnable = 'rider' and v_part.rider_id is not null then
+      v_rider_food := v_rider_food + v_returnable;
     end if;
+  end if;
+
+  -- the vendor is paid in full for whatever the customer, the platform or the
+  -- rider bears; refusal_food_due stays exclusive to refusals, so the
+  -- delivered-part guard above stays unambiguous
+  if v_vendor_food > 0 then
+    insert into ledger_entries
+      (account_type, account_id, order_id, part_id, entry_type, amount, outcome_id, created_by)
+    values
+      ('vendor', v_part.vendor_id, v_order.id, p_part_id, 'refusal_food_due',
+       v_vendor_food, p_outcome_id, p_actor);
+  end if;
+  if v_customer_food > 0 then
+    insert into ledger_entries
+      (account_type, account_id, order_id, part_id, entry_type, amount, outcome_id, created_by)
+    values
+      ('customer', v_order.customer_id, v_order.id, p_part_id, 'refusal_food_due',
+       v_customer_food, p_outcome_id, p_actor);
+  end if;
+  if v_platform_food > 0 then
+    -- the platform bears it, and the vendor is paid above, so the cost needs a
+    -- row of its own: a payable with no payer is the thing a ledger exists to
+    -- prevent. Negative, so the books balance rather than showing the platform
+    -- earning what it spent. admin_revenue (0068) does not count this row;
+    -- whether a platform-borne refusal cost belongs on the revenue screen is a
+    -- separate decision, not this branch's.
+    insert into ledger_entries
+      (account_type, account_id, order_id, part_id, entry_type, amount, outcome_id, created_by)
+    values
+      ('platform', platform_account_id(), v_order.id, p_part_id, 'refusal_food_due',
+       -v_platform_food, p_outcome_id, p_actor);
+  end if;
+  if v_rider_food > 0 then
+    insert into ledger_entries
+      (account_type, account_id, order_id, part_id, entry_type, amount, note,
+       outcome_id, created_by)
+    values
+      ('rider', v_part.rider_id, v_order.id, p_part_id, 'adjustment',
+       v_rider_food, 'refused food borne by the rider', p_outcome_id, p_actor);
   end if;
 end;
 $$;

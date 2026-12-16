@@ -207,8 +207,9 @@ select t_assert((select count(*) from ledger_entries
     and reverses_entry_id is not null) = 3,
   'three deltas: the fee, its commission and the food');
 select t_assert((select jsonb_array_length(diff -> 'money_moved') from audit_log
-  where action = 'admin_change_outcome') = 3,
-  'the audit row carries the money that moved');
+  where action = 'admin_change_outcome') = 4,
+  -- four: the customer''s food off, the platform''s on (a new line), the fee
+  'the audit row carries the money that moved, the platform''s line included');
 
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fa210000-0000-4000-8000-000000000001"}', false);

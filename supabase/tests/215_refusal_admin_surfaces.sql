@@ -86,6 +86,11 @@ end $f$;
 
 grant execute on function t_o215(text) to authenticated;
 
+-- the expected code comes from the server's own function, and it is read before
+-- the role switch: order_code is not executable by authenticated, and a literal
+-- here would stop testing the server's rule
+select set_config('t215_order_code', order_code('fb215000-0000-4000-8000-00000000000a'), false);
+
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fb210000-0000-4000-8000-000000000001"}', false);
 
@@ -107,8 +112,8 @@ begin
   perform t_assert(r ->> 'reason' = 'wrong_item', 'the row carries the reason code, not free text');
   perform t_assert(r ->> 'derived_status' = 'accepted',
     'the row carries the order summary, and it is the value the event set');
-  perform t_assert(r ->> 'order_code' = order_code('fb215000-0000-4000-8000-00000000000a'),
-    'the row carries the order code the screen shows');
+  perform t_assert(r ->> 'order_code' = current_setting('t215_order_code'),
+    'the row carries the order code the server''s own function gives');
 end $$;
 
 -- 2. the policy the record panel's dropdowns are built from

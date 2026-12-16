@@ -51,7 +51,7 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}T/;
 
 export function AuditRow({ entry }: { entry: AuditEntry }) {
   const { t, locale } = useI18n();
-  const pairs = describeDiff(entry.diff);
+  const pairs = describeDiff(entry.diff, entry.orderCode);
   const known = KNOWN_ACTIONS.includes(entry.action);
   const actor = actorNameOr(entry.actorName, entry.actorId, t('admin.audit.actorUnknown'));
 

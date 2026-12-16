@@ -33,6 +33,8 @@ function entry(id: number, actor: AuditActor, action: string, tableName: string,
     tableName,
     rowId,
     diff,
+    // the demo rows carry no order, so there is no code to show
+    orderCode: null,
     at: insideToday(minutesAgo),
   };
 }

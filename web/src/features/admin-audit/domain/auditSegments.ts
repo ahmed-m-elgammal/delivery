@@ -33,6 +33,22 @@ export interface DiffSegment {
 }
 
 /** The three cost lines 0216 writes into old_payers / new_payers, in its order. */
+export interface DiffPair {
+  key: string;
+  value: string;
+  /** i18n key for a known diff key, null to show the key as it came. */
+  keyLabelKey: string | null;
+  /** i18n key for a known reason code, null to show the value as written. */
+  valueLabelKey: string | null;
+  /**
+   * Present when the value is a list that only makes sense with its parts
+   * named. The screen then renders these instead of [value]: a payer alone
+   * reads "customer, customer, " and a ledger row alone reads as a cut-off
+   * JSON fragment.
+   */
+  segments?: DiffSegment[];
+}
+
 const PAYER_SLOTS = ['delivery_fee', 'food', 'returnable'] as const;
 
 /** A code as the name of something, or as words when no dictionary knows it. */

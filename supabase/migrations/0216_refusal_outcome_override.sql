@@ -120,6 +120,9 @@ begin
             then v_old.food_piasters else 0 end),
       ('customer', v_order.customer_id, 'refusal_food_due',
        case when v_food_payer = 'customer' then v_old.food_piasters else 0 end),
+      -- the platform's own cost, negative as the forward writer writes it
+      ('platform', platform_account_id(), 'refusal_food_due',
+       case when v_food_payer = 'platform' then -v_old.food_piasters else 0 end),
       ('rider', v_rider, 'adjustment',
        case when v_food_payer = 'rider' then v_old.food_piasters else 0 end),
       ('vendor', (select vendor_id from order_parts where id = p_part_id),
@@ -128,6 +131,8 @@ begin
             then v_old.returnable_piasters else 0 end),
       ('customer', v_order.customer_id, 'refusal_food_due',
        case when v_ret_payer = 'customer' then v_old.returnable_piasters else 0 end),
+      ('platform', platform_account_id(), 'refusal_food_due',
+       case when v_ret_payer = 'platform' then -v_old.returnable_piasters else 0 end),
       ('rider', v_rider, 'adjustment',
        case when v_ret_payer = 'rider' then v_old.returnable_piasters else 0 end),
       ('rider', v_rider, 'rider_earning',

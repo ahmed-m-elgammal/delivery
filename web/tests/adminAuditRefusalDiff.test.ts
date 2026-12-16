@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { describeDiff, orderCode } from '../src/features/admin-audit/domain/audit.ts';
+import { describeDiff } from '../src/features/admin-audit/domain/audit.ts';
 
 // The row admin_change_outcome writes (0216:200-208). The money_moved values
 // are the ones the live run produced: customer food -8000, the vendor untouched.
@@ -69,15 +69,18 @@ test('the money_moved key keeps its label, so the row never shows a raw key', ()
   assert.equal(money.keyLabelKey, 'admin.audit.key.money_moved');
 });
 
-test('an id reads as the order code and a short part, never as a UUID', () => {
-  const pairs = describeDiff({
+test('the order prints the code the server gave the row, and a part its short id', () => {
+  const diff = {
     part_id: 'f0000000-1111-4000-8000-000000000002',
     order_id: 'f0000000-1111-4000-8000-000000000003',
-  });
+  };
+  // the feed resolves the code (0219, and order_code is 0134's rule), so the page
+  // prints what it is given and holds no copy of the rule
+  const pairs = describeDiff(diff, 'MK-000323');
   assert.equal(pairs[0]?.value, 'f0000000');
-  assert.equal(pairs[1]?.value, 'MK-F00000');
-  // the rule is order_code (0053:20-23): MK- plus the first six id characters
-  assert.equal(orderCode('f0000000-1111-4000-8000-000000000003'), 'MK-F00000');
+  assert.equal(pairs[1]?.value, 'MK-000323');
+  // with no code from the server the id is shortened, never rebuilt
+  assert.equal(describeDiff(diff)[1]?.value, 'f0000000');
   // a value that is not a uuid is left alone rather than mangled
-  assert.equal(describeDiff({ order_id: 'MK-ABC123' })[0]?.value, 'MK-ABC123');
+  assert.equal(describeDiff({ order_id: 'MK-ABC123' }, 'MK-000323')[0]?.value, 'MK-ABC123');
 });
