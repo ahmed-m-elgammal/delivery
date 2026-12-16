@@ -36,15 +36,28 @@ Business-rule questions keep their own home: section 0 of `docs/rules-v1.md`, an
 
   Answered, 8 Dec 2026. Ali: "Cancelled orders: drop them from the rider figures entirely, so a rider is never credited for an order that was cancelled. Keep them in orders today, but on their own line rather than mixed into the total, so the count is still visible." Built in 0151, merged in #554: `admin_rider_economics` stops counting them, `orders_today` gains `orders_today_cancelled`, and `cash_held` is untouched because it is a balance and not a period figure.
 
-- [ ] **Options on a product: sizes, tastes, choices, add-ons, per-item notes.**
+- [x] **Options on a product: sizes, tastes, choices, add-ons, per-item notes.**
   Task 1.9 sells an item with "options if the spec adds them (none agreed yet, ask before adding)". The Fast study is the evidence for why they are worth having: the live Tanta menu has 7 categories and 61 items, and the sampled item carries 3 sizes and 22 add-ons with Arabic and English names on each. That is the depth the market expects; the cost is a product model, a screen, and the price rules that go with them.
   Settled by: Ali saying whether v1 sells items with options, and if yes, which kinds.
 
+  Built, and Ali was never asked, so the decision is still his even though the work is in. Sizes, choice groups and paid add-ons are in the schema and priced on the server, the vendor's item sheet proposes them through the approval queue (`submit_item_options_edit`, 0171), and an admin approves them like any other menu change. Per-item notes on a line already existed. What is left is not a build: nobody has shown Ali the option editor, and the launch menus are still authored without choices, so the feature is on and unused.
+
 ## Parked work
 
-- [ ] **Vendor renaming, re-categorising and archiving a menu item.**
+- [x] **Vendor renaming, re-categorising and archiving a menu item.**
   The database side is in (0116): a rename, a move to another category, and an archive all go through the same approval queue as a price change, with tests. No vendor screen proposes one yet, so a vendor still cannot ask for it.
   No decision needed. It is a screen to build.
+
+  Done. The menu board proposes all three (`web/src/features/menu-board`): a rename and the preparation switch in the item sheet, a move by dragging a card to another section or through the move dialog, and an archive from the card's actions. Each is one pending row an admin approves, the live item does not move until then, and the card carries a waiting mark in the meantime. One pending change per item at a time, so a vendor that has already queued a price change sees that the next one waits.
+
+- [ ] **A vendor that runs out mid-order has no way to say which item.**
+  The agreed flow (rules-v1 6.3, Q22) is that marking an item unavailable tells the customer and cancels that item after 3 minutes. What exists is the switch alone: it stops the item being ordered again, and nothing touches an order already placed. The vendor's routes are to reject the whole part while no rider is assigned, or to ask Ali to cancel the order. This is the largest gap on the vendor side and `docs/spec-compliance-review-v1.md` carries the same finding.
+
+- [ ] **A vendor cannot tell why it was paid for refused food.**
+  The money side is right: a refused non-returnable part credits the vendor the refused food (`refusal_food_due`, 0024), and the payouts screen counts it as food. Nothing on the vendor side says so. The refusal cancels the part and stamps its lines cancelled (0065), so the day's history shows a cancelled part with no items and counts it as lost, while payouts credits the same order's food. A vendor reading both screens sees one order counted twice, in opposite directions, and neither screen names the reason. No decision needed: the part needs a refused mark the vendor can read, and the history needs to stop calling that food lost.
+
+- [ ] **A vendor cannot add a branch, and cannot move one.**
+  A branch's location and active flag are Marketak's (0051), and the first branch is created with the vendor (0055), so a vendor that opens a second shop has to ask. The schema already allows several branches per vendor with their own hours and preparation time. No decision needed: it is an admin screen and two fields, or a vendor screen with its own approval.
 
 ## Staff sign-in (checked on the test project, 10 Dec 2026)
 

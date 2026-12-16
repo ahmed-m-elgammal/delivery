@@ -1,6 +1,6 @@
 # Marketak (ماركتك) delivery app spec, version 3.1
 
-Product spec for Ali's multi-vendor delivery app in Egypt, built only from what Ali agreed in the Telegram conversation of 2 to 3 Dec 2026. No code has been written.
+Product spec for Ali's multi-vendor delivery app in Egypt, built only from what Ali agreed in the Telegram conversation of 2 to 3 Dec 2026. This file is the record of that agreement and is kept as it was written. The product exists now: `docs/rules-v1.md` carries the same rules with what is built marked on each, `NOT BUILT` where the product does not do it, and the difference named where the build went another way.
 
 **Tags**
 - AGREED: Ali said or confirmed it.
