@@ -1,6 +1,6 @@
 # Marketak (ماركتك) database schema v1 (Postgres on Supabase)
 
-Status: built. This file describes the schema as it stands in `supabase/migrations`, and says so where the build went a different way from the plan. Source of truth for product behavior is `docs/spec-v3.1.md`. Tags: AGREED = Ali said it. MY PICK = proposal, Ali can change it. OPEN = needs Ali. Task numbers refer to `tasks.md`.
+Status: built. The tables below are in `supabase/migrations`, one change per file, applied in order, and `supabase/tests` covers them. This file describes the schema as it stands and stays the design record: where this page and a migration disagree the migration is right and this page is corrected to it, and where a column exists and nothing writes or reads it, the entry says so, because a column nobody uses reads like a feature that works. Source of truth for product behavior is `docs/spec-v3.1.md`. Tags: AGREED = Ali said it. MY PICK = proposal, Ali can change it. OPEN = needs Ali. Task numbers refer to `tasks.md`.
 
 ## 0. Design decisions
 
@@ -84,7 +84,7 @@ Rules: whole-order cancel only, within `cancel_window_min` or until the vendor a
 **order_items**: `id`, `part_id`, `item_id`, `item_name` jsonb, `variant_label` jsonb, `options` jsonb (snapshot of chosen extras and choices with prices), `note`, `quantity` int, `unit_price`, `line_total`, `is_unavailable` bool, `unavailable_at` timestamptz null, `cancelled_at` timestamptz null [column names MY PICK; AGREED behavior: Ali 51969145, an unavailable item is cancelled after 3 minutes, no customer answer]. Weight items add: `ordered_grams`, `final_grams` null, `estimated_total`, `final_total` null, `final_set_by`, `final_set_at`.
 **order_item_price_events** (append only): `order_item_id`, `final_grams`, `final_total`, `actor_id`, `at`. Vendor's final weight and price stand with no approval limit [AGREED]. Order totals and the amount the rider collects are recomputed from final values before delivery. How the price is displayed is OPEN (Q-N).
 
-**refusals**: `id`, `part_id`, `customer_id`, `reason`, `at`. A trigger counts the customer's refusals inside the last `refusal_window_days` (90) and sets `is_flagged` at `refusal_flag_count` (2) [flag count AGREED; rolling window SPEC PICK, delegated by Ali 51980875]; `users.refusal_count` is the count inside the window. A customer who refuses pays the delivery fee [AGREED]. Returnable items: ledger entry `refusal_fee` on the customer account. Non-returnable items: `refusal_fee` plus `refusal_food_due` on the customer account, and a `vendor_food_due` entry so the platform pays the vendor in full [SPEC PICK, delegated by Ali 51980875]. The customer's debt must be zero before a new order; admin waives it with an `adjustment` entry.
+**refusals**: `id`, `part_id`, `customer_id`, `reason`, `at`. A trigger counts the customer's refusals inside the last `refusal_window_days` (90) and sets `is_flagged` at `refusal_flag_count` (2) [flag count AGREED; rolling window SPEC PICK, delegated by Ali 51980875]; `users.refusal_count` is the count inside the window. A customer who refuses pays the delivery fee [AGREED]. Returnable items: ledger entry `refusal_fee` on the customer account. Non-returnable items: `refusal_fee` plus `refusal_food_due` on the customer account, and a matching `refusal_food_due` on the vendor account, so the vendor is owed the refused food whether or not the customer ever pays it [SPEC PICK, delegated by Ali 51980875]. `vendor_food_due` stays the entry a delivered part writes, which is what keeps "this part was delivered" unambiguous in the ledger. The customer's debt must be zero before a new order; waiving it from the dashboard is decided and not built, so today the debt is only cleared by the customer settling it (see `docs/open-items.md`).
 
 ## 6. Riders, shifts and dispatch (tasks 0.22, 0.23, 0.24, 2.3 to 2.12)
 
@@ -106,7 +106,7 @@ The rider side is reached through these functions, not through the tables:
 
 ## 7. Cash ledger (tasks 0.21, 2.9, 2.10, 3.8, 4.9)
 
-**ledger_entries** (append only): `id`, `account_type` (rider, vendor, customer, platform: the platform account is what the commission entry is written against, 0008), `account_id`, `order_id`, `part_id`, `entry_type` (cash_collected, rider_earning, vendor_food_due, platform_fee, refusal_fee, refusal_food_due, settlement, adjustment), `amount` bigint (signed), `settlement_id` null, `reverses_entry_id` null, `note`, `created_by`, `created_at`. Balance = sum of entries. Corrections are reversing entries. No entry carries a shift: a shift's figures are read from `created_at` between its start and end (0187, 0188).
+**ledger_entries** (append only): `id`, `account_type` (rider, vendor, customer, platform: the platform account is what the commission entry is written against, 0008), `account_id`, `order_id`, `part_id`, `entry_type` (cash_collected, rider_earning, vendor_food_due, platform_fee, refusal_fee, refusal_food_due, promo_cost, settlement, adjustment), `amount` bigint (signed), `settlement_id` null, `reverses_entry_id` null, `note`, `created_by`, `created_at`. Balance = sum of entries. Corrections are reversing entries. No entry carries a shift: a shift's figures are read from `created_at` between its start and end (0187, 0188).
 **settlements**: `id`, `account_type`, `account_id`, `amount` (signed: positive is money in, negative is a payout, 0103), `method` (cash or wallet, 0103), `settled_by`, `settled_at`, `note`. Admin settle-up screen [AGREED]. One balance per account, settled whichever way it points (Ali 65401299, docs/rider-money-model-v1.md).
 Written by a server function on delivery and on refusal:
 - Platform-rider delivery: rider owes the cash collected (final totals) minus earnings; vendor is owed the food total [AGREED].
@@ -133,7 +133,7 @@ Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extr
 ## 10. Notifications and audit (tasks 0.17, 1.20)
 
 **notifications**: `id`, `user_id`, `order_id`, `part_id`, `type`, `status_code`, `text_key`, `params` jsonb, `created_at`, `sent_at`, `read_at`, `delivery_state`. The server sends the status code and text key; the app renders localized text [AGREED rule in AGENTS.md].
-**audit_log** (append only): `id`, `actor_id`, `action`, `table_name`, `row_id`, `diff` jsonb, `at`. Written for money, settings, approvals, blocks and role changes.
+**audit_log** (append only): `id`, `actor_id`, `action`, `table_name`, `row_id`, `diff` jsonb, `at`. Written by the admin writes that move money, order status, dispatch, roles or a vendor's state. Settings changes are recorded in `settings_history` instead, and the admin audit page reads both through the `audit_feed` view, which prefixes each table's own id so one page can mix them. Menu approvals and the offers pop-ups write no `audit_log` row, and nothing writes a customer block.
 
 ## 11. Indexes (main ones)
 
