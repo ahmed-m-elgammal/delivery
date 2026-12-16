@@ -41,7 +41,13 @@ const NO_SUCH_BRANCH = '00000000-0000-4000-8000-0000000000ff';
 let failures = 0;
 let pending = 0;
 function report(step: string, ok: boolean, observed: string) {
-  if (!ok) failures += 1;
+  if (!ok) {
+    failures += 1;
+    // A GitHub annotation can be read without a token and the run log cannot, so
+    // a red nightly names the step that failed rather than only the job. An
+    // annotation is one line, so any newline a message carries is flattened.
+    console.log(`::error title=cycle step::${step} - ${observed}`.replace(/\r?\n/g, ' '));
+  }
   console.log(`${ok ? 'PASS' : 'FAIL'} | ${step} | ${observed}`);
 }
 function later(step: string, why: string) {
