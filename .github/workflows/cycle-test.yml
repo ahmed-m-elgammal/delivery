@@ -1,12 +1,26 @@
 name: Menu cycle test
 on:
-  # Manual only. It needs migrations 0031 and 0032 applied to the test project,
-  # which happens when they reach main, so it never runs on a pull request.
+  # It needs migrations 0031 and 0032 applied to the test project, which happens
+  # when they reach main, so it never runs on a pull request.
+  #
+  # Nightly, first of the two cycles: 00:00 UTC is 02:00 in Cairo (UTC+2, no
+  # daylight saving), and the dashboards cycle follows an hour later. Both write
+  # to the same test project, so they are staggered rather than racing - one
+  # deleting its fixtures under the other would fail a run for no reason.
+  # workflow_dispatch is unchanged: a hand-run is how a change to this file is
+  # proved, because a wrong cron expression is ignored silently.
+  schedule:
+    - cron: '0 0 * * *'
   workflow_dispatch:
 jobs:
   cycle:
     # Writes only the Pizza Corner test vendor's rows in the test project.
     runs-on: ubuntu-latest
+    # a failed nightly opens one issue, a green one closes it (job level, so the
+    # rest of the repository keeps its permissions)
+    permissions:
+      contents: read
+      issues: write
     timeout-minutes: 15
     # serialised with every other job on the test project (see ci.yml)
     concurrency:
@@ -34,3 +48,29 @@ jobs:
       - name: run the cycle
         working-directory: web
         run: node scripts/cycle-test.mts
+      # The run log needs a token to read and the annotations do not, so a red
+      # nightly says which step failed rather than only that the job did.
+      - name: report a nightly failure as one issue
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create nightly-cycle --force \
+            --description "A nightly cycle on the test project is red" --color B60205
+          open=$(gh issue list --label nightly-cycle --state open --json number -q '.[0].number')
+          if [ -z "$open" ]; then
+            gh issue create --label nightly-cycle \
+              --title "Nightly cycle red: menu cycle" \
+              --body "The menu cycle failed on $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (commit $GITHUB_SHA). The failing steps are named in that run's annotations. This issue is reused: the next green nightly closes it."
+          else
+            gh issue comment "$open" --body "Still red on $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (commit $GITHUB_SHA)."
+          fi
+      - name: close the nightly issue when it is green again
+        if: success() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          open=$(gh issue list --label nightly-cycle --state open --json number -q '.[0].number')
+          if [ -n "$open" ]; then
+            gh issue close "$open" --comment "Green again on $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (commit $GITHUB_SHA)."
+          fi

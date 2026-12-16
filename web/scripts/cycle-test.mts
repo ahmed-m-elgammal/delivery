@@ -22,7 +22,13 @@ const SHEET = new URL('../tests/fixtures/menus/pizzacorner.csv', import.meta.url
 
 let failures = 0;
 function report(step: string, ok: boolean, observed: string) {
-  if (!ok) failures += 1;
+  if (!ok) {
+    failures += 1;
+    // A GitHub annotation can be read without a token and the run log cannot, so
+    // a red nightly names the step that failed rather than only the job. An
+    // annotation is one line, so any newline a message carries is flattened.
+    console.log(`::error title=cycle step::${step} - ${observed}`.replace(/\r?\n/g, ' '));
+  }
   console.log(`${ok ? 'PASS' : 'FAIL'} | ${step} | ${observed}`);
 }
 const fresh = (): SupabaseClient => createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
