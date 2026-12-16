@@ -5,8 +5,6 @@ import 'package:orders/orders_testing.dart';
 import 'order_tracking_test_support.dart';
 
 void main() {
-  final placedAt = DateTime(2025, 12, 3, 20);
-
   group('help links (rules-v1 6.2)', () {
     test('nothing until the support number is configured', () {
       final support = trackingDetail([
