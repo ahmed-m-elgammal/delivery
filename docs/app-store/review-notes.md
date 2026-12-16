@@ -29,7 +29,7 @@ reviewer arrives as a brand-new customer, which is the real first-run experience
 
 ## Notes for Review
 
-The field takes up to 4000 bytes. The text below is `3990` bytes as written,
+The field takes up to 4000 bytes. The text below is `3913` bytes as written,
 including the `<PLACEHOLDER>` lines, which must be replaced before submitting.
 
 ```
@@ -45,17 +45,16 @@ GETTING IN
 - There is no email and password sign-in. Sign in with Apple (or Google) is the
   only way in, and your own Apple ID is the right account: it creates an ordinary
   customer account with no history.
-- We cannot supply a demo account: there is no password to supply. Nothing on
-  the account is pre-filled.
+- We cannot supply a demo account: there is no password to supply.
 
 SERVICE AREA, ADDRESS, AND PLACING AN ORDER
-- The service area is the city of El Arish. The map opens centred on El Arish
-  wherever you are: move the map until the pin sits on a street in El Arish and
-  confirm. The address line needs at least one letter (a street or building
-  name), and the phone number can be any 7 to 15 digits, so any number you can
-  type is accepted.
+- The service area is the city of El Arish. The map opens where your phone is,
+  and says so when it has no point. Move the pin to a street in El Arish and
+  confirm. A sample address inside the area: 12 El Salam St, building 14, El
+  Arish, any 11-digit phone. The line needs one letter; the phone 7 to 15
+  digits.
 - Choose a shop shown as Open. Opening hours are El Arish time (EET, UTC+2). A
-  closed shop cannot be ordered from, and the app says so.
+  closed shop cannot be ordered from.
 - At checkout the app asks for your name and mobile number if missing; fill them
   in and the order goes through.
 - Payment is cash only: no card entry, no wallet, no in-app purchase anywhere.
