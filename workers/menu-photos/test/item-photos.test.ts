@@ -122,7 +122,8 @@ test('a stranger, a staff member of two vendors, a wrong type and an oversized p
   staff = [];
   assert.equal((await post('good', new Uint8Array([1]))).status, 403);
   staff = [VENDOR, OTHER];
-  assert.equal((await post('good', new Uint8Array([1]))).status, 403);
+  // staff of two with no store named is a 400 the dashboard can fix, not a 403
+  assert.equal((await post('good', new Uint8Array([1]))).status, 400);
   staff = [VENDOR];
   assert.equal((await post('good', new Uint8Array([1]), 'application/pdf')).status, 415);
   assert.equal((await post('good', new Uint8Array(0))).status, 400);

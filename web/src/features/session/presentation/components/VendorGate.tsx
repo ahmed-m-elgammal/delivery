@@ -8,6 +8,7 @@ import { isLoginPath, isResetPath } from '@/features/auth/domain/auth';
 import { authRepository } from '@/features/auth/data/auth-repository';
 import { useI18n } from '@/i18n';
 import { useVendorIdentity } from '../VendorSessionProvider';
+import { StoreChooser } from './StoreChooser';
 import gate from './vendor-gate.module.css';
 
 const isAdminPath = (pathname: string) => pathname === '/admin' || pathname.startsWith('/admin/');
@@ -24,6 +25,10 @@ export function VendorGate({ children }: { children: ReactNode }) {
 
   if (isLoginPath(pathname) || isResetPath(pathname) || isAdminPath(pathname) || status === 'ready') return <>{children}</>;
   if (status === 'loading') return <div className={gate.page}>{t('common.loading')}</div>;
+  // more than one store and none chosen: ask, with the stores as buttons. This
+  // is what makes the gateway's vendor_required answer something a person can
+  // act on rather than a dead end.
+  if (status === 'choosing') return <StoreChooser />;
 
   const signOut = () => {
     void authRepository

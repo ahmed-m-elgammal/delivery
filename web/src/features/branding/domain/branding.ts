@@ -46,7 +46,8 @@ export type BrandingFailure =
   | 'notConnected'
   | 'noSession'
   | 'noVendor'
-  | 'manyVendors'
+  | 'chooseStore'
+  | 'notYourStore'
   | 'tooLarge'
   | 'badType'
   | 'failed';

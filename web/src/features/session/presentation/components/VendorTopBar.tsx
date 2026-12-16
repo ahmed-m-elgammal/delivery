@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
 import { avatarSeed } from '@/components/ui/person-initials';
 import { Pill } from '@/components/ui/Pill';
-import { IconGlobe, IconMore, IconVolume, IconVolumeOff } from '@/components/ui/icons';
+import { IconCheck, IconChevronDown, IconGlobe, IconMore, IconStore, IconVolume, IconVolumeOff } from '@/components/ui/icons';
 import { PAUSE_CHOICES } from '@/features/branch/domain/branch-status';
 import { useBranchStatus } from '@/features/hours/presentation/BranchStatusProvider';
 import { useInstallPrompt } from '@/features/pwa/presentation/useInstallPrompt';
@@ -27,25 +27,29 @@ interface VendorTopBarProps {
  */
 export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProps) {
   const { t, locale, toggleLocale } = useI18n();
-  const { vendor, soundEnabled } = session;
+  const { vendor, soundEnabled, stores, storeId, chooseStore } = session;
   const branch = useBranchStatus();
   const installer = useInstallPrompt();
   const [menuOpen, setMenuOpen] = useState(false);
   const [pauseOpen, setPauseOpen] = useState(false);
+  const [storeOpen, setStoreOpen] = useState(false);
   const menuRoot = useRef<HTMLDivElement>(null);
   const pauseRoot = useRef<HTMLDivElement>(null);
+  const storeRoot = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!menuOpen && !pauseOpen) return undefined;
+    if (!menuOpen && !pauseOpen && !storeOpen) return undefined;
     const onPointer = (event: PointerEvent) => {
       const target = event.target as Node;
       if (!menuRoot.current?.contains(target)) setMenuOpen(false);
       if (!pauseRoot.current?.contains(target)) setPauseOpen(false);
+      if (!storeRoot.current?.contains(target)) setStoreOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       setMenuOpen(false);
       setPauseOpen(false);
+      setStoreOpen(false);
     };
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
@@ -53,7 +57,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('keydown', onKey);
     };
-  }, [menuOpen, pauseOpen]);
+  }, [menuOpen, pauseOpen, storeOpen]);
 
   const vendorName = vendor ? (locale === 'ar' ? vendor.nameAr : vendor.nameEn) : t('session.adminName');
   // On a phone the bar shows the branch, which is the half of the identity the
@@ -103,6 +107,54 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
       </div>
 
       <div className={topbar.controls}>
+        {/* A login that covers one store has nothing to switch, so it sees
+            nothing: this only appears where the choice is real. Picking a store
+            re-reads every screen, because the choice is what they all read. */}
+        {stores.length > 1 ? (
+          <div className={topbar.menuRoot} ref={storeRoot}>
+            <button
+              type="button"
+              className={topbar.iconButton}
+              aria-haspopup="menu"
+              aria-expanded={storeOpen}
+              aria-label={t('topbar.switchStore')}
+              title={t('topbar.switchStore')}
+              onClick={() => setStoreOpen((value) => !value)}
+            >
+              <IconStore size="sm" />
+              <span className={topbar.iconButtonText}>{t('topbar.switchStore')}</span>
+              <IconChevronDown size="sm" />
+            </button>
+            {storeOpen ? (
+              <div className={topbar.scrim} aria-hidden="true" onClick={() => setStoreOpen(false)} />
+            ) : null}
+            {storeOpen ? (
+              <ul className={topbar.menu} role="menu">
+                {stores.map((store) => {
+                  const name = (locale === 'ar' ? store.nameAr : store.nameEn) || store.nameEn || store.nameAr;
+                  const acting = store.id === storeId;
+                  return (
+                    <li key={store.id} role="none">
+                      <button
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={acting}
+                        className={topbar.menuItem}
+                        onClick={() => {
+                          setStoreOpen(false);
+                          if (!acting) chooseStore(store.id);
+                        }}
+                      >
+                        {acting ? <IconCheck size="sm" /> : <span className={topbar.menuSpacer} />}
+                        <span>{name}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
         {/* an open branch prints nothing on a phone: the pill that says
             "normal" costs a row and teaches the vendor to ignore it */}
         <div className={`${topbar.stateGroup} ${status.quiet ? topbar.stateGroupQuiet : ''}`}>

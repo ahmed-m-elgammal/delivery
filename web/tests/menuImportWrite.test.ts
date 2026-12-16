@@ -8,6 +8,7 @@ import {
   ImportWriteError,
   createSupabaseMenuImportRepository,
 } from '../src/features/menu-import/data/menu-import-repository.ts';
+import { setActingStoreId } from '../src/features/session/data/acting-store.ts';
 
 const SHEET = [
   'name_ar,name_en,category,size,price,in_stock',
@@ -109,12 +110,13 @@ test('submit skips items that are live under their category', async () => {
   assert.deepEqual(await repo.submit(products()), { sent: 1, alreadyThere: 1 });
 });
 
-test('submit filters the staff row by user and refuses to guess between two restaurants', async () => {
+test('submit filters the staff row by user and asks rather than guessing between two stores', async () => {
   const calls: Call[] = [];
+  setActingStoreId(null);
   const repo = createSupabaseMenuImportRepository(fakeClient({ staff: [{ vendor_id: 'v1' }, { vendor_id: 'v2' }] }, calls));
   await assert.rejects(
     () => repo.submit(products()),
-    (error: unknown) => error instanceof ImportWriteError && error.code === 'manyVendors',
+    (error: unknown) => error instanceof ImportWriteError && error.code === 'chooseStore',
   );
   assert.equal(calls.filter((c) => c.op === 'insert').length, 0);
   assert.deepEqual(
@@ -136,4 +138,35 @@ test('submit fails with a code and writes nothing: no session, no vendor, insert
   assert.equal((await code({ user: false })).code, 'noSession');
   assert.equal((await code({ staff: [] })).code, 'noVendor');
   assert.equal((await code({ staff: [{ vendor_id: 'v1' }], insertError: true })).code, 'failed');
+});
+
+test('the store the dashboard is acting for is the store the sheet is queued on', async () => {
+  const calls: Call[] = [];
+  const staff = [{ vendor_id: 'v1' }, { vendor_id: 'v2' }];
+  try {
+    setActingStoreId('v2');
+    const repo = createSupabaseMenuImportRepository(fakeClient({ staff }, calls));
+    await repo.submit(products());
+    const inserted = calls.filter((c) => c.op === 'insert');
+    assert.equal(inserted.length, 1);
+    const rows = inserted[0].arg as Array<{ vendor_id: string }>;
+    assert.deepEqual([...new Set(rows.map((row) => row.vendor_id))], ['v2']);
+  } finally {
+    setActingStoreId(null);
+  }
+});
+
+test('a store the login is not staff of is refused, never written to', async () => {
+  const calls: Call[] = [];
+  try {
+    setActingStoreId('v9');
+    const repo = createSupabaseMenuImportRepository(fakeClient({ staff: [{ vendor_id: 'v1' }] }, calls));
+    await assert.rejects(
+      () => repo.submit(products()),
+      (error: unknown) => error instanceof ImportWriteError && error.code === 'notYourStore',
+    );
+    assert.equal(calls.filter((c) => c.op === 'insert').length, 0);
+  } finally {
+    setActingStoreId(null);
+  }
 });

@@ -135,13 +135,13 @@ test('no token or a bad token is refused before anything is stored or sent to th
   assert.equal(aiCalls.length, 0);
 });
 
-test('signed in but not restaurant staff, or staff of two restaurants, is refused', async () => {
+test('signed in but not restaurant staff is refused, and staff of two is asked which one', async () => {
   staff = [];
   assert.equal((await post('good', new Uint8Array([1]))).status, 403);
   staff = [VENDOR, OTHER];
   const many = await post('good', new Uint8Array([1]));
-  assert.equal(many.status, 403);
-  assert.equal(((await many.json()) as { error: string }).error, 'many_vendors');
+  assert.equal(many.status, 400);
+  assert.equal(((await many.json()) as { error: string }).error, 'vendor_required');
   assert.equal(stored.size, 0);
 });
 

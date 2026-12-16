@@ -1,10 +1,13 @@
 // The browser's only way to the menu photo gateway (workers/menu-photos). It
 // sends the photo with the vendor's own sign-in; the gateway holds every secret.
+import { actingStoreId } from '../../session/data/acting-store.ts';
+
 export type GatewayFailure =
   | 'notConnected'
   | 'noSession'
   | 'noVendor'
-  | 'manyVendors'
+  | 'chooseStore'
+  | 'notYourStore'
   | 'tooLarge'
   | 'badType'
   | 'unreadable'
@@ -33,7 +36,8 @@ export interface PhotoGateway {
 const BY_ERROR: Record<string, GatewayFailure> = {
   unauthorized: 'noSession',
   no_vendor: 'noVendor',
-  many_vendors: 'manyVendors',
+  vendor_required: 'chooseStore',
+  not_your_vendor: 'notYourStore',
   image_too_large: 'tooLarge',
   unsupported_image_type: 'badType',
   // A spent Workers AI allowance. Without this line it falls through to
@@ -46,6 +50,9 @@ export function createPhotoGateway(
   baseUrl: string,
   accessToken: () => Promise<string | null>,
   send: typeof fetch = fetch,
+  // the store the dashboard is acting for; the gateway checks it against this
+  // login's own memberships
+  storeId: () => string | null = actingStoreId,
 ): PhotoGateway {
   const base = baseUrl.replace(/\/+$/, '');
   return {
@@ -61,9 +68,14 @@ export function createPhotoGateway(
     async upload(photo) {
       const token = await accessToken();
       if (!token) throw new GatewayError('noSession');
+      const store = storeId();
       const response = await send(`${base}/photos`, {
         method: 'POST',
-        headers: { authorization: `Bearer ${token}`, 'content-type': photo.type },
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': photo.type,
+          ...(store ? { 'x-vendor-id': store } : {}),
+        },
         body: photo,
       }).catch(() => null);
       if (!response) throw new GatewayError('failed');

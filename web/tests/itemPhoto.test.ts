@@ -116,6 +116,18 @@ test('the upload goes to the item route with the vendor own sign-in and answers 
   ]);
 });
 
+test('the upload names the store the dashboard is acting for, and names none when there is none', async () => {
+  const headers: Array<string | null> = [];
+  const capture = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    headers.push(new Headers(init?.headers).get('x-vendor-id'));
+    return Response.json({ kind: 'item', key: KEY, used_uploads: 1, ceiling_uploads: 60 });
+  }) as typeof fetch;
+  await createItemPhotoGateway('https://photos.test', async () => 'token', capture, () => VENDOR).upload(new Blob(['x'], { type: 'image/jpeg' }));
+  // a single-store login sends no header at all, exactly as before
+  await createItemPhotoGateway('https://photos.test', async () => 'token', capture, () => null).upload(new Blob(['x'], { type: 'image/jpeg' }));
+  assert.deepEqual(headers, [VENDOR, null]);
+});
+
 test('a spent day, a wrong type and a stranger each reach the screen as their own code', async () => {
   const failure = (status: number, body: unknown) =>
     createItemPhotoGateway('https://photos.test', async () => 'token', (async () =>
@@ -123,7 +135,10 @@ test('a spent day, a wrong type and a stranger each reach the screen as their ow
   await assert.rejects(failure(429, { error: 'item_photo_quota' }).upload(new Blob(['x'])), (error: ItemPhotoGatewayError) => error.code === 'quota');
   await assert.rejects(failure(415, { error: 'unsupported_image_type' }).upload(new Blob(['x'])), (error: ItemPhotoGatewayError) => error.code === 'badType');
   await assert.rejects(failure(401, { error: 'unauthorized' }).upload(new Blob(['x'])), (error: ItemPhotoGatewayError) => error.code === 'noSession');
-  await assert.rejects(failure(403, { error: 'many_vendors' }).upload(new Blob(['x'])), (error: ItemPhotoGatewayError) => error.code === 'manyVendors');
+  // a login that covers two stores and named none, and one naming a store that
+  // is not theirs: two answers the screen must tell apart, so it can ask
+  await assert.rejects(failure(400, { error: 'vendor_required' }).upload(new Blob(['x'])), (error: ItemPhotoGatewayError) => error.code === 'chooseStore');
+  await assert.rejects(failure(403, { error: 'not_your_vendor' }).upload(new Blob(['x'])), (error: ItemPhotoGatewayError) => error.code === 'notYourStore');
   // an answer with no key is not a stored picture, whatever the status said
   await assert.rejects(failure(200, { kind: 'item' }).upload(new Blob(['x'])), (error: ItemPhotoGatewayError) => error.code === 'failed');
 });

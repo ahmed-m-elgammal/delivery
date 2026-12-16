@@ -221,3 +221,9 @@
     background: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
   }
 }
+
+/* keeps the ticked row's label in line with the others, so the list does not
+   jump sideways when a store is the acting one */
+.menuSpacer {
+  width: var(--icon-size-sm);
+}

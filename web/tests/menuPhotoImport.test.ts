@@ -87,7 +87,8 @@ test('the gateway call sends the vendor token and the photo, and maps refusals t
   assert.deepEqual(seen, [{ url: 'https://g.test/photos', auth: 'Bearer tok', type: 'image/jpeg' }]);
 
   for (const [error, status, code] of [
-    ['many_vendors', 403, 'manyVendors'],
+    ['vendor_required', 400, 'chooseStore'],
+    ['not_your_vendor', 403, 'notYourStore'],
     ['no_vendor', 403, 'noVendor'],
     ['image_too_large', 413, 'tooLarge'],
     ['quota', 429, 'quota'],
@@ -120,7 +121,7 @@ test('every failure the gateway can report has its own sentence in both language
   const { arPhoto } = await import('../src/i18n/ar-photo.ts');
   const { enPhoto } = await import('../src/i18n/en-photo.ts');
   const codes = [
-    'notConnected', 'noSession', 'noVendor', 'manyVendors',
+    'notConnected', 'noSession', 'noVendor', 'chooseStore', 'notYourStore',
     'tooLarge', 'badType', 'unreadable', 'quota', 'failed',
   ];
   for (const code of codes) {
