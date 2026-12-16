@@ -77,6 +77,27 @@ select t_assert((select count(*) from audit_feed
   where id = 'settings:' || (select id from fe16_setting)::text) = 1,
   'one change is one row: the union does not repeat it');
 
+-- 0200: a save that leaves the value alone is not a change. update_settings
+-- skips one itself; a writer that does not skip is what put a row with the same
+-- before and after in the trail, which reads as an edit nobody made.
+reset role;
+update settings set value = value where key = 'commission_pct';
+select t_assert((select count(*) from settings_history
+  where key = 'commission_pct' and id > (select id from fe16_before)) = 1,
+  'an update that leaves the value alone writes no second row');
+
+-- 0200: a write that does not name an actor records the session that made it,
+-- so a settings change never reads as nobody's
+select set_config('request.jwt.claims', '{"sub":"fe160000-0000-4000-8000-000000000001"}', false);
+update settings
+   set value = to_jsonb(case when value = to_jsonb(2600) then 2700 else 2600 end),
+       updated_by = null
+ where key = 'base_delivery_fee';
+select t_assert((select changed_by from settings_history
+  where key = 'base_delivery_fee' order by id desc limit 1)
+  = 'fe160000-0000-4000-8000-000000000001',
+  'a write that names no actor records the session that made it');
+
 -- a customer reads nothing through the view: both tables are admin-only
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe160000-0000-4000-8000-000000000002"}', false);
