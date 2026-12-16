@@ -18,7 +18,14 @@ class RiderRequestViewModel extends ChangeNotifier {
     required RiderRequestRepository repository,
     RiderCodeRedeemer? codes,
   }) : _repository = repository,
-       _codes = codes ?? (repository is RiderCodeRedeemer ? repository : null);
+       // the cast is what the type system needs, not the runtime: promotion
+       // cannot reach here because RiderCodeRedeemer is not a subtype of
+       // RiderRequestRepository, they are two interfaces one class implements
+       _codes =
+           codes ??
+           (repository is RiderCodeRedeemer
+               ? repository as RiderCodeRedeemer
+               : null);
 
   final RiderRequestRepository _repository;
 
