@@ -90,6 +90,13 @@ class _Gateway implements OrdersGateway {
   Future<List<Map<String, dynamic>>> statusSteps() async => const [];
 
   @override
+  Future<Map<String, dynamic>> orderEstimate(String orderId) async => {
+    'minutes': null,
+    'en': null,
+    'ar': null,
+  };
+
+  @override
   Future<Map<String, dynamic>> publicSettings(List<String> keys) async =>
       const {};
 

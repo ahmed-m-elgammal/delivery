@@ -173,9 +173,11 @@ The spec review (PR 588, read only at `ddf2c581`) checked the app against `docs/
   `freeCancelNote` says "Free cancel for 5 minutes, or until the vendor accepts." (`packages/cart/lib/l10n/cart_localizations_en.dart:55-56`, Arabic twin beside it) while the window is the `cancel_window_min` setting (`supabase/migrations/0010_settings.sql:70`) and the tracking screen does read the real value (`packages/orders/lib/src/domain/order_tracking.dart:186`). The checkout line also does not mention the scheduled cutoff that will apply once scheduled orders exist.
   A correct fix has to render the setting in both languages and cover the scheduled case. Rule 2 and Rule 5 are the rules it breaks.
 
-- [ ] **11. The estimate line never appears.**
+- [x] **11. The estimate line never appears.**
   Q-J defines "about X min" as preparation plus travel time, and `eta_speed_kmh` is seeded (`supabase/migrations/0010_settings.sql:78`) with no reader, so no ETA is ever computed and the tracking screen drops the line (`packages/orders/lib/src/domain/order_tracking.dart:174-180`). A tasks-level miss rather than a spec breach: it is not in spec v3.1 itself.
   A correct fix has to compute the estimate on the server and send it, so the screen has something to show.
+
+  Done, 16 Dec 2026, in `0220`: `order_estimate` computes preparation plus travel from `eta_speed_kmh` and `distance_factor` - the same straight line and the same factor the fee already uses - and renders "about X min" in both languages. The tracking screen prints the server's sentence, and still draws no line at all when there is nothing to estimate (no speed setting, no pin, no bag still moving). `eta_speed_kmh` comes off the not-live list and the dashboard stops marking it as not live. Learning travel times from delivered orders is still open, and still needs the orders (`docs/map-future-work-v1.md`).
 
 - [ ] **12. The cart adds up the total itself.**
   The checkout total is assembled in the app as items + delivery - discount (`packages/cart/lib/src/presentation/cart_view_model.dart:181-182`), and when no quote is in hand the delivery fee falls back to the vendor card's base fee (`:167-172`), which is only the true fee in flat mode. Every input comes from the server, so this is not the Fast defect, but it breaks the rule written in this file under the Fast study: the screen renders the server's figure and does no arithmetic of its own.

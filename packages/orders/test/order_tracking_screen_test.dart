@@ -41,7 +41,7 @@ OrderTrackingDetail _detail(List<OrderPartTracking> parts, {String? number}) =>
       vendorCount: parts.length,
       itemCount: parts.length,
       totalPiasters: 3000,
-      etaEn: 'about 25 min',
+      etaEn: 'About 25 min',
       etaAr: 'حوالي 25 دقيقة',
       parts: parts,
       cancelWindowMin: 5,
@@ -236,7 +236,7 @@ void main() {
     );
     await _pump(t, repo);
     expect(find.text('Estimated time'), findsNothing);
-    expect(find.textContaining('about 25 min'), findsNothing);
+    expect(find.textContaining('About 25 min'), findsNothing);
   });
 
   testWidgets('one part still moving keeps the estimate', (t) async {

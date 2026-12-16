@@ -73,6 +73,8 @@ Compute travel from delivered orders once there are enough of them (placed at to
 
 The screen already omits the line when the backend sends nothing. That is the right behaviour and it should stay: an invented estimate is worse than no estimate.
 
+**Built, 16 Dec 2026.** The flat per-kilometre figure is in `0220` as `order_estimate`: preparation counted down from `vendor_branches.prep_time_min` (and ended by `ready_at`), plus straight-line distance times `distance_factor` divided by `eta_speed_kmh`, with the slowest bag deciding a multi-vendor order. It renders "about X min" in both languages, and answers with nothing - so the screen draws no line - when there is no speed setting, no pin, or nothing still moving. Learning travel times from delivered orders is still the next step, and still waits on the orders.
+
 ### A building-entrance photo on the saved address
 
 `addresses` has label, line, phone, location and default, and no picture (`0002`). A photo of the entrance is what turns "3rd floor, above the pharmacy" into a delivery that lands.

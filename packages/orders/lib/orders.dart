@@ -4,6 +4,7 @@
 library;
 
 export 'l10n/orders_localizations.dart';
+export 'src/data/orders_diagnostics.dart';
 export 'src/data/orders_gateway.dart';
 export 'src/data/orders_mapper.dart';
 export 'src/data/supabase_order_placement.dart';
@@ -16,6 +17,7 @@ export 'src/domain/cart_quote.dart';
 export 'src/domain/checkout_key.dart';
 export 'src/domain/order_placement.dart';
 export 'src/domain/orders_data.dart';
+export 'src/domain/order_estimate.dart';
 export 'src/domain/order_live_updates.dart';
 export 'src/domain/order_tracking.dart';
 export 'src/domain/orders_repository.dart';
