@@ -76,7 +76,7 @@ OrderTrackingDetail wireframeTracking() {
         itemCount: 2,
         totalPiasters: 16000,
         flow: deliveryFlow,
-        acceptedAt: base.add(const Duration(minutes: 4)),
+        acceptedAt: DateTime(base.year, base.month, base.day, base.hour, 4),
         events: _events(base, {
           'placed': 2,
           'accepted': 4,
@@ -93,7 +93,7 @@ OrderTrackingDetail wireframeTracking() {
         itemCount: 2,
         totalPiasters: 8125,
         flow: deliveryFlow,
-        acceptedAt: base.add(const Duration(minutes: 4)),
+        acceptedAt: DateTime(base.year, base.month, base.day, base.hour, 4),
         events: _events(base, {
           'placed': 2,
           'accepted': 4,
