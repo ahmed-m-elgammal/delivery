@@ -57,8 +57,18 @@ multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (sta
 - Cash on delivery only. No online payment code in v1.
 - No medicine or prescription items.
 - Guests can browse but cannot order. New users cannot order until the profile is complete.
-- Sign-in is Google or Apple only.
-- Driver mode is off for everyone until Ali approves the account in the admin dashboard. Rider accounts are created only by Ali.
+- Sign-in in the app is Google or Apple only. The two web dashboards are the
+  exception and sign in with an email address and a password: staff accounts are
+  created in Supabase Authentication and get their `public.users` row on the
+  sign-in (`supabase/migrations/0191_profile_row_on_every_sign_in.sql`). An admin
+  is a `user_roles` row granted by an existing admin, never an address or a
+  domain.
+- Driver mode is off for everyone until Ali approves the account in the admin
+  dashboard. The rider role reaches an account three ways, all of them Ali's: he
+  creates the rider from an email on `/admin/riders/`, he approves a request the
+  person sent from the app, or the person redeems an access code he made there
+  (`supabase/migrations/0204_role_codes.sql`). A code grants the rider role and
+  nothing else; no code and no screen can grant admin.
 - No order is ever blocked for being out of range. The customer sees the higher fee before ordering.
 - Order tracking is status steps only. No live rider map for customers.
 - Menu and price edits by vendors go live only after admin approval. Two vendor changes are the exception and go live at
