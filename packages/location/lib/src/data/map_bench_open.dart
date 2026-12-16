@@ -8,7 +8,6 @@ import 'package:pmtiles/pmtiles.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 
-import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
 import 'map_bench.dart';
 
@@ -74,10 +73,11 @@ Future<void> _plainOpen({
 /// assumed, so a reader can see the lookup was cached.
 Future<void> benchPlainOpenThenPhases({
   required String tilesUrl,
+  required LocationFix centre,
   required void Function(String line) log,
 }) async {
   await benchPlainOpen(tilesUrl: tilesUrl, log: log);
-  await benchOpenPhases(tilesUrl: tilesUrl, log: log);
+  await benchOpenPhases(tilesUrl: tilesUrl, centre: centre, log: log);
 }
 
 /// The phases of a connection, then the open through a counting client.
@@ -87,6 +87,7 @@ Future<void> benchPlainOpenThenPhases({
 /// client is reused for the first screen's tiles after it.
 Future<void> benchOpenPhases({
   required String tilesUrl,
+  required LocationFix centre,
   required void Function(String line) log,
 }) async {
   final uri = Uri.parse(tilesUrl);
@@ -116,7 +117,7 @@ Future<void> benchOpenPhases({
       final tiles = Stopwatch()..start();
       // Issued together, the way the layer asks for its first screen: one
       // round trip per tile in a loop would measure the loop, not the map.
-      final ids = _firstScreen(launchCity);
+      final ids = _firstScreen(centre);
       final results = await Future.wait(
         ids.map((id) => provider.provide(id).then<Object?>((_) => null,
             onError: (Object error) => error)),
@@ -139,12 +140,12 @@ Future<void> benchOpenPhases({
   }
 }
 
-/// The eight z12 tiles the picker's first screen asks for at the launch city.
+/// The eight z12 tiles the picker's first screen asks for at [centre].
 ///
 /// Taken from the committed cold-fast log, not from arithmetic: one frame asks
 /// for columns 2431 to 2433 by rows 1674 to 1675, plus 2432/1673 and
-/// 2432/1676. With the launch city's home tile at 2432/1674 that is two rows
-/// starting at home, and one tile above and one below in the home column.
+/// 2432/1676. With the home tile at 2432/1674 that is two rows starting at
+/// home, and one tile above and one below in the home column.
 List<TileIdentity> _firstScreen(LocationFix centre) {
   final home = tileAt(centre, 12);
   final ids = <TileIdentity>[

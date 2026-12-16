@@ -14,6 +14,9 @@ class _Location implements LocationService {
     calls++;
     return fix;
   }
+
+  @override
+  Future<LocationFix?> lastKnownFix() async => null;
 }
 
 class _Placement implements OrderPlacement {

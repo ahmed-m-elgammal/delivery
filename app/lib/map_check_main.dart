@@ -46,6 +46,12 @@ class _MapCheckAppState extends State<_MapCheckApp> {
   }
 }
 
+/// The point the check build opens the map on, as "lat,lon" from the run
+/// (--dart-define=MAP_CHECK_CENTRE=...). The build names no place itself: a
+/// check that opened on a coordinate written into the code would prove the map
+/// draws at a place nobody chose.
+const _centreText = String.fromEnvironment('MAP_CHECK_CENTRE');
+
 /// The check build has no device permission flow; the map and the credit are
 /// what it is here to show.
 class _NoFix implements LocationService {
@@ -53,6 +59,12 @@ class _NoFix implements LocationService {
 
   @override
   Future<LocationFix?> currentFix() async => null;
+
+  /// The position a phone would already know, which here is the run's own
+  /// point: the picker asks for it on open, exactly as it does on a phone.
+  @override
+  Future<LocationFix?> lastKnownFix() async =>
+      LocationFix.tryParse(_centreText);
 }
 
 /// Opens the picker once and then shows a flat screen for the point that came

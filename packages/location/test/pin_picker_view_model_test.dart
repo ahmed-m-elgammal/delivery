@@ -2,16 +2,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:location/location.dart';
 
 class _FakeService implements LocationService {
-  _FakeService(this.result, {this.throws = false});
+  _FakeService(this.result, {this.throws = false, this.known});
   LocationFix? result;
   final bool throws;
+
+  /// What the phone already knows, without being asked for a fresh fix.
+  final LocationFix? known;
   int calls = 0;
+  int knownCalls = 0;
 
   @override
   Future<LocationFix?> currentFix() async {
     calls++;
     if (throws) throw StateError('no signal');
     return result;
+  }
+
+  @override
+  Future<LocationFix?> lastKnownFix() async {
+    knownCalls++;
+    return known;
   }
 }
 
@@ -116,6 +126,42 @@ void main() {
     expect(vm.located, isTrue);
     vm.clear();
     expect(vm.located, isFalse);
+  });
+
+  test('with no point and no known position there is nothing to open on', () async {
+    final vm = PinPickerViewModel(locationService: _FakeService(null));
+    expect(vm.centre, isNull);
+    await vm.openOnKnownPosition();
+    expect(vm.centre, isNull);
+    expect(vm.pin, isNull);
+  });
+
+  test('the position the phone knows opens the map, and is not a pin', () async {
+    final vm = PinPickerViewModel(
+      locationService: _FakeService(null, known: _arish),
+    );
+    await vm.openOnKnownPosition();
+    expect(vm.centre, _arish);
+    // nothing is chosen: the customer has not confirmed a point
+    expect(vm.pin, isNull);
+    expect(vm.located, isFalse);
+  });
+
+  test('an address point opens the map, so the phone is not asked at all', () async {
+    final service = _FakeService(null, known: _arish);
+    final vm = PinPickerViewModel(locationService: service, initial: _arish);
+    await vm.openOnKnownPosition();
+    expect(vm.centre, _arish);
+    expect(service.knownCalls, 0);
+  });
+
+  test('a known position arriving after dispose does not notify', () async {
+    final vm = PinPickerViewModel(
+      locationService: _FakeService(null, known: _arish),
+    );
+    final pending = vm.openOnKnownPosition();
+    vm.dispose();
+    await pending;
   });
 
   test('a location that fails is not a found location', () async {

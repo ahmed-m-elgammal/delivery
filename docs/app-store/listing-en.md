@@ -20,8 +20,8 @@ Food and shops in El Arish
 ```
 26 characters. Adds the two things the name cannot carry: that restaurants are in
 it too, and where it works. El Arish is the service area named in the app's own
-settings (`service_area_city`, migration 0054) and the city the map opens on
-(`packages/location/lib/src/domain/launch_city.dart`).
+settings (`service_area_city` and `service_area_governorate`, migration 0054),
+which is also the name checkout shows under the delivery address.
 
 If the service area grows past El Arish, this subtitle and the Arabic one are the
 first two fields to change; they are the only place a city is named.

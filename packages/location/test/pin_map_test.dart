@@ -11,6 +11,7 @@ void main() {
         textDirection: TextDirection.ltr,
         child: PinMap(
           pin: null,
+          centre: const LocationFix(latitude: 31.1316, longitude: 33.7984),
           onPinChanged: (_) {},
           tilesUrl: '',
           unavailable: const Text('fallback'),

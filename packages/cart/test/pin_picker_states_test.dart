@@ -13,11 +13,21 @@ import 'package:test_harness/test_harness.dart';
 /// to choose an address, so no map state may be a dead end. The two buttons
 /// under the map work whether or not it was ever drawn, and when it cannot be
 /// drawn at all there is a third way out, back to the address form.
+
+/// The point an address already has, written here as a test's own fixture: the
+/// app no longer names one, so a test that needs a saved point says so itself.
+const _savedPoint = LocationFix(latitude: 31.1316, longitude: 33.7984);
+
 class _FixedLocation implements LocationService {
   const _FixedLocation();
 
   @override
   Future<LocationFix?> currentFix() async =>
+      const LocationFix(latitude: 31.1400, longitude: 33.8100);
+
+  /// A phone that knows where it is opens the map there before anybody taps.
+  @override
+  Future<LocationFix?> lastKnownFix() async =>
       const LocationFix(latitude: 31.1400, longitude: 33.8100);
 }
 
@@ -26,6 +36,21 @@ class _NoFix implements LocationService {
 
   @override
   Future<LocationFix?> currentFix() async => null;
+
+  @override
+  Future<LocationFix?> lastKnownFix() async => null;
+}
+
+/// A phone that already knows where it is: the map opens there without the
+/// customer being asked anything.
+class _KnownPosition implements LocationService {
+  const _KnownPosition();
+
+  @override
+  Future<LocationFix?> currentFix() async => null;
+
+  @override
+  Future<LocationFix?> lastKnownFix() async => _savedPoint;
 }
 
 const _tiles = 'https://tiles.example/planet.pmtiles';
@@ -122,7 +147,7 @@ void main() {
   testWidgets('opening on a point does not claim the location was found', (
     tester,
   ) async {
-    await open(tester, initial: launchCity);
+    await open(tester, initial: _savedPoint);
     expect(find.text('Location found'), findsNothing);
   });
 
@@ -151,5 +176,24 @@ void main() {
     // a wait is not a failure: the escape appears only when the map will not
     expect(find.text('Type the address instead'), findsNothing);
     expect(find.text('Use my current location'), findsOneWidget);
+  });
+
+  testWidgets('with no point at all the picker says so instead of guessing', (
+    tester,
+  ) async {
+    await open(tester, location: const _NoFix());
+    expect(find.text('The map has no point to open on yet.'), findsOneWidget);
+    // no map at a place nobody chose, and the two ways to a point still work
+    expect(find.byType(PinMap), findsNothing);
+    expect(find.text('Use my current location'), findsOneWidget);
+    expect(find.text('Type the address instead'), findsOneWidget);
+  });
+
+  testWidgets('a position the phone already knows opens the map there', (
+    tester,
+  ) async {
+    await open(tester, location: const _KnownPosition());
+    expect(find.text('The map has no point to open on yet.'), findsNothing);
+    expect(find.byType(PinMap), findsOneWidget);
   });
 }

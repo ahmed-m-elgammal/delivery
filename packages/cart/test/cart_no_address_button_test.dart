@@ -44,6 +44,9 @@ class _NeedsAddressPlacement implements OrderPlacement {
 class _NoFix implements LocationService {
   @override
   Future<LocationFix?> currentFix() async => null;
+
+  @override
+  Future<LocationFix?> lastKnownFix() async => null;
 }
 
 /// A no_address refusal once drew two identical "Add a delivery address"

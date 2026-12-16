@@ -8,9 +8,17 @@
   "@checkoutAddressLine": {
     "description": "Fixture delivery address on the cart screen until the location module lands (wireframe 3-checkout)."
   },
-  "checkoutEtaLine": "Arish",
-  "@checkoutEtaLine": {
-    "description": "The city the app serves, shown on checkout when the backend has no setting yet"
+  "serviceAreaLine": "{city}, {governorate}",
+  "@serviceAreaLine": {
+    "description": "The service area under a delivery address: the city and the governorate the dashboard names, joined the way this language joins them.",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "governorate": {
+        "type": "String"
+      }
+    }
   },
   "checkoutNoAddress": "No delivery address yet",
   "@checkoutNoAddress": {

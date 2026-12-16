@@ -485,6 +485,12 @@ abstract class CartLocalizations {
   /// **'The map isn\'t available.'**
   String get pinMapEmptyTitle;
 
+  /// The picker's map with nothing to open on: the address has no point and the phone has not said where it is. It says that instead of opening the map on a place nobody chose.
+  ///
+  /// In en, this message translates to:
+  /// **'The map has no point to open on yet.'**
+  String get pinMapNoPointTitle;
+
   /// The way out of the picker when the map cannot be drawn: it closes the map and goes back to the address form, where the address is typed. Shown only in the empty and failed map states.
   ///
   /// In en, this message translates to:

@@ -45,6 +45,9 @@ class _NewCustomer implements OrderPlacement {
 class _NoFix implements LocationService {
   @override
   Future<LocationFix?> currentFix() async => null;
+
+  @override
+  Future<LocationFix?> lastKnownFix() async => null;
 }
 
 /// Full-content previews of the profile gate in both languages, on the real

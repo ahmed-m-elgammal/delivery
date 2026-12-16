@@ -62,11 +62,12 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
 
   bool get _mapDrawn => _mapStatus == PinMapStatus.ready;
 
-  /// The map will not be drawn this time round: there is no map file, or the
-  /// one there is failed. The wait is not this - a wait that offered its own
-  /// escape would put a button on the bar and take it away again on every
-  /// single open.
+  /// The map will not be drawn this time round: there is no point to open it
+  /// on, there is no map file, or the one there is failed. The wait is not
+  /// this - a wait that offered its own escape would put a button on the bar
+  /// and take it away again on every single open.
   bool get _mapStuck =>
+      _viewModel.centre == null ||
       _mapStatus == PinMapStatus.unavailable ||
       _mapStatus == PinMapStatus.failed;
 
@@ -80,6 +81,10 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
           locationService: widget.locationService,
           initial: widget.initial,
         );
+    // the position the phone already knows, asked for once and without a
+    // dialog, so the map can open on the customer rather than on a place
+    // nobody chose
+    _viewModel.openOnKnownPosition();
   }
 
   @override
@@ -101,6 +106,13 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
   Widget _mapMissing(CartLocalizations l10n) =>
       AppEmptyState(title: l10n.pinMapEmptyTitle);
 
+  /// Nothing to open the map on: the address has no point and the phone has
+  /// not said where it is. One line, on the map's own surface, and the buttons
+  /// under it are the two ways to a point. Opening the map on a place nobody
+  /// chose is the one thing this screen will not do.
+  Widget _noPoint(CartLocalizations l10n) =>
+      AppEmptyState(title: l10n.pinMapNoPointTitle);
+
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
@@ -110,6 +122,7 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
         animation: _viewModel,
         builder: (context, _) {
           final pin = _viewModel.pin;
+          final centre = _viewModel.centre;
           return Column(
             children: [
               // the map ends above the bar, so the credit in its corner is
@@ -118,15 +131,18 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: PinMap(
-                        pin: pin,
-                        onPinChanged: _viewModel.setPin,
-                        onStatus: _onMapStatus,
-                        tilesUrl: widget.tilesUrl,
-                        openArchive: widget.openArchive,
-                        readStyle: widget.readStyle,
-                        unavailable: _mapMissing(l10n),
-                      ),
+                      child: centre == null
+                          ? MapStateSurface(child: _noPoint(l10n))
+                          : PinMap(
+                              pin: pin,
+                              centre: centre,
+                              onPinChanged: _viewModel.setPin,
+                              onStatus: _onMapStatus,
+                              tilesUrl: widget.tilesUrl,
+                              openArchive: widget.openArchive,
+                              readStyle: widget.readStyle,
+                              unavailable: _mapMissing(l10n),
+                            ),
                     ),
                     // the pin is the middle of the map: the map moves under it
                     if (_mapDrawn)
@@ -136,7 +152,8 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
                             child: Transform.translate(
                               offset: const Offset(0, -AppSize.tapTarget / 2),
                               // muted until a point exists: a full-strength
-                              // pin over the launch city would read as chosen
+                              // pin over a point nobody chose would read as
+                              // chosen
                               child: Opacity(
                                 opacity: pin == null ? 0.4 : 1,
                                 child: const Icon(

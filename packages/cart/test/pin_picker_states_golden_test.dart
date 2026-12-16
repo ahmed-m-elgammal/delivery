@@ -17,9 +17,17 @@ import 'package:test_harness/test_harness.dart';
 /// cannot be drawn a third one goes back to the address form. A picture is the
 /// only way to check the first of those, and the assertions below check the
 /// second.
+
+/// The point the picker's screenshots open on, as a test's own fixture: the app
+/// no longer names one, so a test that needs a saved point says so itself.
+const _savedPoint = LocationFix(latitude: 31.1316, longitude: 33.7984);
+
 class _NoFix implements LocationService {
   @override
   Future<LocationFix?> currentFix() async => null;
+
+  @override
+  Future<LocationFix?> lastKnownFix() async => null;
 }
 
 const _tiles = 'https://tiles.example/planet.pmtiles';
@@ -44,7 +52,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = ratio;
     addTearDown(tester.view.reset);
-    final vm = PinPickerViewModel(locationService: _NoFix(), initial: launchCity);
+    final vm = PinPickerViewModel(locationService: _NoFix(), initial: _savedPoint);
     addTearDown(vm.dispose);
     await tester.pumpWidget(
       MaterialApp(

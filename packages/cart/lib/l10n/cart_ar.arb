@@ -129,6 +129,7 @@
   "pinPickerTitle": "اختار عنوانك",
   "pinConfirm": "استخدم النقطة دي",
   "pinMapEmptyTitle": "الخريطة مش متاحة.",
+  "pinMapNoPointTitle": "لسه مفيش نقطة نفتح عليها الخريطة.",
   "pinTypeAddress": "اكتب العنوان بدل كده",
   "locationFound": "تم تحديد موقعك",
   "@locationFound": {

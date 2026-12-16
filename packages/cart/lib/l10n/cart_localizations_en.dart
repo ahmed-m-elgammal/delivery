@@ -233,6 +233,9 @@ class CartLocalizationsEn extends CartLocalizations {
   String get pinMapEmptyTitle => 'The map isn\'t available.';
 
   @override
+  String get pinMapNoPointTitle => 'The map has no point to open on yet.';
+
+  @override
   String get pinTypeAddress => 'Type the address instead';
 
   @override

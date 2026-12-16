@@ -24,8 +24,10 @@ class DeliverToCard extends StatelessWidget {
   /// words.
   final String addressLine;
 
-  /// Already-localized ETA line under the address.
-  final String etaLine;
+  /// The service area under the address, already localized (the city and the
+  /// governorate the backend names); null when it names neither, and the card
+  /// then draws no line rather than a place nobody set.
+  final String? etaLine;
 
   /// The customer's name for the place (Home, Work); null when they left it
   /// blank or there is nothing to name.
@@ -76,13 +78,15 @@ class DeliverToCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 AppBidiText(addressLine, style: theme.titleMedium),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  etaLine,
-                  style: theme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                if (etaLine != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    etaLine!,
+                    style: theme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

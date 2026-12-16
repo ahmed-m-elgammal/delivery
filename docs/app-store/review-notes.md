@@ -130,7 +130,7 @@ No feature is added or changed this way.
 | Guest browsing | 5.1.1(v) usable without login | `Explore as guest` on the login screen; `home_wiring.dart:196` sends a guest to sign-in only from the basket |
 | Sign-in with Apple only | 4.8, and 2.3.1 | `packages/auth/lib/src/data/supabase_auth_gateway.dart` (`_oauth(SocialProvider.apple)`), `login_screen.dart` |
 | No demo account | App Review Information rules | no password sign-in exists to demo |
-| Map opens on El Arish, address line and phone rules | 2.1(a) reviewable | `packages/location/lib/src/domain/launch_city.dart` (31.1316, 33.7984), `pin_map_canvas.dart:100`, `supabase/migrations/0156_address_details.sql` (line needs a letter, phone 7–15 digits) |
+| Map opens on the address's point or the phone's own position, address line and phone rules | 2.1(a) reviewable | `packages/location/lib/src/presentation/pin_picker_view_model.dart` (`centre`: the address's own point, else the position the phone already knows, else no map), `supabase/migrations/0156_address_details.sql` (line needs a letter, phone 7–15 digits) |
 | Shop must be Open | 2.1(a) | `place_order` raises `vendor_closed` (`supabase/migrations/0045_pickup.sql:123`), `vendor_is_open` (0034) |
 | Profile gate at checkout | 2.1(a) | `place_order` raises `profile_incomplete`; `cart_en.arb` "Complete your details" |
 | Real order, cancel until accepted or 5 minutes | 2.1(a), 2.3.1 | `cancel_window` setting (5 min); `freeCancelNote` describes the same rule in the app |
@@ -169,10 +169,13 @@ Checked in the code, not assumed:
 address inside El Arish and place an order end to end, because nothing in the
 flow is gated on where the phone is:
 
-- The pin picker opens on El Arish itself (`launchCity`, 31.1316 / 33.7984, used
-  as the map camera start at `pin_map_canvas.dart:100`). The pin is the centre of
-  the map, so the reviewer pans to a street and confirms. "Use my location" is
-  offered but never required.
+- The pin picker opens on the address's own point when the address has one, and
+  otherwise on the position the phone already knows (`PinPickerViewModel.centre`,
+  `pin_picker_view_model.dart`). With neither it draws an empty state instead of
+  a guessed place, and the two buttons under it take over. The app names no city
+  of its own, so a reviewer outside Egypt pans from where their phone is to a
+  street in the service area and confirms; "Use my location" is offered but
+  never required.
 - `add_address` (0156) accepts any line of 1–200 characters containing a letter,
   and any phone of 7–15 digits once spaces, dashes and a plus are removed. No
   Egyptian number and no Egyptian address format is required.

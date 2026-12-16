@@ -89,7 +89,9 @@ class CartScreen extends StatefulWidget {
 
   /// Already-localized fixture address lines (location module later).
   final String addressLine;
-  final String etaLine;
+
+  /// The area under the address, already localized; null draws no line.
+  final String? etaLine;
 
   /// Test hook; null creates the real view model.
   final CartViewModel? viewModel;

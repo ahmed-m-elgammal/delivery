@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../checkout/pending_promo.dart';
+import '../checkout/service_area.dart';
 import '../legal/legal_wiring.dart';
 import '../profile/app_version.dart';
 import '../profile/last_order_date.dart';
@@ -223,10 +224,11 @@ Widget customerHome(
             initialPromoCode: takePendingPromoCode(),
             addressLine: addressLine,
             support: (contacts: w.support, open: w.onOpenLink),
-            etaLine:
-                w.serviceAreaCity?[Localizations.localeOf(homeContext)
-                    .languageCode] ??
-                AppLocalizations.of(homeContext).checkoutEtaLine,
+            etaLine: serviceAreaLine(
+              w.serviceArea,
+              Localizations.localeOf(homeContext).languageCode,
+              AppLocalizations.of(homeContext),
+            ),
             // replace the cart so Back from tracking lands
             // on home, not on an empty cart
             onTrackOrder: () => Navigator.of(
@@ -263,7 +265,7 @@ class CustomerHomeWiring {
     this.push,
     this.offerPopup,
     this.orderPlacement,
-    this.serviceAreaCity,
+    this.serviceArea,
     this.support = const SupportContacts.none(),
     this.onOpenLink,
   });
@@ -294,7 +296,10 @@ class CustomerHomeWiring {
   final PushService? push;
   final OfferPopupViewModel? offerPopup;
   final OrderPlacement? orderPlacement;
-  final Map<String, String>? serviceAreaCity;
+
+  /// The area the backend says it serves, read once at start; null when it
+  /// names no place, and checkout then draws no area line.
+  final ServiceArea? serviceArea;
 
   /// The support number the order screens offer (rules-v1 6.2); none
   /// configured draws no support control at all.

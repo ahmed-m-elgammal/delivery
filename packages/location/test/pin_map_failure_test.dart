@@ -57,6 +57,7 @@ PinMap _map({
 }) =>
     PinMap(
       pin: null,
+      centre: const LocationFix(latitude: 31.1316, longitude: 33.7984),
       onPinChanged: (_) {},
       unavailable: const Text('fallback'),
       tilesUrl: 'https://tiles.example/planet.pmtiles',

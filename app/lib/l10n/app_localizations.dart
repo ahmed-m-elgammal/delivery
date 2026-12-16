@@ -107,11 +107,11 @@ abstract class AppLocalizations {
   /// **'El Salam St, building 12, floor 3'**
   String get checkoutAddressLine;
 
-  /// The city the app serves, shown on checkout when the backend has no setting yet
+  /// The service area under a delivery address: the city and the governorate the dashboard names, joined the way this language joins them.
   ///
   /// In en, this message translates to:
-  /// **'Arish'**
-  String get checkoutEtaLine;
+  /// **'{city}, {governorate}'**
+  String serviceAreaLine(String city, String governorate);
 
   /// Checkout address line on a configured build when the customer has no saved address.
   ///

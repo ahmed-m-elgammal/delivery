@@ -24,9 +24,16 @@ import 'package:test_harness/test_harness.dart';
 ///     --dart-define=MAP_TILES_URL=https://.../arish.pmtiles
 const _tilesUrl = String.fromEnvironment('MAP_TILES_URL');
 
+/// The position this fake phone already knows. The picker opens the map there,
+/// which is what a tap needs: no map, nothing to tap.
+const _knownPosition = LocationFix(latitude: 31.1316, longitude: 33.7984);
+
 class _NoLocation implements LocationService {
   @override
   Future<LocationFix?> currentFix() async => null;
+
+  @override
+  Future<LocationFix?> lastKnownFix() async => _knownPosition;
 }
 
 class _Placement implements OrderPlacement {

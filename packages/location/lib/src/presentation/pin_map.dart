@@ -60,6 +60,7 @@ class PinMap extends StatefulWidget {
   const PinMap({
     super.key,
     required this.pin,
+    required this.centre,
     required this.onPinChanged,
     required this.unavailable,
     this.tilesUrl = MapEndpoints.tilesUrl,
@@ -73,6 +74,12 @@ class PinMap extends StatefulWidget {
   /// changes it (the customer tapped "use my location", or the picker opened on
   /// a saved point).
   final LocationFix? pin;
+
+  /// Where the map opens when there is no pin yet: the point the address
+  /// already has, or the position the phone already knows. The caller decides
+  /// it, so nothing here names a place; a caller with no point to open on shows
+  /// its own empty state instead of building this map.
+  final LocationFix centre;
 
   /// The point under the middle of the map, as the camera moves.
   final ValueChanged<LocationFix> onPinChanged;
@@ -301,6 +308,7 @@ class _PinMapState extends State<PinMap> {
       source: _load.feed.source(tiles),
       feed: _load.feed,
       pin: widget.pin,
+      centre: widget.centre,
       creditText: LocationLocalizations.of(context).mapAttribution,
       onMapReady: _onMapReady,
       onTap: _onTap,

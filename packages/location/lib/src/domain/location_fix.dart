@@ -4,6 +4,21 @@
 class LocationFix {
   const LocationFix({required this.latitude, required this.longitude});
 
+  /// A point written as "latitude,longitude", as a run's own configuration
+  /// carries it: the map check and the bench builds are told which point to
+  /// open on, and neither of them names one itself. Null when the text is not
+  /// two numbers or the point could not be real, so a run with nothing to
+  /// measure says so instead of measuring a place nobody chose.
+  static LocationFix? tryParse(String text) {
+    final parts = text.split(',');
+    if (parts.length != 2) return null;
+    final latitude = double.tryParse(parts[0].trim());
+    final longitude = double.tryParse(parts[1].trim());
+    if (latitude == null || longitude == null) return null;
+    final fix = LocationFix(latitude: latitude, longitude: longitude);
+    return fix.isUsable ? fix : null;
+  }
+
   final double latitude;
   final double longitude;
 
