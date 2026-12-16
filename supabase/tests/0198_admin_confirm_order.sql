@@ -62,6 +62,13 @@ select t_assert((select call_confirmed_at from orders where id = 'fe203000-0000-
   'the hold is released');
 select t_assert((select call_confirmed_by from orders where id = 'fe203000-0000-4000-8000-000000000001') = 'fe200000-0000-4000-8000-000000000001',
   'and it says who released it');
+-- 0202: the flag comes down with the release, so no reader that asks it alone
+-- still sees a held order - the card's pill, its release action and its
+-- "already closed" wording all read needsConfirmationCall
+select t_assert(not (select needs_confirmation_call from orders where id = 'fe203000-0000-4000-8000-000000000001'),
+  'the released order is no longer waiting on a call');
+select t_assert(not (admin_order_json('fe203000-0000-4000-8000-000000000001') ->> 'needsConfirmationCall')::boolean,
+  'and the card reads it that way: no pill, no release action');
 select t_assert(not (select is_held from order_parts where id = 'fe204000-0000-4000-8000-000000000001'),
   'the 0025 trigger un-held the part, so the vendor can see it again');
 

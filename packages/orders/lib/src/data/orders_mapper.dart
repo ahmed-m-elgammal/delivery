@@ -203,6 +203,7 @@ abstract final class OrdersMapper {
             itemCount: _itemCount([part]),
             totalPiasters: _piasters(part['items_total']),
             flow: flow((part['flow_code'] as String?) ?? '', steps),
+            acceptedAt: _date(part['accepted_at']),
             events: [
               for (final e in events)
                 if (e is Map && e['part_id'] == part['id'])

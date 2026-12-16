@@ -12,6 +12,8 @@ export interface OrdersLink {
   q?: string;
   /** A status code from status_steps. */
   status?: string;
+  /** Only the orders waiting on a confirmation call (0201). */
+  held?: boolean;
 }
 
 const PARAM: Record<keyof OrdersLink, string> = {
@@ -20,6 +22,7 @@ const PARAM: Record<keyof OrdersLink, string> = {
   fulfilment: 'fulfilment',
   q: 'q',
   status: 'status',
+  held: 'held',
 };
 
 /** The orders list, narrowed to what the link names. Empty parts are left out. */
@@ -27,6 +30,12 @@ export function ordersHref(link: OrdersLink): string {
   const params = new URLSearchParams();
   for (const key of Object.keys(PARAM) as Array<keyof OrdersLink>) {
     const value = link[key];
+    // a held link says '1', and only when it is on: a figure that is not about
+    // held orders must not send the reader to a list filtered to them
+    if (typeof value === 'boolean') {
+      if (value) params.set(PARAM[key], '1');
+      continue;
+    }
     if (value !== undefined && value !== '') params.set(PARAM[key], value);
   }
   const query = params.toString();

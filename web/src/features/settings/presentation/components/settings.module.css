@@ -55,6 +55,12 @@
   color: var(--color-text-primary);
 }
 
+.rowValue {
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-chrome-text-muted);
+}
+
 .rowHint {
   color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);

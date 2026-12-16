@@ -70,11 +70,22 @@ export function OrdersFilterBar({
       }
       extraFolded={dayRange}
       trailing={
-        state.searching && !hideClear ? (
-          <Button variant="ghost" onClick={state.clearSearch}>
-            {t('admin.ordersearch.clear')}
+        <>
+          {/* 0201: the orders waiting on a confirmation call. The read takes no
+              other filter, so turning it on clears them. */}
+          <Button
+            variant={state.held ? 'primary' : 'ghost'}
+            aria-pressed={state.held}
+            onClick={() => state.selectHeld(!state.held)}
+          >
+            {t('admin.ordersearch.held')}
           </Button>
-        ) : null
+          {!state.held && state.searching && !hideClear ? (
+            <Button variant="ghost" onClick={state.clearSearch}>
+              {t('admin.ordersearch.clear')}
+            </Button>
+          ) : null}
+        </>
       }
     />
   );

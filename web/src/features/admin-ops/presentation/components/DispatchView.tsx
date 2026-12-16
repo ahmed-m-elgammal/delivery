@@ -116,7 +116,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
 
       {state.stale ? <AppStaleBanner /> : null}
 
-      <StatRow columns={3}>
+      <StatRow columns={4}>
         <StatTile
           label={t('admin.dispatch.parts')}
           value={formatCount(totalParts, locale)}
@@ -126,6 +126,26 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
           label={t('admin.dispatch.unassignedInWindow')}
           value={formatCount(waitingTotal, locale)}
           tone={waitingTotal > 0 ? 'alert' : 'default'}
+        />
+        <StatTile
+          label={t('admin.dispatch.heldOrders')}
+          // The figure and the list share one read (0201): pressing it opens
+          // exactly the orders it counted, however many pages of ordinary
+          // orders sit around them. Null means the read failed, so the tile
+          // shows nothing rather than a number it cannot stand behind.
+          value={
+            gaps.heldOrders === undefined || gaps.heldOrders === null ? (
+              <span className={styles.missingFigure} aria-hidden="true">
+                &mdash;
+              </span>
+            ) : (
+              <DrillLink href={ordersHref({ held: true })}>
+                {formatCount(gaps.heldOrders, locale)}
+              </DrillLink>
+            )
+          }
+          tone={(gaps.heldOrders ?? 0) > 0 ? 'alert' : 'default'}
+          hint={t('admin.dispatch.heldOrdersHint')}
         />
         <StatTile
           label={t('admin.dispatch.ridersAvailable')}

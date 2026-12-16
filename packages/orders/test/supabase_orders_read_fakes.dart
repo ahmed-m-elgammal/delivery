@@ -55,6 +55,7 @@ Map<String, dynamic> _part({
   String vendorEn = 'Abu Tarek',
   String vendorAr = 'أبو طارق',
   List<Map<String, dynamic>> events = const [],
+  String? acceptedAt,
 }) => {
   'id': id,
   'vendor_id': 'v1',
@@ -62,7 +63,7 @@ Map<String, dynamic> _part({
   'status_code': status,
   'items_total': itemsTotal,
   'prep_time_min': 20,
-  'accepted_at': null,
+  'accepted_at': acceptedAt,
   'cancellable_until': null,
   // PostgREST sends the whole vendor row, so the name is nested
   'vendors': {

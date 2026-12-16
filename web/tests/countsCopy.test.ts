@@ -106,18 +106,18 @@ test('the peak hour sentence reads right at every plural boundary in both langua
 
 test('the held orders note reads right at every plural boundary in both languages', () => {
   const expectedAr: Record<number, string> = {
-    0: 'فيه 0 طلب معلّق، ومش داخل في الأرقام دي.',
-    1: 'فيه طلب واحد معلّق، ومش داخل في الأرقام دي.',
-    2: 'فيه طلبين معلقين، ومش داخلين في الأرقام دي.',
-    3: 'فيه 3 طلبات معلقة، ومش داخلة في الأرقام دي.',
-    11: 'فيه 11 طلب معلّق، ومش داخل في الأرقام دي.',
+    0: 'فيه 0 جزء معلّق، ومش داخل في الأرقام دي.',
+    1: 'فيه جزء واحد معلّق، ومش داخل في الأرقام دي.',
+    2: 'فيه جزئين معلقين، ومش داخلين في الأرقام دي.',
+    3: 'فيه 3 أجزاء معلقة، ومش داخلة في الأرقام دي.',
+    11: 'فيه 11 جزء معلّق، ومش داخل في الأرقام دي.',
   };
   const expectedEn: Record<number, string> = {
-    0: 'Held orders: 0. They are left out of these figures.',
-    1: 'Held order: 1. It is left out of these figures.',
-    2: 'Held orders: 2. They are left out of these figures.',
-    3: 'Held orders: 3. They are left out of these figures.',
-    11: 'Held orders: 11. They are left out of these figures.',
+    0: 'Held parts: 0. They are left out of these figures.',
+    1: 'Held part: 1. It is left out of these figures.',
+    2: 'Held parts: 2. They are left out of these figures.',
+    3: 'Held parts: 3. They are left out of these figures.',
+    11: 'Held parts: 11. They are left out of these figures.',
   };
   for (const count of BOUNDARIES) {
     assert.equal(heldCount(ar, 'ar', count), expectedAr[count], `held ar at ${count}`);

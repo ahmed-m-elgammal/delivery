@@ -9,6 +9,7 @@ export const enAdminOrderSearch: Record<string, string> = {
   'admin.ordersearch.kind.delivery': 'Delivery',
   'admin.ordersearch.kind.pickup': 'Pickup',
   'admin.ordersearch.clear': 'Clear search',
+  'admin.ordersearch.held': 'Held for a call',
   'admin.ordersearch.noMatch': 'No orders match',
   'admin.ordersearch.noMatchHint': 'Change or clear the search and filters.',
   'admin.ordersearch.droppedStatus':

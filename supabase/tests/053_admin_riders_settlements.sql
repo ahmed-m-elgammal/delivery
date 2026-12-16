@@ -49,21 +49,6 @@ reset role;
 select t_assert((select status from user_roles where user_id = 'fe580000-0000-4000-8000-000000000002' and role = 'rider') = 'approved',
   'the rider role is approved');
 select t_assert((select count(*) from riders where user_id = 'fe580000-0000-4000-8000-000000000002') = 1, 'one riders row');
-
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000001"}', false);
-select admin_link_rider('fe580000-0000-4000-8000-000000000002', 'fe581000-0000-4000-8000-00000000000a');
-select admin_link_rider('fe580000-0000-4000-8000-000000000002', 'fe581000-0000-4000-8000-00000000000b');
-reset role;
-select t_assert((select count(*) from vendor_riders where rider_id = 'fe580000-0000-4000-8000-000000000002') = 1, 'a rider has one vendor link');
-select t_assert((select vendor_id from riders where user_id = 'fe580000-0000-4000-8000-000000000002') = 'fe581000-0000-4000-8000-00000000000b',
-  'riders.vendor_id follows the link');
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000001"}', false);
-select admin_link_rider('fe580000-0000-4000-8000-000000000002', null);
-select t_assert(t_ms($q$select admin_link_rider('fe580000-0000-4000-8000-000000000004', null)$q$) = 'admin_money:not_a_rider',
-  'a non-rider cannot be linked');
-
 -- driver mode request: approve, revoke
 select t_assert((select (e ->> 'status') from jsonb_array_elements(admin_riders_list()) e
   where e ->> 'user_id' = 'fe580000-0000-4000-8000-000000000005') = 'requested', 'the request shows as requested');
@@ -156,6 +141,55 @@ select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') -> 'rows
 select t_assert(t_ms($q$select vendor_payouts('fe581000-0000-4000-8000-00000000000b')$q$) = 'admin_money:not_your_vendor', 'another vendor refused');
 select t_assert(t_ms($q$select admin_settle('vendor', 'fe581000-0000-4000-8000-00000000000a', 1)$q$) = 'admin_money:not_admin', 'staff cannot settle');
 select t_assert(t_ms($q$select admin_ledger_statement('vendor', 'fe581000-0000-4000-8000-00000000000a')$q$) = 'admin_money:not_admin', 'staff cannot read the admin statement');
+
+-- the no-op block lives here, after the settlement assertions: it leaves rider
+-- …0002 linked to a vendor, and admin_settlement_accounts only lists riders
+-- with no vendor, so the settlement above needs the rider unlinked exactly
+-- as the unlink earlier left it
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000001"}', false);
+select admin_link_rider('fe580000-0000-4000-8000-000000000002', 'fe581000-0000-4000-8000-00000000000a');
+select admin_link_rider('fe580000-0000-4000-8000-000000000002', 'fe581000-0000-4000-8000-00000000000b');
+reset role;
+select t_assert((select count(*) from vendor_riders where rider_id = 'fe580000-0000-4000-8000-000000000002') = 1, 'a rider has one vendor link');
+select t_assert((select vendor_id from riders where user_id = 'fe580000-0000-4000-8000-000000000002') = 'fe581000-0000-4000-8000-00000000000b',
+  'riders.vendor_id follows the link');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000001"}', false);
+select admin_link_rider('fe580000-0000-4000-8000-000000000002', null);
+select t_assert(t_ms($q$select admin_link_rider('fe580000-0000-4000-8000-000000000004', null)$q$) = 'admin_money:not_a_rider',
+  'a non-rider cannot be linked');
+
+-- 0210: every link, relink and unlink is on the trail, and a refused one is not
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_link_rider'
+                    and row_id = 'fe580000-0000-4000-8000-000000000002'
+                    and actor_id = 'fe580000-0000-4000-8000-000000000001') = 3,
+  'the link, the relink and the unlink are each one audit row naming the admin');
+select t_assert((select diff ->> 'vendor_id' from audit_log
+                  where action = 'admin_link_rider'
+                    and row_id = 'fe580000-0000-4000-8000-000000000002'
+                  order by id desc limit 1) is null,
+  'the unlink records that there is no vendor now');
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_link_rider'
+                    and row_id = 'fe580000-0000-4000-8000-000000000004') = 0,
+  'a refused link writes no row');
+
+-- the same link twice is one change, not two. A dashboard that sends the
+-- current vendor back, or a double click, must not put a second identical row
+-- on the trail: one change reading as two is worse than no trail.
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000001"}', false);
+select admin_link_rider('fe580000-0000-4000-8000-000000000002', 'fe581000-0000-4000-8000-00000000000b');
+select admin_link_rider('fe580000-0000-4000-8000-000000000002', 'fe581000-0000-4000-8000-00000000000b');
+reset role;
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_link_rider'
+                    and row_id = 'fe580000-0000-4000-8000-000000000002') = 4,
+  'linking again to the vendor the rider is already on writes no row');
+select t_assert((select count(*) from vendor_riders where rider_id = 'fe580000-0000-4000-8000-000000000002') = 1,
+  'and the no-op left exactly one vendor link');
 
 reset role;
 rollback;

@@ -173,6 +173,7 @@ export const arAdmin: Record<string, string> = {
   'admin.orders.cancel.reasonPlaceholder': 'ليه بتلغي؟ اختياري، والعميل هيشوفه',
   'admin.orders.failure.notAllowed': 'الطلب ده مينفعش يتعيّن له طيار من هنا.',
   'admin.orders.failure.alreadyFinal': 'الطلب ده اتقفل خلاص.',
+  'admin.orders.failure.alreadyReleased': 'الحجز ده اتحل خلاص، والطلب شغال عادي.',
   'admin.orders.failure.alreadyPickedUp': 'الطيار استلم الطلب ده خلاص. مينفعش تنقله لطيار تاني من هنا.',
   'admin.orders.failure.riderUnavailable': 'الطيار ده مش متاح. اختار حد تاني.',
   'admin.orders.failure.unavailable': 'العملية ماتمتش. جرّب تاني.',

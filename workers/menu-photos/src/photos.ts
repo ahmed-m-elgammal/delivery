@@ -7,6 +7,14 @@ import { IMAGE_TYPES, KEY_PATTERN, LIMITS, THUMB_PATTERN, WORST_PHOTO_NEURONS, i
 import { extractDraft } from './extract.ts';
 import { allowedOrigin, fail, json, photoCache, type Ctx, type Env } from './http.ts';
 
+/** The type an extension was uploaded as, for an object with no httpMetadata. */
+function typeOfExtension(extension: string): string {
+  for (const [type, ext] of Object.entries(IMAGE_TYPES)) {
+    if (ext === extension) return type;
+  }
+  return 'application/octet-stream';
+}
+
 export async function upload(env: Env, request: Request): Promise<Response> {
   const caller = await identify(env, request);
   if (!caller.ok) return fail(env, caller.code, caller.status, caller.upstream ? { upstream_status: caller.upstream } : {});
@@ -108,11 +116,17 @@ export async function readPublic(env: Env, request: Request, key: string, ctx?: 
     // once the thumbnail is written.
     const match = THUMB_PATTERN.exec(key);
     if (match) {
-      const original = await env.MENU_PHOTOS.get(`menus/${match[1]}/${match[2]}.jpg`);
-      if (original?.body) {
+      // The original keeps the extension of the type it was uploaded as
+      // (IMAGE_TYPES: jpg, png or webp) and a thumbnail key does not carry that
+      // extension, so asking only for .jpg answered 404 for a png or webp
+      // original - the opposite of what this fallback is for. First one that
+      // exists wins; only one of them can.
+      for (const extension of Object.values(IMAGE_TYPES)) {
+        const original = await env.MENU_PHOTOS.get(`menus/${match[1]}/${match[2]}.${extension}`);
+        if (!original?.body) continue;
         return new Response(original.body, {
           headers: {
-            'content-type': original.httpMetadata?.contentType ?? 'image/jpeg',
+            'content-type': original.httpMetadata?.contentType ?? typeOfExtension(extension),
             'cache-control': 'public, max-age=300',
             'x-content-type-options': 'nosniff',
             'access-control-allow-origin': '*',

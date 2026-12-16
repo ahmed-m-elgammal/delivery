@@ -130,3 +130,18 @@ test('the demo store keeps a history of real changes only', async () => {
   assert.equal(history[0].key, 'base_delivery_fee');
   assert.equal(history[0].oldValue, 2500);
 });
+
+test('the settings marked not live on the screen are the ones the check records', () => {
+  // Two places know a setting is not live: the screen (so it stops promising an
+  // effect) and tools/check_settings_read.py (so the build tolerates the key).
+  // They must not drift, or the screen tells the truth while CI asks for the
+  // opposite.
+  const source = readFileSync(new URL('../../tools/check_settings_read.py', import.meta.url), 'utf8');
+  const start = source.indexOf('NOT_LIVE = {');
+  const block = source.slice(start, source.indexOf('}', start));
+  const recorded = new Set([...block.matchAll(/'([a-z0-9_]+)':/g)].map((match) => match[1]));
+  const onScreen = SETTING_DEFINITIONS.filter((def) => def.notLive === true).map((def) => def.key);
+
+  assert.ok(onScreen.length > 0, 'the seven keys finding 4 named are marked not live');
+  assert.deepEqual([...onScreen].sort(), [...recorded].sort());
+});

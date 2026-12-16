@@ -31,6 +31,14 @@ export interface SettingDefinition {
   options?: ReadonlyArray<string | number>;
   /** The setting may be empty (not set yet). */
   nullable?: boolean;
+  /**
+   * Defined, seeded, validated and saved, and read by nothing yet: the control is
+   * shown with its bounds but cannot be changed, and the screen says so instead of
+   * promising an effect the product does not have (finding 4). Take the flag off
+   * when the thing that reads it is built, and tools/check_settings_read.py will
+   * stop needing the key on its own list.
+   */
+  notLive?: boolean;
   unit: SettingUnit;
 }
 
@@ -72,20 +80,20 @@ export const SETTING_DEFINITIONS: ReadonlyArray<SettingDefinition> = [
   def('pickup_multi_vendor_enabled', 'flags', 'bool', 'none'),
 
   def('cancel_window_min', 'orders', 'int', 'minutes', { min: 0, max: 60 }),
-  def('unavailable_item_cancel_min', 'orders', 'int', 'minutes', { min: 1, max: 60 }),
+  def('unavailable_item_cancel_min', 'orders', 'int', 'minutes', { notLive: true, min: 1, max: 60 }),
   def('vendor_alert_min', 'orders', 'int', 'minutes', { min: 1, max: 30 }),
   def('vendor_alert_repeat_min', 'orders', 'int', 'minutes', { min: 1, max: 30 }),
   def('refusal_flag_count', 'orders', 'int', 'none', { min: 1, max: 20 }),
   def('refusal_window_days', 'orders', 'int', 'days', { min: 1, max: 365 }),
 
-  def('scheduled_min_lead_min', 'scheduled', 'int', 'minutes', { min: 0, max: 1440 }),
-  def('scheduled_dispatch_lead_min', 'scheduled', 'int', 'minutes', { min: 0, max: 720 }),
-  def('scheduled_free_cancel_before_min', 'scheduled', 'int', 'minutes', { min: 0, max: 1440 }),
-  def('scheduled_vendor_release_min', 'scheduled', 'int', 'minutes', { min: 0, max: 1440 }),
-  def('pickup_hold_min', 'scheduled', 'int', 'minutes', { min: 1, max: 1440 }),
+  def('scheduled_min_lead_min', 'scheduled', 'int', 'minutes', { notLive: true, min: 0, max: 1440 }),
+  def('scheduled_dispatch_lead_min', 'scheduled', 'int', 'minutes', { notLive: true, min: 0, max: 720 }),
+  def('scheduled_free_cancel_before_min', 'scheduled', 'int', 'minutes', { notLive: true, min: 0, max: 1440 }),
+  def('scheduled_vendor_release_min', 'scheduled', 'int', 'minutes', { notLive: true, min: 0, max: 1440 }),
+  def('pickup_hold_min', 'scheduled', 'int', 'minutes', { notLive: true, min: 1, max: 1440 }),
 
   def('rider_location_interval_s', 'discovery', 'int', 'seconds', { min: 5, max: 300, nullable: true }),
-  def('eta_speed_kmh', 'discovery', 'number', 'kmh', { min: 5, max: 100 }),
+  def('eta_speed_kmh', 'discovery', 'number', 'kmh', { notLive: true, min: 5, max: 100 }),
   def('popular_window_days', 'discovery', 'int', 'days', { min: 1, max: 365 }),
   def('new_vendor_days', 'discovery', 'int', 'days', { min: 1, max: 365 }),
 

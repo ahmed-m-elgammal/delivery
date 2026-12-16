@@ -1,5 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { parseDispatchGaps, parseStuckOrders, type DispatchGaps, type StuckOrders } from '../domain/dispatch.ts';
+import {
+  parseDispatchGaps,
+  parseHeldTotal,
+  parseStuckOrders,
+  type DispatchGaps,
+  type StuckOrders,
+} from '../domain/dispatch.ts';
 import {
   OpsError,
   opsFailureFor,
@@ -36,9 +42,16 @@ export function createSupabaseOpsRepository(client: SupabaseClient): OpsReposito
       return parseRefusalCost(data);
     },
     async dispatchGaps(period: KpiPeriod): Promise<DispatchGaps> {
-      const { data, error } = await client.rpc('admin_dispatch_gaps', { p_period: period });
-      if (error) fail(error);
-      return parseDispatchGaps(data);
+      // The held figure is the held list's own read, one row deep: the number on
+      // the tile and the rows it opens come from one predicate, so they cannot
+      // disagree. Its failure costs the figure, never the screen.
+      const [gaps, held] = await Promise.all([
+        client.rpc('admin_dispatch_gaps', { p_period: period }),
+        client.rpc('admin_held_orders', { p_size: 1 }),
+      ]);
+      if (gaps.error) fail(gaps.error);
+      const parsed = parseDispatchGaps(gaps.data);
+      return { ...parsed, heldOrders: held.error ? null : parseHeldTotal(held.data) };
     },
     async stuckOrders(): Promise<StuckOrders> {
       const { data, error } = await client.rpc('admin_stuck_orders');

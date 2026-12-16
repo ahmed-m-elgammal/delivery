@@ -4,6 +4,12 @@
 // Both tables carry an admin-only select policy (0017) and the view is
 // security_invoker, so this screen still reads nothing a non-admin could not.
 
+// The label data lives next door, in auditLabels.ts; re-exported here so a
+// caller that already imports this module keeps working.
+import { DIFF_KEY_LABELS, DIFF_NULL_FALLBACK, DIFF_NULL_LABELS } from './auditLabels.ts';
+
+export { DIFF_KEY_LABELS, DIFF_NULL_FALLBACK, DIFF_NULL_LABELS } from './auditLabels.ts';
+
 /** One audit_log row, as the screen shows it. */
 export interface AuditEntry {
   /** bigserial, kept as text so it is a stable React key. */
@@ -58,6 +64,14 @@ export const AUDIT_ACTIONS = [
   'rider_restored',
   'rider_added_by_admin',
   'rider_account_deleted',
+  // 0209: the vendor actions that write and used to leave no row
+  'admin_create_vendor',
+  'admin_update_vendor',
+  'admin_set_vendor_status',
+  'admin_assign_vendor_staff',
+  // 0210: the last two admin writes that left no row
+  'admin_link_rider',
+  'admin_clear_account_deletion',
 ] as const;
 
 /**
@@ -65,7 +79,7 @@ export const AUDIT_ACTIONS = [
  * money handed over, or the rules themselves. The filter offers these families
  * instead of fourteen loose codes, and the row says which one it belongs to.
  */
-export type AuditFamily = 'orders' | 'riders' | 'money' | 'settings';
+export type AuditFamily = 'orders' | 'riders' | 'vendors' | 'money' | 'settings';
 
 export const AUDIT_FAMILIES: ReadonlyArray<{
   family: AuditFamily;
@@ -84,6 +98,17 @@ export const AUDIT_FAMILIES: ReadonlyArray<{
       'rider_restored',
       'rider_added_by_admin',
       'rider_account_deleted',
+      'admin_link_rider',
+      'admin_clear_account_deletion',
+    ],
+  },
+  {
+    family: 'vendors',
+    actions: [
+      'admin_set_vendor_status',
+      'admin_assign_vendor_staff',
+      'admin_create_vendor',
+      'admin_update_vendor',
     ],
   },
   { family: 'money', actions: ['admin_settle', 'admin_payout'] },
@@ -167,23 +192,6 @@ function showValue(value: unknown): string {
   return String(value);
 }
 
-/** The diff keys the dashboard writes, each with the label the screen shows. */
-export const DIFF_KEY_LABELS: Record<string, string> = {
-  part_id: 'admin.audit.key.part_id',
-  order_id: 'admin.audit.key.order_id',
-  reason: 'admin.audit.key.reason',
-  rider_id: 'admin.audit.key.rider_id',
-  parts: 'admin.audit.key.parts',
-  // 0145: what a settle and a payout write
-  account_type: 'admin.audit.key.account_type',
-  account_id: 'admin.audit.key.account_id',
-  amount: 'admin.audit.key.amount',
-  method: 'admin.audit.key.method',
-  // 0146: a settings change writes what it was and what it became
-  old: 'admin.audit.key.old',
-  new: 'admin.audit.key.new',
-};
-
 /**
  * Reason codes the server may write. A reason an admin typed is free text and
  * shows as written: only these known codes get a translated label.
@@ -212,28 +220,29 @@ export interface DiffPair {
   valueLabelKey: string | null;
 }
 
-/** The diff as readable pairs. Long values are cut so one row stays one line. */
+/** The diff as readable pairs. Long values are cut so one row stays one line, and
+ *  a null value keeps its key and reads as a word rather than disappearing. */
 export function describeDiff(diff: Record<string, unknown> | null): DiffPair[] {
   if (!diff) return [];
-  return Object.entries(diff)
-    .filter(([, value]) => value !== null && value !== undefined)
-    .map(([key, value]) => {
-      const raw = showValue(value);
-      const text = looksLikeCode(raw) ? humanizeCode(raw) : raw;
-      return {
-        key,
-        value: text.length > 80 ? `${text.slice(0, 79)}…` : text,
-        keyLabelKey: diffKeyLabel(key),
-        valueLabelKey:
-          typeof value === 'boolean'
+  return Object.entries(diff).map(([key, value]) => {
+    const raw = showValue(value);
+    const text = looksLikeCode(raw) ? humanizeCode(raw) : raw;
+    return {
+      key,
+      value: text.length > 80 ? `${text.slice(0, 79)}…` : text,
+      keyLabelKey: diffKeyLabel(key),
+      valueLabelKey:
+        value === null || value === undefined
+          ? (DIFF_NULL_LABELS[key] ?? DIFF_NULL_FALLBACK)
+          : typeof value === 'boolean'
             ? value
               ? 'admin.audit.yes'
               : 'admin.audit.no'
             : key === 'reason'
               ? reasonLabel(raw)
               : null,
-      };
-    });
+    };
+  });
 }
 
 export interface AuditRowPayload {

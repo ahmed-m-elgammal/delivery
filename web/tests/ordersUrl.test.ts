@@ -10,6 +10,7 @@ test('a day link writes both ends of the day and the orders screen reads them ba
   assert.deepEqual(read, {
     search: { from: '2026-12-01', to: '2026-12-01', fulfilment: null, query: '' },
     statusCode: null,
+    held: false,
     dropped: false,
   });
 });
@@ -47,4 +48,19 @@ test('the search text is cut where the server cuts it, and the screen is told', 
 
 test('a plain orders link carries no query string', () => {
   assert.equal(ordersHref({}), '/admin/orders/');
+});
+
+test('a held link opens the held list, and only when it says 1', () => {
+  // 0201: the dashboard figure for orders waiting on a call links here
+  const href = ordersHref({ held: true });
+  assert.equal(href, '/admin/orders/?held=1');
+  const read = ordersFromUrl(href.slice(href.indexOf('?')));
+  assert.equal(read.held, true);
+  assert.equal(read.dropped, false);
+  // a figure that is not about held orders must not send anyone to a held list
+  assert.equal(ordersHref({ held: false }), '/admin/orders/');
+  assert.equal(ordersFromUrl('').held, false);
+  assert.equal(ordersFromUrl('?held=0').held, false);
+  // a value this screen cannot read is dropped, not guessed at
+  assert.equal(ordersFromUrl('?held=yes').dropped, true);
 });

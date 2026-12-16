@@ -90,6 +90,55 @@ select t_assert(t_fails_048($q$select admin_set_vendor_status((select v from t48
 select t_assert(not has_function_privilege('anon', 'admin_create_vendor(text, text, jsonb, text, text)', 'execute'),
   'anon cannot call it');
 
+-- back to the admin before reading the trail: audit_log has row level security on
+-- and one select policy, audit_log_admin for select using (is_admin()), so a
+-- query run as the owner above returns no rows and every assertion below reads
+-- zero. Any claim change in this file has to be undone before an audit_log read.
+select set_config('request.jwt.claims', '{"sub":"fd800000-0000-4000-8000-000000000001"}', false);
+
+-- 0209: every one of these writes an audit row naming the admin who did it,
+-- because an admin is asked about a suspension or a staff grant months later and
+-- the trail is the only place that answers
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_create_vendor'
+                    and row_id = (select v from t48 where k = 'v')::text
+                    and actor_id = 'fd800000-0000-4000-8000-000000000001') = 1,
+  'creating a vendor is on the audit log, naming the admin');
+select t_assert((select diff ->> 'slug' from audit_log
+                  where action = 'admin_create_vendor'
+                    and row_id = (select v from t48 where k = 'v')::text) = 't48-shop',
+  'with the slug it was created under');
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_update_vendor'
+                    and row_id = (select v from t48 where k = 'v')::text) = 1,
+  'editing a vendor is on the audit log, once for the save that went through');
+select t_assert((select diff -> 'commission_pct' from audit_log
+                  where action = 'admin_update_vendor'
+                    and row_id = (select v from t48 where k = 'v')::text) = '12.5'::jsonb,
+  'with the field that actually changed');
+-- two transitions above went through (active, then suspended); the four refused
+-- calls before them - no vendor, no staff, a bogus status, the owner - write
+-- nothing, which is the half of this that matters
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_set_vendor_status'
+                    and row_id = (select v from t48 where k = 'v')::text) = 2,
+  'both status changes are on the audit log, and the refused calls left no row');
+select t_assert((select array_agg(diff ->> 'new' order by id) from audit_log
+                  where action = 'admin_set_vendor_status'
+                    and row_id = (select v from t48 where k = 'v')::text) = array['active', 'suspended'],
+  'with the status each one moved to, in the order they happened');
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_assign_vendor_staff'
+                    and row_id = (select v from t48 where k = 'v')::text
+                    and diff ->> 'user_id' = 'fd800000-0000-4000-8000-000000000002') >= 3,
+  'every staff assignment is on the audit log, by id or by phone');
+select t_assert((select diff ->> 'old_role' from audit_log
+                  where action = 'admin_assign_vendor_staff'
+                    and row_id = (select v from t48 where k = 'v')::text
+                    and diff ->> 'role' = 'owner'
+                  order by id desc limit 1) = 'staff',
+  'a role change records the role it replaced');
+
 reset role;
 drop function t_fails_048(text, text);
 rollback;

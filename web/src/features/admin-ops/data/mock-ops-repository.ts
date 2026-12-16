@@ -95,6 +95,7 @@ function dispatchGaps(period: KpiPeriod): DispatchGaps {
     days,
     asOf: NOW,
     held: 1,
+    heldOrders: 1,
     ridersAvailable: null,
     unassignedTotal: 3,
     byHour: [

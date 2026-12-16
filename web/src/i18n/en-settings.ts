@@ -56,6 +56,8 @@ export const enSettings: Record<string, string> = {
   'admin.settings.opt.fee_formula.additive': 'Additive',
   'admin.settings.opt.fee_formula.compounding': 'Compounding',
 
+  'admin.settings.notLive': 'Some settings here are not live yet: they are saved, but nothing reads them, so changing them would change nothing.',
+  'admin.settings.notLiveShort': 'Not live yet',
   'admin.settings.s.delivery_fee_mode.label': 'Delivery fee mode',
   'admin.settings.s.delivery_fee_mode.hint': 'One fee for every order, or a fee that grows with the distance.',
   'admin.settings.s.base_delivery_fee.label': 'Base fee',
