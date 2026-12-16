@@ -8,7 +8,9 @@ backend.
 
 `AGENTS.md` (rules for every change), `tasks.md` (milestones),
 `docs/spec-v3.1.md` (product behavior), `docs/schema-v1.md` (data model),
-`docs/rules-v1.md` (business rules with worked examples).
+`docs/rules-v1.md` (business rules with worked examples),
+`docs/admin-dashboard-v1.md` (the admin screens, their actions and the states
+they are allowed on).
 
 ## Layout
 
