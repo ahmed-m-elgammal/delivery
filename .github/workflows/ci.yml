@@ -56,6 +56,12 @@ jobs:
         # offers and the product ignores (finding 4). Unread keys that are a
         # finding of their own are printed every run, not silenced.
         run: python3 tools/check_settings_read.py
+      - name: every order status is handled by a screen, and every name it shows exists
+        # Both directions: a seeded status no screen can name, and a status a
+        # screen names that the database cannot produce. Generic handling and
+        # derived-only values are recorded in the script with a reason, and an
+        # entry fails the build once it stops being true.
+        run: python3 tools/check_status_codes.py
       - name: every release lane passes the defines the app reads
         # A lane that drops one of these compiles the empty fallback into the
         # app, and a release lane can go days without running, so this is
