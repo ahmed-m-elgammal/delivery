@@ -617,6 +617,10 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderRequestNotApproved => 'Not approved this time';
 
   @override
+  String get riderRequestRejectedCode =>
+      'Your request was turned down, and a code can\'t change that. Ask again or talk to the team.';
+
+  @override
   String get riderRequestPendingBody =>
       'The team reviews every request. We\'ll tell you when it\'s decided';
 

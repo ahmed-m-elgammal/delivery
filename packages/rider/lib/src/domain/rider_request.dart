@@ -106,6 +106,11 @@ enum RiderRequestRefusalCode {
   /// Driver mode was taken away and only the team puts it back.
   notEligible,
 
+  /// The team turned this account's request down. A code does not overturn
+  /// that decision (0206): the refusal is on the account, not the code, so the
+  /// screen points at asking again and at the team.
+  requestRejected,
+
   /// A refused request asked again before the cooldown since the decision.
   requestCooldown,
 }

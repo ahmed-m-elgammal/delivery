@@ -9,14 +9,14 @@ import '../domain/rider_request.dart';
 import 'rider_notice.dart';
 import 'rider_stacked_dialog.dart';
 import 'rider_code_field.dart';
+import 'rider_request_failure_sentence.dart';
 import 'rider_request_view_model.dart';
 
 /// Asks to become a rider, from the customer side of the app.
 ///
-/// The screen only ever sends or takes back a request: driver mode is Ali's
-/// decision in the admin dashboard (spec-v3.1:33 and :68), so nothing here can
-/// turn it on. Each row the account can hold has its own screen, and the two
-/// that may be asked again carry the button.
+/// It only ever asks, takes a request back, or redeems a code: driver mode is
+/// Ali's decision (spec-v3.1:33 and :68). Each row the account can hold has its
+/// own screen, and the two that may be asked again carry the button.
 ///
 /// A request needs a phone number: Ali decides from the name, the email and the
 /// phone, so the send button stays off and the screen says why until there is a
@@ -97,17 +97,9 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
     final refusal = _viewModel.refusal;
     final l10n = RiderLocalizations.of(context);
     _viewModel.clearFailure();
-    // The row explains most refusals by itself: the phone is gone, the row
-    // moved, the request is no longer there. Two it cannot explain, because
-    // nothing on the screen knows the cooldown or that driver mode is off, so
-    // they say their own sentence.
-    final sentence = switch (refusal) {
-      RiderRequestRefusalCode.requestCooldown => l10n.riderRequestCooldown,
-      RiderRequestRefusalCode.notEligible => l10n.riderRequestNotEligible,
-      RiderRequestRefusalCode.notSignedIn => l10n.riderRequestSendFailed,
-      RiderRequestRefusalCode.codeUnusable => l10n.riderRequestCodeUnusable,
-      _ => null,
-    };
+    // The row explains most refusals by itself; the ones it cannot say their
+    // own sentence (see riderRequestFailureSentence).
+    final sentence = riderRequestFailureSentence(refusal, l10n);
     if (refusal != null && sentence == null) return;
     AppSnackBar.show(
       context,

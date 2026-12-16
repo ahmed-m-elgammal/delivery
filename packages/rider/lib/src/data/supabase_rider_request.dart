@@ -129,6 +129,7 @@ RiderRequestRefusal? riderRequestRefusalFromError(PostgrestException e) {
     'role:not_signed_in': RiderRequestRefusalCode.notSignedIn,
     'role:already_a_rider': RiderRequestRefusalCode.alreadyARider,
     'role:not_eligible': RiderRequestRefusalCode.notEligible,
+    'role:request_rejected': RiderRequestRefusalCode.requestRejected,
     'role:code_unusable': RiderRequestRefusalCode.codeUnusable,
   };
   for (final entry in codes.entries) {

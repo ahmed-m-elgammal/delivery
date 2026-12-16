@@ -610,6 +610,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderRequestNotApproved => 'ما اتوافقش على طلبك المرة دي';
 
   @override
+  String get riderRequestRejectedCode =>
+      'طلبك اترفض، والكود مش هيغيّر ده. اطلب تاني أو كلّم الفريق.';
+
+  @override
   String get riderRequestPendingBody =>
       'الفريق بيراجع كل طلب. هنقولك أول ما يقرروا';
 

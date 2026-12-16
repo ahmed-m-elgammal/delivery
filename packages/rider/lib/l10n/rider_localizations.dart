@@ -1104,6 +1104,14 @@ abstract class RiderLocalizations {
   /// **'Not approved this time'**
   String get riderRequestNotApproved;
 
+  /// Said when a turned-down applicant tries a code. The decision stands and
+  /// no code changes it, so it points at the two things that do work: asking
+  /// again (the button on the same screen) and the team.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was turned down, and a code can\'t change that. Ask again or talk to the team.'**
+  String get riderRequestRejectedCode;
+
   /// What happens to a request that is waiting.
   ///
   /// In en, this message translates to:

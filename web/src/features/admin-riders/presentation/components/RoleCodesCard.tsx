@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { TextField } from '@/components/ui/TextField';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
-import { formatCount, formatDate } from '@/lib/format';
+import { formatCount, formatDate, formatPlural } from '@/lib/format';
 import { codeState, expiryDay, usesLeft, DEFAULT_CODE_DAYS } from '../../domain/role-codes';
 import type { RoleCodesState } from '../useRoleCodes';
 import styles from './riders.module.css';
@@ -116,10 +116,18 @@ export function RoleCodesCard({ state, now = new Date() }: { state: RoleCodesSta
                 {code.code}
               </span>
               <span className={styles.meta}>
-                {t('admin.codes.usesLeft', {
-                  left: formatCount(usesLeft(code), locale),
-                  total: formatCount(code.maxUses, locale),
-                })}
+                {formatPlural(
+                  usesLeft(code),
+                  locale,
+                  t,
+                  {
+                    one: 'admin.codes.usesLeft.one',
+                    two: 'admin.codes.usesLeft.two',
+                    few: 'admin.codes.usesLeft.few',
+                    many: 'admin.codes.usesLeft.many',
+                  },
+                  { total: formatCount(code.maxUses, locale) },
+                )}
                 {' · '}
                 {t('admin.codes.expiresOn')} {formatDate(expiryDay(code), locale)}
                 {code.note ? ` · ${code.note}` : ''}

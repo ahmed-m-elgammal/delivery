@@ -129,8 +129,10 @@ begin
   select * into v_row from role_codes where code = v_code for update;
 
   -- One answer for wrong, expired, used up and revoked. The screen must not be
-  -- able to tell a code that never existed from one that did, and the function
-  -- log plus the audit rows below are where the difference is recorded.
+  -- able to tell a code that never existed from one that did. The evidence is
+  -- the function log and the PostgREST log, never an audit row: a row per
+  -- failure is a write an attacker can drive. 0206 carries this on the live
+  -- function and reorders these checks (see its header).
   if not found then perform role_code_fail('code_unusable'); end if;
   if v_row.revoked_at is not null then perform role_code_fail('code_unusable'); end if;
   if v_row.expires_at <= now() then perform role_code_fail('code_unusable'); end if;

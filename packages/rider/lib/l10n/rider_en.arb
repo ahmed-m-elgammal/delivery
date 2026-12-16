@@ -618,6 +618,10 @@
     "description": "Said when driver mode was taken away and only the team puts it back."
   },
   "riderRequestNotEligible": "Your rider access is off. Contact support to turn it back on",
+  "@riderRequestRejectedCode": {
+    "description": "Said when a turned-down applicant tries a code. The decision stands and no code changes it, so it points at the two things that do work: asking again (the button on the same screen) and the team."
+  },
+  "riderRequestRejectedCode": "Your request was turned down, and a code can't change that. Ask again or talk to the team.",
   "@riderRequestPendingBody": {
     "description": "What happens to a request that is waiting."
   },

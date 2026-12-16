@@ -7,10 +7,11 @@
 -- same path as a rider rather than a special one: that is what keeps the
 -- feature disclosed instead of a review trick.
 --
--- It is server-side so the switch needs no release, and it is a door rather
--- than a lock: with it off a code still redeems, because the code is what
--- decides who becomes a rider. Turning the switch off after a rider is in must
--- not lock them out of the rider side.
+-- It is server-side so the switch needs no release. It is the door and the
+-- lock at once: the code field lives inside the screen this row opens, so with
+-- the switch off the app has nowhere to type a code. redeem_role_code is not
+-- gated on it, which is what matters if the switch is ever turned off again
+-- after riders are in: their role is untouched.
 --
 -- The app reads it with the other customer-facing keys (0018), so it is added
 -- to public_settings_keys(); the dashboard writes it through update_settings
@@ -18,7 +19,7 @@
 
 insert into settings (key, value, description)
 values ('rider_self_signup_enabled', 'false'::jsonb,
-        'Show the become-a-rider row in the customer app. Off hides the row; an access code still redeems.')
+        'Show the become-a-rider row in the customer app, which is also the only way to type an access code.')
 on conflict (key) do nothing;
 
 create or replace function public_settings_keys() returns text[]

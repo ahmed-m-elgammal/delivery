@@ -169,6 +169,11 @@ void main() {
         reason: 'driver mode taken away is not handed back by a code',
       );
       expect(
+        riderRequestRefusalFromError(failure('role:request_rejected'))?.code,
+        RiderRequestRefusalCode.requestRejected,
+        reason: 'a refusal stands, and the person is pointed at asking again or the team',
+      );
+      expect(
         riderRequestRefusalFromError(failure('role:code_generation_failed')),
         isNull,
         reason: 'an admin-side refusal is not something the screen words',
