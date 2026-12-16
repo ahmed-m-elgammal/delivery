@@ -8,6 +8,12 @@
 --    row when it was made, not a re-derivation: a policy change tomorrow must
 --    not rewrite what yesterday cost.
 --
+--    The row carries orders.derived_status as a summary, because the dashboard
+--    needs one word to put beside the order number. It is the cache 0026 writes
+--    (kind 'cancel' collapses to 'cancelled'), it is never the decision, and
+--    nothing on this screen filters, groups or keys on it: a decision belongs to
+--    the part, and the part's own status_code is the truth.
+--
 -- 2. admin_refusal_policy / admin_set_refusal_payer: the map 0212 seeds empty.
 --    It is an exception table over the item rule, so "the platform absorbs
 --    everything" is two wildcard rows, and "the rider pays for theft" is one
@@ -53,6 +59,7 @@ begin
            o.payer_fee, o.payer_food, o.payer_returnable,
            p.id as part_id, p.vendor_id,
            ord.id as order_id, order_code(ord.id) as code,
+           ord.derived_status,
            ord.customer_id,
            cu.display_name as customer_name,
            v.name as vendor_name,
@@ -77,6 +84,7 @@ begin
            'part_id', b.part_id,
            'order_id', b.order_id,
            'order_code', b.code,
+           'derived_status', b.derived_status,
            'customer_name', coalesce(b.customer_name, ''),
            'vendor_name', b.vendor_name,
            'fee_piasters', b.fee_piasters,
@@ -93,7 +101,7 @@ begin
 end $$;
 
 comment on function admin_refusals_list(date, date, int, timestamptz) is
-  'One row per refusal decision in a Cairo day range, newest first: reason, actor, the three cost amounts and the payer of each, as stamped when the decision was made.';
+  'One row per refusal decision in a Cairo day range, newest first: reason, actor, the three cost amounts and the payer of each, as stamped when the decision was made. derived_status is the order''s summary only; the decision is the part''s.';
 
 create or replace function admin_refusal_policy() returns jsonb
 language plpgsql stable security definer set search_path = public, pg_temp as $$

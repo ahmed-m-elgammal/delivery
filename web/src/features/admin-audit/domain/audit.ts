@@ -7,8 +7,10 @@
 // The label data lives next door, in auditLabels.ts; re-exported here so a
 // caller that already imports this module keeps working.
 import { DIFF_KEY_LABELS, DIFF_NULL_FALLBACK, DIFF_NULL_LABELS } from './auditLabels.ts';
+import { humanizeCode, moneySegments, payerSegments, type DiffSegment } from './auditSegments.ts';
 
 export { DIFF_KEY_LABELS, DIFF_NULL_FALLBACK, DIFF_NULL_LABELS } from './auditLabels.ts';
+export { humanizeCode, type DiffSegment } from './auditSegments.ts';
 
 /** One audit_log row, as the screen shows it. */
 export interface AuditEntry {
@@ -162,19 +164,17 @@ export function hasFilters(query: Pick<AuditQuery, 'actorId' | 'action' | 'from'
   return Boolean(query.actorId) || query.action !== '' || query.from !== '' || query.to !== '';
 }
 
-/** A code the trail writes in snake_case reads as words: order_parts -> Order parts. */
-export function humanizeCode(code: string): string {
-  const words = code.replace(/_/g, ' ').trim();
-  return words ? words.charAt(0).toUpperCase() + words.slice(1) : code;
-}
-
 /** An action code also carries its namespace, which the reader does not need:
  *  admin_assign_rider -> Assign rider. */
 export function humanizeAction(code: string): string {
   return humanizeCode(code.replace(/^(admin|vendor|system)_/, ''));
 }
 
-/** Only a snake_case code is rewritten, so a name or a note keeps its own words. */
+/**
+ * A diff value that is a list reads as statements, not as a list: the builders
+ * live next door with the words they need.
+ */
+
 export function looksLikeCode(value: string): boolean {
   return /^[a-z][a-z0-9]*(_[a-z0-9]+)+$/.test(value);
 }
@@ -218,6 +218,13 @@ export interface DiffPair {
   keyLabelKey: string | null;
   /** i18n key for a known reason code, null to show the value as written. */
   valueLabelKey: string | null;
+  /**
+   * Present when the value is a list that only makes sense with its parts
+   * named. The screen then renders these instead of [value]: a payer alone
+   * reads "customer, customer, " and a ledger row alone reads as a cut-off
+   * JSON fragment.
+   */
+  segments?: DiffSegment[];
 }
 
 /** The diff as readable pairs. Long values are cut so one row stays one line, and
@@ -225,6 +232,23 @@ export interface DiffPair {
 export function describeDiff(diff: Record<string, unknown> | null): DiffPair[] {
   if (!diff) return [];
   return Object.entries(diff).map(([key, value]) => {
+    const segments =
+      key === 'old_payers' || key === 'new_payers'
+        ? payerSegments(value)
+        : key === 'money_moved'
+          ? moneySegments(value)
+          : [];
+    if (segments.length > 0) {
+      return { key, value: '', keyLabelKey: diffKeyLabel(key), valueLabelKey: null, segments };
+    }
+    // An empty list is an answer, not a blank: nobody bore a cost line, or the
+    // correction moved no money at all (0216 posts no row when nothing moved).
+    if (key === 'old_payers' || key === 'new_payers') {
+      return { key, value: '', keyLabelKey: diffKeyLabel(key), valueLabelKey: 'admin.audit.payersNone' };
+    }
+    if (key === 'money_moved') {
+      return { key, value: '', keyLabelKey: diffKeyLabel(key), valueLabelKey: 'admin.audit.noMoney' };
+    }
     const raw = showValue(value);
     const text = looksLikeCode(raw) ? humanizeCode(raw) : raw;
     return {

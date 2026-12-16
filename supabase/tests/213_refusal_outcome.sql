@@ -1,11 +1,7 @@
--- 0212-0218: one outcome function, and the money that follows it.
---
--- The case that started this: a customer refuses at the door, the rider's only
--- move was swipe delivered, which charged him cash for food nobody took, and the
--- part never became terminal so he could not end his shift (0188). Here: the
--- legal states, the refused actor, a held part, the map as an exception, the
--- override as a delta, the waiver, theft and the vendor's list. Rolls back.
--- Ids use the fa21 prefix.
+-- 0212-0218: one outcome function, and the money that follows it. The case that
+-- started it: a customer refuses at the door, the rider's only move was swipe
+-- delivered, which charged him cash for food nobody took, and the part never
+-- became terminal so he could not end his shift (0188). Rolls back; ids are fa21.
 reset role;
 begin;
 
@@ -42,7 +38,7 @@ exception when sqlstate 'P0001' then
   return sqlerrm;
 end $f$;
 
--- one part on its way, with one non-returnable line and one that can go back
+-- one part on its way: one non-returnable line and one that can go back
 create or replace function t_part_21(p_part uuid, p_order uuid, p_status text)
 returns void language plpgsql as $f$
 begin
@@ -65,10 +61,12 @@ select t_part_21('fa214000-0000-4000-8000-00000000000a', 'fa215000-0000-4000-800
 select t_part_21('fa214000-0000-4000-8000-00000000000b', 'fa215000-0000-4000-8000-00000000000b', 'ready');
 select t_part_21('fa214000-0000-4000-8000-00000000000c', 'fa215000-0000-4000-8000-00000000000c', 'on_the_way');
 select t_part_21('fa214000-0000-4000-8000-00000000000d', 'fa215000-0000-4000-8000-00000000000d', 'on_the_way');
-select t_part_21('fa214000-0000-4000-8000-00000000000e', 'fa215000-0000-4000-8000-00000000000e', 'on_the_way');
+-- theft needs a part that already ended in a normal step: created delivered,
+-- since moving it there would write the cash the block below reverses.
+select t_part_21('fa214000-0000-4000-8000-00000000000e', 'fa215000-0000-4000-8000-00000000000e', 'delivered');
 select t_part_21('fa214000-0000-4000-8000-00000000000f', 'fa215000-0000-4000-8000-00000000000f', 'delivered');
 select t_part_21('fa214000-0000-4000-8000-000000000010', 'fa215000-0000-4000-8000-000000000010', 'cancelled');
--- a held part: orders.needs_confirmation_call with no confirmation holds it (0025)
+-- a held part: needs_confirmation_call with no confirmation holds it (0025)
 update orders set needs_confirmation_call = true where id = 'fa215000-0000-4000-8000-00000000000f';
 update order_parts set is_held = true where id = 'fa214000-0000-4000-8000-00000000000f';
 
@@ -81,7 +79,6 @@ set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fa210000-0000-4000-8000-000000000003"}', false);
 select t_assert(t_o21($q$select order_part_outcome('fa214000-0000-4000-8000-00000000000a', 'refused', 'wrong_item')$q$)
   = 'ok', 'the rider records the refusal');
--- a second call is told, never allowed to overwrite the first decision
 select t_assert(t_o21($q$select order_part_outcome('fa214000-0000-4000-8000-00000000000a', 'refused', 'damaged')$q$)
   = 'outcome:already_recorded', 'a second outcome on the same part is refused');
 reset role;
@@ -90,7 +87,7 @@ select t_assert((select status_code from order_parts
   where id = 'fa214000-0000-4000-8000-00000000000a') = 'refused', 'the part ends as refused');
 select t_assert((select derived_status from orders
   where id = 'fa215000-0000-4000-8000-00000000000a') = 'cancelled', 'the order ends cancelled');
--- rider_has_active_part is about the rider, who still holds four other bags.
+-- rider_has_active_part is about the rider, who still holds other bags.
 select t_assert((select status_code from order_parts
   where id = 'fa214000-0000-4000-8000-00000000000a') = 'refused',
   'the refused part is terminal, which is what lets him stop working on it');
@@ -174,8 +171,7 @@ select t_assert((select amount from ledger_entries
   where part_id = 'fa214000-0000-4000-8000-00000000000c'
     and entry_type = 'rider_earning') = -2000, 'the rider still earns');
 
--- 5. the admin changes the decision: the money posted is the delta per cost
--- line and account, so a line that does not move posts nothing (0216)
+-- 5. the admin changes the decision: the delta per cost line and account (0216)
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fa210000-0000-4000-8000-000000000001"}', false);
 select t_assert(t_o21($q$select admin_change_outcome('fa214000-0000-4000-8000-00000000000a', 'cold_or_not_as_described', 'platform', 'platform')$q$)
@@ -214,8 +210,6 @@ select t_assert((select jsonb_array_length(diff -> 'money_moved') from audit_log
   where action = 'admin_change_outcome') = 3,
   'the audit row carries the money that moved');
 
--- a correction that moves no money posts no row, and applying it again does not
--- oscillate: the second call finds nothing to post either
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fa210000-0000-4000-8000-000000000001"}', false);
 select t_assert(t_o21($q$select admin_change_outcome('fa214000-0000-4000-8000-00000000000c', 'damaged', 'platform', 'platform')$q$)
@@ -232,8 +226,11 @@ select t_assert((select count(*) from audit_log
   'two corrections moved no money and posted no row, and say so');
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
   where part_id = 'fa214000-0000-4000-8000-00000000000a'
-    and account_type = 'rider' and entry_type in ('adjustment', 'rider_earning')) = 12500,
-  'the rider now bears the fee, the food and the earning: 2500 + 8000 + 2000');
+    and account_type = 'rider' and entry_type in ('adjustment', 'rider_earning')) = 10500,
+  -- 2500 + 8000: the fee and the food. The earning is reversed by its own row,
+  -- not added as a cost - counting it twice is what read 12500 while the ledger
+  -- was right.
+  'the rider now bears the fee and the food: 2500 + 8000');
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
   where part_id = 'fa214000-0000-4000-8000-00000000000a'
     and account_type = 'vendor') = 8000,
@@ -307,7 +304,9 @@ select t_assert(not exists (select 1 from jsonb_array_elements(
   where (c ->> 'status') = 'refused'),
   'a refused part is not on the live board');
 -- 10. a delta may sit beside the row it adjusts, but a second forward charge
--- still cannot land (0218).
+-- still cannot land (0218). As the owner: left as the vendor session above it,
+-- the insert stops at RLS instead of the unique_violation this block wants.
+reset role;
 do $$
 begin
   begin
@@ -334,7 +333,7 @@ select t_assert((select count(*) from ledger_entries
 
 -- 9. the retired trigger stays retired: a bare refusals row writes no money.
 -- The reachable case: a part at 'cancelled' has no ledger rows, so it passed
--- the ledger guard and used to be charged as if the customer refused it.
+-- the guard and used to be charged as if the customer refused it.
 insert into refusals (part_id, customer_id) values
   ('fa214000-0000-4000-8000-000000000010', 'fa210000-0000-4000-8000-000000000002'),
   ('fa214000-0000-4000-8000-00000000000f', 'fa210000-0000-4000-8000-000000000002');

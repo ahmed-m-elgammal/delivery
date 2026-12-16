@@ -46,6 +46,7 @@ export const ADMIN_NAV: NavSpec[] = [
   { key: 'orders', labelKey: 'admin.nav.orders', href: '/admin/orders/', group: 'orders' },
   { key: 'customers', labelKey: 'admin.nav.customers', href: '/admin/customers/', group: 'orders' },
   { key: 'riders', labelKey: 'admin.nav.riders', href: '/admin/riders/', group: 'orders' },
+  { key: 'refusals', labelKey: 'admin.nav.refusals', href: '/admin/refusals/', group: 'orders' },
   { key: 'settlements', labelKey: 'admin.nav.settlements', href: '/admin/settlements/', group: 'money' },
   { key: 'approvals', labelKey: 'admin.nav.approvals', href: '/admin/approvals/', group: 'money' },
   { key: 'offers', labelKey: 'admin.nav.offers', href: '/admin/offers/', group: 'money' },
