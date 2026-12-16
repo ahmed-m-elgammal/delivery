@@ -66,8 +66,12 @@ reset role;
 select t_assert(not exists (select 1 from jsonb_array_elements((select body from fe21_after) -> 'rows') r
                              where r ->> 'id' = 'fe213000-0000-4000-8000-000000000001'),
   'a released order leaves the held list');
-select t_assert(((select body from fe21_after) ->> 'total')::int = 0,
-  'and the figure follows it down, so the tile cannot count what the list will not open');
+-- relative to the baseline the fixture itself read, never an absolute zero: this
+-- runs against a shared database, and any other order held by anyone else made an
+-- absolute count fail while the list was behaving correctly
+select t_assert(((select body from fe21_after) ->> 'total')::int
+                = ((select body from fe21_held) ->> 'total')::int - 1,
+  'and the figure follows it down by exactly the one order that left the list, so the tile cannot count what the list will not open');
 
 -- a customer cannot read the list at all
 set role authenticated;
