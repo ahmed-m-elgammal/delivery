@@ -55,7 +55,7 @@ String? menuPhotoUrl(String? imageKey, {String? base, bool full = false}) {
 /// beside the photo, always JPEG because the dashboard draws it through a canvas.
 String _thumbPath(String path) {
   final dot = path.lastIndexOf('.');
-  if (dot <= 0) return path + '.thumb.jpg';
+  if (dot <= 0) return '${path}.thumb.jpg';
   final stem = path.substring(0, dot);
   return '$stem.thumb.jpg';
 }
