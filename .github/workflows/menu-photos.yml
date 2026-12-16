@@ -4,8 +4,17 @@ name: menu photos gateway
 # main (or by hand), because the worker binds the real R2 bucket and the real
 # menu worker and must never be reachable from a pull request.
 #
+# Two workers, one workflow. `target` picks which one: `test` (the default, and
+# what a push to main runs) deploys marketak-menu-photos against the test project
+# and the test dashboard, exactly as before; `prod` deploys a second worker,
+# marketak-menu-photos-prod, against the production project and the production
+# dashboard. Both bind the same R2 bucket and the same marketak-menu-ai service,
+# so a photo uploaded through either is served by both; only the origin a worker
+# answers and the project it authenticates against differ.
+#
 # Needs repo secrets CLOUDFLARE_API_TOKEN (with Workers R2 Storage: Edit),
-# CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
+# CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY, plus
+# SUPABASE_PROD_URL and SUPABASE_PROD_PUBLISHABLE_KEY for target=prod.
 # WORKER_INTERNAL_SECRET is optional (the service binding is the only way
 # into the menu worker). The repo
 # variable DASHBOARD_ORIGIN is optional: it overrides the dashboard address
@@ -22,15 +31,59 @@ on:
       - 'workers/menu-photos/**'
       - '.github/workflows/menu-photos.yml'
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Worker to deploy: test (marketak-menu-photos) or prod (marketak-menu-photos-prod)'
+        type: choice
+        options: [test, prod]
+        default: test
 
 permissions:
   contents: read
 
 concurrency:
-  group: menu-photos-${{ github.event_name }}-${{ github.ref }}
+  group: menu-photos-${{ github.event_name }}-${{ github.ref }}-${{ inputs.target || 'test' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  guard:
+    # Refuses a production run that could not deploy what it says it deploys.
+    # The failure this exists for: a prod run that quietly falls back to the test
+    # pair, which would deploy a worker that looks right and authenticates
+    # against the wrong project. Nothing below has a fallback either - the deploy
+    # step reads the production values or stops.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: prove which worker this run may deploy, and against which project
+        env:
+          TARGET: ${{ inputs.target || 'test' }}
+          PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          PROD_KEY: ${{ secrets.SUPABASE_PROD_PUBLISHABLE_KEY }}
+          TEST_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          if [ "$TARGET" = 'test' ]; then
+            echo "target: test -> marketak-menu-photos"
+            exit 0
+          fi
+          if [ "$TARGET" != 'prod' ]; then
+            echo "::error::target must be test or prod, not '$TARGET'"
+            exit 1
+          fi
+          missing=""
+          [ -n "$PROD_URL" ] || missing="$missing\n  secret SUPABASE_PROD_URL"
+          [ -n "$PROD_KEY" ] || missing="$missing\n  secret SUPABASE_PROD_PUBLISHABLE_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::target=prod but the production backend is not configured. Nothing was deployed."
+            printf 'missing:%b\n' "$missing"
+            exit 1
+          fi
+          if [ "$PROD_URL" = "$TEST_URL" ]; then
+            echo "::error::nothing deployed: SUPABASE_PROD_URL holds the test project's address, and that project is what the default target deploys."
+            exit 1
+          fi
+          echo "target: prod -> marketak-menu-photos-prod against $PROD_URL"
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -47,7 +100,7 @@ jobs:
       - run: npm test
 
   deploy:
-    needs: test
+    needs: [test, guard]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -63,9 +116,17 @@ jobs:
         # before checkout the workers/menu-photos folder does not exist yet
         working-directory: .
         env:
+          TARGET: ${{ inputs.target || 'test' }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
+          # a production run was already checked by the guard job, which refused
+          # an empty production pair and a production URL that is the test one
+          if [ "$TARGET" = 'prod' ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "target=prod: the guard job proved the production pair"
+            exit 0
+          fi
           missing=""
           for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
             if [ -z "${!name}" ]; then missing="$missing $name"; fi
@@ -88,6 +149,40 @@ jobs:
           node-version: '22'
       - run: npm ci
         if: steps.ready.outputs.ready == 'true'
+      - name: pick the worker and the backend this run deploys
+        id: backend
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          TARGET: ${{ inputs.target || 'test' }}
+          TEST_URL: ${{ secrets.SUPABASE_URL }}
+          TEST_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          PROD_KEY: ${{ secrets.SUPABASE_PROD_PUBLISHABLE_KEY }}
+          TEST_ORIGIN: ${{ vars.DASHBOARD_ORIGIN || 'https://marketak-dashboard.pages.dev' }}
+          PROD_ORIGIN: ${{ vars.PRODUCTION_DASHBOARD_ORIGIN || 'https://marketak-dashboard-prod.pages.dev' }}
+        run: |
+          # One switch, one place. A case rather than a && || expression on
+          # purpose: an empty production secret must stop the run, never select
+          # the test value.
+          case "$TARGET" in
+            prod) NAME="marketak-menu-photos-prod"; URL="$PROD_URL"; KEY="$PROD_KEY"
+                  ORIGIN="$PROD_ORIGIN"; NAMES="SUPABASE_PROD_URL, SUPABASE_PROD_PUBLISHABLE_KEY" ;;
+            test) NAME="marketak-menu-photos"; URL="$TEST_URL"; KEY="$TEST_KEY"
+                  ORIGIN="$TEST_ORIGIN"; NAMES="SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY" ;;
+            *) echo "::error::target must be test or prod, not '$TARGET'"; exit 1 ;;
+          esac
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::error::target=$TARGET but $NAMES is empty. Nothing deployed."
+            exit 1
+          fi
+          echo "worker: $NAME, backend: $URL, allowed origin: $ORIGIN" | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo "name=$NAME"
+            echo "url=$URL"
+            echo "key=$KEY"
+            echo "origin=$ORIGIN"
+          } >> "$GITHUB_OUTPUT"
+
       - name: the R2 bucket exists, created once (needs the Workers R2 Storage Edit permission)
         id: bucket
         if: steps.ready.outputs.ready == 'true'
@@ -111,12 +206,18 @@ jobs:
       - name: deploy
         if: steps.bucket.outputs.ok == 'true'
         env:
-          DASHBOARD_ORIGIN: ${{ vars.DASHBOARD_ORIGIN || 'https://marketak-dashboard.pages.dev' }}
+          WORKER_NAME: ${{ steps.backend.outputs.name }}
+          BACKEND_URL: ${{ steps.backend.outputs.url }}
+          BACKEND_KEY: ${{ steps.backend.outputs.key }}
+          BACKEND_ORIGIN: ${{ steps.backend.outputs.origin }}
         run: |
-          npx wrangler deploy \
-            --var "SUPABASE_URL:${{ secrets.SUPABASE_URL }}" \
-            --var "SUPABASE_ANON_KEY:${{ secrets.SUPABASE_PUBLISHABLE_KEY }}" \
-            ${DASHBOARD_ORIGIN:+--var "ALLOWED_ORIGIN:$DASHBOARD_ORIGIN"} 2>&1 | tee /tmp/deploy.log
+          # the name is explicit for both targets: the test worker keeps the name
+          # in wrangler.toml, and the production one is a second worker over the
+          # same bindings rather than a second config file
+          npx wrangler deploy --name "$WORKER_NAME" \
+            --var "SUPABASE_URL:$BACKEND_URL" \
+            --var "SUPABASE_ANON_KEY:$BACKEND_KEY" \
+            --var "ALLOWED_ORIGIN:$BACKEND_ORIGIN" 2>&1 | tee /tmp/deploy.log
           url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
           echo "deployed ${url:-unknown url}" >> "$GITHUB_STEP_SUMMARY"
       - name: the gateway's MENU_AI binding points at marketak-menu-ai
@@ -133,4 +234,25 @@ jobs:
           SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
         run: |
           if [ -z "$SECRET" ]; then echo "no WORKER_INTERNAL_SECRET set, nothing to do" ; exit 0; fi
-          printf '%s' "$SECRET" | npx wrangler secret put INTERNAL_SHARED_SECRET
+          printf '%s' "$SECRET" | npx wrangler secret put INTERNAL_SHARED_SECRET --name "${{ steps.backend.outputs.name }}"
+
+      - name: the address the production dashboard needs
+        if: steps.bucket.outputs.ok == 'true' && (inputs.target || 'test') == 'prod'
+        # the job's default working directory is the worker folder; the helper lives in tools/
+        working-directory: .
+        run: |
+          # The one value a person has to type. tools/cf_worker_url.sh derives it
+          # from the account's workers.dev subdomain rather than trusting a grep
+          # of the deploy log, and the two have to agree.
+          derived="$(tools/cf_worker_url.sh "${{ steps.backend.outputs.name }}")"
+          url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
+          echo "MENU_PHOTOS_PROD_URL=$url"
+          if [ -n "$derived" ] && [ "$derived" != "$url" ]; then
+            echo "::error::the deploy printed $url but the account's subdomain gives $derived"
+            exit 1
+          fi
+          {
+            echo "### set this repository variable"
+            echo "MENU_PHOTOS_PROD_URL=$url"
+            echo "Settings, Secrets and variables, Actions, Variables. web-deploy-production.yml reads it, and the production dashboard keeps its photo UI off while it is empty."
+          } >> "$GITHUB_STEP_SUMMARY"
