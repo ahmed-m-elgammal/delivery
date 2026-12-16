@@ -68,6 +68,10 @@ class SupabaseAuthGateway implements AuthGateway {
       rethrow;
     } on AuthCancelled {
       rethrow;
+    } on AuthProviderDisabled {
+      // a provider the project has switched off is a configuration state, not a
+      // failed sign-in: the screen names it, so it must survive this catch-all
+      rethrow;
     } on Exception {
       throw const AuthFailed();
     } finally {

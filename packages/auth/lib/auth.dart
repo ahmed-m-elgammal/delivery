@@ -2,6 +2,8 @@
 library;
 
 export 'l10n/auth_localizations.dart';
+export 'src/data/apple_id_token_exchange.dart';
+export 'src/data/apple_id_token_source.dart';
 export 'src/data/auth_backend.dart';
 export 'src/data/auth_config.dart';
 export 'src/data/google_id_token_source.dart';

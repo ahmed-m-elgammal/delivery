@@ -22,6 +22,10 @@ class AuthLocalizationsAr extends AuthLocalizations {
   String get signInFailed => 'مقدرناش نسجّل دخولك. جرّب تاني.';
 
   @override
+  String get signInAppleNotEnabled =>
+      'الدخول بـ Apple مش متفعّل لسه. جرّب طريقة تانية للدخول.';
+
+  @override
   String get continueWithApple => 'المتابعة عبر Apple';
 
   @override

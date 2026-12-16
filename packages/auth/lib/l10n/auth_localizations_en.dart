@@ -22,6 +22,10 @@ class AuthLocalizationsEn extends AuthLocalizations {
   String get signInFailed => 'Sign-in didn\'t go through. Please try again.';
 
   @override
+  String get signInAppleNotEnabled =>
+      'Apple sign-in isn\'t switched on yet. Please use another way in.';
+
+  @override
   String get continueWithApple => 'Continue with Apple';
 
   @override

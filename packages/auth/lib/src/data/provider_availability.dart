@@ -78,10 +78,15 @@ class ProviderGate {
 
   final ProviderAvailability _availability;
 
+  /// True when the server would accept this provider's sign-in. The native
+  /// path asks this itself, because a provider that is switched off has to be
+  /// named on the screen rather than opening a sheet that then fails.
+  Future<bool> allows(SocialProvider provider) => _availability.isEnabled(provider);
+
   /// Throws [AuthFailed] (the visible "didn't go through" line) when the
   /// server would refuse this provider, and returns when it would not.
   Future<void> check(SocialProvider provider) async {
-    if (await _availability.isEnabled(provider)) return;
+    if (await allows(provider)) return;
     // log text, never shown to the user (AGENTS.md rule 2)
     if (kDebugMode) {
       debugPrint('auth: ${provider.name} is switched off on the auth server');

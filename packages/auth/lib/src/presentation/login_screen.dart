@@ -5,7 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/auth_localizations.dart';
 import 'login_view_model.dart';
-import 'widgets/apple_logo.dart';
+import 'widgets/apple_sign_in_button.dart';
 import 'widgets/google_g_logo.dart';
 import 'widgets/login_background.dart';
 import 'widgets/login_badge.dart';
@@ -100,18 +100,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       builder: (context, _) => Column(
                         children: [
                           if (_vm.failed)
-                            LoginErrorLine(message: l10n.signInFailed),
-                          SizedBox(
-                            width: double.infinity,
-                            child: AppButton(
-                              label: l10n.continueWithApple,
-                              kind: AppButtonKind.provider,
-                              leading: const AppleLogo(),
-                              loading: _vm.pending == LoginOutcome.apple,
-                              onPressed: _vm.loading
-                                  ? null
-                                  : _vm.signInWithApple,
+                            LoginErrorLine(
+                              message: _vm.providerDisabled
+                                  ? l10n.signInAppleNotEnabled
+                                  : l10n.signInFailed,
                             ),
+                          AppleSignInButton(
+                            loading: _vm.pending == LoginOutcome.apple,
+                            onPressed: _vm.loading ? null : _vm.signInWithApple,
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           SizedBox(
