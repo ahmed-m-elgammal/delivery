@@ -264,4 +264,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String get trackingEmptyAction => 'رجوع';
+
+  @override
+  String get stepRefused => 'اترفض من العميل';
 }

@@ -378,5 +378,9 @@
   "trackingEmptyAction": "Back",
   "@trackingEmptyAction": {
     "description": "Tracking empty state action."
+  },
+  "stepRefused": "Refused",
+  "@stepRefused": {
+    "description": "The step a part ends at when the customer refused the food (0212)."
   }
 }

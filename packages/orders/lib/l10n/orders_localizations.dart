@@ -494,6 +494,12 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get trackingEmptyAction;
+
+  /// The step a part ends at when the customer refused the food (0212).
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get stepRefused;
 }
 
 class _OrdersLocalizationsDelegate

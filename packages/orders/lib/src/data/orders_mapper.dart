@@ -138,7 +138,10 @@ abstract final class OrdersMapper {
       itemCount: _itemCount(parts),
       totalPiasters: _piasters(order['total_payable']),
       vendorCount: parts.length,
-      statusCode: (order['derived_status'] as String?) ?? 'delivered',
+      // an order the server has no derived status for has not been delivered:
+      // defaulting to 'delivered' turned a missing answer into the best possible
+      // one, which is the failure this branch exists to remove
+      statusCode: (order['derived_status'] as String?) ?? 'placed',
       cancelReason: _reason(order['cancel_reason']),
       lines: _reorderLines(parts),
     );

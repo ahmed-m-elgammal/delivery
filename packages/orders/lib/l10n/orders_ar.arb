@@ -100,5 +100,9 @@
   "helpWhatsAppMessage": "أهلاً، محتاج مساعدة في طلب رقم {orderId}",
   "trackingEmptyTitle": "مفيش طلب شغال",
   "trackingEmptyMessage": "الطلب الجاري هيظهر هنا",
-  "trackingEmptyAction": "رجوع"
+  "trackingEmptyAction": "رجوع",
+  "stepRefused": "اترفض من العميل",
+  "@stepRefused": {
+    "description": "Arabic: the customer refused it."
+  }
 }

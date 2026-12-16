@@ -19,6 +19,7 @@ String orderStatusLabel(OrdersLocalizations l10n, String statusCode) =>
       'delivered' => l10n.stepDelivered,
       'cancelled' => l10n.stepCancelled,
       'rejected' => l10n.stepRejected,
+      'refused' => l10n.stepRefused,
       _ => statusCode,
     };
 
@@ -47,6 +48,7 @@ String trackingStepLabel(OrdersLocalizations l10n, OrderStatusStep step) =>
       'delivered' => l10n.stepDelivered,
       'cancelled' => l10n.stepCancelled,
       'rejected' => l10n.stepRejected,
+      'refused' => l10n.stepRefused,
       _ => step.code,
     };
 

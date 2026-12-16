@@ -259,4 +259,7 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
 
   @override
   String get trackingEmptyAction => 'Back';
+
+  @override
+  String get stepRefused => 'Refused';
 }
