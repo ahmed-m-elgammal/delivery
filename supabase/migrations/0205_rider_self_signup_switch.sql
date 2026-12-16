@@ -28,7 +28,8 @@ language sql immutable as $$
     'help_whatsapp_number', 'cancel_window_min', 'unavailable_item_cancel_min',
     'scheduled_min_lead_min', 'scheduled_free_cancel_before_min',
     'pickup_hold_min', 'multi_vendor_cart_enabled', 'max_vendors_per_cart',
-    'pickup_multi_vendor_enabled', 'rider_self_signup_enabled']
+    'pickup_multi_vendor_enabled', 'service_area_governorate',
+    'service_area_city', 'rider_self_signup_enabled']
 $$;
 
 insert into setting_rules (key, kind, min_value, max_value, options, nullable)
