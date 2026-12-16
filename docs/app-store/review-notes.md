@@ -67,13 +67,18 @@ SERVICE AREA, ADDRESS, AND PLACING AN ORDER
 
 THE RIDER SIDE (disclosed under 2.3.1 and 2.5.19)
 The rider app is not a separate download and it is not hidden: it is this app,
-behind a role. A rider signs in like a customer, and the operator approves that
-account as a rider. Only then does a "Rider mode" row appear in Profile, and
-tapping it opens the rider side. A customer account never sees that row. A rider
-can go online or offline, see the orders waiting for a rider, accept one, call or
-message the shop and the customer, move the order through its steps, see the cash
-to collect, and open his statement and delivery history. No customer data is
-reachable from it beyond the orders that rider is carrying.
+behind a role. A rider signs in like a customer, and becomes a rider in one of
+two ways: the operator approves that account in the dashboard, or the person
+types an access code the operator made there. Only then does a "Rider mode" row
+appear in Profile, and tapping it opens the rider side. Until then the same
+place in Profile offers "Deliver with Marketak", which sends a request to the
+operator and, on the same screen, takes an access code. A customer account never
+sees the rider side itself. A rider can start and end a shift, go online and
+offline inside it, see the orders waiting for a rider, take one, call or message
+the shop and the customer, move the order through its steps, hand an order back
+before pickup, see the cash to collect, and open his account, his finished
+orders and his shift. No customer data is reachable from it beyond the orders
+that rider is carrying.
 To review the rider side: <PLACEHOLDER: the route, see review-notes.md>
 
 WHAT THE APP DOES NOT DO
@@ -134,7 +139,7 @@ No feature is added or changed this way.
 | Profile gate at checkout | 2.1(a) | `place_order` raises `profile_incomplete`; `cart_en.arb` "Complete your details" |
 | Real order, cancel until accepted or 5 minutes | 2.1(a), 2.3.1 | `cancel_window` setting (5 min); `freeCancelNote` describes the same rule in the app |
 | No out-of-range refusal | 2.3.1 accuracy | `calc_delivery_fee` (0013) flags out-of-range and raises the fee, never errors; `place_order` has no distance guard |
-| Rider side, role, how it is reached | **2.3.1(a)** and **2.5.19** | `packages/rider/lib/src/presentation/role_gate_view_model.dart` (a fresh sign-in always lands on the customer home; the profile row is the only way across), `app/lib/features/rider/rider_mode_row.dart` (the row exists only for an approved rider) |
+| Rider side, role, how it is reached | **2.3.1(a)** and **2.5.19** | `packages/rider/lib/src/presentation/role_gate_view_model.dart` (a fresh sign-in always lands on the customer home; the profile row is the only way across), `app/lib/features/rider/rider_mode_row.dart` (the row exists only for an approved rider), `app/lib/features/rider/rider_request_row.dart` and `packages/rider/lib/src/presentation/rider_code_field.dart` (the request row and the access code, drawn only while the dashboard switch `rider_self_signup_enabled` is on), `supabase/migrations/0204_role_codes.sql` (a code grants rider and never admin) |
 | No ratings, no live map, no chat, no ads, no tracking | 2.3.1 accuracy; 5.1.2(i) no ATT | `docs/spec-v3.1.md` non-goals; `GoogleService-Info.plist` analytics off; no IDFA in the app |
 | Crash reports, no customer details | 5.1.1 privacy label consistency | `docs/crashlytics.md` (D1–D3); `app/lib/main.dart` release-only hooks |
 | Account deletion, what it does | 5.1.1(v) | `supabase/migrations/0075_delete_my_account.sql`, `0173_delete_my_account_wipes_address.sql`, `0174_account_deletion_removes_login.sql` and the `delete-account` edge function (the login is deleted, not only the profile), policy section 11 |
@@ -156,9 +161,18 @@ of them has to be chosen:
    few days. If Ali wants this, the notes line becomes: "Sign in with Apple, then
    email <PLACEHOLDER: review contact email> with the address you used and we
    will approve rider access for that account."
+3. **An access code.** The reviewer signs in, opens "Deliver with Marketak" in
+   Profile and types a code we make for them in the dashboard. The account
+   becomes a rider at once, so nobody has to watch for an email during review,
+   and the code can be single use with an expiry and revoked afterwards. This is
+   the route the request row and the code field were built for, and it keeps the
+   feature disclosed rather than a review trick: the reviewer takes the same path
+   a rider takes. The row and the code field are behind a dashboard switch
+   (`rider_self_signup_enabled`), so it has to be on in the review build.
 
 Route 1 is the one to use unless Ali says otherwise: it asks nothing of the
-reviewer and nothing of Ali during review.
+reviewer and nothing of Ali during review. Route 3 arrived with the access code
+and asks less of everyone, and which route to use is still Ali's call.
 
 ## What a fresh account can and cannot do from outside Egypt
 
