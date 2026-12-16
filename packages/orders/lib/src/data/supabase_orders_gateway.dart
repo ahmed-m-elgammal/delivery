@@ -206,6 +206,15 @@ class SupabaseOrdersGateway implements OrdersGateway {
   }
 
   @override
+  Future<Map<String, dynamic>> orderEstimate(String orderId) async {
+    final result = await _client.rpc(
+      'order_estimate',
+      params: {'p_order_id': orderId},
+    );
+    return (result as Map).cast<String, dynamic>();
+  }
+
+  @override
   Future<Map<String, dynamic>> publicSettings(List<String> keys) async {
     if (keys.isEmpty) return const {};
     final rows = await _client

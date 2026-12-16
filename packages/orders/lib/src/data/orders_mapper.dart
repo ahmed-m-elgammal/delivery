@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 
 import '../domain/order.dart';
+import '../domain/order_estimate.dart';
 import '../domain/order_tracking.dart';
 import '../domain/orders_data.dart';
 
@@ -202,13 +203,16 @@ abstract final class OrdersMapper {
   }
 
   /// The tracking screen for one order, with its flow and events from the
-  /// config. The estimate is null: v1 has no ETA function, so the screen shows
-  /// no estimate rather than an invented one.
+  /// config, and the estimate the server rendered for it (`order_estimate`,
+  /// 0220). A caller with no estimate in hand leaves [estimate] alone, which is
+  /// [OrderEstimate.none]: the screen then draws no line rather than an
+  /// invented one.
   static OrderTrackingDetail tracking(
     Map<String, dynamic> order,
     List<Map<String, dynamic>> steps, {
     required int cancelWindowMin,
     String? helpWhatsappNumber,
+    OrderEstimate estimate = OrderEstimate.none,
   }) {
     final parts = _parts(order);
     final events = (order['order_events'] as List?) ?? const [];
@@ -244,6 +248,10 @@ abstract final class OrdersMapper {
       ],
       cancelWindowMin: cancelWindowMin,
       helpWhatsappNumber: helpWhatsappNumber,
+      // the server's own sentences: the screen prints one and never formats
+      // the number itself (0220)
+      etaEn: estimate.en,
+      etaAr: estimate.ar,
     );
   }
 

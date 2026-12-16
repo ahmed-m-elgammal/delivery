@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/order.dart';
+import '../domain/order_estimate.dart';
 import '../domain/order_live_updates.dart';
 import '../domain/order_placement.dart';
 import '../domain/order_tracking.dart';
 import '../domain/orders_data.dart';
 import '../domain/orders_repository.dart';
+import 'orders_diagnostics.dart';
 import 'orders_gateway.dart';
 import 'orders_mapper.dart';
 
@@ -70,16 +72,40 @@ class SupabaseOrdersRepository implements OrdersRepository, LiveOrderSource {
     final steps = await _gateway.statusSteps();
     final detail = await _gateway.order(order['id'] as String);
     if (detail == null) return null;
-    final settings = await _gateway.publicSettings(const [
+    // the settings and the estimate go out together: the estimate is one more
+    // answer in the same wait, not another round trip in front of the screen
+    final settingsRead = _gateway.publicSettings(const [
       'cancel_window_min',
       'help_whatsapp_number',
     ]);
+    final estimateRead = _estimate(order['id'] as String);
+    final settings = await settingsRead;
     return OrdersMapper.tracking(
       detail,
       steps,
       cancelWindowMin: (settings['cancel_window_min'] as num?)?.toInt() ?? 5,
       helpWhatsappNumber: settings['help_whatsapp_number'] as String?,
+      estimate: await estimateRead,
     );
+  }
+
+  /// The server's estimate, or nothing.
+  ///
+  /// An estimate that cannot be read must never take the tracking read with it:
+  /// the order's status is the reason the screen exists, and a missing sentence
+  /// is not an error. A build whose backend predates `order_estimate` (0220)
+  /// simply has no estimate line, which is what it had before.
+  ///
+  /// Swallowed is not silent: the fault is reported so a backend that never got
+  /// the migration, or an answer that is not the shape it should be, is visible
+  /// to us and invisible to the customer.
+  Future<OrderEstimate> _estimate(String orderId) async {
+    try {
+      return OrderEstimate.fromJson(await _gateway.orderEstimate(orderId));
+    } on Object catch (error, stack) {
+      OrdersDiagnostics.report(error, stack, 'order_estimate');
+      return OrderEstimate.none;
+    }
   }
 
   @override

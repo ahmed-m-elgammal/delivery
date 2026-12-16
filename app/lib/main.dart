@@ -120,6 +120,18 @@ void main() async {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
       return true;
     };
+    // a read the orders feature had to swallow still reaches the dashboard:
+    // the tracking screen keeps its status and loses only the sentence, and a
+    // backend that never got the estimate migration is a fault to see, not a
+    // line that quietly never appears
+    OrdersDiagnostics.reporter = (error, stack, reason) {
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stack,
+        reason: reason,
+        fatal: false,
+      );
+    };
   }
   if (_supabaseUrl.isNotEmpty && _supabasePublishableKey.isNotEmpty) {
     try {
