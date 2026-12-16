@@ -1,8 +1,18 @@
 name: Deploy functions
-# Deploys the Supabase edge functions to the marketak-test project (never the
-# real one, Ali 52064110) when they change on main, then points the database at
-# them. Each step skips itself with a plain line when its secret is missing, so
-# a repository that has not been given the secrets yet stays green.
+# Deploys the Supabase edge functions when they change on main, then points the
+# database at them. Each step skips itself with a plain line when its secret is
+# missing, so a repository that has not been given the secrets yet stays green.
+#
+# Two targets, one switch: `target` picks which Supabase project is deployed to.
+# A push to main and a run with no input deploy to the test project, exactly as
+# before; target=prod deploys the same functions to the production project and
+# points production's push_function_url at them. The guard job below is what
+# makes that safe: it refuses a production run whose project is not configured,
+# and it refuses one whose production reference is the test project's.
+#
+# Secrets: SUPABASE_ACCESS_TOKEN (account level, one token serves both
+# projects), FCM_SERVICE_ACCOUNT_JSON, and the pair for the target:
+# SUPABASE_PROJECT_REF + SUPABASE_DB_PASSWORD, or the SUPABASE_PROD_ ones.
 on:
   push:
     branches: [main]
@@ -10,19 +20,69 @@ on:
       - 'supabase/functions/**'
       - '.github/workflows/deploy-functions.yml'
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Supabase project to deploy to'
+        type: choice
+        options: [test, prod]
+        default: test
 
 concurrency:
   group: deploy-functions
   cancel-in-progress: false
 
 jobs:
+  guard:
+    # Everything below reads the project this job proves. Two things are
+    # checked before any deploy can run: with target=prod the production pair
+    # must be set, and the production reference must not be the test
+    # project's. The check lives here rather than in each job because the jobs
+    # pick their reference with an expression whose fallback is the test
+    # project's: an empty SUPABASE_PROD_PROJECT_REF would quietly deploy to
+    # the test project, which is the one failure this workflow must never
+    # have.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: prove which project this run may deploy to
+        env:
+          TARGET: ${{ inputs.target || 'test' }}
+          PROD_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+          PROD_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+          TEST_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          if [ "$TARGET" = 'test' ]; then
+            echo "target: test -> $TEST_REF"
+            exit 0
+          fi
+          if [ "$TARGET" != 'prod' ]; then
+            echo "::error::target must be test or prod, not '$TARGET'"
+            exit 1
+          fi
+          missing=""
+          [ -n "$PROD_REF" ] || missing="$missing\n  secret SUPABASE_PROD_PROJECT_REF"
+          [ -n "$PROD_PASSWORD" ] || missing="$missing\n  secret SUPABASE_PROD_DB_PASSWORD - the push_function_url step writes to the database with it"
+          if [ -n "$missing" ]; then
+            echo "::error::target=prod but the production project is not configured. Nothing was deployed."
+            printf 'missing:%b\n' "$missing"
+            exit 1
+          fi
+          if [ "$PROD_REF" = "$TEST_REF" ]; then
+            echo "::error::nothing deployed: SUPABASE_PROD_PROJECT_REF holds the test project's reference, and the test project is deployed by the default target."
+            exit 1
+          fi
+          echo "target: prod -> $PROD_REF"
+
   send-push:
+    needs: guard
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      # the guard above has already refused a production run whose pair is
+      # empty, so the fallback to the test pair cannot be reached here
+      SUPABASE_PROJECT_REF: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
       FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
     steps:
@@ -53,6 +113,7 @@ jobs:
                 -v url="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/send-push"
 
   invite-admin:
+    needs: guard
     # The caller's own token decides who is asking, so this one keeps the
     # gateway's JWT check on too (no --no-verify-jwt). The service key it needs
     # is one of the two Supabase puts into every function's environment, so
@@ -61,7 +122,9 @@ jobs:
     timeout-minutes: 10
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      # the guard above has already refused a production run whose pair is
+      # empty, so the fallback to the test reference cannot be reached here
+      SUPABASE_PROJECT_REF: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
     steps:
       - uses: actions/checkout@v4
       - name: say so when a secret is missing
@@ -76,13 +139,16 @@ jobs:
         run: supabase functions deploy invite-admin --remote="$SUPABASE_PROJECT_REF" --yes --use-api
 
   delete-account:
+    needs: guard
     # The customer's own token decides whose login is deleted, so this one keeps
     # the gateway's JWT check on (no --no-verify-jwt).
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      # the guard above has already refused a production run whose pair is
+      # empty, so the fallback to the test reference cannot be reached here
+      SUPABASE_PROJECT_REF: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
     steps:
       - uses: actions/checkout@v4
       - name: say so when a secret is missing
