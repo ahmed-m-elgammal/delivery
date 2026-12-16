@@ -113,6 +113,38 @@ void main() {
       );
     });
 
+    test('the rule reads accepted_at, so a part the server accepted counts '
+        'even when no accepted event is in the read', () {
+      // 0120 starts from the column: accepted_at is null OR still sitting at
+      // accepted on a system event. A read that drops events must not reopen a
+      // window the server has closed.
+      final part = partTracking(
+        ['placed'],
+        acceptedAt: placedAt.add(const Duration(minutes: 1)),
+      );
+      expect(part.hasAccepted, isTrue);
+      expect(
+        trackingDetail([part]).cancelAvailable(
+          placedAt.add(const Duration(minutes: 2)),
+        ),
+        isFalse,
+      );
+    });
+
+    test('an accepted event with no accepted_at is not an acceptance', () {
+      // The other half of the same rule: the column is the fact. Inferring
+      // acceptance from the event list is what let the app drift from the
+      // server's rule in the first place.
+      final part = partTracking(['placed', 'accepted'], acceptedAt: null);
+      expect(part.hasAccepted, isFalse);
+      expect(
+        trackingDetail([part]).cancelAvailable(
+          placedAt.add(const Duration(minutes: 2)),
+        ),
+        isTrue,
+      );
+    });
+
     test('a part the vendor moved on from accepted closes the window', () {
       final part = partTracking(['placed', 'accepted', 'ready'], systemAccept: true);
       expect(part.hasAccepted, isTrue);

@@ -138,6 +138,7 @@ void main() {
         id: 'e0000000-0000-4000-8000-000000000005',
         parts: [
           _part(
+            acceptedAt: '2026-12-04T09:01:00Z',
             events: const [
               {
                 'status_code': 'placed',
@@ -199,6 +200,8 @@ void main() {
         id: 'e0000000-0000-4000-8000-000000000009',
         parts: [
           _part(
+            // place_order wrote accepted_at for the part it accepted itself
+            acceptedAt: '2026-12-04T09:00:01Z',
             events: const [
               {
                 'status_code': 'placed',

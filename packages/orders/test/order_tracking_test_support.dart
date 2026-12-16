@@ -5,10 +5,16 @@ import 'package:orders/orders_testing.dart';
 // in more than one file without copying them: one part with a status history,
 // and the detail that holds it.
 
+// Tells the fixture apart from "the caller passed null": order_parts.accepted_at
+// can be set on a part with no accepted event in the read, or null on a part
+// that has one, and both are worth a test.
+const Object _derived = Object();
+
 OrderPartTracking partTracking(
   List<String> codes, {
   List<OrderStatusStep>? flow,
   bool systemAccept = false,
+  Object? acceptedAt = _derived,
 }) {
   final at = DateTime(2025, 12, 3, 20);
   return OrderPartTracking(
@@ -17,6 +23,11 @@ OrderPartTracking partTracking(
     itemCount: 1,
     totalPiasters: 1000,
     flow: flow ?? deliveryFlow,
+    // the server's column, not the event list: a part is accepted when
+    // accepted_at is set, which is what 0120's rule reads
+    acceptedAt: identical(acceptedAt, _derived)
+        ? (codes.contains('accepted') ? at.add(const Duration(minutes: 1)) : null)
+        : acceptedAt as DateTime?,
     events: [
       for (var i = 0; i < codes.length; i++)
         OrderStepEvent(

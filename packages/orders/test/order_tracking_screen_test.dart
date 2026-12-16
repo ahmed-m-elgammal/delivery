@@ -24,6 +24,8 @@ OrderPartTracking _part(String name, List<String> codes) => OrderPartTracking(
   itemCount: 1,
   totalPiasters: 1000,
   flow: deliveryFlow,
+  // the server's accepted_at column: an accepted part has one
+  acceptedAt: codes.contains('accepted') ? DateTime(2025, 12, 3, 20, 1) : null,
   events: [
     for (var i = 0; i < codes.length; i++)
       OrderStepEvent(

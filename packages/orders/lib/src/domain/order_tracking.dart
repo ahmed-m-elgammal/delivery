@@ -78,6 +78,7 @@ class OrderPartTracking {
     required this.totalPiasters,
     required this.flow,
     required this.events,
+    this.acceptedAt,
   });
 
   /// Vendor names are backend content and arrive localized.
@@ -95,6 +96,12 @@ class OrderPartTracking {
   /// Steps already reached, in order. May be empty before the first
   /// event lands; the part then shows the flow's first step.
   final List<OrderStepEvent> events;
+
+  /// `order_parts.accepted_at`, the column the server writes when a part is
+  /// accepted. The cancel rule is the server's and it reads this column, so the
+  /// app reads the same column rather than inferring acceptance from the event
+  /// list - that inference is what drifted from the server once already (0120).
+  final DateTime? acceptedAt;
 
   /// The events in the order they happened. The list arrives in arrival
   /// order, which is not always the order things happened (a retried event can
@@ -146,8 +153,8 @@ class OrderPartTracking {
   /// either. An event with no role (an older build's read) counts as the
   /// vendor's, which is what it meant before 0166 existed.
   bool get hasAccepted {
+    if (acceptedAt == null) return false;
     final accepted = events.where((e) => e.code == OrderStepCodes.accepted);
-    if (accepted.isEmpty) return false;
     // The server's rule (0120:63-69), copied rather than approximated: a part
     // counts as accepted unless it is still sitting at 'accepted' on an event the
     // system wrote. A placement-time acceptance (0119, 0166) is not the vendor
