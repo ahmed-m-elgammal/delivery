@@ -25,7 +25,6 @@ ROOT = Path(__file__).resolve().parent.parent
 NOT_LIVE = {
     'unavailable_item_cancel_min': 'finding 4: the unavailable-item auto-cancel is not built',
     'pickup_hold_min': 'finding 4: nothing holds a pickup order yet',
-    'eta_speed_kmh': 'finding 4: the ETA model does not use rider speed yet',
     'scheduled_min_lead_min': 'finding 4: scheduled orders are not built',
     'scheduled_dispatch_lead_min': 'finding 4: scheduled orders are not built',
     'scheduled_free_cancel_before_min': 'finding 4: scheduled orders are not built',
