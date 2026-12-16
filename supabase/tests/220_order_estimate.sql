@@ -49,9 +49,12 @@ grant select, insert, update, delete on all tables in schema public to authentic
 grant usage on all sequences in schema public to authenticated;
 
 -- the two settings this reads, pinned here so the arithmetic below is the
--- test's and not whatever the seed becomes
-update settings set value = '25'::jsonb where key = 'eta_speed_kmh';
-update settings set value = '1.3'::jsonb where key = 'distance_factor';
+-- test's and not whatever the seed becomes. Inserted rather than updated, so the
+-- file does not depend on another file having left the rows in place.
+insert into settings (key, value, description) values
+  ('eta_speed_kmh', '25'::jsonb, 'Speed used for the delivery time estimate'),
+  ('distance_factor', '1.3'::jsonb, 'Straight-line distance multiplier')
+on conflict (key) do update set value = excluded.value;
 
 -- 1 the customer, 2 another customer, 3 an admin
 insert into auth.users (id) values
@@ -310,6 +313,15 @@ select set_config('request.jwt.claims',
 select t_assert(
   (select order_estimate('fc212d00-0000-4000-8000-000000000002') ->> 'minutes') is null,
   'with no eta_speed_kmh there is no estimate at all, not a default one');
+
+-- put the row back. A file that leaves settings as it found it can run in any
+-- order, and the suite runs every file in one session: leaving the row deleted
+-- here made 220_order_estimate_arabic.sql estimate against nothing and fail
+-- every sentence it asserts.
+reset role;
+insert into settings (key, value, description)
+values ('eta_speed_kmh', '25'::jsonb, 'Speed used for the delivery time estimate')
+on conflict (key) do update set value = excluded.value;
 
 reset role;
 rollback;

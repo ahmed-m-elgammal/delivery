@@ -37,8 +37,13 @@ end $wrap$;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage on all sequences in schema public to authenticated;
 
-update settings set value = '25'::jsonb where key = 'eta_speed_kmh';
-update settings set value = '1.3'::jsonb where key = 'distance_factor';
+-- inserted, not updated: this file pins the two settings it reads whether or not
+-- the row is already there, so it does not depend on what another file left in
+-- the table. The suite runs every file in one session, in name order.
+insert into settings (key, value, description) values
+  ('eta_speed_kmh', '25'::jsonb, 'Speed used for the delivery time estimate'),
+  ('distance_factor', '1.3'::jsonb, 'Straight-line distance multiplier')
+on conflict (key) do update set value = excluded.value;
 
 insert into auth.users (id) values ('fc220b00-0000-4000-8000-000000000001');
 insert into users (id, auth_provider, profile_complete, display_name, phone) values
