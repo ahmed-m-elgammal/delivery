@@ -1,0 +1,8 @@
+# An internal console: nothing here is for a crawler.
+#
+# This is the first of three signals and the weakest, because a crawler can
+# ignore it. Every response from this build also carries
+# "X-Robots-Tag: noindex, nofollow" (see _headers), and every page carries
+# <meta name="robots" content="noindex, nofollow"> from the root layout.
+User-agent: *
+Disallow: /

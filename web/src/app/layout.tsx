@@ -44,6 +44,10 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icon.png', apple: '/icons/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'ماركتك', statusBarStyle: 'default' },
+  // The dashboards are an internal console, so a page that a crawler reaches
+  // anyway says the same thing the header and robots.txt say. Three signals
+  // because a crawler may read only one of them.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

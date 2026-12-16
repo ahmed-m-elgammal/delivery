@@ -69,7 +69,33 @@ now covering `web/**/*.mjs` and `web/**/*.mts` too) and the secret scan
 (`tools/check_secrets.sh`).
 
 `web-deploy.yml` builds the same export and publishes it to Cloudflare Pages:
-production on a push to main, a preview URL for a pull request.
+production on a push to main, a preview URL for a pull request. A run without
+the Supabase secrets fails instead of publishing the demo build, and the demo
+build (`workflow_dispatch` with `demo_build` ticked) only ever reaches the
+`demo-preview` alias. Both workflows also refuse to publish an export that does
+not contain the Supabase URL they built it for.
+
+## What the deployed site refuses
+
+`public/_headers` and `public/robots.txt` ship inside the export, so the
+production deployment and every preview carry them: no framing, no MIME
+sniffing, HSTS, a permissions policy that leaves geolocation to the map pin
+picker, `X-Robots-Tag: noindex`, and a robots file that disallows everything.
+The root layout adds `<meta name="robots" content="noindex, nofollow">` as the
+third signal. `web-deploy.yml` reads the headers and robots.txt back off the
+deployment it just made, and `tests/hardening.test.ts` checks the files
+ourselves.
+
+There is no Content-Security-Policy beyond `frame-ancestors`: a full one has to
+be proved against a real build first, because the export carries inline scripts
+and the map builds worker URLs at runtime.
+
+Preview deployments are public unless the Pages project has an access policy.
+Cloudflare only offers that as a per-project dashboard switch, Settings >
+General > Enable access policy (it covers preview deployments and not the
+`*.pages.dev` production address), so it cannot be set from this repository.
+Until it is switched on, a preview URL is readable by anyone who guesses the
+branch name.
 
 ## Open decisions for Ali
 

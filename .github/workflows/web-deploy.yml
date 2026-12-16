@@ -5,7 +5,15 @@ name: web deploy
 #
 # - push to main touching web/  -> production (marketak-dashboard.pages.dev)
 # - pull_request from this repo -> a preview URL for the branch, never production
-# - workflow_dispatch           -> same as a push to main
+# - workflow_dispatch           -> same as a push to main, or the demo build as a
+#                                  preview when demo_build is ticked
+#
+# Two rules this file now enforces, because each was one careless run away:
+# - a run without the Supabase secrets fails instead of publishing the demo
+#   (fixture) build to an address a real person signs in to;
+# - a demo build can only ever land on the demo-preview alias, and a deployment
+#   under the production branch name has to carry the real client config in the
+#   export, so no path can put the demo build at the production address.
 #
 # Secrets: CLOUDFLARE_API_TOKEN (needs Account > Cloudflare Pages > Edit),
 # CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY. The Supabase
@@ -24,6 +32,13 @@ on:
       - 'docs/design/tokens.json'
       - '.github/workflows/web-deploy.yml'
   workflow_dispatch:
+    inputs:
+      demo_build:
+        description: >-
+          Build the demo dashboards (no backend, fixture data) and publish them to
+          the demo-preview alias. Never the production address.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -42,10 +57,53 @@ jobs:
         working-directory: web
     env:
       PAGES_PROJECT: marketak-dashboard
+      PRODUCTION_BRANCH: main
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: decide what this run may publish
+        id: target
+        # One place decides the branch name the deployment is filed under and
+        # whether the build is the demo one. Everything after this reads it.
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          DEMO_REQUESTED: ${{ inputs.demo_build }}
+        run: |
+          demo=0
+          if [ "$DEMO_REQUESTED" = "true" ]; then demo=1; fi
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then demo=1; fi
+
+          if [ "$EVENT" = "pull_request" ]; then
+            branch="$HEAD_REF"
+          else
+            branch="$PRODUCTION_BRANCH"
+          fi
+
+          if [ "$demo" = "1" ]; then
+            # The demo build is a design-review tool, not a deploy. It is only
+            # ever published under the demo-preview alias, and only when the run
+            # says so out loud.
+            if [ "$EVENT" != "workflow_dispatch" ] || [ "$DEMO_REQUESTED" != "true" ]; then
+              echo "::error::SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are not set on this run, so the build would be the demo (fixture) build, and nothing was deployed. Set both secrets (docs/production-go-live.md). For a design review of the demo build, run this workflow by hand with demo_build ticked: that publishes to the demo-preview alias only."
+              exit 1
+            fi
+            branch="demo-preview"
+            echo "::warning::demo build: publishing to the demo-preview alias only, never the production address"
+          fi
+
+          if [ "$branch" = "$PRODUCTION_BRANCH" ] && { [ "$demo" = "1" ] || [ "$EVENT" = "pull_request" ]; }; then
+            echo "::error::refusing to file this deployment under the production branch name ($PRODUCTION_BRANCH): that name is the production address, and only a real build from main may use it."
+            exit 1
+          fi
+
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "demo=$demo" >> "$GITHUB_OUTPUT"
+          echo "deploying as branch $branch, demo build: $demo" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-node@v4
         with:
@@ -84,8 +142,12 @@ jobs:
 
       - name: build
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          # A demo build carries no Supabase values on purpose: the composition
+          # root (web/src/features/*/data/index.ts) falls back to fixtures, and
+          # the guard below refuses to file that build anywhere but the
+          # demo-preview alias.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ steps.target.outputs.demo == '0' && secrets.SUPABASE_URL || '' }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ steps.target.outputs.demo == '0' && secrets.SUPABASE_PUBLISHABLE_KEY || '' }}
           # the map file and its fonts and icons, from our map worker (workers/map-tiles);
           # repo variables, set from the map-tiles workflow summary. Empty: local defaults.
           NEXT_PUBLIC_MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
@@ -97,6 +159,25 @@ jobs:
           NEXT_PUBLIC_ADMIN_INVITE: '1'
         run: npm run build
 
+      - name: a production deployment has to be the real build
+        if: steps.target.outputs.branch == 'main'
+        # The last gate before the production address. The export is searched for
+        # the Supabase URL it was built against, so a build that fell back to
+        # fixtures, or one whose secret quietly arrived empty, cannot be published
+        # under the production branch name whatever produced it.
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          if [ "${{ steps.target.outputs.demo }}" != "0" ]; then
+            echo "::error::this is the demo build and the production address is not for it. Nothing deployed."
+            exit 1
+          fi
+          if ! grep -rqF -- "$SUPABASE_URL" out; then
+            echo "::error::out/ does not contain the Supabase URL, so this export was not built against the project the production address serves. Nothing deployed."
+            exit 1
+          fi
+          echo "the export carries the Supabase URL: this is the real build" >> "$GITHUB_STEP_SUMMARY"
+
       - name: create the Pages project (no-op when it exists)
         run: |
           npx wrangler@4 pages project create "$PAGES_PROJECT" --production-branch main 2>&1 | tee /tmp/create.log || true
@@ -104,7 +185,7 @@ jobs:
 
       - name: deploy
         env:
-          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+          BRANCH: ${{ steps.target.outputs.branch }}
         run: |
           npx wrangler@4 pages deploy out --project-name "$PAGES_PROJECT" --branch "$BRANCH" --commit-dirty=true 2>&1 | tee /tmp/deploy.log
 
@@ -114,7 +195,7 @@ jobs:
           if [ -z "$url" ]; then echo "no pages.dev URL in the deploy output"; exit 1; fi
           {
             echo "### $PAGES_PROJECT"
-            echo "deployed $url"
+            echo "deployed $url (branch ${{ steps.target.outputs.branch }}, demo build: ${{ steps.target.outputs.demo }})"
             echo "vendor: $url/  admin: $url/admin/"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "deployed $url"
@@ -124,13 +205,57 @@ jobs:
           url=$(grep -oE "https://[a-z0-9.-]+\.pages\.dev" /tmp/deploy.log | tail -1)
           # A brand-new pages.dev subdomain can fail the TLS handshake for a few
           # minutes while its certificate is issued, so retry for up to 5 minutes.
+          # A preview deployment behind the project's Access policy answers with a
+          # redirect to cloudflareaccess.com instead of 200: that is the policy
+          # doing its job, not a broken deploy, so it passes and says so.
           for p in "" login/ admin/approvals/; do
             code=000
+            where=""
             for i in $(seq 1 30); do
-              code=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$url/$p") || true
+              read -r code where < <(curl -s -m 15 -o /dev/null -w '%{http_code} %{redirect_url}' "$url/$p") || true
               [ "$code" = 200 ] && break
+              case "$where" in *cloudflareaccess.com*) break ;; esac
               sleep 10
             done
-            echo "$url/$p -> $code"
-            [ "$code" = 200 ] || exit 1
+            echo "$url/$p -> $code ${where}"
+            case "$code" in
+              200) ;;
+              301|302|303|307)
+                case "$where" in
+                  *cloudflareaccess.com*) echo "$url is behind the Access policy";;
+                  *) exit 1;;
+                esac ;;
+              *) exit 1;;
+            esac
           done
+
+      - name: prove the hardening on the deployed site
+        # The headers and robots.txt are only worth what the deployment actually
+        # serves, so this reads them off the address that was just published. A
+        # missing header fails the run rather than waiting for someone to notice.
+        run: |
+          url=$(grep -oE "https://[a-z0-9.-]+\.pages\.dev" /tmp/deploy.log | tail -1)
+          head=$(curl -sSI -m 20 "$url/admin/" || true)
+          if printf '%s' "$head" | grep -qi 'cloudflareaccess\.com'; then
+            echo "$url is behind the Access policy, so this run cannot read its headers. Nothing to prove here."
+            exit 0
+          fi
+          printf '%s\n' "$head"
+          check() {
+            if ! printf '%s' "$head" | grep -qiE "^$1:.*$2"; then
+              echo "::error::the deployment does not send $1 matching /$2/. public/_headers did not reach it."
+              exit 1
+            fi
+            echo "ok: $1"
+          }
+          check 'content-security-policy' "frame-ancestors 'none'"
+          check 'x-frame-options' 'deny'
+          check 'x-content-type-options' 'nosniff'
+          check 'strict-transport-security' 'max-age=31536000'
+          check 'permissions-policy' 'geolocation=\(self\)'
+          check 'x-robots-tag' 'noindex'
+
+          robots=$(curl -sS -m 20 "$url/robots.txt" || true)
+          printf '%s\n' "$robots" | grep -q '^User-agent: \*' || { echo "::error::robots.txt does not name a user agent: the deployment is not serving the file in web/public/robots.txt"; printf '%s\n' "$robots"; exit 1; }
+          printf '%s\n' "$robots" | grep -qx 'Disallow: /' || { echo "::error::robots.txt does not disallow everything"; printf '%s\n' "$robots"; exit 1; }
+          echo "ok: robots.txt disallows everything"

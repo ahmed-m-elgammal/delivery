@@ -1,0 +1,26 @@
+# Response headers for both dashboard projects (marketak-dashboard and
+# marketak-dashboard-prod). This file ships inside the static export, so the
+# production deployment and every preview deployment carry it.
+#
+# Cloudflare Pages applies these to static asset responses only. Nothing here is
+# generated per request, so there is no nonce and no per-request value. Prove a
+# change on a real deployment with:
+#   curl -sI https://marketak-dashboard.pages.dev/admin/ | grep -i '^content-security-policy'
+# web-deploy.yml runs that proof on the deployment it just made.
+#
+# There is deliberately no Content-Security-Policy beyond frame-ancestors. The
+# export carries inline scripts (Next's hydration data) and the map screen builds
+# worker URLs at runtime, so a script-src or default-src policy here would need
+# 'unsafe-inline' and a worker-src, and an untested one would break the console.
+# frame-ancestors is a directive on its own: it says who may frame the page and
+# restricts nothing else. tests/hardening.test.ts refuses a policy with any other
+# directive until someone proves a full one against a real build.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Permissions-Policy: accelerometer=(), camera=(), display-capture=(), geolocation=(self), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+  X-Robots-Tag: noindex, nofollow
