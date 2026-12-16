@@ -14,7 +14,10 @@ window.STUDIO_SHOTS = [
   { id: '04-basket', screen: '04-basket', order: 4,
     en: 'One basket, one address,\none delivery.',
     ar: 'سلة واحدة وعنوان واحد\nوتوصيل واحد' },
-  { id: '05-checkout', screen: '05-checkout', order: 5,
+  // Not in the iPad set: that page is one viewport tall there, so the promo
+  // card's top edge sits inside the frame and no scroll offset moves it out
+  // (docs/app-store/screenshots.md). The doc's iPad list has no checkout shot.
+  { id: '05-checkout', screen: '05-checkout', order: 5, omit: ['ipad'],
     en: 'To your door,\nor collect it yourself.',
     ar: 'توصيل للبيت\nأو استلام من الفرع' },
   { id: '06-tracking', screen: '06-tracking', order: 6,

@@ -73,13 +73,19 @@
       return [await exportOne(feature, p, lg)];
     }
     const out = [];
-    for (const shot of ordered()) {
+    for (const shot of shotsFor(p)) {
       out.push(await exportOne(shot, p, lg));
     }
     return out;
   }
 
   const ordered = () => shots.slice().sort((a, b) => a.order - b.order);
+
+  // A shot can sit outside a preset. The iPad checkout cannot keep the promo
+  // field out of frame (docs/app-store/screenshots.md), so it is not part of
+  // that set, and neither the editor nor an export may bring it back.
+  const omitted = (s, p) => Boolean(p) && Array.isArray(s.omit) && s.omit.includes(p.id);
+  const shotsFor = (p) => ordered().filter((s) => !omitted(s, p));
 
   function download(name, bytes, mime) {
     const blob = new Blob([bytes], { type: mime || 'image/png' });
@@ -115,7 +121,7 @@
     grid.innerHTML = '';
     const p = preset();
     const list = p.screenSet
-      ? ordered()
+      ? shotsFor(p)
       : [{ id: 'feature', order: 0, en: theme.feature.en, ar: theme.feature.ar }];
     for (const s of list) {
       const card = document.createElement('div');
@@ -298,10 +304,15 @@
     exportShot: async (id, lg, shotId) => {
       const p = theme.presets.find((x) => x.id === id);
       const s = shots.find((x) => x.id === shotId);
+      if (!s) throw new Error('no such shot: ' + shotId);
+      if (omitted(s, p)) throw new Error(shotId + ' is not part of the ' + p.id + ' set');
       return exportOne(s, p, lg);
     },
     presetList: () => theme.presets.map((p) => ({ id: p.id, w: p.w, h: p.h, screenSet: p.screenSet })),
-    shotList: () => ordered().map((s) => s.id),
+    shotList: (id) => {
+      const p = theme.presets.find((x) => x.id === id);
+      return (p ? shotsFor(p) : ordered()).map((s) => s.id);
+    },
     exportAll: async () => {
       const out = [];
       for (const p of theme.presets) for (const lg of ['en', 'ar']) out.push(...(await exportPreset(p, lg)));
