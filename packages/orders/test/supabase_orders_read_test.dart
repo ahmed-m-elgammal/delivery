@@ -279,6 +279,59 @@ void main() {
     },
   );
 
+  /// The tracking read over a fake gateway, which is where the estimate and
+  /// the settings both come from.
+  Future<OrderTrackingDetail?> readTracking(_Gateway gateway) =>
+      SupabaseOrdersRepository(
+        gateway,
+        _Placement(gateway),
+      ).fetchActiveOrderTracking();
+
+  /// A gateway whose one active order is the id ending in [suffix].
+  _Gateway gatewayWith(String suffix) {
+    final id = 'a3000000-0000-4000-8000-0000000000$suffix';
+    return _Gateway(
+      orderRows: [_order(id: id)],
+      steps: _steps,
+      orderRow: _order(id: id),
+    );
+  }
+
+  test('the tracking read carries the estimate the server rendered', () async {
+    final gateway = gatewayWith('10')
+      ..estimate = const {
+        'minutes': 36,
+        'en': 'About 36 min',
+        'ar': 'حوالي 36 دقيقة',
+      };
+    final detail = await readTracking(gateway);
+    // the server's sentence, printed as sent: the app never formats the number
+    expect(detail!.eta('en'), 'About 36 min');
+    expect(detail.eta('ar'), 'حوالي 36 دقيقة');
+    expect(gateway.estimateOrderIds, ['a3000000-0000-4000-8000-000000000010']);
+  });
+
+  test('an estimate the server has nothing for draws no line at all', () async {
+    final detail = await readTracking(gatewayWith('11'));
+    expect(detail!.eta('en'), isNull);
+    expect(detail.eta('ar'), isNull);
+    expect(detail.parts, isNotEmpty);
+  });
+
+  test('an estimate that cannot be read leaves the read standing', () async {
+    // swallowed for the customer, reported for us: a backend without the
+    // migration and a broken one look the same from here
+    final reported = <String>[];
+    OrdersDiagnostics.reporter = (error, stack, reason) => reported.add(reason);
+    addTearDown(() => OrdersDiagnostics.reporter = null);
+    final gateway = gatewayWith('12')
+      ..estimateFailure = StateError('no such function');
+    final detail = await readTracking(gateway);
+    expect(detail!.parts, isNotEmpty);
+    expect(detail.eta('en'), isNull);
+    expect(reported, ['order_estimate']);
+  });
+
   test('cancelling cancels the order that is still moving', () async {
     final gateway = _Gateway(
       orderRows: [
