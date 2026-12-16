@@ -46,6 +46,9 @@ class CartViewModel extends ChangeNotifier {
       onChanged: _emit,
       cart: _cartRepository,
       onPricesMoved: (_) => _refresher.noteLinesMoved(),
+      // a fee the quote moved re-prices an applied code, which is priced
+      // against the fee: the cart must show what place_order will charge
+      onFeeMoved: _repricePromo,
     );
     _quoteReader.read(
       _cartRepository.parts.value,
