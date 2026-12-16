@@ -31,6 +31,12 @@ export interface DispatchGaps {
   days: number;
   asOf: string;
   held: number;
+  /**
+   * Orders waiting on a confirmation call (0201, 0202): the same read the held
+   * list opens with, so the figure and the rows behind it cannot disagree.
+   * Null when that read failed - the tile says nothing rather than guessing.
+   */
+  heldOrders?: number | null;
   /** Null until rider availability is recorded: the screen says "needs data". */
   ridersAvailable: number | null;
   byHour: DispatchHourRow[];
@@ -98,6 +104,12 @@ function nameOf(value: unknown): { ar: string; en: string } {
 
 function waitingOn(value: unknown): WaitingOn {
   return value === 'rider' || value === 'customer' ? value : 'vendor';
+}
+
+/** The held orders total from admin_held_orders: { rows, nextCursor, total }. */
+export function parseHeldTotal(json: unknown): number | null {
+  const total = record(json).total;
+  return total === undefined || total === null ? null : num(total);
 }
 
 export function parseDispatchGaps(json: unknown): DispatchGaps {

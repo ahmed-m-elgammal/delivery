@@ -39,6 +39,9 @@ export interface AdminOrdersState {
   hasMore: boolean;
   loadingMore: boolean;
   selectStatus: (code: string | null) => void;
+  /** Only the orders waiting on a confirmation call (0201). */
+  held: boolean;
+  selectHeld: (on: boolean) => void;
   loadMore: () => void;
   reload: () => void;
   /** The writes the cards can ask for; the list takes the server's answer. */
@@ -55,6 +58,7 @@ const QUERY_DEBOUNCE_MS = 350;
 export function useAdminOrders(): AdminOrdersState {
   const [steps, setSteps] = useState<OrderStatusStep[]>([]);
   const [statusCode, setStatusCode] = useState<string | null>(null);
+  const [held, setHeld] = useState(false);
   const [search, setSearchState] = useState<OrdersSearch>(NO_SEARCH);
   const [sentQuery, setSentQuery] = useState('');
   const [rows, setRows] = useState<AdminOrderRow[]>([]);
@@ -82,6 +86,7 @@ export function useAdminOrders(): AdminOrdersState {
       setSearchState(read.search);
       setSentQuery(read.search.query);
       setStatusCode(read.statusCode);
+      setHeld(read.held);
     }
     if (read.dropped) setDroppedStatus(true);
     setUrlRead(true);
@@ -96,16 +101,47 @@ export function useAdminOrders(): AdminOrdersState {
     [search.from, search.to, search.fulfilment, sentQuery], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const reversed = periodReversed(search);
+  // The held read takes no other filter, so any other filter turned on while it
+  // is on turns it off: a chip that stays lit while the list ignores it is the
+  // lie this screen cannot afford.
+  const dropHeld = useCallback(() => {
+    if (!held) return;
+    setHeld(false);
+    window.history.replaceState(null, '', ordersHref({}));
+  }, [held]);
   const setSearch = useCallback(
-    (patch: Partial<OrdersSearch>) => setSearchState((current) => ({ ...current, ...patch })),
-    [],
+    (patch: Partial<OrdersSearch>) => {
+      dropHeld();
+      setSearchState((current) => ({ ...current, ...patch }));
+    },
+    [dropHeld],
+  );
+  const selectStatus = useCallback(
+    (code: string | null) => {
+      dropHeld();
+      setStatusCode(code);
+    },
+    [dropHeld],
   );
   const clearSearch = useCallback(() => {
     setSearchState(NO_SEARCH);
     setSentQuery('');
+    setHeld(false);
     // the filters came from the address bar: drop them there too, or a reload,
     // a back button or a copied URL puts back a filter the screen no longer shows
     window.history.replaceState(null, '', ordersHref({}));
+  }, []);
+
+  // The held read takes no other filter, so turning it on clears them instead of
+  // leaving chips on that the list is not applying.
+  const selectHeld = useCallback((on: boolean) => {
+    setHeld(on);
+    if (on) {
+      setSearchState(NO_SEARCH);
+      setSentQuery('');
+      setStatusCode(null);
+    }
+    window.history.replaceState(null, '', ordersHref(on ? { held: true } : {}));
   }, []);
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
@@ -115,9 +151,11 @@ export function useAdminOrders(): AdminOrdersState {
       setRows((current) =>
         current
           .map((row) => (row.id === changed.id ? changed : row))
-          .filter((row) => statusCode === null || row.statusCode === statusCode),
+          .filter((row) => statusCode === null || row.statusCode === statusCode)
+          // a released order leaves the held list the moment the server says so
+          .filter((row) => !held || row.needsConfirmationCall),
       ),
-    [statusCode],
+    [statusCode, held],
   );
   const actions = useOrderActions(applyChanged);
 
@@ -134,7 +172,7 @@ export function useAdminOrders(): AdminOrdersState {
     if (rowsShown.current === 0) setStatus('loading');
     Promise.all([
       adminOrdersRepository.statuses(),
-      adminOrdersRepository.page({ statusCode, cursor: null, size: ORDERS_PAGE_SIZE, search: sent }),
+      adminOrdersRepository.page({ statusCode, held, cursor: null, size: ORDERS_PAGE_SIZE, search: sent }),
       // The stuck rows are the same rule the stuck screen reads: an order the
       // stuck screen lists may not read here as "nobody is stuck on it". A
       // failure costs the extra sentence, never the list.
@@ -160,7 +198,7 @@ export function useAdminOrders(): AdminOrdersState {
         setStatus(next.status);
         setStale(next.stale);
       });
-  }, [statusCode, sent, reloadKey, urlRead]);
+  }, [statusCode, held, sent, reloadKey, urlRead]);
 
   // A status code that status_steps does not know is a stale or mistyped link:
   // show every status rather than an empty list that reads as "no orders".
@@ -177,7 +215,7 @@ export function useAdminOrders(): AdminOrdersState {
     const mine = generation.current;
     setLoadingMore(true);
     adminOrdersRepository
-      .page({ statusCode, cursor, size: ORDERS_PAGE_SIZE, search: sent })
+      .page({ statusCode, held, cursor, size: ORDERS_PAGE_SIZE, search: sent })
       .then((page) => {
         if (generation.current !== mine) return;
         setRows((current) => [...current, ...page.rows]);
@@ -210,7 +248,9 @@ export function useAdminOrders(): AdminOrdersState {
     moreFailed,
     hasMore: cursor !== null,
     loadingMore,
-    selectStatus: setStatusCode,
+    selectStatus,
+    held,
+    selectHeld,
     loadMore,
     reload,
     actions,

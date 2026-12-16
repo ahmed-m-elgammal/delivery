@@ -41,8 +41,13 @@ export function createSupabaseAdminOrdersRepository(client: SupabaseClient): Adm
       // A status pill is a filter too: 0136 counts a status-only call, and the
       // admin who set it expects to know how many of how many, so it takes the
       // search read and gets its total.
-      const { data, error } =
-        search && (isSearching(search) || query.statusCode !== null)
+      const { data, error } = query.held
+        ? // the held list is its own read (0201): the same predicate the
+          // dashboard figure counts, newest first with the same cursor, so the
+          // link opens the complete list however many pages of ordinary orders
+          // sit around it
+          await client.rpc('admin_held_orders', { p_cursor: query.cursor, p_size: query.size })
+        : search && (isSearching(search) || query.statusCode !== null)
           ? await client.rpc('admin_orders_search', {
               p_status: query.statusCode,
               p_from: search.from || null,

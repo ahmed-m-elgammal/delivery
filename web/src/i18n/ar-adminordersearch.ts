@@ -9,6 +9,7 @@ export const arAdminOrderSearch: Record<string, string> = {
   'admin.ordersearch.kind.delivery': 'توصيل',
   'admin.ordersearch.kind.pickup': 'استلام',
   'admin.ordersearch.clear': 'مسح البحث',
+  'admin.ordersearch.held': 'مستني تأكيد',
   'admin.ordersearch.noMatch': 'لا توجد طلبات مطابقة',
   'admin.ordersearch.noMatchHint': 'غيّر البحث والفلاتر أو امسحها.',
   'admin.ordersearch.droppedStatus':

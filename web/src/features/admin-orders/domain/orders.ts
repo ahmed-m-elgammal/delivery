@@ -84,6 +84,8 @@ export interface AdminOrderRow {
 export interface OrdersPageQuery {
   /** A status code, or null for every status. */
   statusCode: string | null;
+  /** Only the orders waiting on a confirmation call, when set (0201). */
+  held?: boolean;
   /** Cursor from the previous page, null for the first. */
   cursor: string | null;
   size: number;
@@ -122,6 +124,7 @@ export function compareNewestFirst(a: AdminOrderRow, b: AdminOrderRow): number {
 export function pageOf(rows: AdminOrderRow[], query: OrdersPageQuery): OrdersPage {
   const sorted = rows
     .filter((row) => query.statusCode === null || row.statusCode === query.statusCode)
+    .filter((row) => !query.held || row.needsConfirmationCall)
     .filter((row) => matchesSearch(row, query.search ?? NO_SEARCH))
     .sort(compareNewestFirst);
   let rest = sorted;
@@ -138,7 +141,8 @@ export function pageOf(rows: AdminOrderRow[], query: OrdersPageQuery): OrdersPag
   // the server sends a total only on a narrowed first page (0136): the default
   // visit takes no count, so the demo must not show one either, or the screen
   // Ali looks at in the demo is not the one that ships
-  const narrowed = query.statusCode !== null || isSearching(query.search ?? NO_SEARCH);
+  const narrowed =
+    query.statusCode !== null || query.held === true || isSearching(query.search ?? NO_SEARCH);
   const total = narrowed && query.cursor === null ? sorted.length : null;
   return { rows: page, nextCursor: hasMore && last ? cursorOf(last) : null, total };
 }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { parseHeldTotal } from '../src/features/admin-ops/domain/dispatch.ts';
 import {
   opsFailureFor,
   parseOpsTiming,
@@ -115,4 +116,16 @@ test('server failures are worded by the screen, never printed raw', () => {
   assert.equal(opsFailureFor({ code: 'P0001', message: 'admin_orders:not_admin' }), 'notAllowed');
   assert.equal(opsFailureFor({ code: 'XX000', message: 'boom' }), 'failed');
   assert.equal(opsFailureFor(null), 'failed');
+});
+
+test('the held figure reads the total the held list returns, and nothing when it cannot', () => {
+  // 0201: the dispatch tile and the list it opens share one read, so the number
+  // on the tile is the number of rows behind it
+  assert.equal(parseHeldTotal({ rows: [], nextCursor: null, total: 3 }), 3);
+  assert.equal(parseHeldTotal({ rows: [], nextCursor: null, total: 0 }), 0);
+  // a payload from before 0201, or a read that failed, gives no figure at all -
+  // the tile shows a dash rather than a number it cannot stand behind
+  assert.equal(parseHeldTotal({ rows: [], nextCursor: null }), null);
+  assert.equal(parseHeldTotal({}), null);
+  assert.equal(parseHeldTotal(null), null);
 });
