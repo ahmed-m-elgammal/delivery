@@ -31,6 +31,33 @@
 #     re-checks transaction_read_only itself and must print a final sentinel.
 # Prints counts, names and hashes of migration files. Never row contents,
 # emails or ids.
+#
+# What the ledger proves, and what it does not. public._ci_migrations is a
+# record of what our tooling did, not a record of what the schema is. Reading it
+# answers "did the apply job record these files", which is the question a green
+# apply job cannot answer by itself: apply-migrations shares the `marketak-test`
+# group, GitHub drops a pending run when another joins the group, and a dropped
+# run applies nothing - so a merge can land with the file in the tree and the
+# ledger unchanged (0206 sat in the tree while the ledger stopped at 0205). That
+# is why a merge needs this read rather than a job colour.
+#
+# Three ways a file reaches the tree without the ledger agreeing:
+#  * a dropped apply job: the file is in the tree and unrecorded until the next
+#    apply runs, and this audit names it under WOULD APPLY;
+#  * a hand-run psql: anyone holding SUPABASE_DB_PASSWORD can run DDL with no
+#    ledger row at all. This audit cannot see it, because it compares files to
+#    rows and never the schema to the files. Nothing in this repository closes
+#    that hole, so a schema fact that matters still has to be read from the
+#    schema, which is what the shape sections below are for;
+#  * db-reapply.yml with backfill=yes, whose whole purpose is to record the two
+#    pinned files' hashes without applying them. For those files a ledger row is
+#    not evidence that the DDL ran.
+#
+# What it does catch: a file edited after it was applied. The recorded sha256
+# stops matching, the drift guard counts it, and a deploy is stopped instead of
+# run. Rows whose file was later renamed stay behind as orphans (0079, 0082,
+# 0093, 0094 today), so recorded rows and files on the checkout differ by
+# design; that difference is not a missing apply.
 set -euo pipefail
 LABEL="${1:?usage: tools/db_schema_audit.sh <label>}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
