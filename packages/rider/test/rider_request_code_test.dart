@@ -6,15 +6,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// answers what a redemption does, and the counters say how many writes reached
 /// the server.
 class _Requests implements RiderRequestRepository, RiderCodeRedeemer {
-  _Requests({
-    this.state = RiderRequestState.none,
-    this.phone = '01000000001',
-    this.codeState = RiderRequestState.approved,
-  });
+  _Requests();
 
-  RiderRequestState state;
-  String? phone;
-  RiderRequestState codeState;
+  RiderRequestState state = RiderRequestState.none;
+  String? phone = '01000000001';
+  RiderRequestState codeState = RiderRequestState.approved;
   Object? codeError;
   int asks = 0;
   int cancels = 0;
