@@ -173,7 +173,9 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
         <h2 className={styles.title}>{t('admin.refusals.policy.title')}</h2>
         <p className={styles.muted}>{t('admin.refusals.policy.hint')}</p>
         {state.policy && state.policy.rules.length === 0 ? (
-          // An empty map is the spec, not a broken screen: say what it means.
+          // An empty map is the spec, not a broken screen: say what it means,
+          // and draw no table - a header with no rows under it reads as a
+          // screen that failed to load.
           <ul className={styles.specDefault}>
             {SPEC_DEFAULT.map((line) => (
               <li key={`${line.costLine}-${line.itemClass}`}>
@@ -184,6 +186,7 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
             ))}
           </ul>
         ) : null}
+        {state.policy && state.policy.rules.length > 0 ? (
         <table className={styles.table}>
           <thead>
             <tr>
@@ -204,6 +207,7 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
             ))}
           </tbody>
         </table>
+        ) : null}
       </section>
     </div>
   );

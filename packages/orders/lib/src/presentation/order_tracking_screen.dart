@@ -227,10 +227,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               color: AppColors.textSecondary,
             ),
           ),
-          // When the bags disagree the headline above names one of them, and
-          // which one is a decision (headlinePart): a refused bag leads. Saying
-          // whose bag it is keeps that decision on the screen.
-          if (detail.partsDisagree) ...[
+          // The headline above names one bag, and which one is a decision
+          // (headlinePart): a refused bag leads. Saying whose bag it is keeps
+          // that decision on the screen - and with two bags refused it is the
+          // only thing that says which food is not coming.
+          if (detail.headlineNamesOneBag) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.headlineBagNote(

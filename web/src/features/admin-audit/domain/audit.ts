@@ -8,9 +8,11 @@
 // caller that already imports this module keeps working.
 import { DIFF_KEY_LABELS, DIFF_NULL_FALLBACK, DIFF_NULL_LABELS } from './auditLabels.ts';
 import { humanizeCode, moneySegments, payerSegments, type DiffSegment } from './auditSegments.ts';
+import { isId, orderCode, shortId } from './auditIds.ts';
 
 export { DIFF_KEY_LABELS, DIFF_NULL_FALLBACK, DIFF_NULL_LABELS } from './auditLabels.ts';
 export { humanizeCode, type DiffSegment } from './auditSegments.ts';
+export { orderCode, shortId } from './auditIds.ts';
 
 /** One audit_log row, as the screen shows it. */
 export interface AuditEntry {
@@ -170,11 +172,6 @@ export function humanizeAction(code: string): string {
   return humanizeCode(code.replace(/^(admin|vendor|system)_/, ''));
 }
 
-/**
- * A diff value that is a list reads as statements, not as a list: the builders
- * live next door with the words they need.
- */
-
 export function looksLikeCode(value: string): boolean {
   return /^[a-z][a-z0-9]*(_[a-z0-9]+)+$/.test(value);
 }
@@ -248,6 +245,11 @@ export function describeDiff(diff: Record<string, unknown> | null): DiffPair[] {
     }
     if (key === 'money_moved') {
       return { key, value: '', keyLabelKey: diffKeyLabel(key), valueLabelKey: 'admin.audit.noMoney' };
+    }
+    // an id is not something a person reads (auditIds.ts)
+    if ((key === 'order_id' || key === 'part_id') && isId(value)) {
+      const shown = key === 'order_id' ? orderCode(value) : shortId(value);
+      return { key, value: shown, keyLabelKey: diffKeyLabel(key), valueLabelKey: null };
     }
     const raw = showValue(value);
     const text = looksLikeCode(raw) ? humanizeCode(raw) : raw;

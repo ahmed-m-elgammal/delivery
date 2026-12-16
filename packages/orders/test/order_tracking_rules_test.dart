@@ -197,13 +197,15 @@ void main() {
       expect(part.timeline.last.code, 'rejected');
     });
 
-    test('the headline is the slowest part still moving', () {
+    test('the headline is the bag still moving, the most advanced one', () {
+      // 0217: the headline says what is happening now, so the bag furthest
+      // along among those still moving leads; a stopped part never does.
       final detail = trackingDetail([
         partTracking(['placed', 'accepted', 'preparing', 'ready']),
         partTracking(['placed', 'accepted']),
         partTracking(['placed', 'rejected']),
       ]);
-      expect(detail.headlinePart.currentStep.code, 'accepted');
+      expect(detail.headlinePart.currentStep.code, 'ready');
     });
 
     test('allStopped only when every part is cancelled or rejected', () {

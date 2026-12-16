@@ -298,45 +298,71 @@ class OrderTrackingDetail {
     );
   }
 
-  /// The part the one headline line names.
+  /// The part the one headline line names: the bag still moving, and the
+  /// refusal when nothing is moving.
   ///
-  /// A refused part outranks a part that is still moving. This is a product
-  /// decision, picked here and written down rather than inherited, because the
-  /// old rule - the least-advanced part still moving - answered for the wrong
-  /// bag the moment a refusal existed: a refused part is stopped, so it dropped
-  /// out of the running and a bag still on its way spoke for the whole order
-  /// while the customer had been charged for the one nobody delivered. A refusal
-  /// is the only step on this screen that moved money, so it leads.
+  /// The headline says what is happening now. A refused bag is already on its
+  /// own card with its money line, so putting it on top as well would tell the
+  /// customer about the past while something is arriving - and the customer who
+  /// refused knows they refused, while the one who did not will read it on the
+  /// card. So a part that is still moving leads, and the most advanced one
+  /// leads among those: it is the one about to arrive.
   ///
-  /// When several bags were refused, the first in the order's own part list
-  /// speaks for them, so the answer does not depend on which read came back
-  /// first. With no refusal the rule is unchanged: the slowest part still
-  /// moving, else the first part.
+  /// The fallback is not a special case, it is the same rule with no moving part
+  /// to name: nothing is moving, so the refusal speaks. That also answers the
+  /// other endings without a second decision - two refused bags show refused,
+  /// refused beside delivered shows refused, and an order that all arrived
+  /// shows delivered.
+  ///
+  /// Picked by the product owner, not inherited: the old rule named the least
+  /// advanced part still moving, which dropped a refused bag out of the running
+  /// silently and never said which ending the headline was for.
   ///
   /// This picks which part's server-set step the headline names; it never
-  /// computes a status. The screen says whose bag the line is about whenever
-  /// the parts disagree (see [partsDisagree]).
+  /// computes a status. When several bags were refused the first in the order's
+  /// own part list speaks for them, and that list is ordered by the read itself
+  /// (`order_parts.order` on the embed), because PostgREST promises no order
+  /// without one.
   OrderPartTracking get headlinePart {
+    final moving = parts.where((part) => !part.isStopped && !part.isFinished);
+    if (moving.isNotEmpty) {
+      var lead = moving.first;
+      for (final part in moving) {
+        if (part.currentPosition > lead.currentPosition) lead = part;
+      }
+      return lead;
+    }
+    final refused = refusedParts;
+    if (refused.isNotEmpty) return refused.first;
+    // nothing moving and nothing refused: the order ended, so name how it ended
+    var last = parts.first;
     for (final part in parts) {
-      if (part.refusal != null) return part;
+      if (part.currentPosition > last.currentPosition) last = part;
     }
-    final active = parts.where((p) => !p.isStopped).toList();
-    if (active.isEmpty) return parts.first;
-    var slowest = active.first;
-    for (final part in active) {
-      if (part.currentPosition < slowest.currentPosition) slowest = part;
-    }
-    return slowest;
+    return last;
   }
 
   /// The parts are not all on the same step, so the headline above is naming one
-  /// bag rather than the order. The screen then says whose bag it is, which is
-  /// what keeps the headline rule visible instead of a silent choice.
+  /// bag rather than the order.
   bool get partsDisagree {
     if (parts.length < 2) return false;
     final code = parts.first.currentStep.code;
     return parts.any((part) => part.currentStep.code != code);
   }
+
+  /// The parts that carry a refusal decision.
+  List<OrderPartTracking> get refusedParts =>
+      parts.where((part) => part.refusal != null).toList();
+
+  /// Whether the one headline line needs a vendor beside it.
+  ///
+  /// Two cases, and the second is why this is not just [partsDisagree]: when
+  /// more than one bag was refused every refused part sits on the same step, so
+  /// the parts "agree" - and the vendor is then the only thing that says which
+  /// food is not coming. Naming one bag without naming whose it is would be
+  /// worse than saying nothing.
+  bool get headlineNamesOneBag =>
+      partsDisagree || refusedParts.length > 1;
 
   /// Every part was cancelled or rejected: nothing is on its way, so
   /// the estimate no longer applies.

@@ -52,6 +52,8 @@ export const enAudit: Record<string, string> = {
   'admin.audit.entryType.adjustment': 'Adjustment',
   'admin.audit.payersNone': 'Nobody: cleared',
   'admin.audit.noMoney': 'No money moved',
+  'admin.audit.moneyReleased': 'released',
+  'admin.audit.moneyCharged': 'charged',
   'admin.audit.key.old_reason': 'Old reason',
   'admin.audit.key.new_reason': 'New reason',
   'admin.audit.key.old_payers': 'Old payers',

@@ -52,6 +52,8 @@ export const arAudit: Record<string, string> = {
   'admin.audit.entryType.adjustment': 'تسوية يدوية',
   'admin.audit.payersNone': 'مفيش حد: اتشالت',
   'admin.audit.noMoney': 'مفيش فلوس اتحركت',
+  'admin.audit.moneyReleased': 'اتشال',
+  'admin.audit.moneyCharged': 'اتحمّل',
   'admin.audit.key.old_reason': 'السبب القديم',
   'admin.audit.key.new_reason': 'السبب الجديد',
   'admin.audit.key.old_payers': 'الدفع القديم',

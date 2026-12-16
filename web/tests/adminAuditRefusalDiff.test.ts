@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { describeDiff } from '../src/features/admin-audit/domain/audit.ts';
+import { describeDiff, orderCode } from '../src/features/admin-audit/domain/audit.ts';
 
 // The row admin_change_outcome writes (0216:200-208). The money_moved values
 // are the ones the live run produced: customer food -8000, the vendor untouched.
@@ -67,4 +67,17 @@ test('a code no dictionary knows reads as words, not as a raw key', () => {
 test('the money_moved key keeps its label, so the row never shows a raw key', () => {
   const money = describeDiff({ money_moved: [] }).find((pair) => pair.key === 'money_moved')!;
   assert.equal(money.keyLabelKey, 'admin.audit.key.money_moved');
+});
+
+test('an id reads as the order code and a short part, never as a UUID', () => {
+  const pairs = describeDiff({
+    part_id: 'f0000000-1111-4000-8000-000000000002',
+    order_id: 'f0000000-1111-4000-8000-000000000003',
+  });
+  assert.equal(pairs[0]?.value, 'f0000000');
+  assert.equal(pairs[1]?.value, 'MK-F00000');
+  // the rule is order_code (0053:20-23): MK- plus the first six id characters
+  assert.equal(orderCode('f0000000-1111-4000-8000-000000000003'), 'MK-F00000');
+  // a value that is not a uuid is left alone rather than mangled
+  assert.equal(describeDiff({ order_id: 'MK-ABC123' })[0]?.value, 'MK-ABC123');
 });

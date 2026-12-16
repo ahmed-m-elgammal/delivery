@@ -37,7 +37,12 @@ function segmentText(
   const money =
     segment.piasters === undefined
       ? ''
-      : `${formatAmountFromPiasters(segment.piasters, locale)} ${unit}`;
+      : [
+          `${formatAmountFromPiasters(segment.piasters, locale)} ${unit}`,
+          // a bare minus sign does not say whether the account was charged or
+          // released, which is the question the row exists to answer
+          segment.piasters < 0 ? t('admin.audit.moneyReleased') : t('admin.audit.moneyCharged'),
+        ].join(' ');
   const tail = [value, money].filter(Boolean).join(' ');
   return name && tail ? `${name}: ${tail}` : name || tail;
 }

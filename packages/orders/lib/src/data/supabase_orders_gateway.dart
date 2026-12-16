@@ -176,6 +176,10 @@ class SupabaseOrdersGateway implements OrdersGateway {
         .from('orders')
         .select(_orderColumns)
         .order('placed_at', ascending: false)
+        // the parts come back in a promised order, not in whatever order the
+        // server happened to build them (0217's headline names one bag)
+        .order('accepted_at', ascending: true, referencedTable: 'order_parts')
+        .order('id', ascending: true, referencedTable: 'order_parts')
         .limit(limit);
     return (rows as List).cast<Map<String, dynamic>>();
   }
@@ -186,6 +190,8 @@ class SupabaseOrdersGateway implements OrdersGateway {
         .from('orders')
         .select('$_orderColumns, order_events(status_code, part_id, at, actor_role)')
         .eq('id', orderId)
+        .order('accepted_at', ascending: true, referencedTable: 'order_parts')
+        .order('id', ascending: true, referencedTable: 'order_parts')
         .maybeSingle();
     return row;
   }
