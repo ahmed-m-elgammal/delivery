@@ -42,13 +42,24 @@ export function SettingsCard({ group, state }: { group: SettingGroup; state: Adm
                   : t(`admin.settings.s.${def.key}.hint`)}
               </span>
             </div>
-            <SettingControl
-              def={def}
-              draft={state.draftFor(def)}
-              error={state.errorFor(def)}
-              disabled={saving || def.notLive === true}
-              onChange={(draft) => state.setDraft(def, draft)}
-            />
+            {def.notLive ? (
+              // Nothing reads it, so there is nothing to change: a disabled
+              // control looks exactly like an editable one in this design, and
+              // an admin who clicked it would think the screen was broken. The
+              // value is shown as the value it is.
+              <span className={styles.rowValue}>
+                {String(state.draftFor(def) ?? '') || t('admin.settings.notSet')}
+                {def.unit === 'none' ? '' : ` ${t(`admin.settings.unit.${def.unit}`)}`}
+              </span>
+            ) : (
+              <SettingControl
+                def={def}
+                draft={state.draftFor(def)}
+                error={state.errorFor(def)}
+                disabled={saving}
+                onChange={(draft) => state.setDraft(def, draft)}
+              />
+            )}
           </li>
         ))}
       </ul>
