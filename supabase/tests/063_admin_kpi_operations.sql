@@ -170,9 +170,7 @@ insert into refusals (id, part_id, customer_id, reason, at) values
   ('fe636000-0000-4000-8000-000000000002', 'fe634000-0000-4000-8000-000000000012', 'fe630000-0000-4000-8000-000000000002', 'no answer', t063_at(2, '15:00')),
   ('fe636000-0000-4000-8000-000000000003', 'fe634000-0000-4000-8000-000000000013', 'fe630000-0000-4000-8000-000000000003', 'no answer', t063_at(1, '12:00')),
   ('fe636000-0000-4000-8000-000000000004', 'fe634000-0000-4000-8000-000000000014', 'fe630000-0000-4000-8000-000000000002', 'no answer', t063_at(1, '18:00'));
--- 0213 retires the refusals trigger; the writer is called directly
-select record_refusal_ledger(part_id) from refusals
- where id::text like 'fe636000-%' order by id;
+select record_refusal_ledger(part_id) from refusals where id::text like 'fe636000-%' order by id;
 
 -- nobody signed in, and a signed-in customer, are turned away by all five
 set role authenticated;
