@@ -16,6 +16,24 @@ export interface AdminRider {
 /** The server caps a cancel reason at 200 characters (0036_cancel_order.sql:53, 0053:261). */
 export const CANCEL_REASON_MAX = 200;
 
+/** The server caps a release note at 200 characters too (0198). */
+export const RELEASE_NOTE_MAX = 200;
+
+export type NoteProblem = 'noteRequired' | 'noteTooLong';
+
+/**
+ * The release is recorded with a reason, so the note is required: a blank one
+ * would leave the audit row saying who and when but never why, and the one case
+ * that matters - a vendor called us, the customer changed something - is the
+ * case worth having written down.
+ */
+export function releaseNoteProblem(note: string): NoteProblem | null {
+  const trimmed = note.trim();
+  if (trimmed === '') return 'noteRequired';
+  if (trimmed.length > RELEASE_NOTE_MAX) return 'noteTooLong';
+  return null;
+}
+
 export type ActionFailure =
   | 'notAllowed'
   | 'alreadyFinal'
@@ -25,12 +43,14 @@ export type ActionFailure =
 
 export type ActionResult = { ok: true; row: AdminOrderRow } | { ok: false; reason: ActionFailure };
 
-/** The three writes the card can ask for, plus the rider list the picker needs. */
+/** The four writes the card can ask for, plus the rider list the picker needs. */
 export interface OrderActions {
   listRiders: () => Promise<AdminRider[]>;
   assignRider: (orderId: string, riderId: string) => Promise<ActionResult>;
   /** The reason is optional: an empty one cancels just the same and shows no line. */
   cancelOrder: (orderId: string, reason?: string) => Promise<ActionResult>;
+  /** Releases the confirmation-call hold, so the shop can see the order (0198). */
+  confirmOrder: (orderId: string, note: string) => Promise<ActionResult>;
   listParts: (orderId: string) => Promise<OrderPart[]>;
   recordRefusal: (orderId: string, partId: string, reason: string) => Promise<RefusalResult>;
 }
@@ -61,6 +81,14 @@ export function canCancel(row: AdminOrderRow, steps: OrderStatusStep[]): boolean
 
 /** A refusal can be recorded on any order that is still open. */
 export const canRefuse = canCancel;
+
+/**
+ * A flagged customer's order waits for a confirmation call, and every part of it
+ * is held: the vendor board, the vendor's own reads and the stuck list all skip
+ * a held part, so nothing can move until an admin releases it (0198). The card
+ * offers that only while the hold is on.
+ */
+export const canConfirm = (row: AdminOrderRow): boolean => row.needsConfirmationCall;
 
 export type RiderSlot = 'assigned' | 'unassigned' | 'ownRider' | 'pickup';
 

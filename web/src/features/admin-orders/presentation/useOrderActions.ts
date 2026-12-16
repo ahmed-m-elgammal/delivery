@@ -30,6 +30,11 @@ export function useOrderActions(onChanged: (row: AdminOrderRow) => void): OrderA
         if (result.ok) onChanged(result.row);
         return result;
       },
+      confirmOrder: async (orderId, note) => {
+        const result = await adminOrdersRepository.confirmOrder(orderId, note);
+        if (result.ok) onChanged(result.row);
+        return result;
+      },
     }),
     [onChanged],
   );

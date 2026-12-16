@@ -154,4 +154,42 @@ void main() {
     expect(vm.linesChanged, isTrue);
     vm.dispose();
   });
+
+  test('a code is priced again when the delivery fee moves, so the cart still '
+      'shows what place_order will charge', () async {
+    final source = _Quote(_perDistance);
+    final vm = _viewModel(source);
+    await pumpEventQueue();
+    expect(vm.deliveryPiasters, 3800);
+
+    await vm.applyPromo(FakePromoRepository.deliveryCode);
+    await pumpEventQueue();
+    // JAYLAK20 takes 20% off the fee the backend was asked about
+    expect(vm.discountPiasters, 760);
+
+    // the customer switches to pickup: a collected order has no delivery fee,
+    // so a discount off that fee is worth nothing (0045, 0144:112)
+    source.answer = const CartQuote(
+      itemsTotalPiasters: 19000,
+      deliveryFeePiasters: 0,
+      totalPiasters: 19000,
+      mode: 'flat',
+    );
+    vm.setFulfilment(Fulfilment.pickup);
+    await pumpEventQueue();
+    // the re-price is asked for when the quote lands, and the fake prices after
+    // AppDuration.medium, so wait for it rather than for one microtask
+    for (var i = 0; i < 40 && vm.discountPiasters != 0; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+    }
+
+    expect(vm.deliveryPiasters, 0);
+    expect(
+      vm.discountPiasters,
+      0,
+      reason: 'a delivery discount cannot outlive the fee it came off',
+    );
+    expect(vm.totalPiasters, vm.itemsSubtotalPiasters);
+    vm.dispose();
+  });
 }

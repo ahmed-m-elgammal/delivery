@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import {
   canAssign,
   canCancel,
+  canConfirm,
+  releaseNoteProblem,
   directionsUrl,
   hiddenItemCount,
   riderSlot,
@@ -91,4 +93,17 @@ test('hidden items are the quantity the preview leaves out', () => {
 test('elapsed splits into hours and minutes and never goes negative', () => {
   assert.deepEqual(splitElapsed(135), { hours: 2, minutes: 15 });
   assert.deepEqual(splitElapsed(-4), { hours: 0, minutes: 0 });
+});
+
+test('the release is offered only while the hold is on', () => {
+  // a flagged customer's order is held: every bag is hidden from the shop until
+  // an admin releases it (0025, 0198)
+  assert.equal(canConfirm(row({ needsConfirmationCall: true })), true);
+  assert.equal(canConfirm(row({ needsConfirmationCall: false })), false);
+});
+
+test('a release is never recorded without a reason', () => {
+  assert.equal(releaseNoteProblem('Confirmed by phone'), null);
+  assert.equal(releaseNoteProblem('   '), 'noteRequired');
+  assert.equal(releaseNoteProblem('x'.repeat(201)), 'noteTooLong');
 });

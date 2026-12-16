@@ -210,6 +210,10 @@ abstract final class OrdersMapper {
                     OrderStepEvent(
                       code: (e['status_code'] as String?) ?? '',
                       at: _date(e['at'])!,
+                      // who wrote it: the server accepts a part with nothing
+                      // to prepare at placement (0119), and that is not the
+                      // vendor taking the order (0120)
+                      actorRole: (e['actor_role'] as String?) ?? '',
                     ),
             ]..sort((a, b) => a.at.compareTo(b.at)),
           ),

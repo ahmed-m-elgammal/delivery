@@ -16,6 +16,7 @@ class CartQuoteReader {
     required this.onChanged,
     this.cart,
     this.onPricesMoved,
+    this.onFeeMoved,
   });
 
   /// Who prices the fee; null on a build without a backend.
@@ -32,8 +33,19 @@ class CartQuoteReader {
   /// the way it already does for a menu price change.
   final void Function(CartRefresh refresh)? onPricesMoved;
 
+  /// Told when a new quote moved the delivery fee on a cart that did not move,
+  /// so an applied code can be priced again against the new fee. A code is
+  /// priced against the fee (0144 `price_promo` takes it), so a fee the cart
+  /// did not re-price would leave the total on screen disagreeing with the one
+  /// place_order charges.
+  final void Function()? onFeeMoved;
+
   bool _reading = false;
   CartQuote? _quote;
+
+  /// The fee the last quote answered, to tell a fee that moved from one that
+  /// did not. Null before the first answer.
+  int? _lastFee;
   int _token = 0;
 
   /// True while the fee is being priced; Place order waits for it.
@@ -59,9 +71,10 @@ class CartQuoteReader {
     final who = source;
     if (who == null) return;
     if (parts.isEmpty) {
-      if (_quote == null) return;
+      if (_quote == null && _lastFee == null) return;
       _token++;
       _quote = null;
+      _lastFee = null;
       onChanged();
       return;
     }
@@ -83,22 +96,28 @@ class CartQuoteReader {
         addressId: addressId,
       );
       if (token != _token) return;
+      // a fee that moved is a code priced against the wrong number (0144), even
+      // when no line price did
+      final feeMoved = _lastFee != null && _lastFee != quote.deliveryFeePiasters;
+      _lastFee = quote.deliveryFeePiasters;
       _quote = quote;
       // the server's price for each line, for exactly the choices it was asked
       // about: a line whose add-on moved shows the new number, and a line the
       // quote refused leaves the cart
       final seam = cart;
-      if (seam != null) {
-        final applied = seam.applyQuotedPrices([
-          for (final line in quote.lines)
-            QuotedLinePrice(
-              variantId: line.variantId,
-              optionIds: line.optionIds,
-              unitPricePiasters: line.unitPricePiasters,
-            ),
-        ]);
-        if (applied.changed) onPricesMoved?.call(applied);
-      }
+      final applied = seam?.applyQuotedPrices([
+        for (final line in quote.lines)
+          QuotedLinePrice(
+            variantId: line.variantId,
+            optionIds: line.optionIds,
+            unitPricePiasters: line.unitPricePiasters,
+          ),
+      ]);
+      if (applied != null && applied.changed) onPricesMoved?.call(applied);
+      // a cart that moved re-prices an applied code through its own listener;
+      // a quote that only moved the fee has nothing else to do it, and the code
+      // would keep a discount taken off the old fee
+      if (feeMoved && !(applied?.changed ?? false)) onFeeMoved?.call();
     } on Object {
       // offline, or the cart is not quotable right now: the card fee stands
       if (token != _token) return;
