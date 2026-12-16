@@ -69,4 +69,9 @@ abstract interface class OrdersGateway {
   /// The public settings the orders screen needs by name (`cancel_window_min`,
   /// `help_whatsapp_number`); keys that are not public stay unreadable.
   Future<Map<String, dynamic>> publicSettings(List<String> keys);
+
+  /// `order_estimate` (0220): the delivery estimate for one of the caller's own
+  /// orders, with the sentence the screen prints in each language. Every field
+  /// is null when there is nothing to estimate, which is not an error.
+  Future<Map<String, dynamic>> orderEstimate(String orderId);
 }
