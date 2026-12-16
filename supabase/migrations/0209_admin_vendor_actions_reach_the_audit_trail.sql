@@ -1,4 +1,4 @@
--- 0208: the vendor actions an admin would have to answer for later.
+-- 0209: the vendor actions an admin would have to answer for later.
 --
 -- Six admin functions write and never insert into audit_log: creating a vendor,
 -- editing it, suspending or approving it, handing someone staff access, linking a
@@ -155,4 +155,4 @@ begin
 end $$;
 
 comment on function admin_set_vendor_status(uuid, text) is
-  'Approve, suspend or park a vendor. Writes an audit_log row: suspending a vendor is the change an admin is asked about later (0208).';
+  'Approve, suspend or park a vendor. Writes an audit_log row: suspending a vendor is the change an admin is asked about later (0209).';

@@ -1,4 +1,4 @@
--- 0207: a released hold cannot be re-held by the flag alone.
+-- 0208: a released hold cannot be re-held by the flag alone.
 --
 -- 0202 makes a release clear needs_confirmation_call in a BEFORE trigger, and
 -- 0025's AFTER trigger un-holds the parts from the same statement, so the two
@@ -16,13 +16,14 @@
 -- Added validated, not NOT VALID: the backfill leaves no row that violates it, so
 -- the scan is cheap and the constraint is trusted from its first statement.
 --
--- Numbered 0207, not 0204: 0204 is the rider access-code grant on another branch,
--- and two migrations with one number is a duplicate that only surfaces when the
--- second one lands.
+-- Numbered 0208, not 0204 or 0207: 0204-0206 are the rider access-code work on
+-- another branch and 0207 is the vendor branding change. The numbers are
+-- allocated centrally now, because two branches can each be green on their own
+-- and still collide the moment the second one lands.
 
 alter table orders
   add constraint orders_released_hold_is_not_held
   check (not (needs_confirmation_call and call_confirmed_at is not null));
 
 comment on constraint orders_released_hold_is_not_held on orders is
-  'A hold that has been released is not a hold: the flag cannot be set once call_confirmed_at is (0202, 0207).';
+  'A hold that has been released is not a hold: the flag cannot be set once call_confirmed_at is (0202, 0208).';

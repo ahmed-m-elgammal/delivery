@@ -58,7 +58,7 @@ export const AUDIT_ACTIONS = [
   'rider_restored',
   'rider_added_by_admin',
   'rider_account_deleted',
-  // 0208: the vendor actions that write and used to leave no row
+  // 0209: the vendor actions that write and used to leave no row
   'admin_create_vendor',
   'admin_update_vendor',
   'admin_set_vendor_status',

@@ -90,7 +90,7 @@ select t_assert(t_fails_048($q$select admin_set_vendor_status((select v from t48
 select t_assert(not has_function_privilege('anon', 'admin_create_vendor(text, text, jsonb, text, text)', 'execute'),
   'anon cannot call it');
 
--- 0208: every one of these writes an audit row naming the admin who did it,
+-- 0209: every one of these writes an audit row naming the admin who did it,
 -- because an admin is asked about a suspension or a staff grant months later and
 -- the trail is the only place that answers
 select t_assert((select count(*) from audit_log
