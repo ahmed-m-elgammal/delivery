@@ -203,7 +203,7 @@ jobs:
         # MENU_PHOTO_BASE_URL compiles empty and every item photo in this build is
         # the placeholder.
         env:
-          APP_ENV: ${{ inputs.app_env || 'test' }}
+          APP_ENV: ${{ steps.record.outputs.app_env }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TEST_OVERRIDE: ${{ vars.MENU_PHOTOS_URL }}
