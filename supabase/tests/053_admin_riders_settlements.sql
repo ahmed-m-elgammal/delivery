@@ -80,6 +80,21 @@ select t_assert((select count(*) from audit_log
                     and row_id = 'fe580000-0000-4000-8000-000000000004') = 0,
   'a refused link writes no row');
 
+-- the same link twice is one change, not two. A dashboard that sends the
+-- current vendor back, or a double click, must not put a second identical row
+-- on the trail: one change reading as two is worse than no trail.
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000001"}', false);
+select admin_link_rider('fe580000-0000-4000-8000-000000000002', 'fe581000-0000-4000-8000-00000000000b');
+select admin_link_rider('fe580000-0000-4000-8000-000000000002', 'fe581000-0000-4000-8000-00000000000b');
+reset role;
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_link_rider'
+                    and row_id = 'fe580000-0000-4000-8000-000000000002') = 4,
+  'linking again to the vendor the rider is already on writes no row');
+select t_assert((select count(*) from vendor_riders where rider_id = 'fe580000-0000-4000-8000-000000000002') = 1,
+  'and the no-op left exactly one vendor link');
+
 -- driver mode request: approve, revoke
 select t_assert((select (e ->> 'status') from jsonb_array_elements(admin_riders_list()) e
   where e ->> 'user_id' = 'fe580000-0000-4000-8000-000000000005') = 'requested', 'the request shows as requested');

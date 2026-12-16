@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  DIFF_NULL_FALLBACK,
   actorSearchTerm,
   auditFailureFor,
   dayEnd,
@@ -63,9 +64,13 @@ test('the diff reads as pairs, and long values are cut', () => {
       ['rider_id', 'r-7'],
       ['parts', '2'],
       ['open', 'false'],
+      // a null keeps its key and says so in words; dropping it left the unlink
+      // row reading "no details recorded", which is the opposite of what it did
+      ['gone', ''],
       ['tags', 'a, b'],
     ],
   );
+  assert.equal(pairs[3]?.valueLabelKey, DIFF_NULL_FALLBACK);
   const long = describeDiff({ note: 'x'.repeat(200) })[0];
   assert.ok(long && long.value.length < 200);
   assert.deepEqual(describeDiff(null), []);
@@ -81,7 +86,7 @@ test('known diff keys and reason codes carry a label; anything else stays raw', 
   const [reason, rider, other] = describeDiff({
     reason: 'customer_refused',
     rider_id: 'r-7',
-    note: 'a reason someone typed',
+    made_up_key: 'a reason someone typed',
   });
   assert.equal(reason?.keyLabelKey, 'admin.audit.key.reason');
   assert.equal(reason?.valueLabelKey, 'admin.audit.reason.customer_refused');

@@ -63,7 +63,7 @@ export const AUDIT_ACTIONS = [
   'admin_update_vendor',
   'admin_set_vendor_status',
   'admin_assign_vendor_staff',
-  // 0209: the last two admin writes that left no row
+  // 0210: the last two admin writes that left no row
   'admin_link_rider',
   'admin_clear_account_deletion',
 ] as const;
@@ -201,7 +201,61 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
   // 0146: a settings change writes what it was and what it became
   old: 'admin.audit.key.old',
   new: 'admin.audit.key.new',
+  // 0208/0210: the vendor and rider actions. A key with no label here is shown
+  // as its raw code, and in an Arabic row that is an English identifier in the
+  // middle of a sentence. tests/adminAuditDiffKeys.test.ts reads every key the
+  // migrations can write and fails on one that is missing, so this list is not
+  // maintained by memory.
+  vendor_id: 'admin.audit.key.vendor_id',
+  user_id: 'admin.audit.key.user_id',
+  role: 'admin.audit.key.role',
+  old_role: 'admin.audit.key.old_role',
+  slug: 'admin.audit.key.slug',
+  type_code: 'admin.audit.key.type_code',
+  delivery_mode: 'admin.audit.key.delivery_mode',
+  commission_pct: 'admin.audit.key.commission_pct',
+  name_changed: 'admin.audit.key.name_changed',
+  supports_pickup: 'admin.audit.key.supports_pickup',
+  requested_at: 'admin.audit.key.requested_at',
+  // older than this screen, and still on the trail: promos, rider decisions,
+  // a confirmed order
+  code: 'admin.audit.key.code',
+  applies_to: 'admin.audit.key.applies_to',
+  discount_type: 'admin.audit.key.discount_type',
+  value: 'admin.audit.key.value',
+  max_discount: 'admin.audit.key.max_discount',
+  total_limit: 'admin.audit.key.total_limit',
+  reuse_mode: 'admin.audit.key.reuse_mode',
+  expires_at: 'admin.audit.key.expires_at',
+  starts_at: 'admin.audit.key.starts_at',
+  active: 'admin.audit.key.active',
+  from: 'admin.audit.key.from',
+  to: 'admin.audit.key.to',
+  status_from: 'admin.audit.key.status_from',
+  status_to: 'admin.audit.key.status_to',
+  previous_status: 'admin.audit.key.previous_status',
+  by: 'admin.audit.key.by',
+  note: 'admin.audit.key.note',
+  released_by: 'admin.audit.key.released_by',
+  parts_auto_accepted: 'admin.audit.key.parts_auto_accepted',
+  source: 'admin.audit.key.source',
+  request_generation: 'admin.audit.key.request_generation',
+  decision_revision: 'admin.audit.key.decision_revision',
+  overrode_decision: 'admin.audit.key.overrode_decision',
 };
+
+/**
+ * A key whose value is null on purpose says so in words. The unlink writes
+ * `vendor_id: null` and that row is the whole point of the unlink; dropping the
+ * key left the row saying "no details recorded", so the trail could not tell a
+ * link from an unlink. Anything not named here falls back to a plain "Nothing",
+ * which is what an empty before/after on a settings change means.
+ */
+export const DIFF_NULL_LABELS: Record<string, string> = {
+  vendor_id: 'admin.audit.none.vendor_id',
+};
+
+export const DIFF_NULL_FALLBACK = 'admin.audit.none';
 
 /**
  * Reason codes the server may write. A reason an admin typed is free text and
@@ -231,28 +285,29 @@ export interface DiffPair {
   valueLabelKey: string | null;
 }
 
-/** The diff as readable pairs. Long values are cut so one row stays one line. */
+/** The diff as readable pairs. Long values are cut so one row stays one line, and
+ *  a null value keeps its key and reads as a word rather than disappearing. */
 export function describeDiff(diff: Record<string, unknown> | null): DiffPair[] {
   if (!diff) return [];
-  return Object.entries(diff)
-    .filter(([, value]) => value !== null && value !== undefined)
-    .map(([key, value]) => {
-      const raw = showValue(value);
-      const text = looksLikeCode(raw) ? humanizeCode(raw) : raw;
-      return {
-        key,
-        value: text.length > 80 ? `${text.slice(0, 79)}…` : text,
-        keyLabelKey: diffKeyLabel(key),
-        valueLabelKey:
-          typeof value === 'boolean'
+  return Object.entries(diff).map(([key, value]) => {
+    const raw = showValue(value);
+    const text = looksLikeCode(raw) ? humanizeCode(raw) : raw;
+    return {
+      key,
+      value: text.length > 80 ? `${text.slice(0, 79)}…` : text,
+      keyLabelKey: diffKeyLabel(key),
+      valueLabelKey:
+        value === null || value === undefined
+          ? (DIFF_NULL_LABELS[key] ?? DIFF_NULL_FALLBACK)
+          : typeof value === 'boolean'
             ? value
               ? 'admin.audit.yes'
               : 'admin.audit.no'
             : key === 'reason'
               ? reasonLabel(raw)
               : null,
-      };
-    });
+    };
+  });
 }
 
 export interface AuditRowPayload {
