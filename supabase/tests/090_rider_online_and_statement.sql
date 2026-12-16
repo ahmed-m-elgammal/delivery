@@ -165,6 +165,23 @@ select admin_clear_account_deletion('fb900000-0000-4000-8000-000000000002');
 select t_assert((select deletion_requested_at is null from users
                   where id = 'fb900000-0000-4000-8000-000000000002'), 'ops cleared the request');
 
+-- 0209: the clear is on the trail with the request it removed, and a second clear
+-- that finds nothing writes nothing
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_clear_account_deletion'
+                    and row_id = 'fb900000-0000-4000-8000-000000000002'
+                    and actor_id = 'fb900000-0000-4000-8000-000000000005') = 1,
+  'clearing a deletion request is on the audit log, naming the admin');
+select t_assert((select diff ->> 'requested_at' from audit_log
+                  where action = 'admin_clear_account_deletion'
+                    and row_id = 'fb900000-0000-4000-8000-000000000002') is not null,
+  'and carries the request it cleared');
+select admin_clear_account_deletion('fb900000-0000-4000-8000-000000000002');
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_clear_account_deletion'
+                    and row_id = 'fb900000-0000-4000-8000-000000000002') = 1,
+  'a second clear that finds nothing writes no second row');
+
 -- ===== an account with no rider role =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fb900000-0000-4000-8000-000000000004"}', false);

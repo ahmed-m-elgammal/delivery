@@ -10,6 +10,8 @@ export const arAudit: Record<string, string> = {
   'admin.audit.actorUnknown': 'أدمن غير معروف',
   'admin.audit.action': 'ماذا',
   'admin.audit.actionAll': 'كل العمليات',
+  'admin.audit.action.admin_link_rider': 'ربط طيار بمتجر',
+  'admin.audit.action.admin_clear_account_deletion': 'شال طلب حذف حساب',
   'admin.audit.action.admin_assign_rider': 'تعيين طيار',
   'admin.audit.action.admin_cancel_order': 'إلغاء طلب',
   'admin.audit.action.admin_set_vendor_status': 'غيّر حالة متجر',

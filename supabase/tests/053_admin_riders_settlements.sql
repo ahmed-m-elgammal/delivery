@@ -64,6 +64,22 @@ select admin_link_rider('fe580000-0000-4000-8000-000000000002', null);
 select t_assert(t_ms($q$select admin_link_rider('fe580000-0000-4000-8000-000000000004', null)$q$) = 'admin_money:not_a_rider',
   'a non-rider cannot be linked');
 
+-- 0209: every link, relink and unlink is on the trail, and a refused one is not
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_link_rider'
+                    and row_id = 'fe580000-0000-4000-8000-000000000002'
+                    and actor_id = 'fe580000-0000-4000-8000-000000000001') = 3,
+  'the link, the relink and the unlink are each one audit row naming the admin');
+select t_assert((select diff ->> 'vendor_id' from audit_log
+                  where action = 'admin_link_rider'
+                    and row_id = 'fe580000-0000-4000-8000-000000000002'
+                  order by id desc limit 1) is null,
+  'the unlink records that there is no vendor now');
+select t_assert((select count(*) from audit_log
+                  where action = 'admin_link_rider'
+                    and row_id = 'fe580000-0000-4000-8000-000000000004') = 0,
+  'a refused link writes no row');
+
 -- driver mode request: approve, revoke
 select t_assert((select (e ->> 'status') from jsonb_array_elements(admin_riders_list()) e
   where e ->> 'user_id' = 'fe580000-0000-4000-8000-000000000005') = 'requested', 'the request shows as requested');

@@ -63,6 +63,9 @@ export const AUDIT_ACTIONS = [
   'admin_update_vendor',
   'admin_set_vendor_status',
   'admin_assign_vendor_staff',
+  // 0209: the last two admin writes that left no row
+  'admin_link_rider',
+  'admin_clear_account_deletion',
 ] as const;
 
 /**
@@ -89,6 +92,8 @@ export const AUDIT_FAMILIES: ReadonlyArray<{
       'rider_restored',
       'rider_added_by_admin',
       'rider_account_deleted',
+      'admin_link_rider',
+      'admin_clear_account_deletion',
     ],
   },
   {

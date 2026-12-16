@@ -10,6 +10,8 @@ export const enAudit: Record<string, string> = {
   'admin.audit.actorUnknown': 'Unknown admin',
   'admin.audit.action': 'What',
   'admin.audit.actionAll': 'Every action',
+  'admin.audit.action.admin_link_rider': 'Linked a rider to a vendor',
+  'admin.audit.action.admin_clear_account_deletion': 'Cleared an account deletion request',
   'admin.audit.action.admin_assign_rider': 'Assigned a rider',
   'admin.audit.action.admin_cancel_order': 'Cancelled an order',
   'admin.audit.action.admin_set_vendor_status': "Changed a vendor's status",
