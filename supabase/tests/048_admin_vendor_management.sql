@@ -90,6 +90,12 @@ select t_assert(t_fails_048($q$select admin_set_vendor_status((select v from t48
 select t_assert(not has_function_privilege('anon', 'admin_create_vendor(text, text, jsonb, text, text)', 'execute'),
   'anon cannot call it');
 
+-- back to the admin before reading the trail: audit_log has row level security on
+-- and one select policy, audit_log_admin for select using (is_admin()), so a
+-- query run as the owner above returns no rows and every assertion below reads
+-- zero. Any claim change in this file has to be undone before an audit_log read.
+select set_config('request.jwt.claims', '{"sub":"fd800000-0000-4000-8000-000000000001"}', false);
+
 -- 0209: every one of these writes an audit row naming the admin who did it,
 -- because an admin is asked about a suspension or a staff grant months later and
 -- the trail is the only place that answers
