@@ -7,6 +7,16 @@ library;
 
 import 'package:help/help.dart';
 
+/// Who wrote an order event (`order_events.actor_role`). The app only needs to
+/// tell a decision the vendor made from one the server made for it.
+abstract final class OrderActorRoles {
+  /// The server itself: `place_order` accepts a part whose items need no
+  /// preparation at placement (0119, 0166), and the customer's cancel window
+  /// survives that (0120). An `accepted` event with this role is not the vendor
+  /// taking the order.
+  static const system = 'system';
+}
+
 /// Codes the app itself must recognize in every flow (schema-v1
 /// default steps). Everything else is rendered from the config.
 abstract final class OrderStepCodes {
@@ -46,12 +56,16 @@ class OrderStatusStep {
 
 /// A step a vendor part has reached (`order_events`).
 class OrderStepEvent {
-  const OrderStepEvent({required this.code, required this.at});
+  const OrderStepEvent({required this.code, required this.at, this.actorRole = ''});
 
   final String code;
 
   /// When it happened; the view formats it via AppDateFormat.
   final DateTime at;
+
+  /// Who wrote the event (`order_events.actor_role`), empty when the read did
+  /// not carry one. Only [OrderActorRoles.system] changes a rule here.
+  final String actorRole;
 }
 
 /// One vendor part's tracking card and timeline (rules-v1 section 4:
@@ -122,8 +136,18 @@ class OrderPartTracking {
     return null;
   }
 
-  /// The vendor accepted this part (an `accepted` event exists).
-  bool get hasAccepted => reachedAt(OrderStepCodes.accepted) != null;
+  /// The vendor took this part: an `accepted` event exists and the vendor
+  /// wrote it.
+  ///
+  /// A part whose items need no preparation is accepted by the server at
+  /// placement (0119, 0166) and that event carries role `system`. It is not
+  /// the vendor taking the order, and the server keeps the customer's cancel
+  /// window open on it (0120:63-69) - so it must not close the window here
+  /// either. An event with no role (an older build's read) counts as the
+  /// vendor's, which is what it meant before 0166 existed.
+  bool get hasAccepted => events.any((event) =>
+      event.code == OrderStepCodes.accepted &&
+      event.actorRole != OrderActorRoles.system);
 
   /// A cancel or reject step was reached; the part is finished.
   bool get isStopped => currentStep.kind != OrderStepKind.normal;

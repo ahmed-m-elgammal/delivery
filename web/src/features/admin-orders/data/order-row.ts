@@ -137,6 +137,9 @@ const FAILURES: Record<string, ActionFailure> = {
   not_signed_in: 'notAllowed',
   not_assignable: 'notAllowed',
   already_final: 'alreadyFinal',
+  // a hold two admins tried to release: the second is told it is done, not that
+  // the screen is unavailable (0198)
+  already_confirmed: 'alreadyFinal',
   already_picked_up: 'alreadyPickedUp',
   rider_unavailable: 'riderUnavailable',
 };

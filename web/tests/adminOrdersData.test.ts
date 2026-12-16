@@ -155,6 +155,22 @@ test('cancel sends the admin reason, and an empty one still cancels', async () =
     args: { p_order_id: 'o', p_reason: 'customer called' },
   });
   assert.equal(withReason.ok ? withReason.row.cancelReason : null, 'customer called');
+  // releasing a hold is its own RPC, and the card is replaced by what it answers
+  const twice = fakeClient({ admin_confirm_order: { error: { message: 'admin_orders:already_confirmed' } } });
+  assert.deepEqual(await createSupabaseAdminOrdersRepository(twice.client).confirmOrder('o', 'Confirmed by phone'), {
+    ok: false,
+    reason: 'alreadyFinal',
+  });
+
+  const released = fakeClient({ admin_confirm_order: { data: { ...wire, needsConfirmationCall: false } } });
+  const after = await createSupabaseAdminOrdersRepository(released.client).confirmOrder('o', 'Confirmed by phone');
+  assert.deepEqual(released.calls[0], {
+    name: 'admin_confirm_order',
+    args: { p_order_id: 'o', p_note: 'Confirmed by phone' },
+  });
+  assert.equal(after.ok, true);
+  assert.equal(after.ok && after.row.needsConfirmationCall, false);
+
   const blank = fakeClient({ admin_cancel_order: { data: { ...wire, statusCode: 'cancelled' } } });
   const noReason = await createSupabaseAdminOrdersRepository(blank.client).cancelOrder('o');
   assert.deepEqual(blank.calls[0], { name: 'admin_cancel_order', args: { p_order_id: 'o', p_reason: '' } });

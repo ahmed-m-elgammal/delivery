@@ -179,7 +179,7 @@ class SupabaseOrdersGateway implements OrdersGateway {
   Future<Map<String, dynamic>?> order(String orderId) async {
     final row = await _client
         .from('orders')
-        .select('$_orderColumns, order_events(status_code, part_id, at)')
+        .select('$_orderColumns, order_events(status_code, part_id, at, actor_role)')
         .eq('id', orderId)
         .maybeSingle();
     return row;

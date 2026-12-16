@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import type { ActionFailure, AdminRider, OrderActions } from '../domain/order-actions';
+import { releaseNoteProblem, type ActionFailure, type AdminRider, type NoteProblem, type OrderActions } from '../domain/order-actions';
 import type { AdminOrderRow } from '../domain/orders';
 import { reasonProblem, type OrderPart, type RefusalFailure } from '../domain/refusal';
 
-export type CardPanel = 'none' | 'assign' | 'cancel' | 'refuse';
+export type CardPanel = 'none' | 'assign' | 'cancel' | 'refuse' | 'confirm';
 
 export interface OrderCardState {
   panel: CardPanel;
@@ -21,6 +21,10 @@ export interface OrderCardState {
   refusalFailure: RefusalFailure | null;
   openRefuse: () => void;
   confirmRefusal: (partId: string, reason: string) => void;
+  openConfirm: () => void;
+  releaseHold: (note: string) => void;
+  /** Set when the note the admin typed cannot be sent. */
+  noteProblem: NoteProblem | null;
 }
 
 /** One card's panel state and the two writes it can ask for. */
@@ -32,6 +36,7 @@ export function useOrderCard(row: AdminOrderRow, actions: OrderActions): OrderCa
 
   const [parts, setParts] = useState<OrderPart[] | null>(null);
   const [refusalFailure, setRefusalFailure] = useState<RefusalFailure | null>(null);
+  const [noteProblem, setNoteProblem] = useState<NoteProblem | null>(null);
 
   const close = useCallback(() => {
     setPanel('none');
@@ -52,6 +57,12 @@ export function useOrderCard(row: AdminOrderRow, actions: OrderActions): OrderCa
   const openCancel = useCallback(() => {
     setPanel('cancel');
     setFailure(null);
+  }, []);
+
+  const openConfirm = useCallback(() => {
+    setPanel('confirm');
+    setFailure(null);
+    setNoteProblem(null);
   }, []);
 
   const openRefuse = useCallback(() => {
@@ -108,9 +119,18 @@ export function useOrderCard(row: AdminOrderRow, actions: OrderActions): OrderCa
     (reason: string) => run(() => actions.cancelOrder(row.id, reason)),
     [actions, row.id, run],
   );
+  const releaseHold = useCallback(
+    (note: string) => {
+      const problem = releaseNoteProblem(note);
+      setNoteProblem(problem);
+      if (problem) return;
+      run(() => actions.confirmOrder(row.id, note.trim()));
+    },
+    [actions, row.id, run],
+  );
 
   return {
     panel, riders, pending, failure, openAssign, openCancel, close, assign, confirmCancel,
-    parts, refusalFailure, openRefuse, confirmRefusal,
+    parts, refusalFailure, openRefuse, confirmRefusal, openConfirm, releaseHold, noteProblem,
   };
 }
