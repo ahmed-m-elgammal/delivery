@@ -119,8 +119,7 @@ abstract class AuthLocalizations {
   /// **'Sign-in didn\'t go through. Please try again.'**
   String get signInFailed;
 
-  /// Shown instead of the generic failure line when the auth server has the
-  /// Apple provider switched off
+  /// Shown instead of the generic failure line when the auth server has the Apple provider switched off
   ///
   /// In en, this message translates to:
   /// **'Apple sign-in isn\'t switched on yet. Please use another way in.'**
