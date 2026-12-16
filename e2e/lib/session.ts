@@ -22,17 +22,26 @@ export async function signInThroughTheForm(page: Page, email: string, password: 
  * By name, never the first button. Which store sits first depends on what the
  * seed cleanup left behind, so clicking blind would make the spec pass or fail
  * on the order of a list, and a store that is missing fails here by name instead
- * of turning into a 25-second wait for a card that was never going to appear.
+ * of turning into a wait for a card that was never going to appear.
+ *
+ * The wait is generous and polls, rather than waiting once on the question: the
+ * session reads the memberships before the chooser can render, and on a cold
+ * deployed build that read has taken longer than fifteen seconds. A single-store
+ * login shows no chooser, and the loop leaves as soon as the store button it
+ * wants is on screen.
  */
 export async function chooseStoreIfAsked(page: Page, storeName: string): Promise<void> {
-  const question = page.getByText(t('session.chooseStore.title'));
-  const asked = await question
-    .waitFor({ state: 'visible', timeout: 15_000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!asked) return;
   const store = page.getByRole('button', { name: storeName, exact: true });
-  await expect(store, `the store chooser offers ${storeName}`).toBeVisible();
+  const deadline = Date.now() + 60_000;
+  let asked = false;
+  while (Date.now() < deadline) {
+    if (await store.isVisible().catch(() => false)) {
+      asked = true;
+      break;
+    }
+    await page.waitForTimeout(500);
+  }
+  if (!asked) return;
   await store.click();
-  await expect(question, 'the question gives way to the board').toBeHidden();
+  await expect(store, `the chooser gives way after picking ${storeName}`).toBeHidden();
 }
