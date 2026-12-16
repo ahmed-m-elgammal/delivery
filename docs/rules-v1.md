@@ -144,6 +144,14 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 6. Own-rider vendors: their orders skip the rider list, the vendor marks on the way and delivered, and their riders see only that vendor's orders [AGREED]. A vendor-linked rider is a normal rider linked to the vendor [AGREED]. Only linked riders see the order and the first to take it wins; the vendor can also assign one [SPEC PICK, delegated by Ali 51996583, Q18].
 7. Dispatch start [AGREED, Q14]: when the vendor accepts for orders that need preparation, at order placement for orders that need none; what needs preparation is set by the vendor per product [AGREED, Q48]; a vendor part with both kinds of product starts at vendor acceptance [AGREED, Q49]. Multi-vendor start: first vendor accepts [AGREED, Q19].
 
+Rider accounts and the rider's own switches, because dispatch depends on who is on the list:
+
+8. Driver mode is a request Ali approves in the dashboard, or an access code he makes there. A code carries a use count and an expiry, grants rider only and never admin, and revoking it stops future uses without touching a rider already approved. A code does not overturn a refusal or a revoke: those need Ali's restore [AGREED]. The request row and the code field sit behind a dashboard switch and can be off [AGREED].
+9. A request needs a phone number Ali can ring. A person he turned down can ask again a day after the decision, and can cancel a request he sent [AGREED; the day itself is a build value].
+10. Online means on a shift. Starting a shift puts the rider online, going offline is a break inside the shift, and ending the shift is refused while a delivery he holds is unfinished. One shift is open at a time. Unsettled cash does not stop a rider ending a shift [AGREED: the period is what the cash is settled against, so it has to be able to close].
+11. How many orders one rider may hold at once is a setting (`rider_max_active_claims`, 1 to 10), and the build starts at one, so a claim is refused while an order is in flight [OPEN, Ali has not ruled on it].
+12. A rider who cannot run a job he took hands the whole order back before pickup and it returns to the open list. After pickup it is a support call, because the cash is in his hand and the ledger is about to be written. Handing back is not a status change, so the customer is not told [AGREED, Ali]. Because the vendor's reject guard is the rider and not the status, a ready bag that comes back reopens that window.
+
 ## 6. Cancel and unavailable items
 
 1. Customer cancel: whole order only, no partial cancel [SPEC PICK, version one non-goal]. Allowed for 5 minutes (`cancel_window_min`) or until the vendor accepts, whichever comes first [AGREED, spec]. Markets and supermarkets use the same rule [AGREED].
@@ -222,6 +230,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 | Fee and scheduled and pickup | `out_of_range_rule` (per_distance, or double), `out_of_range_per_km_rate` (defaults to `per_km_rate`), `delivery_range_km` (no value, Q3 deferred), `scheduled_min_lead_min` (60), `scheduled_dispatch_lead_min` (30), `scheduled_free_cancel_before_min` (60), `scheduled_vendor_release_min` (60), `pickup_hold_min` (60), `pickup_multi_vendor_enabled` (off), `vendor_alert_repeat_min` (2) |
 | Refusals | `refusal_flag_count` (2), `refusal_window_days` (90) |
 | Dispatch | `unavailable_item_cancel_min` (3). No radius, offer count, offer timer or no-rider alert setting [AGREED, Q50, Q51]. |
+| Rider side | `rider_max_active_claims` (1 at launch, 1 to 10), `rider_location_interval_s` (30 seconds, 5 to 300), `rider_self_signup_enabled` (off: the become-a-rider row and the code field are hidden while it is off). |
 | Alerts | `vendor_alert_min` (2) |
 | Cancel and refusal | `cancel_window_min` (5), `refusal_flag_count` (2) |
 | Help | `help_whatsapp_number` |
