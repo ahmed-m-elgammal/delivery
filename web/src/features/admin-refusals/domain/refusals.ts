@@ -25,6 +25,8 @@ export interface RefusalRow {
    */
   derivedStatus: string;
   customerName: string;
+  /** The order's customer, the account a waiver is posted against (0215). */
+  customerId: string;
   vendorNameAr: string;
   vendorNameEn: string;
   feePiasters: number;
@@ -109,6 +111,7 @@ export function parseRefusalRow(raw: Record<string, unknown>): RefusalRow {
     orderCode: text(raw.order_code),
     derivedStatus: text(raw.derived_status),
     customerName: text(raw.customer_name),
+    customerId: text(raw.customer_id),
     vendorNameAr: nameOf(raw.vendor_name, 'ar'),
     vendorNameEn: nameOf(raw.vendor_name, 'en'),
     feePiasters: num(raw.fee_piasters),

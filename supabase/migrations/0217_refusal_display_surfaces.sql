@@ -267,6 +267,9 @@ begin
     join orders ord on ord.id = o.order_id
     left join users u on u.id = ord.customer_id
    where p.branch_id = p_branch_id
+     -- a refusal decision, not a theft: theft is recorded on a part that already
+     -- ended and moves money only, so it must not appear as today's refused food
+     and o.outcome = 'refused'
      and o.at >= date_trunc('day', now() at time zone 'Africa/Cairo')
                   at time zone 'Africa/Cairo';
 

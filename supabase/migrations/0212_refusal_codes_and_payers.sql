@@ -167,6 +167,12 @@ create index part_outcomes_reason_idx on part_outcomes (reason_code, at desc);
 comment on index part_outcomes_one_live is
   'One outcome row per part. An admin correction updates it in place and writes an audit row (0216), so there is never a second decision for the same part.';
 
+-- The admin's list reads a Cairo day range on at, newest first (0215), and the
+-- vendor board asks for today's decisions; without this the default 30-day
+-- window is a seq scan once there is volume.
+create index part_outcomes_at_idx on part_outcomes (at desc);
+create index part_outcomes_part_idx on part_outcomes (part_id);
+
 -- The ledger knows which decision wrote a row, so a correction can find its
 -- own money and an override can reverse exactly that.
 alter table ledger_entries add column outcome_id uuid references part_outcomes (id);

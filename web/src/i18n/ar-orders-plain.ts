@@ -28,4 +28,5 @@ export const arOrdersPlain: Record<string, string> = {
   'vendor.refused.reason.no_answer_at_the_door': 'محدش رد على الباب',
   'vendor.refused.reason.wrong_address': 'العنوان غلط',
   'vendor.refused.reason.rider_never_arrived': 'المندوب مجاش',
+  'vendor.refused.reason.theft': 'سرقة متثبتة',
 };

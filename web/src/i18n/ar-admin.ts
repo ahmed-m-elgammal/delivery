@@ -206,8 +206,28 @@ export const arAdmin: Record<string, string> = {
   'admin.refusals.subtitle': 'مين رفض، ليه، كلف كام، ومين دفع',
   'admin.refusals.list.title': 'القرارات',
   'admin.refusals.list.empty': 'مفيش رفض في الفترة دي.',
+  'admin.refusals.record.title': 'سجّل رفض',
+  'admin.refusals.record.hint':
+    'الرفض بيتسجّل والمندوب عند الباب. الجزء بيتحوّل لمرفوض والفلوس بتمشي على السياسة اللي تحت.',
+  'admin.refusals.record.orderCode': 'كود الطلب',
+  'admin.refusals.record.find': 'هات الأجزاء',
+  'admin.refusals.record.part': 'الجزء',
+  'admin.refusals.record.noParts': 'مفيش طلب بالكود ده، أو ملهوش أجزاء.',
+  'admin.refusals.record.save': 'سجّله',
+  'admin.refusals.waive.title': 'إعفاء اللي على العميل',
+  'admin.refusals.waive.hint':
+    'العميل اللي عليه مبلغ مش بيعرف يطلب، ومفيش حاجة تانية بتشيله. ده بيسجّل تسوية واحدة لصالحه، بحد أقصى اللي عليه.',
+  'admin.refusals.waive.amount': 'المبلغ بالجنيه',
+  'admin.refusals.waive.save': 'اعفيه',
+  'admin.refusals.policy.spec': 'الأصل',
+  'admin.refusals.policy.set': 'احفظ',
+  'admin.refusals.failure.wrongStep':
+    'الرفض بيتسجّل والمندوب عند الباب: اتسلّم للمندوب أو في الطريق، أو جاهز للاستلام في طلب الاستلام.',
+  'admin.refusals.failure.reasonNotAllowed': 'السبب ده مش من الأسباب اللي الأدمن بيسجّلها.',
+  'admin.refusals.failure.held': 'الجزء ده موقوف على مكالمة تأكيد.',
+  'admin.refusals.failure.noReason': 'اختار السبب الأول.',
   'admin.refusals.list.headlineRule':
-    'لما شنطة تترفض وشنطة تانية لسه في الطريق، العنوان اللي بيشوفه العميل بيقول الشنطة المرفوضة. الرفض هو الخطوة الوحيدة اللي حركت فلوس، فبيتقدم.',
+    'العنوان اللي بيشوفه العميل بيقول الشنطة اللي لسه في الطريق، والرفض بس لما مفيش حاجة بتتحرك. الشنطة المرفوضة موجودة أصلاً على كارت لوحدها مع سطر الفلوس.',
   'admin.refusals.col.when': 'الوقت',
   'admin.refusals.col.order': 'الطلب',
   'admin.refusals.col.orderSummaryHint':

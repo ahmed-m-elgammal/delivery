@@ -15,10 +15,15 @@ import styles from './order-card.module.css';
  */
 export function RefusalPanel({ card }: { card: OrderCardState }) {
   const { t, locale } = useI18n();
-  const [reason, setReason] = useState('');
+  const [reasonCode, setReasonCode] = useState('');
+  const [note, setNote] = useState('');
   const [partId, setPartId] = useState<string | null>(null);
   const parts = card.parts ?? [];
   const chosen = partId ?? parts[0]?.id ?? null;
+  // The code is what the server stores and what the payer map and the vendor
+  // read; the admin's own words are a note only an admin sees.
+  const reasons = card.refusalReasons ?? [];
+  const chosenReason = reasonCode === '' ? reasons[0]?.code ?? '' : reasonCode;
 
   return (
     <div className={styles.panel}>
@@ -41,16 +46,33 @@ export function RefusalPanel({ card }: { card: OrderCardState }) {
       ) : null}
       <label className={styles.muted}>
         {t('admin.orders.refusal.reason')}
+        {reasons.length === 0 ? (
+          <span>{t('common.loading')}</span>
+        ) : (
+          <select
+            value={chosenReason}
+            onChange={(event) => setReasonCode(event.target.value)}
+          >
+            {reasons.map((reason) => (
+              <option key={reason.code} value={reason.code}>
+                {locale === 'ar' ? reason.nameAr : reason.nameEn}
+              </option>
+            ))}
+          </select>
+        )}
+      </label>
+      <label className={styles.muted}>
+        {t('admin.orders.refusal.note')}
         <textarea
-          value={reason}
+          value={note}
           maxLength={REFUSAL_REASON_MAX}
           rows={2}
-          onChange={(event) => setReason(event.target.value)}
+          onChange={(event) => setNote(event.target.value)}
         />
       </label>
       <span className={styles.muted}>
         {t('admin.orders.refusal.count', {
-          used: formatCount(reason.length, locale),
+          used: formatCount(note.length, locale),
           max: formatCount(REFUSAL_REASON_MAX, locale),
         })}
       </span>
@@ -64,7 +86,7 @@ export function RefusalPanel({ card }: { card: OrderCardState }) {
           variant="ghost"
           className={styles.danger}
           disabled={card.pending || chosen === null}
-          onClick={() => chosen && card.confirmRefusal(chosen, reason)}
+          onClick={() => chosen && card.confirmRefusal(chosen, chosenReason, note)}
         >
           {t('admin.orders.refusal.confirm')}
         </Button>

@@ -6,8 +6,11 @@ import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
 import { formatClock } from '@/lib/format';
 import { stepLabelKey } from '@/lib/step-label';
-import { costPiasters, payersOf, SPEC_DEFAULT, type RefusalRow } from '../../domain/refusals';
+import { payerSegments } from '@/features/admin-audit/domain/auditSegments';
+import { costPiasters, type RefusalRow } from '../../domain/refusals';
 import type { AdminRefusalsState } from '../useAdminRefusals';
+import { PolicyPanel } from './PolicyPanel';
+import { RecordRefusalPanel } from './RecordRefusalPanel';
 import styles from './refusals.module.css';
 
 /**
@@ -24,6 +27,7 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
   const [payerFee, setPayerFee] = useState('');
   const [payerFood, setPayerFood] = useState('');
   const [note, setNote] = useState('');
+  const [waiveAmount, setWaiveAmount] = useState('');
 
   if (state.status === 'loading') return <p className={styles.muted}>{t('common.loading')}</p>;
   if (state.status === 'error') {
@@ -41,10 +45,9 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
     <div className={styles.wrap}>
       <section aria-label={t('admin.refusals.list.title')}>
         <h2 className={styles.title}>{t('admin.refusals.list.title')}</h2>
-        {/* The product decision, on the screen rather than in a comment: when
-            one bag is refused and another is still moving, the customer's
-            headline names the refused bag. Chosen here (order_tracking.dart,
-            headlinePart) because a refusal is the one step that moved money. */}
+        {/* The rule the app follows, on the screen rather than in a comment:
+            the customer's headline names the bag still moving, and the refusal
+            only when nothing is moving (order_tracking.dart, headlinePart). */}
         <p className={styles.muted}>{t('admin.refusals.list.headlineRule')}</p>
         {state.rows.length === 0 ? (
           <p className={styles.muted}>{t('admin.refusals.list.empty')}</p>
@@ -82,7 +85,18 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
                   <td className={styles.money}>
                     <PriceLabel piasters={costPiasters(row)} />
                   </td>
-                  <td>{payersOf(row).map((payer) => t(`admin.refusals.payer.${payer}`)).join(', ')}</td>
+                  <td>
+                    {payerSegments([row.payerFee, row.payerFood, row.payerReturnable]).length === 0
+                      ? t('admin.refusals.payer.none')
+                      : payerSegments([row.payerFee, row.payerFood, row.payerReturnable])
+                          .map(
+                            (segment) =>
+                              `${segment.labelKey ? t(segment.labelKey) : ''}: ${
+                                segment.valueKey ? t(segment.valueKey) : ''
+                              }`,
+                          )
+                          .join(' · ')}
+                  </td>
                   <td>
                     <Button
                       variant="ghost"
@@ -125,6 +139,9 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
           <label className={styles.field}>
             {t('admin.refusals.payerFee')}
             <select value={payerFee} onChange={(event) => setPayerFee(event.target.value)}>
+              {/* the server takes null for "nobody"; without this option the
+                  browser shows the first payer and the panel misreports the row */}
+              <option value="">{t('admin.refusals.payer.none')}</option>
               {(state.policy?.payers ?? []).map((entry) => (
                 <option key={entry.code} value={entry.code}>
                   {locale === 'ar' ? entry.nameAr : entry.nameEn}
@@ -135,6 +152,7 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
           <label className={styles.field}>
             {t('admin.refusals.payerFood')}
             <select value={payerFood} onChange={(event) => setPayerFood(event.target.value)}>
+              <option value="">{t('admin.refusals.payer.none')}</option>
               {(state.policy?.payers ?? []).map((entry) => (
                 <option key={entry.code} value={entry.code}>
                   {locale === 'ar' ? entry.nameAr : entry.nameEn}
@@ -149,11 +167,14 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
           <div className={styles.row}>
             <Button
               disabled={state.busy}
-              onClick={() =>
+              onClick={() => {
+                // the panel closes on success only: a rejected correction used
+                // to close and say nothing, which reads as done
                 void state
                   .changeOutcome(chosen.partId, reason, payerFee, payerFood, note)
                   .then(() => setChosen(null))
-              }
+                  .catch(() => undefined);
+              }}
             >
               {t('admin.refusals.changeSave')}
             </Button>
@@ -166,49 +187,42 @@ export function RefusalsView({ state }: { state: AdminRefusalsState }) {
               {t(`admin.refusals.failure.${state.failure}`)}
             </p>
           ) : null}
+
+          {/* The waiver: a charged refusal keeps place_order refusing this
+              customer for ever (0035:96-100), and nothing else clears it. */}
+          <h3 className={styles.title}>{t('admin.refusals.waive.title')}</h3>
+          <p className={styles.muted}>{t('admin.refusals.waive.hint')}</p>
+          <label className={styles.field}>
+            {t('admin.refusals.waive.amount')}
+            <input
+              inputMode="decimal"
+              value={waiveAmount}
+              onChange={(event) => setWaiveAmount(event.target.value)}
+            />
+          </label>
+          <div className={styles.row}>
+            <Button
+              disabled={state.busy || chosen.customerId === ''}
+              onClick={() => {
+                const piasters = Math.round(Number(waiveAmount) * 100);
+                if (!Number.isFinite(piasters) || piasters <= 0) return;
+                void state
+                  .waive(chosen.customerId, piasters, note)
+                  .then(() => {
+                    setWaiveAmount('');
+                    setChosen(null);
+                  })
+                  .catch(() => undefined);
+              }}
+            >
+              {t('admin.refusals.waive.save')}
+            </Button>
+          </div>
         </section>
       ) : null}
 
-      <section className={styles.panel} aria-label={t('admin.refusals.policy.title')}>
-        <h2 className={styles.title}>{t('admin.refusals.policy.title')}</h2>
-        <p className={styles.muted}>{t('admin.refusals.policy.hint')}</p>
-        {state.policy && state.policy.rules.length === 0 ? (
-          // An empty map is the spec, not a broken screen: say what it means,
-          // and draw no table - a header with no rows under it reads as a
-          // screen that failed to load.
-          <ul className={styles.specDefault}>
-            {SPEC_DEFAULT.map((line) => (
-              <li key={`${line.costLine}-${line.itemClass}`}>
-                {t(`admin.refusals.costLine.${line.costLine}`)} ·{' '}
-                {t(`admin.refusals.itemClass.${line.itemClass}`)} →{' '}
-                {t(`admin.refusals.payer.${line.payer}`)}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {state.policy && state.policy.rules.length > 0 ? (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>{t('admin.refusals.policy.reason')}</th>
-              <th>{t('admin.refusals.policy.costLine')}</th>
-              <th>{t('admin.refusals.policy.itemClass')}</th>
-              <th>{t('admin.refusals.policy.payer')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(state.policy?.rules ?? []).map((rule) => (
-              <tr key={rule.id}>
-                <td>{rule.reason ? t(`admin.refusals.reason.${rule.reason}`) : t('admin.refusals.policy.anyReason')}</td>
-                <td>{t(`admin.refusals.costLine.${rule.costLine}`)}</td>
-                <td>{t(`admin.refusals.itemClass.${rule.itemClass}`)}</td>
-                <td>{t(`admin.refusals.payer.${rule.payer}`)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        ) : null}
-      </section>
+      <RecordRefusalPanel state={state} />
+      <PolicyPanel state={state} />
     </div>
   );
 }

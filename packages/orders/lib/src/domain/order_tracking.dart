@@ -301,22 +301,24 @@ class OrderTrackingDetail {
   /// The part the one headline line names: the bag still moving, and the
   /// refusal when nothing is moving.
   ///
-  /// The headline says what is happening now. A refused bag is already on its
-  /// own card with its money line, so putting it on top as well would tell the
-  /// customer about the past while something is arriving - and the customer who
-  /// refused knows they refused, while the one who did not will read it on the
-  /// card. So a part that is still moving leads, and the most advanced one
-  /// leads among those: it is the one about to arrive.
+  /// Two decisions, written down separately because they are not the same one.
   ///
-  /// The fallback is not a special case, it is the same rule with no moving part
-  /// to name: nothing is moving, so the refusal speaks. That also answers the
-  /// other endings without a second decision - two refused bags show refused,
-  /// refused beside delivered shows refused, and an order that all arrived
-  /// shows delivered.
+  /// The fallback is the rule itself: when nothing is moving there is no moving
+  /// part to name, so the refusal speaks. That answers every ending without a
+  /// further choice - two refused bags show refused, refused beside delivered
+  /// shows refused, an order that all arrived shows delivered.
   ///
-  /// Picked by the product owner, not inherited: the old rule named the least
-  /// advanced part still moving, which dropped a refused bag out of the running
-  /// silently and never said which ending the headline was for.
+  /// The moving-bag clause is a second, separate decision: among the bags still
+  /// moving, the LEAST advanced one leads. It used to be the most advanced, and
+  /// that made the line go backwards - bag A advances to on the way, A arrives,
+  /// and the headline drops to the other bag's preparing, which also changes the
+  /// note's vendor and fires the step haptic. A progress line that regresses is
+  /// worse than a dull one. The least advanced bag only ever moves forward, and
+  /// on a single-bag order - the common case - the two answers are the same.
+  ///
+  /// A refused bag is not the headline while anything is moving because the
+  /// headline says what is happening now: the refusal is already on its own card
+  /// with its money line, and the customer who refused knows they refused.
   ///
   /// This picks which part's server-set step the headline names; it never
   /// computes a status. When several bags were refused the first in the order's
@@ -328,7 +330,7 @@ class OrderTrackingDetail {
     if (moving.isNotEmpty) {
       var lead = moving.first;
       for (final part in moving) {
-        if (part.currentPosition > lead.currentPosition) lead = part;
+        if (part.currentPosition < lead.currentPosition) lead = part;
       }
       return lead;
     }

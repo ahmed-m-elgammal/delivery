@@ -30,4 +30,5 @@ export const enOrdersPlain: Record<string, string> = {
   'vendor.refused.reason.no_answer_at_the_door': 'No answer at the door',
   'vendor.refused.reason.wrong_address': 'Wrong address',
   'vendor.refused.reason.rider_never_arrived': 'Rider never arrived',
+  'vendor.refused.reason.theft': 'Proven theft',
 };

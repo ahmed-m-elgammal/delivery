@@ -208,8 +208,28 @@ export const enAdmin: Record<string, string> = {
   'admin.refusals.subtitle': 'Who refused, why, what it cost and who paid',
   'admin.refusals.list.title': 'Decisions',
   'admin.refusals.list.empty': 'No refusals in this period.',
+  'admin.refusals.record.title': 'Record a refusal',
+  'admin.refusals.record.hint':
+    'A refusal is recorded while the rider is at the door. The part moves to refused and the money follows the policy below.',
+  'admin.refusals.record.orderCode': 'Order code',
+  'admin.refusals.record.find': 'Find the parts',
+  'admin.refusals.record.part': 'Part',
+  'admin.refusals.record.noParts': 'No order with that code, or it has no parts.',
+  'admin.refusals.record.save': 'Record it',
+  'admin.refusals.waive.title': 'Waive what this customer owes',
+  'admin.refusals.waive.hint':
+    'A customer carrying a balance cannot place an order, and nothing else clears it. This posts one adjustment against them, capped at what they owe.',
+  'admin.refusals.waive.amount': 'Amount in EGP',
+  'admin.refusals.waive.save': 'Waive it',
+  'admin.refusals.policy.spec': 'The spec',
+  'admin.refusals.policy.set': 'Save',
+  'admin.refusals.failure.wrongStep':
+    'A refusal is recorded while the rider is at the door: picked up or on the way, or ready for pickup on a pickup order.',
+  'admin.refusals.failure.reasonNotAllowed': 'That reason is not one an admin records.',
+  'admin.refusals.failure.held': 'That part is held for a confirmation call.',
+  'admin.refusals.failure.noReason': 'Pick a reason first.',
   'admin.refusals.list.headlineRule':
-    'When one bag is refused and another is still moving, the customer\'s headline names the refused bag. A refusal is the one step that moved money, so it leads.',
+    'The customer\'s headline names the bag still moving, and the refusal only when nothing is moving. A refused bag is already on its own card with its money line.',
   'admin.refusals.col.when': 'When',
   'admin.refusals.col.order': 'Order',
   'admin.refusals.col.orderSummaryHint':

@@ -76,12 +76,51 @@ void main() {
       expect(detail.headlineNamesOneBag, isTrue);
     });
 
-    test('among moving bags the most advanced one leads: it is arriving', () {
+    test('among moving bags the least advanced one leads: it cannot go back', () {
+      // The most advanced bag would make the line regress the moment it
+      // arrives: the headline would drop to the other bag's step.
       final detail = trackingDetail([
         partWith(['placed', 'accepted'], vendorEn: 'Behind'),
         partWith(['placed', 'accepted', 'preparing', 'ready'], vendorEn: 'Ahead'),
       ]);
-      expect(detail.headlinePart.vendorNameEn, 'Ahead');
+      expect(detail.headlinePart.vendorNameEn, 'Behind');
+    });
+
+    test('the line only ever moves forward as one bag advances', () {
+      final at = DateTime(2025, 12, 3, 20);
+      OrderPartTracking at_(
+        List<String> codes,
+        String vendor, {
+        OrderPartRefusal? refusal,
+      }) {
+        return OrderPartTracking(
+          vendorNameEn: vendor,
+          vendorNameAr: vendor,
+          itemCount: 1,
+          totalPiasters: 1000,
+          flow: refusedFlow,
+          refusal: refusal,
+          events: [
+            for (var i = 0; i < codes.length; i++)
+              OrderStepEvent(code: codes[i], at: at.add(Duration(minutes: i))),
+          ],
+        );
+      }
+
+      // bag A goes ahead of bag B, then arrives: the headline must not drop
+      final ahead = trackingDetail([
+        at_(['placed', 'accepted', 'preparing', 'ready', 'picked_up',
+            'on_the_way'], 'A'),
+        at_(['placed', 'accepted', 'preparing'], 'B'),
+      ]);
+      final after = trackingDetail([
+        at_(['placed', 'accepted', 'preparing', 'ready', 'picked_up',
+            'on_the_way', 'delivered'], 'A'),
+        at_(['placed', 'accepted', 'preparing'], 'B'),
+      ]);
+      expect(ahead.headlinePart.currentPosition, 2);
+      expect(after.headlinePart.currentPosition, 2);
+      expect(after.headlinePart.vendorNameEn, 'B');
     });
 
     test('nothing moving: the refusal speaks', () {
