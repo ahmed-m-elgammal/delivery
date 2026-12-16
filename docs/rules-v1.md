@@ -61,10 +61,10 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q22. CLOSED [AGREED, Ali 51969145]: when a vendor marks an item unavailable, the customer is told and that item is cancelled after 3 minutes; the rest of the order continues, also in multi-vendor orders; the customer makes no decision. The 3 minutes is a dashboard setting `unavailable_item_cancel_min`. NOT BUILT except the switch itself, section 6 item 3.
 - Q50. CLOSED [AGREED, Ali 51973730]: no alert to Ali when no rider takes an order; he watches the live board. Manual rider assignment from the admin dashboard stays available.
 - Q51. CLOSED [AGREED, Ali 51973730]: every online rider sees every order in the list, sorted nearest first. This replaces the nearest-rider chain and the 3 km radius.
-- Q52. CLOSED [SPEC PICK, delegated by Ali 51996583]: once a rider takes an order it leaves the list for the others; one rider per part. Admin can reassign from the live board.
+- Q52. CLOSED [SPEC PICK, delegated by Ali 51996583]: once a rider takes an order it leaves the list for the others; one rider per part. Admin can reassign from the live board, and the reassignment stops at pickup: once a bag is picked up or on the way the cash it collects follows the rider holding it, so the admin's call is refused rather than moving it (`admin_assign_rider`).
 
 **Refusals (section 7)**
-- Q23. CLOSED [SPEC PICK, delegated by Ali 51980875]: the customer's debt sits on their account in the ledger and must be settled before their next order; admin can waive it from the dashboard.
+- Q23. CLOSED [SPEC PICK, delegated by Ali 51980875]: the customer's debt sits on their account in the ledger and must be settled before their next order; admin can waive it from the dashboard. The debt half is built and blocks the next order (`place_order:outstanding_debt`); the waive half is not, and no dashboard control records one (see `docs/open-items.md`).
 - Q24. CLOSED. Ali's guidance (51980875, as relayed): if the item can be returned the customer pays the delivery fee; if it is like food it cannot be returned and the restaurant is not refunded again. Picks [SPEC PICK, delegated by Ali 51980875]: a returnable item goes back to the vendor, the vendor loses nothing, the customer owes the delivery fee. A non-returnable item: the customer owes the food plus the delivery fee, and the platform pays the vendor in full so the vendor is not hurt. A mixed cart: each item follows its own rule.
 - Q53. CLOSED [AGREED, Ali 51984192, "yes as you decided"]: returnable means needs preparation is off, non-returnable means it is on; one switch, no separate returnable switch.
 - Q25. CLOSED [SPEC PICK, delegated by Ali 51980875]: the rider earns as normal on a refused order. The amount follows Q11.
@@ -149,7 +149,7 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 Applies to platform-rider delivery parts. Pickup parts and own-rider vendor parts do not use it.
 
 1. The system does NOT assign by distance to a free, nearby rider: that was [AGREED] and is SUPERSEDED 3 Dec (Ali 51973730). Item 2 below is the dispatch rule: the order sits in a list every online rider can see, and the first rider to take it gets it. Ali's riders can carry orders from several vendors [AGREED].
-2. Riders have no countdown and no offer timer. Every online rider sees every order in the list, sorted nearest first, and takes orders when they want [AGREED, Ali 51973730 and Ali 51969145]. The nearest-rider chain and the 3 km radius are removed. Once one rider takes an order it leaves the list for the others; admin can reassign [SPEC PICK, delegated by Ali 51996583, Q52].
+2. Riders have no countdown and no offer timer. Every online rider sees every order in the list, sorted nearest first, and takes orders when they want [AGREED, Ali 51973730 and Ali 51969145]. The nearest-rider chain and the 3 km radius are removed. Once one rider takes an order it leaves the list for the others; admin can reassign [SPEC PICK, delegated by Ali 51996583, Q52], up to the moment the bag is picked up, because from then on the cash it collects belongs to the rider carrying it.
 3. After a rider accepts, they see the customer and vendor details and can call or WhatsApp both [AGREED].
 4. No alert to Ali when no rider takes an order: he watches the live board [AGREED, Ali 51973730]. Manual rider assignment from the admin dashboard stays available [AGREED, spec].
 5. The old example (offer timers, nearest-rider chain, radius) was removed.
@@ -183,7 +183,7 @@ Rider accounts and the rider's own switches, because dispatch depends on who is 
    - Returnable item (needs preparation off): the rider brings it back to the vendor, the vendor loses nothing, the customer owes the delivery fee.
    - Non-returnable item (needs preparation on, like food): the customer owes the food plus the delivery fee; the platform pays the vendor in full.
    - The rider earns as normal in both cases (fee minus commission, Q11).
-   - The debt sits on the customer's account in the ledger and must be settled before their next order. Admin can waive it from the dashboard.
+   - The debt sits on the customer's account in the ledger and must be settled before their next order. Admin can waive it from the dashboard: decided, not built. Nothing in the dashboard records a waiver today, so a customer with an unpaid refusal cannot order again until it is settled (Q23).
    - A mixed cart: each item follows its own rule.
    - Returnable versus non-returnable is the needs-preparation switch [AGREED, Q53].
 2. The system flags a customer after 2 refusals (`refusal_flag_count`) inside a rolling 90 days (`refusal_window_days`), both dashboard settings [AGREED flag count; window SPEC PICK, delegated by Ali 51980875].
