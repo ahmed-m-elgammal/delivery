@@ -29,5 +29,6 @@ export const enHistory: Record<string, string> = {
   'history.delivery': 'Delivery',
   'history.state.done': 'Done',
   'history.state.lost': 'Cancelled',
+  'history.state.refused': 'Refused',
   'history.dayNote': 'Cairo day: {day}.',
 };

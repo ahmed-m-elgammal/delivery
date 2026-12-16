@@ -23,6 +23,12 @@ const STATE_KEY: Record<HistoryState, string> = {
   out: 'order.chipOnTheWay',
 };
 
+// A refused part is lost money, and the pill says which kind of loss it was: a
+// vendor reading their refused food filed identically to a cancel is the same
+// lie the rider history told. The bucket stays 'lost' so the counts and the
+// filter do not move; only the word changes.
+const REFUSED_KEY = 'history.state.refused';
+
 const STATE_TONE: Record<HistoryState, Tone> = {
   done: 'success',
   lost: 'error',
@@ -39,7 +45,9 @@ function Row({ row }: { row: HistoryRow }) {
       <td className={styles.number}>#{row.number}</td>
       <td>{formatClock(row.placedAt, locale)}</td>
       <td>
-        <Pill tone={STATE_TONE[row.state]}>{t(STATE_KEY[row.state])}</Pill>
+        <Pill tone={STATE_TONE[row.state]}>
+          {t(row.statusCode === 'refused' ? REFUSED_KEY : STATE_KEY[row.state])}
+        </Pill>
       </td>
       <td>{t(row.fulfilment === 'pickup' ? 'history.pickup' : 'history.delivery')}</td>
       <td>{formatCount(row.itemCount, locale)}</td>

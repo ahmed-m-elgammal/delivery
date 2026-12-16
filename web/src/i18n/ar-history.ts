@@ -28,5 +28,6 @@ export const arHistory: Record<string, string> = {
   'history.delivery': 'توصيل',
   'history.state.done': 'تم',
   'history.state.lost': 'ملغي',
+  'history.state.refused': 'مرفوض من العميل',
   'history.dayNote': 'يوم بالقاهرة: {day}.',
 };
