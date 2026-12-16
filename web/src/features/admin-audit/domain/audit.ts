@@ -277,6 +277,32 @@ export function actorLabel(row: {
   return row.id.slice(0, 8);
 }
 
+/**
+ * The record cell: the feed's own id, '#audit:1234' or '#settings:56'.
+ * audit_feed (0146) prefixes ids so two tables' bigserials can share one page.
+ * The row used to pass the id through Number() and print '#NaN' on every line;
+ * an id is an opaque key, never a number to format or a digit to localize.
+ */
+export function recordCell(id: string): string {
+  return `#${id}`;
+}
+
+/**
+ * Who a row names. A row that recorded no actor at all says so; a row whose
+ * actor did not resolve in the name lookup shows the id it did record, so two
+ * different admins never read as the same "Unknown admin" and the row stays
+ * traceable to whoever made the change.
+ */
+export function actorNameOr(
+  actorName: string | null,
+  actorId: string | null,
+  unknown: string,
+): string {
+  if (actorName) return actorName;
+  if (actorId) return actorId.slice(0, 8);
+  return unknown;
+}
+
 /** PostgREST reads `or=(...)` as syntax, so the search text may not carry its punctuation. */
 export function actorSearchTerm(text: string): string {
   return text
