@@ -61,7 +61,12 @@ multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (sta
 - Driver mode is off for everyone until Ali approves the account in the admin dashboard. Rider accounts are created only by Ali.
 - No order is ever blocked for being out of range. The customer sees the higher fee before ordering.
 - Order tracking is status steps only. No live rider map for customers.
-- Menu and price edits by vendors go live only after admin approval.
+- Menu and price edits by vendors go live only after admin approval. Two vendor changes are the exception and go live at
+  once, because Ali ruled them so on 16 Dec 2026 (through main, in answer to a review of every vendor-writable field):
+  an item's picture, and the sold-out switch. Both are live by his word, not by oversight - do not "fix" either one into
+  the queue. Everything else a vendor can change on an item (name, description, price and sizes, choices, add, remove,
+  category move) is a row only an admin approves. The writers are `set_item_photo` (0195) and `set_item_availability`
+  (0052) for the two live ones; every other change is an `item_edits` row applied by `approve_item_edit`.
 - Own-rider vendors: no cash ledger entry for Ali, their riders see only their own vendor's orders, and a cart mixing platform delivery with an own-rider vendor is blocked.
 - No order status changes without a push notification.
 - The same rule read the other way: a push exists only because an order changed state. The orders trigger in

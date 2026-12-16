@@ -9,26 +9,37 @@ begin;
 
 -- Who gets the surfaces: his account, by id when the caller knows it (the
 -- app tells us: this is the row his Google sign-in made), or by the email or
--- phone in his profile, or - when none of those is known yet - the single
--- account created in the last hour. If several accounts were created in the
--- last hour, nothing is granted and the log says so. Never every Google
--- account: an account nobody can sign into must not hold owner rights.
+-- phone in his profile. Never every Google account: an account nobody can sign
+-- into must not hold owner rights.
+--
+-- Nothing is granted to a guess. This used to fall back to "the single account
+-- created in the last hour" when none of the three matched, and that handed
+-- admin to whatever fixture login a cycle or e2e seed had created minutes
+-- earlier: three fixture logins on the test project (cycle-vendor,
+-- cycle-dash-vendor, cycle-dash-customer) are admins since 5 Dec because of it,
+-- and none of their own seeds grants the role. It also silently turned the
+-- vendor_staff delete below into "delete every owner of the four real vendors",
+-- because that statement keeps the staff whose id is in seed_who. An empty
+-- match now stops the seed in its own transaction, before either can happen.
 create temp table seed_who on commit drop as
-with match as (
-  select u.id from users u
-   where (:'ali_user_id' <> '' and u.id = :'ali_user_id'::uuid)
-      or lower(btrim(u.email)) = lower(:'ali')
-      or (:'ali_phone' <> ''
-          and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
-              = regexp_replace(:'ali_phone', '[^0-9]', '', 'g'))
-),
-recent as (
-  select u.id from auth.users u where u.created_at > now() - interval '1 hour'
-)
-select id from match
-union
-select id from recent
- where (select count(*) from match) = 0 and (select count(*) from recent) = 1;
+select u.id from users u
+ where (:'ali_user_id' <> '' and u.id = :'ali_user_id'::uuid)
+    or lower(btrim(u.email)) = lower(:'ali')
+    or (:'ali_phone' <> ''
+        and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
+            = regexp_replace(:'ali_phone', '[^0-9]', '', 'g'));
+
+-- set_config rather than the variables inside the block: psql does not
+-- substitute them inside dollar quotes, which is the trap grant-admin.yml
+-- works around the same way.
+select set_config('marketak.seed_who', (select count(*)::text from seed_who), false);
+do $guard$
+begin
+  if coalesce(current_setting('marketak.seed_who', true), '0')::int = 0 then
+    raise exception 'real menu seed: no users row matches ALI_USER_ID, ALI_EMAIL or ALI_PHONE. Refusing to grant roles, or to delete a vendor owner, on a guess.'
+      using errcode = 'P0001';
+  end if;
+end $guard$;
 
 insert into user_roles (user_id, role, status, decided_at)
 select w.id, r.role, 'approved', now()
