@@ -72,13 +72,17 @@ export async function runMoneyLegs(ctx: MoneyLegContext): Promise<void> {
   const unknown = await riders.create('nobody-cycle@marketak.test', null).then(() => 'created (BAD)', failureOf);
   report('15 an email nobody signed in with is refused', unknown === 'userNotFound', `result ${unknown}`);
 
-  // 16. admin switches driver mode off and on again
+  // 16. admin switches driver mode off and on again. Every decision carries the
+  // row's current decision revision, because the server refuses a null or stale
+  // one (0184, 0185), and the way back from revoked is Restore: approving a
+  // revoked rider is refused by design (admin-riders/domain/riders.ts).
   if (riderId) {
-    await riders.decide(riderId, 'revoke').catch(() => undefined);
+    const before = (await riders.list()).find((r) => r.userId === riderId);
+    await riders.decide(riderId, 'revoke', before?.decisionRevision ?? '').catch(() => undefined);
     const off = (await riders.list()).find((r) => r.userId === riderId);
-    await riders.decide(riderId, 'approve').catch(() => undefined);
+    await riders.decide(riderId, 'restore', off?.decisionRevision ?? '').catch(() => undefined);
     const on = (await riders.list()).find((r) => r.userId === riderId);
-    report('16 driver mode can be turned off and approved again',
+    report('16 driver mode can be turned off and restored',
       off?.status === 'revoked' && on?.status === 'approved' && !off.isOnline, `off ${off?.status}, back ${on?.status}`);
   }
 
@@ -175,6 +179,9 @@ export async function runMoneyLegs(ctx: MoneyLegContext): Promise<void> {
   // leave nothing active: driver mode off, no vendor link
   if (riderId) {
     await riders.link(riderId, null).catch(() => undefined);
-    await riders.decide(riderId, 'revoke').catch(() => undefined);
+    const row = (await riders.list()).find((r) => r.userId === riderId);
+    if (row?.status !== 'revoked') {
+      await riders.decide(riderId, 'revoke', row?.decisionRevision ?? '').catch(() => undefined);
+    }
   }
 }

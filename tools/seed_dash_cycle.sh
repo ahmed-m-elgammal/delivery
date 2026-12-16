@@ -139,6 +139,27 @@ insert into public.addresses (user_id, line, phone, location, is_default)
 delete from public.item_edits where vendor_id = (select id from public.vendors where slug = 'dash-cycle-kitchen');
 delete from public.items where vendor_id = (select id from public.vendors where slug = 'dash-cycle-kitchen');
 delete from public.categories where vendor_id = (select id from public.vendors where slug = 'dash-cycle-kitchen');
+-- the money legs add this customer as a rider by email, and Add Rider refuses an
+-- account whose rider role was rejected or revoked: money_make_rider raises
+-- 'admin_money:use_restore' and the admin is meant to use Restore on the row
+-- instead (0185). That is right for a real admin and wrong for a fixture, which
+-- has to start from the state the cycle expects rather than from whatever an
+-- earlier run or a hand on the dashboard left behind. The reset is the fixture's
+-- job, and the guard fails loudly if it did not take, so a money leg can never
+-- again report a refusal that looks like a product fault.
+delete from public.vendor_riders where rider_id = :'cid';
+delete from public.riders where user_id = :'cid';
+delete from public.user_roles where user_id = :'cid' and role = 'rider';
+select set_config('marketak.dash_rider_id', :'cid', true);
+do $guard$
+begin
+  if exists (select 1 from public.user_roles
+              where user_id = current_setting('marketak.dash_rider_id')::uuid
+                and role = 'rider') then
+    raise exception 'the dashboards customer still holds a rider role: the money legs add it by email and Add Rider would refuse with use_restore';
+  end if;
+end
+$guard$;
 commit;
 SQL
 psql_retry -f "$seed_sql" -v ON_ERROR_STOP=1 -q \
