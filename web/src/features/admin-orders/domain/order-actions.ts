@@ -37,6 +37,9 @@ export function releaseNoteProblem(note: string): NoteProblem | null {
 export type ActionFailure =
   | 'notAllowed'
   | 'alreadyFinal'
+  // a hold that another admin already released: the order is open and moving,
+  // so it must not be told it is closed (0202)
+  | 'alreadyReleased'
   | 'alreadyPickedUp'
   | 'riderUnavailable'
   | 'unavailable';

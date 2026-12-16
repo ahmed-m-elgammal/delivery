@@ -159,7 +159,8 @@ test('cancel sends the admin reason, and an empty one still cancels', async () =
   const twice = fakeClient({ admin_confirm_order: { error: { message: 'admin_orders:already_confirmed' } } });
   assert.deepEqual(await createSupabaseAdminOrdersRepository(twice.client).confirmOrder('o', 'Confirmed by phone'), {
     ok: false,
-    reason: 'alreadyFinal',
+    // not 'alreadyFinal': the order is open and moving, only the hold is gone
+    reason: 'alreadyReleased',
   });
 
   const released = fakeClient({ admin_confirm_order: { data: { ...wire, needsConfirmationCall: false } } });
