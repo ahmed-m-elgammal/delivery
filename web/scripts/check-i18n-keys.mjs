@@ -223,6 +223,16 @@ const DEMO_FAIL_SELECTORS = new Map([
   ['settlements.accounts', 'the settlements account list read'],
 ]);
 
+/**
+ * Key-shaped strings that are not translation keys at all, listed one by one and
+ * with the reason, so the rule above stays blunt: everything else key-shaped in
+ * src/ is a reference and must exist in both dictionaries.
+ */
+const NOT_TRANSLATION_KEYS = new Map([
+  // a localStorage key, read and written in src/features/session/data/acting-store.ts
+  ['marketak.actingStore', 'the store the dashboard is acting for'],
+]);
+
 const referenced = new Map(); // key -> first place it is written
 const namespaces = new Map(); // namespace prefix -> first place it is written
 const dynamic = new Map(); // file -> how many calls could not be resolved
@@ -243,6 +253,7 @@ for (const file of sourceFiles) {
     }
     if (!keyShaped(literal.value) || fileNameShaped(literal.value)) continue;
     if (DEMO_FAIL_SELECTORS.has(literal.value)) continue;
+    if (NOT_TRANSLATION_KEYS.has(literal.value)) continue;
     if (!referenced.has(literal.value)) referenced.set(literal.value, `${file}:${lineOf(literal.index)}`);
   }
 

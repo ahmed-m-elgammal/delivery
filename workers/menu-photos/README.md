@@ -13,9 +13,39 @@ between them and publishes nothing.
 | `GET /brand/<vendor>/<file>` | anybody | a stored logo or cover, the way `/menu/...` serves a menu photo |
 
 The caller is checked on their own token against Supabase: `auth/v1/user`, then
-their `vendor_staff` rows. No restaurant, or two restaurants, is a `403`. Photos
-live at `menus/<vendor id>/<uuid>.<ext>`, a vendor's logo and cover at
-`brands/<vendor id>/<uuid>.<ext>`, and the bucket is private.
+their `vendor_staff` rows. Photos live at `menus/<vendor id>/<uuid>.<ext>`, a
+vendor's logo and cover at `brands/<vendor id>/<uuid>.<ext>`, and the bucket is
+private.
+
+## Which store, and why it is never guessed
+
+The restaurant is chosen, not inferred. A login that is staff of one store acts
+for it with no header at all. A login that covers more than one names the store
+in `x-vendor-id` (the dashboard sends the store it is acting for), and this
+worker checks that id against the caller's own `vendor_staff` rows before
+anything is stored. All three upload routes (`/photos`, `/photos/item`,
+`/branding`) use the same rule, from `identify()` in `src/auth.ts`:
+
+| The caller | Header | Answer |
+|---|---|---|
+| staff of one store | absent | that store, as always |
+| staff of one store | another store's id | `403 not_your_vendor` |
+| staff of more than one | one of their own stores | that store |
+| staff of more than one | absent | `400 vendor_required`: the dashboard must ask which store |
+| staff of more than one | a store they are not staff of | `403 not_your_vendor` |
+| staff of no store | anything | `403 no_vendor` |
+
+The header carries no trust: an id the caller is not staff of is refused exactly
+as a stranger is, so it can only ever pick among their own stores. The older
+answer to a two-store login was `403 many_vendors`, a refusal with nothing to
+click: a real multi-store operator could not upload a logo, a menu page or an
+item picture, and no screen offered a way out. `vendor_required` is a `400` so
+the dashboard can say "choose a store" and offer the switcher.
+
+A branch is deliberately not part of this. A store's branches share one menu and
+one photo bucket, and no route here writes a branch, so the caller is identified
+by store. The dashboard still picks a branch for the screens that need one; see
+`web/src/features/session/data/vendor-session-repository.ts` for that gap.
 
 Both public routes serve only a key this worker could have written itself
 (`isPublicKey` in `src/config.ts`), so the two prefixes are not interchangeable:

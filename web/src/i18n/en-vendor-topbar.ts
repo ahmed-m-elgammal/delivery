@@ -9,4 +9,5 @@ export const enVendorTopBar: Record<string, string> = {
   'topbar.pauseUntil': 'Orders paused until {time}',
   'topbar.pauseAction': 'Pause orders',
   'topbar.more': 'More options',
+  'topbar.switchStore': 'Switch store',
 };

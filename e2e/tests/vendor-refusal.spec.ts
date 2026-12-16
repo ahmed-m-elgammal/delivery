@@ -15,7 +15,7 @@ import { test, expect } from '@playwright/test';
 import { t } from '../lib/strings';
 import * as api from '../lib/api';
 import { ledgerRowsForOrder } from '../lib/ledger';
-import { signInThroughTheForm } from '../lib/session';
+import { chooseStoreIfAsked, signInThroughTheForm } from '../lib/session';
 
 // the kitchen the vendor board is showing: the same one the spine spec drives,
 // because the board opens on that branch and a fixture kitchen would need the
@@ -51,6 +51,11 @@ test('the vendor refuses the order on its board, and no money moves for it', asy
 
   await test.step('UI: the vendor refuses it on the board', async () => {
     await signInThroughTheForm(page, api.need('E2E_VENDOR_EMAIL'), api.need('E2E_VENDOR_PASSWORD'));
+    // the vendor home exactly: /admin/ ends in a slash as well, and a login that
+    // also holds an admin row is sent there instead of the board
+    await expect(page, 'a vendor lands on the live board').toHaveURL((url) => url.pathname === '/');
+    // the login is staff at several kitchens: refuse on the one this order went to
+    await chooseStoreIfAsked(page, kitchen.nameEn);
     await page.goto('/?lang=en');
     if (!(await card().isVisible().catch(() => false))) await page.reload();
     await expect(card(), 'the order is on the board to refuse').toBeVisible();

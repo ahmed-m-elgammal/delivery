@@ -1,8 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { actingStoreId } from '../../session/data/acting-store.ts';
 import type { ImportProduct } from '../domain/importRows.ts';
 import { itemKeys, planSubmission, type LocalizedText } from '../domain/proposals.ts';
 
-export type ImportWriteFailure = 'noSession' | 'noVendor' | 'manyVendors' | 'failed';
+export type ImportWriteFailure = 'noSession' | 'noVendor' | 'chooseStore' | 'notYourStore' | 'failed';
 
 export class ImportWriteError extends Error {
   readonly code: ImportWriteFailure;
@@ -37,8 +38,11 @@ interface LiveRow {
  * Runs on the vendor's own session. Row level security is the gate: the vendor
  * sees only their own staff row, their own queue and the live menu, and may
  * insert only pending rows for their own vendor (migration 0031). The staff
- * row is also filtered by user id, and staff at two restaurants is an error:
- * the import never guesses which menu the sheet belongs to.
+ * row is also filtered by user id, and the menu the sheet is queued on is the
+ * store the dashboard is acting for: a login that covers two stores is not
+ * refused here, because the session has already asked which one (see
+ * features/session/data/acting-store.ts). Naming none is still a refusal, never
+ * a guess at the oldest membership.
  */
 export function createSupabaseMenuImportRepository(client: SupabaseClient): MenuImportRepository {
   return {
@@ -59,10 +63,12 @@ export function createSupabaseMenuImportRepository(client: SupabaseClient): Menu
             .filter((id): id is string => !!id),
         ),
       ];
-      const [vendorId] = vendorIds;
-      if (!vendorId) throw new ImportWriteError('noVendor');
-      // two restaurants on one account: ask, never pick one of them
-      if (vendorIds.length > 1) throw new ImportWriteError('manyVendors');
+      if (vendorIds.length === 0) throw new ImportWriteError('noVendor');
+      // the store the screens are showing, and only one this login is staff of.
+      // Nothing chosen and more than one possible is a question, never a guess.
+      const vendorId = actingStoreId() ?? (vendorIds.length === 1 ? vendorIds[0] : null);
+      if (vendorId === null) throw new ImportWriteError('chooseStore');
+      if (!vendorIds.includes(vendorId)) throw new ImportWriteError('notYourStore');
 
       const existing = new Set<string>();
       const pending = await client

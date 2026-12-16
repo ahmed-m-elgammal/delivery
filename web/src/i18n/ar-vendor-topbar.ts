@@ -9,4 +9,5 @@ export const arVendorTopBar: Record<string, string> = {
   'topbar.pauseUntil': 'الطلبات موقوفة لحد {time}',
   'topbar.pauseAction': 'وقّف الطلبات',
   'topbar.more': 'خيارات أكتر',
+  'topbar.switchStore': 'غيّر المحل',
 };

@@ -37,7 +37,9 @@ export function allowedOrigin(env: Env): string {
 export function corsHeaders(env: Env): Record<string, string> {
   return {
     'access-control-allow-origin': allowedOrigin(env),
-    'access-control-allow-headers': 'authorization, content-type',
+    // x-vendor-id is the store the dashboard is acting for (see auth.ts). A
+    // browser sends it only after asking this preflight, so it has to be named.
+    'access-control-allow-headers': 'authorization, content-type, x-vendor-id',
     'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
     vary: 'origin',
   };
