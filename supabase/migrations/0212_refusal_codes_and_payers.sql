@@ -118,7 +118,7 @@ create trigger refusal_payer_rules_updated_at before update on refusal_payer_rul
   for each row execute function set_updated_at();
 
 comment on table refusal_payer_rules is
-  'Exceptions to the item rule in 0024:169-186 (rules-v1 7.1, Q53). Empty means the spec: the customer owes the fee, plus the food when it is non-returnable and the vendor is paid in full. A row moves one (reason, cost line, item class) cost to another account. When a row puts the food on the platform, the money writer (0213) posts a platform refusal_food_due row beside the vendor''s, so the cost has a payer on the books; admin_revenue (0068) does not count that row, so a platform-borne refusal cost does not appear on the revenue screen.';
+  'Exceptions to the item rule in 0024:169-186 (rules-v1 7.1, Q53). Empty means the spec: the customer owes the fee, plus the food when it is non-returnable and the vendor is paid in full. A row moves one (reason, cost line, item class) cost to another account. When a row puts the food on the platform, the money writer (0213) posts a platform refusal_food_due row beside the vendor''s, so the cost has a payer on the books; admin_revenue (0068) does not count that row, so a platform-borne refusal cost does not appear on the revenue screen. The platform''s row is NEGATIVE and the vendor''s POSITIVE, so summing refusal food across accounts nets to zero by design - a platform-borne cost has not vanished, it has been booked as a cost.';
 
 alter table refusal_payer_rules enable row level security;
 drop policy if exists refusal_payer_rules_admin on refusal_payer_rules;
