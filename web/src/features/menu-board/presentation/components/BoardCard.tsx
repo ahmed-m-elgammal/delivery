@@ -5,7 +5,7 @@ import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { itemPhotoBaseUrl } from '@/features/menu/data';
-import { itemPhotoUrl } from '@/features/menu/domain/item-photo';
+import { itemPhotoThumbUrl } from '@/features/menu/domain/item-photo';
 import { hasSizes, itemName, lowestPrice, type MenuItem } from '@/features/menu/domain/menu';
 import { canDrag } from '../../domain/board';
 import styles from './board.module.css';
@@ -42,10 +42,26 @@ export function BoardCard({
   // the item's own picture, at the address a customer's phone reads. No picture
   // draws nothing here: a card without one is how the vendor sees what is left
   // to photograph.
-  const photo = itemPhotoUrl(item.imageKey, itemPhotoBaseUrl);
+  // the 256 px thumbnail, not the 1200 px picture: this slot is 48 CSS px
+  const photo = itemPhotoThumbUrl(item.imageKey, itemPhotoBaseUrl);
   return (
     <article className={`${styles.card} ${dragging ? styles.cardLifted : ''}`}>
-      {photo === null ? null : <img className={styles.cardPhoto} src={photo} alt="" />}
+      {photo === null ? null : (
+        // The card is 48 CSS px and the picture is 1200: decoding is cheap once
+        // it is here, but the bytes are not, so a board of forty cards must not
+        // fetch forty photos before the vendor can see their own menu. Lazy
+        // defers the ones below the fold; the explicit box reserves the space
+        // so a late photo does not shift the card.
+        <img
+          className={styles.cardPhoto}
+          src={photo}
+          alt=""
+          width={48}
+          height={48}
+          loading="lazy"
+          decoding="async"
+        />
+      )}
       <button type="button" className={styles.cardBody} onClick={() => onOpen(item)} aria-describedby={hintId}>
         <span className={styles.cardName} dir="auto">
           {name}

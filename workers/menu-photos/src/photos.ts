@@ -3,7 +3,7 @@
 
 import { identify, isAdmin, bearer } from './auth.ts';
 import { neuronsFor, refine, reserve } from './budget.ts';
-import { IMAGE_TYPES, KEY_PATTERN, LIMITS, WORST_PHOTO_NEURONS, isPublicKey } from './config.ts';
+import { IMAGE_TYPES, KEY_PATTERN, LIMITS, THUMB_PATTERN, WORST_PHOTO_NEURONS, isPublicKey } from './config.ts';
 import { extractDraft } from './extract.ts';
 import { allowedOrigin, fail, json, type Env } from './http.ts';
 
@@ -64,21 +64,50 @@ export async function upload(env: Env, request: Request): Promise<Response> {
  * upload route could have written (isPublicKey), so it cannot read anything else
  * out of the bucket, and there is no listing.
  *
- * Cached for a day: the key carries a fresh uuid per upload, so a replaced
- * photo is a new address and this never serves a stale picture.
+ * The address is immutable: the key carries a fresh uuid per upload, so the
+ * bytes at a key never change and a replaced photo is a new address. So it is
+ * cached for a year rather than a day, and it revalidates for free with the
+ * object's own ETag: a phone that already holds the picture sends the tag back
+ * and R2 answers with no body, which costs one round trip instead of 250 KB.
  */
-export async function readPublic(env: Env, key: string): Promise<Response> {
+export async function readPublic(env: Env, request: Request, key: string): Promise<Response> {
   if (!isPublicKey(key)) return fail(env, 'not_found', 404);
-  const object = await env.MENU_PHOTOS.get(key);
-  if (!object?.body) return fail(env, 'not_found', 404);
+  const object = await env.MENU_PHOTOS.get(key, { onlyIf: request.headers });
+  if (!object) {
+    // A thumbnail that is not there yet is a photo uploaded before thumbnails
+    // existed, or one whose thumbnail failed to store. Serving the full picture
+    // costs the bytes the thumbnail was meant to save, but it never leaves a
+    // customer looking at a broken tile or an empty slot: the picture is right,
+    // it is only bigger than it needed to be. Short-lived, so it heals itself
+    // once the thumbnail is written.
+    const match = THUMB_PATTERN.exec(key);
+    if (match) {
+      const original = await env.MENU_PHOTOS.get(`menus/${match[1]}/${match[2]}.jpg`);
+      if (original?.body) {
+        return new Response(original.body, {
+          headers: {
+            'content-type': original.httpMetadata?.contentType ?? 'image/jpeg',
+            'cache-control': 'public, max-age=300',
+            'x-content-type-options': 'nosniff',
+            'access-control-allow-origin': '*',
+            'x-photo-thumb': 'missing',
+          },
+        });
+      }
+    }
+    return fail(env, 'not_found', 404);
+  }
+  const headers = {
+    etag: object.httpEtag ?? '',
+    'cache-control': 'public, max-age=31536000, immutable',
+    // the browser must not second-guess the type of what it is served
+    'x-content-type-options': 'nosniff',
+    'access-control-allow-origin': '*',
+  };
+  // a matching If-None-Match comes back as an object with no body: nothing to send
+  if (!object.body) return new Response(null, { status: 304, headers });
   return new Response(object.body, {
-    headers: {
-      'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream',
-      'cache-control': 'public, max-age=86400',
-      // the browser must not second-guess the type of what it is served
-      'x-content-type-options': 'nosniff',
-      'access-control-allow-origin': '*',
-    },
+    headers: { ...headers, 'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream' },
   });
 }
 

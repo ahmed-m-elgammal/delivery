@@ -1,11 +1,17 @@
 export interface R2Body {
   body: ReadableStream | null;
   httpMetadata?: { contentType?: string };
+  /** The object's own tag. A key carries a fresh uuid per upload, so this is stable for ever. */
+  httpEtag?: string;
 }
 
 export interface R2Like {
   put(key: string, value: ArrayBuffer, options: { httpMetadata: { contentType: string } }): Promise<unknown>;
-  get(key: string): Promise<R2Body | null>;
+  /**
+   * `onlyIf` passes the browser's own validators to R2: a matching If-None-Match
+   * answers an object with no body, which is a 304 and no bytes on the wire.
+   */
+  get(key: string, options?: { onlyIf?: Headers }): Promise<R2Body | null>;
   delete(key: string): Promise<void>;
 }
 

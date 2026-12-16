@@ -43,6 +43,21 @@ export function photoProblem(picture: { type: string; size: number }): PhotoProb
  * The stored key is menus/<vendor>/<file> and the public route re-adds 'menus/',
  * the way the app's menuPhotoUrl builds it.
  */
+/**
+ * The address of the 256 px thumbnail that sits beside a stored picture.
+ *
+ * The gateway stores it under the photo's own key with `.thumb` before the
+ * extension, so the address needs nothing from the database: the item keeps
+ * pointing at one key and both sizes are reachable from it. A thumbnail that has
+ * not been written yet answers with the full picture rather than a broken tile
+ * (see readPublic in workers/menu-photos), so a slot can always ask for it.
+ */
+export function itemPhotoThumbUrl(key: string, base: string): string | null {
+  const full = itemPhotoUrl(key, base);
+  if (full === null) return null;
+  return full.replace(/\.(jpg|jpeg|png|webp)$/i, '.thumb.jpg');
+}
+
 export function itemPhotoUrl(key: string, base: string): string | null {
   const stored = key.trim();
   const address = base.trim().replace(/\/+$/, '');

@@ -160,7 +160,7 @@ test('the picture reads at the public menu route the customer app uses', async (
   );
   assert.equal(read.status, 200);
   assert.equal(read.headers.get('content-type'), 'image/jpeg');
-  assert.equal(read.headers.get('cache-control'), 'public, max-age=86400');
+  assert.equal(read.headers.get('cache-control'), 'public, max-age=31536000, immutable');
   assert.deepEqual(new Uint8Array(await read.arrayBuffer()), new Uint8Array([7, 8]));
 
   // the owner's own read, which is the check the dashboard makes before it
@@ -176,4 +176,29 @@ test('the picture reads at the public menu route the customer app uses', async (
     env(),
   );
   assert.equal(stranger.status, 403, 'another vendor read the picture');
+});
+
+test('the public read carries the object tag and answers 304 when the phone already has it', async () => {
+  const up = (await (await post('good', new Uint8Array([5, 6]))).json()) as { key: string };
+  // the same env, with an object that has a tag and honours the conditional ask
+  const tagged: Env = {
+    ...env(),
+    MENU_PHOTOS: {
+      ...env().MENU_PHOTOS,
+      async get(key: string, options?: { onlyIf?: Headers }) {
+        const hit = stored.get(key);
+        if (!hit) return null;
+        const tag = '"etag-for-tests"';
+        if (options?.onlyIf?.get('if-none-match') === tag) return { body: null, httpEtag: tag };
+        return { body: new Blob([hit.bytes]).stream(), httpMetadata: { contentType: hit.type }, httpEtag: tag };
+      },
+    },
+  };
+  const url = `https://w.test/menu/${up.key.replace(/^menus\//, '')}`;
+  const first = await worker.fetch(new Request(url), tagged);
+  assert.equal(first.status, 200);
+  assert.equal(first.headers.get('etag'), '"etag-for-tests"');
+  const second = await worker.fetch(new Request(url, { headers: { 'if-none-match': '"etag-for-tests"' } }), tagged);
+  assert.equal(second.status, 304);
+  assert.equal((await second.arrayBuffer()).byteLength, 0, 'a 304 carried bytes');
 });

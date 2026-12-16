@@ -339,7 +339,7 @@ test('anyone can read a stored menu photo at /menu, and only a key the gateway w
   const read = await worker.fetch(new Request(`https://w.test${path}`), env());
   assert.equal(read.status, 200);
   assert.equal(read.headers.get('content-type'), 'image/jpeg');
-  assert.equal(read.headers.get('cache-control'), 'public, max-age=86400');
+  assert.equal(read.headers.get('cache-control'), 'public, max-age=31536000, immutable');
   assert.deepEqual(new Uint8Array(await read.arrayBuffer()), new Uint8Array([1, 2, 3]));
   // no token was sent: a menu photo is public content
   assert.equal((await worker.fetch(new Request('https://w.test/menu/../secrets'), env())).status, 404);

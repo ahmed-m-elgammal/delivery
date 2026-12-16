@@ -6,6 +6,11 @@ export const LIMITS = {
   /** Matches the menu worker's own cap on one translation, so text that passes
    * here is never refused there. */
   translate_chars: 600,
+  /**
+   * A thumbnail is 256 px on its long side, which lands around 14 KB at quality
+   * 80. 96 KB is room for a busy picture, not room for a second full photo.
+   */
+  thumb_bytes: 96 * 1024,
 } as const;
 
 export const IMAGE_TYPES: Record<string, string> = {
@@ -16,7 +21,7 @@ export const IMAGE_TYPES: Record<string, string> = {
 
 /** Object keys are menus/<vendor uuid>/<uuid>.<ext>; nothing else is ever read back. */
 export const KEY_PATTERN =
-  /^menus\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
+  /^menus\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/([0-9a-f-]{36})\.(jpg|png|webp)$/;
 
 /**
  * A vendor's logo or cover: brands/<vendor uuid>/<uuid>.<ext>, the same shape a
@@ -28,11 +33,28 @@ export const BRAND_KEY_PATTERN =
   /^brands\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
 
 /**
+ * The thumbnail that sits beside a stored photo: menus/<vendor>/<uuid>.thumb.jpg.
+ *
+ * Derived from the photo's own key rather than stored anywhere, so a slot that
+ * wants a small picture needs no new column and no second pointer: the address
+ * is the photo's address with `.thumb` before the extension. Only JPEG, because
+ * that is what the dashboard's canvas writes.
+ */
+export const THUMB_PATTERN =
+  /^menus\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/([0-9a-f-]{36})\.thumb\.jpg$/;
+
+/** The thumbnail key for a stored photo's key, or null when the key is not one. */
+export function thumbKeyOf(key: string): string | null {
+  const match = KEY_PATTERN.exec(key);
+  return match ? `menus/${match[1]}/${match[2]}.thumb.jpg` : null;
+}
+
+/**
  * True for a key this gateway could have written itself, which is all the two
  * public read routes serve: they carry no token, so the pattern is the fence.
  */
 export function isPublicKey(key: string): boolean {
-  return KEY_PATTERN.test(key) || BRAND_KEY_PATTERN.test(key);
+  return KEY_PATTERN.test(key) || BRAND_KEY_PATTERN.test(key) || THUMB_PATTERN.test(key);
 }
 
 /**

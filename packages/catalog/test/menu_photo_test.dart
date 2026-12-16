@@ -21,31 +21,51 @@ void main() {
     expect(menuPhotoUrl('menus/v/f.png', base: '   '), isNull);
   });
 
-  test('a stored key becomes the public route', () {
+  test('a stored key becomes the public route for the thumbnail', () {
+    // the row slot is 84 logical pixels, so the address it asks for is the
+    // 256 px copy the gateway stores beside the picture
     expect(
       menuPhotoUrl('menus/vendor-1/photo.png', base: base),
-      '$base/menu/vendor-1/photo.png',
+      '$base/menu/vendor-1/photo.thumb.jpg',
+    );
+  });
+
+  test('the full picture is the same address without the thumbnail suffix', () {
+    expect(
+      menuPhotoUrl('menus/vendor-1/photo.jpg', base: base, full: true),
+      '$base/menu/vendor-1/photo.jpg',
+    );
+  });
+
+  test('a jpeg picture and a png one both ask for a jpeg thumbnail', () {
+    expect(
+      menuPhotoUrl('menus/v/a.jpg', base: base),
+      '$base/menu/v/a.thumb.jpg',
+    );
+    expect(
+      menuPhotoUrl('menus/v/a.png', base: base),
+      '$base/menu/v/a.thumb.jpg',
     );
   });
 
   test('a key without the menus prefix lands on the same route', () {
     expect(
       menuPhotoUrl('vendor-1/photo.png', base: base),
-      '$base/menu/vendor-1/photo.png',
+      '$base/menu/vendor-1/photo.thumb.jpg',
     );
   });
 
   test('a trailing slash on the base is not doubled', () {
     expect(
       menuPhotoUrl('menus/v/f.png', base: '$base//'),
-      '$base/menu/v/f.png',
+      '$base/menu/v/f.thumb.jpg',
     );
   });
 
   test('a padded key is trimmed', () {
     expect(
       menuPhotoUrl('  menus/v/f.png  ', base: base),
-      '$base/menu/v/f.png',
+      '$base/menu/v/f.thumb.jpg',
     );
   });
 
@@ -63,7 +83,7 @@ void main() {
     }
     expect(
       menuPhotoUrl('menus/vendor-1/photo.png'),
-      '$menuPhotoBaseUrl/menu/vendor-1/photo.png',
+      '$menuPhotoBaseUrl/menu/vendor-1/photo.thumb.jpg',
     );
   });
 }

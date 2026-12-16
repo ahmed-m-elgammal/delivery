@@ -6,7 +6,7 @@
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
 import { itemPhotoBaseUrl } from '@/features/menu/data';
-import { ITEM_PHOTO_TYPES, itemPhotoUrl } from '@/features/menu/domain/item-photo';
+import { ITEM_PHOTO_TYPES, itemPhotoThumbUrl } from '@/features/menu/domain/item-photo';
 import { itemName, type MenuItem } from '@/features/menu/domain/menu';
 import { useItemPhoto } from '../useItemPhoto';
 import styles from './board.module.css';
@@ -22,7 +22,8 @@ export function ItemPhotoField({
   const { t, locale } = useI18n();
   const photo = useItemPhoto({ item, onSaved });
   const name = itemName(item, locale);
-  const url = itemPhotoUrl(photo.shownKey, itemPhotoBaseUrl);
+  // the sheet's slot is 72 CSS px, so it reads the thumbnail too
+  const url = itemPhotoThumbUrl(photo.shownKey, itemPhotoBaseUrl);
   const disabled = photo.busy;
 
   return (
@@ -35,7 +36,12 @@ export function ItemPhotoField({
           ) : (
             // the same public address a customer's phone reads, so what the
             // vendor sees here is what the app will show
-            <img className={styles.photoImage} src={url} alt={t('itemPhoto.alt', { item: name })} />
+            <img
+              className={styles.photoImage}
+              src={url}
+              alt={t('itemPhoto.alt', { item: name })}
+              decoding="async"
+            />
           )}
         </div>
         <div className={styles.photoActions}>

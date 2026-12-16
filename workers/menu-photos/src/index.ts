@@ -1,7 +1,13 @@
 // POST /photos        a signed-in vendor uploads one menu photo, gets a draft
 // POST /photos/item   a signed-in vendor uploads one item's own picture, and
 //                     gets its key with no draft and no neurons: the reader is
-//                     for reading a printed menu, not for picturing a dish
+//                     for reading a printed menu, not for picturing a dish. A
+//                     multipart body also carries the 256 px thumbnail, stored
+//                     beside the photo at <uuid>.thumb.jpg
+// POST /photos/thumb?key=<photo key>  the owner stores the thumbnail for a photo
+//                     already in the bucket: the backfill, and a repair
+// DELETE /photos/<photo key>  the owner removes a photo and its thumbnail, but
+//                     not while an item still points at it
 // GET  /photos/<key>  the owning vendor or an admin reads the photo back
 // GET  /menu/<vendor>/<file>  anyone reads a menu photo: the customer app's item
 //                     page, so it carries no token and no allowance
@@ -26,7 +32,7 @@ import {
   uploadBranding,
 } from './branding.ts';
 import { corsHeaders, fail, type Env } from './http.ts';
-import { uploadItemPhoto } from './item-photos.ts';
+import { deleteItemPhoto, uploadItemPhoto, uploadThumb } from './item-photos.ts';
 import { read, readPublic, upload } from './photos.ts';
 import { translate } from './translate.ts';
 
@@ -37,6 +43,16 @@ export default {
     // one item's own picture, set by hand: stored like a menu photo, with no
     // draft, no model call and no neurons
     if (request.method === 'POST' && path === '/photos/item') return uploadItemPhoto(env, request);
+    // the thumbnail for a photo already in the bucket: the backfill, and a repair
+    if (request.method === 'POST' && path === '/photos/thumb') {
+      const key = (new URL(request.url).searchParams.get('key') ?? '').trim();
+      if (key === '') return fail(env, 'missing_key', 400);
+      return uploadThumb(env, request, key);
+    }
+    // the owner removing a photo it no longer uses, with the thumbnail beside it
+    if (request.method === 'DELETE' && path.startsWith('/photos/')) {
+      return deleteItemPhoto(env, request, decodeURIComponent(path.slice('/photos/'.length)));
+    }
     if (request.method === 'POST' && path === '/photos') return upload(env, request);
     // the vendor's own logo or cover: stored like a menu photo, but with no
     // draft, no approval queue and no neurons spent
@@ -57,12 +73,12 @@ export default {
     // stored object menus/<vendor>/<file>, and only a key the gateway itself
     // would have written is served (photos.ts)
     if (request.method === 'GET' && path.startsWith('/menu/')) {
-      return readPublic(env, `menus/${decodeURIComponent(path.slice('/menu/'.length))}`);
+      return readPublic(env, request, `menus/${decodeURIComponent(path.slice('/menu/'.length))}`);
     }
     // the customer app's read of a logo or cover: /brand/<vendor>/<file> is the
     // stored object brands/<vendor>/<file>
     if (request.method === 'GET' && path.startsWith('/brand/')) {
-      return readPublic(env, `brands/${decodeURIComponent(path.slice('/brand/'.length))}`);
+      return readPublic(env, request, `brands/${decodeURIComponent(path.slice('/brand/'.length))}`);
     }
     // the owner's own picture, for the confirm and cleanup steps of the
     // dashboard: /branding/<key> is the stored object brands/<vendor>/<file>

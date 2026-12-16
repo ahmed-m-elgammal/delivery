@@ -7,7 +7,9 @@ between them and publishes nothing.
 | Route | Who | What |
 |---|---|---|
 | `POST /photos` | a signed-in vendor (`Authorization: Bearer <Supabase access token>`), body is the image (`image/jpeg`, `png`, `webp`, up to 2 MB) | stores the photo in R2, asks the menu worker for a draft, answers `{photo_key, published:false, draft}` |
-| `POST /photos/item` | a signed-in vendor, body is the image, same types and cap | stores one item's own picture at `menus/<vendor id>/<uuid>.<ext>`, answers `{kind:"item", key}`. No draft, no model call, no neurons: the reader is for reading a printed menu, not for picturing a sandwich. The key is what the dashboard writes straight onto the item with `set_item_photo` (0195), live at once, with no admin approval |
+| `POST /photos/item` | a signed-in vendor, body is the image, same types and cap; or `multipart/form-data` with `photo` and `thumb` | stores one item's own picture at `menus/<vendor id>/<uuid>.<ext>`, answers `{kind:"item", key, thumb_key}`. No draft, no model call, no neurons: the reader is for reading a printed menu, not for picturing a sandwich. The key is what the dashboard writes straight onto the item with `set_item_photo` (0195), live at once, with no admin approval. The multipart form carries the 256 px thumbnail in the same request, stored beside the photo at `<uuid>.thumb.jpg`: one upload, one day's allowance, two sizes |
+| `POST /photos/thumb?key=<photo key>` | the owning vendor, body is a JPEG thumbnail | stores the thumbnail for a photo already in the bucket, at the key derived from the photo's own key. This is the backfill for photos uploaded before thumbnails existed (`tools/backfill_item_photo_thumbs.mjs`) and the repair for one that failed. No allowance: no picture is added and no model is called |
+| `DELETE /photos/<photo key>` | the owning vendor | removes the photo and the thumbnail beside it, and refuses with `409 photo_in_use` while a live item still points at the key. Without it a replaced picture stays in the bucket for ever, because every upload is a new uuid |
 | `GET /photos/<photo_key>` | the owning vendor, or an admin | the stored photo |
 | `POST /branding?kind=logo\|cover` | a signed-in vendor, body is the image, same types and cap | stores the vendor's logo or cover at `brands/<vendor id>/<uuid>.<ext>`, answers `{kind, key}`. No draft, no approval queue, no neurons: the key is what the dashboard writes to `vendors.logo_key` or `cover_key` through `set_vendor_branding` (0189) |
 | `GET /brand/<vendor>/<file>` | anybody | a stored logo or cover, the way `/menu/...` serves a menu photo |
@@ -16,6 +18,27 @@ The caller is checked on their own token against Supabase: `auth/v1/user`, then
 their `vendor_staff` rows. Photos live at `menus/<vendor id>/<uuid>.<ext>`, a
 vendor's logo and cover at `brands/<vendor id>/<uuid>.<ext>`, and the bucket is
 private.
+
+## Two sizes, one upload
+
+Every slot that shows an item photo in either app is 84 logical pixels or less:
+252 device pixels at 3x in the Flutter app, 48 and 72 CSS px in the dashboard. A
+1200 px picture sent to fill one is about thirteen times the bytes the screen
+uses, which on a 1.5 Mbit/s connection is the difference between a menu that
+fills in half a second and one that takes eleven. So the dashboard sends the full
+picture and a 256 px thumbnail in one request, and this worker stores both.
+
+The thumbnail's key is **derived**, not stored: `menus/<vendor>/<uuid>.thumb.jpg`
+is the photo's key with `.thumb` before the extension, so no row in the database
+learns about it and the item still points at exactly one key. A slot that wants
+the small picture asks for the same address with `.thumb` before the extension;
+`thumbKeyOf` in `src/config.ts` is the one place that rule lives, and the app's
+`menuPhotoUrl` and the dashboard's `itemPhotoThumbUrl` follow it.
+
+A thumbnail that has not been written yet answers with the **full picture**,
+marked `x-photo-thumb: missing` and cached for five minutes, rather than a 404: a
+photo uploaded before thumbnails existed still shows, it is only bigger than it
+needed to be, and it heals itself once the thumbnail is written.
 
 ## Which store, and why it is never guessed
 
