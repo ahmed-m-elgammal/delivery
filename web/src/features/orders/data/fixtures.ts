@@ -136,6 +136,7 @@ export function createMockBoard(nowMs: number): OrdersBoard {
 
   return {
     orders,
+    refused: [],
     todaySalesPiasters: 324_000,
     isBusy: false,
     busyUntil: null,

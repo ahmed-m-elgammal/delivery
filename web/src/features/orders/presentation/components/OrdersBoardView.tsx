@@ -10,6 +10,7 @@ import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import type { OrderStatus } from '../../domain/types';
 import { BoardColumn } from './BoardColumn';
+import { RefusedSection } from './RefusedSection';
 import { StatTiles } from './StatTiles';
 import { vendorBoardLead } from '../plain-vendor-board';
 import { countNoun } from '../../../admin-ops/domain/counts-copy';
@@ -146,6 +147,8 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
           />
         ))}
       </div>
+
+      <RefusedSection parts={board.refused} />
 
       {notice ? (
         <p className={styles.cardMeta} role="status">
