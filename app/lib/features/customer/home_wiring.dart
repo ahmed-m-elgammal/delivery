@@ -259,7 +259,18 @@ Widget customerHome(
     ),
     onViewCart: openCart,
   );
-  return PushHost(service: w.push, onOpenOrder: w.onOpenOrder, child: home);
+  final hosted = PushHost(
+    service: w.push,
+    onOpenOrder: w.onOpenOrder,
+    child: home,
+  );
+  // A signed-in customer is asked on Home, not only at order tracking: a
+  // customer who signs in and browses never reaches tracking, so the ask that
+  // lived there alone meant nobody who had not ordered was ever asked, and no
+  // token was ever registered. Ali, 17 Dec 2026: the app "didn't ask for
+  // notifications permission at all". Guests are not asked: a guest cannot
+  // order, and 0039 gives them no users row for a token to hang on.
+  return isGuest ? hosted : PushPromptHost(service: w.push, child: hosted);
 }
 
 /// What the customer home needs from the composition root in `main.dart`.
