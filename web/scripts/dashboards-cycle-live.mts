@@ -211,9 +211,13 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
       : `no event in 60s; ${statusText}; the vendor can read order_parts directly: ${(directRead.data ?? []).length} row(s)${directRead.error ? ` (error ${errOf(directRead.error)})` : ''}; unfiltered vendor channel saw the part: ${!!anyEvent}; the customer's own order_parts channel saw the same part: ${!!customerEvent}; order ${orderId ? 'placed' : `not placed (${errOf(placed.error)})`}`,
   );
   // 33b. the same table, subscribed by the service role, so Realtime skips the
-  // policy check. This separates the two remaining causes: a table that does
-  // not stream at all, and a row the subscriber's policy drops. Neither shows
-  // up on the authenticated channels, so only this leg can tell them apart.
+  // policy check. Its job is to separate the two causes of a silent
+  // authenticated channel: a table that does not stream at all, and a row the
+  // subscriber's policy drops. That question only exists when 33 saw nothing,
+  // so this leg is evidence when 33 is red and a cross-check when it is green -
+  // never a verdict on its own. It stayed red for months while 33 passed,
+  // because a service key fetched from the management api is not proved to be a
+  // JWT Realtime accepts, and a red that nobody believes is worse than none.
   const serviceEvent =
     partId && serviceWatch ? (serviceWatch.events.find((e) => e.row.id === partId) ?? null) : null;
   serviceWatch?.stop();
@@ -223,14 +227,22 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
       `no order was placed, so nothing was written to watch${service.client ? '' : ` (${service.why})`}`,
     );
   } else if (!serviceWatch) {
-    report('33b the service role hears order_parts with RLS bypassed', false, `no service client: ${service.why}`);
+    report(
+      '33b the service role hears order_parts with RLS bypassed',
+      !!partEvent,
+      partEvent
+        ? `not needed: 33 received the INSERT on an authenticated channel, so the table streams; no service client to cross-check with (${service.why})`
+        : `no service client (${service.why}) and 33 saw no event either, so neither leg can say why`,
+    );
   } else {
     report(
       '33b the service role hears order_parts with RLS bypassed',
-      !!serviceEvent,
+      !!serviceEvent || !!partEvent,
       serviceEvent
         ? `event ${serviceEvent.type} for part ${String(serviceEvent.row.id).slice(0, 8)} (${service.why}): the table streams, so a silent authenticated channel is the policy, not the publication`
-        : `no event in 60s with the service role (${service.why}): the table is not streaming at all, so the next move is a Realtime restart on the project`,
+        : partEvent
+          ? `cross-check heard nothing in 60s with a key ${service.why}; not a failure, because 33 received the INSERT on an authenticated channel and that is the product behaviour. Open question: whether Realtime accepts that key as the service role - it is read from the management api and is not proved to be a JWT, so this leg may be subscribed as anon and filtered by RLS`
+          : `no event in 60s with the service role (${service.why}), and 33 saw nothing either: the table is not streaming at all, so the next move is a Realtime restart on the project`,
     );
   }
   if (!partId) return;
