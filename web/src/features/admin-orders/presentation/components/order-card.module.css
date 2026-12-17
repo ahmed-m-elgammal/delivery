@@ -362,6 +362,7 @@
   color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
   line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
 }
 
 .note {
@@ -376,4 +377,5 @@
   color: var(--color-chrome-text);
   font-size: var(--text-caption);
   line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
 }

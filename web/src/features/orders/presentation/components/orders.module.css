@@ -149,6 +149,7 @@
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
   line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
 }
 
 /* the customer's note for the whole order: a block, because the kitchen reads
@@ -165,6 +166,7 @@
   color: var(--color-text-primary);
   font-size: var(--text-body);
   line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
 }
 
 .noteLabel {

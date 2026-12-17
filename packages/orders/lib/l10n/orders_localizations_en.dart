@@ -150,7 +150,6 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get paymentCashOnDelivery => 'cash on delivery';
 
   @override
-  @override
   String get orderNoteLabel => 'Your note';
 
   String trackingTitle(String orderId) {
