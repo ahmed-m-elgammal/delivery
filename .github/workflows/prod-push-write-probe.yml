@@ -44,12 +44,18 @@ jobs:
       - name: the probe
         run: |
           set -uo pipefail
+          # the runner's shell runs with -e; a failed statement must not stop the
+          # cleanup at the bottom, so errors are caught per statement instead
+          set +e
           CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect"; exit 1; }
           export PGPASSWORD="$SUPABASE_DB_PASSWORD"
           out=/tmp/push-probe.txt
           : > "$out"
-          q() { echo "-- $1" >> "$out"; psql "$CONN" -X -At -c "$1" >> "$out" 2>&1; }
+          q() { echo "-- $1" >> "$out"; psql "$CONN" -X -At -c "$1" >> "$out" 2>&1; echo "(exit $?)" >> "$out"; }
 
+          echo "== clear anything a previous attempt left" >> "$out"
+          q "delete from public.addresses where label = 'TEST probe' returning id"
+          q "select 'leftover_orders', count(*)::text from public.orders"
           echo "== before" >> "$out"
           q "select 'orders_before', count(*)::text from public.orders"
           q "select 'notifications_before', count(*)::text from public.notifications"
@@ -58,7 +64,10 @@ jobs:
           echo "== stage 1: the TEST address, at the vendor's own branch point" >> "$out"
           q "insert into public.addresses (user_id, label, line, phone, location, is_default) select '$CUSTOMER', 'TEST probe', 'TEST - safe to delete', '+201000000000', b.location, false from public.vendor_branches b where b.vendor_id = '$VENDOR' order by b.created_at limit 1 returning id"
 
-          echo "== stage 2: place_order as the customer, the same function the app calls" >> "$out"
+          echo "== stage 2: the profile flag place_order checks, set for the test only" >> "$out"
+          q "select 'profile_before', profile_complete::text from public.users where id = '$CUSTOMER'"
+          q "update public.users set profile_complete = true where id = '$CUSTOMER' returning id"
+          echo "== stage 2b: place_order as the customer, the same function the app calls" >> "$out"
           q "select 'variant', iv.id::text from public.item_variants iv join public.items i on i.id = iv.item_id where i.vendor_id = '$VENDOR' and i.deleted_at is null and i.is_available and iv.is_available limit 1"
           VARIANT=$(psql "$CONN" -X -At -c "select iv.id::text from public.item_variants iv join public.items i on i.id = iv.item_id where i.vendor_id = '$VENDOR' and i.deleted_at is null and i.is_available and iv.is_available limit 1")
           ADDRESS=$(psql "$CONN" -X -At -c "select id::text from public.addresses where user_id = '$CUSTOMER' and label = 'TEST probe' order by created_at desc limit 1")
@@ -81,6 +90,9 @@ jobs:
           q "delete from public.orders where id = '$ORDER' returning id"
           q "delete from public.notifications where order_id = '$ORDER' returning id"
           q "delete from public.addresses where user_id = '$CUSTOMER' and label = 'TEST probe' returning id"
+          echo "== stage 6: put the profile flag back where it was" >> "$out"
+          q "update public.users set profile_complete = false where id = '$CUSTOMER' returning id"
+          q "select 'profile_after', profile_complete::text from public.users where id = '$CUSTOMER'"
           echo "== after" >> "$out"
           q "select 'orders_after', count(*)::text from public.orders"
           q "select 'notifications_after', count(*)::text from public.notifications"
