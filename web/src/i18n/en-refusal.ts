@@ -4,6 +4,8 @@ export const enRefusal: Record<string, string> = {
   'admin.orders.refusal.title': 'Record that the customer refused this order?',
   'admin.orders.refusal.hint': 'The order is cancelled and the money entries are written. The customer counts toward the refusal flag. This cannot be undone.',
   'admin.orders.refusal.part': 'Which vendor part',
+  'admin.orders.refusal.noneYet':
+    'No bag of this order is at the door yet. A refusal is recorded while the rider is at the door: picked up or on the way, or ready for pickup on a pickup order.',
   'admin.orders.refusal.reason': 'Reason',
   'admin.orders.refusal.count': '{used} of {max}',
   'admin.orders.refusal.confirm': 'Yes, record the refusal',

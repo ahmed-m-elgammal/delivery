@@ -39,6 +39,42 @@ export interface OrderPart {
   vendorNameAr: string;
   vendorNameEn: string;
   statusCode: string;
+  fulfilment: 'delivery' | 'pickup';
+  isHeld: boolean;
+}
+
+/** A delivery part is refused with the rider at the door: picked up or on the way. */
+const AT_THE_DOOR = new Set(['picked_up', 'on_the_way']);
+
+/**
+ * Whether the server would take a refusal on this part. order_part_outcome
+ * (0214:73-90) decides it from the part's own fulfilment and status, and answers
+ * wrong_step outside that window and part_held while the order is held, so the
+ * panel offers only the parts that would go through. A bag that already ended -
+ * delivered, cancelled, or refused by someone else - is outside the window too,
+ * which is what keeps a settled bag from being offered a second time.
+ */
+export function canRefusePart(part: OrderPart): boolean {
+  if (part.isHeld) return false;
+  // a pickup part is refused at the counter, where the customer came for it
+  if (part.fulfilment === 'pickup') return part.statusCode === 'ready_for_pickup';
+  return AT_THE_DOOR.has(part.statusCode);
+}
+
+/**
+ * Which part the panel acts on: the one the admin picked while it is still
+ * offered, otherwise the first one that is, otherwise nothing.
+ *
+ * The panel refreshes while it is open - the board net polls and realtime
+ * pushes - so a picked part can stop being refusable underneath the admin:
+ * another admin refused it, or the rider delivered it. Keeping the stale id
+ * would leave Confirm enabled and send an id the server rejects while the
+ * picker shows a different bag, because a select whose value matches no option
+ * renders the first one.
+ */
+export function chosenPartId(parts: OrderPart[], partId: string | null): string | null {
+  if (partId !== null && parts.some((part) => part.id === partId)) return partId;
+  return parts[0]?.id ?? null;
 }
 
 /**
