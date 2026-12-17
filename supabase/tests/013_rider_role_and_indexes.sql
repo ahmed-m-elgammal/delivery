@@ -28,8 +28,16 @@ reset role;
 -- the admin reads both for the live board (Q50)
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"64444444-4444-4444-4444-444444444444"}', false);
-select t_assert((select count(*) from shifts) = 1, 'admin reads shifts');
-select t_assert((select count(*) from rider_locations) = 1,
+-- Scoped to the fixture rows on purpose. The admin sees every row in the
+-- table, so an unscoped count also counts shifts this test did not create - on
+-- the shared test project there are some, and the nightly went red on it from
+-- 14 Dec while the same suite on a fresh container stayed green. What the
+-- assert has to prove is that an admin reads a rider's row he does not own.
+select t_assert((select count(*) from shifts
+                 where id = '8fc00000-0000-4000-8000-000000000001') = 1,
+  'admin reads shifts');
+select t_assert((select count(*) from rider_locations
+                 where rider_id = '63333333-3333-3333-3333-333333333333') = 1,
   'admin reads rider locations');
 reset role;
 
