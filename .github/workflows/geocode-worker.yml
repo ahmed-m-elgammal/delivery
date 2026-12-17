@@ -58,32 +58,116 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler deploy 2>&1 | tee /tmp/deploy.log
-      - name: what it answers, recorded rather than assumed
+        # pipefail: without it the step's status is tee's, so a failed deploy
+        # reported success and the smoke below then judged whatever was still
+        # running in production.
+        run: |
+          set -o pipefail
+          npx wrangler deploy 2>&1 | tee /tmp/deploy.log
+      - name: put the shared secret on the worker when the repository has one
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WORKER_INTERNAL_SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
+        run: |
+          set -uo pipefail
+          if [ -z "${WORKER_INTERNAL_SECRET:-}" ]; then
+            echo "::warning::no WORKER_INTERNAL_SECRET on this repository, so the worker answers anyone who knows its address"
+            exit 0
+          fi
+          printf '%s' "$WORKER_INTERNAL_SECRET" | npx wrangler secret put SHARED_SECRET
+      - name: what it answers, and red when it does not
+        env:
+          WORKER_INTERNAL_SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
         run: |
           set -uo pipefail
           out=/tmp/geocode.txt
           : > "$out"
           url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
-          echo "worker: ${url:-unknown}" >> "$out"
-          # a fresh worker answers 404 (Cloudflare error 1042) for the seconds
-          # its route is still propagating, which is a red smoke on a green
-          # deploy; wait for the first real answer before judging it
+          if [ -z "${url:-}" ]; then
+            echo "::error::the deploy log has no workers.dev address, so nothing could be probed"
+            exit 1
+          fi
+          echo "worker: $url" | tee -a "$out"
+          fail=0
+
+          secret="${WORKER_INTERNAL_SECRET:-}"
+          auth=()
+          if [ -n "$secret" ]; then auth=(-H "x-geocode-key: $secret"); fi
+
+          # A fresh worker answers 404 (Cloudflare error 1042) for the seconds
+          # its route is still propagating. That is why this waits - and why it
+          # is red when it never arrives: the old loop fell through to sleep and
+          # the job went green on a worker that never answered.
+          ready=no
           for attempt in 1 2 3 4 5 6; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url?lat=31.1316&lon=33.7984&lang=en")
-            echo "readiness attempt $attempt -> HTTP $code" >> "$out"
-            [ "$code" = "200" ] && break
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "${auth[@]}" "$url?lat=31.1316&lon=33.7984&lang=en")
+            echo "readiness attempt $attempt -> HTTP $code" | tee -a "$out"
+            if [ "$code" = "200" ]; then ready=yes; break; fi
             sleep 10
           done
-          ask() {
-            echo "== $1" >> "$out"
-            curl -sS -w '\nHTTP %{http_code}\n' --max-time 30 "$url?$2" >> "$out" 2>&1
+          if [ "$ready" != yes ]; then
+            echo "::error::the worker never answered 200 in six attempts, so this deploy is not serving"
+            fail=1
+          fi
+
+          # Every answer is compared to the code it must have. Recording codes
+          # and asserting none of them is how a worker with no /health branch
+          # and an open geocode path stayed green.
+          expect() {
+            local name="$1" want="$2" path="$3"; shift 3
+            local got
+            got=$(curl -s -o /tmp/body.json -w '%{http_code}' --max-time 30 "$@" "$url$path")
+            echo "$name -> HTTP $got (want $want)" | tee -a "$out"
+            echo "   body: $(head -c 300 /tmp/body.json)" >> "$out"
+            if [ "$got" != "$want" ]; then
+              echo "::error::$name answered HTTP $got, expected $want"
+              fail=1
+            fi
           }
-          ask 'central Arish, English' 'lat=31.1316&lon=33.7984&lang=en'
-          ask 'central Arish, Arabic' 'lat=31.1316&lon=33.7984&lang=ar'
-          ask 'western desert, nothing should be named' 'lat=22.0&lon=25.0&lang=en'
-          ask 'the (0,0) a device reports before it has a fix' 'lat=0&lon=0&lang=en'
-          cat "$out"
+
+          # /health exists only in the merged code. It is 403 without the key
+          # either way, so it proves the route is there without leaking anything.
+          expect "health without a key" 403 "/health"
+          if [ -n "$secret" ]; then
+            echo "a shared secret is configured, so the open path must refuse" | tee -a "$out"
+            expect "geocode without a key" 401 "?lat=31.1316&lon=33.7984&lang=en"
+            expect "health with the key" 200 "/health" "${auth[@]}"
+          else
+            echo "no shared secret on this repository: the geocode path is open to anyone with the address" | tee -a "$out"
+          fi
+
+          expect "central Arish, English" 200 "?lat=31.1316&lon=33.7984&lang=en" "${auth[@]}"
+          expect "central Arish, Arabic" 200 "?lat=31.1316&lon=33.7984&lang=ar" "${auth[@]}"
+          expect "western desert, nothing should be named" 200 "?lat=22.0&lon=25.0&lang=en" "${auth[@]}"
+          expect "the (0,0) a device reports before it has a fix" 400 "?lat=0&lon=0&lang=en" "${auth[@]}"
+          expect "a longitude with no latitude" 400 "?lon=33.7984&lang=en" "${auth[@]}"
+
+          # An answer is not a street. The premise of this worker is that
+          # Cloudflare can name one at a point in Arish; if it cannot, say so in
+          # the run rather than in a body nobody opens.
+          if [ "$ready" = yes ]; then
+            body=$(curl -s --max-time 30 "${auth[@]}" "$url?lat=31.1316&lon=33.7984&lang=en")
+            echo "Arish body: $body" >> "$out"
+            if printf '%s' "$body" | grep -Eq '"(road|city)"[[:space:]]*:[[:space:]]*"[^"]+"'; then
+              echo "named something at the Arish point" | tee -a "$out"
+            else
+              echo "::error::nothing was named at the Arish point, so this worker answers and names nothing"
+              fail=1
+            fi
+          fi
+
+          {
+            echo "### geocode worker smoke"
+            echo ""
+            cat "$out"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$fail" -eq 0 ]; then
+            echo "::notice::geocode worker smoke passed: $(grep -c ' -> HTTP ' "$out") answers matched what was expected"
+          else
+            echo "::error::geocode worker smoke failed - the answers are in the step summary"
+          fi
+          exit "$fail"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -113,7 +197,9 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler deploy --env preview 2>&1 | tee /tmp/preview-deploy.log
+        run: |
+          set -o pipefail
+          npx wrangler deploy --env preview 2>&1 | tee /tmp/preview-deploy.log
       - name: ask each upstream from inside Cloudflare, and record the answer
         env:
           WORKER_INTERNAL_SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
@@ -129,12 +215,18 @@ jobs:
           secret="${WORKER_INTERNAL_SECRET:-}"
           [ -z "$secret" ] && secret=$(openssl rand -hex 24)
           printf '%s' "$secret" | npx wrangler secret put SHARED_SECRET --env preview >>"$out" 2>&1
+          ready=no
           for attempt in 1 2 3 4 5 6; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -H "x-geocode-key: $secret" "$url/health")
             echo "readiness attempt $attempt -> HTTP $code" >> "$out"
-            [ "$code" = "200" ] && break
+            if [ "$code" = "200" ]; then ready=yes; break; fi
             sleep 10
           done
+          if [ "$ready" != yes ]; then
+            echo "::error::the preview worker never answered /health in six attempts"
+            cat "$out"
+            exit 1
+          fi
           echo "== the probe: one Arish point, every configured upstream" >> "$out"
           curl -sS -w '\nHTTP %{http_code}\n' --max-time 90 -H "x-geocode-key: $secret" "$url/health?probe=1" >> "$out" 2>&1
           cat "$out"

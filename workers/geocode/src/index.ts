@@ -66,6 +66,11 @@ function reply(status: number, body: unknown, env: Env, extra: Record<string, st
   });
 }
 
+/** One line per degraded answer, so a fault leaves a trace. */
+function log(fields: Record<string, unknown>): void {
+  console.log(JSON.stringify(fields));
+}
+
 function ctxOf(env: Env) {
   return {
     nominatimUrl: env.NOMINATIM_URL,
@@ -171,6 +176,11 @@ export default {
     }
 
     let said: { id: UpstreamId; place: Place } | null = null;
+    // An upstream can name the city and not the street. That is not the answer
+    // the form needs - the street line is what gets filled, and a city in it is
+    // an address nobody chose - so it is kept as the fallback while the next
+    // upstream is asked for a street.
+    let cityOnly: { id: UpstreamId; place: Place } | null = null;
     let emptyFrom: UpstreamId | null = null;
     let budgetState = "ok";
     let attempts = 0;
@@ -195,8 +205,12 @@ export default {
       const verdict = await ask(id, env, point, lang);
 
       if (verdict.kind === "ok") {
-        said = { id, place: verdict.place };
-        break;
+        if (verdict.place.road) {
+          said = { id, place: verdict.place };
+          break;
+        }
+        cityOnly = cityOnly ?? { id, place: verdict.place };
+        continue;
       }
       if (verdict.kind === "empty") {
         emptyFrom = emptyFrom ?? id;
@@ -212,29 +226,38 @@ export default {
       }
     }
 
-    if (said) {
+    const chosen = said ?? cityOnly;
+    if (chosen) {
       ctx.waitUntil(
         cache.put(
           cacheKey,
-          new Response(JSON.stringify(said.place), {
+          new Response(JSON.stringify(chosen.place), {
             headers: {
               "Content-Type": "application/json",
               "Cache-Control": `public, max-age=${TTL_NAMED}`,
-              "x-geocode-upstream": said.id,
+              "x-geocode-upstream": chosen.id,
             },
           }),
         ),
       );
-      return reply(200, said.place, env, {
+      if (!chosen.place.road) {
+        // Nothing named a street at this point. That is the normal answer in a
+        // town whose streets are mostly unnamed in OpenStreetMap, and the app
+        // treats it as "nothing to fill" - but an operator has to be able to
+        // tell it apart from an outage, so it is logged.
+        log({ event: "geocode", outcome: "city_only", upstream: chosen.id, grid, lang, attempts });
+      }
+      return reply(200, chosen.place, env, {
         "Cache-Control": `public, max-age=${TTL_NAMED}`,
         "x-geocode-cache": "miss",
-        "x-geocode-upstream": said.id,
+        "x-geocode-upstream": chosen.id,
         "x-geocode-budget": "ok",
         "x-geocode-attempts": String(attempts),
       });
     }
 
     if (emptyFrom) {
+      log({ event: "geocode", outcome: "empty", upstream: emptyFrom, grid, lang, attempts });
       // A provider answered "nothing named here". That is a real answer and it
       // does not change this week, so it is cached like any other.
       ctx.waitUntil(
@@ -261,6 +284,11 @@ export default {
     // Nothing answered. The app sees what it sees for a desert point - four
     // nulls - so the form quietly asks the customer to type instead of showing
     // a failure. The headers are the operator's truth, and it is not cached.
+    //
+    // Logged, because "no upstream answered" and "an upstream said nothing is
+    // here" are the same 200-with-nulls to the app, and only one of them is a
+    // fault. Without this line an outage and a desert point look identical.
+    log({ event: "geocode", outcome: "unavailable", budget: budgetState, grid, lang, attempts });
     return reply(200, EMPTY, env, {
       "Cache-Control": "no-store",
       "x-geocode-cache": "miss",
