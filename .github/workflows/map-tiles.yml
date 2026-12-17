@@ -82,7 +82,10 @@ jobs:
     needs: check
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # A regional cut at maxzoom 15 measured seconds, not minutes, so 20 was
+    # never the constraint; it was the unknown. Sixty is the budget a bigger box
+    # gets, and the elapsed times below replace the guess with a number.
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: workers/map-tiles
@@ -172,9 +175,16 @@ jobs:
             exit 0
           fi
           curl -sL https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz | tar xz -C /tmp pmtiles
-          curl -fsI "https://build.protomaps.com/$DAY.pmtiles" >/dev/null || { echo "no Protomaps build for $DAY"; exit 1; }
+          # The same check the build-day step makes: a ranged GET whose first
+          # bytes have to be the archive, not a HEAD that some edge refuses.
+          code=$(curl -s -o /tmp/probe.bin -w '%{http_code}' -r 0-7 --max-time 20 "https://build.protomaps.com/$DAY.pmtiles")
+          head -c 7 /tmp/probe.bin | grep -q '^PMTiles$' || { echo "::error::$DAY is not a pmtiles archive (HTTP $code)"; exit 1; }
+          extract_start=$SECONDS
           /tmp/pmtiles extract "https://build.protomaps.com/$DAY.pmtiles" "/tmp/$NAME.pmtiles" --bbox="$BBOX" --maxzoom="$MAXZOOM"
+          extract_secs=$((SECONDS-extract_start))
           SIZE=$(stat -c %s "/tmp/$NAME.pmtiles")
+          echo "extract: ${extract_secs}s for $SIZE bytes (bbox $BBOX, maxzoom $MAXZOOM)" >> "$GITHUB_STEP_SUMMARY"
+          upload_start=$SECONDS
           if [ "$SIZE" -le 314572800 ]; then
             npx wrangler r2 object put "marketak-map-tiles/$KEY" --remote --file "/tmp/$NAME.pmtiles" --content-type application/octet-stream
           else
@@ -194,7 +204,9 @@ jobs:
                 --endpoint-url "https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com" \
                 --content-type application/octet-stream --no-progress
           fi
-          echo "uploaded $KEY from build $DAY, bbox $BBOX, maxzoom $MAXZOOM, $SIZE bytes" >> "$GITHUB_STEP_SUMMARY"
+          upload_secs=$((SECONDS-upload_start))
+          echo "upload: ${upload_secs}s for $SIZE bytes" >> "$GITHUB_STEP_SUMMARY"
+          echo "uploaded $KEY from build $DAY, bbox $BBOX, maxzoom $MAXZOOM, $SIZE bytes, extract ${extract_secs}s, upload ${upload_secs}s" >> "$GITHUB_STEP_SUMMARY"
       - name: the map fonts and sprites are in the bucket
         run: |
           if [ "$REFRESH" != "true" ] && npx wrangler r2 object get "marketak-map-tiles/assets/sprites/v4/light.json" --remote --file /tmp/sprite.json >/dev/null 2>&1; then
