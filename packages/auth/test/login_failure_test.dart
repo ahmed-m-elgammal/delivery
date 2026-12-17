@@ -1,6 +1,7 @@
 import 'package:auth/auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:test_harness/test_harness.dart';
 
 class _GuestFailsGateway extends _Gateway {
   _GuestFailsGateway() : super(null);
@@ -28,6 +29,15 @@ class _Gateway implements AuthGateway {
 }
 
 void main() {
+  // The three "fits a WxH window" tests below are assertions about layout, and
+  // flutter_test's default font is not the app's: it draws every glyph as a
+  // fixed-width box, so the same sentence is far wider than it is on a phone.
+  // With that font the 320x840 case overflowed by 111 px and the same window
+  // fitted once the brand fonts were loaded - a failure about the test's font,
+  // not about the screen. Everything visual in this repo renders through the
+  // harness for this reason; these do too now.
+  setUpAll(loadBrandFonts);
+
   Future<void> pump(
     WidgetTester tester,
     LoginViewModel vm,
@@ -35,6 +45,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: brandTestTheme(),
         localizationsDelegates: const [
           ...AuthLocalizations.localizationsDelegates,
           ...GlobalMaterialLocalizations.delegates,
