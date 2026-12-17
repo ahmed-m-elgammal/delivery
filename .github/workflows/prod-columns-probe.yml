@@ -1,0 +1,43 @@
+name: production columns probe
+
+# Read-only: the migration ledger and the two generated address columns, printed
+# into an artifact so the answer is readable without workflow logs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: ledger and the address columns
+        run: |
+          set -uo pipefail
+          out=/tmp/columns.txt
+          : > "$out"
+          CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect" >> "$out"; exit 1; }
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          q() { psql "$CONN" -X -At -c "$1" >> "$out" 2>&1; }
+          q "select 'newest_migration', coalesce(max(filename),'none') from public._ci_migrations"
+          q "select 'migrations_recorded', count(*)::text from public._ci_migrations"
+          q "select 'has_lat_lon', (select count(*) from information_schema.columns where table_schema='public' and table_name='addresses' and column_name in ('lat','lon'))::text"
+          q "select 'addresses_total', count(*)::text from public.addresses"
+          q "select 'with_point', count(*)::text from public.addresses where location is not null"
+          q "select 'lat_lon_of_points', id::text, lat::text, lon::text from public.addresses where location is not null order by created_at desc limit 3"
+          q "select 'lat_lon_of_no_point', id::text, lat::text, lon::text from public.addresses where location is null order by created_at desc limit 3"
+          q "select 'lat_lon_nulls', count(*) filter (where lat is null)::text, count(*) filter (where lon is null)::text from public.addresses where location is not null"
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prod-columns
+          path: /tmp/columns.txt
