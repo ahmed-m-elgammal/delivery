@@ -37,6 +37,6 @@ PlacedOrder placedOrderFor({
   note: note,
   promoCode: promoCode,
   fulfilment: fulfilment,
-  lines: orderLinesFor(parts, note),
+  lines: orderLinesFor(parts),
   idempotencyKey: idempotencyKey,
 );
