@@ -49,8 +49,9 @@ jobs:
           pg_restore --version
       - name: fetch the newest dump out of R2
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           out=/tmp/restore-reason.txt
+          echo "note: Actions runs this step under bash -e -o pipefail, so one non-zero command ends it; set +e above keeps every command and its exit status on the record" >> "$out"
           : > "$out"
           echo "== the bucket, through the Cloudflare API: wrangler v4 has no object list" >> "$out"
           curl -sS "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/r2/buckets/$BUCKET/objects" \
@@ -64,7 +65,8 @@ jobs:
           gunzip -c /tmp/dump.gz > /tmp/dump 2>> "$out"
           ls -l /tmp/dump >> "$out" 2>&1
           echo "== the archive's own table of contents (first 40 lines)" >> "$out"
-          pg_restore --list /tmp/dump 2>&1 | head -40 >> "$out"
+          pg_restore --list /tmp/dump > /tmp/toc.txt 2>&1; echo "pg_restore --list exit: $?" >> "$out"
+          head -40 /tmp/toc.txt >> "$out"
           echo "== the project's own verifier, verbatim" >> "$out"
           bash tools/verify_dump_supabase.sh /tmp/dump >> "$out" 2>&1; echo "verifier exit: $?" >> "$out"
           echo "== a manual restore, errors included, so the failing statement is named" >> "$out"
