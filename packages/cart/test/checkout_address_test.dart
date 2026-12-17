@@ -5,6 +5,8 @@ import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 
+import 'cart_quote_fake.dart';
+
 /// The address this order goes to: the customer picks it at checkout, and the
 /// fee and the order have to be priced and placed against that one instead of
 /// the default behind their back.
@@ -69,13 +71,17 @@ CartViewModel _viewModel({
   AddressBook? book,
   CartQuoteSource? quote,
   OrdersRepository? orders,
-}) => CartViewModel(
-  cartRepository: InMemoryCartRepository.fixture(),
-  promoRepository: const FakePromoRepository(),
-  ordersRepository: orders ?? InMemoryOrdersRepository(),
-  quoteSource: quote,
-  addressBook: book,
-);
+}) {
+  final cart = InMemoryCartRepository.fixture();
+  return CartViewModel(
+    cartRepository: cart,
+    promoRepository: const FakePromoRepository(),
+    ordersRepository: orders ?? InMemoryOrdersRepository(),
+    // a cart has to be priced before an order can be placed
+    quoteSource: quote ?? FixtureQuoteSource(cart),
+    addressBook: book,
+  );
+}
 
 void main() {
   test('the order starts on the default address', () async {
@@ -116,6 +122,8 @@ void main() {
     await pumpEventQueue();
 
     vm.selectAddress('a2');
+    // the fee is priced again for the new address before the order is sent
+    await pumpEventQueue();
     await vm.placeOrder();
 
     expect(orders.placed.single.addressId, 'a2');

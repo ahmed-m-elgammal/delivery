@@ -109,12 +109,10 @@ Future<void> pumpCart(
     await tester.pumpAndSettle();
   }
   if (promoCode != null) {
-    // real flow: type the code, apply, let the fake validation land
-    await tester.enterText(find.byType(TextField).first, promoCode);
-    await tester.pump();
+    // the code the customer picked on the home page: applied when the cart
+    // opens, through the same validation a typed code gets
     final vm = tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
     await tester.runAsync(() => vm.applyPromo(promoCode));
-    // let the label float and the error fade in before capture
     await tester.pumpAndSettle();
   }
 }
