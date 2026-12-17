@@ -10,6 +10,8 @@ import 'package:promo/promo_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:test_harness/test_harness.dart';
 
+import 'cart_quote_fake.dart';
+
 /// Shared pump for the cart previews: real brand theme and fonts, the
 /// composition-root fakes, optional note/promo/placement flows driven
 /// like the user would (screen-per-PR previews go to Ali, Telegram
@@ -40,7 +42,7 @@ Future<void> pumpCart(
   final cartRepository = empty
       ? InMemoryCartRepository()
       : InMemoryCartRepository.fixture();
-  final quoteSource = _FixtureQuoteSource(cartRepository);
+  final quoteSource = FixtureQuoteSource(cartRepository);
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
@@ -139,54 +141,4 @@ class _CodedFailingOrdersRepository extends InMemoryOrdersRepository {
   @override
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
       throw OrderFailure(code);
-}
-
-/// The server's price for the fixture cart, worked out the way quote_cart does:
-/// each line at the cart's own unit price plus the vendor's delivery fee. The
-/// previews are about layout and copy, so the numbers only have to be the ones
-/// the cart holds; a test that needs a refused quote supplies its own source.
-class _FixtureQuoteSource implements CartQuoteSource {
-  _FixtureQuoteSource(this.repository);
-
-  final CartRepository repository;
-
-  @override
-  Future<CartQuote> quoteCart({
-    required List<OrderLine> lines,
-    required Fulfilment fulfilment,
-    String? addressId,
-  }) async {
-    final parts = repository.parts.value;
-    final byVariant = <String, CartLine>{
-      for (final part in parts)
-        for (final line in part.lines) line.product.id: line,
-    };
-    final quoted = <CartQuoteLine>[];
-    for (final line in lines) {
-      final cartLine = byVariant[line.variantId];
-      final unit = cartLine?.unitPricePiasters ?? 0;
-      quoted.add(
-        CartQuoteLine(
-          variantId: line.variantId,
-          unitPricePiasters: unit,
-          lineTotalPiasters: unit * line.quantity,
-          quantity: line.quantity,
-          optionIds: line.optionIds,
-          nameEn: cartLine?.product.nameEn,
-          nameAr: cartLine?.product.nameAr,
-        ),
-      );
-    }
-    final items = quoted.fold<int>(0, (sum, line) => sum + line.lineTotalPiasters);
-    final fee = fulfilment == Fulfilment.pickup
-        ? 0
-        : parts.fold<int>(0, (sum, part) => sum + part.vendor.deliveryFeePiasters);
-    return CartQuote(
-      itemsTotalPiasters: items,
-      deliveryFeePiasters: fee,
-      totalPiasters: items + fee,
-      mode: 'flat',
-      lines: quoted,
-    );
-  }
 }
