@@ -11,6 +11,8 @@ import type { AdminOrderRow } from '../domain/orders.ts';
 interface PartRow {
   id: string;
   status_code: string;
+  fulfilment?: string | null;
+  is_held?: boolean | null;
   vendors: { name?: { ar?: string; en?: string } } | { name?: { ar?: string; en?: string } }[] | null;
 }
 
@@ -23,6 +25,10 @@ export function parseParts(rows: PartRow[]): OrderPart[] {
       vendorNameAr: name.ar ?? name.en ?? '',
       vendorNameEn: name.en ?? name.ar ?? '',
       statusCode: row.status_code,
+      // the part's own fulfilment decides its refusal window, not the order's:
+      // a mixed order can hold a pickup bag beside a delivery one
+      fulfilment: row.fulfilment === 'pickup' ? 'pickup' : 'delivery',
+      isHeld: row.is_held === true,
     };
   });
 }
@@ -33,7 +39,7 @@ export function createRefusalApi(client: SupabaseClient) {
     async listParts(orderId: string): Promise<OrderPart[]> {
       const { data, error } = await client
         .from('order_parts')
-        .select('id, status_code, vendors(name)')
+        .select('id, status_code, fulfilment, is_held, vendors(name)')
         .eq('order_id', orderId)
         .order('created_at', { ascending: true });
       if (error) throw new Error(error.message);

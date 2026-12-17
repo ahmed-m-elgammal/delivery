@@ -38,7 +38,14 @@ export const adminOrdersRepository: AdminOrdersRepository = {
     const row = findOrder(orderId);
     return later(
       row
-        ? [{ id: `${orderId}-part`, vendorNameAr: row.vendorNamesAr[0] ?? '', vendorNameEn: row.vendorNamesEn[0] ?? '', statusCode: row.statusCode }]
+        ? [{
+            id: `${orderId}-part`,
+            vendorNameAr: row.vendorNamesAr[0] ?? '',
+            vendorNameEn: row.vendorNamesEn[0] ?? '',
+            statusCode: row.statusCode,
+            fulfilment: row.fulfilment,
+            isHeld: row.needsConfirmationCall,
+          }]
         : [],
     );
   },

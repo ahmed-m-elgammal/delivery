@@ -4,6 +4,8 @@ export const arRefusal: Record<string, string> = {
   'admin.orders.refusal.title': 'تسجّل إن العميل رفض الطلب ده؟',
   'admin.orders.refusal.hint': 'الطلب هيتلغي والحسابات هتتسجّل. وبيتحسب على العميل في علامة الرفض. مش هينفع ترجّعه.',
   'admin.orders.refusal.part': 'أنهي جزء من التاجر',
+  'admin.orders.refusal.noneYet':
+    'مفيش جزء من الطلب ده عند الباب لسه. الرفض بيتسجّل والمندوب عند الباب: اتسلّم للمندوب أو في الطريق، أو جاهز للاستلام في طلب الاستلام.',
   'admin.orders.refusal.reason': 'السبب',
   'admin.orders.refusal.count': '{used} من {max}',
   'admin.orders.refusal.confirm': 'أيوه، سجّل الرفض',

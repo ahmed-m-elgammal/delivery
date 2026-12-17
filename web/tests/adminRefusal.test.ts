@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  canRefusePart,
   noteProblem,
   reasonProblem,
   refusalFailureFor,
@@ -50,4 +51,45 @@ test('part rows read the vendor name whether the join is an object or a list', (
   assert.equal(parts[0]?.vendorNameEn, 'A');
   assert.equal(parts[1]?.vendorNameAr, 'B');
   assert.equal(parts[2]?.vendorNameEn, '');
+  // a row without the refusal columns still reads as a delivery bag nobody held
+  assert.equal(parts[0]?.fulfilment, 'delivery');
+  assert.equal(parts[0]?.isHeld, false);
+});
+
+test('the part rows carry the fulfilment and the hold the server decides on', () => {
+  const parts = parseParts([
+    { id: 'p1', status_code: 'ready_for_pickup', fulfilment: 'pickup', is_held: false, vendors: null },
+    { id: 'p2', status_code: 'picked_up', fulfilment: 'delivery', is_held: true, vendors: null },
+  ]);
+  assert.equal(parts[0]?.fulfilment, 'pickup');
+  assert.equal(parts[1]?.isHeld, true);
+});
+
+/**
+ * The panel used to offer every part of the order, and order_part_outcome
+ * (0214) answers wrong_step for a bag that is not at the door and part_held for
+ * a held one - so the admin picked a part and got a failure for a call the
+ * screen could have known would not go through.
+ */
+test('only the part the server would accept is offered', () => {
+  const part = (statusCode: string, fulfilment: 'delivery' | 'pickup' = 'delivery', isHeld = false) => ({
+    id: 'p',
+    vendorNameAr: 'أ',
+    vendorNameEn: 'A',
+    statusCode,
+    fulfilment,
+    isHeld,
+  });
+  // a delivery part is at the door at picked_up or on_the_way, and nowhere else
+  assert.equal(canRefusePart(part('picked_up')), true);
+  assert.equal(canRefusePart(part('on_the_way')), true);
+  for (const step of ['placed', 'accepted', 'ready', 'delivered', 'cancelled', 'refused']) {
+    assert.equal(canRefusePart(part(step)), false, step);
+  }
+  // a pickup part is refused at the counter, not on the way
+  assert.equal(canRefusePart(part('ready_for_pickup', 'pickup')), true);
+  assert.equal(canRefusePart(part('picked_up', 'pickup')), false);
+  assert.equal(canRefusePart(part('ready', 'pickup')), false);
+  // a held part answers part_held, so it is not offered even in the window
+  assert.equal(canRefusePart(part('picked_up', 'delivery', true)), false);
 });
