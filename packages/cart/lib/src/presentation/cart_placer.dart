@@ -75,7 +75,7 @@ class CheckoutPlacement {
   /// re-read that follows a refusal meaning the menu moved. [order] is built
   /// only once those guards pass, so the caller can build it lazily.
   Future<void> checkout({
-    required PlacedOrder Function() order,
+    required PlacedOrder Function(int totalPiasters) order,
     required bool empty,
     required bool refreshing,
     required bool readingQuote,
@@ -83,10 +83,14 @@ class CheckoutPlacement {
     required Future<void> Function() onMenuMoved,
     required bool Function(String? code) movesMenu,
   }) async {
-    if (_placing || refreshing || readingQuote || empty || total == null) {
+    // the guarded total is a local, handed to the builder: a caller then has
+    // no way to read a nullable total where a number is required, so an await
+    // added here later cannot turn a guard into a crash
+    final priced = total;
+    if (_placing || refreshing || readingQuote || empty || priced == null) {
       return;
     }
-    await place(order());
+    await place(order(priced));
     if (movesMenu(_failureCode)) await onMenuMoved();
   }
 

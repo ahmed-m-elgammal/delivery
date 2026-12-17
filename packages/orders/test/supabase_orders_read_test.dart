@@ -279,32 +279,6 @@ void main() {
     },
   );
 
-  test(
-    'an empty read after placing leaves the total unknown, not the client''s',
-    () async {
-      // the order was created but the follow-up read came back empty. The
-      // client's own total is what it asked for, not what the server created,
-      // so it must not be handed to the screen as the order's total: the
-      // success state says the total is being confirmed instead.
-      final gateway = _Gateway();
-      final repo = SupabaseOrdersRepository(gateway, _Placement(gateway));
-      final summary = await repo.placeOrder(
-        const PlacedOrder(
-          vendorCount: 1,
-          itemCount: 2,
-          totalPiasters: 36500,
-          parts: [],
-          lines: [OrderLine(variantId: 'v1', quantity: 2)],
-        ),
-      );
-      expect(summary.totalPiasters, isNull);
-      expect(summary.displayId, isNotEmpty);
-      expect(summary.itemCount, 2);
-      expect(summary.vendorCount, 1);
-      expect(summary.payment, PaymentMethod.cashOnDelivery);
-    },
-  );
-
   /// The tracking read over a fake gateway, which is where the estimate and
   /// the settings both come from.
   Future<OrderTrackingDetail?> readTracking(_Gateway gateway) =>

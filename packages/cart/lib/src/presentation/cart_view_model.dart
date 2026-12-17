@@ -321,10 +321,10 @@ class CartViewModel extends ChangeNotifier {
   /// Place order button callback: the guards and the placement itself live in
   /// [CheckoutPlacement.checkout], so this only hands over what to send.
   Future<void> placeOrder() => _placement.checkout(
-    order: () => placedOrderFor(
+    order: (totalPiasters) => placedOrderFor(
       parts: parts,
       itemCount: _cartRepository.cart.value.itemCount,
-      totalPiasters: summary.totalPiasters!,
+      totalPiasters: totalPiasters,
       note: _note.note,
       promoCode: _promo.applied?.code,
       fulfilment: _fulfilment,
