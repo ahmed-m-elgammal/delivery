@@ -72,7 +72,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String orderPlacedMessage(String orderNumber) {
-    return 'The vendor will confirm your order shortly. Order number: $orderNumber.';
+    return 'The vendor will confirm your order shortly. Order number: $orderNumber. We are confirming your total.';
   }
 
   @override

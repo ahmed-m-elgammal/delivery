@@ -129,6 +129,32 @@ select t_assert(not exists (
      where o ? 'note'),
   'the open pool carries no note');
 
+-- the day row: the note stays with the order after it closes, so a complaint
+-- from this morning is read back from the history rather than a live card
+select set_config('request.jwt.claims', '{"sub":"f3a00000-0000-4000-8000-000000000001"}', false);
+create temp table note_day as
+  select vendor_order_history('f3a20000-0000-4000-8000-00000000000a') as h;
+grant select on note_day to authenticated;
+select t_assert((
+    select r ->> 'note'
+      from note_day, jsonb_array_elements(note_day.h -> 'orders') r
+     where r ->> 'part_id' = 'f3a40000-0000-4000-8000-000000000001') = 'Ring twice, the lift is broken.',
+  'the day row carries the order note (0233)');
+select t_assert((
+    select r ->> 'note'
+      from note_day, jsonb_array_elements(note_day.h -> 'orders') r
+     where r ->> 'part_id' = 'f3a40000-0000-4000-8000-000000000002') is null,
+  'a note that is only spaces reads null on the day row');
+select t_assert((
+    select r ->> 'note'
+      from note_day, jsonb_array_elements(note_day.h -> 'orders') r
+     where r ->> 'part_id' = 'f3a40000-0000-4000-8000-000000000003') is null,
+  'an order with no note reads null on the day row');
+-- and the day is not readable by a vendor that does not own the branch
+select set_config('request.jwt.claims', '{"sub":"f3a00000-0000-4000-8000-000000000002"}', false);
+select t_assert(t_note($q$select vendor_order_history('f3a20000-0000-4000-8000-00000000000a')$q$) = 'vendor_order:not_your_order',
+  'another vendor cannot read the day, so its notes are not theirs either');
+
 reset role;
-drop table note_vendor, note_admin;
+drop table note_vendor, note_admin, note_day;
 rollback;

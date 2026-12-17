@@ -243,34 +243,35 @@ select t_assert((select count(*) from orders where customer_id = 'f8000000-0000-
 
 -- the order-level note (0232): one request for the whole order, guarded at
 -- 500 characters, validated before the first write, stored on the order, and a
--- retry answers the order it already placed instead of applying the note twice
-create temp table noted (id uuid);
-grant all on noted to authenticated;
+-- retry answers the order it already placed instead of applying the note twice.
+-- Each call's id is kept under the key it was placed with, so every assertion
+-- below names one order rather than whichever row a temp table happens to hold.
+create temp table note_ids (key text primary key, id uuid);
+grant all on note_ids to authenticated;
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 1}]', null, 'delivery', 'note-key-1', repeat('x', 501))$q$) = 'place_order:note_too_long', 'a note over 500 characters is refused');
-select t_assert((select count(*) from order_requests where customer_id = 'f8000000-0000-4000-8000-000000000001' and idempotency_key = 'note-key-1') = 0, 'the refusal left no idempotency row behind');
-select t_assert((select count(*) from orders where customer_id = 'f8000000-0000-4000-8000-000000000001' and note is not null) = 0, 'and no order with a note');
+-- order_requests is not readable through RLS, so the proof that the refusal
+-- wrote nothing is the absence of the order and the note, not a row count
+select t_assert((select count(*) from orders where customer_id = 'f8000000-0000-4000-8000-000000000001' and note is not null) = 0, 'the refusal left no order and no note behind');
 
-insert into noted select place_order('f8a00000-0000-4000-8000-000000000001',
+insert into note_ids select 'note-key-2', place_order('f8a00000-0000-4000-8000-000000000001',
   '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 1}]', null, 'delivery', 'note-key-2', '  Ring the bell  ');
-select t_assert((select note from orders where id = (select id from noted limit 1)) = 'Ring the bell', 'the note is stored on the order, trimmed');
-select t_assert((select count(*) from order_items where part_id in (select id from order_parts where order_id = (select id from noted limit 1)) and note is not null) = 0, 'and it is not copied onto a line');
+select t_assert((select note from orders where id = (select id from note_ids where key = 'note-key-2')) = 'Ring the bell', 'the note is stored on the order, trimmed');
+select t_assert((select count(*) from order_items where part_id in (select id from order_parts where order_id = (select id from note_ids where key = 'note-key-2')) and note is not null) = 0, 'and it is not copied onto a line');
 
 -- the same key again: the order it already placed, whatever the second call asked for
-insert into noted select place_order('f8a00000-0000-4000-8000-000000000001',
+insert into note_ids select 'note-key-2-retry', place_order('f8a00000-0000-4000-8000-000000000001',
   '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 3}]', null, 'delivery', 'note-key-2', 'a different request');
-select t_assert((select count(distinct id) from noted) = 1, 'a retry answers the order it already placed');
+select t_assert((select id from note_ids where key = 'note-key-2-retry') = (select id from note_ids where key = 'note-key-2'), 'a retry answers the order it already placed');
 select t_assert((select count(*) from orders where customer_id = 'f8000000-0000-4000-8000-000000000001' and note = 'a different request') = 0, 'and the retry wrote no second order');
-select t_assert((select note from orders where id = (select id from noted limit 1)) = 'Ring the bell', 'the retry did not rewrite the note');
+select t_assert((select note from orders where id = (select id from note_ids where key = 'note-key-2')) = 'Ring the bell', 'the retry did not rewrite the note');
 -- the note check sits ahead of the retry on purpose, so a refused note leaves
 -- no order_requests row pointing at an order that was never written
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 1}]', null, 'delivery', 'note-key-2', repeat('y', 501))$q$) = 'place_order:note_too_long', 'a retry carrying an over-long note is refused rather than answered');
 -- a line note still works beside the order note
-create temp table noted_line (id uuid);
-grant all on noted_line to authenticated;
-insert into noted_line select place_order('f8a00000-0000-4000-8000-000000000001',
+insert into note_ids select 'note-key-3', place_order('f8a00000-0000-4000-8000-000000000001',
   '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 1, "note": "no onions"}]', null, 'delivery', 'note-key-3', 'leave at the door');
-select t_assert((select note from orders where id = (select id from noted_line limit 1)) = 'leave at the door', 'the order note and the line note live side by side');
-select t_assert((select note from order_items where part_id in (select id from order_parts where order_id = (select id from noted_line limit 1))) = 'no onions', 'the line keeps its own note');
+select t_assert((select note from orders where id = (select id from note_ids where key = 'note-key-3')) = 'leave at the door', 'the order note and the line note live side by side');
+select t_assert((select note from order_items where part_id in (select id from order_parts where order_id = (select id from note_ids where key = 'note-key-3'))) = 'no onions', 'the line keeps its own note');
 
 -- the engines stay out of reach of clients
 select t_assert(not has_function_privilege('authenticated', 'place_order_lines(jsonb)', 'execute'), 'the line resolver is internal');

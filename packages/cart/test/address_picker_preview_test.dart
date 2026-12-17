@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:help/help.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 import 'package:test_harness/test_harness.dart';
@@ -53,7 +52,6 @@ void main() {
       size: size,
       addressBook: _Book(const [_home, _work]),
       // the dashboard's support number, so the preview shows the footer row
-      support: const SupportContacts('+201025846123'),
       onOpenLink: (_) {},
     );
     await tester.pumpAndSettle();

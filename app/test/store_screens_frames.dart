@@ -108,6 +108,9 @@ Widget cartScreen(Locale locale, {required bool pickup}) => MaterialApp(
     etaLine: locale.languageCode == 'ar'
         ? 'العريش · 8 دقايق'
         : 'Al Arish · 8 min away',
+    // the app's own launcher, stubbed: without it the frame draws no Call row
+    // while the shipped screen does, and these frames become listing images
+    onOpenLink: (_) {},
   ),
 );
 
