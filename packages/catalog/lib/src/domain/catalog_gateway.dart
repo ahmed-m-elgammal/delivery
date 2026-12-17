@@ -2,10 +2,16 @@
 /// only code that talks to the backend; the mapper and the repository work on
 /// these plain maps, so they are unit-testable with no network.
 abstract interface class CatalogGateway {
-  /// Rows from `catalog_vendor_cards()` (0034): every active vendor, or only
-  /// [vendorId] when given. Each row carries its category names and its
-  /// next opening as Cairo wall-clock time.
-  Future<List<Map<String, dynamic>>> vendorCards({String? vendorId});
+  /// Rows from `catalog_vendor_cards()` (0034, extended in 0228): every active
+  /// vendor, or only [vendorId] when given. Each row carries its category
+  /// names, its next opening as Cairo wall-clock time, and - since 0228 - the
+  /// branch's point as `lat`/`lon`. Passing [nearLat] and [nearLon] also
+  /// returns `distance_m` per row, which is what the vendor map's cards show.
+  Future<List<Map<String, dynamic>>> vendorCards({
+    String? vendorId,
+    double? nearLat,
+    double? nearLon,
+  });
 
   /// Browse categories: the active `vendor_types` rows (code, name).
   Future<List<Map<String, dynamic>>> vendorTypes();

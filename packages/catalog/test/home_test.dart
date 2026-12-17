@@ -34,6 +34,20 @@ void main() {
     );
   });
 
+  test('the map toggle swaps the view and latches the first open', () {
+    final vm = HomeViewModel(repository: const FakeCatalogRepository());
+    expect(vm.showMap, isFalse);
+    // nothing fetches the archive for a customer who never taps it
+    expect(vm.mapOpened, isFalse);
+    vm.toggleMap();
+    expect(vm.showMap, isTrue);
+    expect(vm.mapOpened, isTrue);
+    vm.toggleMap();
+    expect(vm.showMap, isFalse);
+    // and it stays built, so switching back to the map is instant
+    expect(vm.mapOpened, isTrue);
+  });
+
   test('tab selection switches the shell tab', () {
     final vm = HomeViewModel(repository: const FakeCatalogRepository());
     expect(vm.selectedTab, 0);

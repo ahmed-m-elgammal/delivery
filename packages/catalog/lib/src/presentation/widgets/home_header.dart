@@ -20,6 +20,8 @@ class HomeHeader extends StatelessWidget {
     this.cart,
     this.onCartTap,
     this.onAddressTap,
+    this.showMap = false,
+    this.onToggleMap,
     super.key,
   });
 
@@ -44,6 +46,14 @@ class HomeHeader extends StatelessWidget {
   /// and the block is then a plain label rather than a dead control.
   final VoidCallback? onAddressTap;
 
+  /// Whether the map is the view on screen, so the toggle shows the way back.
+  final bool showMap;
+
+  /// The list/map toggle (Ali, 17 Dec): the same vendors, two ways of looking
+  /// at them. Null on a build with no map, and the header keeps its two
+  /// controls.
+  final VoidCallback? onToggleMap;
+
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
@@ -62,6 +72,15 @@ class HomeHeader extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(child: _addressBlock(l10n, textTheme)),
+        if (onToggleMap != null)
+          IconButton(
+            onPressed: onToggleMap,
+            tooltip: showMap ? l10n.vendorMapHide : l10n.vendorMapShow,
+            icon: Icon(
+              showMap ? Icons.view_list_rounded : Icons.map_outlined,
+              color: AppColors.textPrimary,
+            ),
+          ),
         if (live == null)
           _cartButton(cartItemCount)
         else

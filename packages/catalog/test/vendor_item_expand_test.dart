@@ -108,7 +108,7 @@ void main() {
 }
 
 /// The Abu Tarek fixture menu with one item sold with choices at the top.
-class _MenuWithOptions implements CatalogRepository {
+class _MenuWithOptions extends CatalogRepository {
   const _MenuWithOptions();
 
   @override

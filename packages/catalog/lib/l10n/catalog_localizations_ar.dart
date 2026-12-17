@@ -366,4 +366,64 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String itemOptionPrice(Object currency, Object price) {
     return '+$price $currency';
   }
+
+  @override
+  String get vendorMapTitle => 'المتاجر على الخريطة';
+
+  @override
+  String get vendorMapOpenNow => 'مفتوح الآن';
+
+  @override
+  String get vendorMapClosed => 'مغلق';
+
+  @override
+  String vendorMapPrepMinutes(String minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String vendorMapDeliveryFee(String fee, String currency) {
+    return 'التوصيل بـ $fee $currency';
+  }
+
+  @override
+  String vendorMapDistance(String distance) {
+    return 'يبعد $distance كم';
+  }
+
+  @override
+  String get vendorMapOffer => 'عرض';
+
+  @override
+  String get vendorMapEmpty => 'لا يوجد متجر بموقعه بعد';
+
+  @override
+  String get vendorMapFailed => 'تعذّر تحميل الخريطة';
+
+  @override
+  String get vendorMapRetry => 'حاول مرة أخرى';
+
+  @override
+  String vendorMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count متجر ليس على الخريطة بعد',
+      many: '$count متجرًا ليست على الخريطة بعد',
+      few: '$count متاجر ليست على الخريطة بعد',
+      two: 'متجران ليسا على الخريطة بعد',
+      one: 'متجر واحد ليس على الخريطة بعد',
+      zero: 'كل المتاجر على الخريطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vendorMapShow => 'اعرض الخريطة';
+
+  @override
+  String get vendorMapHide => 'اعرض القائمة';
+
+  @override
+  String get vendorMapOpenShop => 'اعرض المتجر';
 }

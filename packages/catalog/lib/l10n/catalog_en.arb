@@ -519,5 +519,84 @@
   "itemOptionPrice": "+{price} {currency}",
   "@itemOptionPrice": {
     "description": "Item page: an option's add-on, e.g. +5 EGP"
+  },
+  "vendorMapTitle": "Vendors on the map",
+  "@vendorMapTitle": {
+    "description": "Vendor map: the screen title"
+  },
+  "vendorMapOpenNow": "Open now",
+  "@vendorMapOpenNow": {
+    "description": "Vendor map: the pin card says the shop is taking orders"
+  },
+  "vendorMapClosed": "Closed",
+  "@vendorMapClosed": {
+    "description": "Vendor map: the pin card says the shop is not taking orders"
+  },
+  "vendorMapPrepMinutes": "{minutes} min",
+  "@vendorMapPrepMinutes": {
+    "description": "Vendor map: how long the vendor needs before the order is ready",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorMapDeliveryFee": "Delivery {fee} {currency}",
+  "@vendorMapDeliveryFee": {
+    "description": "Vendor map: the delivery fee with its currency, e.g. 15 EGP",
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorMapDistance": "{distance} km away",
+  "@vendorMapDistance": {
+    "description": "Vendor map: straight-line distance from the customer",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorMapOffer": "Offer",
+  "@vendorMapOffer": {
+    "description": "Vendor map: a pill when the vendor has an offer running"
+  },
+  "vendorMapEmpty": "No shop has a location yet",
+  "@vendorMapEmpty": {
+    "description": "Vendor map: nothing can be pinned"
+  },
+  "vendorMapFailed": "The map could not load",
+  "@vendorMapFailed": {
+    "description": "Vendor map: the tiles or the style failed"
+  },
+  "vendorMapRetry": "Try again",
+  "@vendorMapRetry": {
+    "description": "Vendor map: the retry control"
+  },
+  "vendorMapUnplaced": "{count, plural, =1{1 shop is not on the map yet} other{{count} shops are not on the map yet}}",
+  "@vendorMapUnplaced": {
+    "description": "Vendor map: how many vendors have no branch point to draw",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vendorMapShow": "Show the map",
+  "@vendorMapShow": {
+    "description": "Home header: the toggle that switches the vendor list to the map"
+  },
+  "vendorMapHide": "Show the list",
+  "@vendorMapHide": {
+    "description": "Home header: the toggle that switches the map back to the vendor list"
+  },
+  "vendorMapOpenShop": "View shop",
+  "@vendorMapOpenShop": {
+    "description": "Vendor map card: opens the vendor page. The card title is the shop name, so the button does not repeat it"
   }
 }

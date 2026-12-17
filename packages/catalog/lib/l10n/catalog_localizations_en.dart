@@ -365,4 +365,60 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String itemOptionPrice(Object currency, Object price) {
     return '+$price $currency';
   }
+
+  @override
+  String get vendorMapTitle => 'Vendors on the map';
+
+  @override
+  String get vendorMapOpenNow => 'Open now';
+
+  @override
+  String get vendorMapClosed => 'Closed';
+
+  @override
+  String vendorMapPrepMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String vendorMapDeliveryFee(String fee, String currency) {
+    return 'Delivery $fee $currency';
+  }
+
+  @override
+  String vendorMapDistance(String distance) {
+    return '$distance km away';
+  }
+
+  @override
+  String get vendorMapOffer => 'Offer';
+
+  @override
+  String get vendorMapEmpty => 'No shop has a location yet';
+
+  @override
+  String get vendorMapFailed => 'The map could not load';
+
+  @override
+  String get vendorMapRetry => 'Try again';
+
+  @override
+  String vendorMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shops are not on the map yet',
+      one: '1 shop is not on the map yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vendorMapShow => 'Show the map';
+
+  @override
+  String get vendorMapHide => 'Show the list';
+
+  @override
+  String get vendorMapOpenShop => 'View shop';
 }

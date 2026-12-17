@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
 import 'package:profile/profile.dart';
+import 'package:location/location.dart';
 import 'package:profile/profile_testing.dart';
 import 'package:settings/settings.dart';
 import 'package:settings/settings_testing.dart';
@@ -55,6 +56,26 @@ Future<String?> defaultAddressLine(AddressRepository repository) async {
   try {
     final saved = await repository.fetch().timeout(AppDuration.long * 6);
     return saved.isEmpty ? null : saved.first.line;
+  } on Object {
+    return null;
+  }
+}
+
+/// The point of that same default address, for the vendor map's distances.
+///
+/// Null when there is no address, when the address has no point (0175 allows
+/// one), or when the read does not come back: the map then shows no distance
+/// rather than measuring from zero.
+Future<LocationFix?> defaultAddressPoint(AddressRepository repository) async {
+  try {
+    final saved = await repository.fetch().timeout(AppDuration.long * 6);
+    if (saved.isEmpty) return null;
+    final address = saved.first;
+    if (!address.hasPoint) return null;
+    return LocationFix(
+      latitude: address.latitude!,
+      longitude: address.longitude!,
+    );
   } on Object {
     return null;
   }

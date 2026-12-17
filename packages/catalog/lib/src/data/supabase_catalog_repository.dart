@@ -12,7 +12,7 @@ import 'catalog_mapper.dart';
 /// badge count and the active and last order. Each arrives with its own
 /// backend piece (promo and orders slices); until then the home shows no
 /// promos and no order cards, and says nothing it cannot back.
-class SupabaseCatalogRepository implements CatalogRepository {
+class SupabaseCatalogRepository extends CatalogRepository {
   const SupabaseCatalogRepository(this._gateway);
 
   final CatalogGateway _gateway;
@@ -30,6 +30,19 @@ class SupabaseCatalogRepository implements CatalogRepository {
       promos: const [],
       vendors: _vendors(cards, types),
     );
+  }
+
+  @override
+  Future<List<Vendor>> fetchVendorsForMap({
+    double? nearLat,
+    double? nearLon,
+  }) async {
+    final types = await _gateway.vendorTypes();
+    final cards = await _gateway.vendorCards(
+      nearLat: nearLat,
+      nearLon: nearLon,
+    );
+    return _vendors(cards, types);
   }
 
   @override

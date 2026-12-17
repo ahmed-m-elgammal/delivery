@@ -132,6 +132,10 @@ Widget customerHome(
     onCall: callNumber,
     onWhatsApp: messageNumber,
     addressLoader: () => defaultAddressLine(w.addresses),
+    addressPointLoader: () => defaultAddressPoint(w.addresses),
+    // the map half of the home: the same vendors as pins, with the credit the
+    // Open Database License asks for, from the module that owns that string
+    mapCreditText: LocationLocalizations.of(homeContext).mapAttribution,
     addressPicker: () => pickHomeAddress(homeContext, w),
     // a guest never reaches the Profile screen, so the same footer the
     // signed-in screen ends with sits under its sign-in prompt: the two legal

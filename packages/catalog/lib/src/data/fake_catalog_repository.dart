@@ -27,7 +27,7 @@ enum FakeCustomer {
   newcomer,
 }
 
-class FakeCatalogRepository implements CatalogRepository {
+class FakeCatalogRepository extends CatalogRepository {
   const FakeCatalogRepository({this.customer = FakeCustomer.live});
 
   final FakeCustomer customer;

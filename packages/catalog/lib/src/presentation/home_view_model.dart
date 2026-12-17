@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' hide Category;
+import 'package:location/location.dart';
 import 'package:core/core.dart';
 
 import '../domain/catalog_repository.dart';
@@ -12,6 +13,7 @@ class HomeViewModel extends ChangeNotifier {
     required this._repository,
     this.addressLoader,
     this.addressPicker,
+    this.addressPointLoader,
   });
 
   final CatalogRepository _repository;
@@ -34,8 +36,43 @@ class HomeViewModel extends ChangeNotifier {
   /// no address book, and the header is then a plain label.
   final Future<String?> Function()? addressPicker;
 
+  /// The customer's default address point, read by the composition root for the
+  /// same reason the line is: the catalog package owns no address source. It is
+  /// what the vendor map measures distances from, and null means the map shows
+  /// none rather than measuring from zero.
+  final Future<LocationFix?> Function()? addressPointLoader;
+
+  /// The customer's own point once it has been read.
+  LocationFix? _customerPoint;
+
+  LocationFix? get customerPoint => _customerPoint;
+
   HomeData? _all;
   HomeCategory? _selectedCategory;
+
+  /// Whether the home is showing the map instead of the vendor list. Both are
+  /// the same vendors from the same read; this only says which one is on
+  /// screen, so switching back does not lose the list's place.
+  bool _showMap = false;
+
+  /// Set the first time the map is opened, so its archive is not fetched for a
+  /// customer who never taps the toggle.
+  bool _mapOpened = false;
+
+  bool get showMap => _showMap;
+
+  /// Whether the map has ever been built. The list keeps its scroll position by
+  /// staying mounted behind the map, and the map is only built once it is
+  /// wanted.
+  bool get mapOpened => _mapOpened;
+
+  /// The header's toggle: list to map, or map back to the list.
+  void toggleMap() {
+    _showMap = !_showMap;
+    if (_showMap) _mapOpened = true;
+    _emit();
+  }
+
   int _selectedTab = 0;
   bool _failed = false;
   bool _offline = false;
@@ -85,6 +122,16 @@ class HomeViewModel extends ChangeNotifier {
 
   /// First load. Called once by the view.
   Future<void> load() async {
+    // the point travels with the address: both are the same row, and the map
+    // cannot measure anything without it
+    final point = addressPointLoader;
+    if (point != null) {
+      try {
+        _customerPoint = await point();
+      } on Object {
+        _customerPoint = null;
+      }
+    }
     if (_all != null) return;
     try {
       _all = await _repository.fetchHome();

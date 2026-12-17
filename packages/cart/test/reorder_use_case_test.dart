@@ -86,6 +86,10 @@ class _VendorMenus implements CatalogRepository {
       throw UnimplementedError('reorder never reads the home');
 
   @override
+  Future<List<Vendor>> fetchVendorsForMap({double? nearLat, double? nearLon}) =>
+      throw UnimplementedError('this test never opens the map');
+
+  @override
   Future<VendorPageData> fetchVendor(String vendorId) async =>
       menus[vendorId] ?? (throw StateError('no menu for $vendorId'));
 }
