@@ -35,6 +35,9 @@ insert into order_items (id, part_id, item_id, item_name, quantity, unit_price, 
   ('8fd00000-0000-4000-8000-000000000031',
    '8fd00000-0000-4000-8000-000000000022',
    '8fd00000-0000-4000-8000-000000000030', '{"en": "Platter"}', 1, 4000, 4000);
+-- 0227: the refused part is at the door, where a refusal happens
+update order_parts set status_code = 'on_the_way'
+ where id = '8fd00000-0000-4000-8000-000000000022';
 select record_refusal_ledger('8fd00000-0000-4000-8000-000000000022');
 select t_assert((select count(*) from ledger_entries
    where order_id = '8fd00000-0000-4000-8000-000000000020'
@@ -66,6 +69,9 @@ insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_
    '8fd00000-0000-4000-8000-000000000040',
    '8fd00000-0000-4000-8000-000000000010', 'delivery_platform', 4000,
    '8fd00000-0000-4000-8000-000000000003', 20);
+-- 0227: refused first, with the rider at the door
+update order_parts set status_code = 'on_the_way'
+ where id = '8fd00000-0000-4000-8000-000000000041';
 select record_refusal_ledger('8fd00000-0000-4000-8000-000000000041');
 update order_parts set status_code = 'delivered'
  where id = '8fd00000-0000-4000-8000-000000000042';

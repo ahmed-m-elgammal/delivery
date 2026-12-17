@@ -53,6 +53,10 @@ values ('fb214000-0000-4000-8000-00000000000a',
 insert into order_events (order_id, part_id, status_code, actor_id, actor_role)
 values ('fb215000-0000-4000-8000-00000000000a', 'fb214000-0000-4000-8000-00000000000a',
         'accepted', 'fb210000-0000-4000-8000-000000000001', 'vendor_staff');
+-- 0227: the decision's money hook now checks the part is at the door, so the
+-- fixture puts it there; from_status below records where the row says it was.
+update order_parts set status_code = 'on_the_way'
+ where id = 'fb214000-0000-4000-8000-00000000000a';
 insert into part_outcomes (id, part_id, order_id, outcome, reason_code, actor_id,
                            actor_role, from_status, fee_piasters, food_piasters,
                            payer_fee, payer_food)

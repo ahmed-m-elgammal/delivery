@@ -170,7 +170,7 @@ insert into refusals (id, part_id, customer_id, reason, at) values
   ('fe636000-0000-4000-8000-000000000002', 'fe634000-0000-4000-8000-000000000012', 'fe630000-0000-4000-8000-000000000002', 'no answer', t063_at(2, '15:00')),
   ('fe636000-0000-4000-8000-000000000003', 'fe634000-0000-4000-8000-000000000013', 'fe630000-0000-4000-8000-000000000003', 'no answer', t063_at(1, '12:00')),
   ('fe636000-0000-4000-8000-000000000004', 'fe634000-0000-4000-8000-000000000014', 'fe630000-0000-4000-8000-000000000002', 'no answer', t063_at(1, '18:00'));
-select record_refusal_ledger(part_id) from refusals where id::text like 'fe636000-%';
+update order_parts set status_code = 'on_the_way' where id in (select part_id from refusals where id::text like 'fe636000-%'); select record_refusal_ledger(part_id) from refusals where id::text like 'fe636000-%';
 -- nobody signed in, and a signed-in customer, are turned away by all five
 set role authenticated;
 select set_config('request.jwt.claims', '{}', false);

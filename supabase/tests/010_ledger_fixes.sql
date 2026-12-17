@@ -134,6 +134,11 @@ insert into order_items (id, part_id, item_id, item_name, quantity, unit_price, 
    '8f000015-0000-4000-8000-000000000000',
    '8f000017-0000-4000-8000-000000000000', '{"en": "Can"}', 3, 1000, 3000);
 
+-- 0227: both parts are at the door, the state 0214 requires before a decision
+-- and the state the writer now checks for itself.
+update order_parts set status_code = 'on_the_way'
+ where id in ('8f000014-0000-4000-8000-000000000000',
+              '8f000015-0000-4000-8000-000000000000');
 select record_refusal_ledger('8f000014-0000-4000-8000-000000000000');
 select record_refusal_ledger('8f000014-0000-4000-8000-000000000000');
 select t_assert((select count(*) from ledger_entries

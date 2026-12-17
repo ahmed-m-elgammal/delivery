@@ -66,6 +66,10 @@ insert into order_items (id, part_id, item_id, item_name, quantity, unit_price, 
   ('15151515-1515-1515-1515-151515151515',
    '17171717-1717-1717-1717-171717171717',
    '14141414-1414-1414-1414-141414141414', '{"en": "Can"}', 2, 1000, 2000);
+-- 0227: a refusal is recorded with the rider at the door, which is the state
+-- 0214 requires before it writes a decision; the writer checks it now too.
+update order_parts set status_code = 'on_the_way'
+ where id = '17171717-1717-1717-1717-171717171717';
 select record_refusal_ledger('17171717-1717-1717-1717-171717171717');
 select t_assert(exists (select 1 from ledger_entries
    where account_type = 'customer' and entry_type = 'refusal_fee' and amount = 2500),
