@@ -232,6 +232,19 @@ class ItemsSection extends StatelessWidget {
               ],
             ),
           ),
+        // The customer's note for the whole order (0232, sent from 0234): what
+        // they want the rider to know that is not about one dish.
+        if (order.note != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.riderOrderNote, style: text.bodySmall),
+                AppBidiText(order.note!, style: text.bodyMedium),
+              ],
+            ),
+          ),
       ],
     );
   }

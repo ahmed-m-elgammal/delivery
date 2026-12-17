@@ -61,6 +61,7 @@ class RiderOrder {
     this.orderId,
     this.orderStatus,
     this.orderCashPiasters,
+    this.note,
   });
 
   factory RiderOrder.fromJson(Map<String, dynamic> json) => RiderOrder(
@@ -91,6 +92,7 @@ class RiderOrder {
     deliveryFeeCollected: json['delivery_fee_collected'] == true,
     cashPiasters: (json['cash_piasters'] as num?)?.toInt() ?? 0,
     orderId: json['order_id'] as String?,
+    note: json['note'] as String?,
     orderStatus: json['order_status'] as String?,
     orderCashPiasters: (json['order_cash_piasters'] as num?)?.toInt(),
     cashToCollectPiasters: (json['cash_to_collect_piasters'] as num?)?.toInt(),
@@ -112,6 +114,11 @@ class RiderOrder {
   /// in SQL from `status_steps.position` (0161). The app only localizes it; it
   /// never orders the steps itself, because the order is data (rule 6).
   final String? orderStatus;
+
+  /// The customer's note for the whole order (`orders.note`, 0232), sent from
+  /// 0234. Null when they wrote none, and on a server older than 0234 - which
+  /// is why the card draws only what it got.
+  final String? note;
 
   /// What the rider asks for at the door for the whole order (0161): every bag
   /// of it still open, plus the order's one delivery fee unless the ledger

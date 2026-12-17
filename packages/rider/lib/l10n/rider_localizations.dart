@@ -521,6 +521,12 @@ abstract class RiderLocalizations {
   /// **'Customer\'s note'**
   String get riderDoorNote;
 
+  /// Label over the customer's note for the whole order (0232), above the note itself
+  ///
+  /// In en, this message translates to:
+  /// **'Note on the order'**
+  String get riderOrderNote;
+
   /// The quiet button under the step, before pickup: hands the order back to the pool (0155).
   ///
   /// In en, this message translates to:

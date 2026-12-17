@@ -361,6 +361,7 @@
   "riderOfflineTitle": "تبقى مش شغّال؟",
   "riderOk": "ماشي",
   "riderOnline": "شغّال",
+  "riderOrderNote": "ملاحظة على الطلب",
   "riderOrderNumber": "الطلب {number}",
   "riderPoolAtCap": "خلّص التوصيل الحالي الأول. تقدر تاخد طلب تاني بعده.",
   "riderPoolCash": "هتستلم",
