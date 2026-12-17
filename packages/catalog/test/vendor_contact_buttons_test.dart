@@ -20,7 +20,10 @@ void main() {
     ValueChanged<String>? onCall,
     ValueChanged<String>? onWhatsApp,
   }) async {
-    tester.view.physicalSize = const Size(1170, 420);
+    // taller than the outlined pair used to need: the compact row wraps a long
+    // "WhatsApp 0100 123 4567" label onto a second line instead of running off
+    // the screen, and two numbers stack two of those rows
+    tester.view.physicalSize = const Size(1170, 900);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
