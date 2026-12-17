@@ -106,11 +106,13 @@ function watch(client: SupabaseClient, table: string, column?: string, value?: s
     readiness.push(why);
     markReady();
   };
-  type SystemListener = {
-    on: (type: 'system', filter: Record<string, never>, cb: (payload: unknown) => void) => SystemListener;
-    subscribe: (cb: (status: string) => void) => SystemListener;
+  // realtime-js types the 'system' listener, but the installed version's
+  // overloads do not expose it, so the channel is widened just far enough to
+  // add it and narrowed straight back to the channel type the client wants.
+  type WithSystem = {
+    on: (type: 'system', filter: Record<string, never>, cb: (payload: unknown) => void) => RealtimeChannel;
   };
-  const listening = client
+  const base = client
     .channel(`e2e-live:${table}:${value ?? 'all'}`)
     .on(
       'postgres_changes',
@@ -123,8 +125,8 @@ function watch(client: SupabaseClient, table: string, column?: string, value?: s
       (payload) => {
         events.push({ type: payload.eventType, row: (payload.new ?? {}) as Record<string, unknown> });
       },
-    ) as unknown as SystemListener;
-  const channel = listening
+    );
+  const channel = (base as unknown as WithSystem)
     .on('system', {}, (payload) => {
       system.push(JSON.stringify(payload));
       console.log(`[live ${table}${value ? ` ${column}=${value}` : ''}] system ${JSON.stringify(payload)}`);
