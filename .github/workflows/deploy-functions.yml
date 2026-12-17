@@ -168,15 +168,37 @@ jobs:
           KEY="$(curl -sS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN"             "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/api-keys"             | python3 -c 'import sys,json;d=json.load(sys.stdin);print(next(k["api_key"] for k in d if k.get("name")=="anon"))' 2>>"$out")"
           echo "anon key present: $([ -n "$KEY" ] && echo yes || echo no)" >> "$out"
           url="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/reverse-geocode"
+          fail=0
+          # Each answer is compared to what it must be. Recording four codes and
+          # asserting none of them is how a function with no geocoder configured
+          # - four 503s - would have looked like a green smoke.
           ask() {
-            echo "== $1" >> "$out"
-            curl -sS -w '\nHTTP %{http_code}\n' --max-time 30               -H "Authorization: Bearer $KEY" "$url?$2" >> "$out" 2>&1
+            local name="$1" want="$2" body="$3"
+            local got
+            got=$(curl -sS -o /tmp/answer.json -w '%{http_code}' --max-time 30 \
+              -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+              -X POST -d "$body" "$url")
+            echo "== $name -> HTTP $got (want $want)" >> "$out"
+            echo "   $(head -c 300 /tmp/answer.json)" >> "$out"
+            if [ "$got" != "$want" ]; then
+              echo "::error::$name answered HTTP $got, expected $want"
+              if grep -q 'geocoder_not_configured' /tmp/answer.json; then
+                echo "::error::the function has no GEOCODE_URL secret, so it answers 503 to every request. Set GEOCODE_URL on the project before this smoke can mean anything."
+              fi
+              fail=1
+            fi
           }
-          ask 'central Arish, English' 'lat=31.1316&lon=33.7984&lang=en'
-          ask 'central Arish, Arabic' 'lat=31.1316&lon=33.7984&lang=ar'
-          ask 'western desert, nothing should be named' 'lat=22.0&lon=25.0&lang=en'
-          ask 'the (0,0) a device reports before it has a fix' 'lat=0&lon=0&lang=en'
+          ask 'central Arish, English' 200 '{"lat":31.1316,"lon":33.7984,"lang":"en"}'
+          if ! grep -Eq '"(road|city)"[[:space:]]*:[[:space:]]*"[^"]+"' /tmp/answer.json; then
+            echo "::error::the Arish point answered without naming a street or a city, so the chain behind the function is not working"
+            fail=1
+          fi
+          ask 'central Arish, Arabic' 200 '{"lat":31.1316,"lon":33.7984,"lang":"ar"}'
+          ask 'western desert, nothing should be named' 200 '{"lat":22.0,"lon":25.0,"lang":"en"}'
+          ask 'the (0,0) a device reports before it has a fix' 400 '{"lat":0,"lon":0,"lang":"en"}'
+          ask 'a longitude with no latitude' 400 '{"lon":33.7984,"lang":"en"}'
           cat "$out"
+          exit "$fail"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,22 +1,22 @@
 import { assert, assertEquals } from "@std/assert";
 import { EMPTY, geocode, languageFrom, placeFrom, pointFrom } from "./geocode.ts";
 
-const at = (q: string) => new URL(`https://project.supabase.co/functions/v1/reverse-geocode?${q}`);
+const at = (body: unknown) => body;
 
 Deno.test("a real point passes, and a missing parameter is not zero", () => {
-  assertEquals(pointFrom(at("lat=31.1316&lon=33.7984")), { lat: 31.1316, lon: 33.7984 });
-  assertEquals(pointFrom(at("lat=0&lon=0")), null);
-  assertEquals(pointFrom(at("lon=33.7984")), null);
-  assertEquals(pointFrom(at("lat=31.1316")), null);
-  assertEquals(pointFrom(at("lat=&lon=33.7984")), null);
-  assertEquals(pointFrom(at("lat=91&lon=33.7984")), null);
+  assertEquals(pointFrom(at({ lat: 31.1316, lon: 33.7984 })), { lat: 31.1316, lon: 33.7984 });
+  assertEquals(pointFrom(at({ lat: 0, lon: 0 })), null);
+  assertEquals(pointFrom(at({ lon: 33.7984 })), null);
+  assertEquals(pointFrom(at({ lat: 31.1316 })), null);
+  assertEquals(pointFrom(at({ lat: "", lon: 33.7984 })), null);
+  assertEquals(pointFrom(at({ lat: 91, lon: 33.7984 })), null);
 });
 
 Deno.test("two languages, anything else is English", () => {
-  assertEquals(languageFrom(at("lang=ar")), "ar");
-  assertEquals(languageFrom(at("lang=en")), "en");
-  assertEquals(languageFrom(at("lang=fr")), "en");
-  assertEquals(languageFrom(at("")), "en");
+  assertEquals(languageFrom(at({ lang: "ar" })), "ar");
+  assertEquals(languageFrom(at({ lang: "en" })), "en");
+  assertEquals(languageFrom(at({ lang: "fr" })), "en");
+  assertEquals(languageFrom(at({})), "en");
 });
 
 Deno.test("only the four fields cross the boundary", () => {

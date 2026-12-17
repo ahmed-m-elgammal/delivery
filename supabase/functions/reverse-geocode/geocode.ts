@@ -44,17 +44,25 @@ function reply(status: number, body: unknown): Response {
   });
 }
 
-/** The point, or null when the numbers are not a real point on earth. */
-export function pointFrom(url: URL): { lat: number; lon: number } | null {
+/**
+ * The point, or null when the numbers are not a real point on earth.
+ *
+ * A JSON body from the app, not a query string: the app calls this through its
+ * own Supabase client, which sends a POST body and attaches the customer's
+ * token, so there is one way in and one way to be refused.
+ */
+export function pointFrom(body: unknown): { lat: number; lon: number } | null {
   // Absent is not zero: Number(null) and Number("") are both 0, so a request
   // with only ?lon= would become the point (0, 33.8) and spend a worker call on
   // a place nobody asked about. Both parameters must be present and non-empty.
-  const rawLat = url.searchParams.get("lat");
-  const rawLon = url.searchParams.get("lon");
-  if (rawLat === null || rawLon === null) return null;
-  if (rawLat.trim() === "" || rawLon.trim() === "") return null;
-  const lat = Number(rawLat);
-  const lon = Number(rawLon);
+  if (!body || typeof body !== "object") return null;
+  const b = body as Record<string, unknown>;
+  const lat = Number(b.lat);
+  const lon = Number(b.lon);
+  // Absent is not zero: Number(null) and Number(undefined) are 0 and NaN, so a
+  // body with only a longitude used to become the point (0, 33.8).
+  if (b.lat === null || b.lat === undefined || b.lat === "") return null;
+  if (b.lon === null || b.lon === undefined || b.lon === "") return null;
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
   // the (0, 0) a device reports before it has a fix
@@ -63,8 +71,9 @@ export function pointFrom(url: URL): { lat: number; lon: number } | null {
 }
 
 /** Two languages, because the app has two; anything else is English. */
-export function languageFrom(url: URL): "ar" | "en" {
-  return url.searchParams.get("lang") === "ar" ? "ar" : "en";
+export function languageFrom(body: unknown): "ar" | "en" {
+  if (!body || typeof body !== "object") return "en";
+  return (body as Record<string, unknown>).lang === "ar" ? "ar" : "en";
 }
 
 const text = (value: unknown): string | null =>
@@ -140,11 +149,19 @@ export async function geocode(
 
 /** The function: one point in, four fields out, or the reason there are none. */
 export async function handle(req: Request): Promise<Response> {
-  if (req.method !== "GET") return reply(405, { error: "method_not_allowed" });
-  const url = new URL(req.url);
-  const point = pointFrom(url);
+  // POST only. The app calls this through its own Supabase client, which sends
+  // a body and carries the customer's token; a GET is not a shape anything here
+  // answers, so it is refused rather than quietly supported.
+  if (req.method !== "POST") return reply(405, { error: "method_not_allowed" });
+  let body: unknown = null;
+  try {
+    body = await req.json();
+  } catch {
+    return reply(400, { error: "invalid_body" });
+  }
+  const point = pointFrom(body);
   if (!point) return reply(400, { error: "invalid_point" });
-  const lang = languageFrom(url);
+  const lang = languageFrom(body);
 
   const result = await geocode(point, lang, {
     url: Deno.env.get(WORKER_URL_ENV) ?? "",
