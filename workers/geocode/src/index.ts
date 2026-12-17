@@ -1,79 +1,121 @@
 // Reverse geocode: a point in, the street at it out.
 //
-// Why this exists on Cloudflare rather than in the Supabase function: Nominatim
-// and Photon are both behind Cloudflare, and both answer 403 to Supabase's
-// function egress while api.github.com, httpbin.org and google.com answer
-// normally from the same runtime. Cloudflare does not refuse its own network.
+// One endpoint in front of several providers. Why it exists on Cloudflare
+// rather than in the Supabase function: Nominatim and Photon are both behind
+// Cloudflare, and both answer 403 to Supabase's function egress while
+// api.github.com, httpbin.org and google.com answer normally from the same
+// runtime. Cloudflare does not refuse its own network.
 //
 // It is deliberately not a proxy. The only inputs are lat, lon and lang; there
-// is no URL parameter, no header passthrough and no other host is reachable from
-// here. Nominatim's policy asks for an identifying User-Agent, a contact and no
-// hammering, which is why every answer is cached at the edge for a day keyed on
-// a ~10 m grid - a hundred customers on one street cost one lookup.
+// is no URL parameter, no header passthrough and no other host is reachable
+// from here.
+//
+// Three things sit between the app and a provider:
+//   1. the edge cache, keyed on a ~10 m grid, so a street costs one lookup
+//   2. the budget, a Durable Object that charges an upstream before it is
+//      called and refuses when the day or the month is spent
+//   3. the rotation, which skips an upstream that is cooling off and asks the
+//      next one instead
+// When all three come up empty the app gets the same quiet nothing it gets for
+// a desert point, not an error it has to explain to a customer.
+
+import type { Place } from "./place.ts";
+import { EMPTY, gridOf, languageFrom, pointFrom } from "./place.ts";
+import type { UpstreamId, Verdict } from "./upstreams.ts";
+import { ORDER, buildUpstream, classify, isConfigured } from "./upstreams.ts";
+import { Budget } from "./budget.ts";
+
+export { Budget };
+export { pointFrom, languageFrom, placeFrom, placeFromPhoton, placeFromGeoapify } from "./place.ts";
 
 export interface Env {
   NOMINATIM_URL: string;
+  GEOAPIFY_URL: string;
+  PHOTON_URL: string;
   USER_AGENT: string;
   ALLOWED_ORIGIN: string;
+  GEOAPIFY_KEY?: string;
+  SHARED_SECRET?: string;
+  CAPS_JSON?: string;
+  BUDGET: DurableObjectNamespace;
 }
 
-export interface Place {
-  road: string | null;
-  houseNumber: string | null;
-  area: string | null;
-  city: string | null;
-}
+/** Two providers per request. More than that is latency the form does not have. */
+const MAX_ATTEMPTS = 2;
 
-const EMPTY: Place = { road: null, houseNumber: null, area: null, city: null };
+/** A named answer does not change today; an empty one does not change this week. */
+const TTL_NAMED = 86400;
+const TTL_EMPTY = 7 * 86400;
 
 function cors(env: Env): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
     "Access-Control-Allow-Methods": "GET, OPTIONS",
-    "Access-Control-Allow-Headers": "content-type, authorization",
+    "Access-Control-Allow-Headers": "content-type, authorization, x-geocode-key",
   };
 }
 
-function reply(status: number, body: unknown, env: Env, maxAge = 0): Response {
+function reply(status: number, body: unknown, env: Env, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": maxAge > 0 ? `public, max-age=${maxAge}` : "no-store",
       ...cors(env),
+      ...extra,
     },
   });
 }
 
-/** The point, or null when the numbers are not a real point on earth. */
-export function pointFrom(url: URL): { lat: number; lon: number } | null {
-  const lat = Number(url.searchParams.get("lat"));
-  const lon = Number(url.searchParams.get("lon"));
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
-  // the (0, 0) a device reports before it has a fix
-  if (lat === 0 && lon === 0) return null;
-  return { lat, lon };
-}
-
-export function languageFrom(url: URL): "ar" | "en" {
-  return url.searchParams.get("lang") === "ar" ? "ar" : "en";
-}
-
-/** Nominatim's answer, reduced to the four things the app can use. */
-export function placeFrom(body: unknown): Place {
-  if (!body || typeof body !== "object") return EMPTY;
-  const address = (body as { address?: unknown }).address;
-  if (!address || typeof address !== "object") return EMPTY;
-  const a = address as Record<string, unknown>;
-  const text = (value: unknown): string | null =>
-    typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+function ctxOf(env: Env) {
   return {
-    road: text(a.road) ?? text(a.pedestrian) ?? text(a.footway),
-    houseNumber: text(a.house_number),
-    area: text(a.neighbourhood) ?? text(a.suburb) ?? text(a.city_district) ?? text(a.quarter),
-    city: text(a.city) ?? text(a.town) ?? text(a.village) ?? text(a.municipality),
+    nominatimUrl: env.NOMINATIM_URL,
+    geoapifyUrl: env.GEOAPIFY_URL,
+    photonUrl: env.PHOTON_URL,
+    userAgent: env.USER_AGENT,
+    geoapifyKey: env.GEOAPIFY_KEY,
   };
+}
+
+function budgetStub(env: Env): DurableObjectStub {
+  return env.BUDGET.get(env.BUDGET.idFromName("budget"));
+}
+
+async function callBudget(env: Env, path: string, body?: unknown): Promise<Record<string, unknown>> {
+  const response = await budgetStub(env).fetch(`https://budget${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { "Content-Type": "application/json" },
+  });
+  return (await response.json()) as Record<string, unknown>;
+}
+
+/** One upstream, one answer, or the reason there is none. */
+async function ask(
+  id: UpstreamId,
+  env: Env,
+  point: { lat: number; lon: number },
+  lang: "ar" | "en",
+): Promise<Verdict> {
+  const built = buildUpstream(id, ctxOf(env), point, lang);
+  if (!built) return { kind: "error", status: "not_configured" };
+  let status: number | string;
+  let body: unknown = null;
+  try {
+    const response = await fetch(built.url, {
+      headers: built.headers,
+      signal: AbortSignal.timeout(4000),
+    });
+    status = response.status;
+    if (response.ok) body = await response.json().catch(() => null);
+  } catch (e) {
+    status = (e as Error).message.slice(0, 80);
+  }
+  return classify(id, status, body);
+}
+
+function verdictKind(v: Verdict): "blocked" | "limited" | "error" | null {
+  if (v.kind === "blocked" || v.kind === "limited" || v.kind === "error") return v.kind;
+  return null;
 }
 
 export default {
@@ -84,50 +126,147 @@ export default {
     }
     if (request.method !== "GET") return reply(405, { error: "method_not_allowed" }, env);
 
+    const secret = env.SHARED_SECRET ?? "";
+    const given = request.headers.get("x-geocode-key") ?? url.searchParams.get("key") ?? "";
+
+    // What the budget has spent, and - with ?probe=1 - whether each upstream
+    // answers at all from this network. The probe costs quota, so it is behind
+    // the secret and never on the path a customer waits on.
+    if (url.pathname === "/health") {
+      if (secret === "" || given !== secret) return reply(403, { error: "forbidden" }, env);
+      const snapshot = await callBudget(env, "/");
+      if (url.searchParams.get("probe") !== "1") return reply(200, snapshot, env);
+
+      const point = { lat: 31.1316, lon: 33.7984 };
+      const probes: Record<string, unknown> = {};
+      for (const id of ORDER) {
+        if (!isConfigured(id, ctxOf(env))) {
+          probes[id] = { configured: false };
+          continue;
+        }
+        const verdict = await ask(id, env, point, "en");
+        probes[id] = { kind: verdict.kind, ...(verdict.kind === "ok" ? { place: verdict.place } : {}) };
+      }
+      return reply(200, { ...snapshot, probes }, env);
+    }
+
+    if (secret !== "" && given !== secret) return reply(401, { error: "unauthorized" }, env);
+
     const point = pointFrom(url);
     if (!point) return reply(400, { error: "invalid_point" }, env);
     const lang = languageFrom(url);
 
-    // ~10 m: finer than a street, coarse enough that a street shares one entry
-    const grid = `${point.lat.toFixed(4)},${point.lon.toFixed(4)}`;
+    const grid = gridOf(point);
     const cache = caches.default;
-    const key = new Request(`https://geocode.cache/${grid}?lang=${lang}`, { method: "GET" });
-    const hit = await cache.match(key);
+    const cacheKey = new Request(`https://geocode.cache/v2/${grid}?lang=${lang}`, { method: "GET" });
+    const hit = await cache.match(cacheKey);
     if (hit) {
-      const body = (await hit.json()) as Place;
-      return reply(200, body, env, 86400);
-    }
-
-    const target = new URL(env.NOMINATIM_URL);
-    target.searchParams.set("format", "jsonv2");
-    target.searchParams.set("lat", String(point.lat));
-    target.searchParams.set("lon", String(point.lon));
-    target.searchParams.set("zoom", "18");
-    target.searchParams.set("accept-language", lang);
-
-    let response: Response;
-    try {
-      response = await fetch(target, {
-        headers: { "User-Agent": env.USER_AGENT, Accept: "application/json" },
+      const cached = (await hit.json()) as Place;
+      return reply(200, cached, env, {
+        "Cache-Control": `public, max-age=${TTL_NAMED}`,
+        "x-geocode-cache": "hit",
+        "x-geocode-upstream": hit.headers.get("x-geocode-upstream") ?? "none",
+        "x-geocode-budget": "ok",
       });
-    } catch (e) {
-      return reply(502, { error: "upstream_unreachable", detail: (e as Error).message.slice(0, 80) }, env);
-    }
-    if (!response.ok) {
-      return reply(502, { error: "upstream_failed", status: response.status }, env);
     }
 
-    const place = placeFrom(await response.json().catch(() => null));
-    // Cache even the empty answer: "nothing named here" is a real answer and
-    // asking again tomorrow will not change it.
-    ctx.waitUntil(
-      cache.put(
-        key,
-        new Response(JSON.stringify(place), {
-          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" },
-        }),
-      ),
-    );
-    return reply(200, place, env, 86400);
+    let said: { id: UpstreamId; place: Place } | null = null;
+    let emptyFrom: UpstreamId | null = null;
+    let budgetState = "ok";
+    let attempts = 0;
+
+    for (let i = 0; i < MAX_ATTEMPTS; i++) {
+      let decision: Record<string, unknown>;
+      try {
+        decision = await callBudget(env, "/reserve", {});
+      } catch {
+        // The budget is the thing that keeps us under the limits. If it cannot
+        // be read we do not spend: an unreadable cap is not a cap.
+        budgetState = "unavailable";
+        break;
+      }
+      if (decision.allowed !== true) {
+        budgetState = typeof decision.reason === "string" ? decision.reason : "budget_spent";
+        break;
+      }
+
+      const id = decision.upstream as UpstreamId;
+      attempts += 1;
+      const verdict = await ask(id, env, point, lang);
+
+      if (verdict.kind === "ok") {
+        said = { id, place: verdict.place };
+        break;
+      }
+      if (verdict.kind === "empty") {
+        emptyFrom = emptyFrom ?? id;
+        continue;
+      }
+      const kind = verdictKind(verdict);
+      if (kind) {
+        try {
+          await callBudget(env, "/report", { upstream: id, kind });
+        } catch {
+          // a report that does not land only costs us a retry next time
+        }
+      }
+    }
+
+    if (said) {
+      ctx.waitUntil(
+        cache.put(
+          cacheKey,
+          new Response(JSON.stringify(said.place), {
+            headers: {
+              "Content-Type": "application/json",
+              "Cache-Control": `public, max-age=${TTL_NAMED}`,
+              "x-geocode-upstream": said.id,
+            },
+          }),
+        ),
+      );
+      return reply(200, said.place, env, {
+        "Cache-Control": `public, max-age=${TTL_NAMED}`,
+        "x-geocode-cache": "miss",
+        "x-geocode-upstream": said.id,
+        "x-geocode-budget": "ok",
+        "x-geocode-attempts": String(attempts),
+      });
+    }
+
+    if (emptyFrom) {
+      // A provider answered "nothing named here". That is a real answer and it
+      // does not change this week, so it is cached like any other.
+      ctx.waitUntil(
+        cache.put(
+          cacheKey,
+          new Response(JSON.stringify(EMPTY), {
+            headers: {
+              "Content-Type": "application/json",
+              "Cache-Control": `public, max-age=${TTL_EMPTY}`,
+              "x-geocode-upstream": emptyFrom,
+            },
+          }),
+        ),
+      );
+      return reply(200, EMPTY, env, {
+        "Cache-Control": `public, max-age=${TTL_EMPTY}`,
+        "x-geocode-cache": "miss",
+        "x-geocode-upstream": emptyFrom,
+        "x-geocode-budget": "ok",
+        "x-geocode-attempts": String(attempts),
+      });
+    }
+
+    // Nothing answered. The app sees what it sees for a desert point - four
+    // nulls - so the form quietly asks the customer to type instead of showing
+    // a failure. The headers are the operator's truth, and it is not cached.
+    return reply(200, EMPTY, env, {
+      "Cache-Control": "no-store",
+      "x-geocode-cache": "miss",
+      "x-geocode-upstream": "none",
+      "x-geocode-budget": budgetState,
+      "x-geocode-attempts": String(attempts),
+    });
   },
 };

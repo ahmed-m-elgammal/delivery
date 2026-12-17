@@ -89,3 +89,57 @@ jobs:
         with:
           name: geocode-worker-smoke
           path: /tmp/geocode.txt
+
+  # A preview deploy for pull requests only: a different worker name, its own
+  # ledger, never the production name. It exists to answer one question that
+  # cannot be answered from a laptop - whether Cloudflare's own network is
+  # allowed to ask Nominatim and Photon for a street, which is the premise the
+  # whole free plan rests on. The answer is recorded, not assumed.
+  preview:
+    if: github.event_name == 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: workers/geocode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: deploy the preview worker, never the production one
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --env preview 2>&1 | tee /tmp/preview-deploy.log
+      - name: ask each upstream from inside Cloudflare, and record the answer
+        env:
+          WORKER_INTERNAL_SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -uo pipefail
+          out=/tmp/geocode-probe.txt
+          : > "$out"
+          url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/preview-deploy.log | head -1)
+          echo "worker: ${url:-unknown}" >> "$out"
+          if [ -z "${url:-}" ]; then echo "no worker url in the deploy log" >> "$out"; cat "$out"; exit 1; fi
+          secret="${WORKER_INTERNAL_SECRET:-}"
+          [ -z "$secret" ] && secret=$(openssl rand -hex 24)
+          printf '%s' "$secret" | npx wrangler secret put SHARED_SECRET --env preview >>"$out" 2>&1
+          for attempt in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -H "x-geocode-key: $secret" "$url/health")
+            echo "readiness attempt $attempt -> HTTP $code" >> "$out"
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          echo "== the probe: one Arish point, every configured upstream" >> "$out"
+          curl -sS -w '\nHTTP %{http_code}\n' --max-time 90 -H "x-geocode-key: $secret" "$url/health?probe=1" >> "$out" 2>&1
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geocode-preview-probe
+          path: /tmp/geocode-probe.txt
