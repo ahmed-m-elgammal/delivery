@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:orders/orders.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:test_harness/test_harness.dart';
 
@@ -39,6 +40,21 @@ void main() {
     });
   });
 
+  testWidgets('the failed price state, English', (tester) async {
+    await pumpCart(
+      tester,
+      const Locale('en'),
+      empty: false,
+      size: phone,
+      quoteSource: const _FailingQuote(),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/checkout_quote_failed_en.png'),
+    );
+  });
+
   testWidgets('the special request sheet, English', (tester) async {
     await capture(tester, const Locale('en'), 'checkout_note_sheet_en', () async {
       await tester.tap(find.text('Special request (optional)'));
@@ -50,4 +66,18 @@ void main() {
       await tester.tap(find.text('طلب خاص (اختياري)'));
     });
   });
+}
+
+
+/// A quote that fails, so the failed-price state can be captured: no total,
+/// the reason, and Place order waiting.
+class _FailingQuote implements CartQuoteSource {
+  const _FailingQuote();
+
+  @override
+  Future<CartQuote> quoteCart({
+    required List<OrderLine> lines,
+    required Fulfilment fulfilment,
+    String? addressId,
+  }) async => throw StateError('offline');
 }

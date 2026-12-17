@@ -33,6 +33,7 @@ Future<void> pumpCart(
   AddressBook? addressBook,
   SupportContacts support = const SupportContacts.none(),
   void Function(Uri link)? onOpenLink,
+  CartQuoteSource? quoteSource,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3.0;
@@ -42,7 +43,7 @@ Future<void> pumpCart(
   final cartRepository = empty
       ? InMemoryCartRepository()
       : InMemoryCartRepository.fixture();
-  final quoteSource = FixtureQuoteSource(cartRepository);
+  final quote = quoteSource ?? FixtureQuoteSource(cartRepository);
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
@@ -61,7 +62,7 @@ Future<void> pumpCart(
           final vm = CartViewModel(
             cartRepository: cartRepository,
             promoRepository: const FakePromoRepository(),
-            quoteSource: quoteSource,
+            quoteSource: quote,
             ordersRepository: failureCode != null
                 ? _CodedFailingOrdersRepository(failureCode)
                 : failPlacement
@@ -77,7 +78,7 @@ Future<void> pumpCart(
         }(),
         cartRepository: cartRepository,
         promoRepository: const FakePromoRepository(),
-        quoteSource: quoteSource,
+        quoteSource: quote,
         ordersRepository: InMemoryOrdersRepository(),
         orderPlacement: placement,
         locationService: locationService,
