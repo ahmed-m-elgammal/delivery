@@ -127,4 +127,11 @@ abstract final class AppDuration {
   /// anything sooner: this copy only lets the screen say so before the tap
   /// instead of after it.
   static const Duration riderRequestCooldown = Duration(hours: 24);
+
+  /// How long the address form waits for the geocoder before it leaves the
+  /// street line to the customer. The geocode worker bounds each of its own
+  /// upstream calls at four seconds, so this is that bound and no more: an
+  /// answer slower than the server's own limit is a request that is not coming
+  /// back, and the form must not sit on it.
+  static const Duration geocodeWait = Duration(seconds: 4);
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:core/core.dart';
 import 'package:http/http.dart' as http;
 
 import '../domain/location_fix.dart';
@@ -20,7 +21,7 @@ const geocodeEndpoint = String.fromEnvironment('GEOCODE_URL');
 class HttpReverseGeocoder implements ReverseGeocoder {
   const HttpReverseGeocoder({
     this.endpoint = geocodeEndpoint,
-    this.timeout = const Duration(seconds: 4),
+    this.timeout = AppDuration.geocodeWait,
     this.client,
   });
 
