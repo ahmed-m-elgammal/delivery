@@ -417,6 +417,51 @@ jobs:
             --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
             | tee ios-release-out.txt
 
+      - name: prove the map address is inside the iOS binary
+        if: inputs.mode == 'release'
+        # The Android lane greps its defines out of libapp.so for the same
+        # reason: a build can be green with MAP_TILES_URL compiled empty, and
+        # then the address picker opens with no map. This is the check that the
+        # define reached the Dart code that ships, on the iOS target.
+        env:
+          TILES: ${{ vars.MAP_TILES_URL }}
+        run: |
+          set -o pipefail
+          IPA=$(ls app/build/ios/ipa/*.ipa | head -1)
+          echo "ipa: $IPA"
+          rm -rf "$RUNNER_TEMP/ipa" && mkdir -p "$RUNNER_TEMP/ipa"
+          unzip -q "$IPA" -d "$RUNNER_TEMP/ipa"
+          DART="$RUNNER_TEMP/ipa/Payload/Runner.app/Frameworks/App.framework/App"
+          if [ ! -f "$DART" ]; then
+            # Not the same finding as "the define is missing": say which one it
+            # is, so a moved file is never reported as a dropped map.
+            echo "::error::no Dart AOT binary at $DART, so this check could not run. The map is unproven here, not proven missing."
+            find "$RUNNER_TEMP/ipa" -maxdepth 4 | head -30
+            exit 1
+          fi
+          ls -l "$DART"
+          HOST="${TILES#https://}"; HOST="${HOST%%/*}"
+          if [ -z "$HOST" ]; then
+            echo "::error::MAP_TILES_URL is empty, so this iOS build carries no map and nothing could be proven. Refusing to call it a map build."
+            exit 1
+          fi
+          if grep -a -q "$HOST" "$DART"; then
+            echo "map tiles host in the iOS Dart code: $HOST" | tee app/ios-map-check.txt
+          else
+            echo "::error::$HOST is not in the iOS Dart code. The define did not reach the build, and the address picker in this IPA has no map." | tee app/ios-map-check.txt
+            exit 1
+          fi
+          if grep -a -q '\.pmtiles' "$DART"; then
+            echo "pmtiles reader strings present in the iOS Dart code" | tee -a app/ios-map-check.txt
+          else
+            echo "::warning::no .pmtiles string in the iOS Dart code; check that the map package is still compiled in" | tee -a app/ios-map-check.txt
+          fi
+          {
+            echo "### map in this iOS build"
+            echo ""
+            cat app/ios-map-check.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: upload the build to App Store Connect
         if: inputs.mode == 'release'
         env:
@@ -479,6 +524,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
+        # always(): the IPA is the deliverable even when a later check refuses
+        # it. A red map check must not take the only iOS binary with it.
+        if: always()
         with:
           name: shorebird-ios-${{ inputs.mode }}-${{ steps.version.outputs.value }}
           path: |
@@ -486,5 +534,6 @@ jobs:
             app/ios-release-out.txt
             app/ios-patch-out.txt
             app/ios-asc-upload.txt
+            app/ios-map-check.txt
           if-no-files-found: warn
           retention-days: 30
