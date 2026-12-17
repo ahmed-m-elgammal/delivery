@@ -67,6 +67,8 @@ jobs:
         # app, and a release lane can go days without running, so this is
         # checked on the pull request instead of on the day of the release.
         run: tools/check_release_defines.sh
+      - name: every shipping lane refuses to build without a map source
+        run: tools/check_map_tiles_define.sh
       - name: no duplicated widgets
         run: python3 tools/check_duplicate_widgets.py
       - name: brand colors pass WCAG AA contrast

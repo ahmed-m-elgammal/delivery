@@ -248,6 +248,40 @@ jobs:
           echo "MENU_PHOTO_BASE_URL=$url" >> "$GITHUB_ENV"
           echo "menu photo gateway: $WORKER (app_env=$APP_ENV, override from $VAR)" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: refuse to build when the map would draw nothing
+        # MAP_TILES_URL is a dart-define, so an empty value is not a build error:
+        # the app compiles its "no map" branch, the address picker opens without a
+        # map, and nothing goes red. That is the same hole MENU_PHOTO_BASE_URL had
+        # before its guard, one variable short, and it is how a release can ship
+        # with no map at all. The source is workers/map-tiles; its address is
+        # https://marketak-map-tiles.<subdomain>.workers.dev/tiles/<name>-<day>.pmtiles
+        # (tools/cf_worker_url.sh prints the host; the day is in the file name,
+        # because a new map is a new day and never an overwrite).
+        env:
+          TILES: ${{ vars.MAP_TILES_URL }}
+        run: |
+          if [ -n "$TILES" ]; then
+            case "$TILES" in
+              https://*.pmtiles) ;;
+              *)
+                echo "::error::MAP_TILES_URL is '$TILES', which is not a pmtiles archive address. The picker reads one archive over HTTP range requests (workers/map-tiles), so it has to look like https://marketak-map-tiles.<subdomain>.workers.dev/tiles/arish-<YYYYMMDD>.pmtiles."
+                exit 1
+                ;;
+            esac
+            # present and well shaped is not enough: ask it for its first bytes,
+            # the way the picker does, so a dead host or the wrong object fails
+            # here instead of on a phone
+            tools/check_map_tiles_url.sh "$TILES"
+            echo "map tiles: $TILES" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "::warning::no map tiles address on this run (a pull request from a fork sees no variables), so this build draws no map in the address picker. It is install-and-look only; every lane that ships refuses to build without it."
+            exit 0
+          fi
+          echo "::error::MAP_TILES_URL resolved to nothing, so this build carries no map and the address picker opens blank with no way to drop a pin. Set the repository variable MAP_TILES_URL to the tiles worker's archive address (https://marketak-map-tiles.<subdomain>.workers.dev/tiles/arish-<YYYYMMDD>.pmtiles; tools/cf_worker_url.sh prints the host and the R2 bucket marketak-map-tiles holds the file name)."
+          exit 1
+
       - name: refuse to build when every item photo would be a placeholder
         run: |
           if [ -n "${MENU_PHOTO_BASE_URL:-}" ]; then
