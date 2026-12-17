@@ -21,6 +21,13 @@
 #
 # The file may be a custom-format dump or a gzipped one; it is gunzipped first
 # when needed.
+#
+# A bare restore of this dump into a plain Postgres, with none of the shims
+# above, still prints about thirty `schema "auth" does not exist` and
+# `publication "supabase_realtime" does not exist` errors. That is the scratch
+# database being bare, not the dump being bad: the verdict is this script's row
+# counts and its exit status, and any transcript that shows those errors without
+# this script's output has not established anything either way.
 set -euo pipefail
 
 dump="${1:?usage: verify_dump_supabase.sh <dump-file>}"
