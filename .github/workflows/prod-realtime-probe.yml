@@ -1,0 +1,45 @@
+name: production realtime probe
+# One-shot, bounded proof that production's database changes reach Realtime.
+# Touches ONE column on ONE already-finished seeded order and restores it in
+# the same run; inserts nothing. See tools/prod_realtime_probe.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type STREAM-PROBE-PRODUCTION to run against production'
+        required: true
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: inputs.confirm == 'STREAM-PROBE-PRODUCTION'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+      SUPABASE_PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+      SUPABASE_PROD_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PROD_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: hold an anonymous realtime subscription open
+        working-directory: ${{ github.workspace }}
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install --no-audit --no-fund @supabase/supabase-js@2 >/dev/null 2>&1
+          PROBE_MS=60000 node tools/prod_realtime_probe.mjs > /tmp/rt.log 2>&1 &
+          echo $! > /tmp/rt.pid
+          for i in $(seq 1 20); do grep -q STATUS /tmp/rt.log && break; sleep 1; done
+          echo "subscription: $(grep -m1 STATUS /tmp/rt.log || echo 'no status yet')"
+      - name: touch and restore one seeded order
+        run: tools/prod_realtime_probe.sh 2>&1 | tee /tmp/probe.log
+      - name: report the subscription side
+        if: always()
+        run: |
+          echo "== realtime client log"; cat /tmp/rt.log
+          kill "$(cat /tmp/rt.pid)" 2>/dev/null || true
+          { echo '### production realtime probe'; echo '```'; cat /tmp/probe.log 2>/dev/null; echo; cat /tmp/rt.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
