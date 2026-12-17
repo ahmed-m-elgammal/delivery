@@ -78,7 +78,7 @@ class _PromoCarouselState extends State<PromoCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: AppSize.promoCard,
+          height: AppSize.promoCardFor(context),
           child: Listener(
             // a finger down pauses the auto-advance whether it turns
             // into a drag or a tap; lifting starts it again
