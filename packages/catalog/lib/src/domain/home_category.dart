@@ -1,35 +1,44 @@
+import 'search_text.dart';
 import 'vendor.dart';
 
-/// The browse tiles on the home screen: the four vendor types merged into
-/// two (Ali 84150019, point 2: "If Store, Supermarket and Market overlap in
-/// v1, merge them").
-///
-/// A tile is a group of backend `vendor_types.code` values, not one row of
-/// that table. The old tiles switched on the plural fixture ids, so no real
-/// (singular) type code ever matched and every tile drew the same fallback
-/// icon.
+/// Home browse combines the existing vendor groups with a few catalogue
+/// categories that have approved artwork. Each uses the vendor's own type
+/// code or the active menu category names carried by its catalogue card.
 enum HomeCategory {
-  /// Ready food: the `restaurant` type.
-  restaurants(['restaurant']),
+  restaurants(typeCodes: ['restaurant']),
+  market(typeCodes: ['market', 'supermarket', 'store']),
+  pizza(menuNames: ['pizza', 'بيتزا']),
+  crepes(menuNames: ['crepes', 'crepes and rolls', 'كريب', 'كريب ورول']),
+  fattah(
+    menuNames: ['fattah', 'family fattah', 'فتة', 'الفتات', 'الفتات العائلى'],
+  ),
+  starters(menuNames: ['starters', 'مقبلات', 'المقبلات']);
 
-  /// Groceries and household: market, supermarket and store in one tile.
-  market(['market', 'supermarket', 'store']);
+  const HomeCategory({this.typeCodes = const [], this.menuNames = const []});
 
-  const HomeCategory(this.typeCodes);
-
-  /// The `vendor_types.code` values this tile lists.
+  /// Backend `vendor_types.code` values for the two broad groups.
   final List<String> typeCodes;
 
-  /// True when [vendor] is one of this tile's types.
-  bool covers(Vendor vendor) => typeCodes.contains(vendor.typeCode);
+  /// Exact names for the same menu category in either supported language.
+  /// Keep known catalogue variants together without matching unrelated items,
+  /// e.g. "Pizza sandwiches" cannot make a vendor a Pizza result by itself.
+  final List<String> menuNames;
 
-  /// The tiles to draw for [vendors], in the agreed order. A tile appears
-  /// only while it has a vendor a customer can order from right now (open
-  /// or busy); a tile whose vendors are all closed is a dead end and stays
-  /// off the screen (Ali 84150019, point 4).
-  static List<HomeCategory> tilesFor(List<Vendor> vendors) => [
-    for (final category in values)
-      if (vendors.any((vendor) => !vendor.isClosed && category.covers(vendor)))
-        category,
-  ];
+  /// True when the vendor belongs to this category, even if currently closed.
+  bool covers(Vendor vendor) {
+    if (typeCodes.isNotEmpty) return typeCodes.contains(vendor.typeCode);
+    final labels = {...vendor.categoriesEn, ...vendor.categoriesAr};
+    final keys = labels.map((label) => searchNorm(label.trim())).toSet();
+    return menuNames.any((name) => keys.contains(searchNorm(name)));
+  }
+
+  /// An entry only shows if at least one vendor is open or busy, preserving
+  /// Home's existing rule that a category must have somewhere real to browse.
+  static List<HomeCategory> tilesFor(List<Vendor> vendors) {
+    final open = vendors.where((vendor) => !vendor.isClosed);
+    return [
+      for (final category in values)
+        if (open.any(category.covers)) category,
+    ];
+  }
 }

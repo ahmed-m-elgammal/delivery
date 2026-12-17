@@ -55,6 +55,17 @@ void main() {
         ),
         tester.element(find.byType(Navigator)),
       );
+      // The standard demo has the two vendor groups. Decode their bundled
+      // variants at this view's DPR before capturing the row.
+      for (final category in [HomeCategory.restaurants, HomeCategory.market]) {
+        await precacheImage(
+          AssetImage(
+            'assets/categories/${category.name}.png',
+            package: 'shared_ui',
+          ),
+          tester.element(find.byType(Navigator)),
+        );
+      }
       // fixture repository resolves after AppDuration.medium
       await Future<void>.delayed(const Duration(seconds: 1));
       await tester.pump();

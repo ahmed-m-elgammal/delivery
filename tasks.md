@@ -153,8 +153,9 @@ screens call.
   (`0037`, `0156`, `0175`), and the server fee engine for distance.
 - [x] 1.6 Home. **built.** Address header with the cart icon and its badge, a
   search bar, one hero card (live order, then the last order, then a promo), the
-  promo carousel, two browse tiles (restaurants; market, supermarket and store
-  together), then Popular near you, New vendors and Open now. Closed vendors are
+  promo carousel, a photo strip (Restaurants, the merged Market group, and
+  available catalogue matches for Pizza, Crepes, Fattah or Starters), then
+  Popular near you, New vendors and Open now. Closed vendors are
   dimmed with the time they open.
 - [x] 1.7 Search. **built.** `0078` searches dishes and vendor names in Arabic
   and English, with an open-now switch and a two letter minimum. Before the

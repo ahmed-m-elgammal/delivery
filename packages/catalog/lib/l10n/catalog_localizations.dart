@@ -260,6 +260,30 @@ abstract class CatalogLocalizations {
   /// **'Groceries, home'**
   String get categoryMarketSubtitle;
 
+  /// No description provided for @categoryPizza.
+  ///
+  /// In en, this message translates to:
+  /// **'Pizza'**
+  String get categoryPizza;
+
+  /// No description provided for @categoryCrepes.
+  ///
+  /// In en, this message translates to:
+  /// **'Crepes'**
+  String get categoryCrepes;
+
+  /// No description provided for @categoryFattah.
+  ///
+  /// In en, this message translates to:
+  /// **'Fattah'**
+  String get categoryFattah;
+
+  /// No description provided for @categoryStarters.
+  ///
+  /// In en, this message translates to:
+  /// **'Starters'**
+  String get categoryStarters;
+
   /// No description provided for @vendorFeeValue.
   ///
   /// In en, this message translates to:

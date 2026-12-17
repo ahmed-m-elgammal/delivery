@@ -15,6 +15,7 @@ dependencies:
   flutter_cache_manager: ^3.4.1
 flutter:
   assets:
+    - assets/categories/
     - assets/brand/
     - assets/lottie/
 

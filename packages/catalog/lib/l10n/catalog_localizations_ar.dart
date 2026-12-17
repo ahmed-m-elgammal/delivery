@@ -101,6 +101,18 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get categoryMarketSubtitle => 'بقالة واحتياجات';
 
   @override
+  String get categoryPizza => 'بيتزا';
+
+  @override
+  String get categoryCrepes => 'كريب';
+
+  @override
+  String get categoryFattah => 'فتة';
+
+  @override
+  String get categoryStarters => 'مقبلات';
+
+  @override
   String vendorFeeValue(Object fee, Object currency) {
     return '$fee $currency';
   }

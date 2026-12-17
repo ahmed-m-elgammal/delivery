@@ -191,6 +191,9 @@ abstract final class AppSize {
   /// Home: side of the icon tile inside a category tile.
   static const double categoryIcon = 40;
 
+  /// Home: logical side of a category photo (168 physical px at 3x).
+  static const double categoryPhoto = 56;
+
   /// Vendor page: cover photo height.
   static const double vendorCover = 200;
 
