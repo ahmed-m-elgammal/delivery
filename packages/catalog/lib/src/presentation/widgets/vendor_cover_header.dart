@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
+import '../../../l10n/catalog_localizations.dart';
 import '../../domain/cart_repository.dart';
 import '../../domain/vendor_branding.dart';
 
@@ -72,13 +73,12 @@ class VendorCoverHeader extends StatelessWidget {
                         background: AppColors.surface,
                       ),
                       const Spacer(),
-                      ValueListenableBuilder<CartSnapshot>(
-                        valueListenable: cart,
-                        builder: (context, snapshot, _) => AppCartButton(
-                          count: snapshot.itemCount,
-                          onTap: onViewCart ?? () {},
-                          background: AppColors.surface,
-                        ),
+                      AppCartButton.listening(
+                        source: cart,
+                        countOf: (snapshot) => snapshot.itemCount,
+                        onTap: onViewCart,
+                        tooltip: CatalogLocalizations.of(context).viewCart,
+                        background: AppColors.surface,
                       ),
                     ],
                   ),

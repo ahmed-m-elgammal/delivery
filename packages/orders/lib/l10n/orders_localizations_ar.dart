@@ -112,6 +112,15 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get emptyOrdersMessage => 'طلباتك هتظهر هنا';
 
   @override
+  String get filteredEmptyTitle => 'مفيش طلبات مطابقة';
+
+  @override
+  String get filteredEmptyMessage => 'جرّب فلتر تاني.';
+
+  @override
+  String get filteredEmptyAction => 'اعرض كل الطلبات';
+
+  @override
   String get emptyOrdersAction => 'اطلب أول أوردر';
 
   @override

@@ -112,6 +112,15 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get emptyOrdersMessage => 'Your orders will show up here';
 
   @override
+  String get filteredEmptyTitle => 'No matching orders';
+
+  @override
+  String get filteredEmptyMessage => 'Try a different filter.';
+
+  @override
+  String get filteredEmptyAction => 'Show all orders';
+
+  @override
   String get emptyOrdersAction => 'Make your first order';
 
   @override

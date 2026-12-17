@@ -43,7 +43,7 @@ void main() {
             repository: const FakeCatalogRepository(),
             ordersRepository: InMemoryOrdersRepository(),
             // the real app wires this; the preview must show the action
-            onOrderAgain: (_) {},
+            onOrderAgain: (_, _) {},
           ),
         ),
       );
@@ -102,18 +102,20 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: CatalogLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SafeArea(
-              child: OrdersBody(
-                viewModel: OrdersViewModel(
-                  repository: _EmptyOrdersRepository(),
-                ),
-                onBrowse: () {},
-              ),
-            ),
+          home: HomeScreen(
+            repository: const FakeCatalogRepository(),
+            ordersRepository: _EmptyOrdersRepository(),
           ),
         ),
       );
+      await precacheImage(
+        const AssetImage('assets/brand/marketak_icon.png', package: 'shared_ui'),
+        tester.element(find.byType(Navigator)),
+      );
+      final tab = CatalogLocalizations.of(tester.element(find.byType(HomeScreen))).navOrders;
+      await tester.tap(find.text(tab));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       await Future<void>.delayed(const Duration(seconds: 1));
       await tester.pump();
       await tester.pump();

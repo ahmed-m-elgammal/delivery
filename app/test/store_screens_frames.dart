@@ -18,7 +18,7 @@ Widget homeScreen(Locale locale) => MaterialApp(
     cartRepository: InMemoryCartRepository.fixture(),
     onTrackOrder: () {},
     onViewCart: () {},
-    onOrderAgain: (_) {},
+    onOrderAgain: (_, _) {},
   ),
 );
 
@@ -145,7 +145,7 @@ Widget ordersScreen(Locale locale) => MaterialApp(
     repository: const _NoPromoRepository(FakeCatalogRepository()),
     ordersRepository: InMemoryOrdersRepository(),
     cartRepository: InMemoryCartRepository.fixture(),
-    onOrderAgain: (_) {},
+    onOrderAgain: (_, _) {},
     onTrackOrder: () {},
   ),
 );

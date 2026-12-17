@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state_art.dart';
@@ -10,6 +11,7 @@ class AppEmptyState extends StatelessWidget {
     required this.title,
     this.art = AppStateArt.empty,
     this.message,
+    this.icon,
     this.actionLabel,
     this.onAction,
     this.primaryAction = false,
@@ -19,6 +21,9 @@ class AppEmptyState extends StatelessWidget {
   final String title;
   final AppStateArt art;
   final String? message;
+
+  /// Optional decorative icon in place of the default empty-state art.
+  final IconData? icon;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -32,6 +37,15 @@ class AppEmptyState extends StatelessWidget {
     return StateScreenBase(
       title: title,
       art: art,
+      leading: icon == null
+          ? null
+          : ExcludeSemantics(
+              child: Icon(
+                icon,
+                size: AppIconSize.stateScreen,
+                color: AppColors.textSecondary,
+              ),
+            ),
       message: message,
       actionLabel: actionLabel,
       onAction: onAction,

@@ -5,6 +5,7 @@ class AppTextField extends StatelessWidget {
   const AppTextField({
     required this.label,
     this.controller,
+    this.focusNode,
     this.keyboardType,
     this.obscureText = false,
     this.enabled = true,
@@ -21,6 +22,7 @@ class AppTextField extends StatelessWidget {
   /// Already-localized label.
   final String label;
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final TextInputType? keyboardType;
   final bool obscureText;
 
@@ -61,6 +63,7 @@ class AppTextField extends StatelessWidget {
     return TextField(
       enabled: enabled,
       controller: controller,
+      focusNode: focusNode,
       keyboardType: keyboardType,
       obscureText: obscureText,
       maxLines: maxLines,

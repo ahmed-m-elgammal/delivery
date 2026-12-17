@@ -22,6 +22,8 @@ class OrdersViewModel extends ChangeNotifier {
   bool _failed = false;
   bool _offline = false;
   bool _disposed = false;
+  bool _reading = false;
+  int _readTicket = 0;
 
   @override
   void dispose() {
@@ -44,6 +46,15 @@ class OrdersViewModel extends ChangeNotifier {
   /// True when the last failure was a connection failure, so the screen
   /// shows the offline state instead of the generic error (tasks 5.21).
   bool get offline => _offline;
+
+  /// Only a successful unfiltered read can establish a truly empty history.
+  bool get isEmpty =>
+      _data != null && _data!.activeOrder == null && _data!.pastOrders.isEmpty;
+
+  /// Keep a previously empty history out of the tree during a re-read.
+  bool get waitingForContent => _data == null || (_reading && isEmpty);
+
+  bool get noFilterMatches => activeOrder == null && pastOrders.isEmpty;
 
   /// Active filter chip.
   OrdersFilter get filter => _filter;
@@ -68,33 +79,36 @@ class OrdersViewModel extends ChangeNotifier {
   }
 
   Future<void> _refetch() async {
-    try {
-      _data = await _repository.fetchOrders();
-      _failed = false;
-    } catch (error) {
-      _failed = true;
-      _offline = isOfflineFailure(error);
-    }
-    _emit();
+    await _read(keepVisibleOrdersOnFailure: false);
   }
 
-  /// Pull to refresh: re-read the orders in place. Returns false when the
-  /// read failed, so the view can say so once; a failure on a tab that
-  /// already shows orders leaves them on screen.
-  Future<bool> refresh() async {
+  /// Pull to refresh: re-read the orders in place. If it fails, keep
+  /// any previously visible orders and let the caller say what happened.
+  Future<bool> refresh() => _read(keepVisibleOrdersOnFailure: true);
+
+  Future<bool> _read({required bool keepVisibleOrdersOnFailure}) async {
+    final ticket = ++_readTicket;
+    _reading = true;
+    if (isEmpty) _emit();
     try {
-      _data = await _repository.fetchOrders();
+      final data = await _repository.fetchOrders();
+      if (ticket != _readTicket) return true;
+      _data = data;
       _failed = false;
       _offline = false;
-      _emit();
       return true;
     } catch (error) {
-      if (_data == null) {
+      if (ticket != _readTicket) return true;
+      if (!keepVisibleOrdersOnFailure || _data == null || isEmpty) {
         _failed = true;
         _offline = isOfflineFailure(error);
-        _emit();
       }
       return false;
+    } finally {
+      if (ticket == _readTicket) {
+        _reading = false;
+        _emit();
+      }
     }
   }
 

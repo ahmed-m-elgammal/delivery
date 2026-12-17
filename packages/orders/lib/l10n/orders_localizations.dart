@@ -249,6 +249,24 @@ abstract class OrdersLocalizations {
   /// **'Your orders will show up here'**
   String get emptyOrdersMessage;
 
+  /// No description provided for @filteredEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching orders'**
+  String get filteredEmptyTitle;
+
+  /// No description provided for @filteredEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different filter.'**
+  String get filteredEmptyMessage;
+
+  /// No description provided for @filteredEmptyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all orders'**
+  String get filteredEmptyAction;
+
   /// Orders empty state action, routes to home
   ///
   /// In en, this message translates to:

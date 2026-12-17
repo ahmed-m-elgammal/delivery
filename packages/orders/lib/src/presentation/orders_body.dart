@@ -91,7 +91,6 @@ class _OrdersBodyState extends State<OrdersBody> {
     return ListenableBuilder(
       listenable: _vm,
       builder: (context, _) {
-        final data = _vm.data;
         if (_vm.failed) {
           return AppErrorState(
             message: _vm.offline ? l10n.offlineError : l10n.loadError,
@@ -101,7 +100,7 @@ class _OrdersBodyState extends State<OrdersBody> {
           );
         }
         return AppSkeletonGate(
-          loading: data == null,
+          loading: _vm.waitingForContent,
           skeleton: const OrdersSkeleton(),
           builder: (context) => _loaded(context, l10n),
         );
@@ -117,12 +116,14 @@ class _OrdersBodyState extends State<OrdersBody> {
     ];
     final activeOrder = _vm.activeOrder;
     final pastOrders = _vm.pastOrders;
-    if (activeOrder == null && pastOrders.isEmpty) {
+    if (_vm.isEmpty) {
       return AppEmptyState(
+        icon: Icons.receipt_long_outlined,
         title: l10n.emptyOrdersTitle,
         message: l10n.emptyOrdersMessage,
         actionLabel: l10n.emptyOrdersAction,
         onAction: widget.onBrowse,
+        primaryAction: true,
       );
     }
     // capped centered column on tablets (Ali 52780749)
@@ -140,19 +141,22 @@ class _OrdersBodyState extends State<OrdersBody> {
                   ?.copyWith(fontWeight: AppFontWeights.emphasis),
             ),
             const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                for (final (filter, label) in filters) ...[
-                  AppChip(
-                    label: label,
-                    selected: _vm.filter == filter,
-                    onSelected: (_) => _vm.selectFilter(filter),
-                  ),
-                  if (filter != filters.last.$1)
-                    const SizedBox(width: AppSpacing.sm),
-                ],
-              ],
+            AppChipRow(
+              labels: [for (final (_, label) in filters) label],
+              selectedIndex: filters.indexWhere(
+                (entry) => entry.$1 == _vm.filter,
+              ),
+              onSelected: (index) => _vm.selectFilter(filters[index].$1),
             ),
+            if (_vm.noFilterMatches)
+              AppEmptyState(
+                icon: Icons.receipt_long_outlined,
+                title: l10n.filteredEmptyTitle,
+                message: l10n.filteredEmptyMessage,
+                actionLabel: l10n.filteredEmptyAction,
+                onAction: () => _vm.selectFilter(OrdersFilter.all),
+                primaryAction: true,
+              ),
             if (activeOrder != null) ...[
               const SizedBox(height: AppSpacing.md),
               ActiveOrderCard(

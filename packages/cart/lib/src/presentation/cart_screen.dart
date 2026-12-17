@@ -63,9 +63,7 @@ class CartScreen extends StatefulWidget {
   /// root (same single-instance rule as the cart repository).
   final OrdersRepository ordersRepository;
 
-  /// The live menu the cart re-reads when it opens, so the prices and the
-  /// delivery fee on screen are the ones the server will charge. Null on a
-  /// build without a backend.
+  /// The live menu re-read on open; null without a backend.
   final CatalogRepository? catalog;
 
   /// Who prices the fee the cart shows (0079); null on a build without one.
@@ -232,7 +230,10 @@ class _CartScreenState extends State<CartScreen> {
             );
           }
           if (_viewModel.isEmpty) {
+            if (_viewModel.refreshing) return const Center(child: AppSpinner());
             return AppEmptyState(
+              icon: Icons.shopping_cart_outlined,
+              primaryAction: true,
               title: l10n.emptyCartTitle,
               message: l10n.emptyCartMessage,
               actionLabel: l10n.browseVendors,
@@ -272,9 +273,7 @@ class _CartScreenState extends State<CartScreen> {
                         _viewModel.selectedAddress?.line ?? widget.addressLine,
                     addressLabel: _viewModel.selectedAddress?.label,
                     etaLine: widget.etaLine,
-                    onChange: _viewModel.canPickAddress
-                        ? _changeAddress
-                        : null,
+                    onChange: _viewModel.canPickAddress ? _changeAddress : null,
                   ),
                 const SizedBox(height: AppSpacing.md),
                 const SizedBox(height: AppSpacing.lg),
@@ -322,7 +321,8 @@ class _CartScreenState extends State<CartScreen> {
                   actions: CheckoutActions(
                     totalPiasters: _viewModel.totalPiasters,
                     placing: _viewModel.placing,
-                    refreshing: _viewModel.refreshing || _viewModel.quoteReading,
+                    refreshing:
+                        _viewModel.refreshing || _viewModel.quoteReading,
                     linesChanged: _viewModel.linesChanged,
                     failed: _viewModel.placementFailed,
                     failureCode: _viewModel.placementFailureCode,

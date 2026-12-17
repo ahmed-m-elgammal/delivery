@@ -108,15 +108,18 @@
   "@searchPromptTitle": {
     "description": "Dish search screen."
   },
-  "searchPromptMessage": "اكتب اسم طبق أو مطعم بالعربية أو الإنجليزية.",
+  "searchPromptMessage": "اكتب اسم طبق أو محل، أو دوس على قسم فوق.",
   "@searchPromptMessage": {
     "description": "Dish search screen."
   },
-  "searchNoResultsTitle": "لا توجد نتائج",
+  "searchPromptWithoutCategories": "اكتب اسم طبق أو محل.",
+  "searchTypeAction": "اكتب هنا",
+  "searchAgain": "بحث جديد",
+  "searchNoResultsTitle": "مفيش نتائج",
   "@searchNoResultsTitle": {
     "description": "Dish search screen."
   },
-  "searchNoResultsMessage": "جرّب كلمة أخرى، أو أوقف «مفتوح الآن».",
+  "searchNoResultsMessage": "جرّب كلمة تانية، أو اقفل «مفتوح الآن».",
   "@searchNoResultsMessage": {
     "description": "Dish search screen."
   },

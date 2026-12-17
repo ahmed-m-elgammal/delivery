@@ -58,7 +58,6 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final live = cart;
     return Row(
       children: [
         ClipRRect(
@@ -81,13 +80,15 @@ class HomeHeader extends StatelessWidget {
               color: AppColors.textPrimary,
             ),
           ),
-        if (live == null)
-          _cartButton(cartItemCount)
-        else
-          ValueListenableBuilder<CartSnapshot>(
-            valueListenable: live,
-            builder: (context, snapshot, _) => _cartButton(snapshot.itemCount),
-          ),
+        AppCartButton.listening(
+          source: cart,
+          countOf: (snapshot) => snapshot.itemCount,
+          fallbackCount: cartItemCount,
+          onTap: onCartTap,
+          tooltip: l10n.viewCart,
+          foreground: AppColors.textPrimary,
+          iconSize: AppIconSize.headerAction,
+        ),
       ],
     );
   }
@@ -150,11 +151,4 @@ class HomeHeader extends StatelessWidget {
       ),
     );
   }
-
-  Widget _cartButton(int count) => AppCartButton(
-    count: count,
-    onTap: onCartTap ?? () {},
-    foreground: AppColors.textPrimary,
-    iconSize: AppIconSize.headerAction,
-  );
 }

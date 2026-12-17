@@ -112,13 +112,73 @@ Widget customerHome(
   required bool isGuest,
   required CustomerHomeWiring w,
 }) {
-  void signIn() =>
+  Future<void> signIn() =>
       Navigator.of(homeContext)
           .pushReplacement(AppPageRoute<void>(builder: (_) => w.login()));
   void trackOrder() =>
       Navigator.of(homeContext)
           .push(AppPageRoute<void>(builder: (_) => w.tracking()));
-  HomeScreen? homeRef;
+  var cartOpening = false;
+  Future<void> openCart({VoidCallback? onBrowse}) async {
+    if (cartOpening) return;
+    cartOpening = true;
+    try {
+      // Ali 52467270: every cart entry routes guests to
+      // sign-in first
+      if (isGuest) {
+        await signIn();
+        return;
+      }
+      final l10n = AppLocalizations.of(homeContext);
+      // a configured build shows the address the order goes to
+      final addressLine = w.orderPlacement == null
+          ? l10n.checkoutAddressLine
+          : await defaultAddressLine(w.addresses) ?? l10n.checkoutNoAddress;
+      if (!homeContext.mounted) return;
+      await Navigator.of(homeContext).push(
+        AppPageRoute<void>(
+          builder: (cartContext) => CartScreen(
+            cartRepository: w.cart,
+            promoRepository: w.promo,
+            ordersRepository: w.orders,
+            catalog: w.catalog,
+            quoteSource: w.orderPlacement is CartQuoteSource
+                ? w.orderPlacement as CartQuoteSource
+                : null,
+            orderPlacement: w.orderPlacement,
+            addressBook: w.orderPlacement is AddressBook
+                ? w.orderPlacement as AddressBook
+                : null,
+            locationService: w.orderPlacement == null
+                ? null
+                : const GeolocatorLocationService(),
+            onBrowseVendors: onBrowse == null
+                ? null
+                : () {
+                    onBrowse();
+                    Navigator.of(cartContext).pop();
+                  },
+            initialPromoCode: takePendingPromoCode(),
+            addressLine: addressLine,
+            support: (contacts: w.support, open: w.onOpenLink),
+            etaLine: serviceAreaLine(
+              w.serviceArea,
+              Localizations.localeOf(homeContext).languageCode,
+              AppLocalizations.of(homeContext),
+            ),
+            // replace the cart so Back from tracking lands
+            // on home, not on an empty cart
+            onTrackOrder: () => Navigator.of(
+              cartContext,
+            ).pushReplacement(AppPageRoute<void>(builder: (_) => w.tracking())),
+          ),
+        ),
+      );
+    } finally {
+      cartOpening = false;
+    }
+  }
+
   final home = HomeScreen(
     repository: w.catalog,
     dishSearchRepository: w.dishSearch,
@@ -146,7 +206,7 @@ Widget customerHome(
       onOpenPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
       version: appVersion,
     ),
-    onOrderAgain: (order) async {
+    onOrderAgain: (order, openBrowse) async {
       final result = await ReorderUseCase(
         catalog: w.catalog,
         cart: w.cart,
@@ -162,7 +222,7 @@ Widget customerHome(
             .showSnackBar(SnackBar(content: Text(told)));
       }
       if (result.isEmpty) return;
-      homeRef?.onViewCart?.call();
+      await openCart(onBrowse: openBrowse);
     },
     offerPopup: w.offerPopup,
     // the Order history subtitle needs the customer's newest past order; the
@@ -197,55 +257,8 @@ Widget customerHome(
         },
       ),
     ),
-    onViewCart: () async {
-      // Ali 52467270: every cart entry routes guests to
-      // sign-in first
-      if (isGuest) {
-        signIn();
-        return;
-      }
-      final l10n = AppLocalizations.of(homeContext);
-      // a configured build shows the address the order goes to
-      final addressLine = w.orderPlacement == null
-          ? l10n.checkoutAddressLine
-          : await defaultAddressLine(w.addresses) ?? l10n.checkoutNoAddress;
-      if (!homeContext.mounted) return;
-      Navigator.of(homeContext).push(
-        AppPageRoute<void>(
-          builder: (cartContext) => CartScreen(
-            cartRepository: w.cart,
-            promoRepository: w.promo,
-            ordersRepository: w.orders,
-            catalog: w.catalog,
-            quoteSource: w.orderPlacement is CartQuoteSource
-                ? w.orderPlacement as CartQuoteSource
-                : null,
-            orderPlacement: w.orderPlacement,
-            addressBook: w.orderPlacement is AddressBook
-                ? w.orderPlacement as AddressBook
-                : null,
-            locationService: w.orderPlacement == null
-                ? null
-                : const GeolocatorLocationService(),
-            initialPromoCode: takePendingPromoCode(),
-            addressLine: addressLine,
-            support: (contacts: w.support, open: w.onOpenLink),
-            etaLine: serviceAreaLine(
-              w.serviceArea,
-              Localizations.localeOf(homeContext).languageCode,
-              AppLocalizations.of(homeContext),
-            ),
-            // replace the cart so Back from tracking lands
-            // on home, not on an empty cart
-            onTrackOrder: () => Navigator.of(
-              cartContext,
-            ).pushReplacement(AppPageRoute<void>(builder: (_) => w.tracking())),
-          ),
-        ),
-      );
-    },
+    onViewCart: openCart,
   );
-  homeRef = home;
   return PushHost(service: w.push, onOpenOrder: w.onOpenOrder, child: home);
 }
 
