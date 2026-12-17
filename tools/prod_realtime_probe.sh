@@ -24,6 +24,7 @@ q() { psql "$CONN" -X -q -t -A -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -c "$1";
 say() { echo "---- $*"; }
 
 say "baseline"
+q "select 'orders: ' || count(*)::text || ' rows, statuses: ' || coalesce(string_agg(distinct coalesce(derived_status,'null'), ','),'-') from public.orders" || true
 q "select 'wal_lsn=' || pg_current_wal_lsn()"
 q "select 'slot ' || slot_name || ' active=' || active || ' confirmed_flush=' || coalesce(confirmed_flush_lsn::text,'-') from pg_replication_slots order by slot_name" || echo "slot read failed"
 q "select 'walsender ' || application_name || ' ' || state from pg_stat_replication" || true
