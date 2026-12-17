@@ -40,6 +40,9 @@ jobs:
           echo $! > /tmp/rt.pid
           for i in $(seq 1 20); do grep -q STATUS /tmp/rt.log && break; sleep 1; done
           echo "subscription: $(grep -m1 STATUS /tmp/rt.log || echo 'no status yet')"
+          # write only once the replication listener says it is listening
+          for i in $(seq 1 30); do grep -q READY /tmp/rt.log && break; sleep 1; done
+          if grep -q READY /tmp/rt.log; then echo "readiness: postgres_changes system message"; else echo "readiness: none within 30s, using the documented fallback delay"; fi
       - name: touch and restore one seeded order
         run: tools/prod_realtime_probe.sh 2>&1 | tee /tmp/probe.log
       - name: report the subscription side
