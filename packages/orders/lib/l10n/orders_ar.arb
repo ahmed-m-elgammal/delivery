@@ -74,6 +74,10 @@
   "@paymentCashOnDelivery": {
     "description": "Payment method label"
   },
+  "orderNoteLabel": "ملاحظتك",
+  "@orderNoteLabel": {
+    "description": "Label over the note the customer wrote on their order, shown back on the tracking screen"
+  },
   "trackingTitle": "طلب رقم {orderId}",
   "helpLabel": "مساعدة",
   "estimatedTimeLabel": "الوقت المتوقع",

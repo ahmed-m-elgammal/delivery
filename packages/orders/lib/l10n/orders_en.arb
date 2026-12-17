@@ -220,6 +220,10 @@
   "@paymentCashOnDelivery": {
     "description": "Payment method label"
   },
+  "orderNoteLabel": "Your note",
+  "@orderNoteLabel": {
+    "description": "Label over the note the customer wrote on their order, shown back on the tracking screen"
+  },
   "trackingTitle": "Order #{orderId}",
   "@trackingTitle": {
     "description": "Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).",

@@ -150,6 +150,9 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get paymentCashOnDelivery => 'الدفع عند الاستلام';
 
   @override
+  @override
+  String get orderNoteLabel => 'ملاحظتك';
+
   String trackingTitle(String orderId) {
     return 'طلب رقم $orderId';
   }

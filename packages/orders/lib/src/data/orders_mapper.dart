@@ -167,9 +167,10 @@ abstract final class OrdersMapper {
     );
   }
 
-  /// The admin's cancel reason, or null when none was given. Free text the
-  /// backend stores as typed (`orders.cancel_reason`); a blank string is no
-  /// reason, so the card does not print an empty line.
+  /// A free-text field the backend stores as typed - the admin's cancel reason
+  /// (`orders.cancel_reason`) or the customer's own note (`orders.note`, 0232) -
+  /// or null when none was given. A blank string is nothing, so no screen
+  /// prints an empty line.
   static String? _reason(Object? value) {
     if (value is! String) return null;
     final reason = value.trim();
@@ -221,6 +222,8 @@ abstract final class OrdersMapper {
       vendorCount: parts.length,
       itemCount: _itemCount(parts),
       totalPiasters: _piasters(order['total_payable']),
+      // the customer's own note (0232), blank read as none
+      note: _reason(order['note']),
       parts: [
         for (final part in parts)
           OrderPartTracking(
