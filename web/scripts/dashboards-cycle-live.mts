@@ -83,11 +83,30 @@ async function serviceClient(): Promise<{ client: SupabaseClient | null; why: st
 function watch(client: SupabaseClient, table: string, column?: string, value?: string) {
   const events: LiveEvent[] = [];
   const statuses: string[] = [];
+  // Why we decided the channel was ready. SUBSCRIBED only means the socket
+  // joined; Supabase documents a gap between that and the backend's replication
+  // listener actually streaming, and a write made inside the gap is lost
+  // (Postgres Changes troubleshooting, step 6). The readiness signal is the
+  // system message carrying extension 'postgres_changes' and status 'ok'; it is
+  // not formally documented yet, so a fixed delay after SUBSCRIBED stays as the
+  // fallback the same page offers.
+  const readiness: string[] = [];
+  let settled = false;
   let markReady: () => void = () => {};
   const ready = new Promise<void>((resolve) => {
     markReady = resolve;
   });
-  const channel = client
+  const fire = (why: string) => {
+    if (settled) return;
+    settled = true;
+    readiness.push(why);
+    markReady();
+  };
+  type SystemListener = {
+    on: (type: 'system', filter: Record<string, never>, cb: (payload: unknown) => void) => SystemListener;
+    subscribe: (cb: (status: string) => void) => SystemListener;
+  };
+  const listening = client
     .channel(`e2e-live:${table}:${value ?? 'all'}`)
     .on(
       'postgres_changes',
@@ -100,14 +119,24 @@ function watch(client: SupabaseClient, table: string, column?: string, value?: s
       (payload) => {
         events.push({ type: payload.eventType, row: (payload.new ?? {}) as Record<string, unknown> });
       },
-    )
+    ) as unknown as SystemListener;
+  const channel = listening
+    .on('system', {}, (payload) => {
+      const message = payload as { extension?: string; status?: string };
+      if (message.extension === 'postgres_changes' && message.status === 'ok') {
+        fire('system message: postgres_changes listening');
+      }
+    })
     .subscribe((status) => {
       statuses.push(status);
-      if (status === 'SUBSCRIBED') markReady();
+      if (status === 'SUBSCRIBED') {
+        setTimeout(() => fire('SUBSCRIBED + 1000ms fallback'), 1000);
+      }
     });
   return {
     events,
     statuses,
+    readiness,
     ready,
     stop: () => {
       void client.removeChannel(channel);
@@ -202,7 +231,7 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
   boardWatch.stop();
   boardWatchAll.stop();
   customerWatch?.stop();
-  const statusText = `filtered channel ${boardWatch.statuses.join('/') || 'no status'}, unfiltered ${boardWatchAll.statuses.join('/') || 'no status'}, customer channel ${customerWatch?.statuses.join('/') || 'not opened'}`;
+  const statusText = `filtered channel ${boardWatch.statuses.join('/') || 'no status'} (ready: ${boardWatch.readiness.join(', ') || 'never'}), unfiltered ${boardWatchAll.statuses.join('/') || 'no status'} (ready: ${boardWatchAll.readiness.join(', ') || 'never'}), customer channel ${customerWatch?.statuses.join('/') || 'not opened'} (ready: ${customerWatch?.readiness.join(', ') || 'not opened'})`;
   report(
     '33 the vendor board receives a new order over Realtime, without a reload',
     !!partEvent,
