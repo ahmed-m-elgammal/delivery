@@ -325,6 +325,12 @@ abstract class OrdersLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Order #{orderId}'**
+  /// Label over the note the customer wrote on their order, shown back on the tracking screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your note'**
+  String get orderNoteLabel;
+
   String trackingTitle(String orderId);
 
   /// Help pill on the tracking app bar (tasks 5.13).

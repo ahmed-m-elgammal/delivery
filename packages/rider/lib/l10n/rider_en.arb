@@ -432,6 +432,9 @@
   "@riderOnline": {
     "description": "Online pill, rider is online"
   },
+  "@riderOrderNote": {
+    "description": "Label over the customer's note for the whole order (0232), above the note itself"
+  },
   "@riderOrderNumber": {
     "description": "Order code on a rider card",
     "placeholders": {
@@ -1030,6 +1033,7 @@
   "riderOfflineTitle": "Go offline?",
   "riderOk": "OK",
   "riderOnline": "Online",
+  "riderOrderNote": "Order note",
   "riderOrderNumber": "Order {number}",
   "riderPoolAtCap": "Finish your current delivery first. You can take another when it is done.",
   "riderPoolCash": "You collect",

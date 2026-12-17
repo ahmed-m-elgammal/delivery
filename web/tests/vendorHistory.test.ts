@@ -23,6 +23,7 @@ const raw: RawHistory = {
       closed_at: '2026-12-04T09:40:00Z',
       item_count: 1,
       customer_name: 'Mona Adel',
+      note: ' Ring twice ',
       cash_holder: 'vendor',
     },
     {
@@ -73,6 +74,13 @@ test('a day maps to rows and to its reconcile', () => {
   assert.equal(day.rows.length, 3);
   assert.equal(day.totals.soldPiasters, 6000);
   assert.equal(day.totals.rejected, 1);
+});
+
+test('a row keeps the customer note, and a row without one reads null (0233)', () => {
+  const day = parseHistory(raw);
+  assert.equal(day.rows[0]?.note, 'Ring twice');
+  assert.equal(day.rows[1]?.note, null);
+  assert.equal(day.rows[2]?.note, null);
 });
 
 test('a row knows whether it is finished, lost or still open', () => {

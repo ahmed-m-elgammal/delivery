@@ -70,7 +70,8 @@ const RIDER_1 = { name: RIDERS[0]?.name ?? '', phone: RIDERS[0]?.phone ?? '' };
 const rows: AdminOrderRow[] = [
   order(9, 2, 'placed', [ABU], 27000, { name: 'سارة محمد', phone: '01000000001' },
     'شارع الجمهورية، عمارة ٤، الدور الثالث', 3,
-    [{ nameAr: 'فراخ مشوية', nameEn: 'Grilled chicken', quantity: 2 }, { nameAr: 'بطاطس', nameEn: 'Fries', quantity: 1 }]),
+    [{ nameAr: 'فراخ مشوية', nameEn: 'Grilled chicken', quantity: 2, note: 'مش حار' }, { nameAr: 'بطاطس', nameEn: 'Fries', quantity: 1 }],
+    { note: 'خبط على الباب مرتين، الأسانسير بايظ.' }),
   order(8, 14, 'placed', [PIZZA], 15250, { name: 'يوسف إبراهيم', phone: '01000000002' },
     'حي السلام، بجوار الصيدلية', 2,
     [{ nameAr: 'بيتزا مارجريتا', nameEn: 'Margherita pizza', quantity: 2 }],

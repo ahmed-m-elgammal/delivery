@@ -63,6 +63,9 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
   const lateOver = lateLine ? lateMinutesPhrase(lateLine.minutes, locale, t) : '';
   const plain = orderPlainKey(row, step, lateLine ? { ...lateLine, over: lateOver } : undefined);
   const slot = riderSlot(row);
+  // free text the customer typed: spaces at either end are noise, and a note
+  // that is only spaces is no note at all (0233 sends null for one)
+  const note = row.note?.trim() || null;
   const hidden = hiddenItemCount(row);
 
   return (
@@ -171,6 +174,16 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
         </section>
       </div>
 
+      {note ? (
+        // what the customer asked for on the whole order (0232). The admin is
+        // the side that takes the complaint, so it is read here and not looked
+        // up in the database.
+        <p className={styles.note}>
+          <span className={styles.label}>{t('admin.orders.note')}</span>{' '}
+          <BidiText>{note}</BidiText>
+        </p>
+      ) : null}
+
       <div className={styles.summary}>
         <div className={styles.items}>
           <span className={styles.itemsCount}>
@@ -194,6 +207,22 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
               {hidden > 0 ? ` ${t('admin.orders.moreItems', { count: formatCount(hidden, locale) })}` : ''}
             </BidiText>
           </span>
+          {/* the note the customer put on a line, said against that line's name:
+              the item list above stays one readable sentence */}
+          {row.itemPreview.some((item) => item.note) ? (
+            <span className={styles.itemNotes}>
+              {row.itemPreview.map((item, index) =>
+                item.note ? (
+                  <BidiText key={`${item.nameEn}-${index}`} className={styles.itemNote}>
+                    {t('admin.orders.itemLineNote', {
+                      name: previewName(item, locale),
+                      note: item.note,
+                    })}
+                  </BidiText>
+                ) : null,
+              )}
+            </span>
+          ) : null}
         </div>
         <div className={styles.money}>
           {row.discountPiasters > 0 ? (

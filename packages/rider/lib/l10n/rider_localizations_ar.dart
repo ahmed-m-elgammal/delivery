@@ -247,6 +247,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDoorNote => 'ملاحظة العميل';
 
   @override
+  String get riderOrderNote => 'ملاحظة الطلب';
+
+  @override
   String get riderDropAction => 'مش هقدر آخده';
 
   @override

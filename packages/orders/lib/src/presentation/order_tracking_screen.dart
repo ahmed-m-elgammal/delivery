@@ -243,6 +243,19 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               ),
             ),
           ],
+          // What the customer asked for, said back to them (0232). The
+          // tracking screen is where they check what the kitchen and the rider
+          // were told, so it is their words and not a summary of them.
+          if (detail.note != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.orderNoteLabel,
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            AppBidiText(detail.note!, style: textTheme.bodyMedium),
+          ],
           const SizedBox(height: AppSpacing.md),
           // the estimate is for an order still moving. The server answers null
           // once every bag is finished, but the screen says so on its own side

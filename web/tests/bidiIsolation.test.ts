@@ -30,7 +30,10 @@ test('the vendor board card isolates the address, the customer and the dish name
   const card = read('features/orders/presentation/components/OrderCard.tsx');
   assert.match(card, /<BidiText>\{locale === 'ar' \? order\.areaAr : order\.areaEn\}<\/BidiText>/);
   assert.match(card, /<BidiText>\{order\.customer\.name\}<\/BidiText>/);
-  assert.match(card, /<BidiText key=\{line\.key\}>\{line\.text\}<\/BidiText>/);
+  assert.match(card, /<BidiText>\{line\.text\}<\/BidiText>/);
+  // the customer's notes are free text too, on the line and on the order (0233)
+  assert.match(card, /<BidiText className=\{styles\.lineNote\}>\{line\.note\}<\/BidiText>/);
+  assert.match(card, /<BidiText>\{note\}<\/BidiText>/);
   // and it is rendered once, inside that run, not a second time bare
   assert.equal(card.match(/\{locale === 'ar' \? order\.areaAr : order\.areaEn\}/g)?.length, 1);
 });
@@ -42,6 +45,9 @@ test('the admin order card isolates the address, the names, the reason and the i
   assert.match(card, /<BidiText>\{row\.rider\.name\}<\/BidiText>/);
   assert.match(card, /<BidiText>\{row\.cancelReason\}<\/BidiText>/);
   assert.match(card, /<BidiText>\{vendorLabel\(row, locale\)\}<\/BidiText>/);
+  // the customer's note and each line's note (0233)
+  assert.match(card, /<BidiText>\{note\}<\/BidiText>/);
+  assert.match(card, /<BidiText key=\{`\$\{item\.nameEn\}-\$\{index\}`\} className=\{styles\.itemNote\}>/);
 });
 
 test('the other screens that show a person or a free note isolate them too', () => {

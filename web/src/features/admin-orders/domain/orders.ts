@@ -29,6 +29,8 @@ export interface OrderItemPreview {
   nameAr: string;
   nameEn: string;
   quantity: number;
+  /** What the customer wrote about this line (order_items.note), null when nothing. */
+  note?: string | null;
 }
 
 export interface AdminOrderRow {
@@ -55,6 +57,12 @@ export interface AdminOrderRow {
    * for every customer's own cancel.
    */
   cancelReason: string;
+  /**
+   * The customer's request for the whole order (orders.note, 0232), read
+   * through admin_order_json. Null when they wrote none, and undefined from a
+   * server that has not had 0233 applied yet.
+   */
+  note?: string | null;
   vendorNamesAr: string[];
   vendorNamesEn: string[];
   fulfilment: 'delivery' | 'pickup';

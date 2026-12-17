@@ -26,10 +26,19 @@ export interface RawCard {
   prep_minutes: number | null;
   needs_preparation?: boolean | null;
   area: string | null;
+  /** The whole order's note (orders.note, 0232), null when the customer wrote none. */
+  note?: string | null;
   customer_name: string | null;
   customer_phone: string | null;
   item_count: number | string;
-  lines: { name_ar?: string | null; name_en?: string | null; quantity: number }[] | null;
+  lines:
+    | {
+        name_ar?: string | null;
+        name_en?: string | null;
+        quantity: number;
+        note?: string | null;
+      }[]
+    | null;
   rider: { name: string | null; phone: string | null; assigned_at: string } | null;
 }
 
@@ -101,7 +110,12 @@ export function parseCard(raw: RawCard): VendorOrder {
   const lines: OrderLine[] = (raw.lines ?? []).map((line) => {
     const ar = text(line.name_ar);
     const en = text(line.name_en);
-    return { nameAr: ar || en, nameEn: en || ar, quantity: line.quantity };
+    return {
+      nameAr: ar || en,
+      nameEn: en || ar,
+      quantity: line.quantity,
+      note: text(line.note) || null,
+    };
   });
   const area = text(raw.area);
   const riderName = raw.rider ? text(raw.rider.name) : '';
@@ -122,6 +136,7 @@ export function parseCard(raw: RawCard): VendorOrder {
     payment: 'cash_on_delivery',
     areaAr: area,
     areaEn: area,
+    note: text(raw.note) || null,
     placedAt: raw.placed_at,
     acceptDeadlineAt: raw.accept_deadline_at,
     acceptedAt: raw.accepted_at,

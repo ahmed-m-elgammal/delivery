@@ -1,6 +1,7 @@
 'use client';
 
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
+import { BidiText } from '@/components/ui/BidiText';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill, type Tone } from '@/components/ui/Pill';
@@ -42,7 +43,10 @@ function Row({ row }: { row: HistoryRow }) {
   const { t, locale } = useI18n();
   return (
     <tr>
-      <td className={styles.number}>#{row.number}</td>
+      <td className={styles.number}>
+        #{row.number}
+        {row.note ? <BidiText className={styles.rowNote}>{row.note}</BidiText> : null}
+      </td>
       <td>{formatClock(row.placedAt, locale)}</td>
       <td>
         <Pill tone={STATE_TONE[row.state]}>

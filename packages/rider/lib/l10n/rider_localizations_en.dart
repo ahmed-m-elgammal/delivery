@@ -253,6 +253,9 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDoorNote => 'Customer\'s note';
 
   @override
+  String get riderOrderNote => 'Order note';
+
+  @override
   String get riderDropAction => 'Can\'t take it';
 
   @override

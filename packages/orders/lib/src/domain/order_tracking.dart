@@ -240,6 +240,7 @@ class OrderTrackingDetail {
     required this.parts,
     required this.cancelWindowMin,
     this.helpWhatsappNumber,
+    this.note,
   });
 
   /// Human-facing order number, rendered verbatim (the app's existing
@@ -269,6 +270,11 @@ class OrderTrackingDetail {
   /// Dashboard setting `help_whatsapp_number` (rules-v1 6.2); null
   /// until Ali provides it, which keeps Help disabled.
   final String? helpWhatsappNumber;
+
+  /// What the customer asked for on this order (`orders.note`, 0232), read by
+  /// the order read so the tracking screen can say it back. Free text, and null
+  /// when they wrote nothing - which is every order placed before 0232.
+  final String? note;
 
   /// When the order was placed: the earliest first event.
   DateTime? get placedAt {

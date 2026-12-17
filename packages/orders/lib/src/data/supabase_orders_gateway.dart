@@ -163,7 +163,9 @@ class SupabaseOrdersGateway implements OrdersGateway {
   static const _orderColumns =
       'id, derived_status, parts_delivered, placed_at, items_total, '
       'delivery_fee_total, '
-      'total_payable, payment_method, cancelled_at, cancel_reason, '
+      // the customer's own note for the order (0232): read here so the
+      // tracking screen can say back what the kitchen and the rider were told
+      'total_payable, payment_method, cancelled_at, cancel_reason, note, '
       'order_parts(id, vendor_id, flow_code, status_code, items_total, '
       'prep_time_min, accepted_at, cancellable_until, vendors(name), '
       'order_items(variant_id, quantity, unit_price, line_total, options), '
