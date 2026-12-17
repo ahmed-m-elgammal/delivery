@@ -55,14 +55,17 @@ class SupabaseOrdersRepository implements OrdersRepository, LiveOrderSource {
     final row = await _gateway.order(id);
     if (row != null) return OrdersMapper.activeOrder(row);
     // the order was created but the read came back empty: show it as placed
-    // rather than pretending to know more
+    // rather than pretending to know more. The total is left null on purpose:
+    // order.totalPiasters is what the client asked for, not what the server
+    // created, and printing it as the order's total would also make the
+    // success state's changed-total comparison read equal when it is not. The
+    // screen says the total is being confirmed instead.
     return ActiveOrderSummary(
       displayId: id.split('-').first,
       statusCode: 'placed',
       vendorCount: order.vendorCount,
       itemCount: order.itemCount,
       payment: PaymentMethod.cashOnDelivery,
-      totalPiasters: order.totalPiasters,
     );
   }
 

@@ -16,7 +16,10 @@ import 'checkout_address_view_model.dart';
 import 'checkout_failure_text.dart';
 import 'placed_order_for.dart';
 
-/// Cart screen state: the view renders this and forwards events; no
+/// Cart screen state: the view renders this and forwards events; no business
+/// logic or navigation lives in the view. All money is integer piasters (the
+/// repo money rule); the view formats with AppNumberFormat.egpFromPiasters,
+/// never ad hoc.
 class CartViewModel extends ChangeNotifier {
   CartViewModel({
     required this._cartRepository,
@@ -315,35 +318,24 @@ class CartViewModel extends ChangeNotifier {
     }
   }
 
-  /// Place order button callback. Guards an empty cart, a second tap, a cart
-  /// whose fee is still being priced, and placing twice. On success the cart
-  /// clears (rules-v1 section 4; cash on delivery is the only v1 method). A
-  /// failure surfaces placementFailed (B23).
-  Future<void> placeOrder() async {
-    // the menu is being re-read: the price on screen may not be the price the
-    // server charges, so nothing is sent until the cart settles
-    final total = summary.totalPiasters;
-    if (placing ||
-        _refresher.refreshing ||
-        _quoteReader.reading ||
-        isEmpty ||
-        total == null) {
-      return;
-    }
-    await _placement.place(
-      placedOrderFor(
-        parts: parts,
-        itemCount: _cartRepository.cart.value.itemCount,
-        totalPiasters: total,
-        note: _note.note,
-        promoCode: _promo.applied?.code,
-        fulfilment: _fulfilment,
-        idempotencyKey: _checkoutKey.current,
-        addressId: _address.selected?.id,
-      ),
-    );
-    if (checkoutFailureMovesMenu(_placement.failureCode)) {
-      await refreshParts(force: true);
-    }
-  }
+  /// Place order button callback: the guards and the placement itself live in
+  /// [CheckoutPlacement.checkout], so this only hands over what to send.
+  Future<void> placeOrder() => _placement.checkout(
+    order: () => placedOrderFor(
+      parts: parts,
+      itemCount: _cartRepository.cart.value.itemCount,
+      totalPiasters: summary.totalPiasters!,
+      note: _note.note,
+      promoCode: _promo.applied?.code,
+      fulfilment: _fulfilment,
+      idempotencyKey: _checkoutKey.current,
+      addressId: _address.selected?.id,
+    ),
+    empty: isEmpty,
+    refreshing: _refresher.refreshing,
+    readingQuote: _quoteReader.reading,
+    total: summary.totalPiasters,
+    onMenuMoved: () => refreshParts(force: true),
+    movesMenu: checkoutFailureMovesMenu,
+  );
 }

@@ -197,10 +197,10 @@ abstract class CartLocalizations {
   /// **'Order placed!'**
   String get orderPlacedTitle;
 
-  /// Success state message when the order's total could not be read back; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).
+  /// Success state message when the order was created but its total could not be read back, so the screen says the total is being confirmed rather than printing the number the client sent; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).
   ///
   /// In en, this message translates to:
-  /// **'The vendor will confirm your order shortly. Order number: {orderNumber}.'**
+  /// **'The vendor will confirm your order shortly. Order number: {orderNumber}. We are confirming your total.'**
   String orderPlacedMessage(String orderNumber);
 
   /// Success state message with the total the server created the order for (read back from the order row, formatted with moneyAmount), so a cash customer reads the number they will hand over.

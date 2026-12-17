@@ -1,5 +1,4 @@
 import 'package:cart/cart.dart';
-import 'package:help/help.dart';
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +30,6 @@ Future<void> pumpCart(
   OrderPlacement? placement,
   LocationService? locationService,
   AddressBook? addressBook,
-  SupportContacts support = const SupportContacts.none(),
   void Function(Uri link)? onOpenLink,
   CartQuoteSource? quoteSource,
 }) async {
