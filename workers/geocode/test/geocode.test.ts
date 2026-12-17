@@ -11,6 +11,18 @@ test("a real point passes and the (0,0) a phone reports before a fix does not", 
   assert.equal(pointFrom(at("lat=91&lon=0")), null);
 });
 
+test("a missing parameter is not zero", () => {
+  // Number(null) and Number("") are both 0, so ?lon= alone used to become the
+  // point (0, 33.8) - a real place in the Gulf of Guinea, one upstream call,
+  // and a seven-day cached empty answer there. The case above cannot catch
+  // that: with both parameters empty the (0,0) rule rejects it, so it passed
+  // for a reason it was not written for.
+  assert.equal(pointFrom(at("lon=33.7984")), null);
+  assert.equal(pointFrom(at("lat=31.1316")), null);
+  assert.equal(pointFrom(at("lat=&lon=33.7984")), null);
+  assert.equal(pointFrom(at("lat=31.1316&lon=")), null);
+});
+
 test("two languages, anything else is English", () => {
   assert.equal(languageFrom(at("lang=ar")), "ar");
   assert.equal(languageFrom(at("lang=fr")), "en");

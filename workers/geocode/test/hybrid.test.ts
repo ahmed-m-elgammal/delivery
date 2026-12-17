@@ -18,6 +18,15 @@ test("a point with nothing near it is an answer, not a fault", () => {
   assert.equal(classify("nominatim", 404, null).kind, "empty");
 });
 
+test("404 is nothing here only for the provider that means it", () => {
+  // Nominatim answers 404 for a point with nothing near it. Geoapify and
+  // Photon do not: a 404 from them is a wrong path or a dead host. Treating it
+  // as an empty answer cached nothing for a week, never charged the budget,
+  // never cooled them off, and let /health call them healthy.
+  assert.equal(classify("geoapify", 404, null).kind, "error");
+  assert.equal(classify("photon", 404, null).kind, "error");
+});
+
 test("a refusal is a refusal, not an empty answer", () => {
   assert.equal(classify("nominatim", 403, null).kind, "blocked");
   assert.equal(classify("geoapify", 401, null).kind, "blocked");

@@ -17,8 +17,16 @@ const text = (value: unknown): string | null =>
 
 /** The point, or null when the numbers are not a real point on earth. */
 export function pointFrom(url: URL): { lat: number; lon: number } | null {
-  const lat = Number(url.searchParams.get("lat"));
-  const lon = Number(url.searchParams.get("lon"));
+  // Absent is not zero. Number(null) and Number("") are both 0, so a request
+  // with only ?lon= used to become the point (0, 33.8): a real place in the
+  // Gulf of Guinea, one upstream call, and a seven-day cached empty answer
+  // there. Both parameters have to be present and non-empty to be a point.
+  const rawLat = url.searchParams.get("lat");
+  const rawLon = url.searchParams.get("lon");
+  if (rawLat === null || rawLon === null) return null;
+  if (rawLat.trim() === "" || rawLon.trim() === "") return null;
+  const lat = Number(rawLat);
+  const lon = Number(rawLon);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
   // the (0, 0) a device reports before it has a fix

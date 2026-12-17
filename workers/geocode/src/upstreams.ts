@@ -143,7 +143,13 @@ export function classify(id: UpstreamId, status: number | string, body: unknown)
   if (typeof status === "string") return { kind: "error", status };
   if (status === 401 || status === 403 || status === 451) return { kind: "blocked", status };
   if (status === 429) return { kind: "limited", status };
-  if (status === 404) return { kind: "empty" };
+  if (status === 404) {
+    // Only Nominatim means "nothing near this point" by 404. For Geoapify and
+    // Photon a 404 is a wrong path or a dead host: caching that as an empty
+    // answer would store nothing for a week, never charge the budget, never
+    // cool the upstream off, and let /health call it healthy.
+    return id === "nominatim" ? { kind: "empty" } : { kind: "error", status };
+  }
   if (status !== 200) return { kind: "error", status };
 
   const place =
