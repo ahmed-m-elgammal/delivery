@@ -49,6 +49,7 @@ abstract interface class OrdersGateway {
     String? promoCode,
     Fulfilment fulfilment = Fulfilment.delivery,
     String? idempotencyKey,
+    String? note,
   });
 
   /// `cancel_order` (0036): the server re-checks the window and acceptance.

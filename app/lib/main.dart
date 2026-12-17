@@ -26,6 +26,7 @@ import 'features/rider/rider_wiring.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
 import 'features/customer/home_wiring.dart';
+import 'features/customer/checkout_policy.dart';
 import 'features/customer/reorder_limits.dart';
 import 'features/checkout/service_area.dart';
 import 'features/support_wiring.dart';
@@ -172,6 +173,8 @@ void main() async {
       _supportContacts = await readSupportContacts(ordersGateway);
       // how many vendors Order again may put back in the cart
       _reorderLimits = await readReorderLimits(ordersGateway);
+      // the free-cancel window checkout promises (setting, never a constant)
+      _checkoutPolicy = await readCheckoutPolicy(ordersGateway);
       _offerPopup = OfferPopupViewModel(
         SupabaseOfferRepository.initialized(),
         seen: PrefsSeenOffers(),
@@ -211,6 +214,7 @@ ServiceArea? _serviceArea;
 /// vendor on a build with no backend, which is what place_order accepts.
 ReorderLimits _reorderLimits = ReorderLimits.oneVendor;
 
+CheckoutPolicy _checkoutPolicy = CheckoutPolicy.unknown;
 /// The support number behind the order screens' Call and WhatsApp controls
 /// (rules-v1 6.2), read once at start from the dashboard setting. Empty on a
 /// build with no backend or with no number set, and those screens then draw no
@@ -264,6 +268,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(
     orderPlacement: _orderPlacement,
     serviceArea: _serviceArea,
     support: _supportContacts,
+    checkoutPolicy: _checkoutPolicy,
     // the app's one external-link launcher; null on a build with no dialler
     onOpenLink: riderOpenLink,
   ),

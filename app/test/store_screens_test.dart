@@ -26,7 +26,6 @@ import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
-import 'package:help/help.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/features/profile/last_order_date.dart';
 import 'package:mobile/features/profile/profile_wiring.dart';

@@ -52,7 +52,10 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = ratio;
     addTearDown(tester.view.reset);
-    final vm = PinPickerViewModel(locationService: _NoFix(), initial: _savedPoint);
+    final vm = PinPickerViewModel(
+      locationService: _NoFix(),
+      initial: _savedPoint,
+    );
     addTearDown(vm.dispose);
     await tester.pumpWidget(
       MaterialApp(
@@ -115,7 +118,9 @@ void main() {
       );
       await expectLater(
         find.byType(PinPickerScreen),
-        matchesGoldenFile('goldens/pin_picker_narrow_${locale.languageCode}.png'),
+        matchesGoldenFile(
+          'goldens/pin_picker_narrow_${locale.languageCode}.png',
+        ),
       );
     });
   }

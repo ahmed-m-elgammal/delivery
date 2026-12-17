@@ -6,10 +6,11 @@ import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 
-/// The order-level Special request is one field in the app. The backend stores
-/// notes per item line and has no order-level note column, so the note rides on
-/// the first line of every vendor part: each vendor sees it, and it is never
-/// repeated on the other lines of the same part.
+import 'cart_quote_fake.dart';
+
+/// The order-level Special request is one field in the app and one note on the
+/// order (0232 `orders.note`). It is not copied onto a line: a line note is the
+/// customer's words about that dish, and the request is about the whole order.
 const _kitchen = Vendor(
   id: 'v1',
   nameEn: 'Demo Kitchen',
@@ -96,7 +97,7 @@ class _RecordingOrders extends InMemoryOrdersRepository {
 }
 
 void main() {
-  test('the special request is copied onto each vendor part once', () async {
+  test('the special request rides on the order, never on a line', () async {
     final cart = InMemoryCartRepository(
       seed: const [
         CartVendorPart(
@@ -120,19 +121,21 @@ void main() {
       cartRepository: cart,
       promoRepository: const FakePromoRepository(),
       ordersRepository: orders,
+      quoteSource: FixtureQuoteSource(cart),
     );
+    await pumpEventQueue();
 
     vm.setNote('no onions');
     await vm.placeOrder();
 
-    // one note in the app, carried on the first line of every vendor part and
-    // never repeated on the other lines of the same part
+    // one note in the app, sent as the order's own note; no line carries it,
+    // so a two-vendor order cannot put one sentence on two dishes
     expect(vm.note, '');
     expect(orders.placed!.note, 'no onions');
     expect(orders.placed!.lines.map((line) => line.note).toList(), [
-      'no onions',
       '',
-      'no onions',
+      '',
+      '',
       '',
     ]);
     vm.dispose();

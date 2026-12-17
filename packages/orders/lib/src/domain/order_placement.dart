@@ -57,9 +57,14 @@ class PlaceOrderRequest {
     this.fulfilment = Fulfilment.delivery,
     this.idempotencyKey,
     this.addressId,
+    this.note,
   });
 
   final List<OrderLine> lines;
+
+  /// The customer's words for the whole order (0232 `orders.note`), never a
+  /// line's own note. Null or blank is the normal case.
+  final String? note;
 
   /// The address this order is delivered to, as the customer picked it at
   /// checkout. Null means the customer's default address, which is what a

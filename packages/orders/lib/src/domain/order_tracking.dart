@@ -56,7 +56,11 @@ class OrderStatusStep {
 
 /// A step a vendor part has reached (`order_events`).
 class OrderStepEvent {
-  const OrderStepEvent({required this.code, required this.at, this.actorRole = ''});
+  const OrderStepEvent({
+    required this.code,
+    required this.at,
+    this.actorRole = '',
+  });
 
   final String code;
 
@@ -363,8 +367,7 @@ class OrderTrackingDetail {
   /// the parts "agree" - and the vendor is then the only thing that says which
   /// food is not coming. Naming one bag without naming whose it is would be
   /// worse than saying nothing.
-  bool get headlineNamesOneBag =>
-      partsDisagree || refusedParts.length > 1;
+  bool get headlineNamesOneBag => partsDisagree || refusedParts.length > 1;
 
   /// Every part was cancelled or rejected: nothing is on its way, so
   /// the estimate no longer applies.

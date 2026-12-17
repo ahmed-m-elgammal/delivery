@@ -160,7 +160,8 @@ Widget customerHome(
                   },
             initialPromoCode: takePendingPromoCode(),
             addressLine: addressLine,
-            support: (contacts: w.support, open: w.onOpenLink),
+            onOpenLink: w.onOpenLink,
+            policy: w.checkoutPolicy,
             etaLine: serviceAreaLine(
               w.serviceArea,
               Localizations.localeOf(homeContext).languageCode,
@@ -297,6 +298,7 @@ class CustomerHomeWiring {
     this.orderPlacement,
     this.serviceArea,
     this.support = const SupportContacts.none(),
+    this.checkoutPolicy = CheckoutPolicy.unknown,
     this.onOpenLink,
   });
 
@@ -334,6 +336,10 @@ class CustomerHomeWiring {
   /// The support number the order screens offer (rules-v1 6.2); none
   /// configured draws no support control at all.
   final SupportContacts support;
+
+  /// The backend's checkout policy (the free-cancel window), read once at
+  /// start; unknown draws no promise.
+  final CheckoutPolicy checkoutPolicy;
 
   /// Opens a `tel:` or `wa.me` link; null on a build with no dialler, and the
   /// cart then leaves its help row out.

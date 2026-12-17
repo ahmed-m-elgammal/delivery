@@ -52,7 +52,8 @@ class CartLineTile extends StatelessWidget {
                 if (line.options.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    [for (final option in line.options) option.name(lang)].join(' · '),
+                    [for (final option in line.options) option.name(lang)]
+                        .join(' · '),
                     style: theme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
                     ),

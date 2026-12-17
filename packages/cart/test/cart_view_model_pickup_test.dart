@@ -2,6 +2,9 @@ import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'cart_quote_fake.dart';
+
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
@@ -37,31 +40,42 @@ const _branchlessVendor = Vendor(
 );
 
 void main() {
-  CartViewModel build(CartRepository cart, [OrdersRepository? orders]) =>
-      CartViewModel(
-        cartRepository: cart,
-        promoRepository: const FakePromoRepository(),
-        ordersRepository: orders ?? InMemoryOrdersRepository(),
-      );
+  /// A view model whose cart has a price; the tests wait for that price the way
+  /// the screen does.
+  Future<CartViewModel> build(
+    CartRepository cart, [
+    OrdersRepository? orders,
+  ]) async {
+    final vm = CartViewModel(
+      cartRepository: cart,
+      promoRepository: const FakePromoRepository(),
+      ordersRepository: orders ?? InMemoryOrdersRepository(),
+      quoteSource: FixtureQuoteSource(cart),
+    );
+    await pumpEventQueue();
+    return vm;
+  }
 
   group('CartViewModel pickup', () {
-    test('pickup takes the delivery fee out of the total', () {
-      final vm = build(InMemoryCartRepository.fixture());
+    test('pickup takes the delivery fee out of the total', () async {
+      final vm = await build(InMemoryCartRepository.fixture());
       addTearDown(vm.dispose);
 
-      final deliveryFee = vm.deliveryPiasters;
-      final deliveryTotal = vm.totalPiasters;
+      final deliveryFee = vm.summary.deliveryPiasters;
+      final deliveryTotal = vm.summary.totalPiasters;
       expect(deliveryFee, greaterThan(0));
 
       vm.setFulfilment(Fulfilment.pickup);
 
+      await pumpEventQueue();
+
       expect(vm.pickup, isTrue);
-      expect(vm.deliveryPiasters, 0);
-      expect(vm.totalPiasters, deliveryTotal - deliveryFee);
+      expect(vm.summary.deliveryPiasters, 0);
+      expect(vm.summary.totalPiasters, deliveryTotal! - deliveryFee!);
     });
 
     test('a pickup order is placed with no address needed', () async {
-      final vm = build(
+      final vm = await build(
         InMemoryCartRepository.fixture(),
         _DeliveryNeedsAddressRepository(),
       );
@@ -74,6 +88,7 @@ void main() {
 
       // the same cart, collected: nothing to deliver, so it goes through
       vm.setFulfilment(Fulfilment.pickup);
+      await pumpEventQueue();
       await vm.placeOrder();
 
       expect(vm.placementFailed, isFalse);
@@ -82,22 +97,26 @@ void main() {
 
     test('placement sends the choice the customer made', () async {
       final orders = InMemoryOrdersRepository();
-      final vm = build(InMemoryCartRepository.fixture(), orders);
+      final vm = await build(InMemoryCartRepository.fixture(), orders);
       addTearDown(vm.dispose);
 
       vm.setFulfilment(Fulfilment.pickup);
+
+      await pumpEventQueue();
       await vm.placeOrder();
 
       expect(orders.lastPlacedOrder?.fulfilment, Fulfilment.pickup);
     });
 
     test('a second vendor makes the cart uncollectable, so it falls back to '
-        'delivery', () {
+        'delivery', () async {
       final cart = InMemoryCartRepository.fixture();
-      final vm = build(cart);
+      final vm = await build(cart);
       addTearDown(vm.dispose);
 
       vm.setFulfilment(Fulfilment.pickup);
+
+      await pumpEventQueue();
       expect(vm.pickup, isTrue);
 
       cart.addItem(
@@ -109,7 +128,7 @@ void main() {
       expect(vm.pickup, isFalse);
     });
 
-    test('a vendor with no branch cannot be collected from', () {
+    test('a vendor with no branch cannot be collected from', () async {
       final cart = InMemoryCartRepository(
         seed: [
           CartVendorPart(
@@ -123,13 +142,14 @@ void main() {
           ),
         ],
       );
-      final vm = build(cart);
+      final vm = await build(cart);
       addTearDown(vm.dispose);
 
       expect(vm.pickupAvailable, isFalse);
 
       // the choice is refused, so the cart stays a delivery order
       vm.setFulfilment(Fulfilment.pickup);
+      await pumpEventQueue();
       expect(vm.pickup, isFalse);
     });
   });

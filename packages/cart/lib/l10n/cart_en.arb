@@ -56,11 +56,8 @@
   "@payTheRider": {
     "description": "Payment method row subtitle."
   },
-  "freeCancelNote": "Free cancel for 5 minutes, or until the vendor accepts.",
-  "@freeCancelNote": {
-    "description": "Cancel policy note above the place-order button."
-  },
-  "placeOrder": "Place order · {total}",
+  "freeCancelNote": "{minutes, plural, =1{Free cancel for 1 minute, or until the vendor accepts.} other{Free cancel for {minutes} minutes, or until the vendor accepts.}}",
+    "placeOrder": "Place order · {total}",
   "@placeOrder": {
     "description": "Place order button with the grand total (tasks 5.9).",
     "placeholders": {
@@ -75,12 +72,28 @@
   },
   "orderPlacedMessage": "The vendor will confirm your order shortly. Order number: {orderNumber}.",
   "@orderPlacedMessage": {
-    "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
+    "description": "Success state message when the order's total could not be read back; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
     "placeholders": {
       "orderNumber": {
         "type": "String"
       }
     }
+  },
+  "orderPlacedMessageWithTotal": "The vendor will confirm your order shortly. Order number: {orderNumber}. You pay {total} in cash.",
+  "@orderPlacedMessageWithTotal": {
+    "description": "Success state message with the total the server created the order for (read back from the order row, formatted with moneyAmount), so a cash customer reads the number they will hand over.",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPlacedTotalChanged": "The total changed while you were ordering, so it may not match what you saw before.",
+  "@orderPlacedTotalChanged": {
+    "description": "Success state, second line, only when the total the server set differs from the quote checkout showed. Never replaces the amount: the customer pays the server's number."
   },
   "orderPlacedTrack": "Track your order",
   "@orderPlacedTrack": {
@@ -471,5 +484,107 @@
   "orderErrorOptionUnavailable": "One of the choices on this item is sold out.",
   "@orderErrorOptionUnavailable": {
     "description": "Checkout refusal: a chosen option is unavailable"
+  },
+  "orderSummaryWithCount": "{count, plural, =1{Order Summary (1 item)} other{Order Summary ({count} items)}}",
+  "@orderSummaryWithCount": {
+    "description": "The summary card title with the number of items (Ali's reference, 17 Dec).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderSummaryDetails": "What's in your order",
+  "@orderSummaryDetails": {
+    "description": "Title of the sheet that lists the order's lines."
+  },
+  "orderSummaryShowItems": "Show the items",
+  "@orderSummaryShowItems": {
+    "description": "Accessibility label of the info button on the summary card."
+  },
+  "pricingWaiting": "Pricing your order...",
+  "@pricingWaiting": {
+    "description": "The summary card while the server prices the order."
+  },
+  "pricingFailed": "We couldn't price your order. Check your connection and try again.",
+  "@pricingFailed": {
+    "description": "The summary and the bottom bar when the price read failed; Place order waits."
+  },
+  "pricingRetry": "Try again",
+  "@pricingRetry": {
+    "description": "Button that reads the price again."
+  },
+  "promoCodeTitle": "Promo code",
+  "@promoCodeTitle": {
+    "description": "Promo code card title."
+  },
+  "promoCodeSubtitle": "Have a code? Enter it here",
+  "@promoCodeSubtitle": {
+    "description": "Promo code card hint under the title."
+  },
+  "promoCodeCancel": "Cancel",
+  "@promoCodeCancel": {
+    "description": "Closes the promo field without applying anything."
+  },
+  "specialRequestTitle": "Special request",
+  "@specialRequestTitle": {
+    "description": "Title of the note sheet."
+  },
+  "specialRequestSubtitle": "Add a note for the shop or the rider",
+  "@specialRequestSubtitle": {
+    "description": "The special request row's hint before a note is written."
+  },
+  "specialRequestSave": "Save note",
+  "@specialRequestSave": {
+    "description": "Saves the special request note onto the order."
+  },
+  "paymentMethodTitle": "Payment method",
+  "@paymentMethodTitle": {
+    "description": "Section title above the payment method."
+  },
+  "freeCancelNote": "{minutes, plural, =1{Free cancel for 1 minute, or until the vendor accepts.} other{Free cancel for {minutes} minutes, or until the vendor accepts.}}",
+  "@freeCancelNote": {
+    "description": "The free-cancel promise, with the minutes the setting holds (0035, 0120).",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "placeOrderPlain": "Place order",
+  "@placeOrderPlain": {
+    "description": "Place order button while there is no price to show."
+  },
+  "vendorCall": "Call the shop",
+  "@vendorCall": {
+    "description": "Help row: call the shop."
+  },
+  "vendorWhatsApp": "WhatsApp the shop",
+  "@vendorWhatsApp": {
+    "description": "Help row: WhatsApp the shop."
+  },
+  "orderErrorProfileIncomplete": "Your profile isn't complete yet, so the order wasn't sent. Add your name and mobile number and try again.",
+  "@orderErrorProfileIncomplete": {
+    "description": "Checkout refusal place_order:profile_incomplete."
+  },
+  "orderErrorInvalidFulfilment": "We couldn't tell whether this order is delivered or collected. Choose one and try again.",
+  "@orderErrorInvalidFulfilment": {
+    "description": "Checkout refusal place_order:invalid_fulfilment."
+  },
+  "orderErrorInvalidLines": "Something in your cart couldn't be read. Check the items and place the order again.",
+  "@orderErrorInvalidLines": {
+    "description": "Checkout refusal place_order:invalid_lines."
+  },
+  "orderErrorNoteTooLong": "Your special request is too long. Shorten it and try again.",
+  "@orderErrorNoteTooLong": {
+    "description": "Checkout refusal place_order:note_too_long (orders.note, 0232)."
+  },
+  "orderErrorInvalidIdempotencyKey": "That checkout couldn't be sent. Place the order again.",
+  "@orderErrorInvalidIdempotencyKey": {
+    "description": "Checkout refusal place_order:invalid_idempotency_key."
+  },
+  "orderErrorPickupOneVendor": "Pickup is one shop at a time. Your cart has more than one vendor.",
+  "@orderErrorPickupOneVendor": {
+    "description": "Checkout refusal place_order:pickup_one_vendor."
   }
 }

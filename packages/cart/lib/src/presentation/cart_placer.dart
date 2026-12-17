@@ -34,6 +34,10 @@ class CheckoutPlacement {
   String? _failureCode;
   ActiveOrderSummary? _placed;
 
+  /// The total checkout showed when the order was sent, kept so the success
+  /// state can say out loud when the server's own total differs from it.
+  int? _placedQuotedTotal;
+
   /// True while the order is being placed; the view shows Place order loading.
   bool get placing => _placing;
 
@@ -49,6 +53,9 @@ class CheckoutPlacement {
   /// The just-placed order, or null before placement; the view swaps to the
   /// success state (the tracking screen is a later slice, tasks 5.12).
   ActiveOrderSummary? get placed => _placed;
+
+  /// What the customer saw before placing; null before an order exists.
+  int? get placedQuotedTotal => _placedQuotedTotal;
 
   /// True when the order could not be placed because the customer has no
   /// delivery address yet: the view then offers the address screen instead of
@@ -72,6 +79,7 @@ class CheckoutPlacement {
     onChanged();
     try {
       _placed = await orders.placeOrder(order);
+      _placedQuotedTotal = order.totalPiasters;
       onPlaced();
     } on OrderFailure catch (failure) {
       _failed = true;

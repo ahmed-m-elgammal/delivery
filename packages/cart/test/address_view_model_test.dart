@@ -69,22 +69,29 @@ class _Placement implements OrderPlacement {
 }
 
 void main() {
-  test('a typed address is savable with no fix, and says what that costs', () async {
-    final vm = AddressViewModel(_Placement(), _Location(null));
-    addTearDown(vm.dispose);
-    expect(vm.canSave, isFalse, reason: 'nothing typed yet');
+  test(
+    'a typed address is savable with no fix, and says what that costs',
+    () async {
+      final vm = AddressViewModel(_Placement(), _Location(null));
+      addTearDown(vm.dispose);
+      expect(vm.canSave, isFalse, reason: 'nothing typed yet');
 
-    vm.setLine('12 Nile street');
-    vm.setPhone('01000000001');
-    // 0175: the point is the normal path, not a condition of saving. A
-    // customer who refuses the permission still gets an address.
-    expect(vm.canSave, isTrue, reason: 'the line and the phone are enough');
-    expect(vm.savesWithoutPoint, isTrue);
+      vm.setLine('12 Nile street');
+      vm.setPhone('01000000001');
+      // 0175: the point is the normal path, not a condition of saving. A
+      // customer who refuses the permission still gets an address.
+      expect(vm.canSave, isTrue, reason: 'the line and the phone are enough');
+      expect(vm.savesWithoutPoint, isTrue);
 
-    await vm.useMyLocation();
-    expect(vm.canSave, isTrue, reason: 'the device gave no fix, the form still saves');
-    expect(vm.locationMissing, isTrue, reason: 'and the screen says why');
-  });
+      await vm.useMyLocation();
+      expect(
+        vm.canSave,
+        isTrue,
+        reason: 'the device gave no fix, the form still saves',
+      );
+      expect(vm.locationMissing, isTrue, reason: 'and the screen says why');
+    },
+  );
 
   test(
     'a fix makes the form savable and says the location was found',
@@ -141,21 +148,24 @@ void main() {
     expect(vm.savesWithoutPoint, isTrue);
   });
 
-  test('a save with no fix sends no coordinates, never a point the app made up', () async {
-    final placement = _Placement();
-    final vm = AddressViewModel(placement, _Location(null));
-    addTearDown(vm.dispose);
-    vm.setLine('12 Nile street');
-    vm.setPhone('01000000001');
+  test(
+    'a save with no fix sends no coordinates, never a point the app made up',
+    () async {
+      final placement = _Placement();
+      final vm = AddressViewModel(placement, _Location(null));
+      addTearDown(vm.dispose);
+      vm.setLine('12 Nile street');
+      vm.setPhone('01000000001');
 
-    await vm.save();
+      await vm.save();
 
-    expect(placement.saved.single['latitude'], isNull);
-    expect(placement.saved.single['longitude'], isNull);
-    expect(placement.saved.single['line'], '12 Nile street');
-    expect(vm.saved?.id, 'a1');
-    expect(vm.failureCode, isNull);
-  });
+      expect(placement.saved.single['latitude'], isNull);
+      expect(placement.saved.single['longitude'], isNull);
+      expect(placement.saved.single['line'], '12 Nile street');
+      expect(vm.saved?.id, 'a1');
+      expect(vm.failureCode, isNull);
+    },
+  );
 
   test('saving sends the coordinates the device gave, never a point the app '
       'built', () async {

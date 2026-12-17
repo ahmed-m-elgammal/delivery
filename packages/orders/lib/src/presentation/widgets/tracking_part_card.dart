@@ -89,7 +89,10 @@ class TrackingPartCard extends StatelessWidget {
           ),
           PulsingStepDot(
             active: tone == AppStatusTone.inProgress,
-            child: AppStatusPill(label: trackingStepLabel(l10n, step), tone: tone),
+            child: AppStatusPill(
+              label: trackingStepLabel(l10n, step),
+              tone: tone,
+            ),
           ),
         ],
       ),

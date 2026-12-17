@@ -5,6 +5,8 @@ import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 
+import 'cart_quote_fake.dart';
+
 /// The address this order goes to: the customer picks it at checkout, and the
 /// fee and the order have to be priced and placed against that one instead of
 /// the default behind their back.
@@ -69,13 +71,17 @@ CartViewModel _viewModel({
   AddressBook? book,
   CartQuoteSource? quote,
   OrdersRepository? orders,
-}) => CartViewModel(
-  cartRepository: InMemoryCartRepository.fixture(),
-  promoRepository: const FakePromoRepository(),
-  ordersRepository: orders ?? InMemoryOrdersRepository(),
-  quoteSource: quote,
-  addressBook: book,
-);
+}) {
+  final cart = InMemoryCartRepository.fixture();
+  return CartViewModel(
+    cartRepository: cart,
+    promoRepository: const FakePromoRepository(),
+    ordersRepository: orders ?? InMemoryOrdersRepository(),
+    // a cart has to be priced before an order can be placed
+    quoteSource: quote ?? FixtureQuoteSource(cart),
+    addressBook: book,
+  );
+}
 
 void main() {
   test('the order starts on the default address', () async {
@@ -116,31 +122,36 @@ void main() {
     await pumpEventQueue();
 
     vm.selectAddress('a2');
+    // the fee is priced again for the new address before the order is sent
+    await pumpEventQueue();
     await vm.placeOrder();
 
     expect(orders.placed.single.addressId, 'a2');
     vm.dispose();
   });
 
-  test('an address saved at checkout becomes the one this order goes to', () async {
-    final quote = _Quote();
-    final vm = _viewModel(book: _Book([_home]), quote: quote);
-    await pumpEventQueue();
+  test(
+    'an address saved at checkout becomes the one this order goes to',
+    () async {
+      final quote = _Quote();
+      final vm = _viewModel(book: _Book([_home]), quote: quote);
+      await pumpEventQueue();
 
-    vm.addressSaved(
-      const CustomerAddress(
-        id: 'a3',
-        line: '9 Nile St, Giza',
-        phone: '01000000003',
-      ),
-    );
-    await pumpEventQueue();
+      vm.addressSaved(
+        const CustomerAddress(
+          id: 'a3',
+          line: '9 Nile St, Giza',
+          phone: '01000000003',
+        ),
+      );
+      await pumpEventQueue();
 
-    expect(vm.selectedAddress?.id, 'a3');
-    expect(vm.addresses.map((a) => a.id), ['a1', 'a3']);
-    expect(quote.addressIds.last, 'a3');
-    vm.dispose();
-  });
+      expect(vm.selectedAddress?.id, 'a3');
+      expect(vm.addresses.map((a) => a.id), ['a1', 'a3']);
+      expect(quote.addressIds.last, 'a3');
+      vm.dispose();
+    },
+  );
 
   test('with no backend there is no picker and no address is sent', () async {
     final quote = _Quote();

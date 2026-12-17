@@ -42,13 +42,18 @@ String checkoutFailureText(
     'place_order:too_many_vendors' => l10n.orderErrorTooManyVendors,
     'place_order:mixed_delivery_modes' => l10n.orderErrorMixedDeliveryModes,
     'place_order:not_signed_in' => l10n.orderErrorNotSignedIn,
+    'place_order:profile_incomplete' => l10n.orderErrorProfileIncomplete,
+    'place_order:invalid_fulfilment' => l10n.orderErrorInvalidFulfilment,
+    'place_order:invalid_lines' => l10n.orderErrorInvalidLines,
+    'place_order:note_too_long' => l10n.orderErrorNoteTooLong,
+    'place_order:invalid_idempotency_key' => l10n.orderErrorInvalidIdempotencyKey,
+    'place_order:pickup_one_vendor' => l10n.orderErrorPickupOneVendor,
     'place_order:promo_already_used' => l10n.promoErrorAlreadyUsed,
     'place_order:promo_not_found' => l10n.promoErrorNotFound,
     'place_order:promo_exhausted' => l10n.promoErrorExhausted,
     'place_order:promo_not_in_period' => l10n.promoErrorNotInPeriod,
     'place_order:promo_already_applied' => l10n.promoErrorAlreadyApplied,
-    final other
-        when other != null && other.startsWith('place_order:promo_') =>
+    final other when other != null && other.startsWith('place_order:promo_') =>
       l10n.promoErrorInvalid,
     _ => l10n.orderPlaceFailed,
   };

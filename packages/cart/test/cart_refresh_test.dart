@@ -2,6 +2,9 @@ import 'package:cart/cart.dart';
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'cart_quote_fake.dart';
+
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
@@ -132,27 +135,33 @@ CartViewModel _viewModel(
   promoRepository: const FakePromoRepository(),
   ordersRepository: orders ?? InMemoryOrdersRepository(),
   catalog: menu,
+  quoteSource: FixtureQuoteSource(cart),
 );
 
 void main() {
-  test('a refresh follows the menu: a new price lands, a gone line drops', () async {
-    final cart = _cart();
-    final menu = _Menu([
-      _priced(_shawarma, 10500),
-      _priced(_falafel, 5000, soldOut: true),
-    ]);
-    final vm = _viewModel(cart, menu);
+  test(
+    'a refresh follows the menu: a new price lands, a gone line drops',
+    () async {
+      final cart = _cart();
+      final menu = _Menu([
+        _priced(_shawarma, 10500),
+        _priced(_falafel, 5000, soldOut: true),
+      ]);
+      final vm = _viewModel(cart, menu);
 
-    await vm.refreshParts();
+      await vm.refreshParts();
 
-    expect(menu.fetches, 1);
-    expect(vm.parts.single.lines.length, 1);
-    expect(vm.parts.single.lines.single.product.pricePiasters, 10500);
-    expect(vm.itemsSubtotalPiasters, 21000);
-    expect(vm.linesChanged, isTrue);
-    expect(vm.refreshing, isFalse);
-    vm.dispose();
-  });
+      await pumpEventQueue();
+
+      expect(menu.fetches, 1);
+      expect(vm.parts.single.lines.length, 1);
+      expect(vm.parts.single.lines.single.product.pricePiasters, 10500);
+      expect(vm.summary.itemsTotalPiasters, 21000);
+      expect(vm.linesChanged, isTrue);
+      expect(vm.refreshing, isFalse);
+      vm.dispose();
+    },
+  );
 
   test('the cart is read once when it opens, not on every build', () async {
     final cart = _cart();
@@ -160,7 +169,10 @@ void main() {
     final vm = _viewModel(cart, menu);
 
     await vm.refreshParts();
+
+    await pumpEventQueue();
     await vm.refreshParts();
+    await pumpEventQueue();
 
     expect(menu.fetches, 1);
     expect(vm.linesChanged, isFalse);
@@ -173,7 +185,10 @@ void main() {
     final vm = _viewModel(cart, menu);
 
     await vm.refreshParts();
+
+    await pumpEventQueue();
     await vm.refreshParts(force: true);
+    await pumpEventQueue();
 
     expect(menu.fetches, 2);
     vm.dispose();
@@ -188,11 +203,14 @@ void main() {
     final reading = vm.refreshParts();
     expect(vm.refreshing, isTrue);
     await vm.placeOrder();
+    await pumpEventQueue();
     expect(orders.placements, 0);
     await reading;
     expect(vm.refreshing, isFalse);
 
     await vm.placeOrder();
+
+    await pumpEventQueue();
     expect(orders.placements, 1);
     vm.dispose();
   });
@@ -208,8 +226,12 @@ void main() {
       menu,
       orders: _RefusingOrders('place_order:item_unavailable'),
     );
+    // the price lands before the order is placed, as it does on the screen
+    await pumpEventQueue();
 
     await vm.placeOrder();
+
+    await pumpEventQueue();
 
     expect(vm.placementFailed, isTrue);
     expect(vm.placementFailureCode, 'place_order:item_unavailable');
@@ -228,8 +250,12 @@ void main() {
       menu,
       orders: _RefusingOrders('place_order:vendor_closed'),
     );
+    // the price lands before the order is placed, as it does on the screen
+    await pumpEventQueue();
 
     await vm.placeOrder();
+
+    await pumpEventQueue();
 
     expect(vm.placementFailed, isTrue);
     expect(menu.fetches, 0);
@@ -244,8 +270,10 @@ void main() {
 
     await vm.refreshParts();
 
+    await pumpEventQueue();
+
     expect(vm.parts.single.lines.length, 2);
-    expect(vm.itemsSubtotalPiasters, 24000);
+    expect(vm.summary.itemsTotalPiasters, 24000);
     expect(vm.linesChanged, isFalse);
     vm.dispose();
   });
@@ -255,6 +283,8 @@ void main() {
     final vm = _viewModel(InMemoryCartRepository(), menu);
 
     await vm.refreshParts();
+
+    await pumpEventQueue();
 
     expect(menu.fetches, 0);
     vm.dispose();
@@ -267,11 +297,15 @@ void main() {
       cartRepository: cart,
       promoRepository: const FakePromoRepository(),
       ordersRepository: orders,
+      quoteSource: FixtureQuoteSource(cart),
     );
 
     await vm.refreshParts();
+
+    await pumpEventQueue();
     expect(vm.refreshing, isFalse);
     await vm.placeOrder();
+    await pumpEventQueue();
     expect(orders.placements, 1);
     vm.dispose();
   });

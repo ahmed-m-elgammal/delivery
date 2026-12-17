@@ -102,7 +102,6 @@ Widget cartScreen(Locale locale, {required bool pickup}) => MaterialApp(
     cartRepository: _fullBasket(),
     promoRepository: const FakePromoRepository(),
     ordersRepository: InMemoryOrdersRepository(),
-    support: (contacts: const SupportContacts(_supportNumber), open: (_) {}),
     addressLine: locale.languageCode == 'ar'
         ? 'شارع السلام، عمارة 12، الدور 3'
         : 'El Salam St, building 12, floor 3',

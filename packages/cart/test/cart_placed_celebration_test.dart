@@ -1,5 +1,4 @@
 import 'package:cart/cart.dart';
-import 'package:cart/src/presentation/widgets/cart_placed_state.dart';
 import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +22,11 @@ void main() {
     ],
     supportedLocales: CartLocalizations.supportedLocales,
     home: Scaffold(
-      body: CartPlacedState(displayId: '1043', onTrack: () {}),
+      body: CartPlacedState(
+        displayId: '1043',
+        totalPiasters: 11000,
+        onTrack: () {},
+      ),
     ),
   );
 

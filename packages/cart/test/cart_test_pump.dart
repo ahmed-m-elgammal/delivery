@@ -10,6 +10,8 @@ import 'package:promo/promo_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:test_harness/test_harness.dart';
 
+import 'cart_quote_fake.dart';
+
 /// Shared pump for the cart previews: real brand theme and fonts, the
 /// composition-root fakes, optional note/promo/placement flows driven
 /// like the user would (screen-per-PR previews go to Ali, Telegram
@@ -31,10 +33,17 @@ Future<void> pumpCart(
   AddressBook? addressBook,
   SupportContacts support = const SupportContacts.none(),
   void Function(Uri link)? onOpenLink,
+  CartQuoteSource? quoteSource,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
+  // one cart instance for the screen and the view model, so the previews and
+  // the price they are given are about the same cart
+  final cartRepository = empty
+      ? InMemoryCartRepository()
+      : InMemoryCartRepository.fixture();
+  final quote = quoteSource ?? FixtureQuoteSource(cartRepository);
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
@@ -51,10 +60,9 @@ Future<void> pumpCart(
       home: CartScreen(
         viewModel: () {
           final vm = CartViewModel(
-            cartRepository: empty
-                ? InMemoryCartRepository()
-                : InMemoryCartRepository.fixture(),
+            cartRepository: cartRepository,
             promoRepository: const FakePromoRepository(),
+            quoteSource: quote,
             ordersRepository: failureCode != null
                 ? _CodedFailingOrdersRepository(failureCode)
                 : failPlacement
@@ -63,19 +71,22 @@ Future<void> pumpCart(
                 ? _NoAddressOrdersRepository()
                 : InMemoryOrdersRepository(),
             addressBook: addressBook,
+            policy: const CheckoutPolicy(cancelWindowMinutes: 5),
           );
           if (note != null) vm.setNote(note);
           return vm;
         }(),
-        cartRepository: empty
-            ? InMemoryCartRepository()
-            : InMemoryCartRepository.fixture(),
+        cartRepository: cartRepository,
         promoRepository: const FakePromoRepository(),
+        quoteSource: quote,
         ordersRepository: InMemoryOrdersRepository(),
         orderPlacement: placement,
         locationService: locationService,
         addressBook: addressBook,
-        support: (contacts: support, open: onOpenLink),
+        onOpenLink: onOpenLink,
+        // the dashboard's window, so the previews show the line a configured
+        // build draws
+        policy: const CheckoutPolicy(cancelWindowMinutes: 5),
         addressLine: locale.languageCode == 'ar'
             ? 'شارع السلام، عمارة 12، الدور 3'
             : 'El Salam St, building 12, floor 3',
@@ -99,12 +110,10 @@ Future<void> pumpCart(
     await tester.pumpAndSettle();
   }
   if (promoCode != null) {
-    // real flow: type the code, apply, let the fake validation land
-    await tester.enterText(find.byType(TextField).first, promoCode);
-    await tester.pump();
+    // the code the customer picked on the home page: applied when the cart
+    // opens, through the same validation a typed code gets
     final vm = tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
     await tester.runAsync(() => vm.applyPromo(promoCode));
-    // let the label float and the error fade in before capture
     await tester.pumpAndSettle();
   }
 }

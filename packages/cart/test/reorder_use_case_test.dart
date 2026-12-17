@@ -122,7 +122,9 @@ void main() {
         addressEn: '1 Street',
         addressAr: 'شارع ١',
         phones: ['0100'],
-        sections: [MenuSection(id: 'popular', nameEn: 'Popular', nameAr: 'الأكثر')],
+        sections: [
+          MenuSection(id: 'popular', nameEn: 'Popular', nameAr: 'الأكثر'),
+        ],
         products: [previewShawarma],
       ),
     });
@@ -172,109 +174,130 @@ void main() {
     expect(cart.cart.value.itemCount, 1);
   });
 
-  test('a past order from two vendors brings both back into one cart', () async {
-    // The defect this pins: Order again kept byVendor.keys.first and counted
-    // every other vendor's lines as if the menu had lost them, so a
-    // two-vendor order came back as one vendor and a warning.
-    final shawarma = FakeCatalogRepository.fixtureProduct('chicken-shawarma');
-    final grill = FakeCatalogRepository.fixtureProduct('mixed-grill');
-    final menu = _VendorMenus({
-      'v1': _menu(_vendorOne, shawarma),
-      'v2': _menu(_vendorTwo, grill),
-    });
-    final cart = InMemoryCartRepository();
-    final result = await ReorderUseCase(
-      catalog: menu,
-      cart: cart,
-      limits: const ReorderLimits(multiVendor: true, maxVendors: 3),
-    )(
-      _order([
-        ReorderLine(vendorId: 'v1', variantId: shawarma.id, quantity: 1),
-        ReorderLine(vendorId: 'v2', variantId: grill.id, quantity: 2),
-      ]),
-    );
-    expect(result.added, 3);
-    expect(result.skipped, 0);
-    expect(result.skippedVendors, 0);
-    expect(cart.parts.value, hasLength(2), reason: 'one part per vendor');
-    expect(cart.cart.value.itemCount, 3);
-    expect(
-      cart.cart.value.totalPiasters,
-      shawarma.pricePiasters + grill.pricePiasters * 2,
-    );
-  });
+  test(
+    'a past order from two vendors brings both back into one cart',
+    () async {
+      // The defect this pins: Order again kept byVendor.keys.first and counted
+      // every other vendor's lines as if the menu had lost them, so a
+      // two-vendor order came back as one vendor and a warning.
+      final shawarma = FakeCatalogRepository.fixtureProduct('chicken-shawarma');
+      final grill = FakeCatalogRepository.fixtureProduct('mixed-grill');
+      final menu = _VendorMenus({
+        'v1': _menu(_vendorOne, shawarma),
+        'v2': _menu(_vendorTwo, grill),
+      });
+      final cart = InMemoryCartRepository();
+      final result =
+          await ReorderUseCase(
+            catalog: menu,
+            cart: cart,
+            limits: const ReorderLimits(multiVendor: true, maxVendors: 3),
+          )(
+            _order([
+              ReorderLine(vendorId: 'v1', variantId: shawarma.id, quantity: 1),
+              ReorderLine(vendorId: 'v2', variantId: grill.id, quantity: 2),
+            ]),
+          );
+      expect(result.added, 3);
+      expect(result.skipped, 0);
+      expect(result.skippedVendors, 0);
+      expect(cart.parts.value, hasLength(2), reason: 'one part per vendor');
+      expect(cart.cart.value.itemCount, 3);
+      expect(
+        cart.cart.value.totalPiasters,
+        shawarma.pricePiasters + grill.pricePiasters * 2,
+      );
+    },
+  );
 
-  test('past the cart limit the extra vendors are reported apart, not added', () async {
-    final shawarma = FakeCatalogRepository.fixtureProduct('chicken-shawarma');
-    final grill = FakeCatalogRepository.fixtureProduct('mixed-grill');
-    final falafel = FakeCatalogRepository.fixtureProduct('falafel');
-    final menu = _VendorMenus({
-      'v1': _menu(_vendorOne, shawarma),
-      'v2': _menu(_vendorTwo, grill),
-      'v3': _menu(_vendorThree, falafel),
-    });
-    final cart = InMemoryCartRepository();
-    final result = await ReorderUseCase(
-      catalog: menu,
-      cart: cart,
-      limits: const ReorderLimits(multiVendor: true, maxVendors: 2),
-    )(
-      _order([
-        ReorderLine(vendorId: 'v1', variantId: shawarma.id, quantity: 1),
-        ReorderLine(vendorId: 'v2', variantId: grill.id, quantity: 1),
-        ReorderLine(vendorId: 'v3', variantId: falafel.id, quantity: 4),
-      ]),
-    );
-    expect(result.added, 2);
-    expect(result.skipped, 0, reason: 'nothing is missing from the menu');
-    expect(
-      result.skippedVendors,
-      4,
-      reason: 'the third shop is past max_vendors_per_cart, and it is said so',
-    );
-    expect(cart.parts.value, hasLength(2));
-  });
+  test(
+    'past the cart limit the extra vendors are reported apart, not added',
+    () async {
+      final shawarma = FakeCatalogRepository.fixtureProduct('chicken-shawarma');
+      final grill = FakeCatalogRepository.fixtureProduct('mixed-grill');
+      final falafel = FakeCatalogRepository.fixtureProduct('falafel');
+      final menu = _VendorMenus({
+        'v1': _menu(_vendorOne, shawarma),
+        'v2': _menu(_vendorTwo, grill),
+        'v3': _menu(_vendorThree, falafel),
+      });
+      final cart = InMemoryCartRepository();
+      final result =
+          await ReorderUseCase(
+            catalog: menu,
+            cart: cart,
+            limits: const ReorderLimits(multiVendor: true, maxVendors: 2),
+          )(
+            _order([
+              ReorderLine(vendorId: 'v1', variantId: shawarma.id, quantity: 1),
+              ReorderLine(vendorId: 'v2', variantId: grill.id, quantity: 1),
+              ReorderLine(vendorId: 'v3', variantId: falafel.id, quantity: 4),
+            ]),
+          );
+      expect(result.added, 2);
+      expect(result.skipped, 0, reason: 'nothing is missing from the menu');
+      expect(
+        result.skippedVendors,
+        4,
+        reason:
+            'the third shop is past max_vendors_per_cart, and it is said so',
+      );
+      expect(cart.parts.value, hasLength(2));
+    },
+  );
 
-  test('with the flag off one vendor comes back, as place_order would take', () async {
-    final shawarma = FakeCatalogRepository.fixtureProduct('chicken-shawarma');
-    final grill = FakeCatalogRepository.fixtureProduct('mixed-grill');
-    final menu = _VendorMenus({
-      'v1': _menu(_vendorOne, shawarma),
-      'v2': _menu(_vendorTwo, grill),
-    });
-    final cart = InMemoryCartRepository();
-    final result = await ReorderUseCase(
-      catalog: menu,
-      cart: cart,
-      limits: ReorderLimits.oneVendor,
-    )(
-      _order([
-        ReorderLine(vendorId: 'v1', variantId: shawarma.id, quantity: 1),
-        ReorderLine(vendorId: 'v2', variantId: grill.id, quantity: 2),
-      ]),
-    );
-    expect(result.added, 1);
-    expect(result.skippedVendors, 2);
-    expect(cart.parts.value, hasLength(1));
-  });
+  test(
+    'with the flag off one vendor comes back, as place_order would take',
+    () async {
+      final shawarma = FakeCatalogRepository.fixtureProduct('chicken-shawarma');
+      final grill = FakeCatalogRepository.fixtureProduct('mixed-grill');
+      final menu = _VendorMenus({
+        'v1': _menu(_vendorOne, shawarma),
+        'v2': _menu(_vendorTwo, grill),
+      });
+      final cart = InMemoryCartRepository();
+      final result =
+          await ReorderUseCase(
+            catalog: menu,
+            cart: cart,
+            limits: ReorderLimits.oneVendor,
+          )(
+            _order([
+              ReorderLine(vendorId: 'v1', variantId: shawarma.id, quantity: 1),
+              ReorderLine(vendorId: 'v2', variantId: grill.id, quantity: 2),
+            ]),
+          );
+      expect(result.added, 1);
+      expect(result.skippedVendors, 2);
+      expect(cart.parts.value, hasLength(1));
+    },
+  );
 
-  test('a vendor whose menu cannot be read is skipped, the other still comes back', () async {
-    final shawarma = FakeCatalogRepository.fixtureProduct('chicken-shawarma');
-    final menu = _VendorMenus({'v1': _menu(_vendorOne, shawarma)});
-    final cart = InMemoryCartRepository();
-    final result = await ReorderUseCase(
-      catalog: menu,
-      cart: cart,
-      limits: const ReorderLimits(multiVendor: true, maxVendors: 3),
-    )(
-      _order([
-        ReorderLine(vendorId: 'v1', variantId: shawarma.id, quantity: 1),
-        const ReorderLine(vendorId: 'v2', variantId: 'anything', quantity: 2),
-      ]),
-    );
-    expect(result.added, 1);
-    expect(result.skipped, 2);
-    expect(result.skippedVendors, 0);
-    expect(cart.parts.value, hasLength(1));
-  });
+  test(
+    'a vendor whose menu cannot be read is skipped, the other still comes back',
+    () async {
+      final shawarma = FakeCatalogRepository.fixtureProduct('chicken-shawarma');
+      final menu = _VendorMenus({'v1': _menu(_vendorOne, shawarma)});
+      final cart = InMemoryCartRepository();
+      final result =
+          await ReorderUseCase(
+            catalog: menu,
+            cart: cart,
+            limits: const ReorderLimits(multiVendor: true, maxVendors: 3),
+          )(
+            _order([
+              ReorderLine(vendorId: 'v1', variantId: shawarma.id, quantity: 1),
+              const ReorderLine(
+                vendorId: 'v2',
+                variantId: 'anything',
+                quantity: 2,
+              ),
+            ]),
+          );
+      expect(result.added, 1);
+      expect(result.skipped, 2);
+      expect(result.skippedVendors, 0);
+      expect(cart.parts.value, hasLength(1));
+    },
+  );
 }

@@ -117,6 +117,7 @@ class SupabaseOrderPlacement
       promoCode: request.promoCode,
       fulfilment: request.fulfilment,
       idempotencyKey: request.idempotencyKey,
+      note: request.note,
     );
   }
 

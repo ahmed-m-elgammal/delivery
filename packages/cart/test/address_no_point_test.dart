@@ -80,10 +80,7 @@ void main() {
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: CartLocalizations.supportedLocales,
-        home: AddressScreen(
-          placement: placement,
-          locationService: _NoFix(),
-        ),
+        home: AddressScreen(placement: placement, locationService: _NoFix()),
       ),
     );
     await tester.pumpAndSettle();
@@ -123,10 +120,7 @@ void main() {
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: CartLocalizations.supportedLocales,
-        home: AddressScreen(
-          placement: _Placement(),
-          locationService: _Fixes(),
-        ),
+        home: AddressScreen(placement: _Placement(), locationService: _Fixes()),
       ),
     );
     await tester.pumpAndSettle();

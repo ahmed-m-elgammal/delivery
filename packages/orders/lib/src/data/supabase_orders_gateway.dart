@@ -117,6 +117,7 @@ class SupabaseOrdersGateway implements OrdersGateway {
     String? promoCode,
     Fulfilment fulfilment = Fulfilment.delivery,
     String? idempotencyKey,
+    String? note,
   }) async {
     try {
       final id = await _client.rpc(
@@ -129,6 +130,8 @@ class SupabaseOrdersGateway implements OrdersGateway {
           // one key per checkout attempt (0108): the server answers a retry
           // with the order it already placed
           'p_idempotency_key': idempotencyKey,
+          // the customer's words for the whole order (0232), never a line's
+          'p_note': (note ?? '').trim().isEmpty ? null : note,
         },
       );
       return id as String;
@@ -188,7 +191,9 @@ class SupabaseOrdersGateway implements OrdersGateway {
   Future<Map<String, dynamic>?> order(String orderId) async {
     final row = await _client
         .from('orders')
-        .select('$_orderColumns, order_events(status_code, part_id, at, actor_role)')
+        .select(
+          '$_orderColumns, order_events(status_code, part_id, at, actor_role)',
+        )
         .eq('id', orderId)
         .order('accepted_at', ascending: true, referencedTable: 'order_parts')
         .order('id', ascending: true, referencedTable: 'order_parts')

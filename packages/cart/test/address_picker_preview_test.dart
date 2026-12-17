@@ -65,7 +65,9 @@ void main() {
     String name,
   ) async {
     await pumpCheckout(tester, locale);
-    await tester.tap(find.text(locale.languageCode == 'ar' ? 'تغيير' : 'Change'));
+    await tester.tap(
+      find.text(locale.languageCode == 'ar' ? 'تغيير' : 'Change'),
+    );
     await tester.pumpAndSettle();
     // the whole screen: the sheet sits in the navigator's overlay, over the
     // checkout it was opened from
@@ -81,7 +83,9 @@ void main() {
     String name,
   ) async {
     await pumpCheckout(tester, locale, size: const Size(1170, 4200));
-    await tester.tap(find.text(locale.languageCode == 'ar' ? 'تغيير' : 'Change'));
+    await tester.tap(
+      find.text(locale.languageCode == 'ar' ? 'تغيير' : 'Change'),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('4 Port Said St, Arish'));
     await tester.pumpAndSettle();
@@ -100,10 +104,18 @@ void main() {
   });
 
   testWidgets('checkout after switching English', (tester) async {
-    await previewSwitched(tester, const Locale('en'), 'cart_address_switched_en');
+    await previewSwitched(
+      tester,
+      const Locale('en'),
+      'cart_address_switched_en',
+    );
   });
 
   testWidgets('checkout after switching Arabic', (tester) async {
-    await previewSwitched(tester, const Locale('ar'), 'cart_address_switched_ar');
+    await previewSwitched(
+      tester,
+      const Locale('ar'),
+      'cart_address_switched_ar',
+    );
   });
 }

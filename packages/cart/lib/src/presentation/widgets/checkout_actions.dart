@@ -5,12 +5,14 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../../l10n/cart_localizations.dart';
 import '../checkout_failure_text.dart';
 
-/// The bottom of checkout: what the cart is doing (re-reading the live menu),
-/// why the last placement was refused, the way out of a missing address or an
-/// incomplete profile, and the Place order button itself.
+/// The bottom of checkout: what the cart is doing (re-reading the live menu or
+/// the price), why the last placement was refused, the way out of a missing
+/// address or an incomplete profile, and the Place order button carrying the
+/// server's total.
 ///
-/// Split out of the screen so the screen stays a layout and this stays the one
-/// place that decides which line and which button the customer sees.
+/// The button is disabled whenever there is no total to charge: a failed price
+/// read, a read in flight, or a cart whose lines moved. It never shows a number
+/// the server has not agreed to.
 class CheckoutActions extends StatelessWidget {
   const CheckoutActions({
     required this.totalPiasters,
@@ -28,14 +30,15 @@ class CheckoutActions extends StatelessWidget {
     super.key,
   });
 
-  /// Grand total in integer piasters; the button shows it.
-  final int totalPiasters;
+  /// The server's total in integer piasters; null when there is nothing to
+  /// charge yet, and the button then waits.
+  final int? totalPiasters;
 
   /// A placement is in flight.
   final bool placing;
 
-  /// The cart is re-reading the live menu, so Place order waits for the prices
-  /// the server will charge.
+  /// The cart is re-reading the live menu or its price, so Place order waits
+  /// for the numbers the server will charge.
   final bool refreshing;
 
   /// The last refresh changed the cart; the customer is told before ordering.
@@ -65,7 +68,11 @@ class CheckoutActions extends StatelessWidget {
     final l10n = CartLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final small = Theme.of(context).textTheme.bodySmall;
+    final total = totalPiasters;
     return Column(
+      // the bar gives this slot its full height, so the column takes only what
+      // its lines and button need
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (refreshing) ...[
@@ -115,16 +122,18 @@ class CheckoutActions extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
         ],
         AppButton(
-          label: l10n.placeOrder(
-            l10n.moneyAmount(
-              AppNumberFormat.egpFromPiasters(totalPiasters, lang),
-              l10n.currencyEgp,
-            ),
-          ),
+          label: total == null
+              ? l10n.placeOrderPlain
+              : l10n.placeOrder(
+                  l10n.moneyAmount(
+                    AppNumberFormat.egpFromPiasters(total, lang),
+                    l10n.currencyEgp,
+                  ),
+                ),
           loading: placing,
           // no haptic here: the celebration beat is the placed screen,
           // which fires AppHaptic.success once when it appears
-          onPressed: refreshing ? null : onPlaceOrder,
+          onPressed: refreshing || total == null ? null : onPlaceOrder,
         ),
       ],
     );
