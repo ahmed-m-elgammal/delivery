@@ -31,11 +31,13 @@ It is. This is the probe, run from inside a preview deploy on the pull request, 
 }
 ```
 
-Read that as three separate facts:
+Read that as three separate things, and note that two of them are gaps rather than answers:
 
 - **Nominatim answers a Worker.** A street name, in English, from Cloudflare's network. The premise holds and the free chain is real.
-- **Photon did not answer.** Not a refusal I can name yet, just "not ok" - the probe records the verdict, and the next version of it should record the status code too. Photon was always the last resort, so this changes nothing today, but it should not be counted as capacity.
-- **Geoapify was not configured.** There is no key yet, so it was never asked. That is the one gap in this picture: our second provider is untested from Cloudflare.
+- **Photon did not answer.** The probe records the verdict and not the status code, so this document cannot tell you whether Photon refused us or timed out. That is a gap in the probe, not a finding about Photon.
+- **Geoapify was not configured.** There is no key yet, so it was never asked.
+
+So only one of the three is proven, and this document should not read as if it were three. Both gaps close the same way: the probe should record the status code it got, and Geoapify needs a free key, which takes a signup and no card. Neither is done, because nothing is being built until this document has been read.
 
 The preview worker is at `marketak-geocode-preview.ahmedmelgammal6.workers.dev`. Nothing was deployed to production.
 
@@ -176,10 +178,12 @@ It also adds a new thing to own: a server to patch, a database to back up, an im
 **So when does it win?** Three triggers, any one of which flips it:
 
 1. a provider blocks us for more than a day, or the free chain starts refusing addresses in a way customers notice
-2. our monthly provider calls pass roughly 60% of the caps, which is about 3,000 calls a day, or roughly 8,000-9,000 orders a day at our current assumptions
-3. we decide the address store is the product - that the map, the search and the labels all read our own rows at Egypt scale
+2. our monthly provider calls pass roughly 60% of the caps, which is about 3,000 calls a day
+3. the store outgrows a town: **100,000 distinct address rows, or 4,000 orders a day sustained, whichever comes first**
 
-The third is the one I expect to arrive first, and it is the reason I would not call self-hosting a dead end. Once the map reads our store, we are not a consumer of a geocoder any more; we are maintaining a small geospatial database, and the geocoder becomes a build-time tool rather than a runtime dependency. At that point the server is the natural home for it.
+Trigger 3 is the one that was a feeling until it had a number, so here is the arithmetic. At 4,000 orders a day the model gives about 4,400 lookups a day and about 1,320 of them new, which is two thirds of Nominatim's daily cap and 40,000 a month against a chain that holds 162,000. The free chain still works there, but the primary provider has no slack left, and one block puts everything on the second and third. Below about 1,000 orders a day we are using a sixth of one provider's daily cap and there is nothing to decide.
+
+**Which of the three fires first, and when.** Not the volume. Arish at 150 orders a day would need about 27 times growth to reach 4,000, and at any plausible rate that is years away. The one I expect to fire first is the block - it is an event rather than a trend, and if I had to put a date on it I would say more likely than not within two years, which is why the triggers are "any one", not "all three". If the store arrives first it will be the row count that trips, not the order count: the map reads a row for every shop and every saved address even when order volume is flat.
 
 **My choice, today:** stay on the free chain, build the store behind it, and put the self-hosted box on the roadmap with those triggers written down. Not because self-hosting is wrong - because at 150 orders a day in one city it is a standing cost and a standing obligation to solve a problem we do not have yet, and the free chain has roughly a hundred times our current headroom.
 
