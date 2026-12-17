@@ -120,4 +120,17 @@ void main() {
     expect(gateway.requests, 0);
     expect(registry.registered, isEmpty);
   });
+
+  testWidgets('a build with no push service hosts the home and asks nothing', (
+    tester,
+  ) async {
+    // A demo build has no service to ask with. The host is still in the tree, and
+    // its job there is to stay out of the way: no sheet, no button, and the home
+    // itself unchanged.
+    await _pumpHome(tester, isGuest: false, wiring: _wiring());
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('Order updates'), findsNothing);
+    expect(find.text('Continue'), findsNothing);
+  });
 }
