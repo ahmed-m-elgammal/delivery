@@ -1,0 +1,77 @@
+name: production read probe
+
+# Read-only answers about the production project that no other surface gives:
+# whether the migrations are in the applied ledger, what the push function
+# address setting holds, and whether any push was ever enqueued or delivered.
+# Every statement runs inside `begin read only`, and the query text is static in
+# this file - nothing from a pull request reaches it.
+#
+# Same-repo pull requests get the repository secrets; a fork does not, so the
+# job refuses rather than guessing.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/prod-read-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PGHOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+      PGUSER: postgres
+      PGPASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      PGDATABASE: postgres
+      REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      TEST_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: nothing is read without the production credentials
+        run: |
+          if [ -z "$REF" ] || [ -z "$PGPASSWORD" ]; then
+            echo "::error::nothing read: SUPABASE_PROD_PROJECT_REF or SUPABASE_PROD_DB_PASSWORD is empty"
+            exit 1
+          fi
+          if [ "$REF" = "$TEST_REF" ]; then
+            echo "::error::nothing read: the production reference holds the test project"
+            exit 1
+          fi
+          echo "reading the production project"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: ledger, push setting, push rows (read only)
+        run: |
+          set -o pipefail
+          {
+            echo "== migration ledger"
+            psql ${PGHOST:+-h "$PGHOST"} -v ON_ERROR_STOP=1 -At \
+              -c "begin read only" \
+              -c "select 'has_ledger', (to_regclass('public._ci_migrations') is not null)::text" \
+              -c "select 'has_0175', exists(select 1 from public._ci_migrations where filename like '0175%')::text" \
+              -c "select 'newest_migration', coalesce((select max(filename) from public._ci_migrations),'none')" \
+              -c "select 'addresses_location_nullable', coalesce((select is_nullable from information_schema.columns where table_schema='public' and table_name='addresses' and column_name='location'),'column missing')" \
+              -c "commit"
+            echo "== push"
+            psql ${PGHOST:+-h "$PGHOST"} -v ON_ERROR_STOP=1 -At \
+              -c "begin read only" \
+              -c "select 'push_function_url', coalesce((select value #>> '{}' from public.settings where key='push_function_url'),'<missing row>')" \
+              -c "select 'notifications_total', count(*)::text from public.notifications" \
+              -c "select 'notifications_by_status', coalesce(status,'<null>'), count(*)::text, coalesce(max(created_at)::text,'-') from public.notifications group by 1,2" \
+              -c "select 'device_tokens', count(*)::text, coalesce(max(created_at)::text,'-') from public.device_tokens" \
+              -c "commit"
+            echo "== send-push function answers at all"
+            code=$(curl -s -o /tmp/fn.txt -w '%{http_code}' --max-time 20 -X POST \
+              -H 'content-type: application/json' -d '{}' \
+              "https://${REF}.supabase.co/functions/v1/send-push" || echo curl-failed)
+            echo "send_push_http=$code"
+            head -c 300 /tmp/fn.txt; echo
+          } 2>&1 | tee /tmp/probe.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prod-read-probe
+          path: /tmp/probe.txt
