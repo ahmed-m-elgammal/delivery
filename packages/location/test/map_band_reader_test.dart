@@ -7,7 +7,10 @@ import 'package:location/location.dart';
 
 /// Reads a checked-in screenshot through the same reader the bench diagnostic
 /// uses, at the reader's own defaults.
-Future<({double placeholder, double grid})> _sharesOf(String name) async {
+Future<({double placeholder, double grid})> _sharesOf(
+  String name, {
+  int placeholder = 0xE0E0E0,
+}) async {
   final bytes = File('test/fixtures/$name').readAsBytesSync();
   final codec = await ui.instantiateImageCodec(bytes);
   final frame = await codec.getNextFrame();
@@ -17,6 +20,7 @@ Future<({double placeholder, double grid})> _sharesOf(String name) async {
     data!.buffer.asUint8List(),
     width: image.width,
     height: image.height,
+    placeholder: placeholder,
   );
   image.dispose();
   return shares;
@@ -26,6 +30,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   // Both ends are real pixels off this emulator, not a band this test painted.
+  // They were captured before the ground went from #e0e0e0 to warm paper on
+  // 17 Dec 2026, so the colour they are read against is passed in here instead
+  // of taken from the style. The grid share is the style-independent half:
+  // it is the map package's own placeholder colour and a tile paints over it
+  // whatever the style draws.
   // The version that painted its own band asserted the reader against itself:
   // it drew the grid with the reader's own constant, and a one-pixel line
   // antialiases into a colour neither comparison accepts, so it read a grid
@@ -48,9 +57,9 @@ void main() {
     const height = 100;
     final rgba = Uint8List(width * height * 4);
     for (var i = 0; i < width * height; i++) {
-      rgba[i * 4] = 0xE0;
-      rgba[i * 4 + 1] = 0xE0;
-      rgba[i * 4 + 2] = 0xE0;
+      rgba[i * 4] = 0xF7;
+      rgba[i * 4 + 1] = 0xF2;
+      rgba[i * 4 + 2] = 0xE9;
       rgba[i * 4 + 3] = 0xff;
     }
     final shares = bandSharesOf(rgba, width: width, height: height);
