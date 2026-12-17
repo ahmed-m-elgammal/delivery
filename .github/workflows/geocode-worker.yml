@@ -66,6 +66,15 @@ jobs:
           : > "$out"
           url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
           echo "worker: ${url:-unknown}" >> "$out"
+          # a fresh worker answers 404 (Cloudflare error 1042) for the seconds
+          # its route is still propagating, which is a red smoke on a green
+          # deploy; wait for the first real answer before judging it
+          for attempt in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url?lat=31.1316&lon=33.7984&lang=en")
+            echo "readiness attempt $attempt -> HTTP $code" >> "$out"
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
           ask() {
             echo "== $1" >> "$out"
             curl -sS -w '\nHTTP %{http_code}\n' --max-time 30 "$url?$2" >> "$out" 2>&1
