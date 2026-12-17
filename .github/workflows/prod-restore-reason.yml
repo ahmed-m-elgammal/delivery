@@ -52,9 +52,11 @@ jobs:
           set -uo pipefail
           out=/tmp/restore-reason.txt
           : > "$out"
-          echo "== the bucket" >> "$out"
-          npx wrangler@4 r2 object list "$BUCKET" --remote 2>&1 | tee -a "$out" | tail -20
-          KEY=$(npx wrangler@4 r2 object list "$BUCKET" --remote 2>/dev/null | grep -oE 'db/marketak-[0-9T-]+\.dump\.gz' | sort | tail -1)
+          echo "== the bucket, through the Cloudflare API: wrangler v4 has no object list" >> "$out"
+          curl -sS "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/r2/buckets/$BUCKET/objects" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" >> /tmp/bucket.json 2>> "$out"
+          head -c 600 /tmp/bucket.json >> "$out"; echo >> "$out"
+          KEY=$(grep -oE 'db/marketak-[0-9T-]+\.dump\.gz' /tmp/bucket.json | sort | tail -1)
           echo "newest key: ${KEY:-<none found>}" >> "$out"
           [ -n "$KEY" ] || { echo "no dump found in the bucket" | tee -a "$out"; exit 1; }
           npx wrangler@4 r2 object get "$BUCKET/$KEY" --remote --file /tmp/dump.gz >> "$out" 2>&1
