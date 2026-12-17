@@ -179,11 +179,11 @@ abstract class CartLocalizations {
   /// **'Pay the rider when it arrives'**
   String get payTheRider;
 
-  /// Cancel policy note above the place-order button.
+  /// The free-cancel promise, with the minutes the setting holds (0035, 0120).
   ///
   /// In en, this message translates to:
-  /// **'Free cancel for 5 minutes, or until the vendor accepts.'**
-  String get freeCancelNote;
+  /// **'{minutes, plural, =1{Free cancel for 1 minute, or until the vendor accepts.} other{Free cancel for {minutes} minutes, or until the vendor accepts.}}'**
+  String freeCancelNote(int minutes);
 
   /// Place order button with the grand total (tasks 5.9).
   ///
@@ -748,6 +748,138 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'One of the choices on this item is sold out.'**
   String get orderErrorOptionUnavailable;
+
+  /// The summary card title with the number of items (Ali's reference, 17 Dec).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Order Summary (1 item)} other{Order Summary ({count} items)}}'**
+  String orderSummaryWithCount(int count);
+
+  /// Title of the sheet that lists the order's lines.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s in your order'**
+  String get orderSummaryDetails;
+
+  /// Accessibility label of the info button on the summary card.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the items'**
+  String get orderSummaryShowItems;
+
+  /// The summary card while the server prices the order.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing your order...'**
+  String get pricingWaiting;
+
+  /// The summary and the bottom bar when the price read failed; Place order waits.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t price your order. Check your connection and try again.'**
+  String get pricingFailed;
+
+  /// Button that reads the price again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get pricingRetry;
+
+  /// Promo code card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code'**
+  String get promoCodeTitle;
+
+  /// Promo code card hint under the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a code? Enter it here'**
+  String get promoCodeSubtitle;
+
+  /// Closes the promo field without applying anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get promoCodeCancel;
+
+  /// Title of the note sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Special request'**
+  String get specialRequestTitle;
+
+  /// The special request row's hint before a note is written.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note for the shop or the rider'**
+  String get specialRequestSubtitle;
+
+  /// Saves the special request note onto the order.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get specialRequestSave;
+
+  /// Section title above the payment method.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get paymentMethodTitle;
+
+  /// Place order button while there is no price to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Place order'**
+  String get placeOrderPlain;
+
+  /// Help row: call the shop.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the shop'**
+  String get vendorCall;
+
+  /// Help row: WhatsApp the shop.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp the shop'**
+  String get vendorWhatsApp;
+
+  /// Checkout refusal place_order:profile_incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile isn\'t complete yet, so the order wasn\'t sent. Add your name and mobile number and try again.'**
+  String get orderErrorProfileIncomplete;
+
+  /// Checkout refusal place_order:invalid_fulfilment.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t tell whether this order is delivered or collected. Choose one and try again.'**
+  String get orderErrorInvalidFulfilment;
+
+  /// Checkout refusal place_order:invalid_lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Something in your cart couldn\'t be read. Check the items and place the order again.'**
+  String get orderErrorInvalidLines;
+
+  /// Checkout refusal place_order:note_too_long (orders.note, 0232).
+  ///
+  /// In en, this message translates to:
+  /// **'Your special request is too long. Shorten it and try again.'**
+  String get orderErrorNoteTooLong;
+
+  /// Checkout refusal place_order:invalid_idempotency_key.
+  ///
+  /// In en, this message translates to:
+  /// **'That checkout couldn\'t be sent. Place the order again.'**
+  String get orderErrorInvalidIdempotencyKey;
+
+  /// Checkout refusal place_order:pickup_one_vendor.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup is one shop at a time. Your cart has more than one vendor.'**
+  String get orderErrorPickupOneVendor;
 }
 
 class _CartLocalizationsDelegate

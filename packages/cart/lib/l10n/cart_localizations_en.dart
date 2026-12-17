@@ -52,8 +52,15 @@ class CartLocalizationsEn extends CartLocalizations {
   String get payTheRider => 'Pay the rider when it arrives';
 
   @override
-  String get freeCancelNote =>
-      'Free cancel for 5 minutes, or until the vendor accepts.';
+  String freeCancelNote(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Free cancel for $minutes minutes, or until the vendor accepts.',
+      one: 'Free cancel for 1 minute, or until the vendor accepts.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String placeOrder(String total) {
@@ -400,4 +407,85 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get orderErrorOptionUnavailable =>
       'One of the choices on this item is sold out.';
+
+  @override
+  String orderSummaryWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Order Summary ($count items)',
+      one: 'Order Summary (1 item)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderSummaryDetails => 'What\'s in your order';
+
+  @override
+  String get orderSummaryShowItems => 'Show the items';
+
+  @override
+  String get pricingWaiting => 'Pricing your order...';
+
+  @override
+  String get pricingFailed =>
+      'We couldn\'t price your order. Check your connection and try again.';
+
+  @override
+  String get pricingRetry => 'Try again';
+
+  @override
+  String get promoCodeTitle => 'Promo code';
+
+  @override
+  String get promoCodeSubtitle => 'Have a code? Enter it here';
+
+  @override
+  String get promoCodeCancel => 'Cancel';
+
+  @override
+  String get specialRequestTitle => 'Special request';
+
+  @override
+  String get specialRequestSubtitle => 'Add a note for the shop or the rider';
+
+  @override
+  String get specialRequestSave => 'Save note';
+
+  @override
+  String get paymentMethodTitle => 'Payment method';
+
+  @override
+  String get placeOrderPlain => 'Place order';
+
+  @override
+  String get vendorCall => 'Call the shop';
+
+  @override
+  String get vendorWhatsApp => 'WhatsApp the shop';
+
+  @override
+  String get orderErrorProfileIncomplete =>
+      'Your profile isn\'t complete yet, so the order wasn\'t sent. Add your name and mobile number and try again.';
+
+  @override
+  String get orderErrorInvalidFulfilment =>
+      'We couldn\'t tell whether this order is delivered or collected. Choose one and try again.';
+
+  @override
+  String get orderErrorInvalidLines =>
+      'Something in your cart couldn\'t be read. Check the items and place the order again.';
+
+  @override
+  String get orderErrorNoteTooLong =>
+      'Your special request is too long. Shorten it and try again.';
+
+  @override
+  String get orderErrorInvalidIdempotencyKey =>
+      'That checkout couldn\'t be sent. Place the order again.';
+
+  @override
+  String get orderErrorPickupOneVendor =>
+      'Pickup is one shop at a time. Your cart has more than one vendor.';
 }

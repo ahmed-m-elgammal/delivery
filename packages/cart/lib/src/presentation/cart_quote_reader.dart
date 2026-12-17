@@ -2,14 +2,14 @@ import 'package:catalog/catalog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:orders/orders.dart';
 
-/// The cart's read of the fee the server will charge (0079), kept out of the
-/// view model so the view model stays about the order.
+/// The cart's read of the order the server would charge (0079, 0167), kept out
+/// of the view model so the view model stays about the order.
 ///
-/// The card's `from_fee` is `base_delivery_fee`, which is only the whole fee in
-/// flat mode. While a quote is in hand the cart shows the server's number; with
-/// none (no backend, offline) it falls back to the card's, and Place order waits
-/// while a read is in flight so the customer never accepts a fee the server has
-/// already moved.
+/// Every number the summary shows comes from this one call: the items total, the
+/// delivery fee, the total and each line's price. There is no fallback. A quote
+/// that has not answered, or that failed, leaves the cart with no total, and
+/// checkout says so and keeps Place order disabled until it has one: a refused
+/// cart must never show a number the customer would not be charged.
 class CartQuoteReader {
   CartQuoteReader({
     required this.source,
@@ -19,14 +19,15 @@ class CartQuoteReader {
     this.onFeeMoved,
   });
 
-  /// Who prices the fee; null on a build without a backend.
+  /// Who prices the order; null on a build without a backend, which therefore
+  /// cannot price an order and cannot place one either.
   final CartQuoteSource? source;
 
-  /// Told when the flags move, so the screen redraws.
+  /// Told when the state moved, so the screen redraws.
   final VoidCallback onChanged;
 
   /// The cart the quote's per-line prices are written to; null leaves the cart
-  /// alone and only the fee is read.
+  /// alone and only the order-level numbers are read.
   final CartRepository? cart;
 
   /// Told when a line's price moved or a line was dropped, so the cart says so
@@ -41,6 +42,7 @@ class CartQuoteReader {
   final void Function()? onFeeMoved;
 
   bool _reading = false;
+  bool _failed = false;
   CartQuote? _quote;
 
   /// The fee the last quote answered, to tell a fee that moved from one that
@@ -48,14 +50,18 @@ class CartQuoteReader {
   int? _lastFee;
   int _token = 0;
 
-  /// True while the fee is being priced; Place order waits for it.
+  /// True while the order is being priced; Place order waits for it.
   bool get reading => _reading;
+
+  /// True when the last read was refused or never reached the server. The
+  /// screen says so and offers a retry; it does not fall back to a number.
+  bool get failed => _failed;
+
+  /// The server's answer for the cart as it stands, or null before one lands.
+  CartQuote? get quote => _quote;
 
   /// The fee the server will charge, or null when there is no quote yet.
   int? get feePiasters => _quote?.deliveryFeePiasters;
-
-  /// The server's total for the cart, or null when there is no quote yet.
-  int? get totalPiasters => _quote?.totalPiasters;
 
   /// True when the address is outside the delivery range.
   bool get outOfRange => _quote?.outOfRange ?? false;
@@ -71,15 +77,17 @@ class CartQuoteReader {
     final who = source;
     if (who == null) return;
     if (parts.isEmpty) {
-      if (_quote == null && _lastFee == null) return;
+      if (_quote == null && _lastFee == null && !_failed) return;
       _token++;
       _quote = null;
       _lastFee = null;
+      _failed = false;
       onChanged();
       return;
     }
     final token = ++_token;
     _reading = true;
+    _failed = false;
     onChanged();
     try {
       final quote = await who.quoteCart(
@@ -119,9 +127,11 @@ class CartQuoteReader {
       // would keep a discount taken off the old fee
       if (feeMoved && !(applied?.changed ?? false)) onFeeMoved?.call();
     } on Object {
-      // offline, or the cart is not quotable right now: the card fee stands
+      // offline, or the cart is not quotable right now: no total, and the
+      // screen says so. A number here would be one the server never agreed to.
       if (token != _token) return;
       _quote = null;
+      _failed = true;
     }
     _reading = false;
     onChanged();

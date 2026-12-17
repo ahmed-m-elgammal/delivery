@@ -52,8 +52,18 @@ class CartLocalizationsAr extends CartLocalizations {
   String get payTheRider => 'ادفع للطيار لما يوصل';
 
   @override
-  String get freeCancelNote =>
-      'إلغاء مجاني خلال 5 دقايق، أو لحد ما المحل يقبل.';
+  String freeCancelNote(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'إلغاء مجاني خلال $minutes دقيقة، أو لحد ما المحل يقبل.',
+      many: 'إلغاء مجاني خلال $minutes دقيقة، أو لحد ما المحل يقبل.',
+      few: 'إلغاء مجاني خلال $minutes دقايق، أو لحد ما المحل يقبل.',
+      two: 'إلغاء مجاني خلال دقيقتين، أو لحد ما المحل يقبل.',
+      one: 'إلغاء مجاني خلال دقيقة، أو لحد ما المحل يقبل.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String placeOrder(String total) {
@@ -393,4 +403,86 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorOptionUnavailable => 'في اختيار من اختيارات الصنف خلص.';
+
+  @override
+  String orderSummaryWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ملخص الطلب ($count صنف)',
+      many: 'ملخص الطلب ($count صنفًا)',
+      few: 'ملخص الطلب ($count أصناف)',
+      two: 'ملخص الطلب (صنفين)',
+      one: 'ملخص الطلب (صنف واحد)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderSummaryDetails => 'تفاصيل طلبك';
+
+  @override
+  String get orderSummaryShowItems => 'اعرض الأصناف';
+
+  @override
+  String get pricingWaiting => 'بنحسب طلبك...';
+
+  @override
+  String get pricingFailed => 'مقدرناش نحسب طلبك. اتأكد من النت وجرب تاني.';
+
+  @override
+  String get pricingRetry => 'جرب تاني';
+
+  @override
+  String get promoCodeTitle => 'كود الخصم';
+
+  @override
+  String get promoCodeSubtitle => 'عندك كود؟ اكتبه هنا';
+
+  @override
+  String get promoCodeCancel => 'إلغاء';
+
+  @override
+  String get specialRequestTitle => 'طلب خاص';
+
+  @override
+  String get specialRequestSubtitle => 'اكتب ملاحظة للمحل أو للطيار';
+
+  @override
+  String get specialRequestSave => 'احفظ الملاحظة';
+
+  @override
+  String get paymentMethodTitle => 'طريقة الدفع';
+
+  @override
+  String get placeOrderPlain => 'أكّد الطلب';
+
+  @override
+  String get vendorCall => 'اتصل بالمحل';
+
+  @override
+  String get vendorWhatsApp => 'واتساب المحل';
+
+  @override
+  String get orderErrorProfileIncomplete =>
+      'ملفك لسه مش كامل، فالطلب ما اتبعتش. ضيف اسمك ورقم موبايلك وجرب تاني.';
+
+  @override
+  String get orderErrorInvalidFulfilment =>
+      'مش واضح إذا الطلب توصيل ولا استلام. اختار واحد وجرب تاني.';
+
+  @override
+  String get orderErrorInvalidLines =>
+      'في حاجة في سلتك مقدرناش نقراها. راجع الأصناف وأكّد الطلب تاني.';
+
+  @override
+  String get orderErrorNoteTooLong => 'الطلب الخاص طويل أوي. قصّره وجرب تاني.';
+
+  @override
+  String get orderErrorInvalidIdempotencyKey =>
+      'المحاولة دي ما اتبعتتش. أكّد الطلب تاني.';
+
+  @override
+  String get orderErrorPickupOneVendor =>
+      'الاستلام من محل واحد بس. سلتك فيها أكتر من محل.';
 }

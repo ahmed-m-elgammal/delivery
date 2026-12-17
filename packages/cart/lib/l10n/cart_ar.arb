@@ -14,7 +14,7 @@
   "removePromo": "شيل",
   "cashOnDelivery": "الدفع عند الاستلام",
   "payTheRider": "ادفع للطيار لما يوصل",
-  "freeCancelNote": "إلغاء مجاني خلال 5 دقايق، أو لحد ما المحل يقبل.",
+  "freeCancelNote": "{minutes, plural, =1{إلغاء مجاني خلال دقيقة، أو لحد ما المحل يقبل.} =2{إلغاء مجاني خلال دقيقتين، أو لحد ما المحل يقبل.} few{إلغاء مجاني خلال {minutes} دقايق، أو لحد ما المحل يقبل.} many{إلغاء مجاني خلال {minutes} دقيقة، أو لحد ما المحل يقبل.} other{إلغاء مجاني خلال {minutes} دقيقة، أو لحد ما المحل يقبل.}}",
   "placeOrder": "أكّد الطلب · {total}",
   "orderPlacedTitle": "تم إرسال طلبك!",
   "@orderPlacedTitle": {
@@ -252,5 +252,28 @@
     "description": "Checkout refusal: place_order could not find the picked address"
   },
   "orderErrorOptionsInvalid": "اختيارات الصنف اتغيرت. راجع الصنف وجرّب تاني.",
-  "orderErrorOptionUnavailable": "في اختيار من اختيارات الصنف خلص."
+  "orderErrorOptionUnavailable": "في اختيار من اختيارات الصنف خلص.",
+  "orderSummaryWithCount": "{count, plural, =1{ملخص الطلب (صنف واحد)} =2{ملخص الطلب (صنفين)} few{ملخص الطلب ({count} أصناف)} many{ملخص الطلب ({count} صنفًا)} other{ملخص الطلب ({count} صنف)}}",
+  "orderSummaryDetails": "تفاصيل طلبك",
+  "orderSummaryShowItems": "اعرض الأصناف",
+  "pricingWaiting": "بنحسب طلبك...",
+  "pricingFailed": "مقدرناش نحسب طلبك. اتأكد من النت وجرب تاني.",
+  "pricingRetry": "جرب تاني",
+  "promoCodeTitle": "كود الخصم",
+  "promoCodeSubtitle": "عندك كود؟ اكتبه هنا",
+  "promoCodeCancel": "إلغاء",
+  "specialRequestTitle": "طلب خاص",
+  "specialRequestSubtitle": "اكتب ملاحظة للمحل أو للطيار",
+  "specialRequestSave": "احفظ الملاحظة",
+  "paymentMethodTitle": "طريقة الدفع",
+  "freeCancelNote": "{minutes, plural, =1{إلغاء مجاني خلال دقيقة، أو لحد ما المحل يقبل.} =2{إلغاء مجاني خلال دقيقتين، أو لحد ما المحل يقبل.} few{إلغاء مجاني خلال {minutes} دقايق، أو لحد ما المحل يقبل.} many{إلغاء مجاني خلال {minutes} دقيقة، أو لحد ما المحل يقبل.} other{إلغاء مجاني خلال {minutes} دقيقة، أو لحد ما المحل يقبل.}}",
+  "placeOrderPlain": "أكّد الطلب",
+  "vendorCall": "اتصل بالمحل",
+  "vendorWhatsApp": "واتساب المحل",
+  "orderErrorProfileIncomplete": "ملفك لسه مش كامل، فالطلب ما اتبعتش. ضيف اسمك ورقم موبايلك وجرب تاني.",
+  "orderErrorInvalidFulfilment": "مش واضح إذا الطلب توصيل ولا استلام. اختار واحد وجرب تاني.",
+  "orderErrorInvalidLines": "في حاجة في سلتك مقدرناش نقراها. راجع الأصناف وأكّد الطلب تاني.",
+  "orderErrorNoteTooLong": "الطلب الخاص طويل أوي. قصّره وجرب تاني.",
+  "orderErrorInvalidIdempotencyKey": "المحاولة دي ما اتبعتتش. أكّد الطلب تاني.",
+  "orderErrorPickupOneVendor": "الاستلام من محل واحد بس. سلتك فيها أكتر من محل."
 }

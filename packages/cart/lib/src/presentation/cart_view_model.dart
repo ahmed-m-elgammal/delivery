@@ -4,6 +4,8 @@ import 'package:catalog/catalog.dart';
 import 'package:orders/orders.dart';
 import 'package:promo/promo.dart';
 
+import 'checkout_summary.dart';
+import '../domain/checkout_policy.dart';
 import 'cart_placer.dart';
 import 'cart_promo.dart';
 import 'cart_promo_repricing.dart';
@@ -25,6 +27,7 @@ class CartViewModel extends ChangeNotifier {
     CatalogRepository? catalog,
     CartQuoteSource? quoteSource,
     AddressBook? addressBook,
+    this.policy = CheckoutPolicy.unknown,
   }) {
     _cartRepository.parts.addListener(_onCartChanged);
     _placement = CheckoutPlacement(
@@ -62,6 +65,11 @@ class CartViewModel extends ChangeNotifier {
   final CartRepository _cartRepository;
   final PromoRepository _promoRepository;
   final OrdersRepository _ordersRepository;
+
+  /// What the backend's settings say about checkout (the free-cancel window).
+  /// [CheckoutPolicy.unknown] on a build that could not read them, and the
+  /// screen then promises nothing it cannot keep.
+  final CheckoutPolicy policy;
 
   /// The live-menu read behind [refreshParts].
   late final CartRefresher _refresher;
@@ -116,18 +124,15 @@ class CartViewModel extends ChangeNotifier {
 
   /// Prices the fee for the address this order goes to, never the default one
   /// behind the customer's back.
-  void _readQuote() => _quoteReader.read(
-    parts,
-    _fulfilment,
-    addressId: _address.selected?.id,
-  );
+  void _readQuote() =>
+      _quoteReader.read(parts, _fulfilment, addressId: _address.selected?.id);
 
   /// Re-prices the applied code after the fee, the cart or the address moved.
-  void _repricePromo() => repriceAppliedPromo(
-    _promo,
-    parts: parts,
-    deliveryFeePiasters: deliveryPiasters,
-  );
+  void _repricePromo() {
+    final fee = quote?.deliveryFeePiasters;
+    if (fee == null) return;
+    repriceAppliedPromo(_promo, parts: parts, deliveryFeePiasters: fee);
+  }
 
   /// The address the order goes to moved: the fee is priced for a different
   /// place and the code is priced against that fee, so both are read again.
@@ -165,51 +170,50 @@ class CartViewModel extends ChangeNotifier {
   /// by default, multi-vendor behind the feature flag, tasks 1.10).
   List<CartVendorPart> get parts => _cartRepository.parts.value;
 
-  /// True when nothing is in the cart (view shows the empty state,
-  /// Ali 52390653).
+  /// True when nothing is in the cart (view shows the empty state, Ali 52390653).
   bool get isEmpty => parts.isEmpty;
 
-  /// Sum of all line totals in integer piasters.
-  int get itemsSubtotalPiasters =>
-      parts.fold(0, (sum, part) => sum + part.subtotalPiasters);
+  /// The server's answer for this cart (0167), or null before one lands.
+  CartQuote? get quote => _quoteReader.quote;
 
-  /// Sum of each part's vendor delivery fee in integer piasters. A pickup order
-  /// is collected, so it has no delivery fee (0045).
-  int get deliveryPiasters =>
-      _quoteReader.feePiasters ??
-      (pickup
-          ? 0
-          : parts.fold(0, (sum, part) => sum + part.vendor.deliveryFeePiasters));
-
+  /// True while the order is being priced.
   bool get quoteReading => _quoteReader.reading;
 
-  /// Discount from the applied promo in integer piasters (0 when no
-  /// promo applies). The backend's number, never computed here.
-  int get discountPiasters => _promo.applied?.discountTotalPiasters ?? 0;
+  /// True when the last price read failed; Place order then stays disabled.
+  bool get quoteFailed => _quoteReader.failed;
 
-  /// Grand total in integer piasters, after the promo discount.
-  int get totalPiasters =>
-      itemsSubtotalPiasters + deliveryPiasters - discountPiasters;
+  /// Reads the price again, after a failure.
+  void retryQuote() => _readQuote();
+
+  /// The numbers and lines the summary draws, from the quote and the settings.
+  CheckoutSummary get summary => CheckoutSummary(
+    parts: parts,
+    quote: quote,
+    discountPiasters: _promo.applied?.discountTotalPiasters ?? 0,
+    policy: policy,
+  );
 
   /// The applied promo and what the backend says it is worth, or null
   /// (tasks 5.9/5.10 promo apply flow).
   PromoPrice? get appliedPromo => _promo.applied;
 
-  /// True while a code is being validated; the view shows the Apply
-  /// button loading.
+  /// True while a code is being validated; the view shows the Apply button loading.
   bool get promoApplying => _promo.applying;
 
   /// True after the last entered code failed validation; the view
   /// shows the field error until the text changes or a code applies.
   bool get promoInvalid => _promo.invalid;
 
-  /// Apply button callback. Empty input is ignored; a new code
-  /// replaces the applied one.
-  Future<void> applyPromo(String code) => _promo.apply(
-    code,
-    lines: promoLinesFor(parts),
-    deliveryFeePiasters: deliveryPiasters,
-  );
+  /// Apply button callback. Empty input is ignored; a new code replaces the applied one.
+  Future<void> applyPromo(String code) {
+    final fee = quote?.deliveryFeePiasters;
+    if (fee == null) return Future<void>.value();
+    return _promo.apply(
+      code,
+      lines: promoLinesFor(parts),
+      deliveryFeePiasters: fee,
+    );
+  }
 
   /// Typing after an invalid attempt clears the error.
   void promoTextChanged() => _promo.textChanged();
@@ -241,8 +245,7 @@ class CartViewModel extends ChangeNotifier {
   void addressSaved(CustomerAddress saved) => _address.adopt(saved);
 
   /// The order-level "Special request" note (Ali, 3 Dec; per-item
-  /// notes deferred). Lives in the view model until the checkout
-  /// backend lands.
+  /// notes deferred). Lives in the view model until the checkout backend lands.
   String get note => _note;
 
   /// Special request field callback.
@@ -253,8 +256,7 @@ class CartViewModel extends ChangeNotifier {
   }
 
   /// Quantity stepper callback; 0 removes the line (parent-approved
-  /// deviation from the static wireframe rows, tasks 1.10 requires
-  /// quantity editing).
+  /// deviation from the static wireframe rows, tasks 1.10 requires quantity editing).
   void setQuantity(String vendorId, String productId, int quantity) {
     _cartRepository.setQuantity(vendorId, productId, quantity);
   }
@@ -270,13 +272,11 @@ class CartViewModel extends ChangeNotifier {
   Future<void> refreshParts({bool force = false}) =>
       _refresher.refresh(force: force);
 
-  /// True while the order is being placed; the view shows the Place
-  /// order button loading.
+  /// True while the order is being placed; the view shows the Place order button loading.
   bool get placing => _placement.placing;
 
   /// The just-placed order, or null before placement; the view swaps
-  /// to the success state (the tracking screen is a later slice,
-  /// tasks 5.12).
+  /// to the success state (the tracking screen is a later slice, tasks 5.12).
   ActiveOrderSummary? get placedOrder => _placement.placed;
 
   /// True when the last placement attempt failed; the view shows an
@@ -322,14 +322,19 @@ class CartViewModel extends ChangeNotifier {
   Future<void> placeOrder() async {
     // the menu is being re-read: the price on screen may not be the price the
     // server charges, so nothing is sent until the cart settles
-    if (placing || _refresher.refreshing || _quoteReader.reading || isEmpty) {
+    final total = summary.totalPiasters;
+    if (placing ||
+        _refresher.refreshing ||
+        _quoteReader.reading ||
+        isEmpty ||
+        total == null) {
       return;
     }
     await _placement.place(
       placedOrderFor(
         parts: parts,
         itemCount: _cartRepository.cart.value.itemCount,
-        totalPiasters: totalPiasters,
+        totalPiasters: total,
         note: _note,
         promoCode: _promo.applied?.code,
         fulfilment: _fulfilment,
