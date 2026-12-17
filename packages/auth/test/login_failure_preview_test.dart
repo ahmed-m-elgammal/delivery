@@ -18,13 +18,14 @@ void main() {
     // tablet previews pass 2502 px wide (834 logical, Ali 52780749)
     Size size = const Size(1170, 2532),
     double pixelRatio = 3.0,
+    AuthGateway? gateway,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = pixelRatio;
     addTearDown(tester.view.reset);
     // runAsync so the Lottie composition and the mark PNG decode with
     // real I/O before the capture
-    final vm = LoginViewModel(gateway: _FailingGateway());
+    final vm = LoginViewModel(gateway: gateway ?? _FailingGateway());
     await tester.runAsync(() async {
       await tester.pumpWidget(
         MaterialApp(
@@ -67,6 +68,24 @@ void main() {
     await preview(tester, const Locale('ar'), 'login_failure_ar');
   });
 
+  // The worst case on the phone the 840 switch has to answer for: 400x800
+  // logical with the longest sentence the screen ever shows, in both languages.
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    testWidgets(
+      'login failure preview ${locale.languageCode} 400x800, long sentence',
+      (tester) async {
+        await preview(
+          tester,
+          locale,
+          'login_failure_800_${locale.languageCode}',
+          size: const Size(800, 1600),
+          pixelRatio: 2,
+          gateway: _MisconfiguredGateway(),
+        );
+      },
+    );
+  }
+
   testWidgets('login failure preview English tablet', (tester) async {
     await preview(
       tester,
@@ -92,6 +111,23 @@ class _FailingGateway implements AuthGateway {
 
   @override
   Future<void> signInWithApple() async => throw const AuthFailed();
+
+  @override
+  Future<void> continueAsGuest() async {}
+}
+
+class _MisconfiguredGateway implements AuthGateway {
+  @override
+  Future<void> signInWithGoogle() async => throw const AuthMisconfigured(
+    code: 'clientConfigurationError',
+    detail: 'DEVELOPER_ERROR',
+  );
+
+  @override
+  Future<void> signInWithApple() async => throw const AuthMisconfigured(
+    code: 'clientConfigurationError',
+    detail: 'DEVELOPER_ERROR',
+  );
 
   @override
   Future<void> continueAsGuest() async {}
