@@ -47,7 +47,20 @@ Six `place_order` codes that fell to the generic line now have their own sentenc
 - `packages/orders`: 190 tests pass. `packages/cart`: 154 + 44 pass (2 skipped, pre-existing).
 - `flutter analyze` clean on cart lib/tests, orders lib and `app/lib`; `check_file_size.sh` and `check_hardcoded_strings.sh` pass.
 - Goldens regenerated with Flutter 3.50.2 and looked at: phone and tablet, English and Arabic, the summary sheet, the note sheet, the failed-quote state and the refusal line.
-- New behaviour tests: no total without a quote, no placement without one, a failed quote says so, the note rides on the order and never on a line, the help row's three cases, a promo picked before the price lands still applies.
+- New behaviour tests: no total without a quote, no placement without one, a failed quote says so, the note rides on the order and never on a line, the help row's three cases, a promo picked before the price lands still applies, the line-items sheet follows the cart (two taps move the line and the total), the placed state shows the server's own total, the six refusal codes each say their sentence, the special request row redraws after saving.
+- SQL: `supabase/tests/028_place_order.sql` names the 6-argument `place_order` in its privilege assertions and now covers `orders.note`: the guard runs before the first write (a refused note leaves no `order_requests` row), exactly 500 characters is accepted, the note is stored trimmed and is not copied onto a line, and a retry with the same key answers the order it already placed without rewriting the note. The local box has no Postgres server, so this suite is verified by CI's db job, not locally.
+
+## Known gaps, kept out of this PR on purpose
+
+- `quote_cart` prices carts that `place_order` would refuse (no vendor cap, no `vendor_is_open`, no mixed delivery modes). The client-side cap is the cheap half and belongs to the cart lane.
+- No vendor grouping in the sheet, and no help row on a multi-vendor cart: both need a vendor per line in the quote, which is a money-path change and Ali's call in the multi-vendor lane.
+- `place_order:vendor_busy` is still in the refusal map and the server no longer raises it; it costs nothing and is harmless, but it is dead.
+
+## Release rules
+
+- **The migration goes before the build.** 0232 must be applied before any app build that sends `p_note` reaches a phone, or checkout fails with function-not-found against the dropped 5-argument form.
+- **Prove the schema cache.** Right after deploy, make one real `place_order` call and confirm it answers: PostgREST caches the function signature, and a cached 5-argument entry fails a 6-argument call even though the database has it.
+- The note must be readable on the vendor card and the admin order detail (second PR) before the note field reaches customers. Ali's release condition now covers four surfaces: vendor, admin, rider and the customer's own order.
 
 ## Review notes
 
