@@ -91,6 +91,10 @@ function watch(client: SupabaseClient, table: string, column?: string, value?: s
   // not formally documented yet, so a fixed delay after SUBSCRIBED stays as the
   // fallback the same page offers.
   const readiness: string[] = [];
+  // Every system message the channel emits, verbatim. The pool-size theory
+  // shows up here as a postgres_changes error ("Too many database timeouts"),
+  // and the readiness signal is one of these messages too.
+  const system: string[] = [];
   let settled = false;
   let markReady: () => void = () => {};
   const ready = new Promise<void>((resolve) => {
@@ -122,6 +126,8 @@ function watch(client: SupabaseClient, table: string, column?: string, value?: s
     ) as unknown as SystemListener;
   const channel = listening
     .on('system', {}, (payload) => {
+      system.push(JSON.stringify(payload));
+      console.log(`[live ${table}${value ? ` ${column}=${value}` : ''}] system ${JSON.stringify(payload)}`);
       const message = payload as { extension?: string; status?: string };
       if (message.extension === 'postgres_changes' && message.status === 'ok') {
         fire('system message: postgres_changes listening');
@@ -137,6 +143,7 @@ function watch(client: SupabaseClient, table: string, column?: string, value?: s
     events,
     statuses,
     readiness,
+    system,
     ready,
     stop: () => {
       void client.removeChannel(channel);
@@ -231,7 +238,7 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
   boardWatch.stop();
   boardWatchAll.stop();
   customerWatch?.stop();
-  const statusText = `filtered channel ${boardWatch.statuses.join('/') || 'no status'} (ready: ${boardWatch.readiness.join(', ') || 'never'}), unfiltered ${boardWatchAll.statuses.join('/') || 'no status'} (ready: ${boardWatchAll.readiness.join(', ') || 'never'}), customer channel ${customerWatch?.statuses.join('/') || 'not opened'} (ready: ${customerWatch?.readiness.join(', ') || 'not opened'})`;
+  const statusText = `filtered channel ${boardWatch.statuses.join('/') || 'no status'} (ready: ${boardWatch.readiness.join(', ') || 'never'}), unfiltered ${boardWatchAll.statuses.join('/') || 'no status'} (ready: ${boardWatchAll.readiness.join(', ') || 'never'}), customer channel ${customerWatch?.statuses.join('/') || 'not opened'} (ready: ${customerWatch?.readiness.join(', ') || 'not opened'}); system messages: ${[...boardWatch.system, ...boardWatchAll.system, ...(customerWatch?.system ?? [])].join(' | ') || 'none'}`;
   report(
     '33 the vendor board receives a new order over Realtime, without a reload',
     !!partEvent,
