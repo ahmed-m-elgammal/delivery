@@ -4,9 +4,11 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
 import '../domain/dish_hit.dart';
+import '../domain/dish_hit_group.dart';
 import '../domain/dish_search_repository.dart';
 import 'search_view_model.dart';
 import 'widgets/dish_hit_tile.dart';
+import 'widgets/search_vendor_header.dart';
 
 /// Dish search (Ali 60936075): type a dish or a vendor name in English or
 /// Arabic, see dish, price, vendor and open or closed, tap to open that
@@ -97,17 +99,55 @@ class _SearchScreenState extends State<SearchScreen> {
         message: l10n.searchNoResultsMessage,
       );
     }
-    return _results(_vm.results);
+    return _results(_vm.groups);
   }
 
-  Widget _results(List<DishHit> hits) {
-    return ListView.separated(
-      itemCount: hits.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (_, i) => DishHitTile(
-        hit: hits[i],
-        onTap: () => widget.onOpenVendor(hits[i].vendorId),
-      ),
+  /// The results by vendor: one header per vendor with its state, then its
+  /// dishes. A dish at a closed vendor stays visible and cannot be opened.
+  ///
+  /// Built lazily over a flattened list of rows (a header, then its dishes):
+  /// the screen rebuilds on every keystroke, and an eager ListView would build
+  /// every tile - and, the day the search row carries a photo, ask for every
+  /// off-screen image - on each one.
+  Widget _results(List<DishHitGroup> groups) {
+    final rows = <_SearchRow>[
+      for (final group in groups) ...[
+        _SearchRow.header(group),
+        for (final hit in group.hits) _SearchRow.hit(group, hit),
+      ],
+    ];
+    return ListView.builder(
+      padding: EdgeInsets.zero,
+      itemCount: rows.length,
+      itemBuilder: (_, i) {
+        final row = rows[i];
+        final group = row.group;
+        final hit = row.hit;
+        if (hit == null) return SearchVendorHeader(group: group);
+        return Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: DishHitTile(
+            hit: hit,
+            onTap: group.isOpen
+                ? () => widget.onOpenVendor(group.vendorId)
+                : null,
+          ),
+        );
+      },
     );
   }
+}
+
+/// One line of the result list: a vendor's header, or one of its dishes.
+class _SearchRow {
+  const _SearchRow._(this.group, this.hit);
+
+  factory _SearchRow.header(DishHitGroup group) => _SearchRow._(group, null);
+  factory _SearchRow.hit(DishHitGroup group, DishHit hit) =>
+      _SearchRow._(group, hit);
+
+  final DishHitGroup group;
+
+  /// Null on a header row.
+  final DishHit? hit;
 }

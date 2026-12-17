@@ -11,12 +11,18 @@ import 'app_button.dart';
 /// gets Call alone, and a screen with neither draws no row at all. The row
 /// follows the text direction, so it reads Call-then-WhatsApp in English and
 /// WhatsApp-then-Call in Arabic without any `left`/`right`.
+///
+/// [compact] draws the same two actions as icon-and-label text instead of
+/// full-width outlined buttons. A vendor page's contact line is secondary to
+/// its menu, and a full-width button under the menu card reads as the bigger
+/// thing on the screen.
 class AppContactActions extends StatelessWidget {
   const AppContactActions({
     required this.callLabel,
     required this.whatsAppLabel,
     this.onCall,
     this.onWhatsApp,
+    this.compact = false,
     super.key,
   });
 
@@ -32,9 +38,25 @@ class AppContactActions extends StatelessWidget {
   /// Opens WhatsApp; null leaves the WhatsApp button out.
   final VoidCallback? onWhatsApp;
 
+  /// Secondary row: text buttons instead of full-width outlined ones.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     if (onCall == null && onWhatsApp == null) return const SizedBox.shrink();
+    if (compact) {
+      // Wrap, not Row: a long number on a narrow phone drops the second action
+      // to its own line instead of running off the end of the screen
+      return Wrap(
+        spacing: AppSpacing.md,
+        children: [
+          if (onCall != null)
+            _link(Icons.call_rounded, callLabel, onCall!),
+          if (onWhatsApp != null)
+            _link(Icons.chat_bubble_rounded, whatsAppLabel, onWhatsApp!),
+        ],
+      );
+    }
     return Row(
       children: [
         if (onCall != null)
@@ -64,3 +86,11 @@ class AppContactActions extends StatelessWidget {
     );
   }
 }
+
+/// One compact action: the icon and the label as text, on a 48 px target.
+Widget _link(IconData icon, String label, VoidCallback onPressed) => AppButton(
+  label: label,
+  kind: AppButtonKind.text,
+  leading: Icon(icon, size: AppIconSize.meta),
+  onPressed: onPressed,
+);

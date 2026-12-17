@@ -275,6 +275,10 @@
   "@vendorNoContact": {
     "description": "Vendor page: shown where Call and WhatsApp would be, for a branch with no number the app can dial"
   },
+  "vendorNoAddress": "Address not available",
+  "@vendorNoAddress": {
+    "description": "Vendor page: shown where the branch's address belongs, when the branch has not set one. Customer words, never the internal note the field may hold"
+  },
   "vendorHoursTitle": "Opening hours",
   "@vendorHoursTitle": {
     "description": "Vendor page: heading over the week's opening hours"

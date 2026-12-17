@@ -11,6 +11,7 @@ class DishHit {
     required this.vendorNameAr,
     required this.pricePiasters,
     required this.isOpen,
+    this.imageKey,
   });
 
   final String itemId;
@@ -24,6 +25,12 @@ class DishHit {
   final String vendorNameAr;
   final int pricePiasters;
   final bool isOpen;
+
+  /// The dish photo the vendor uploaded, when there is one the app can load
+  /// (`menus/<vendor>/<file>`). Null on a build with no photo service and on a
+  /// row the search function did not carry a photo for: the card then draws
+  /// the shared placeholder in the same slot.
+  final String? imageKey;
 
   String name(String languageCode) => languageCode == 'ar' ? nameAr : nameEn;
 

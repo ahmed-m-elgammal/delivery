@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/dish_hit.dart';
+import '../domain/dish_hit_group.dart';
 import '../domain/dish_search_repository.dart';
 
 /// Search state: the typed text, the open now switch and the results.
@@ -18,6 +19,7 @@ class SearchViewModel extends ChangeNotifier {
   String _query = '';
   bool _openOnly = false;
   List<DishHit> _results = const [];
+  List<DishHitGroup> _groups = const [];
   bool _loading = false;
   bool _failed = false;
   int _ticket = 0;
@@ -27,6 +29,11 @@ class SearchViewModel extends ChangeNotifier {
   String get query => _query;
   bool get openOnly => _openOnly;
   List<DishHit> get results => _results;
+
+  /// The same results, one entry per vendor: the vendor's open or closed state
+  /// is the vendor's, so it is printed once above its dishes (field study,
+  /// Dec 2026) and a closed vendor's dishes are shown, not offered.
+  List<DishHitGroup> get groups => _groups;
   bool get loading => _loading;
   bool get failed => _failed;
 
@@ -52,6 +59,7 @@ class SearchViewModel extends ChangeNotifier {
     _failed = false;
     if (!hasQuery) {
       _results = const [];
+      _groups = const [];
       _loading = false;
       _emit();
       return;
@@ -67,9 +75,11 @@ class SearchViewModel extends ChangeNotifier {
       final hits = await repository.search(_query, openOnly: _openOnly);
       if (ticket != _ticket) return;
       _results = hits;
+      _groups = groupDishHits(hits);
     } on Object {
       if (ticket != _ticket) return;
       _results = const [];
+      _groups = const [];
       _failed = true;
     }
     _loading = false;

@@ -41,6 +41,7 @@ class FakeDishSearchRepository implements DishSearchRepository {
             vendorNameAr: vendor.nameAr,
             pricePiasters: p.pricePiasters,
             isOpen: isOpen,
+            imageKey: p.imageKey,
           ),
         );
       }

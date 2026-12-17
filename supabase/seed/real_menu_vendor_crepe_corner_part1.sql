@@ -12,7 +12,7 @@ on conflict (slug) do update
       supports_pickup = true, supports_delivery = true, attributes = excluded.attributes;
 
 insert into vendor_branches (id, vendor_id, name, address, phones, prep_time_min, location, is_active)
-values ('b2270cc2-9e93-54ac-8495-9fc30dde0479', '594dc6af-ad9e-5fbc-996c-c6faec36f1ae', 'Maadi', 'Maadi, Cairo (seed location, not a verified storefront)', array['+20224567890'], 20,
+values ('b2270cc2-9e93-54ac-8495-9fc30dde0479', '594dc6af-ad9e-5fbc-996c-c6faec36f1ae', 'Maadi', 'Maadi, Cairo (seed location, not a verified storefront)', array[]::text[], 20,
         ST_GeogFromText('SRID=4326;POINT(29.96 31.26)'), true)
 on conflict (id) do update
   set name = excluded.name, address = excluded.address, prep_time_min = excluded.prep_time_min,

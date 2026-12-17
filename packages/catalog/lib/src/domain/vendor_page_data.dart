@@ -1,5 +1,6 @@
 import 'branch_hours.dart';
 import 'contact_links.dart';
+import 'customer_text.dart';
 import 'product.dart';
 import 'vendor.dart';
 
@@ -19,6 +20,8 @@ class VendorPageData {
     this.showBranchName = false,
     this.branchNameEn = '',
     this.branchNameAr = '',
+    this.otherBranchNamesEn = const [],
+    this.otherBranchNamesAr = const [],
   });
 
   final Vendor vendor;
@@ -46,6 +49,12 @@ class VendorPageData {
   final String branchNameEn;
   final String branchNameAr;
 
+  /// The vendor's other active branches, in the active locale. They are what
+  /// makes this branch's own name worth printing: a name two branches share
+  /// tells the customer nothing.
+  final List<String> otherBranchNamesEn;
+  final List<String> otherBranchNamesAr;
+
   /// Menu sections without the synthetic "all" tab; the view adds it.
   final List<MenuSection> sections;
   final List<Product> products;
@@ -58,9 +67,35 @@ class VendorPageData {
   String branchName(String languageCode) =>
       languageCode == 'ar' ? branchNameAr : branchNameEn;
 
-  /// Address in the active locale.
+  /// The other branches' names in the active locale.
+  List<String> otherBranchNames(String languageCode) => languageCode == 'ar'
+      ? otherBranchNamesAr
+      : otherBranchNamesEn;
+
+  /// The branch as the hours heading names it, or null when there is nothing
+  /// to add.
+  ///
+  /// A name is dropped when another branch carries the same one (it separates
+  /// nothing) and when it is the vendor's own name, whatever the siblings are
+  /// called: the heading sits under a title that already says it. A branch name
+  /// that is not the vendor's own is kept.
+  String? branchLabel(String languageCode) {
+    if (!showBranchName) return null;
+    final label = branchName(languageCode).trim();
+    if (label.isEmpty) return null;
+    final others = [
+      for (final name in otherBranchNames(languageCode))
+        if (name.trim().isNotEmpty) name.trim(),
+    ];
+    if (others.any((name) => _sameName(name, label))) return null;
+    if (_sameName(label, vendor.name(languageCode))) return null;
+    return label;
+  }
+
+  /// Address in the active locale, without the notes we wrote to ourselves
+  /// (customer_text.dart). Empty when the branch has no address we can show.
   String address(String languageCode) =>
-      languageCode == 'ar' ? addressAr : addressEn;
+      customerText(languageCode == 'ar' ? addressAr : addressEn);
 
   /// The first stored number, or empty when the branch has none.
   String get phone => phones.isEmpty ? '' : phones.first;
@@ -72,4 +107,30 @@ class VendorPageData {
     for (final phone in phones)
       if (egyptE164(phone) != null) phone,
   ];
+}
+
+/// True when two names differ only in case and spacing: "Abu Tarek Restaurant"
+/// and "abu tarek restaurant" are one name, and the page says it once.
+bool _sameName(String a, String b) {
+  final left = _nameKey(a);
+  return left.isNotEmpty && left == _nameKey(b);
+}
+
+/// Case, spacing and the Arabic spellings a name may differ by: the two
+/// spaces a keyboard can produce, the alef forms and the tatweel a vendor may
+/// stretch a name with.
+String _nameKey(String name) {
+  var key = name.toLowerCase();
+  for (final pair in const [
+    ['\u00a0', ' '],
+    ['\u202f', ' '],
+    ['\u0640', ''],
+    ['\u0623', '\u0627'],
+    ['\u0625', '\u0627'],
+    ['\u0622', '\u0627'],
+    ['\u0671', '\u0627'],
+  ]) {
+    key = key.replaceAll(pair[0], pair[1]);
+  }
+  return key.replaceAll(' ', '').trim();
 }

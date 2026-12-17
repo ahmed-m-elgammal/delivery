@@ -218,6 +218,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorNoContact => 'لا يوجد رقم تواصل لهذا المتجر';
 
   @override
+  String get vendorNoAddress => 'العنوان غير متاح';
+
+  @override
   String get vendorHoursTitle => 'ساعات العمل';
 
   @override
