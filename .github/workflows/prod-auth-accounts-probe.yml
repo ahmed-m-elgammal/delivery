@@ -1,0 +1,44 @@
+name: production auth accounts probe
+# Read-only: which of the five sign-in addresses exist in production's
+# auth.users, and are they confirmed. Selects identity/state columns only -
+# never the password hash, tokens or identities.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.event.pull_request.head.ref == 'probe/prod-auth-accounts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: who exists in production auth
+        run: |
+          set -o pipefail
+          CONN="$(source tools/supabase_conn.sh)"
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          psql "$CONN" -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate <<'SQL' | tee /tmp/out.txt
+          begin read only;
+          select count(*) as auth_users_total from auth.users;
+          select u.email,
+                 (u.email_confirmed_at is not null) as confirmed,
+                 u.created_at,
+                 u.last_sign_in_at,
+                 u.banned_until,
+                 (u.deleted_at is not null) as deleted
+            from auth.users u
+           where lower(u.email) in ('ahmedmelgammal6@gmail.com','krercom60@gmail.com',
+                                    'prv8ghost@gmail.com','ahmedlokykoky@gmail.com',
+                                    'aelgammal952@gmail.com')
+           order by u.email;
+          select count(*) as app_users_rows from public.users;
+          commit;
+          SQL
+          { echo '### production auth accounts'; echo '```'; cat /tmp/out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
