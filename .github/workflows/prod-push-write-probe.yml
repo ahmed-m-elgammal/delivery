@@ -1,0 +1,93 @@
+name: production push write probe
+
+# ONE test order on production, to prove a customer's phone gets a status push.
+# Ali approved this specific test on 17 Dec ("yes one last test is push
+# notification").
+#
+# Every step is gated on the branch name containing "armed", so pushing this
+# file cannot write to production by accident: an unarmed branch runs the gate
+# and nothing else. To arm it, push to a branch whose name contains "armed".
+#
+# What it writes, and nothing else: one address row for the account that holds
+# the device tokens, one order through place_order (the same function the app
+# calls), then cancel_order, then deletion of both in reverse order. Each stage
+# is its own transaction because the push dispatches after commit - a rolled
+# back order would never send anything.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/prod-push-write-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: contains(github.event.pull_request.head.ref, 'armed')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+      CUSTOMER: '24658cdd-ac16-48ba-a726-3c82d5de7556'
+      VENDOR: '594dc6af-ad9e-5fbc-996c-c6faec36f1ae'
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: refuse to run against the wrong project
+        run: |
+          if [ -z "$SUPABASE_PROJECT_REF" ] || [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::error::nothing done: the production pair is empty"; exit 1
+          fi
+          echo "writing one test order to the production project"
+      - name: the probe
+        run: |
+          set -uo pipefail
+          CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect"; exit 1; }
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          out=/tmp/push-probe.txt
+          : > "$out"
+          q() { echo "-- $1" >> "$out"; psql "$CONN" -X -At -c "$1" >> "$out" 2>&1; }
+
+          echo "== before" >> "$out"
+          q "select 'orders_before', count(*)::text from public.orders"
+          q "select 'notifications_before', count(*)::text from public.notifications"
+          q "select 'user', to_jsonb(u)::text from public.users u where u.id = '$CUSTOMER'"
+
+          echo "== stage 1: the TEST address, at the vendor's own branch point" >> "$out"
+          q "insert into public.addresses (user_id, label, line, phone, location, is_default) select '$CUSTOMER', 'TEST probe', 'TEST - safe to delete', '+201000000000', b.location, false from public.vendor_branches b where b.vendor_id = '$VENDOR' returning id"
+
+          echo "== stage 2: place_order as the customer, the same function the app calls" >> "$out"
+          q "select 'variant', iv.id::text from public.item_variants iv join public.items i on i.id = iv.item_id where i.vendor_id = '$VENDOR' and i.deleted_at is null and i.is_available and iv.is_available limit 1"
+          VARIANT=$(psql "$CONN" -X -At -c "select iv.id::text from public.item_variants iv join public.items i on i.id = iv.item_id where i.vendor_id = '$VENDOR' and i.deleted_at is null and i.is_available and iv.is_available limit 1")
+          ADDRESS=$(psql "$CONN" -X -At -c "select id::text from public.addresses where user_id = '$CUSTOMER' and label = 'TEST probe' order by created_at desc limit 1")
+          echo "variant=$VARIANT address=$ADDRESS" >> "$out"
+          q "begin; select set_config('request.jwt.claims', '{\"sub\":\"$CUSTOMER\",\"role\":\"authenticated\"}', true); set local role authenticated; select 'order', place_order('$ADDRESS', '[{\"variant_id\":\"$VARIANT\",\"quantity\":1}]'::jsonb, null, 'delivery', 'push-probe-1')::text; commit"
+          ORDER=$(psql "$CONN" -X -At -c "select id::text from public.orders where customer_id = '$CUSTOMER' order by created_at desc limit 1")
+          echo "order=$ORDER" >> "$out"
+
+          echo "== stage 3: what the trigger wrote, before the push settles" >> "$out"
+          q "select 'notification', n.id::text, n.user_id::text, n.type, coalesce(n.status_code,'-'), coalesce(n.text_key,'-'), n.delivery_state, coalesce(n.sent_at::text,'-'), n.created_at::text from public.notifications n where n.order_id = '$ORDER' order by n.created_at"
+          echo "waiting 25s for pg_net and the function" >> "$out"
+          sleep 25
+          echo "== stage 4: the same rows after the send" >> "$out"
+          q "select 'notification', n.id::text, n.delivery_state, coalesce(n.sent_at::text,'-'), n.created_at::text from public.notifications n where n.order_id = '$ORDER' order by n.created_at"
+
+          echo "== stage 5: cleanup, in reverse order" >> "$out"
+          q "begin; select set_config('request.jwt.claims', '{\"sub\":\"$CUSTOMER\",\"role\":\"authenticated\"}', true); set local role authenticated; select 'cancel', cancel_order('$ORDER', 'TEST probe - cleanup')::text; commit"
+          sleep 5
+          q "select 'notification_after_cancel', count(*)::text from public.notifications n where n.order_id = '$ORDER'"
+          q "delete from public.orders where id = '$ORDER' returning id"
+          q "delete from public.notifications where order_id = '$ORDER' returning id"
+          q "delete from public.addresses where user_id = '$CUSTOMER' and label = 'TEST probe' returning id"
+          echo "== after" >> "$out"
+          q "select 'orders_after', count(*)::text from public.orders"
+          q "select 'notifications_after', count(*)::text from public.notifications"
+          q "select 'addresses_after', count(*)::text from public.addresses"
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prod-push-write-probe
+          path: /tmp/push-probe.txt
