@@ -26,11 +26,12 @@ export function createSupabaseBoardRepository(client: SupabaseClient): AdminBoar
         const row = parseOrderRow(data);
         if (!closed && row) handlers.onUpsert(row);
       };
-      const snapshot = async () => {
+      const snapshot = async (): Promise<boolean> => {
         const { data, error } = await client.rpc('admin_open_orders');
-        if (closed) return;
+        if (closed) return !error;
         if (error) handlers.onConnectionChange('offline');
         else handlers.onSnapshot(parseOrderRows(data));
+        return !error;
       };
       handlers.onConnectionChange('connecting');
       const channel = client
@@ -43,7 +44,12 @@ export function createSupabaseBoardRepository(client: SupabaseClient): AdminBoar
           if (closed) return;
           if (state === 'SUBSCRIBED') {
             handlers.onConnectionChange('live');
-            void snapshot();
+            // the connect snapshot is the other way this board can end up
+            // empty under a live badge: if the read throws, nothing reports it
+            // and the badge keeps the live it was just given
+            void snapshot().catch(() => {
+              if (!closed) handlers.onConnectionChange('offline');
+            });
           } else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT' || state === 'CLOSED') {
             handlers.onConnectionChange('offline');
           }
@@ -55,7 +61,20 @@ export function createSupabaseBoardRepository(client: SupabaseClient): AdminBoar
       // dependency, and nothing on screen changes when the feed is healthy.
       const safetyNet = setInterval(() => {
         if (closed || !visible()) return;
-        void snapshot().catch(() => {});
+        void snapshot().then(
+          (ok) => {
+            // a re-read that worked is the proof the board is current, so it
+            // clears the indicator; a read that came back with an error has
+            // already said offline inside snapshot()
+            if (!closed && ok) handlers.onConnectionChange('live');
+          },
+          () => {
+            // a thrown read (network) is the same failure, and nothing else
+            // has reported it: stale rows under a live badge are exactly what
+            // this net exists to prevent
+            if (!closed) handlers.onConnectionChange('offline');
+          },
+        );
       }, SILENT_FEED_RECHECK_MS);
 
       return () => {
