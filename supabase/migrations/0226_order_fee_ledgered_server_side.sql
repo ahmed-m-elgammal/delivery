@@ -31,7 +31,10 @@
 --
 -- Undo: grant execute on function order_fee_ledgered(uuid) to public; which is
 -- exactly where 0024 left it. (Granting it to anon and authenticated instead
--- leaves PUBLIC without it, which is the narrower state.)
+-- leaves PUBLIC without it, which is the narrower state.) Reverting re-opens the
+-- hole: the RPC is exposed again at POST /rest/v1/rpc/order_fee_ledgered for both
+-- client roles. 226 will then fail on "anon cannot execute order_fee_ledgered",
+-- and that red is the revert working, not a new fault.
 
 revoke execute on function order_fee_ledgered(uuid) from public;
 do $$
