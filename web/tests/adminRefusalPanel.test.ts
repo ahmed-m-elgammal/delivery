@@ -63,6 +63,23 @@ test('a part that is not at the door is not offered', () => {
   assert.doesNotMatch(html, /at the door yet/);
 });
 
+test('a selected part that leaves the window is not kept', () => {
+  // The panel refreshes while it is open (the board net and realtime), so the
+  // bag the admin picked can stop being refusable underneath them. The select
+  // then shows the first option, and the button must submit that one - not the
+  // id that is no longer offered.
+  const stillThere = part('still-there', 'picked_up');
+  const gone = part('gone', 'delivered');
+  const view = renderToStaticMarkup(
+    createElement(LocaleProvider, {
+      initialLocale: 'en',
+      children: createElement(RefusalPanel, { card: card([gone, stillThere]) }),
+    }),
+  );
+  assert.match(view, /Vendor-still-there/);
+  assert.doesNotMatch(view, /Vendor-gone/);
+});
+
 test('two parts at the door keep the picker, with both in it', () => {
   const html = markup([part('one', 'picked_up'), part('two', 'on_the_way'), part('three', 'placed')]);
   assert.match(html, /Which vendor part/);

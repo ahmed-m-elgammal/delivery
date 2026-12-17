@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   canRefusePart,
+  chosenPartId,
   noteProblem,
   reasonProblem,
   refusalFailureFor,
@@ -71,6 +72,33 @@ test('the part rows carry the fulfilment and the hold the server decides on', ()
  * a held one - so the admin picked a part and got a failure for a call the
  * screen could have known would not go through.
  */
+/**
+ * The panel refreshes under the admin's hands, so the part they picked can stop
+ * being refusable while it is selected. A stale id must not survive: Confirm
+ * would stay enabled and submit a part the server rejects, while the select
+ * renders the first option and so shows a different bag as chosen.
+ */
+test('a selected part that leaves the window is dropped, not submitted', () => {
+  const part = (id: string, statusCode = 'picked_up') => ({
+    id,
+    vendorNameAr: 'أ',
+    vendorNameEn: id,
+    statusCode,
+    fulfilment: 'delivery' as const,
+    isHeld: false,
+  });
+  const both = [part('a'), part('b')];
+  // the admin's pick stands while it is still offered
+  assert.equal(chosenPartId(both, 'b'), 'b');
+  // it stops being offered: the panel moves to the one that is left
+  assert.equal(chosenPartId([part('a')], 'b'), 'a');
+  // nothing left: no choice at all, so Confirm is disabled rather than wrong
+  assert.equal(chosenPartId([], 'b'), null);
+  // no pick yet: the first offered part
+  assert.equal(chosenPartId(both, null), 'a');
+  assert.equal(chosenPartId([], null), null);
+});
+
 test('only the part the server would accept is offered', () => {
   const part = (statusCode: string, fulfilment: 'delivery' | 'pickup' = 'delivery', isHeld = false) => ({
     id: 'p',

@@ -62,6 +62,22 @@ export function canRefusePart(part: OrderPart): boolean {
 }
 
 /**
+ * Which part the panel acts on: the one the admin picked while it is still
+ * offered, otherwise the first one that is, otherwise nothing.
+ *
+ * The panel refreshes while it is open - the board net polls and realtime
+ * pushes - so a picked part can stop being refusable underneath the admin:
+ * another admin refused it, or the rider delivered it. Keeping the stale id
+ * would leave Confirm enabled and send an id the server rejects while the
+ * picker shows a different bag, because a select whose value matches no option
+ * renders the first one.
+ */
+export function chosenPartId(parts: OrderPart[], partId: string | null): string | null {
+  if (partId !== null && parts.some((part) => part.id === partId)) return partId;
+  return parts[0]?.id ?? null;
+}
+
+/**
  * The server's message as a failure the screen words; never server text. The
  * outcome function raises 'outcome:<code>' (0214) and the admin guard raises
  * 'admin_orders:<code>' (0053), so both namespaces are here.

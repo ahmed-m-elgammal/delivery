@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
-import { REFUSAL_REASON_MAX, canRefusePart } from '../../domain/refusal';
+import { REFUSAL_REASON_MAX, canRefusePart, chosenPartId } from '../../domain/refusal';
 import type { OrderCardState } from '../useOrderCard';
 import styles from './order-card.module.css';
 
@@ -22,7 +22,12 @@ export function RefusalPanel({ card }: { card: OrderCardState }) {
   const [note, setNote] = useState('');
   const [partId, setPartId] = useState<string | null>(null);
   const parts = (card.parts ?? []).filter(canRefusePart);
-  const chosen = partId ?? parts[0]?.id ?? null;
+  // The panel refreshes while it is open, so the part that was selected can
+  // leave the window - another admin refused it, or the rider delivered it. A
+  // stored id that is no longer offered is not a choice: fall back to the first
+  // part still in the window, and to nothing when none is, so Confirm cannot
+  // submit an id the server would reject while the picker shows another bag.
+  const chosen = chosenPartId(parts, partId);
   // The code is what the server stores and what the payer map and the vendor
   // read; the admin's own words are a note only an admin sees.
   const reasons = card.refusalReasons ?? [];
