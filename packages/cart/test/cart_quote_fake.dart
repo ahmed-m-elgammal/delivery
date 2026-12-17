@@ -1,5 +1,6 @@
 import 'package:cart/cart.dart';
 import 'package:catalog/catalog.dart';
+import 'package:flutter/foundation.dart';
 import 'package:orders/orders.dart';
 
 /// A quote source for the tests: it prices a cart the way `quote_cart` does,
@@ -50,12 +51,14 @@ class FixtureQuoteSource implements CartQuoteSource {
             0,
             (sum, part) => sum + part.vendor.deliveryFeePiasters,
           );
-    return CartQuote(
+    // synchronous, so a test that builds a view model sees the price at once
+    // instead of waiting a frame it does not care about
+    return SynchronousFuture(CartQuote(
       itemsTotalPiasters: items,
       deliveryFeePiasters: fee,
       totalPiasters: items + fee,
       mode: 'flat',
       lines: quoted,
-    );
+    ));
   }
 }

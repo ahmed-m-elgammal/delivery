@@ -7,6 +7,8 @@ import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'cart_quote_fake.dart';
+
 /// Promo pricing seam that counts calls (double-tap guard test).
 class CountingPromoRepository implements PromoRepository {
   int calls = 0;
@@ -28,14 +30,22 @@ class CountingPromoRepository implements PromoRepository {
   }
 }
 
-CartViewModel buildVm([
+/// A view model whose cart has a price on it. The quote is what the screen
+/// draws, so the tests wait for the read the way the screen does.
+Future<CartViewModel> buildVm([
   InMemoryCartRepository? repo,
   OrdersRepository? orders,
-]) => CartViewModel(
-  cartRepository: repo ?? InMemoryCartRepository.fixture(),
-  promoRepository: const FakePromoRepository(),
-  ordersRepository: orders ?? InMemoryOrdersRepository(),
-);
+]) async {
+  final cart = repo ?? InMemoryCartRepository.fixture();
+  final vm = CartViewModel(
+    cartRepository: cart,
+    promoRepository: const FakePromoRepository(),
+    ordersRepository: orders ?? InMemoryOrdersRepository(),
+    quoteSource: FixtureQuoteSource(cart),
+  );
+  await pumpEventQueue();
+  return vm;
+}
 
 /// Orders seam that always throws, for the placement-failure path
 /// (reviewer B23).
@@ -67,8 +77,8 @@ class _ThrowingOrdersRepository implements OrdersRepository {
 
 void main() {
   group('CartViewModel', () {
-    test('totals come from the fixture cart in integer piasters', () {
-      final vm = buildVm();
+    test('totals come from the fixture cart in integer piasters', () async {
+      final vm = await buildVm();
       addTearDown(vm.dispose);
 
       // shawarma 70 EGP + falafel 25 EGP, delivery 15 EGP
@@ -79,43 +89,47 @@ void main() {
       expect(vm.summary.totalPiasters, 11000);
     });
 
-    test('setQuantity updates the line and the totals', () {
+    test('setQuantity updates the line and the totals', () async {
       final repo = InMemoryCartRepository.fixture();
-      final vm = buildVm(repo);
+      final vm = await buildVm(repo);
       addTearDown(vm.dispose);
 
       vm.setQuantity('abu-tarek', 'chicken-shawarma', 3);
+      await pumpEventQueue();
       // 3 * 7000 + 2500 = 23500, plus 1500 delivery
       expect(vm.summary.itemsTotalPiasters, 23500);
       expect(vm.summary.totalPiasters, 25000);
       expect(repo.cart.value.itemCount, 4);
     });
 
-    test('stepping down to 0 removes the line', () {
+    test('stepping down to 0 removes the line', () async {
       final repo = InMemoryCartRepository.fixture();
-      final vm = buildVm(repo);
+      final vm = await buildVm(repo);
       addTearDown(vm.dispose);
 
       vm.setQuantity('abu-tarek', 'falafel', 0);
+      await pumpEventQueue();
       expect(vm.parts.single.lines, hasLength(1));
       expect(vm.summary.itemsTotalPiasters, 7000);
     });
 
-    test('removing the last line empties the cart', () {
+    test('removing the last line empties the cart', () async {
       final repo = InMemoryCartRepository.fixture();
-      final vm = buildVm(repo);
+      final vm = await buildVm(repo);
       addTearDown(vm.dispose);
 
       vm.setQuantity('abu-tarek', 'chicken-shawarma', 0);
+      await pumpEventQueue();
       vm.setQuantity('abu-tarek', 'falafel', 0);
+      await pumpEventQueue();
       expect(vm.isEmpty, isTrue);
       expect(vm.parts, isEmpty);
       expect(repo.cart.value.itemCount, 0);
       expect(repo.cart.value.totalPiasters, 0);
     });
 
-    test('special request note lives in the view model', () {
-      final vm = buildVm();
+    test('special request note lives in the view model', () async {
+      final vm = await buildVm();
       addTearDown(vm.dispose);
 
       expect(vm.note, '');
@@ -125,18 +139,20 @@ void main() {
       expect(vm.note, 'call me when you arrive');
     });
 
-    test('unknown ids are ignored', () {
-      final vm = buildVm();
+    test('unknown ids are ignored', () async {
+      final vm = await buildVm();
       addTearDown(vm.dispose);
 
       vm.setQuantity('no-such-vendor', 'chicken-shawarma', 5);
+      await pumpEventQueue();
       vm.setQuantity('abu-tarek', 'no-such-product', 5);
+      await pumpEventQueue();
       expect(vm.summary.itemsTotalPiasters, 9500);
     });
 
     group('promo apply flow', () {
       test('percent code discounts the delivery fee', () async {
-        final vm = buildVm();
+        final vm = await buildVm();
         addTearDown(vm.dispose);
 
         await vm.applyPromo('jaylak20');
@@ -148,7 +164,7 @@ void main() {
       });
 
       test('fixed code discounts the items subtotal', () async {
-        final vm = buildVm();
+        final vm = await buildVm();
         addTearDown(vm.dispose);
 
         await vm.applyPromo('MARKETAK50');
@@ -157,7 +173,7 @@ void main() {
       });
 
       test('unknown code sets the invalid state and keeps totals', () async {
-        final vm = buildVm();
+        final vm = await buildVm();
         addTearDown(vm.dispose);
 
         await vm.applyPromo('NOPE');
@@ -171,7 +187,7 @@ void main() {
       });
 
       test('a new valid code replaces the applied one', () async {
-        final vm = buildVm();
+        final vm = await buildVm();
         addTearDown(vm.dispose);
 
         await vm.applyPromo('JAYLAK20');
@@ -181,7 +197,7 @@ void main() {
       });
 
       test('removePromo restores the undiscounted total', () async {
-        final vm = buildVm();
+        final vm = await buildVm();
         addTearDown(vm.dispose);
 
         await vm.applyPromo('JAYLAK20');
@@ -193,7 +209,7 @@ void main() {
 
       test('fixed discount recalculates when the subtotal shrinks', () async {
         final repo = InMemoryCartRepository.fixture();
-        final vm = buildVm(repo);
+        final vm = await buildVm(repo);
         addTearDown(vm.dispose);
 
         await vm.applyPromo('MARKETAK50');
@@ -202,6 +218,7 @@ void main() {
         // drop the 7000-piaster shawarma: subtotal falls to 2500,
         // below the fixed 5000 discount, so the cap kicks in
         vm.setQuantity('abu-tarek', 'chicken-shawarma', 0);
+        await pumpEventQueue();
         expect(vm.summary.itemsTotalPiasters, 2500);
         // the backend prices the code again for the smaller cart
         await Future<void>.delayed(const Duration(milliseconds: 400));
@@ -211,11 +228,14 @@ void main() {
 
       test('a second apply while validating is ignored', () async {
         final counting = CountingPromoRepository();
+        final cart = InMemoryCartRepository.fixture();
         final vm = CartViewModel(
-          cartRepository: InMemoryCartRepository.fixture(),
+          cartRepository: cart,
           promoRepository: counting,
           ordersRepository: InMemoryOrdersRepository(),
+          quoteSource: FixtureQuoteSource(cart),
         );
+        await pumpEventQueue();
         addTearDown(vm.dispose);
 
         final first = vm.applyPromo('JAYLAK20');
@@ -229,7 +249,7 @@ void main() {
       });
 
       test('empty input is ignored', () async {
-        final vm = buildVm();
+        final vm = await buildVm();
         addTearDown(vm.dispose);
 
         await vm.applyPromo('   ');
@@ -244,7 +264,7 @@ void main() {
           'promo and note', () async {
         final cart = InMemoryCartRepository.fixture();
         final orders = InMemoryOrdersRepository();
-        final vm = buildVm(cart, orders);
+        final vm = await buildVm(cart, orders);
         addTearDown(vm.dispose);
 
         await vm.applyPromo('MARKETAK50');
@@ -282,7 +302,7 @@ void main() {
       test('a throwing repository resets the button and shows the '
           'error (B23)', () async {
         final throwing = _ThrowingOrdersRepository();
-        final vm = buildVm(null, throwing);
+        final vm = await buildVm(null, throwing);
         addTearDown(vm.dispose);
 
         await vm.placeOrder();
@@ -300,7 +320,7 @@ void main() {
       test('a second tap while placing is ignored', () async {
         final cart = InMemoryCartRepository.fixture();
         final orders = InMemoryOrdersRepository();
-        final vm = buildVm(cart, orders);
+        final vm = await buildVm(cart, orders);
         addTearDown(vm.dispose);
 
         final first = vm.placeOrder();
@@ -318,7 +338,7 @@ void main() {
       test('placing an empty cart or twice does nothing', () async {
         final cart = InMemoryCartRepository.fixture();
         final orders = InMemoryOrdersRepository();
-        final vm = buildVm(cart, orders);
+        final vm = await buildVm(cart, orders);
         addTearDown(vm.dispose);
 
         final part = cart.parts.value.single;
@@ -327,6 +347,7 @@ void main() {
         expect(vm.placedOrder, isNull);
 
         cart.addItem(part.vendor, part.lines.first.product);
+        await pumpEventQueue();
         await vm.placeOrder();
         final first = vm.placedOrder;
         await vm.placeOrder();
