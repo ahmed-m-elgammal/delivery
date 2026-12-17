@@ -152,16 +152,25 @@ jobs:
           case "$CODE" in
             ''|*[!0-9]*) echo "::error::the build number in app/pubspec.yaml ('$CODE') is not a whole number."; exit 1 ;;
           esac
-          if git rev-parse -q --verify "refs/tags/play-v$CODE" > /dev/null; then
-            echo "::error::versionCode $CODE was already built and tagged play-v$CODE. Raise the build number in app/pubspec.yaml (a Play upload needs a number it has never seen)."
+          # The tag ledger holds two shapes: play-v<name>-<code>, which is what
+          # this lane writes, and play-v<code> from before the name was part of
+          # it. Reading only one of them is how play-v1.0.0-2003 was read as the
+          # number 1 and the ceiling came out as 2002. One parse, both shapes:
+          # everything after the last dash, or the whole tail when there is none.
+          tag_code() { sed 's|^play-v||; s|^.*-||'; }
+          LEDGER="$(git tag -l 'play-v*' | tag_code | grep -E '^[0-9]+$' | sort -n)"
+          if printf '%s\n' "$LEDGER" | grep -qx "$CODE"; then
+            echo "::error::versionCode $CODE is already in the tag ledger, so a build was already made with it. Raise the build number in app/pubspec.yaml."
             exit 1
           fi
-          HIGH="$(git tag -l 'play-v*' | sed 's|^play-v||' | sort -n | tail -1)"
+          HIGH="$(printf '%s\n' "$LEDGER" | tail -1)"
           if [ -n "$HIGH" ] && [ "$CODE" -le "$HIGH" ]; then
-            if [ "$ALLOW_LOWER_CODE" = "true" ] || git log -1 --format=%B | grep -q '\[allow-lower-code\]'; then
-              echo "::warning::versionCode $CODE is below the highest one built ($HIGH). Building it because allow_lower_code=true; that is only safe when Play has never received an upload carrying a higher code."
+            if [ "$ALLOW_LOWER_CODE" = "true" ]; then
+              # A named, visible act: the input is on the dispatch record, unlike
+              # a marker buried in a commit message.
+              echo "::warning::versionCode $CODE is below the highest one built ($HIGH). Building it because allow_lower_code was ticked on this run; that is only safe when Play has never accepted an upload carrying a higher code."
             else
-              echo "::error::versionCode $CODE is not above the highest one built ($HIGH). Play only accepts a higher number."
+              echo "::error::versionCode $CODE is not above the highest one built ($HIGH). Play only accepts a higher number. If that higher number was never uploaded, dispatch this run with allow_lower_code=true and say why."
               exit 1
             fi
           fi
