@@ -11,7 +11,11 @@ class _Gateway implements CatalogGateway {
   final List<String?> cardRequests = [];
 
   @override
-  Future<List<Map<String, dynamic>>> vendorCards({String? vendorId}) async {
+  Future<List<Map<String, dynamic>>> vendorCards({
+    String? vendorId,
+    double? nearLat,
+    double? nearLon,
+  }) async {
     cardRequests.add(vendorId);
     return [
       for (final c in cards)
@@ -104,6 +108,27 @@ void main() {
     final plain = CatalogMapper.vendor(_card());
     expect(plain.logoKey, isNull);
     expect(plain.coverKey, isNull);
+  });
+
+  test('the branch point and the distance come from the card row', () {
+    // 0228: a branch with a location, and a customer point to measure from
+    final row = _card()
+      ..['lat'] = 31.1316
+      ..['lon'] = 33.7984
+      ..['distance_m'] = 1450.5;
+    final pinned = CatalogMapper.vendor(row);
+    expect(pinned.latitude, 31.1316);
+    expect(pinned.longitude, 33.7984);
+    expect(pinned.distanceMeters, 1450.5);
+    expect(pinned.hasPoint, isTrue);
+
+    // a branch with no location is not a pin, and its distance is null rather
+    // than zero: zero is a real coordinate and a real distance
+    final unpinned = CatalogMapper.vendor(_card());
+    expect(unpinned.latitude, isNull);
+    expect(unpinned.longitude, isNull);
+    expect(unpinned.distanceMeters, isNull);
+    expect(unpinned.hasPoint, isFalse);
   });
 
   test('one product per variant, id is the variant id, price in piasters', () {

@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -39,6 +40,8 @@ class HomeScreen extends StatefulWidget {
     this.onWhatsApp,
     this.addressLoader,
     this.addressPicker,
+    this.addressPointLoader,
+    this.mapCreditText,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -97,6 +100,16 @@ class HomeScreen extends StatefulWidget {
   /// sheet and the address book; null leaves the header a plain label.
   final Future<String?> Function()? addressPicker;
 
+  /// The customer's default address point, read by the composition root for
+  /// the map's distances. Null leaves the cards without a distance, which is
+  /// what a build with no address point shows.
+  final Future<LocationFix?> Function()? addressPointLoader;
+
+  /// The OpenStreetMap credit line, from the location module's localization.
+  /// Null leaves the header without its map toggle, which is what a build with
+  /// no map should show.
+  final String? mapCreditText;
+
   /// Track action on the in-flight order cards (home and orders
   /// tab); the composition root pushes the tracking screen (tasks
   /// 5.12). Guests never see it: their orders tab is a sign-in
@@ -135,6 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
         repository: widget.repository!,
         addressLoader: widget.addressLoader,
         addressPicker: widget.addressPicker,
+        addressPointLoader: widget.addressPointLoader,
       );
 
   /// Dispose only a self-created view model, never an injected one.
@@ -202,6 +216,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 dishSearchRepository: widget.dishSearchRepository,
                 onCall: widget.onCall,
                 onWhatsApp: widget.onWhatsApp,
+                customerPoint: _vm.customerPoint,
+                mapCreditText: widget.mapCreditText,
               ),
               OrdersBody(
                 repository: widget.ordersRepository,

@@ -696,6 +696,90 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'+{price} {currency}'**
   String itemOptionPrice(Object currency, Object price);
+
+  /// Vendor map: the screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Vendors on the map'**
+  String get vendorMapTitle;
+
+  /// Vendor map: the pin card says the shop is taking orders
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get vendorMapOpenNow;
+
+  /// Vendor map: the pin card says the shop is not taking orders
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get vendorMapClosed;
+
+  /// Vendor map: how long the vendor needs before the order is ready
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String vendorMapPrepMinutes(String minutes);
+
+  /// Vendor map: the delivery fee with its currency, e.g. 15 EGP
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery {fee} {currency}'**
+  String vendorMapDeliveryFee(String fee, String currency);
+
+  /// Vendor map: straight-line distance from the customer
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km away'**
+  String vendorMapDistance(String distance);
+
+  /// Vendor map: a pill when the vendor has an offer running
+  ///
+  /// In en, this message translates to:
+  /// **'Offer'**
+  String get vendorMapOffer;
+
+  /// Vendor map: nothing can be pinned
+  ///
+  /// In en, this message translates to:
+  /// **'No shop has a location yet'**
+  String get vendorMapEmpty;
+
+  /// Vendor map: the tiles or the style failed
+  ///
+  /// In en, this message translates to:
+  /// **'The map could not load'**
+  String get vendorMapFailed;
+
+  /// Vendor map: the retry control
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get vendorMapRetry;
+
+  /// Vendor map: how many vendors have no branch point to draw
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 shop is not on the map yet} other{{count} shops are not on the map yet}}'**
+  String vendorMapUnplaced(int count);
+
+  /// Home header: the toggle that switches the vendor list to the map
+  ///
+  /// In en, this message translates to:
+  /// **'Show the map'**
+  String get vendorMapShow;
+
+  /// Home header: the toggle that switches the map back to the vendor list
+  ///
+  /// In en, this message translates to:
+  /// **'Show the list'**
+  String get vendorMapHide;
+
+  /// Vendor map card: opens the vendor page. The card title is the shop name, so the button does not repeat it
+  ///
+  /// In en, this message translates to:
+  /// **'View shop'**
+  String get vendorMapOpenShop;
 }
 
 class _CatalogLocalizationsDelegate

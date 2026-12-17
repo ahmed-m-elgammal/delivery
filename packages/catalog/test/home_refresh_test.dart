@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 
 /// Counts home reads so a test can see a refresh actually happen.
-class _CountingCatalog implements CatalogRepository {
+class _CountingCatalog extends CatalogRepository {
   _CountingCatalog(this._inner);
 
   final CatalogRepository _inner;

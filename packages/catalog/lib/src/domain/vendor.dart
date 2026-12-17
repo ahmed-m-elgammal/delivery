@@ -34,6 +34,9 @@ class Vendor {
     this.branchName,
     this.branchAddress,
     this.branchPhones = const [],
+    this.latitude,
+    this.longitude,
+    this.distanceMeters,
     this.logoKey,
     this.coverKey,
   });
@@ -101,6 +104,20 @@ class Vendor {
 
   /// The branch's phone numbers, when it has them.
   final List<String> branchPhones;
+
+  /// The branch's own point (vendor_branches.location, 0228). Null when the
+  /// vendor has no active branch or its branch has no location - a vendor
+  /// without a point cannot be a pin, and is left off the map rather than
+  /// drawn somewhere wrong.
+  final double? latitude;
+  final double? longitude;
+
+  /// Straight-line metres from the customer's point to the branch, when the
+  /// caller asked with a point (0228). Null on the home list, which does not.
+  final double? distanceMeters;
+
+  /// Whether this vendor can be drawn as a pin at all.
+  bool get hasPoint => latitude != null && longitude != null;
 
   /// vendors.logo_key: the logo the vendor uploaded from its dashboard, or null
   /// when it has none and the block draws the vendor type's glyph instead.

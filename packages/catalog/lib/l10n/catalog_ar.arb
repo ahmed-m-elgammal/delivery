@@ -317,5 +317,19 @@
   "itemUnavailable": "مش متاح دلوقتي",
   "itemPickOneFirst": "اختار واحد عشان تكمّل",
   "itemSoldOutOption": "خلص",
-  "itemOptionPrice": "+{price} {currency}"
+  "itemOptionPrice": "+{price} {currency}",
+  "vendorMapTitle": "المتاجر على الخريطة",
+  "vendorMapOpenNow": "مفتوح الآن",
+  "vendorMapClosed": "مغلق",
+  "vendorMapPrepMinutes": "{minutes} دقيقة",
+  "vendorMapDeliveryFee": "التوصيل بـ {fee} {currency}",
+  "vendorMapDistance": "يبعد {distance} كم",
+  "vendorMapOffer": "عرض",
+  "vendorMapEmpty": "لا يوجد متجر بموقعه بعد",
+  "vendorMapFailed": "تعذّر تحميل الخريطة",
+  "vendorMapRetry": "حاول مرة أخرى",
+  "vendorMapUnplaced": "{count, plural, =0{كل المتاجر على الخريطة} =1{متجر واحد ليس على الخريطة بعد} =2{متجران ليسا على الخريطة بعد} few{{count} متاجر ليست على الخريطة بعد} many{{count} متجرًا ليست على الخريطة بعد} other{{count} متجر ليس على الخريطة بعد}}",
+  "vendorMapShow": "اعرض الخريطة",
+  "vendorMapHide": "اعرض القائمة",
+  "vendorMapOpenShop": "اعرض المتجر"
 }

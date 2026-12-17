@@ -154,7 +154,7 @@ void main() {
 
 /// A vendor whose "sweets" section has no products, for the
 /// empty-section previews.
-class _EmptySectionRepository implements CatalogRepository {
+class _EmptySectionRepository extends CatalogRepository {
   const _EmptySectionRepository();
 
   @override

@@ -16,12 +16,21 @@ dependencies:
   shared_preferences: ^2.5.0
   shared_ui:
     path: ../shared_ui
+  # the map itself: the same archive, style and credit the pin picker draws
+  location:
+    path: ../location
+  # the camera the screen owns; the layer itself comes from location
+  flutter_map: ^8.4.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   test_harness:
     path: ../test_harness
+# pmtiles (map reader in packages/location) asks for archive 3, lottie (shared_ui) needs 4;
+# the same override cart carries, for the same reason
+dependency_overrides:
+  archive: ^4.0.0
 flutter:
   uses-material-design: true
   generate: true

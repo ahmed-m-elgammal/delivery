@@ -20,7 +20,7 @@ class SupabaseAddressRepository implements AddressRepository {
   Future<List<Map<String, dynamic>>> _rows() async {
     final rows = await _client
         .from('addresses')
-        .select('id, label, line, phone, is_default')
+        .select('id, label, line, phone, is_default, lat, lon')
         .filter('deleted_at', 'is', null)
         .order('is_default', ascending: false)
         .order('created_at', ascending: false);
@@ -36,6 +36,8 @@ class SupabaseAddressRepository implements AddressRepository {
         line: (r['line'] as String?) ?? '',
         phone: r['phone'] as String?,
         isDefault: r['is_default'] as bool? ?? false,
+        latitude: (r['lat'] as num?)?.toDouble(),
+        longitude: (r['lon'] as num?)?.toDouble(),
       ),
   ];
 

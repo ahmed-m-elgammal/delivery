@@ -60,7 +60,7 @@ const _supportNumber = '+201025846123';
 /// The fixture home with no active promos. The carousel is dropped when the
 /// list is empty, so this is a state the app reaches, and it keeps the
 /// "20% off delivery" and "Free delivery" cards out of the frame (2.3.7).
-class _NoPromoRepository implements CatalogRepository {
+class _NoPromoRepository extends CatalogRepository {
   const _NoPromoRepository(this.inner);
   final CatalogRepository inner;
 

@@ -35,10 +35,20 @@ class SupabaseCatalogGateway implements CatalogGateway {
   final SupabaseClient _client;
 
   @override
-  Future<List<Map<String, dynamic>>> vendorCards({String? vendorId}) async {
+  Future<List<Map<String, dynamic>>> vendorCards({
+    String? vendorId,
+    double? nearLat,
+    double? nearLon,
+  }) async {
     final rows = await _client.rpc(
       'catalog_vendor_cards',
-      params: {'p_vendor_id': vendorId},
+      params: {
+        'p_vendor_id': vendorId,
+        // both or neither: half a point is not a point, and the function
+        // returns a null distance rather than guessing
+        'p_near_lat': nearLat,
+        'p_near_lon': nearLon,
+      },
     );
     return (rows as List).cast<Map<String, dynamic>>();
   }

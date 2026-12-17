@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -12,6 +13,7 @@ import '../domain/home_data.dart';
 import 'home_promo_tap.dart';
 import 'home_view_model.dart';
 import 'search_screen.dart';
+import 'vendor_map_body.dart';
 import 'vendor_screen.dart';
 import 'widgets/category_tiles.dart';
 import 'widgets/home_header.dart';
@@ -35,6 +37,8 @@ class HomeBody extends StatelessWidget {
     this.onCall,
     this.onWhatsApp,
     this.itemPricing,
+    this.customerPoint,
+    this.mapCreditText,
   });
 
   final HomeViewModel vm;
@@ -66,6 +70,17 @@ class HomeBody extends StatelessWidget {
 
   /// WhatsApp action on the vendor page; see [HomeScreen.onWhatsApp].
   final ValueChanged<String>? onWhatsApp;
+
+  /// The customer's own point, for the map's distances. Null opens the map on
+  /// the nearest shop and shows no distances, which is the honest picture when
+  /// nothing knows where the customer is.
+  final LocationFix? customerPoint;
+
+  /// The OpenStreetMap credit the map must show, from the app's own
+  /// localization (the location module owns that string). Null means no map is
+  /// offered at all: a map without its licence line is not one we may draw, and
+  /// a toggle that opens nothing is worse than no toggle.
+  final String? mapCreditText;
 
   void _openSearch(BuildContext context) {
     Navigator.of(context).push(
@@ -123,6 +138,28 @@ class HomeBody extends StatelessWidget {
   }
 
   Widget _home(BuildContext context, CatalogLocalizations l10n, HomeData data) {
+    // The list and the map are the same vendors from the same read. The list
+    // stays mounted behind the map, so coming back lands where it left off
+    // instead of at the top; the map is built only once it is first opened, so
+    // a customer who never taps the toggle never fetches the archive.
+    return IndexedStack(
+      index: vm.showMap ? 1 : 0,
+      children: [
+        _list(context, l10n, data),
+        if (vm.mapOpened && mapCreditText != null)
+          VendorMapBody(
+            repository: repository,
+            creditText: mapCreditText!,
+            customerPoint: customerPoint,
+            onOpenVendor: (id) => _openVendor(context, id),
+          )
+        else
+          const SizedBox.shrink(),
+      ],
+    );
+  }
+
+  Widget _list(BuildContext context, CatalogLocalizations l10n, HomeData data) {
     final languageCode = Localizations.localeOf(context).languageCode;
     // CustomScrollView + a lazy SliverList for the vendor section:
     // cards build on scroll, not eagerly (perf audit finding 3).
@@ -155,6 +192,10 @@ class HomeBody extends StatelessWidget {
                       onAddressTap: vm.canChangeAddress
                           ? () => vm.changeAddress()
                           : null,
+                      showMap: vm.showMap,
+                      // the map is a view of the same vendors, not a second
+                      // destination: the toggle swaps the list for the pins
+                      onToggleMap: mapCreditText == null ? null : vm.toggleMap,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     HomeSearchBar(

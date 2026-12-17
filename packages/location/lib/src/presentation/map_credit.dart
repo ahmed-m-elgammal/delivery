@@ -11,10 +11,22 @@ import 'package:material_ui/material_ui.dart';
 /// opens. Nothing may wrap this in a tap detector either, because the layer
 /// fills the map and a detector around it swallows every tap on the map.
 class MapCredit extends StatefulWidget {
-  const MapCredit({required this.text, required this.onOpen, super.key});
+  const MapCredit({
+    required this.text,
+    required this.onOpen,
+    this.bottomInset = 0,
+    super.key,
+  });
 
   final String text;
   final VoidCallback onOpen;
+
+  /// How far to lift the credit off the map's bottom edge, in logical pixels.
+  ///
+  /// A screen that puts its own panel over the bottom of the map passes that
+  /// panel's height here: attribution has to be visible whenever the map is, so
+  /// the credit moves up rather than being covered.
+  final double bottomInset;
 
   @override
   State<MapCredit> createState() => _MapCreditState();
@@ -51,11 +63,24 @@ class _MapCreditState extends State<MapCredit> {
       // a margin inside the map's own edge, so the box is not flush against the
       // frame and the last word cannot be clipped by it
       child: Container(
-        margin: const EdgeInsets.all(AppSpacing.xs),
+        margin: EdgeInsets.fromLTRB(
+          AppSpacing.xs,
+          AppSpacing.xs,
+          AppSpacing.xs,
+          AppSpacing.xs + widget.bottomInset,
+        ),
         padding: const EdgeInsets.all(AppSpacing.xs),
         color: AppColors.surface,
-        child: Text.rich(
-          TextSpan(text: widget.text, style: style, recognizer: _tap),
+        // The credit is a Latin string with the mark first. Inside an Arabic
+        // paragraph the bidi algorithm moves that mark to the right end and the
+        // licence reads backwards, so this text carries its own direction
+        // rather than inheriting the screen's.
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text.rich(
+            TextSpan(text: widget.text, style: style, recognizer: _tap),
+            textDirection: TextDirection.ltr,
+          ),
         ),
       ),
     );

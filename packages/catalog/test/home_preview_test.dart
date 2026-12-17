@@ -42,6 +42,9 @@ void main() {
             repository: const FakeCatalogRepository(),
             ordersRepository: InMemoryOrdersRepository(),
             onTrackOrder: () {},
+            // a build with a map configured: the header then carries the
+            // list/map toggle, which is what these previews are here to show
+            mapCreditText: '© OpenStreetMap contributors',
           ),
         ),
       );

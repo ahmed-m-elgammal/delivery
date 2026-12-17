@@ -32,7 +32,7 @@ Product _plain() => FakeCatalogRepository.fixtureProduct('chicken-shawarma');
 
 /// The live menu as the restore sees it: the fixture vendor, selling the plain
 /// shawarma and the one with choices.
-class _Menu implements CatalogRepository {
+class _Menu extends CatalogRepository {
   const _Menu();
 
   @override
