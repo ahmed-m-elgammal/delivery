@@ -51,11 +51,14 @@ insert into order_parts (id, order_id, vendor_id, branch_id, fulfilment, deliver
   ('f3a40000-0000-4000-8000-000000000003', 'f3a30000-0000-4000-8000-000000000003', 'f3a10000-0000-4000-8000-00000000000a', 'f3a20000-0000-4000-8000-00000000000a', 'delivery', 'platform_riders', 'delivery_platform', 'ready', 1000, 20, 'f3a00000-0000-4000-8000-000000000005');
 insert into order_events (order_id, part_id, status_code, actor_role)
   select order_id, id, 'placed', 'system' from order_parts where id::text like 'f3a40000-%';
-insert into order_items (part_id, item_name, quantity, unit_price, line_total, note) values
-  ('f3a40000-0000-4000-8000-000000000001', '{"ar": "شاورما", "en": "Shawarma"}', 2, 2000, 4000, 'No onions, please'),
-  ('f3a40000-0000-4000-8000-000000000001', '{"ar": "بيبسي", "en": "Pepsi"}', 1, 1000, 1000, '   '),
-  ('f3a40000-0000-4000-8000-000000000002', '{"ar": "كشري", "en": "Koshari"}', 1, 1000, 1000, null),
-  ('f3a40000-0000-4000-8000-000000000003', '{"ar": "مياه", "en": "Water"}', 1, 1000, 1000, null);
+-- created_at is set explicitly: the card orders its lines by (created_at, id),
+-- and rows inserted in one statement share now(), so a tie would be broken by
+-- a random uuid and the line order would differ run to run
+insert into order_items (part_id, item_name, quantity, unit_price, line_total, note, created_at) values
+  ('f3a40000-0000-4000-8000-000000000001', '{"ar": "شاورما", "en": "Shawarma"}', 2, 2000, 4000, 'No onions, please', now() - interval '2 minutes'),
+  ('f3a40000-0000-4000-8000-000000000001', '{"ar": "بيبسي", "en": "Pepsi"}', 1, 1000, 1000, '   ', now() - interval '1 minute'),
+  ('f3a40000-0000-4000-8000-000000000002', '{"ar": "كشري", "en": "Koshari"}', 1, 1000, 1000, null, now() - interval '1 minute'),
+  ('f3a40000-0000-4000-8000-000000000003', '{"ar": "مياه", "en": "Water"}', 1, 1000, 1000, null, now() - interval '1 minute');
 
 create or replace function t_note(p_sql text) returns text
 language plpgsql as $f$
@@ -78,6 +81,8 @@ select t_assert((select c ->> 'note' from note_vendor) = 'Ring twice, the lift i
   'the vendor card carries the order note (0233)');
 select t_assert((select c -> 'lines' -> 0 ->> 'note' from note_vendor) = 'No onions, please',
   'a line note rides with its own line');
+select t_assert((select c -> 'lines' -> 0 ->> 'name_en' from note_vendor) = 'Shawarma',
+  'the note is on the line that carried it, not merely somewhere on the card');
 select t_assert((select c -> 'lines' -> 1 ->> 'note' from note_vendor) is null,
   'a blank line note is null, not an empty string');
 select t_assert((vendor_board_card('f3a40000-0000-4000-8000-000000000002') ->> 'note') is null,
@@ -98,6 +103,8 @@ select t_assert((select r ->> 'note' from note_admin) = 'Ring twice, the lift is
   'the admin row carries the order note (0233)');
 select t_assert((select r -> 'itemPreview' -> 0 ->> 'note' from note_admin) = 'No onions, please',
   'the admin preview carries the line note against its line');
+select t_assert((select r -> 'itemPreview' -> 0 ->> 'nameEn' from note_admin) = 'Shawarma',
+  'the admin preview note sits on the line it belongs to');
 select t_assert((admin_order_row('f3a30000-0000-4000-8000-000000000002') ->> 'note') is null,
   'a blank note is null on the admin row');
 
