@@ -124,3 +124,27 @@ test('vendor board: a re-read that fails says reconnecting, and a later one says
   assert.deepEqual(seen, ['reconnecting', 'snapshot', 'live'], 'a re-read that works must clear it again');
   stop();
 });
+
+test('admin board: a snapshot that throws on SUBSCRIBED says offline instead of keeping live', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  stubDocument();
+  const client = {
+    rpc: (name: string) =>
+      name === 'admin_open_orders'
+        ? Promise.reject(new Error('network'))
+        : Promise.resolve({ data: null, error: null }),
+  } as unknown as SupabaseClient;
+  const { channel, subscribed } = fakeChannel();
+  Object.assign(client, { channel: () => channel, removeChannel: () => Promise.resolve('ok') });
+
+  const seen: string[] = [];
+  const stop = createSupabaseBoardRepository(client).subscribe({
+    onConnectionChange: (state) => seen.push(state),
+    onSnapshot: () => seen.push('snapshot'),
+    onUpsert: () => {},
+  });
+  subscribed();
+  await flush();
+  assert.deepEqual(seen, ['connecting', 'live', 'offline'], 'a throwing connect snapshot must not leave the board live');
+  stop();
+});

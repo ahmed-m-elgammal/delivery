@@ -44,7 +44,12 @@ export function createSupabaseBoardRepository(client: SupabaseClient): AdminBoar
           if (closed) return;
           if (state === 'SUBSCRIBED') {
             handlers.onConnectionChange('live');
-            void snapshot();
+            // the connect snapshot is the other way this board can end up
+            // empty under a live badge: if the read throws, nothing reports it
+            // and the badge keeps the live it was just given
+            void snapshot().catch(() => {
+              if (!closed) handlers.onConnectionChange('offline');
+            });
           } else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT' || state === 'CLOSED') {
             handlers.onConnectionChange('offline');
           }
