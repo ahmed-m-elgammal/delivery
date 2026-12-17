@@ -168,11 +168,22 @@ Deno.serve(async (req) => {
     if (cache.size < 5000) cache.set(key, EMPTY);
     return reply(200, { ...EMPTY, provider: "none" });
   }
-  const reachable = await attempt(new URL("https://photon.komoot.io/status"));
+  // Is the egress broken, or is it Cloudflare refusing these two hosts? The
+  // providers above are both behind Cloudflare; these three are not, and one of
+  // them answering is the difference between "this project has no egress" and
+  // "these two hosts will not talk to us".
+  const [github, httpbin, google] = await Promise.all([
+    attempt(new URL("https://api.github.com/zen")),
+    attempt(new URL("https://httpbin.org/get")),
+    attempt(new URL("https://www.google.com/generate_204")),
+  ]);
   return reply(502, {
     error: "upstream_failed",
     photon: first.status,
     nominatim: second.status,
-    outbound_ok: reachable.status === 200,
+    outbound_ok: [github, httpbin, google].some((r) => r.status === 200 || r.status === 204),
+    probe_github: github.status,
+    probe_httpbin: httpbin.status,
+    probe_google: google.status,
   });
 });
