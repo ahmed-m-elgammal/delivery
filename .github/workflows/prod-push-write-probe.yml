@@ -83,7 +83,10 @@ jobs:
 
           echo "== stage 3: what the trigger wrote, before the push settles" >> "$out"
           q "select 'notification', n.id::text, n.user_id::text, n.type, coalesce(n.status_code,'-'), coalesce(n.text_key,'-'), n.delivery_state, coalesce(n.sent_at::text,'-'), n.created_at::text from public.notifications n where n.order_id = '$ORDER' order by n.created_at"
-          echo "== stage 3b: the vendor accepts, which is the first derived-status change" >> "$out"
+          echo "== stage 3b: could the cancelled order be walked one step instead?" >> "$out"
+          q "select 'cancelled_part_status', p.status_code from public.order_parts p where p.order_id = 'fecf6fab-4860-45e9-b514-60167e928eb3'"
+          echo "no: vendor_order_action only accepts a part at placed, and cancel_order answers already_cancelled. A cancelled order is terminal, so a second order is the only route." >> "$out"
+          echo "== stage 3c: the vendor accepts, which is the first derived-status change" >> "$out"
           PART=$(psql "$CONN" -X -At -c "select id::text from public.order_parts where order_id = '$ORDER' order by created_at limit 1")
           echo "part=$PART" >> "$out"
           q "begin; select set_config('request.jwt.claims', '{\"sub\":\"$VENDOR_USER\",\"role\":\"authenticated\"}', true); set local role authenticated; select 'accept', vendor_order_action('$PART', 'accept')::text; commit"
@@ -91,6 +94,14 @@ jobs:
           sleep 30
           echo "== stage 5: every notification row for this order, verbatim, after the send" >> "$out"
           q "select 'notification', n.id::text, n.user_id::text, n.type, coalesce(n.status_code,'-'), coalesce(n.text_key,'-'), n.delivery_state, coalesce(n.sent_at::text,'-'), n.created_at::text from public.notifications n where n.order_id = '$ORDER' order by n.created_at"
+          echo "== stage 5b: what the send-push function answered, from pg_net's own record" >> "$out"
+          q "select 'http_response', r.id::text, r.status_code::text, left(coalesce(r.content,'<empty>'), 800) from net._http_response r order by r.created desc limit 4"
+
+          echo "== stage 5c: cancel, then read both again - one push per change, or two?" >> "$out"
+          q "begin; select set_config('request.jwt.claims', '{\"sub\":\"$CUSTOMER\",\"role\":\"authenticated\"}', true); set local role authenticated; select 'cancel', cancel_order('$ORDER', 'TEST probe - done')::text; commit"
+          sleep 30
+          q "select 'notification_after_cancel', n.id::text, coalesce(n.status_code,'-'), n.delivery_state, coalesce(n.sent_at::text,'-') from public.notifications n where n.order_id = '$ORDER' order by n.created_at"
+          q "select 'http_response_after_cancel', r.id::text, r.status_code::text, left(coalesce(r.content,'<empty>'), 800) from net._http_response r order by r.created desc limit 4"
 
           echo "== stage 6: cleanup, and what the schema refuses to let me remove" >> "$out"
           echo "an order cannot be deleted: order_events is append-only, and the order and its address are referenced by it. The order is cancelled and left, and the address stays with it." >> "$out"
