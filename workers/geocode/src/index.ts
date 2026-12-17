@@ -66,7 +66,13 @@ function reply(status: number, body: unknown, env: Env, extra: Record<string, st
   });
 }
 
-/** One line per degraded answer, so a fault leaves a trace. */
+/**
+ * One line per degraded answer, so a fault leaves a trace.
+ *
+ * Deliberately carries no coordinate and no language: the outcome and which
+ * upstream answered are enough to tell an outage from a desert point, and a
+ * grid cell in a log is a location record per request that nobody needs.
+ */
 function log(fields: Record<string, unknown>): void {
   console.log(JSON.stringify(fields));
 }
@@ -245,7 +251,7 @@ export default {
         // town whose streets are mostly unnamed in OpenStreetMap, and the app
         // treats it as "nothing to fill" - but an operator has to be able to
         // tell it apart from an outage, so it is logged.
-        log({ event: "geocode", outcome: "city_only", upstream: chosen.id, grid, lang, attempts });
+        log({ event: "geocode", outcome: "city_only", upstream: chosen.id, attempts });
       }
       return reply(200, chosen.place, env, {
         "Cache-Control": `public, max-age=${TTL_NAMED}`,
@@ -257,7 +263,7 @@ export default {
     }
 
     if (emptyFrom) {
-      log({ event: "geocode", outcome: "empty", upstream: emptyFrom, grid, lang, attempts });
+      log({ event: "geocode", outcome: "empty", upstream: emptyFrom, attempts });
       // A provider answered "nothing named here". That is a real answer and it
       // does not change this week, so it is cached like any other.
       ctx.waitUntil(
@@ -288,7 +294,7 @@ export default {
     // Logged, because "no upstream answered" and "an upstream said nothing is
     // here" are the same 200-with-nulls to the app, and only one of them is a
     // fault. Without this line an outage and a desert point look identical.
-    log({ event: "geocode", outcome: "unavailable", budget: budgetState, grid, lang, attempts });
+    log({ event: "geocode", outcome: "unavailable", budget: budgetState, attempts });
     return reply(200, EMPTY, env, {
       "Cache-Control": "no-store",
       "x-geocode-cache": "miss",
