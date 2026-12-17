@@ -54,6 +54,26 @@ begin
 end $$;
 SQL
 
+# the two things Supabase provides that a bare Postgres does not, and that
+# public's own DDL names: the auth schema (every policy that calls auth.uid())
+# and the realtime publication the dump adds its tables to. Without them the
+# restore stops on the first policy with `schema "auth" does not exist`, which
+# says nothing about whether the data is there. They are stubs: the restore is
+# about public, and nothing here is asked to authenticate anyone.
+psql -q -d "$db" -v ON_ERROR_STOP=1 <<'SQL'
+create schema if not exists auth;
+create or replace function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
+create or replace function auth.role() returns text language sql stable as $$ select null::text $$;
+create or replace function auth.email() returns text language sql stable as $$ select null::text $$;
+create or replace function auth.jwt() returns jsonb language sql stable as $$ select '{}'::jsonb $$;
+do $$
+begin
+  if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    create publication supabase_realtime;
+  end if;
+end $$;
+SQL
+
 if ! psql -q -d "$db" -v ON_ERROR_STOP=1 -c 'create extension if not exists postgis' 2>"$work/postgis.err"; then
   echo "verify: postgis is not available on this server ($(head -1 "$work/postgis.err")); a dump with geometry columns will fail below"
 fi
