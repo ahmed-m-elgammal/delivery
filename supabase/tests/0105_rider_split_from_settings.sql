@@ -72,6 +72,7 @@ begin
           values (v_order, v_part, 'delivered', 'rider');
       else
         -- 0213 retires the refusals trigger: the writer is called directly
+        update order_parts set status_code = 'on_the_way' where id = v_part; -- 0227: the door
         perform record_refusal_ledger(v_part);
       end if;
       perform t_assert((select amount = -1875 from ledger_entries
@@ -91,7 +92,8 @@ begin
       select jsonb_agg(to_jsonb(le) order by id) into v_before
         from ledger_entries le where order_id = v_order;
       perform record_delivery_ledger(v_order);
-      if v_path = 'refusal' then perform record_refusal_ledger(v_part); end if;
+      if v_path = 'refusal' then update order_parts set status_code = 'on_the_way' where id = v_part; -- 0227: the door
+        perform record_refusal_ledger(v_part); end if;
       perform t_assert((select jsonb_agg(to_jsonb(le) order by id) = v_before
         from ledger_entries le where order_id = v_order),
         v_path || ': retry leaves all ledger rows identical, fee once');
@@ -119,6 +121,7 @@ begin
           values (v_order, v_part, 'delivered', 'rider');
       else
         -- 0213 retires the refusals trigger: the writer is called directly
+        update order_parts set status_code = 'on_the_way' where id = v_part; -- 0227: the door
         perform record_refusal_ledger(v_part);
       end if;
       v_expected := -(2500 - calc_commission(2500, v_rate));
@@ -140,7 +143,8 @@ begin
       insert into order_events (order_id, part_id, status_code, actor_role)
           values (v_order, v_part, 'delivered', 'rider');
     else
-      perform record_refusal_ledger(v_part);
+      update order_parts set status_code = 'on_the_way' where id = v_part; -- 0227: the door
+        perform record_refusal_ledger(v_part);
     end if;
     perform t_assert((select amount = -1876 from ledger_entries
       where order_id = v_order and entry_type = 'rider_earning'),
