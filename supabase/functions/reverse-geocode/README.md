@@ -41,12 +41,11 @@ lane's report.
 
 `supabase functions deploy reverse-geocode` from the lane that holds the project.
 
-It does need one secret on the project: `GEOCODE_URL`, the address of the geocode
-worker (`https://marketak-geocode.<subdomain>.workers.dev`). With it unset the
-function answers 503 `geocoder_not_configured` to every request, which the deploy
-smoke now treats as a failure rather than as four recorded codes.
+It does need one secret on the project: `GEOCODE_URL`, the address of the geocode worker
+(`https://marketak-geocode.<subdomain>.workers.dev`). With it unset the function answers 503
+`geocoder_not_configured` to every request, which the deploy smoke now treats as a failure rather
+than as four recorded codes.
 
-If the worker has a `SHARED_SECRET`, the function needs the same value as
-`GEOCODE_KEY` and sends it as `x-geocode-key`. The worker answers anyone who
-knows its address while that secret is unset, which the worker's own deploy run
-says in a warning.
+If the worker has a `SHARED_SECRET`, the function needs the same value as `GEOCODE_KEY` and sends it
+as `x-geocode-key`. The worker answers anyone who knows its address while that secret is unset,
+which the worker's own deploy run says in a warning.
