@@ -35,6 +35,12 @@ Future<void> pumpCart(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
+  // one cart instance for the screen and the view model, so the previews and
+  // the price they are given are about the same cart
+  final cartRepository = empty
+      ? InMemoryCartRepository()
+      : InMemoryCartRepository.fixture();
+  final quoteSource = _FixtureQuoteSource(cartRepository);
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
@@ -51,10 +57,9 @@ Future<void> pumpCart(
       home: CartScreen(
         viewModel: () {
           final vm = CartViewModel(
-            cartRepository: empty
-                ? InMemoryCartRepository()
-                : InMemoryCartRepository.fixture(),
+            cartRepository: cartRepository,
             promoRepository: const FakePromoRepository(),
+            quoteSource: quoteSource,
             ordersRepository: failureCode != null
                 ? _CodedFailingOrdersRepository(failureCode)
                 : failPlacement
@@ -67,10 +72,9 @@ Future<void> pumpCart(
           if (note != null) vm.setNote(note);
           return vm;
         }(),
-        cartRepository: empty
-            ? InMemoryCartRepository()
-            : InMemoryCartRepository.fixture(),
+        cartRepository: cartRepository,
         promoRepository: const FakePromoRepository(),
+        quoteSource: quoteSource,
         ordersRepository: InMemoryOrdersRepository(),
         orderPlacement: placement,
         locationService: locationService,
@@ -135,4 +139,54 @@ class _CodedFailingOrdersRepository extends InMemoryOrdersRepository {
   @override
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
       throw OrderFailure(code);
+}
+
+/// The server's price for the fixture cart, worked out the way quote_cart does:
+/// each line at the cart's own unit price plus the vendor's delivery fee. The
+/// previews are about layout and copy, so the numbers only have to be the ones
+/// the cart holds; a test that needs a refused quote supplies its own source.
+class _FixtureQuoteSource implements CartQuoteSource {
+  _FixtureQuoteSource(this.repository);
+
+  final CartRepository repository;
+
+  @override
+  Future<CartQuote> quoteCart({
+    required List<OrderLine> lines,
+    required Fulfilment fulfilment,
+    String? addressId,
+  }) async {
+    final parts = repository.parts.value;
+    final byVariant = <String, CartLine>{
+      for (final part in parts)
+        for (final line in part.lines) line.product.id: line,
+    };
+    final quoted = <CartQuoteLine>[];
+    for (final line in lines) {
+      final cartLine = byVariant[line.variantId];
+      final unit = cartLine?.unitPricePiasters ?? 0;
+      quoted.add(
+        CartQuoteLine(
+          variantId: line.variantId,
+          unitPricePiasters: unit,
+          lineTotalPiasters: unit * line.quantity,
+          quantity: line.quantity,
+          optionIds: line.optionIds,
+          nameEn: cartLine?.product.nameEn,
+          nameAr: cartLine?.product.nameAr,
+        ),
+      );
+    }
+    final items = quoted.fold<int>(0, (sum, line) => sum + line.lineTotalPiasters);
+    final fee = fulfilment == Fulfilment.pickup
+        ? 0
+        : parts.fold<int>(0, (sum, part) => sum + part.vendor.deliveryFeePiasters);
+    return CartQuote(
+      itemsTotalPiasters: items,
+      deliveryFeePiasters: fee,
+      totalPiasters: items + fee,
+      mode: 'flat',
+      lines: quoted,
+    );
+  }
 }
