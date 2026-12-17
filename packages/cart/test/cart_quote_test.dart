@@ -88,17 +88,21 @@ void main() {
     vm.dispose();
   });
 
-  test('a quote that fails leaves the card fee standing', () async {
+  test('a quote that fails leaves no total, and says so', () async {
     final source = _Quote(null);
     final vm = _viewModel(source);
     await pumpEventQueue();
 
     expect(vm.quoteReading, isFalse);
-    expect(vm.summary.deliveryPiasters, 1500);
+    expect(vm.quoteFailed, isTrue);
+    // no fallback to the vendor card's fee: the screen shows no number and
+    // Place order waits for one the server agreed to
+    expect(vm.summary.deliveryPiasters, isNull);
+    expect(vm.summary.totalPiasters, isNull);
     vm.dispose();
   });
 
-  test('a build with no quote source prices nothing and orders at once', () async {
+  test('a build with no quote source prices nothing and places nothing', () async {
     final orders = _CountingOrders();
     final vm = CartViewModel(
       cartRepository: InMemoryCartRepository.fixture(),
@@ -107,9 +111,12 @@ void main() {
     );
 
     expect(vm.quoteReading, isFalse);
-    expect(vm.summary.deliveryPiasters, 1500);
+    // no quote, no total: the screen shows no number rather than the vendor
+    // card's base fee, which is only the whole fee in flat mode
+    expect(vm.summary.deliveryPiasters, isNull);
+    expect(vm.summary.totalPiasters, isNull);
     await vm.placeOrder();
-    expect(orders.placements, 1);
+    expect(orders.placements, 0);
     vm.dispose();
   });
 

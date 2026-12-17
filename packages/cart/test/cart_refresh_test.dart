@@ -148,6 +148,8 @@ void main() {
 
     await vm.refreshParts();
 
+    await pumpEventQueue();
+
     expect(menu.fetches, 1);
     expect(vm.parts.single.lines.length, 1);
     expect(vm.parts.single.lines.single.product.pricePiasters, 10500);
@@ -163,7 +165,10 @@ void main() {
     final vm = _viewModel(cart, menu);
 
     await vm.refreshParts();
+
+    await pumpEventQueue();
     await vm.refreshParts();
+    await pumpEventQueue();
 
     expect(menu.fetches, 1);
     expect(vm.linesChanged, isFalse);
@@ -176,7 +181,10 @@ void main() {
     final vm = _viewModel(cart, menu);
 
     await vm.refreshParts();
+
+    await pumpEventQueue();
     await vm.refreshParts(force: true);
+    await pumpEventQueue();
 
     expect(menu.fetches, 2);
     vm.dispose();
@@ -191,11 +199,14 @@ void main() {
     final reading = vm.refreshParts();
     expect(vm.refreshing, isTrue);
     await vm.placeOrder();
+    await pumpEventQueue();
     expect(orders.placements, 0);
     await reading;
     expect(vm.refreshing, isFalse);
 
     await vm.placeOrder();
+
+    await pumpEventQueue();
     expect(orders.placements, 1);
     vm.dispose();
   });
@@ -213,6 +224,8 @@ void main() {
     );
 
     await vm.placeOrder();
+
+    await pumpEventQueue();
 
     expect(vm.placementFailed, isTrue);
     expect(vm.placementFailureCode, 'place_order:item_unavailable');
@@ -234,6 +247,8 @@ void main() {
 
     await vm.placeOrder();
 
+    await pumpEventQueue();
+
     expect(vm.placementFailed, isTrue);
     expect(menu.fetches, 0);
     expect(vm.parts.single.lines.length, 2);
@@ -247,6 +262,8 @@ void main() {
 
     await vm.refreshParts();
 
+    await pumpEventQueue();
+
     expect(vm.parts.single.lines.length, 2);
     expect(vm.summary.itemsTotalPiasters, 24000);
     expect(vm.linesChanged, isFalse);
@@ -258,6 +275,8 @@ void main() {
     final vm = _viewModel(InMemoryCartRepository(), menu);
 
     await vm.refreshParts();
+
+    await pumpEventQueue();
 
     expect(menu.fetches, 0);
     vm.dispose();
@@ -274,8 +293,11 @@ void main() {
     );
 
     await vm.refreshParts();
+
+    await pumpEventQueue();
     expect(vm.refreshing, isFalse);
     await vm.placeOrder();
+    await pumpEventQueue();
     expect(orders.placements, 1);
     vm.dispose();
   });
