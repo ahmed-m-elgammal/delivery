@@ -14,7 +14,7 @@
 // says whether push delivery is wired on this project (settings.push_function_url).
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseOrdersRepository } from '../src/features/orders/data/supabase-orders-repository.ts';
 import { withBusyRetry } from './dashboards-cycle-busy.mts';
 
