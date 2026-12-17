@@ -14,7 +14,6 @@ import 'cart_view_model.dart';
 import 'profile_gate_screen.dart';
 import 'widgets/cancel_window_note.dart';
 import 'widgets/cart_placed_state.dart';
-import 'widgets/checkout_actions.dart';
 import 'widgets/checkout_bar.dart';
 import 'widgets/checkout_help_row.dart';
 import 'widgets/deliver_to_card.dart';
@@ -27,14 +26,10 @@ import 'widgets/promo_code_card.dart';
 import 'widgets/special_request_row.dart';
 import 'widgets/special_request_sheet.dart';
 
-/// Checkout (Ali's reference, 17 Dec; wireframe 3-checkout before it): the
-/// order summary with its line items behind a tap, the promo row, the special
-/// request row, the one payment method, the free-cancel window the backend
-/// actually keeps, and one sticky Place order button carrying the server's
-/// total. Guests never reach this screen (Ali 52467270).
-///
-/// The screen is a layout: every number, decision and refusal comes from
-/// [CartViewModel] (AGENTS.md rule 1).
+/// Checkout: the order summary with its lines behind a tap, the promo row, the
+/// special request row, one payment method, the free-cancel window and one
+/// sticky Place order button carrying the server's total. A layout only: every
+/// number, decision and refusal comes from [CartViewModel] (AGENTS.md rule 1).
 class CartScreen extends StatefulWidget {
   const CartScreen({
     required this.cartRepository,
@@ -88,7 +83,7 @@ class CartScreen extends StatefulWidget {
   /// Already-localized fixture address lines (location module later).
   final String addressLine;
 
-  /// The area under the address, already localized; null draws no line.
+  /// The area under the address, already localized.
   final String? etaLine;
 
   /// Test hook; null creates the real view model.
@@ -103,12 +98,10 @@ class CartScreen extends StatefulWidget {
   /// Success-state action: open order tracking; null pops back home.
   final VoidCallback? onTrackOrder;
 
-  /// The app's one external-link launcher, for the shop's Call and WhatsApp;
-  /// null draws no help row.
+  /// The app's one link launcher, for the shop's Call and WhatsApp.
   final void Function(Uri link)? onOpenLink;
 
-  /// The backend's checkout policy (the free-cancel window), read once at
-  /// start. Unknown draws no promise.
+  /// The backend's checkout policy (the free-cancel window).
   final CheckoutPolicy policy;
 
   @override
@@ -155,8 +148,7 @@ class _CartScreenState extends State<CartScreen> {
     super.dispose();
   }
 
-  /// The complete-profile gate: it asks only for what is missing and returns
-  /// when nothing is, so checkout retries the placement with the order ready.
+  /// The complete-profile gate: it asks only for what is missing.
   Future<void> _openProfileGate() async {
     final placement = widget.orderPlacement;
     final service = widget.locationService;
@@ -170,7 +162,6 @@ class _CartScreenState extends State<CartScreen> {
     if (done == true) await _viewModel.placeOrder();
   }
 
-  /// The customer has no address: save one, then place the order again.
   Future<void> _addAddress() async {
     final placement = widget.orderPlacement;
     final service = widget.locationService;
@@ -184,8 +175,7 @@ class _CartScreenState extends State<CartScreen> {
     if (saved != null) await _viewModel.placeOrder();
   }
 
-  /// Which address this order goes to: the sheet lists the saved ones and
-  /// offers the address screen for a new one.
+  /// Which address this order goes to.
   Future<void> _changeAddress() async {
     final answer = await showAddressPickerSheet(
       context,
@@ -200,7 +190,6 @@ class _CartScreenState extends State<CartScreen> {
     _viewModel.selectAddress(answer);
   }
 
-  /// A new address saved from checkout becomes the one this order goes to.
   Future<void> _addNewAddress() async {
     final placement = widget.orderPlacement;
     final service = widget.locationService;
@@ -212,50 +201,6 @@ class _CartScreenState extends State<CartScreen> {
       ),
     );
     if (saved != null) _viewModel.addressSaved(saved);
-  }
-
-  /// The line items, with the stepper that changes them.
-  Future<void> _openLines() async {
-    final lang = Localizations.localeOf(context).languageCode;
-    await showOrderSummarySheet(
-      context,
-      lines: _viewModel.summary.linesFor(lang),
-      totalPiasters: _viewModel.summary.totalPiasters,
-      onQuantity: _viewModel.setQuantity,
-      onAddMore:
-          widget.onAddMoreItems ?? () => Navigator.of(context).maybePop(),
-    );
-  }
-
-  /// The special request: a sheet with the note field, saved onto the order.
-  Future<void> _openNote() async {
-    final note = await showSpecialRequestSheet(
-      context,
-      note: _viewModel.note,
-    );
-    if (note == null) return;
-    _noteController.text = note;
-  }
-
-  /// The shop's own numbers, from its branch: the only people who can change
-  /// what is in the bag. A multi-vendor cart has no single shop to call.
-  ({VoidCallback? call, VoidCallback? whatsApp}) _helpActions(
-    CartLocalizations l10n,
-  ) {
-    final open = widget.onOpenLink;
-    final parts = _viewModel.parts;
-    if (open == null || parts.length != 1) {
-      return (call: null, whatsApp: null);
-    }
-    final phones = parts.first.vendor.branchPhones;
-    if (phones.isEmpty) return (call: null, whatsApp: null);
-    final phone = phones.first;
-    final call = telUri(phone);
-    final whatsApp = whatsAppUri(phone, text: l10n.supportWhatsAppMessage);
-    return (
-      call: call == null ? null : () => open(Uri.parse(call)),
-      whatsApp: whatsApp == null ? null : () => open(Uri.parse(whatsApp)),
-    );
   }
 
   @override
@@ -291,7 +236,11 @@ class _CartScreenState extends State<CartScreen> {
           final pickup = _viewModel.pickup;
           final vendor = _viewModel.parts.first.vendor;
           final summary = _viewModel.summary;
-          final help = _helpActions(l10n);
+          final help = vendorHelpActions(
+            parts: _viewModel.parts,
+            open: widget.onOpenLink,
+            message: l10n.supportWhatsAppMessage,
+          );
           return AppContentWidth(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -332,7 +281,13 @@ class _CartScreenState extends State<CartScreen> {
                   showDelivery: !pickup,
                   pricing: _viewModel.quoteReading,
                   pricingFailed: _viewModel.quoteFailed,
-                  onShowLines: _openLines,
+                  onShowLines: () => openOrderSummary(
+                    context,
+                    viewModel: _viewModel,
+                    onAddMore:
+                        widget.onAddMoreItems ??
+                        () => Navigator.of(context).maybePop(),
+                  ),
                   onRetry: _viewModel.retryQuote,
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -358,52 +313,37 @@ class _CartScreenState extends State<CartScreen> {
                   onTextChanged: _viewModel.promoTextChanged,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                SpecialRequestRow(note: _viewModel.note, onOpen: _openNote),
+                SpecialRequestRow(
+                  note: _viewModel.note,
+                  onOpen: () async {
+                    final note = await openSpecialRequest(
+                      context,
+                      note: _viewModel.note,
+                    );
+                    if (note != null) _noteController.text = note;
+                  },
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 PaymentMethodSection(pickup: pickup),
                 if (summary.cancelWindowMinutes != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  CancelWindowNote(
-                    windowMinutes: summary.cancelWindowMinutes!,
-                  ),
+                  CancelWindowNote(windowMinutes: summary.cancelWindowMinutes!),
                 ],
                 const SizedBox(height: AppSpacing.md),
-                CheckoutHelpRow(
-                  onCall: help.call,
-                  onWhatsApp: help.whatsApp,
-                ),
+                CheckoutHelpRow(onCall: help.call, onWhatsApp: help.whatsApp),
                 const SizedBox(height: AppSpacing.lg),
               ],
             ),
           );
         },
       ),
-      bottomNavigationBar: AnimatedBuilder(
-        animation: _viewModel,
-        builder: (context, _) {
-          if (_viewModel.placedOrder != null || _viewModel.isEmpty) {
-            return const SizedBox.shrink();
-          }
-          return CheckoutBar(
-            child: CheckoutActions(
-              totalPiasters: _viewModel.summary.totalPiasters,
-              placing: _viewModel.placing,
-              refreshing: _viewModel.refreshing || _viewModel.quoteReading,
-              linesChanged: _viewModel.linesChanged,
-              failed: _viewModel.placementFailed,
-              failureCode: _viewModel.placementFailureCode,
-              needsAddress: _viewModel.needsAddress,
-              needsProfile: _viewModel.needsProfile,
-              canFixProfile:
-                  widget.orderPlacement != null &&
-                  widget.locationService != null,
-              pricingFailed: _viewModel.quoteFailed,
-              onPlaceOrder: _viewModel.placeOrder,
-              onAddAddress: _addAddress,
-              onOpenProfileGate: _openProfileGate,
-            ),
-          );
-        },
+      bottomNavigationBar: CheckoutBottomBar(
+        viewModel: _viewModel,
+        canFixProfile:
+            widget.orderPlacement != null && widget.locationService != null,
+        onPlaceOrder: _viewModel.placeOrder,
+        onAddAddress: _addAddress,
+        onOpenProfileGate: _openProfileGate,
       ),
     );
   }

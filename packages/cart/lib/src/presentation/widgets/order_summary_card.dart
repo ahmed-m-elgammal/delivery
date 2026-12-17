@@ -175,7 +175,10 @@ class _Row extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [Text(label, style: style), Text(amount, style: style)],
+        children: [
+          Text(label, style: style),
+          Text(amount, style: style),
+        ],
       ),
     );
   }
@@ -222,11 +225,7 @@ class _PricingFailed extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(text, style: theme.bodySmall?.copyWith(color: AppColors.error)),
-        AppButton(
-          label: label,
-          kind: AppButtonKind.text,
-          onPressed: onRetry,
-        ),
+        AppButton(label: label, kind: AppButtonKind.text, onPressed: onRetry),
       ],
     );
   }

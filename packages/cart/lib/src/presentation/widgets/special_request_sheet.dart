@@ -69,3 +69,10 @@ class _SpecialRequestSheetState extends State<SpecialRequestSheet> {
     );
   }
 }
+
+/// Opens the note sheet for the note as it stands; returns the saved words, or
+/// null when the customer closed it without saving.
+Future<String?> openSpecialRequest(
+  BuildContext context, {
+  required String note,
+}) => showSpecialRequestSheet(context, note: note);

@@ -1,3 +1,4 @@
+import 'package:catalog/catalog.dart';
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -44,4 +45,25 @@ class CheckoutHelpRow extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The shop's own numbers for the help row: Call whenever the branch has a
+/// phone, WhatsApp only when that number is an Egyptian mobile (so the button
+/// never opens a dead chat). A cart from more than one shop has no single shop
+/// to call, and a build with no launcher can open nothing, so both are null.
+({VoidCallback? call, VoidCallback? whatsApp}) vendorHelpActions({
+  required List<CartVendorPart> parts,
+  required void Function(Uri link)? open,
+  required String message,
+}) {
+  if (open == null || parts.length != 1) return (call: null, whatsApp: null);
+  final phones = parts.first.vendor.branchPhones;
+  if (phones.isEmpty) return (call: null, whatsApp: null);
+  final phone = phones.first;
+  final call = telUri(phone);
+  final whatsApp = whatsAppUri(phone, text: message);
+  return (
+    call: call == null ? null : () => open(Uri.parse(call)),
+    whatsApp: whatsApp == null ? null : () => open(Uri.parse(whatsApp)),
+  );
 }

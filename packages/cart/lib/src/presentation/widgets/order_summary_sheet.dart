@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../domain/checkout_line_view.dart';
+import '../cart_view_model.dart';
 import '../../../l10n/cart_localizations.dart';
 
 /// The line items behind the summary's info affordance: what is in the order,
@@ -66,7 +67,8 @@ class OrderSummarySheet extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final line in lines) _LineRow(line: line, onQuantity: onQuantity),
+                for (final line in lines)
+                  _LineRow(line: line, onQuantity: onQuantity),
                 const Divider(height: AppSpacing.lg),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -174,4 +176,21 @@ class _LineRow extends StatelessWidget {
   }
 
   static const String _noAmount = '—';
+}
+
+/// Opens the line items for the cart as it stands, with the stepper that
+/// changes a quantity and the way back to the menu.
+Future<void> openOrderSummary(
+  BuildContext context, {
+  required CartViewModel viewModel,
+  required VoidCallback onAddMore,
+}) {
+  final lang = Localizations.localeOf(context).languageCode;
+  return showOrderSummarySheet(
+    context,
+    lines: viewModel.summary.linesFor(lang),
+    totalPiasters: viewModel.summary.totalPiasters,
+    onQuantity: viewModel.setQuantity,
+    onAddMore: onAddMore,
+  );
 }

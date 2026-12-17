@@ -47,8 +47,7 @@ String checkoutFailureText(
     'place_order:promo_exhausted' => l10n.promoErrorExhausted,
     'place_order:promo_not_in_period' => l10n.promoErrorNotInPeriod,
     'place_order:promo_already_applied' => l10n.promoErrorAlreadyApplied,
-    final other
-        when other != null && other.startsWith('place_order:promo_') =>
+    final other when other != null && other.startsWith('place_order:promo_') =>
       l10n.promoErrorInvalid,
     _ => l10n.orderPlaceFailed,
   };

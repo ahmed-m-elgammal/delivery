@@ -20,24 +20,23 @@ PlacedOrder placedOrderFor({
   required Fulfilment fulfilment,
   required String idempotencyKey,
   required String? addressId,
-}) =>
-    PlacedOrder(
-      vendorCount: parts.length,
-      itemCount: itemCount,
-      totalPiasters: totalPiasters,
-      addressId: addressId,
-      parts: [
-        for (final part in parts)
-          PlacedOrderPart(
-            vendorNameEn: part.vendor.nameEn,
-            vendorNameAr: part.vendor.nameAr,
-            itemCount: part.itemCount,
-            totalPiasters: part.subtotalPiasters,
-          ),
-      ],
-      note: note,
-      promoCode: promoCode,
-      fulfilment: fulfilment,
-      lines: orderLinesFor(parts, note),
-      idempotencyKey: idempotencyKey,
-    );
+}) => PlacedOrder(
+  vendorCount: parts.length,
+  itemCount: itemCount,
+  totalPiasters: totalPiasters,
+  addressId: addressId,
+  parts: [
+    for (final part in parts)
+      PlacedOrderPart(
+        vendorNameEn: part.vendor.nameEn,
+        vendorNameAr: part.vendor.nameAr,
+        itemCount: part.itemCount,
+        totalPiasters: part.subtotalPiasters,
+      ),
+  ],
+  note: note,
+  promoCode: promoCode,
+  fulfilment: fulfilment,
+  lines: orderLinesFor(parts, note),
+  idempotencyKey: idempotencyKey,
+);

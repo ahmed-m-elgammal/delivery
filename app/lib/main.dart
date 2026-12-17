@@ -214,11 +214,7 @@ ServiceArea? _serviceArea;
 /// vendor on a build with no backend, which is what place_order accepts.
 ReorderLimits _reorderLimits = ReorderLimits.oneVendor;
 
-/// The free-cancel window checkout promises (setting cancel_window_min, read at
-/// start). Unknown on a build with no backend, and checkout then promises
-/// nothing.
 CheckoutPolicy _checkoutPolicy = CheckoutPolicy.unknown;
-
 /// The support number behind the order screens' Call and WhatsApp controls
 /// (rules-v1 6.2), read once at start from the dashboard setting. Empty on a
 /// build with no backend or with no number set, and those screens then draw no

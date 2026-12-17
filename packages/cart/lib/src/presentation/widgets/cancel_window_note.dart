@@ -40,9 +40,7 @@ class CancelWindowNote extends StatelessWidget {
           Expanded(
             child: Text(
               l10n.freeCancelNote(windowMinutes),
-              style: theme.bodySmall?.copyWith(
-                color: AppColors.onPrimarySoft,
-              ),
+              style: theme.bodySmall?.copyWith(color: AppColors.onPrimarySoft),
             ),
           ),
         ],

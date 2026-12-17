@@ -106,7 +106,8 @@ class CartQuoteReader {
       if (token != _token) return;
       // a fee that moved is a code priced against the wrong number (0144), even
       // when no line price did
-      final feeMoved = _lastFee != null && _lastFee != quote.deliveryFeePiasters;
+      final feeMoved =
+          _lastFee != null && _lastFee != quote.deliveryFeePiasters;
       _lastFee = quote.deliveryFeePiasters;
       _quote = quote;
       // the server's price for each line, for exactly the choices it was asked

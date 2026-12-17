@@ -9,7 +9,11 @@ import '../../../l10n/cart_localizations.dart';
 /// customer has anything to say. Once a note is saved the row shows the words
 /// they wrote, so the request is never hidden behind an icon.
 class SpecialRequestRow extends StatelessWidget {
-  const SpecialRequestRow({required this.note, required this.onOpen, super.key});
+  const SpecialRequestRow({
+    required this.note,
+    required this.onOpen,
+    super.key,
+  });
 
   /// The note already saved for this order; empty when there is none.
   final String note;
@@ -39,7 +43,9 @@ class SpecialRequestRow extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.bodySmall?.copyWith(
-                    color: hasNote ? AppColors.textPrimary : AppColors.textSecondary,
+                    color: hasNote
+                        ? AppColors.textPrimary
+                        : AppColors.textSecondary,
                   ),
                 ),
               ],

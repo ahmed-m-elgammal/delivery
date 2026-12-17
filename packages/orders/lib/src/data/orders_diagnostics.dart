@@ -11,8 +11,7 @@
 /// test, simply drops it.
 abstract final class OrdersDiagnostics {
   /// Set once by the composition root; null in tests and previews.
-  static void Function(Object error, StackTrace stack, String reason)?
-  reporter;
+  static void Function(Object error, StackTrace stack, String reason)? reporter;
 
   /// Reports [error] to whoever is listening. Never throws: a reporter that
   /// fails must not break the read it was reporting on.

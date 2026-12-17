@@ -83,8 +83,9 @@ class CartQuoteLine {
       lang == 'ar' ? (nameAr ?? nameEn ?? '') : (nameEn ?? nameAr ?? '');
 
   /// The variant label for [lang], or null when the item has none.
-  String? variantLabelFor(String lang) =>
-      lang == 'ar' ? (variantLabelAr ?? variantLabelEn) : (variantLabelEn ?? variantLabelAr);
+  String? variantLabelFor(String lang) => lang == 'ar'
+      ? (variantLabelAr ?? variantLabelEn)
+      : (variantLabelEn ?? variantLabelAr);
 
   factory CartQuoteLine.fromJson(Map<String, dynamic> json) {
     final quantity = (json['quantity'] as num?)?.toInt() ?? 1;
@@ -94,7 +95,8 @@ class CartQuoteLine {
       unitPricePiasters: unit,
       // a quote that predates 0167 carries no line_total; the unit price times
       // the quantity the server sent is then the same number it would have
-      lineTotalPiasters: (json['line_total'] as num?)?.toInt() ?? unit * quantity,
+      lineTotalPiasters:
+          (json['line_total'] as num?)?.toInt() ?? unit * quantity,
       quantity: quantity,
       nameEn: _localized(json['name'], 'en'),
       nameAr: _localized(json['name'], 'ar'),
