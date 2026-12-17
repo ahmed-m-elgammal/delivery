@@ -2,6 +2,8 @@ import 'package:cart/cart.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'cart_quote_fake.dart';
 import 'package:orders/orders.dart';
 import 'package:promo/promo_testing.dart';
 
@@ -34,11 +36,14 @@ void main() {
   group('CartViewModel no address', () {
     test('no address is its own state, so the view offers the address '
         'screen instead of a dead end', () async {
+      final cart = InMemoryCartRepository.fixture();
       final vm = CartViewModel(
-        cartRepository: InMemoryCartRepository.fixture(),
+        cartRepository: cart,
         promoRepository: const FakePromoRepository(),
         ordersRepository: _NoAddressOrdersRepository(),
+        quoteSource: FixtureQuoteSource(cart),
       );
+      await pumpEventQueue();
       addTearDown(vm.dispose);
 
       await vm.placeOrder();

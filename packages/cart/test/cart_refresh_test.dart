@@ -2,6 +2,8 @@ import 'package:cart/cart.dart';
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'cart_quote_fake.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
@@ -132,6 +134,7 @@ CartViewModel _viewModel(
   promoRepository: const FakePromoRepository(),
   ordersRepository: orders ?? InMemoryOrdersRepository(),
   catalog: menu,
+  quoteSource: FixtureQuoteSource(cart),
 );
 
 void main() {
@@ -267,6 +270,7 @@ void main() {
       cartRepository: cart,
       promoRepository: const FakePromoRepository(),
       ordersRepository: orders,
+      quoteSource: FixtureQuoteSource(cart),
     );
 
     await vm.refreshParts();
