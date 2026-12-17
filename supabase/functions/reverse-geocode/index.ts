@@ -85,6 +85,41 @@ export function placeFrom(body: unknown): Place {
 
 const cache = new Map<string, Place>();
 
+const PHOTON = "https://photon.komoot.io/reverse";
+
+/** Photon's GeoJSON answer, reduced to the same four fields. */
+export function placeFromPhoton(body: unknown): Place {
+  if (!body || typeof body !== "object") return EMPTY;
+  const features = (body as { features?: unknown }).features;
+  if (!Array.isArray(features) || features.length === 0) return EMPTY;
+  const props = (features[0] as { properties?: unknown }).properties;
+  if (!props || typeof props !== "object") return EMPTY;
+  const p = props as Record<string, unknown>;
+  const text = (value: unknown): string | null =>
+    typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+  const road = text(p.street) ?? (p.osm_key === "highway" ? text(p.name) : null);
+  return {
+    road,
+    houseNumber: text(p.housenumber),
+    area: text(p.district) ?? text(p.locality),
+    city: text(p.city) ?? text(p.town) ?? text(p.village),
+  };
+}
+
+/** What a fetch answered, or the exception's message when it never got there. */
+async function attempt(
+  url: URL,
+  headers: Record<string, string> = {},
+): Promise<{ status: number | string; body: unknown }> {
+  try {
+    const response = await fetch(url, { headers });
+    if (!response.ok) return { status: response.status, body: null };
+    return { status: response.status, body: await response.json().catch(() => null) };
+  } catch (e) {
+    return { status: (e as Error).message.slice(0, 80), body: null };
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "GET") return reply(405, { error: "method_not_allowed" });
   const url = new URL(req.url);
@@ -92,10 +127,23 @@ Deno.serve(async (req) => {
   if (!point) return reply(400, { error: "invalid_point" });
   const lang = languageFrom(url);
 
-  // ~10 m of precision: finer than a street, coarse enough to share a cache
   const key = `${point.lat.toFixed(4)},${point.lon.toFixed(4)},${lang}`;
   const hit = cache.get(key);
   if (hit) return reply(200, hit);
+
+  // Photon first: free, no key, and it answers cloud egress where Nominatim's
+  // usage policy refuses it. Nominatim is still tried when Photon names nothing
+  // rather than only when it errors, because Photon's Arabic is thinner.
+  const photon = new URL(PHOTON);
+  photon.searchParams.set("lat", String(point.lat));
+  photon.searchParams.set("lon", String(point.lon));
+  photon.searchParams.set("limit", "1");
+  const first = await attempt(photon, { Accept: "application/json" });
+  const fromPhoton = placeFromPhoton(first.body);
+  if (fromPhoton.road || fromPhoton.city) {
+    if (cache.size < 5000) cache.set(key, fromPhoton);
+    return reply(200, { ...fromPhoton, provider: "photon" });
+  }
 
   const target = new URL(NOMINATIM);
   target.searchParams.set("format", "jsonv2");
@@ -103,20 +151,28 @@ Deno.serve(async (req) => {
   target.searchParams.set("lon", String(point.lon));
   target.searchParams.set("zoom", "18");
   target.searchParams.set("accept-language", lang);
-
-  try {
-    const response = await fetch(target, {
-      headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
-    });
-    if (!response.ok) {
-      console.error("reverse-geocode upstream:", response.status);
-      return reply(502, { error: "upstream_failed" });
-    }
-    const place = placeFrom(await response.json().catch(() => null));
-    if (cache.size < 5000) cache.set(key, place);
-    return reply(200, place);
-  } catch (e) {
-    console.error("reverse-geocode failed:", (e as Error).message);
-    return reply(502, { error: "upstream_failed" });
+  const second = await attempt(target, {
+    "User-Agent": USER_AGENT,
+    Accept: "application/json",
+  });
+  const fromNominatim = placeFrom(second.body);
+  if (fromNominatim.road || fromNominatim.city) {
+    if (cache.size < 5000) cache.set(key, fromNominatim);
+    return reply(200, { ...fromNominatim, provider: "nominatim" });
   }
+
+  // Neither named anything. If neither even answered, that is a different fault
+  // from a provider answering "nothing here", so say which, and whether outbound
+  // fetch works at all from this runtime.
+  if (first.status === 200 && second.status === 200) {
+    if (cache.size < 5000) cache.set(key, EMPTY);
+    return reply(200, { ...EMPTY, provider: "none" });
+  }
+  const reachable = await attempt(new URL("https://photon.komoot.io/status"));
+  return reply(502, {
+    error: "upstream_failed",
+    photon: first.status,
+    nominatim: second.status,
+    outbound_ok: reachable.status === 200,
+  });
 });
