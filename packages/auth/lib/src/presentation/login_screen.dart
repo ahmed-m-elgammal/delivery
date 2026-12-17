@@ -23,6 +23,12 @@ import 'widgets/terms_footer.dart';
 /// a few pixels more than the small-phone case.
 const double _roomyHeight = 780;
 
+/// The box the short layout's badge floor is applied to.
+///
+/// Named so a test can measure the floor instead of trusting that the widget is
+/// still there: delete the ConstrainedBox and the finder fails.
+const Key loginBadgeFloorKey = ValueKey('login-badge-floor');
+
 /// The smallest the badge is allowed to get before it stops shrinking.
 ///
 /// The badge block is 92 * 1.4 tall plus the app name under it, so this is a
@@ -120,6 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         // name became unreadable. It still gives way first, it
                         // just stops at a size a person can read.
                         child: ConstrainedBox(
+                          key: loginBadgeFloorKey,
                           constraints: const BoxConstraints(
                             minHeight: _badgeMinHeight,
                           ),

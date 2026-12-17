@@ -207,11 +207,11 @@ void main() {
   // was fine. The switch now sits at 780, which puts these two heights on
   // opposite sides of it: the short layout at 700 and the roomy one at 780 both
   // have to hold the longest sentence at a 1.3 scale with the buttons reachable.
-  for (final height in const [700.0, 780.0]) {
+  for (final size in const [Size(400, 700), Size(400, 780), Size(320, 780)]) {
     testWidgets(
-      'the misconfigured sentence fits a 400x${height.toInt()} window at a 1.3 text scale',
+      'the misconfigured sentence fits a ${size.width.toInt()}x${size.height.toInt()} window at a 1.3 text scale',
       (tester) async {
-        tester.view.physicalSize = Size(400, height);
+        tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1.0;
         tester.platformDispatcher.textScaleFactorTestValue = 1.3;
         addTearDown(tester.view.reset);
@@ -240,6 +240,18 @@ void main() {
           ),
           findsOneWidget,
         );
+        // The floor, measured rather than assumed: the short layout's badge box
+        // has to be at least the floor tall where there is room for it. Without
+        // this the two tests would pass with the ConstrainedBox deleted, which
+        // is a test that cannot fail for the reason it exists.
+        if (size.height < 780) {
+          final floor = tester.getSize(find.byKey(loginBadgeFloorKey));
+          expect(
+            floor.height,
+            greaterThanOrEqualTo(96),
+            reason: 'the badge floor is not being applied',
+          );
+        }
         final screen = tester.getSize(find.byType(Scaffold));
         for (final label in [
           'Continue with Google',
