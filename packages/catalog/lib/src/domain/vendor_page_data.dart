@@ -75,12 +75,10 @@ class VendorPageData {
   /// The branch as the hours heading names it, or null when there is nothing
   /// to add.
   ///
-  /// A name is dropped when another branch carries the same one: it separates
-  /// nothing, and the heading then reads the same for two different shops. A
-  /// name is also dropped when the branch is the only one with a name and it is
-  /// the vendor's own, because the heading would print the vendor twice. A
-  /// multi-branch vendor whose branches each have their own name keeps it, even
-  /// when that name contains the vendor's.
+  /// A name is dropped when another branch carries the same one (it separates
+  /// nothing) and when it is the vendor's own name, whatever the siblings are
+  /// called: the heading sits under a title that already says it. A branch name
+  /// that is not the vendor's own is kept.
   String? branchLabel(String languageCode) {
     if (!showBranchName) return null;
     final label = branchName(languageCode).trim();
@@ -90,9 +88,7 @@ class VendorPageData {
         if (name.trim().isNotEmpty) name.trim(),
     ];
     if (others.any((name) => _sameName(name, label))) return null;
-    if (others.isEmpty && _sameName(label, vendor.name(languageCode))) {
-      return null;
-    }
+    if (_sameName(label, vendor.name(languageCode))) return null;
     return label;
   }
 
@@ -121,8 +117,8 @@ bool _sameName(String a, String b) {
 }
 
 /// Case, spacing and the Arabic spellings a name may differ by: the two
-/// spaces a keyboard can produce, the alef forms, the tatweel a vendor may
-/// stretch a name with, and the diacritics nobody types the same way twice.
+/// spaces a keyboard can produce, the alef forms and the tatweel a vendor may
+/// stretch a name with.
 String _nameKey(String name) {
   var key = name.toLowerCase();
   for (final pair in const [

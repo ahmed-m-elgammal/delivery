@@ -39,6 +39,18 @@ void main() {
     expect(customerText('شارع تودو'), 'شارع تودو');
   });
 
+  test('a bracketed name that only contains a marker inside a word is kept', () {
+    expect(customerText('شارع 9 (Todopaseo)'), 'شارع 9 (Todopaseo)');
+    expect(customerText('9 Debugging Lane (shop 4)'), '9 Debugging Lane (shop 4)');
+  });
+
+  test('a bracketed note is dropped, and the address with it kept', () {
+    expect(
+      customerText('Heliopolis, Cairo (placeholder)'),
+      'Heliopolis, Cairo',
+    );
+  });
+
   test('a value that was nothing but a note comes back empty', () {
     expect(customerText('(placeholder)'), '');
     expect(customerText('debug'), '');

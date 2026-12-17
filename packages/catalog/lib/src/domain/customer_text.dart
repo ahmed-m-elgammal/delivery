@@ -57,12 +57,10 @@ String _cutAtBareNote(String text) {
   return text.substring(0, match.start);
 }
 
-bool _hasNote(String lower) {
-  for (final marker in internalNoteMarkers) {
-    if (lower.contains(marker)) return true;
-  }
-  return false;
-}
+/// The same rule inside the brackets: a real bracketed name that happens to
+/// contain a marker inside a longer word - "شارع 9 (Todopaseo)" - is the
+/// vendor's, not ours.
+bool _hasNote(String lower) => _bareNote.hasMatch(lower);
 
 /// Whitespace collapsed, and the separators a cut leaves behind taken off the
 /// end: "Heliopolis, Cairo ," reads as "Heliopolis, Cairo".
