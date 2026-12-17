@@ -14,7 +14,7 @@
 // says whether push delivery is wired on this project (settings.push_function_url).
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseOrdersRepository } from '../src/features/orders/data/supabase-orders-repository.ts';
 import { withBusyRetry } from './dashboards-cycle-busy.mts';
 
@@ -83,11 +83,36 @@ async function serviceClient(): Promise<{ client: SupabaseClient | null; why: st
 function watch(client: SupabaseClient, table: string, column?: string, value?: string) {
   const events: LiveEvent[] = [];
   const statuses: string[] = [];
+  // Why we decided the channel was ready. SUBSCRIBED only means the socket
+  // joined; Supabase documents a gap between that and the backend's replication
+  // listener actually streaming, and a write made inside the gap is lost
+  // (Postgres Changes troubleshooting, step 6). The readiness signal is the
+  // system message carrying extension 'postgres_changes' and status 'ok'; it is
+  // not formally documented yet, so a fixed delay after SUBSCRIBED stays as the
+  // fallback the same page offers.
+  const readiness: string[] = [];
+  // Every system message the channel emits, verbatim. The pool-size theory
+  // shows up here as a postgres_changes error ("Too many database timeouts"),
+  // and the readiness signal is one of these messages too.
+  const system: string[] = [];
+  let settled = false;
   let markReady: () => void = () => {};
   const ready = new Promise<void>((resolve) => {
     markReady = resolve;
   });
-  const channel = client
+  const fire = (why: string) => {
+    if (settled) return;
+    settled = true;
+    readiness.push(why);
+    markReady();
+  };
+  // realtime-js types the 'system' listener, but the installed version's
+  // overloads do not expose it, so the channel is widened just far enough to
+  // add it and narrowed straight back to the channel type the client wants.
+  type WithSystem = {
+    on: (type: 'system', filter: Record<string, never>, cb: (payload: unknown) => void) => RealtimeChannel;
+  };
+  const base = client
     .channel(`e2e-live:${table}:${value ?? 'all'}`)
     .on(
       'postgres_changes',
@@ -100,14 +125,27 @@ function watch(client: SupabaseClient, table: string, column?: string, value?: s
       (payload) => {
         events.push({ type: payload.eventType, row: (payload.new ?? {}) as Record<string, unknown> });
       },
-    )
+    );
+  const channel = (base as unknown as WithSystem)
+    .on('system', {}, (payload) => {
+      system.push(JSON.stringify(payload));
+      console.log(`[live ${table}${value ? ` ${column}=${value}` : ''}] system ${JSON.stringify(payload)}`);
+      const message = payload as { extension?: string; status?: string };
+      if (message.extension === 'postgres_changes' && message.status === 'ok') {
+        fire('system message: postgres_changes listening');
+      }
+    })
     .subscribe((status) => {
       statuses.push(status);
-      if (status === 'SUBSCRIBED') markReady();
+      if (status === 'SUBSCRIBED') {
+        setTimeout(() => fire('SUBSCRIBED + 1000ms fallback'), 1000);
+      }
     });
   return {
     events,
     statuses,
+    readiness,
+    system,
     ready,
     stop: () => {
       void client.removeChannel(channel);
@@ -202,7 +240,7 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
   boardWatch.stop();
   boardWatchAll.stop();
   customerWatch?.stop();
-  const statusText = `filtered channel ${boardWatch.statuses.join('/') || 'no status'}, unfiltered ${boardWatchAll.statuses.join('/') || 'no status'}, customer channel ${customerWatch?.statuses.join('/') || 'not opened'}`;
+  const statusText = `filtered channel ${boardWatch.statuses.join('/') || 'no status'} (ready: ${boardWatch.readiness.join(', ') || 'never'}), unfiltered ${boardWatchAll.statuses.join('/') || 'no status'} (ready: ${boardWatchAll.readiness.join(', ') || 'never'}), customer channel ${customerWatch?.statuses.join('/') || 'not opened'} (ready: ${customerWatch?.readiness.join(', ') || 'not opened'}); system messages: ${[...boardWatch.system, ...boardWatchAll.system, ...(customerWatch?.system ?? [])].join(' | ') || 'none'}`;
   report(
     '33 the vendor board receives a new order over Realtime, without a reload',
     !!partEvent,
