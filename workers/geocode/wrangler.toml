@@ -1,0 +1,64 @@
+# Marketak geocode. A reverse geocode endpoint for the address form: take a
+# point, return the street at it. It exists because Supabase's function egress
+# is refused by Cloudflare-fronted providers, and Cloudflare does not refuse its
+# own network. It is not an open proxy: one point in, four fields out, no URL and
+# no headers passed through.
+#
+# Three upstreams behind one endpoint, with a hard budget in a Durable Object.
+# The numbers behind every cap here, and where each was read, are in DESIGN.md.
+name = "marketak-geocode"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# The ledger: per-upstream spend for today and this month, and which upstreams
+# are cooling off. SQLite-backed because that is the only kind the free plan
+# can create.
+[[durable_objects.bindings]]
+name = "BUDGET"
+class_name = "Budget"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Budget"]
+
+[vars]
+# Public values only.
+ALLOWED_ORIGIN = ""
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/reverse"
+GEOAPIFY_URL = "https://api.geoapify.com/v1/geocode/reverse"
+PHOTON_URL = "https://photon.komoot.io/reverse"
+# Nominatim's usage policy requires a real identifying agent with a contact.
+USER_AGENT = "Marketak/1.0 (delivery address autofill; +https://marketak.app; ops@marketak.app)"
+# Caps we hold ourselves to, not the providers' published limits. Daily and
+# monthly are both enforced, and both reset on UTC boundaries.
+CAPS_JSON = '{"nominatim":{"daily":2000,"monthly":60000,"rps":1},"geoapify":{"daily":2400,"monthly":72000,"rps":5},"photon":{"daily":1000,"monthly":30000,"rps":1}}'
+
+# Secrets, set with `wrangler secret put`, never here:
+#   GEOAPIFY_KEY   free plan, no card, 3,000 credits a day
+#   SHARED_SECRET  required by /health and by the geocode path once set; the
+#                  Supabase function sends it as x-geocode-key
+
+[observability]
+enabled = true
+
+# A preview worker for pull requests: same code, different name, its own ledger.
+# The production worker is only ever deployed from main or by hand, so a branch
+# can be probed without putting anything in front of a customer.
+[env.preview]
+name = "marketak-geocode-preview"
+
+[env.preview.vars]
+ALLOWED_ORIGIN = ""
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/reverse"
+GEOAPIFY_URL = "https://api.geoapify.com/v1/geocode/reverse"
+PHOTON_URL = "https://photon.komoot.io/reverse"
+USER_AGENT = "Marketak/1.0 (delivery address autofill; +https://marketak.app; ops@marketak.app)"
+CAPS_JSON = '{"nominatim":{"daily":2000,"monthly":60000,"rps":1},"geoapify":{"daily":2400,"monthly":72000,"rps":5},"photon":{"daily":1000,"monthly":30000,"rps":1}}'
+
+[[env.preview.durable_objects.bindings]]
+name = "BUDGET"
+class_name = "Budget"
+
+[[env.preview.migrations]]
+tag = "v1"
+new_sqlite_classes = ["Budget"]

@@ -1,0 +1,145 @@
+name: Geocode worker
+
+# Deploys workers/geocode, the reverse geocode proxy the address form's "use my
+# location" goes through. It lives on Cloudflare because Supabase's function
+# egress is refused by Cloudflare-fronted providers while Cloudflare's own
+# network is not.
+#
+# Needs the same two secrets the other worker lanes use: CLOUDFLARE_API_TOKEN
+# (Account > Workers Scripts > Edit, plus Workers R2 Storage for the map worker)
+# and CLOUDFLARE_ACCOUNT_ID.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/geocode/**'
+      - '.github/workflows/geocode-worker.yml'
+  pull_request:
+    paths:
+      - 'workers/geocode/**'
+      - '.github/workflows/geocode-worker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: workers/geocode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: workers/geocode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy 2>&1 | tee /tmp/deploy.log
+      - name: what it answers, recorded rather than assumed
+        run: |
+          set -uo pipefail
+          out=/tmp/geocode.txt
+          : > "$out"
+          url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
+          echo "worker: ${url:-unknown}" >> "$out"
+          # a fresh worker answers 404 (Cloudflare error 1042) for the seconds
+          # its route is still propagating, which is a red smoke on a green
+          # deploy; wait for the first real answer before judging it
+          for attempt in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url?lat=31.1316&lon=33.7984&lang=en")
+            echo "readiness attempt $attempt -> HTTP $code" >> "$out"
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          ask() {
+            echo "== $1" >> "$out"
+            curl -sS -w '\nHTTP %{http_code}\n' --max-time 30 "$url?$2" >> "$out" 2>&1
+          }
+          ask 'central Arish, English' 'lat=31.1316&lon=33.7984&lang=en'
+          ask 'central Arish, Arabic' 'lat=31.1316&lon=33.7984&lang=ar'
+          ask 'western desert, nothing should be named' 'lat=22.0&lon=25.0&lang=en'
+          ask 'the (0,0) a device reports before it has a fix' 'lat=0&lon=0&lang=en'
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geocode-worker-smoke
+          path: /tmp/geocode.txt
+
+  # A preview deploy for pull requests only: a different worker name, its own
+  # ledger, never the production name. It exists to answer one question that
+  # cannot be answered from a laptop - whether Cloudflare's own network is
+  # allowed to ask Nominatim and Photon for a street, which is the premise the
+  # whole free plan rests on. The answer is recorded, not assumed.
+  preview:
+    if: github.event_name == 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: workers/geocode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: deploy the preview worker, never the production one
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --env preview 2>&1 | tee /tmp/preview-deploy.log
+      - name: ask each upstream from inside Cloudflare, and record the answer
+        env:
+          WORKER_INTERNAL_SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -uo pipefail
+          out=/tmp/geocode-probe.txt
+          : > "$out"
+          url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/preview-deploy.log | head -1)
+          echo "worker: ${url:-unknown}" >> "$out"
+          if [ -z "${url:-}" ]; then echo "no worker url in the deploy log" >> "$out"; cat "$out"; exit 1; fi
+          secret="${WORKER_INTERNAL_SECRET:-}"
+          [ -z "$secret" ] && secret=$(openssl rand -hex 24)
+          printf '%s' "$secret" | npx wrangler secret put SHARED_SECRET --env preview >>"$out" 2>&1
+          for attempt in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -H "x-geocode-key: $secret" "$url/health")
+            echo "readiness attempt $attempt -> HTTP $code" >> "$out"
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          echo "== the probe: one Arish point, every configured upstream" >> "$out"
+          curl -sS -w '\nHTTP %{http_code}\n' --max-time 90 -H "x-geocode-key: $secret" "$url/health?probe=1" >> "$out" 2>&1
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geocode-preview-probe
+          path: /tmp/geocode-probe.txt
