@@ -112,19 +112,55 @@ jobs:
           # is a delayed failure: it works when it is written and dies days
           # later at the download step. An explicit day is still honoured and
           # checked, so a dispatch that names one is told when it is gone.
+          # A ranged GET, not a HEAD: HEAD is refused by some edges and by some
+          # runner addresses, which is how this step failed twice on a day that
+          # answered 200 to a HEAD from an ordinary machine. One byte is enough
+          # to prove the object is there, and every attempt's status goes into
+          # the summary so the next failure names itself instead of needing the
+          # workflow log.
+          # The answer has to be the archive, not just a status code: an edge
+          # that answers 200 with an error page would pass a status-only check
+          # and then fail at the download step. A PMTiles file starts with the
+          # magic "PMTiles", so the first eight bytes are read and compared.
+          # curl's exit status is kept separate from the status code, because
+          # appending one to the other produced codes like 000curl-failed that
+          # nothing could compare.
+          probe() {
+            local code st
+            code=$(curl -s -o "$RUNNER_TEMP/probe.bin" -w '%{http_code}' -r 0-7 --max-time 20 \
+              "https://build.protomaps.com/$1.pmtiles")
+            st=$?
+            if [ "$st" -ne 0 ]; then echo "curl-exit-$st"; return; fi
+            case "$code" in
+              200|206) ;;
+              *) echo "HTTP $code"; return ;;
+            esac
+            if head -c 7 "$RUNNER_TEMP/probe.bin" | grep -q '^PMTiles$'; then
+              echo "HTTP $code pmtiles"
+            else
+              echo "HTTP $code not-a-pmtiles-archive"
+            fi
+          }
           if [ -n "$DAY" ]; then
-            curl -fsI "https://build.protomaps.com/$DAY.pmtiles" >/dev/null \
-              || { echo "::error::no Protomaps build for $DAY"; exit 1; }
-            echo "build day $DAY (asked for)" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            answer="$(probe "$DAY")"
+            echo "build day $DAY asked for -> $answer" >> "$GITHUB_STEP_SUMMARY"
+            case "$answer" in
+              *pmtiles) echo "build day $DAY (asked for)" >> "$GITHUB_STEP_SUMMARY"; exit 0 ;;
+            esac
+            echo "::error::no Protomaps build for $DAY ($answer)"
+            exit 1
           fi
           for back in 1 2 3 4 5 6 7; do
             candidate="$(date -u -d "-$back day" +%Y%m%d)"
-            if curl -fsI "https://build.protomaps.com/$candidate.pmtiles" >/dev/null; then
-              echo "DAY=$candidate" >> "$GITHUB_ENV"
-              echo "build day $candidate (newest of the last seven)" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
+            answer="$(probe "$candidate")"
+            echo "build day probe $candidate -> $answer" >> "$GITHUB_STEP_SUMMARY"
+            case "$answer" in
+              *pmtiles)
+                echo "DAY=$candidate" >> "$GITHUB_ENV"
+                echo "build day $candidate (newest of the last seven)" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+                ;;
+            esac
           done
           echo "::error::no Protomaps build answered in the last seven days"
           exit 1
