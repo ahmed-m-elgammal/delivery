@@ -50,6 +50,11 @@ class CartQuoteReader {
   int? _lastFee;
   int _token = 0;
 
+  /// True while a read is on the wire, and the last request made during it, so
+  /// a burst of cart changes is priced once at the end.
+  bool _inFlight = false;
+  Future<void> Function()? _queued;
+
   /// True while the order is being priced; Place order waits for it.
   bool get reading => _reading;
 
@@ -72,7 +77,41 @@ class CartQuoteReader {
   /// Prices the cart as it stands, for the address the order will go to. A
   /// newer read wins, so a slow answer for an older cart never lands on a
   /// newer one.
+  ///
+  /// A stepper tap re-prices the cart, and a customer taps faster than a quote
+  /// answers. While one read is in flight only the last request is kept, so a
+  /// burst of taps costs one call plus one trailing call instead of one call
+  /// per tap; [reading] stays true across both, so Place order never offers a
+  /// total the server has not agreed to.
   Future<void> read(
+    List<CartVendorPart> parts,
+    Fulfilment fulfilment, {
+    String? addressId,
+  }) {
+    if (_inFlight) {
+      _queued = () => read(parts, fulfilment, addressId: addressId);
+      return Future<void>.value();
+    }
+    return _read(parts, fulfilment, addressId: addressId);
+  }
+
+  Future<void> _read(
+    List<CartVendorPart> parts,
+    Fulfilment fulfilment, {
+    String? addressId,
+  }) async {
+    _inFlight = true;
+    try {
+      await _readNow(parts, fulfilment, addressId: addressId);
+    } finally {
+      _inFlight = false;
+      final queued = _queued;
+      _queued = null;
+      if (queued != null) await queued();
+    }
+  }
+
+  Future<void> _readNow(
     List<CartVendorPart> parts,
     Fulfilment fulfilment, {
     String? addressId,

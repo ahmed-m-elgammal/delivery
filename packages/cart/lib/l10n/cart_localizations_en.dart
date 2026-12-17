@@ -76,6 +76,15 @@ class CartLocalizationsEn extends CartLocalizations {
   }
 
   @override
+  String orderPlacedMessageWithTotal(String orderNumber, String total) {
+    return 'The vendor will confirm your order shortly. Order number: $orderNumber. You pay $total in cash.';
+  }
+
+  @override
+  String get orderPlacedTotalChanged =>
+      'The total changed while you were ordering, so it may not match what you saw before.';
+
+  @override
   String get orderPlacedTrack => 'Track your order';
 
   @override

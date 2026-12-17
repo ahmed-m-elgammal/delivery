@@ -92,6 +92,60 @@ void main() {
       }
     });
 
+    test('each of the six placement refusals says its own sentence, in both '
+        'languages', () async {
+      final en = await load('en');
+      final ar = await load('ar');
+      // the codes 0232 and the checkout rebuild touch: profile, fulfilment,
+      // lines, the note, the key and pickup. Each one has its own sentence, so
+      // a customer is never handed the generic line for a refusal the app can
+      // name.
+      final expected = <String, (String, String)>{
+        'place_order:profile_incomplete': (
+          en.orderErrorProfileIncomplete,
+          ar.orderErrorProfileIncomplete,
+        ),
+        'place_order:invalid_fulfilment': (
+          en.orderErrorInvalidFulfilment,
+          ar.orderErrorInvalidFulfilment,
+        ),
+        'place_order:invalid_lines': (
+          en.orderErrorInvalidLines,
+          ar.orderErrorInvalidLines,
+        ),
+        'place_order:note_too_long': (
+          en.orderErrorNoteTooLong,
+          ar.orderErrorNoteTooLong,
+        ),
+        'place_order:invalid_idempotency_key': (
+          en.orderErrorInvalidIdempotencyKey,
+          ar.orderErrorInvalidIdempotencyKey,
+        ),
+        'place_order:pickup_one_vendor': (
+          en.orderErrorPickupOneVendor,
+          ar.orderErrorPickupOneVendor,
+        ),
+      };
+      final lines = <String>{};
+      for (final entry in expected.entries) {
+        final lineEn = checkoutFailureText(
+          en,
+          code: entry.key,
+          needsAddress: false,
+        );
+        final lineAr = checkoutFailureText(
+          ar,
+          code: entry.key,
+          needsAddress: false,
+        );
+        expect(lineEn, entry.value.$1, reason: entry.key);
+        expect(lineAr, entry.value.$2, reason: entry.key);
+        expect(lineEn, isNot(en.orderPlaceFailed), reason: entry.key);
+        expect(lineAr, isNot(ar.orderPlaceFailed), reason: entry.key);
+        expect(lines.add(lineEn), isTrue, reason: '${entry.key} repeats a line');
+      }
+    });
+
     test('a promo refusal says the code was the problem, in both '
         'languages', () async {
       final en = await load('en');

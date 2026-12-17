@@ -22,12 +22,28 @@
   },
   "orderPlacedMessage": "المحل هيتأكد من طلبك قريب. رقم الطلب: {orderNumber}.",
   "@orderPlacedMessage": {
-    "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
+    "description": "Success state message when the order's total could not be read back; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
     "placeholders": {
       "orderNumber": {
         "type": "String"
       }
     }
+  },
+  "orderPlacedMessageWithTotal": "المحل هيتأكد من طلبك قريب. رقم الطلب: {orderNumber}. هتدفع {total} كاش.",
+  "@orderPlacedMessageWithTotal": {
+    "description": "Success state message with the total the server created the order for, formatted with moneyAmount.",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPlacedTotalChanged": "الإجمالي اتغيّر وانت بتطلب، فممكن يكون مختلف عن اللي شفته قبل كده.",
+  "@orderPlacedTotalChanged": {
+    "description": "Success state, second line, only when the total the server set differs from the quote checkout showed."
   },
   "orderPlacedTrack": "تتبّع طلبك",
   "@orderPlacedTrack": {

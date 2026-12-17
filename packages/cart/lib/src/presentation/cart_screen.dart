@@ -26,8 +26,6 @@ import 'widgets/promo_code_card.dart';
 import 'widgets/special_request_row.dart';
 import 'widgets/special_request_sheet.dart';
 
-/// Checkout: the order summary with its lines behind a tap, the promo row, the
-/// special request row, one payment method, the free-cancel window and one
 /// sticky Place order button carrying the server's total. A layout only: every
 /// number, decision and refusal comes from [CartViewModel] (AGENTS.md rule 1).
 class CartScreen extends StatefulWidget {
@@ -216,6 +214,8 @@ class _CartScreenState extends State<CartScreen> {
           if (placed != null) {
             return CartPlacedState(
               displayId: placed.displayId,
+              totalPiasters: placed.totalPiasters,
+              quotedTotalPiasters: _viewModel.placedQuotedTotalPiasters,
               onTrack:
                   widget.onTrackOrder ?? () => Navigator.of(context).maybePop(),
             );

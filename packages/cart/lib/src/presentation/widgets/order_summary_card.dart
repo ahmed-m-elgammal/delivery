@@ -98,17 +98,17 @@ class OrderSummaryCard extends StatelessWidget {
               onRetry: onRetry,
             )
           else ...[
-            _Row(
+            _SummaryRow(
               label: l10n.itemsLabel,
               amount: _money(l10n, itemsTotalPiasters, lang),
             ),
             if (showDelivery)
-              _Row(
+              _SummaryRow(
                 label: l10n.deliveryLabel,
                 amount: _money(l10n, deliveryPiasters, lang),
               ),
             if (discountPiasters > 0)
-              _Row(
+              _SummaryRow(
                 label: l10n.discountLabel,
                 amount: _money(l10n, discountPiasters, lang),
               ),
@@ -161,8 +161,8 @@ class OrderSummaryCard extends StatelessWidget {
   static const String _noAmount = '—';
 }
 
-class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.amount});
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.label, required this.amount});
 
   final String label;
   final String amount;

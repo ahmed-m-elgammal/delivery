@@ -1,20 +1,19 @@
--- 0232: the order carries the customer's special request as one note.
 --
--- Until now the order-level request rode on the first line of each vendor
--- part, so a two-vendor order put one sentence on two dishes and a one-line
--- order hid it inside a line item. orders.note (500 characters, the same
--- technical guard order_items.note has) plus p_note on place_order store it
--- on the order itself. Every rule of 0166 is kept; the signature grows one
--- optional argument, so an older app build that sends no note still places.
+-- order put one sentence on two dishes. orders.note plus p_note store it on the
+-- order. Every rule of 0166 is kept; the signature grows one optional argument,
+-- so an older build still places. The 500-character limit is a technical guard,
+-- here and in place_order, because order_items.note has no constraint either.
 
--- one order-level note, the same 500-character technical guard a line note has
 alter table orders add column if not exists note text;
 alter table orders drop constraint if exists orders_note_length;
+-- not valid, then validate: a plain add holds an exclusive lock while it scans
+-- every order, and the new column is null everywhere.
 alter table orders add constraint orders_note_length
-  check (note is null or char_length(note) <= 500);
+  check (note is null or char_length(note) <= 500) not valid;
+alter table orders validate constraint orders_note_length;
 
--- the 5-argument form is replaced, not overloaded: two functions would make
--- a five-argument call ambiguous, and the old one would win as the exact match
+-- the 5-argument form is replaced, not overloaded: two would make a five-argument
+-- call ambiguous, and the old one would win as the exact match
 drop function if exists public.place_order(uuid, jsonb, text, text, text);
 
 CREATE OR REPLACE FUNCTION public.place_order(p_address_id uuid, p_lines jsonb, p_promo_code text DEFAULT NULL::text, p_fulfilment text DEFAULT 'delivery'::text, p_idempotency_key text DEFAULT NULL::text, p_note text DEFAULT NULL::text)
@@ -56,19 +55,21 @@ begin
   if v_uid is null then
     raise exception using errcode = 'P0001', message = 'place_order:not_signed_in';
   end if;
-  -- the request is free text with a technical cap, checked before the first
-  -- write so a long one leaves no order and no idempotency row behind
+  -- the request is free text with a technical cap, checked before the retry
+  -- lookup below and so before the first write: a long note must not leave an
+  -- order_requests row pointing at an order that was never written. The cost is
+  -- that a retry carrying an over-long note is refused rather than answered.
   v_note := nullif(btrim(coalesce(p_note, '')), '');
   if v_note is not null and length(v_note) > 500 then
     raise exception using errcode = 'P0001', message = 'place_order:note_too_long';
   end if;
-  -- A retried checkout lands on the order it already placed. This is the first
-  -- thing the function does, before any validation and before any write: a
-  -- retry answers even if the address or the profile changed since, and the
-  -- loser of a simultaneous pair must not redeem a promo or write a ledger row
-  -- on its way out. The insert IS the decision, not a read-then-write: the
-  -- primary key lets exactly one of two simultaneous calls insert, and the
-  -- other blocks on the index until the winner commits, then returns its order.
+  -- A retried checkout lands on the order it already placed, before every
+  -- other validation and before any write: a retry answers even if the address,
+  -- the profile or the menu changed since, and the loser of a simultaneous pair
+  -- must not redeem a promo or write a ledger row on its way out. The insert IS
+  -- the decision, not a read-then-write: the primary key lets exactly one of two
+  -- simultaneous calls insert, and the other blocks on the index until the
+  -- winner commits, then returns its order. Only the note check runs ahead.
   v_key := nullif(btrim(coalesce(p_idempotency_key, '')), '');
   if v_key is not null then
     if length(v_key) > 100 then

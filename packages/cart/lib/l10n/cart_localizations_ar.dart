@@ -79,6 +79,15 @@ class CartLocalizationsAr extends CartLocalizations {
   }
 
   @override
+  String orderPlacedMessageWithTotal(String orderNumber, String total) {
+    return 'المحل هيتأكد من طلبك قريب. رقم الطلب: $orderNumber. هتدفع $total كاش.';
+  }
+
+  @override
+  String get orderPlacedTotalChanged =>
+      'الإجمالي اتغيّر وانت بتطلب، فممكن يكون مختلف عن اللي شفته قبل كده.';
+
+  @override
   String get orderPlacedTrack => 'تتبّع طلبك';
 
   @override

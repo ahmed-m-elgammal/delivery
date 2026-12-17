@@ -197,11 +197,23 @@ abstract class CartLocalizations {
   /// **'Order placed!'**
   String get orderPlacedTitle;
 
-  /// Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).
+  /// Success state message when the order's total could not be read back; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).
   ///
   /// In en, this message translates to:
   /// **'The vendor will confirm your order shortly. Order number: {orderNumber}.'**
   String orderPlacedMessage(String orderNumber);
+
+  /// Success state message with the total the server created the order for (read back from the order row, formatted with moneyAmount), so a cash customer reads the number they will hand over.
+  ///
+  /// In en, this message translates to:
+  /// **'The vendor will confirm your order shortly. Order number: {orderNumber}. You pay {total} in cash.'**
+  String orderPlacedMessageWithTotal(String orderNumber, String total);
+
+  /// Success state, second line, only when the total the server set differs from the quote checkout showed. Never replaces the amount: the customer pays the server's number.
+  ///
+  /// In en, this message translates to:
+  /// **'The total changed while you were ordering, so it may not match what you saw before.'**
+  String get orderPlacedTotalChanged;
 
   /// Success state action that opens order tracking (tasks 5.12).
   ///
