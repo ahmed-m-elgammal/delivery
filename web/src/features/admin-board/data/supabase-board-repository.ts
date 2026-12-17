@@ -4,6 +4,12 @@ import type { AdminBoardRepository } from '../domain/board-repository.ts';
 
 const CHANNEL = 'admin-board-orders';
 
+/** How often a board that still looks connected re-reads itself, in case the feed went quiet. */
+const SILENT_FEED_RECHECK_MS = 60_000;
+
+/** The tab is visible, and true under a test runner that has no document. */
+const visible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
+
 /**
  * One snapshot of the open orders, then one Realtime channel on orders
  * (docs/dashboard-realtime.md). A change carries only the order id: the card
@@ -42,7 +48,18 @@ export function createSupabaseBoardRepository(client: SupabaseClient): AdminBoar
             handlers.onConnectionChange('offline');
           }
         });
+      // Same gap as the vendor board: a channel that stays SUBSCRIBED while the
+      // server stops delivering never reconnects, so no snapshot runs and a new
+      // order is invisible to the admin until something else refreshes. One slow
+      // re-read while the tab is visible bounds it; no UI change, no new
+      // dependency, and nothing on screen changes when the feed is healthy.
+      const safetyNet = setInterval(() => {
+        if (closed || !visible()) return;
+        void snapshot().catch(() => {});
+      }, SILENT_FEED_RECHECK_MS);
+
       return () => {
+        clearInterval(safetyNet);
         closed = true;
         void client.removeChannel(channel);
       };

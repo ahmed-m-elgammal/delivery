@@ -8,6 +8,12 @@ import { isOnBoard, parseBoard, parseCard, type RawBoard, type RawCard } from '.
 import { parseHistory, type OrderDay, type RawHistory } from '../domain/history.ts';
 import type { OrdersBoard, VendorOrder, VendorStep } from '../domain/types';
 
+/** How often a board that still looks connected re-reads itself, in case the feed went quiet. */
+const SILENT_FEED_RECHECK_MS = 60_000;
+
+/** The tab is visible, and true under a test runner that has no document. */
+const visible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
+
 export class OrdersError extends Error {
   /** The server code after 'vendor_order:', or 'unknown'. */
   readonly code: string;
@@ -143,7 +149,19 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
       };
       document.addEventListener('visibilitychange', onVisible);
 
+      // The socket can stay open and subscribed while the server stops
+      // delivering - the test project did exactly that on 17 Dec, SUBSCRIBED and
+      // silent. Nothing above catches it: the channel never reconnects, so no
+      // snapshot runs, and a new order would sit unseen until the vendor touched
+      // something. One slow re-read, only while the tab is visible, bounds that
+      // gap; it changes nothing on screen when the feed is healthy.
+      const safetyNet = setInterval(() => {
+        if (closed || !visible()) return;
+        void snapshot().catch(() => {});
+      }, SILENT_FEED_RECHECK_MS);
+
       return () => {
+        clearInterval(safetyNet);
         document.removeEventListener('visibilitychange', onVisible);
         closed = true;
         void client.removeChannel(channel);
