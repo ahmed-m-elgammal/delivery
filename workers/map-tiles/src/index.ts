@@ -22,6 +22,11 @@ export interface CacheLike {
 export interface Env {
   MAP_TILES: R2BucketLike;
   ALLOWED_ORIGIN?: string;
+  /**
+   * The archive a bare /assets answers with. A variable, not a newest-file
+   * rule: a rule that guesses would one day follow a bad upload silently.
+   */
+  ARCHIVE_KEY?: string;
 }
 
 export interface Ctx {
@@ -33,6 +38,16 @@ export interface Ctx {
  *   /tiles/arish-20261203.pmtiles      -> tiles/arish-20261203.pmtiles
  *   /assets/fonts/<font>/<a>-<b>.pbf   -> assets/fonts/...
  *   /assets/sprites/v4/light@2x.png    -> assets/sprites/...
+ *   /assets                            -> the archive named by ARCHIVE_KEY
+ *
+ * The bare /assets route is a compatibility shim and is NOT the address to
+ * build against. Builds already in the field carry
+ * MAP_TILES_URL=<worker>/assets because the repository variable was set to the
+ * assets root instead of the archive, and the picker opens the archive at that
+ * exact URI with no path appended - so those builds asked for /assets and got a
+ * 404, which drew no map. The intended address is
+ * <worker>/tiles/arish-<YYYYMMDD>.pmtiles; keep this route only while those
+ * builds are installed.
  */
 const TILE = /^\/tiles\/([a-z0-9][a-z0-9-]{0,40}\.pmtiles)$/;
 const FONT = /^\/assets\/(fonts\/[A-Za-z0-9 -]{1,60}\/\d{1,5}-\d{1,5}\.pbf)$/;
@@ -52,7 +67,7 @@ function cors(env: Env): Record<string, string> {
   };
 }
 
-function resolveKey(pathname: string): string | null {
+function resolveKey(pathname: string, archiveKey?: string): string | null {
   let path: string;
   try {
     path = decodeURIComponent(pathname);
@@ -62,7 +77,14 @@ function resolveKey(pathname: string): string | null {
   const tile = TILE.exec(path);
   if (tile) return `tiles/${tile[1]}`;
   const asset = FONT.exec(path) ?? SPRITE.exec(path);
-  return asset ? `assets/${asset[1]}` : null;
+  if (asset) return `assets/${asset[1]}`;
+  // the shim: only the exact path, never a prefix, and only for a key that is
+  // itself a tile path, so the variable cannot be pointed at a font or a sprite
+  if (path === '/assets') {
+    const key = (archiveKey ?? '').trim();
+    return TILE.exec(`/${key}`) ? key : null;
+  }
+  return null;
 }
 
 function contentType(key: string): string {
@@ -94,7 +116,7 @@ export async function handle(request: Request, env: Env, ctx: Ctx, cache: CacheL
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (request.method !== 'GET' && request.method !== 'HEAD') return fail(405, headers, 'method not allowed');
   const url = new URL(request.url);
-  const key = resolveKey(url.pathname);
+  const key = resolveKey(url.pathname, env.ARCHIVE_KEY);
   if (!key) return fail(404, headers, 'not found');
 
   const rangeHeader = request.headers.get('range');

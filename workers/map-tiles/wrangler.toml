@@ -8,6 +8,11 @@ compatibility_date = "2026-11-01"
 [vars]
 # Public values only. Empty means any origin (the file is public map data).
 ALLOWED_ORIGIN = ""
+# What a bare /assets answers with, for builds already in the field that were
+# built against <worker>/assets. A variable rather than a newest-file rule: a
+# rule that guesses will one day follow a bad upload without saying so. The
+# intended client address is /tiles/<name>-<day>.pmtiles.
+ARCHIVE_KEY = "tiles/arish-20261203.pmtiles"
 
 [[r2_buckets]]
 binding = "MAP_TILES"

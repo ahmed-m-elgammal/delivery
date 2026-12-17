@@ -144,6 +144,73 @@ test('assets: font glyphs served as protobuf, sprites and traversal checked', as
   assert.equal((await call('/assets/other.txt')).status, 404);
 });
 
+/**
+ * The bare /assets route is a shim for builds already in the field: the
+ * repository variable was set to the assets root, and the picker opens the
+ * archive at the MAP_TILES_URL it was built with, appending nothing. So those
+ * builds range-request /assets itself. The archive is named by ARCHIVE_KEY, and
+ * the real assets paths must keep answering their own bytes.
+ */
+test('a bare /assets serves the archive named by ARCHIVE_KEY, and the real assets paths are untouched', async () => {
+  const archive = new Uint8Array(Array.from({ length: 100 }, (_, i) => i + 1));
+  const sprite = new TextEncoder().encode('{"light":{}}');
+  const seen: string[] = [];
+  const store = {
+    async get(key: string, options?: { range?: { offset?: number; length?: number }; onlyIf?: Headers }) {
+      seen.push(key);
+      const data = key === 'tiles/arish-20261203.pmtiles' ? archive
+        : key === 'assets/sprites/v4/light.json' ? sprite : null;
+      if (!data) return null;
+      const r = options?.range;
+      const offset = r?.offset ?? 0;
+      const length = r ? Math.min(r.length ?? data.length - offset, data.length - offset) : data.length;
+      return {
+        size: data.length,
+        httpEtag: '"e"',
+        range: r ? { offset, length } : undefined,
+        body: data.slice(offset, offset + length) as unknown as ReadableStream,
+      };
+    },
+  };
+  const shimEnv = { MAP_TILES: store, ALLOWED_ORIGIN: '', ARCHIVE_KEY: 'tiles/arish-20261203.pmtiles' };
+  const shim = (path: string, init?: RequestInit) =>
+    handle(new Request(`https://t.example${path}`, init), shimEnv, ctx, null);
+
+  const ranged = await shim('/assets', { headers: { range: 'bytes=0-15' } });
+  assert.equal(ranged.status, 206);
+  assert.equal(ranged.headers.get('content-range'), 'bytes 0-15/100');
+  assert.equal(ranged.headers.get('content-type'), 'application/octet-stream');
+  assert.equal(ranged.headers.get('access-control-allow-origin'), '*');
+  const bytes = new Uint8Array(await ranged.arrayBuffer());
+  assert.equal(bytes.length, 16);
+  assert.equal(bytes[0], 1);
+  assert.equal(seen.at(-1), 'tiles/arish-20261203.pmtiles');
+
+  const light = await shim('/assets/sprites/v4/light.json');
+  assert.equal(light.status, 200);
+  assert.equal(light.headers.get('content-type'), 'application/json');
+  assert.equal(await light.text(), '{"light":{}}');
+
+  assert.equal((await shim('/assets/')).status, 404);
+  assert.equal((await shim('/assets/arish-20261203.pmtiles')).status, 404);
+  const noKey = await handle(
+    new Request('https://t.example/assets'),
+    { MAP_TILES: store, ALLOWED_ORIGIN: '' },
+    ctx,
+    null,
+  );
+  assert.equal(noKey.status, 404);
+  for (const bad of ['assets/sprites/v4/light.json', 'assets/fonts/x/0-1.pbf', 'nonsense']) {
+    const res = await handle(
+      new Request('https://t.example/assets'),
+      { MAP_TILES: store, ALLOWED_ORIGIN: '', ARCHIVE_KEY: bad },
+      ctx,
+      null,
+    );
+    assert.equal(res.status, 404, bad);
+  }
+});
+
 test('bad range 416, unknown file or path 404, wrong method 405, preflight 204', async () => {
   assert.equal((await call(TILE, { headers: { range: 'bytes=500-' } })).status, 416);
   assert.equal((await call(TILE, { headers: { range: 'bytes=9-3' } })).status, 416);
