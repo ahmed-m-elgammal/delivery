@@ -4,16 +4,24 @@ name: map tiles
 # the map file, only from main or by hand (a pull request never touches the real
 # bucket).
 #
-# The map file is cut from the public Protomaps OpenStreetMap build of one pinned
-# day with the pmtiles CLI and put in the R2 bucket marketak-map-tiles as
+# The map file is cut from the public Protomaps OpenStreetMap build of one day
+# with the pmtiles CLI and put in the R2 bucket marketak-map-tiles as
 # tiles/<name>-<day>.pmtiles. The day is in the name, so each file is immutable
 # and cached for a year; a new map is a new day (a manual run), then set the repo
 # variable MAP_TILES_URL to the new name. The map fonts and sprites come from the
 # public protomaps/basemaps-assets repo into the same bucket under assets/, so no
 # page loads anything from a third party. Both uploads are skipped when present,
-# unless a manual run sets refresh. Default
-# region: the Arish area (about 7 MB). A bigger region (all of Egypt) is over the
-# size wrangler can upload; say so before changing the default.
+# unless a manual run sets refresh.
+#
+# The day is no longer pinned to a constant: build.protomaps.com keeps only about
+# the last seven days, so a hardcoded day stops existing and the run dies at the
+# download step days later. An empty `day` takes the newest build that answers.
+#
+# Default region: the Arish area (about 7 MB, maxzoom 15). A bigger region is a
+# manual run. Measured on the 20261217 build, all of Egypt
+# (24.6,21.7,36.9,31.7) is 168 MB at maxzoom 14 and 349 MB at maxzoom 15, and
+# wrangler uploads at most 315 MB in one object - so Egypt at 15 needs the
+# multipart path below and the two R2 secrets; Egypt at 14 does not.
 #
 # Needs repo secrets CLOUDFLARE_API_TOKEN (Workers R2 Storage: Edit) and
 # CLOUDFLARE_ACCOUNT_ID, already used by the other worker workflows.
@@ -34,8 +42,8 @@ on:
         description: File name without day and .pmtiles
         default: arish
       day:
-        description: Protomaps build day, YYYYMMDD
-        default: '20261203'
+        description: Protomaps build day, YYYYMMDD; empty takes the newest that exists
+        default: ''
       bbox:
         description: west,south,east,north
         default: '33.5,30.8,34.5,31.4'
@@ -86,6 +94,8 @@ jobs:
       BBOX: ${{ inputs.bbox || '33.5,30.8,34.5,31.4' }}
       MAXZOOM: ${{ inputs.maxzoom || '15' }}
       REFRESH: ${{ inputs.refresh && 'true' || 'false' }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -96,6 +106,28 @@ jobs:
         run: |
           npx wrangler r2 bucket list 2>&1 | grep -q 'marketak-map-tiles' \
             || npx wrangler r2 bucket create marketak-map-tiles
+      - name: resolve the build day
+        run: |
+          # build.protomaps.com keeps about the last seven days, so a pinned day
+          # is a delayed failure: it works when it is written and dies days
+          # later at the download step. An explicit day is still honoured and
+          # checked, so a dispatch that names one is told when it is gone.
+          if [ -n "$DAY" ]; then
+            curl -fsI "https://build.protomaps.com/$DAY.pmtiles" >/dev/null \
+              || { echo "::error::no Protomaps build for $DAY"; exit 1; }
+            echo "build day $DAY (asked for)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          for back in 1 2 3 4 5 6 7; do
+            candidate="$(date -u -d "-$back day" +%Y%m%d)"
+            if curl -fsI "https://build.protomaps.com/$candidate.pmtiles" >/dev/null; then
+              echo "DAY=$candidate" >> "$GITHUB_ENV"
+              echo "build day $candidate (newest of the last seven)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "::error::no Protomaps build answered in the last seven days"
+          exit 1
       - name: the map file is in the bucket
         run: |
           KEY="tiles/$NAME-$DAY.pmtiles"
@@ -106,8 +138,27 @@ jobs:
           curl -sL https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz | tar xz -C /tmp pmtiles
           curl -fsI "https://build.protomaps.com/$DAY.pmtiles" >/dev/null || { echo "no Protomaps build for $DAY"; exit 1; }
           /tmp/pmtiles extract "https://build.protomaps.com/$DAY.pmtiles" "/tmp/$NAME.pmtiles" --bbox="$BBOX" --maxzoom="$MAXZOOM"
-          npx wrangler r2 object put "marketak-map-tiles/$KEY" --remote --file "/tmp/$NAME.pmtiles" --content-type application/octet-stream
-          echo "uploaded $KEY from build $DAY, bbox $BBOX, maxzoom $MAXZOOM, $(stat -c %s /tmp/$NAME.pmtiles) bytes" >> "$GITHUB_STEP_SUMMARY"
+          SIZE=$(stat -c %s "/tmp/$NAME.pmtiles")
+          if [ "$SIZE" -le 314572800 ]; then
+            npx wrangler r2 object put "marketak-map-tiles/$KEY" --remote --file "/tmp/$NAME.pmtiles" --content-type application/octet-stream
+          else
+            # wrangler uploads at most 315 MB in one object, so a bigger region
+            # goes up in parts through the S3 API. That needs an R2 API token
+            # (Object Read and Write) in R2_ACCESS_KEY_ID and
+            # R2_SECRET_ACCESS_KEY; the Cloudflare API token the rest of this
+            # file uses is not accepted by the S3 endpoint.
+            if [ -z "${R2_ACCESS_KEY_ID:-}" ] || [ -z "${R2_SECRET_ACCESS_KEY:-}" ]; then
+              echo "::error::$KEY is $SIZE bytes, over wrangler's 315 MB single-put limit, and R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY are not set. Add them, or cut this region at a lower maxzoom (Egypt at maxzoom 14 measured 168 MB)."
+              exit 1
+            fi
+            AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" \
+              AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" \
+              AWS_DEFAULT_REGION=auto \
+              aws s3 cp "/tmp/$NAME.pmtiles" "s3://marketak-map-tiles/$KEY" \
+                --endpoint-url "https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com" \
+                --content-type application/octet-stream --no-progress
+          fi
+          echo "uploaded $KEY from build $DAY, bbox $BBOX, maxzoom $MAXZOOM, $SIZE bytes" >> "$GITHUB_STEP_SUMMARY"
       - name: the map fonts and sprites are in the bucket
         run: |
           if [ "$REFRESH" != "true" ] && npx wrangler r2 object get "marketak-map-tiles/assets/sprites/v4/light.json" --remote --file /tmp/sprite.json >/dev/null 2>&1; then
