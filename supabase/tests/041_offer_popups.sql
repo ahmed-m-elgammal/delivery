@@ -85,8 +85,11 @@ grant execute on function t_offer_write(text) to authenticated;
 -- ANONYMOUS (a guest): only the live row
 set role authenticated;
 select set_config('request.jwt.claims', '', false);
-select t_assert((select count(*) from offer_popups) = 1
-  and (select title ->> 'en' from offer_popups) = 'Live',
+-- Scoped to this file's own offers (ids a7100000-*): the public policy lets a
+-- guest read every live row in the table, so an unscoped count also counts an
+-- offer another run left behind, and the nightly went red on exactly that.
+select t_assert((select count(*) from offer_popups where id::text like 'a7100000-%') = 1
+  and (select title ->> 'en' from offer_popups where id::text like 'a7100000-%') = 'Live',
   'a guest reads only the live offer');
 select t_assert(t_offer_write($$insert into offer_popups (title, body, starts_at, ends_at)
   values ('{"ar": "x", "en": "x"}', '{"ar": "x", "en": "x"}', now(), now() + interval '1 day')$$) = -1,
@@ -94,7 +97,8 @@ select t_assert(t_offer_write($$insert into offer_popups (title, body, starts_at
 
 -- A CUSTOMER: same view, no writes
 select set_config('request.jwt.claims', '{"sub":"a7000000-0000-4000-8000-000000000001"}', false);
-select t_assert((select count(*) from offer_popups) = 1, 'a customer reads only the live offer');
+select t_assert((select count(*) from offer_popups where id::text like 'a7100000-%') = 1,
+  'a customer reads only the live offer');
 select t_assert(t_offer_write($$insert into offer_popups (title, body, starts_at, ends_at)
   values ('{"ar": "x", "en": "x"}', '{"ar": "x", "en": "x"}', now(), now() + interval '1 day')$$) = -1,
   'a customer cannot create an offer');
@@ -107,7 +111,8 @@ select t_assert(t_offer_write($$delete from offer_popups
 
 -- the ADMIN reads all four, creates, edits, switches off and deletes
 select set_config('request.jwt.claims', '{"sub":"a7000000-0000-4000-8000-000000000002"}', false);
-select t_assert((select count(*) from offer_popups) = 4, 'an admin reads every offer');
+select t_assert((select count(*) from offer_popups where id::text like 'a7100000-%') = 4,
+  'an admin reads every offer');
 select t_assert(t_offer_write($$insert into offer_popups (id, title, body, promo_code, starts_at, ends_at)
   values ('a7100000-0000-4000-8000-000000000005', '{"ar": "x", "en": "New"}', '{"ar": "x", "en": "x"}',
           'NEW20', now(), now() + interval '1 day')$$) = 1,
@@ -121,8 +126,8 @@ select t_assert(t_offer_write($$delete from offer_popups
 
 -- switched off, the offer leaves the guest's view at once
 select set_config('request.jwt.claims', '', false);
-select t_assert((select count(*) from offer_popups) = 1
-  and (select title ->> 'en' from offer_popups) = 'New',
+select t_assert((select count(*) from offer_popups where id::text like 'a7100000-%') = 1
+  and (select title ->> 'en' from offer_popups where id::text like 'a7100000-%') = 'New',
   'after the switch-off a guest sees the newest remaining live offer');
 reset role;
 
