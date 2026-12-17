@@ -66,6 +66,13 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AuthLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    // A short window - a small phone, a split screen, a landscape hold - gives
+    // up the decorative breathing room before it gives up anything the person
+    // has to tap. The badge and the taglines are decoration; the two buttons and
+    // the guest link are the screen's job. A tall window is unchanged.
+    final roomy = MediaQuery.sizeOf(context).height >= 700;
+    final gap = roomy ? AppSpacing.md : AppSpacing.sm;
+    final footGap = roomy ? AppSpacing.lg : AppSpacing.sm;
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -79,9 +86,21 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
                   children: [
-                    const Spacer(flex: 2),
-                    _BadgeWithSparkles(appName: l10n.appName),
-                    const SizedBox(height: AppSpacing.md),
+                    if (roomy) const Spacer(flex: 2),
+                    // On a short window the badge is the one thing that gives
+                    // way: it is decoration, and as the column's only flexible
+                    // child it absorbs whatever the buttons and the failure line
+                    // need, so the actions can never be pushed off the bottom.
+                    if (roomy)
+                      _BadgeWithSparkles(appName: l10n.appName)
+                    else
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _BadgeWithSparkles(appName: l10n.appName),
+                        ),
+                      ),
+                    SizedBox(height: gap),
                     Text(
                       l10n.taglineArabic,
                       style: textTheme.titleMedium?.copyWith(
@@ -94,20 +113,33 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: AppColors.onPrimary.withValues(alpha: 0.85),
                       ),
                     ),
-                    const Spacer(flex: 3),
+                    if (roomy) const Spacer(flex: 3),
                     ListenableBuilder(
                       listenable: _vm,
                       builder: (context, _) => Column(
                         children: [
                           if (_vm.failed)
-                            LoginErrorLine(
-                              message: _vm.providerDisabled
-                                  ? l10n.signInAppleNotEnabled
-                                  : _vm.misconfigured
-                                  ? l10n.signInNotConfigured
-                                  : _vm.networkFailure
-                                  ? l10n.signInNetwork
-                                  : l10n.signInFailed,
+                            // The failure line gets its own bounded space and
+                            // wraps inside it. The misconfigured sentence is
+                            // the one that has to be read in full - it is the
+                            // only failure the person holding the phone can act
+                            // on - so it is never clipped, and it never grows
+                            // far enough to push the buttons off the screen.
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight: roomy ? 132 : 96,
+                              ),
+                              child: SingleChildScrollView(
+                                child: LoginErrorLine(
+                                  message: _vm.providerDisabled
+                                      ? l10n.signInAppleNotEnabled
+                                      : _vm.misconfigured
+                                      ? l10n.signInNotConfigured
+                                      : _vm.networkFailure
+                                      ? l10n.signInNetwork
+                                      : l10n.signInFailed,
+                                ),
+                              ),
                             ),
                           AppleSignInButton(
                             loading: _vm.pending == LoginOutcome.apple,
@@ -129,7 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(height: gap),
                     _OrDivider(label: l10n.orContinueWith),
                     TextButton(
                       onPressed: _vm.exploreAsGuest,
@@ -158,7 +190,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    SizedBox(height: footGap),
                     TermsFooter(
                       onOpenTerms: widget.onOpenTerms == null
                           ? null
