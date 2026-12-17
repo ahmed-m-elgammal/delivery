@@ -424,14 +424,21 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.APPSTORE_CONNECT_ISSUER_ID }}
           ASC_KEY_P8_BASE64: ${{ secrets.APPSTORE_CONNECT_KEY_P8_BASE64 }}
         run: |
+          # Which branch this step took is written to the job summary. Without
+          # it a green run means either "uploaded to App Store Connect" or "no
+          # key, the IPA is only an artifact", and nothing in the run says
+          # which - so nobody can tell whether a build is in TestFlight without
+          # opening App Store Connect.
           if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8_BASE64" ]; then
             echo "::notice::No App Store Connect API key on this repository: the IPA is kept as an artifact, upload it with Transporter."
+            echo "App Store Connect: NOT uploaded. No API key on the repository, so this IPA is an artifact only and is not in TestFlight." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           mkdir -p "$HOME/.appstoreconnect/private_keys"
           printf '%s' "$ASC_KEY_P8_BASE64" | base64 --decode -o "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
           xcrun altool --upload-app --type ios -f app/build/ios/ipa/*.ipa \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          echo "App Store Connect: uploaded $(basename app/build/ios/ipa/*.ipa) with altool, key id ${ASC_KEY_ID}. It appears in TestFlight once Apple finishes processing." >> "$GITHUB_STEP_SUMMARY"
 
       - name: shorebird patch ios
         if: inputs.mode == 'patch'
