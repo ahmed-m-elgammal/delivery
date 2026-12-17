@@ -70,6 +70,7 @@ Future<void> pumpCart(
                 ? _NoAddressOrdersRepository()
                 : InMemoryOrdersRepository(),
             addressBook: addressBook,
+            policy: const CheckoutPolicy(cancelWindowMinutes: 5),
           );
           if (note != null) vm.setNote(note);
           return vm;
@@ -82,6 +83,9 @@ Future<void> pumpCart(
         locationService: locationService,
         addressBook: addressBook,
         onOpenLink: onOpenLink,
+        // the dashboard's window, so the previews show the line a configured
+        // build draws
+        policy: const CheckoutPolicy(cancelWindowMinutes: 5),
         addressLine: locale.languageCode == 'ar'
             ? 'شارع السلام، عمارة 12، الدور 3'
             : 'El Salam St, building 12, floor 3',

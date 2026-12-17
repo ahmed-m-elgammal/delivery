@@ -74,6 +74,9 @@ class CheckoutActions extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall;
     final total = totalPiasters;
     return Column(
+      // the bar gives this slot its full height, so the column takes only what
+      // its lines and button need
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (refreshing) ...[
