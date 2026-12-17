@@ -1,0 +1,78 @@
+name: production dump restore reason
+
+# Read-only. Fetches the newest dump out of R2 and tries to restore it into a
+# scratch PostGIS container, printing every word of what happens, so the reason
+# the nightly backup's own restore step fails can be read without workflow logs.
+# Nothing here touches the production database: it downloads an object and
+# restores it locally.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/prod-restore-reason.yml
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      verify:
+        image: postgis/postgis:17-3.7
+        env:
+          POSTGRES_PASSWORD: verify
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BUCKET: marketak-backups
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: verify
+    steps:
+      - uses: actions/checkout@v4
+      - name: install a matching client
+        run: |
+          sudo install -d -m 0755 /etc/apt/keyrings
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo tee /etc/apt/keyrings/apt.postgresql.org.asc > /dev/null
+          echo "deb [signed-by=/etc/apt/keyrings/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          pg_restore --version
+      - name: fetch the newest dump out of R2
+        run: |
+          set -uo pipefail
+          out=/tmp/restore-reason.txt
+          : > "$out"
+          echo "== the bucket" >> "$out"
+          npx wrangler@4 r2 object list "$BUCKET" --remote 2>&1 | tee -a "$out" | tail -20
+          KEY=$(npx wrangler@4 r2 object list "$BUCKET" --remote 2>/dev/null | grep -oE 'db/marketak-[0-9T-]+\.dump\.gz' | sort | tail -1)
+          echo "newest key: ${KEY:-<none found>}" >> "$out"
+          [ -n "$KEY" ] || { echo "no dump found in the bucket" | tee -a "$out"; exit 1; }
+          npx wrangler@4 r2 object get "$BUCKET/$KEY" --remote --file /tmp/dump.gz >> "$out" 2>&1
+          ls -l /tmp/dump.gz >> "$out" 2>&1
+          gunzip -c /tmp/dump.gz > /tmp/dump 2>> "$out"
+          ls -l /tmp/dump >> "$out" 2>&1
+          echo "== the archive's own table of contents (first 40 lines)" >> "$out"
+          pg_restore --list /tmp/dump 2>&1 | head -40 >> "$out"
+          echo "== the project's own verifier, verbatim" >> "$out"
+          bash tools/verify_dump_supabase.sh /tmp/dump >> "$out" 2>&1; echo "verifier exit: $?" >> "$out"
+          echo "== a manual restore, errors included, so the failing statement is named" >> "$out"
+          createdb scratch_manual 2>> "$out"
+          psql -q -d scratch_manual -c 'create extension if not exists postgis' >> "$out" 2>&1; echo "postgis exit: $?" >> "$out"
+          pg_restore --no-owner --no-privileges --schema=public --dbname=scratch_manual /tmp/dump >> "$out" 2>&1; echo "manual restore exit: $?" >> "$out"
+          psql -At -d scratch_manual -c "select count(*) from information_schema.tables where table_schema='public'" >> "$out" 2>&1
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prod-restore-reason
+          path: /tmp/restore-reason.txt
