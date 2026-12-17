@@ -67,6 +67,38 @@ void main() {
     expect(find.text('WhatsApp'), findsOneWidget);
   });
 
+  testWidgets('two numbered rows fit a 320 px phone by wrapping, not by '
+      'running off the screen', (tester) async {
+    tester.view.physicalSize = const Size(960, 900);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        theme: brandTestTheme(),
+        localizationsDelegates: const [
+          ...CatalogLocalizations.localizationsDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: CatalogLocalizations.supportedLocales,
+        home: Scaffold(
+          body: VendorContactButtons(
+            numbers: const ['0100 123 4567', '02 2345 6789'],
+            labelWithNumber: true,
+            onCall: (_) {},
+            onWhatsApp: (_) {},
+          ),
+        ),
+      ),
+    );
+    // no RenderFlex overflow is an exception in the test harness, so reaching
+    // here is the proof; the labels are all still readable
+    expect(find.text('Call 0100 123 4567'), findsOneWidget);
+    expect(find.text('Call 02 2345 6789'), findsOneWidget);
+    expect(find.text('WhatsApp 0100 123 4567'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a branch with no number draws no row at all', (tester) async {
     await frame(tester, numbers: const []);
     expect(find.text('Call'), findsNothing);

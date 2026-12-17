@@ -93,6 +93,16 @@ class SupabaseCatalogRepository extends CatalogRepository {
       showBranchName: hoursRows.length > 1,
       branchNameEn: CatalogMapper.text(hoursRow?['branch_name'], 'en'),
       branchNameAr: CatalogMapper.text(hoursRow?['branch_name'], 'ar'),
+      // the other branches, so the heading can tell whether this one's name
+      // separates it from them or only repeats the vendor
+      otherBranchNamesEn: [
+        for (final row in hoursRows.skip(1))
+          CatalogMapper.text(row['branch_name'], 'en'),
+      ],
+      otherBranchNamesAr: [
+        for (final row in hoursRows.skip(1))
+          CatalogMapper.text(row['branch_name'], 'ar'),
+      ],
     );
   }
 

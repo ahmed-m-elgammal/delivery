@@ -20,6 +20,8 @@ class VendorPageData {
     this.showBranchName = false,
     this.branchNameEn = '',
     this.branchNameAr = '',
+    this.otherBranchNamesEn = const [],
+    this.otherBranchNamesAr = const [],
   });
 
   final Vendor vendor;
@@ -47,6 +49,12 @@ class VendorPageData {
   final String branchNameEn;
   final String branchNameAr;
 
+  /// The vendor's other active branches, in the active locale. They are what
+  /// makes this branch's own name worth printing: a name two branches share
+  /// tells the customer nothing.
+  final List<String> otherBranchNamesEn;
+  final List<String> otherBranchNamesAr;
+
   /// Menu sections without the synthetic "all" tab; the view adds it.
   final List<MenuSection> sections;
   final List<Product> products;
@@ -59,14 +67,33 @@ class VendorPageData {
   String branchName(String languageCode) =>
       languageCode == 'ar' ? branchNameAr : branchNameEn;
 
+  /// The other branches' names in the active locale.
+  List<String> otherBranchNames(String languageCode) => languageCode == 'ar'
+      ? otherBranchNamesAr
+      : otherBranchNamesEn;
+
   /// The branch as the hours heading names it, or null when there is nothing
-  /// to add: no branch name, or the branch is named after the vendor itself,
-  /// which would print the same name twice on one page.
+  /// to add.
+  ///
+  /// A name is dropped when another branch carries the same one: it separates
+  /// nothing, and the heading then reads the same for two different shops. A
+  /// name is also dropped when the branch is the only one with a name and it is
+  /// the vendor's own, because the heading would print the vendor twice. A
+  /// multi-branch vendor whose branches each have their own name keeps it, even
+  /// when that name contains the vendor's.
   String? branchLabel(String languageCode) {
     if (!showBranchName) return null;
     final label = branchName(languageCode).trim();
     if (label.isEmpty) return null;
-    return _sameName(label, vendor.name(languageCode)) ? null : label;
+    final others = [
+      for (final name in otherBranchNames(languageCode))
+        if (name.trim().isNotEmpty) name.trim(),
+    ];
+    if (others.any((name) => _sameName(name, label))) return null;
+    if (others.isEmpty && _sameName(label, vendor.name(languageCode))) {
+      return null;
+    }
+    return label;
   }
 
   /// Address in the active locale, without the notes we wrote to ourselves
@@ -93,4 +120,21 @@ bool _sameName(String a, String b) {
   return left.isNotEmpty && left == _nameKey(b);
 }
 
-String _nameKey(String name) => name.toLowerCase().replaceAll(' ', '').trim();
+/// Case, spacing and the Arabic spellings a name may differ by: the two
+/// spaces a keyboard can produce, the alef forms, the tatweel a vendor may
+/// stretch a name with, and the diacritics nobody types the same way twice.
+String _nameKey(String name) {
+  var key = name.toLowerCase();
+  for (final pair in const [
+    ['\u00a0', ' '],
+    ['\u202f', ' '],
+    ['\u0640', ''],
+    ['\u0623', '\u0627'],
+    ['\u0625', '\u0627'],
+    ['\u0622', '\u0627'],
+    ['\u0671', '\u0627'],
+  ]) {
+    key = key.replaceAll(pair[0], pair[1]);
+  }
+  return key.replaceAll(' ', '').trim();
+}

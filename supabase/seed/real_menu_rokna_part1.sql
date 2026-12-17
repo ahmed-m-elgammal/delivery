@@ -23,7 +23,7 @@ on conflict (slug) do update
 insert into vendor_branches (id, vendor_id, name, address, phones, prep_time_min, location, is_active)
 values ('c2ae3681-b302-5178-a445-881d30c41436', '6c06baaa-f179-503e-b3e9-bdb01325fb7a', 'Hada''iq El Qobbah',
         '87 Sharia El-Duwaidar, King Park Mall, Hada''iq El Qobbah, Cairo',
-        array['+20224567890'], 20,
+        array[]::text[], 20,
         ST_GeogFromText('SRID=4326;POINT(31.2823102 30.0794073)'), true)
 on conflict (id) do update
   set address = excluded.address, phones = excluded.phones,

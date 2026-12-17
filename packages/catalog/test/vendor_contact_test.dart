@@ -3,6 +3,7 @@ import 'package:catalog/catalog_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
+import 'package:shared_ui/shared_ui.dart';
 
 /// The vendor page's contact row and its section chips, from the two gaps in
 /// the vendor-page gap list: a branch whose numbers the app cannot dial, and a
@@ -67,6 +68,14 @@ Future<void> _load(
 }
 
 void main() {
+  testWidgets('contact is the compact row, not full-width buttons', (
+    tester,
+  ) async {
+    await _load(tester, const _Repository(), onCall: (_) {}, onWhatsApp: (_) {});
+    final row = tester.widget<AppContactActions>(find.byType(AppContactActions));
+    expect(row.compact, isTrue);
+  });
+
   testWidgets('every number the branch has is on the page', (tester) async {
     await _load(
       tester,

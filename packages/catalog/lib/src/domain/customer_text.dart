@@ -41,16 +41,20 @@ String _withoutBracketedNotes(String raw) {
 
 /// A note that was typed without brackets, e.g. "Maadi, Cairo - seed location":
 /// everything from the note on belongs to us, so it goes.
+///
+/// The note has to be a note: preceded by nothing or by a separator, and
+/// followed by something that is not a letter. An address with "todo" or
+/// "debug" inside a longer word is that vendor's address, not our note.
+final _bareNote = RegExp(
+  '(^|[\\s,;:·،؛()\\-])(${internalNoteMarkers.map(RegExp.escape).join('|')})'
+  r'(?![\p{L}])',
+  unicode: true,
+);
+
 String _cutAtBareNote(String text) {
-  final lower = text.toLowerCase();
-  var cut = -1;
-  for (final marker in internalNoteMarkers) {
-    final at = lower.indexOf(marker);
-    if (at < 0) continue;
-    if (cut < 0 || at < cut) cut = at;
-  }
-  if (cut < 0) return text;
-  return text.substring(0, cut);
+  final match = _bareNote.firstMatch(text.toLowerCase());
+  if (match == null) return text;
+  return text.substring(0, match.start);
 }
 
 bool _hasNote(String lower) {

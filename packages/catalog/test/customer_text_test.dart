@@ -33,6 +33,12 @@ void main() {
     expect(customerText('  El Salam St  '), 'El Salam St');
   });
 
+  test('a marker inside a longer word is that vendor\'s address, not our note', () {
+    expect(customerText('12 Todopaseo Street'), '12 Todopaseo Street');
+    expect(customerText('Debugging Lane 4'), 'Debugging Lane 4');
+    expect(customerText('شارع تودو'), 'شارع تودو');
+  });
+
   test('a value that was nothing but a note comes back empty', () {
     expect(customerText('(placeholder)'), '');
     expect(customerText('debug'), '');
