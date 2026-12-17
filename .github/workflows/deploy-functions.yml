@@ -138,6 +138,30 @@ jobs:
         if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
         run: supabase functions deploy invite-admin --remote="$SUPABASE_PROJECT_REF" --yes --use-api
 
+  reverse-geocode:
+    needs: guard
+    # The app calls this with the customer's own token, so the gateway's JWT
+    # check stays on: no --no-verify-jwt here.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      # the guard above has already refused a production run whose pair is
+      # empty, so the fallback to the test reference cannot be reached here
+      SUPABASE_PROJECT_REF: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: say so when a secret is missing
+        if: env.SUPABASE_ACCESS_TOKEN == '' || env.SUPABASE_PROJECT_REF == ''
+        run: "echo 'reverse-geocode not deployed: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF must both be set as repository secrets.'"
+      - uses: supabase/setup-cli@v1
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        with:
+          version: 3.5.0
+      - name: deploy reverse-geocode with the JWT check on
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        run: supabase functions deploy reverse-geocode --remote="$SUPABASE_PROJECT_REF" --yes --use-api
+
   delete-account:
     needs: guard
     # The customer's own token decides whose login is deleted, so this one keeps
