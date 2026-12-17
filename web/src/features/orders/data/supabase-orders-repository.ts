@@ -157,7 +157,18 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
       // gap; it changes nothing on screen when the feed is healthy.
       const safetyNet = setInterval(() => {
         if (closed || !visible()) return;
-        void snapshot().catch(() => {});
+        void snapshot().then(
+          () => {
+            if (!closed) handlers.onConnectionChange('live');
+          },
+          () => {
+            // This net exists so a quiet feed cannot hide an order. A re-read
+            // that fails is the same failure, so it must not leave the board
+            // looking live: it drives the board's existing stale marker and
+            // nothing else.
+            if (!closed) handlers.onConnectionChange('reconnecting');
+          },
+        );
       }, SILENT_FEED_RECHECK_MS);
 
       return () => {
