@@ -8,7 +8,7 @@ LABEL="${1:-unknown}"
 psql "$CONN" -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate <<SQL | tee /tmp/out.txt
 begin read only;
 select 'label: $LABEL';
-select 'rider_self_signup_enabled: ' || coalesce((select value::text from app_settings where key='rider_self_signup_enabled'),'missing');
+select 'rider_self_signup_enabled: ' || coalesce((select value::text from settings where key='rider_self_signup_enabled'),'missing');
 select 'user_roles by role/status: ' || coalesce((select string_agg(role || '/' || status || '=' || n, ', ' order by role, status)
         from (select role, status, count(*) n from user_roles group by 1,2) t),'none');
 select 'riders rows: ' || (select count(*) from riders)::text;
