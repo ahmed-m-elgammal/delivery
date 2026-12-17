@@ -1,4 +1,3 @@
-import 'package:cart/cart.dart';
 import 'package:cart/src/presentation/widgets/checkout_help_row.dart';
 import 'package:catalog/catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,7 +68,9 @@ void main() {
     test('a mobile gets Call and WhatsApp', () {
       final opened = <Uri>[];
       final actions = vendorHelpActions(
-        parts: [_part(_vendor('v1', const ['0102 584 6123']))],
+        parts: [
+          _part(_vendor('v1', const ['0102 584 6123'])),
+        ],
         open: opened.add,
         message: 'hi',
       );
@@ -83,7 +84,8 @@ void main() {
   });
 }
 
-CartVendorPart _part(Vendor vendor) => CartVendorPart(vendor: vendor, lines: const []);
+CartVendorPart _part(Vendor vendor) =>
+    CartVendorPart(vendor: vendor, lines: const []);
 
 Vendor _vendor(String id, List<String> phones) => Vendor(
   id: id,

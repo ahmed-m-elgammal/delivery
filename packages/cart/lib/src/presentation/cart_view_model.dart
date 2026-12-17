@@ -4,6 +4,7 @@ import 'package:catalog/catalog.dart';
 import 'package:orders/orders.dart';
 import 'package:promo/promo.dart';
 
+import 'checkout_note.dart';
 import 'checkout_summary.dart';
 import '../domain/checkout_policy.dart';
 import 'cart_placer.dart';
@@ -87,7 +88,13 @@ class CartViewModel extends ChangeNotifier {
   late final CheckoutAddressViewModel _address;
 
   bool _disposed = false;
-  String _note = '';
+
+  /// The special request as the customer types it; the order carries it.
+  final _note = CheckoutNote();
+
+  /// A code that arrived before the cart had a price (a promo picked on the
+  /// home page), applied once the quote lands instead of dropped.
+  String? _pendingPromoCode;
 
   /// One key per checkout attempt (0108); see [CheckoutKey].
   final _checkoutKey = CheckoutKey();
@@ -104,11 +111,20 @@ class CartViewModel extends ChangeNotifier {
 
   void _emit() {
     // cart mutations can land after the view is gone (back pressed)
-    if (!_disposed) notifyListeners();
+    if (_disposed) return;
+    _applyPendingPromo();
+    notifyListeners();
+  }
+
+  /// A code is priced against the delivery fee, so a code that arrived before
+  void _applyPendingPromo() {
+    final code = _pendingPromoCode;
+    if (code == null || quote?.deliveryFeePiasters == null) return;
+    _pendingPromoCode = null;
+    applyPromo(code);
   }
 
   /// A cart change moves the totals, so an applied code has to be priced
-  /// again by the backend: the customer must see what they will pay.
   void _onCartChanged() {
     // a changed cart is a different checkout, so a retry is not answered with
     // an order for the cart as it was before
@@ -123,7 +139,6 @@ class CartViewModel extends ChangeNotifier {
   }
 
   /// Prices the fee for the address this order goes to, never the default one
-  /// behind the customer's back.
   void _readQuote() =>
       _quoteReader.read(parts, _fulfilment, addressId: _address.selected?.id);
 
@@ -145,17 +160,14 @@ class CartViewModel extends ChangeNotifier {
   /// Delivered to the address, or collected from the branch (0045).
   Fulfilment get fulfilment => _fulfilment;
 
-  /// True when the customer is collecting the order.
   bool get pickup => _fulfilment == Fulfilment.pickup;
 
   /// Pickup collects from one branch (rules-v1 Q37, 0045), and only a vendor
   /// with an active branch has somewhere to collect from. False disables the
-  /// choice rather than letting the backend refuse.
   bool get pickupAvailable =>
       parts.length <= 1 && (parts.isEmpty || parts.first.vendor.hasBranch);
 
   /// Delivery or pickup choice callback. An unavailable pickup is ignored, so
-  /// the screen cannot set a state the backend would refuse.
   void setFulfilment(Fulfilment value) {
     if (value == _fulfilment) return;
     if (value == Fulfilment.pickup && !pickupAvailable) return;
@@ -167,7 +179,6 @@ class CartViewModel extends ChangeNotifier {
   }
 
   /// Live vendor parts (schema-v1: one part per vendor; single-vendor
-  /// by default, multi-vendor behind the feature flag, tasks 1.10).
   List<CartVendorPart> get parts => _cartRepository.parts.value;
 
   /// True when nothing is in the cart (view shows the empty state, Ali 52390653).
@@ -176,13 +187,11 @@ class CartViewModel extends ChangeNotifier {
   /// The server's answer for this cart (0167), or null before one lands.
   CartQuote? get quote => _quoteReader.quote;
 
-  /// True while the order is being priced.
   bool get quoteReading => _quoteReader.reading;
 
   /// True when the last price read failed; Place order then stays disabled.
   bool get quoteFailed => _quoteReader.failed;
 
-  /// Reads the price again, after a failure.
   void retryQuote() => _readQuote();
 
   /// The numbers and lines the summary draws, from the quote and the settings.
@@ -194,20 +203,22 @@ class CartViewModel extends ChangeNotifier {
   );
 
   /// The applied promo and what the backend says it is worth, or null
-  /// (tasks 5.9/5.10 promo apply flow).
   PromoPrice? get appliedPromo => _promo.applied;
 
   /// True while a code is being validated; the view shows the Apply button loading.
   bool get promoApplying => _promo.applying;
 
   /// True after the last entered code failed validation; the view
-  /// shows the field error until the text changes or a code applies.
   bool get promoInvalid => _promo.invalid;
 
   /// Apply button callback. Empty input is ignored; a new code replaces the applied one.
   Future<void> applyPromo(String code) {
     final fee = quote?.deliveryFeePiasters;
-    if (fee == null) return Future<void>.value();
+    if (fee == null) {
+      final trimmed = code.trim();
+      _pendingPromoCode = trimmed.isEmpty ? null : trimmed;
+      return Future<void>.value();
+    }
     return _promo.apply(
       code,
       lines: promoLinesFor(parts),
@@ -227,14 +238,11 @@ class CartViewModel extends ChangeNotifier {
   /// The address this order goes to, or null when the customer has none saved.
   CustomerAddress? get selectedAddress => _address.selected;
 
-  /// True while the saved addresses are being read.
   bool get addressesLoading => _address.loading;
 
-  /// True when the saved addresses could not be read.
   bool get addressesFailed => _address.failed;
 
-  /// True when the customer can change the address here, which needs a backend
-  /// to read the list from.
+  /// True when the customer can change the address here, which needs a backend to read the list from.
   bool get canPickAddress => _address.canPick;
 
   /// Picks the address this order goes to. The fee and an applied code are
@@ -246,14 +254,9 @@ class CartViewModel extends ChangeNotifier {
 
   /// The order-level "Special request" note (Ali, 3 Dec; per-item
   /// notes deferred). Lives in the view model until the checkout backend lands.
-  String get note => _note;
+  String get note => _note.note;
 
-  /// Special request field callback.
-  void setNote(String note) {
-    if (note == _note) return;
-    _note = note;
-    _emit();
-  }
+  void setNote(String note) => _note.set(note);
 
   /// Quantity stepper callback; 0 removes the line (parent-approved
   /// deviation from the static wireframe rows, tasks 1.10 requires quantity editing).
@@ -264,7 +267,6 @@ class CartViewModel extends ChangeNotifier {
   /// True while the cart re-reads the menu; Place order waits for it.
   bool get refreshing => _refresher.refreshing;
 
-  /// True when the last refresh changed what the cart holds.
   bool get linesChanged => _refresher.linesChanged;
 
   /// Re-reads the live menu for every part: once when the cart opens, and again
@@ -280,7 +282,6 @@ class CartViewModel extends ChangeNotifier {
   ActiveOrderSummary? get placedOrder => _placement.placed;
 
   /// True when the last placement attempt failed; the view shows an
-  /// inline error and the button stays usable (B23).
   bool get placementFailed => _placement.failed;
 
   /// The backend's own code when the last placement was refused, so the view
@@ -289,18 +290,16 @@ class CartViewModel extends ChangeNotifier {
 
   /// True when the order could not be placed because the customer has no
   /// delivery address yet: the view then offers the address screen instead of
-  /// dead-ending on an error line.
   bool get needsAddress => _placement.needsAddress;
 
   /// True when the order could not be placed because the profile is not ready
-  /// (0039): the view opens the complete-profile gate instead.
   bool get needsProfile => !pickup && _placement.needsProfile;
 
   /// The order went through: the cart is spent and the note and code go with it.
   void _orderPlaced() {
     // a re-price still in flight must not resurrect the used code
     _promo.clear();
-    _note = '';
+    _note.clear();
     _refresher.clear();
     _cartRepository.clear();
   }
@@ -335,7 +334,7 @@ class CartViewModel extends ChangeNotifier {
         parts: parts,
         itemCount: _cartRepository.cart.value.itemCount,
         totalPiasters: total,
-        note: _note,
+        note: _note.note,
         promoCode: _promo.applied?.code,
         fulfilment: _fulfilment,
         idempotencyKey: _checkoutKey.current,

@@ -176,31 +176,42 @@ void main() {
     expect(vm.done, isTrue);
   });
 
-  test('the gate saves the typed address with no fix and says what that means', () async {
-    final placement = _Placement(
-      status: const ProfileStatus(
-        name: true,
-        phone: true,
-        address: false,
-        complete: false,
-        phoneValue: '01000000001',
-      ),
-    );
-    // the device refuses, or the phone has location off
-    final vm = ProfileGateViewModel(placement, _Location(null));
-    addTearDown(vm.dispose);
-    await vm.load();
+  test(
+    'the gate saves the typed address with no fix and says what that means',
+    () async {
+      final placement = _Placement(
+        status: const ProfileStatus(
+          name: true,
+          phone: true,
+          address: false,
+          complete: false,
+          phoneValue: '01000000001',
+        ),
+      );
+      // the device refuses, or the phone has location off
+      final vm = ProfileGateViewModel(placement, _Location(null));
+      addTearDown(vm.dispose);
+      await vm.load();
 
-    vm.setLine('12 Nile street');
-    expect(vm.canSave, isTrue, reason: 'a typed address is enough since 0175');
-    expect(vm.savesWithoutPoint, isTrue);
-    expect(vm.block, isNull, reason: 'no point is not a reason to hold the button');
+      vm.setLine('12 Nile street');
+      expect(
+        vm.canSave,
+        isTrue,
+        reason: 'a typed address is enough since 0175',
+      );
+      expect(vm.savesWithoutPoint, isTrue);
+      expect(
+        vm.block,
+        isNull,
+        reason: 'no point is not a reason to hold the button',
+      );
 
-    await vm.save();
+      await vm.save();
 
-    expect(placement.addresses.single['line'], '12 Nile street');
-    expect(vm.done, isTrue);
-  });
+      expect(placement.addresses.single['line'], '12 Nile street');
+      expect(vm.done, isTrue);
+    },
+  );
 
   test('nothing missing closes the gate without asking for anything', () async {
     final placement = _Placement(

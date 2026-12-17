@@ -6,9 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 
+import 'cart_quote_fake.dart';
+
 /// A code picked on a home promo (tasks 5.3) is applied when the cart
 /// opens, through the same validation as a typed code.
 Future<void> pumpCart(WidgetTester tester, String code) async {
+  final cart = InMemoryCartRepository.fixture();
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('en'),
@@ -19,9 +22,10 @@ Future<void> pumpCart(WidgetTester tester, String code) async {
       ],
       supportedLocales: CartLocalizations.supportedLocales,
       home: CartScreen(
-        cartRepository: InMemoryCartRepository.fixture(),
+        cartRepository: cart,
         promoRepository: const FakePromoRepository(),
         ordersRepository: InMemoryOrdersRepository(),
+        quoteSource: FixtureQuoteSource(cart),
         addressLine: 'El Salam St',
         etaLine: '8 min',
         initialPromoCode: code,
@@ -38,7 +42,10 @@ void main() {
     await pumpCart(tester, 'JAYLAK20');
     // the applied row shows the code with its remove button
     expect(find.text('JAYLAK20', skipOffstage: false), findsOneWidget);
-    expect(find.byIcon(Icons.close_rounded, skipOffstage: false), findsOneWidget);
+    expect(
+      find.byIcon(Icons.close_rounded, skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a bad initialPromoCode shows the invalid error', (tester) async {

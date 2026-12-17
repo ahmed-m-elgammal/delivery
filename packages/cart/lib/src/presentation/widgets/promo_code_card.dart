@@ -88,7 +88,10 @@ class _PromoCodeCardState extends State<PromoCodeCard> {
         ),
       );
     }
-    if (!_editing) {
+    // a code that failed keeps the field open with the error under it: a
+    // collapsed card would hide the reason the code picked on the home page
+    // did not apply
+    if (!_editing && !widget.invalid) {
       return AppCard(
         child: Row(
           children: [

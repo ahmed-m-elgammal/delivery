@@ -1,37 +1,16 @@
 import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
-import 'package:promo/promo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'cart_test_fakes.dart';
+
 import 'cart_quote_fake.dart';
 
-/// Promo pricing seam that counts calls (double-tap guard test).
-class CountingPromoRepository implements PromoRepository {
-  int calls = 0;
-
-  @override
-  Future<PromoPrice?> price({
-    required String code,
-    required List<PromoLine> lines,
-    required int deliveryFeePiasters,
-    int vendorDiscountPiasters = 0,
-  }) {
-    calls++;
-    return const FakePromoRepository().price(
-      code: code,
-      lines: lines,
-      deliveryFeePiasters: deliveryFeePiasters,
-      vendorDiscountPiasters: vendorDiscountPiasters,
-    );
-  }
-}
-
-/// A view model whose cart has a price on it. The quote is what the screen
-/// draws, so the tests wait for the read the way the screen does.
+/// A view model whose cart has a price on it; the tests wait for the read.
 Future<CartViewModel> buildVm([
   InMemoryCartRepository? repo,
   OrdersRepository? orders,

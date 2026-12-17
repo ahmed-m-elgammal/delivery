@@ -122,25 +122,28 @@ void main() {
     vm.dispose();
   });
 
-  test('an address saved at checkout becomes the one this order goes to', () async {
-    final quote = _Quote();
-    final vm = _viewModel(book: _Book([_home]), quote: quote);
-    await pumpEventQueue();
+  test(
+    'an address saved at checkout becomes the one this order goes to',
+    () async {
+      final quote = _Quote();
+      final vm = _viewModel(book: _Book([_home]), quote: quote);
+      await pumpEventQueue();
 
-    vm.addressSaved(
-      const CustomerAddress(
-        id: 'a3',
-        line: '9 Nile St, Giza',
-        phone: '01000000003',
-      ),
-    );
-    await pumpEventQueue();
+      vm.addressSaved(
+        const CustomerAddress(
+          id: 'a3',
+          line: '9 Nile St, Giza',
+          phone: '01000000003',
+        ),
+      );
+      await pumpEventQueue();
 
-    expect(vm.selectedAddress?.id, 'a3');
-    expect(vm.addresses.map((a) => a.id), ['a1', 'a3']);
-    expect(quote.addressIds.last, 'a3');
-    vm.dispose();
-  });
+      expect(vm.selectedAddress?.id, 'a3');
+      expect(vm.addresses.map((a) => a.id), ['a1', 'a3']);
+      expect(quote.addressIds.last, 'a3');
+      vm.dispose();
+    },
+  );
 
   test('with no backend there is no picker and no address is sent', () async {
     final quote = _Quote();

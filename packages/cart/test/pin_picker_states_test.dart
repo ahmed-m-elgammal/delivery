@@ -176,7 +176,12 @@ void main() {
   testWidgets('a location that fails says so instead of nothing', (
     tester,
   ) async {
-    await open(tester, tilesUrl: _tiles, openArchive: _throws, location: const _NoFix());
+    await open(
+      tester,
+      tilesUrl: _tiles,
+      openArchive: _throws,
+      location: const _NoFix(),
+    );
     await tester.tap(find.text('Use my current location'));
     await tester.pumpAndSettle();
     expect(

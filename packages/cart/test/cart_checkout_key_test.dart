@@ -65,13 +65,13 @@ class _KeyedOrders extends InMemoryOrdersRepository {
 }
 
 InMemoryCartRepository _cart() => InMemoryCartRepository(
-      seed: const [
-        CartVendorPart(
-          vendor: _kitchen,
-          lines: [CartLine(product: _shawarma, quantity: 1)],
-        ),
-      ],
-    );
+  seed: const [
+    CartVendorPart(
+      vendor: _kitchen,
+      lines: [CartLine(product: _shawarma, quantity: 1)],
+    ),
+  ],
+);
 
 CartViewModel _viewModel(InMemoryCartRepository cart, _KeyedOrders orders) =>
     CartViewModel(

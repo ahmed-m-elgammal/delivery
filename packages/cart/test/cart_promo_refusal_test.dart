@@ -65,16 +65,19 @@ void main() {
     });
   }
 
-  test('a refusal that is not about the promo keeps the code applied', () async {
-    final vm = await _viewModel('place_order:vendor_closed');
-    await vm.applyPromo('MARKETAK50');
-    expect(vm.appliedPromo, isNotNull);
+  test(
+    'a refusal that is not about the promo keeps the code applied',
+    () async {
+      final vm = await _viewModel('place_order:vendor_closed');
+      await vm.applyPromo('MARKETAK50');
+      expect(vm.appliedPromo, isNotNull);
 
-    await vm.placeOrder();
+      await vm.placeOrder();
 
-    expect(vm.placementFailed, isTrue);
-    expect(vm.appliedPromo, isNotNull);
-    expect(vm.promoInvalid, isFalse);
-    vm.dispose();
-  });
+      expect(vm.placementFailed, isTrue);
+      expect(vm.appliedPromo, isNotNull);
+      expect(vm.promoInvalid, isFalse);
+      vm.dispose();
+    },
+  );
 }

@@ -17,14 +17,17 @@ void main() {
     expect(looksLikeAnAddress('©©©'), isFalse);
   });
 
-  test('short real addresses are kept, which is why the rule counts letters', () {
-    expect(looksLikeAnAddress('ش 9'), isTrue);
-    expect(looksLikeAnAddress('بيت 4'), isTrue);
-    expect(looksLikeAnAddress('Villa 7'), isTrue);
-    expect(looksLikeAnAddress('ش ٢٥'), isTrue);
-    expect(looksLikeAnAddress('12 Nile street'), isTrue);
-    expect(looksLikeAnAddress('  12 Nile street  '), isTrue);
-  });
+  test(
+    'short real addresses are kept, which is why the rule counts letters',
+    () {
+      expect(looksLikeAnAddress('ش 9'), isTrue);
+      expect(looksLikeAnAddress('بيت 4'), isTrue);
+      expect(looksLikeAnAddress('Villa 7'), isTrue);
+      expect(looksLikeAnAddress('ش ٢٥'), isTrue);
+      expect(looksLikeAnAddress('12 Nile street'), isTrue);
+      expect(looksLikeAnAddress('  12 Nile street  '), isTrue);
+    },
+  );
 
   test('the length limit is the database one', () {
     expect(looksLikeAnAddress('x' * 200), isTrue);

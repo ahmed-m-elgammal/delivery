@@ -50,7 +50,9 @@ void main() {
 
     expect(
       vm.summary.totalPiasters,
-      vm.summary.itemsTotalPiasters! + vm.summary.deliveryPiasters! - vm.summary.discountPiasters,
+      vm.summary.itemsTotalPiasters! +
+          vm.summary.deliveryPiasters! -
+          vm.summary.discountPiasters,
     );
     expect(vm.summary.itemsTotalPiasters, 9500);
     expect(vm.summary.deliveryPiasters, 1500);
@@ -76,7 +78,9 @@ void main() {
     expect(vm.summary.itemsTotalPiasters, lineSum);
     expect(
       vm.summary.totalPiasters,
-      vm.summary.itemsTotalPiasters! + vm.summary.deliveryPiasters! - vm.summary.discountPiasters,
+      vm.summary.itemsTotalPiasters! +
+          vm.summary.deliveryPiasters! -
+          vm.summary.discountPiasters,
     );
   });
 }

@@ -4,6 +4,7 @@ import 'package:catalog/catalog_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'cart_quote_fake.dart';
+
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
@@ -138,26 +139,29 @@ CartViewModel _viewModel(
 );
 
 void main() {
-  test('a refresh follows the menu: a new price lands, a gone line drops', () async {
-    final cart = _cart();
-    final menu = _Menu([
-      _priced(_shawarma, 10500),
-      _priced(_falafel, 5000, soldOut: true),
-    ]);
-    final vm = _viewModel(cart, menu);
+  test(
+    'a refresh follows the menu: a new price lands, a gone line drops',
+    () async {
+      final cart = _cart();
+      final menu = _Menu([
+        _priced(_shawarma, 10500),
+        _priced(_falafel, 5000, soldOut: true),
+      ]);
+      final vm = _viewModel(cart, menu);
 
-    await vm.refreshParts();
+      await vm.refreshParts();
 
-    await pumpEventQueue();
+      await pumpEventQueue();
 
-    expect(menu.fetches, 1);
-    expect(vm.parts.single.lines.length, 1);
-    expect(vm.parts.single.lines.single.product.pricePiasters, 10500);
-    expect(vm.summary.itemsTotalPiasters, 21000);
-    expect(vm.linesChanged, isTrue);
-    expect(vm.refreshing, isFalse);
-    vm.dispose();
-  });
+      expect(menu.fetches, 1);
+      expect(vm.parts.single.lines.length, 1);
+      expect(vm.parts.single.lines.single.product.pricePiasters, 10500);
+      expect(vm.summary.itemsTotalPiasters, 21000);
+      expect(vm.linesChanged, isTrue);
+      expect(vm.refreshing, isFalse);
+      vm.dispose();
+    },
+  );
 
   test('the cart is read once when it opens, not on every build', () async {
     final cart = _cart();

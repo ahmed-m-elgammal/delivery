@@ -22,7 +22,9 @@ void main() {
     ),
   );
 
-  testWidgets('the area the backend named is under the address', (tester) async {
+  testWidgets('the area the backend named is under the address', (
+    tester,
+  ) async {
     await pump(tester, 'Arish, North Sinai');
     expect(find.text('12 Assiut St'), findsOneWidget);
     expect(find.text('Arish, North Sinai'), findsOneWidget);

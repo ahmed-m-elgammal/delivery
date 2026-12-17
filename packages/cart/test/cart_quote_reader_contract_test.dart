@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:cart/src/presentation/cart_quote_reader.dart';
@@ -89,16 +88,19 @@ void main() {
     expect(changed, greaterThan(0), reason: 'the screen is told to redraw');
   });
 
-  test('an emptied cart drops the quote instead of keeping a stale fee', () async {
-    final quote = reader(_Server(cartQuotePayload));
-    await quote.read(_cart, Fulfilment.delivery);
-    expect(quote.feePiasters, 3125);
+  test(
+    'an emptied cart drops the quote instead of keeping a stale fee',
+    () async {
+      final quote = reader(_Server(cartQuotePayload));
+      await quote.read(_cart, Fulfilment.delivery);
+      expect(quote.feePiasters, 3125);
 
-    await quote.read(const [], Fulfilment.delivery);
+      await quote.read(const [], Fulfilment.delivery);
 
-    expect(quote.feePiasters, isNull);
-    expect(quote.totalPiasters, isNull);
-  });
+      expect(quote.feePiasters, isNull);
+      expect(quote.totalPiasters, isNull);
+    },
+  );
 
   test('a body without the fields the cart reads is a zero fee, which is why '
       'the recorded quote is pinned', () async {

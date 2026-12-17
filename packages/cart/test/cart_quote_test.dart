@@ -102,23 +102,26 @@ void main() {
     vm.dispose();
   });
 
-  test('a build with no quote source prices nothing and places nothing', () async {
-    final orders = _CountingOrders();
-    final vm = CartViewModel(
-      cartRepository: InMemoryCartRepository.fixture(),
-      promoRepository: const FakePromoRepository(),
-      ordersRepository: orders,
-    );
+  test(
+    'a build with no quote source prices nothing and places nothing',
+    () async {
+      final orders = _CountingOrders();
+      final vm = CartViewModel(
+        cartRepository: InMemoryCartRepository.fixture(),
+        promoRepository: const FakePromoRepository(),
+        ordersRepository: orders,
+      );
 
-    expect(vm.quoteReading, isFalse);
-    // no quote, no total: the screen shows no number rather than the vendor
-    // card's base fee, which is only the whole fee in flat mode
-    expect(vm.summary.deliveryPiasters, isNull);
-    expect(vm.summary.totalPiasters, isNull);
-    await vm.placeOrder();
-    expect(orders.placements, 0);
-    vm.dispose();
-  });
+      expect(vm.quoteReading, isFalse);
+      // no quote, no total: the screen shows no number rather than the vendor
+      // card's base fee, which is only the whole fee in flat mode
+      expect(vm.summary.deliveryPiasters, isNull);
+      expect(vm.summary.totalPiasters, isNull);
+      await vm.placeOrder();
+      expect(orders.placements, 0);
+      vm.dispose();
+    },
+  );
 
   test('the quote carries what the server charged for each line, and the cart '
       'shows it', () async {
