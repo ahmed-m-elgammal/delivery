@@ -6,6 +6,7 @@ name: production dump restore reason
 # Nothing here touches the production database: it downloads an object and
 # restores it locally.
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - .github/workflows/prod-restore-reason.yml
