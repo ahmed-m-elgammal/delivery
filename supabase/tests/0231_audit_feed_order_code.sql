@@ -21,6 +21,12 @@ insert into users (id, auth_provider, profile_complete, display_name, email) val
 insert into user_roles (user_id, role, status) values
   ('fe310000-0000-4000-8000-000000000001', 'admin', 'approved');
 
+-- the order the audit row is about, with a number 0134 prints with its leading
+-- zeros: order 123 is 'MK-000123'. Without a row here the code is null for
+-- everybody, and every assertion below would pass with the gate removed.
+insert into orders (id, customer_id, order_no) values
+  ('fe310000-0000-4000-8000-00000000000a', 'fe310000-0000-4000-8000-000000000002', 123);
+
 insert into audit_log (actor_id, action, table_name, row_id, diff) values
   ('fe310000-0000-4000-8000-000000000001', 'admin_cancel_order', 'orders', 'fe31-order',
    jsonb_build_object('order_id', 'fe310000-0000-4000-8000-00000000000a'));
@@ -34,10 +40,12 @@ select t_assert(exists (select 1 from audit_feed
   where action = 'admin_cancel_order' and row_id = 'fe31-order'),
   'an admin reads the feed, order_code column included');
 
--- the code column is present and is the server's answer, not the client's:
--- no order carries that id here, so the server answers null rather than raising
-select t_assert((select order_code from audit_feed where row_id = 'fe31-order') is null,
-  'the code column answers instead of raising');
+-- the code column is the server's own answer for a row that exists: the
+-- admin's read resolves the order behind the audit row, printed by 0134's rule
+-- ('MK-' plus order_no padded to six). A null here would also be what a broken
+-- gate answers, which is why the order above is inserted.
+select t_assert((select order_code from audit_feed where row_id = 'fe31-order') = 'MK-000123',
+  'an admin reads the code of the order the audit row is about');
 
 select t_assert(has_function_privilege('authenticated', 'audit_order_code(uuid)', 'execute'),
   'a signed-in client may call the admin-gated door');
@@ -49,7 +57,7 @@ select t_assert(not has_function_privilege('anon', 'audit_order_code(uuid)', 'ex
 -- a non-admin: the door answers no code, and the view hands over no rows
 select set_config('request.jwt.claims', '{"sub":"fe310000-0000-4000-8000-000000000002"}', false);
 select t_assert(audit_order_code('fe310000-0000-4000-8000-00000000000a') is null,
-  'a non-admin gets no order code');
+  'a non-admin gets no code for the same order the admin just read');
 select t_assert(not exists (select 1 from audit_feed),
   'a non-admin still reads nothing through the feed');
 reset role;
