@@ -74,7 +74,6 @@ class CheckoutBottomBar extends StatelessWidget {
             needsAddress: viewModel.needsAddress,
             needsProfile: viewModel.needsProfile,
             canFixProfile: canFixProfile,
-            pricingFailed: viewModel.quoteFailed,
             onPlaceOrder: onPlaceOrder,
             onAddAddress: onAddAddress,
             onOpenProfileGate: onOpenProfileGate,

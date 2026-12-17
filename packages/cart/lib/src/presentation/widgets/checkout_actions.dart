@@ -24,7 +24,6 @@ class CheckoutActions extends StatelessWidget {
     required this.needsAddress,
     required this.needsProfile,
     required this.canFixProfile,
-    required this.pricingFailed,
     required this.onPlaceOrder,
     required this.onAddAddress,
     required this.onOpenProfileGate,
@@ -60,9 +59,6 @@ class CheckoutActions extends StatelessWidget {
   /// The build has a backend, so the address and profile screens can open.
   final bool canFixProfile;
 
-  /// The last price read failed; the button says why it is waiting.
-  final bool pricingFailed;
-
   final VoidCallback onPlaceOrder;
   final VoidCallback onAddAddress;
   final VoidCallback onOpenProfileGate;
@@ -91,14 +87,6 @@ class CheckoutActions extends StatelessWidget {
             l10n.cartLinesUpdated,
             textAlign: TextAlign.center,
             style: small?.copyWith(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        if (!refreshing && total == null) ...[
-          Text(
-            l10n.pricingFailed,
-            textAlign: TextAlign.center,
-            style: small?.copyWith(color: AppColors.error),
           ),
           const SizedBox(height: AppSpacing.md),
         ],
