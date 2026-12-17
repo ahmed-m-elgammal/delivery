@@ -43,6 +43,14 @@ jobs:
           fi
           echo "reading the production project"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: the direct host, when the variable is not set
+        # SUPABASE_PROD_DB_HOST is optional; without it psql would look for a
+        # local socket and read nothing. The pooler host follows from the
+        # project reference, which is how tools/db_schema_audit.sh gets there.
+        run: |
+          if [ -z "${PGHOST:-}" ]; then
+            echo "PGHOST=db.${REF}.supabase.co" >> "$GITHUB_ENV"
+          fi
       - name: ledger, push setting, push rows (read only)
         run: |
           set -o pipefail
