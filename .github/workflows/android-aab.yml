@@ -143,6 +143,11 @@ jobs:
           fi
 
       - name: read the versionCode, and refuse one that was already built
+        env:
+          # The highest versionCode Play has actually accepted. Ali sets it when
+          # he uploads, and it is the only ceiling Play itself enforces. Unset is
+          # handled below rather than treated as no ceiling.
+          PLAY_UPLOADED_CODE: ${{ vars.PLAY_UPLOADED_CODE }}
         run: |
           V="$(sed -n 's/^version:[[:space:]]*//p' app/pubspec.yaml | head -1 | tr -d '[:space:]')"
           case "$V" in
@@ -164,13 +169,33 @@ jobs:
             exit 1
           fi
           HIGH="$(printf '%s\n' "$LEDGER" | tail -1)"
-          if [ -n "$HIGH" ] && [ "$CODE" -le "$HIGH" ]; then
+          # What the ceiling is made of matters more than the number. Play
+          # enforces the highest code it has accepted; the tag ledger records
+          # what we built, and some of those builds were never uploaded. So
+          # PLAY_UPLOADED_CODE wins when it is set, and when it is not the ledger
+          # is used with the absence stated twice - a warning annotation and a
+          # line in the summary - rather than quietly.
+          CEILING=""
+          CEILING_SOURCE=""
+          case "${PLAY_UPLOADED_CODE:-}" in
+            ''|*[!0-9]*) ;;
+            *) CEILING="$PLAY_UPLOADED_CODE"; CEILING_SOURCE="PLAY_UPLOADED_CODE, the highest code Play has accepted" ;;
+          esac
+          if [ -z "$CEILING" ]; then
+            CEILING="$HIGH"
+            CEILING_SOURCE="the tag ledger, which records builds and not uploads"
+            if [ -n "$CEILING" ]; then
+              echo "::warning::PLAY_UPLOADED_CODE is not set, so this run compares against the highest code the repository ever built ($CEILING). Some of those builds were never uploaded to Play. Set the repository variable PLAY_UPLOADED_CODE to the highest code Play has actually accepted, and this check compares against what Play enforces."
+            fi
+          fi
+          echo "versionCode ceiling: ${CEILING:-none} (from $CEILING_SOURCE)" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$CEILING" ] && [ "$CODE" -le "$CEILING" ]; then
             if [ "$ALLOW_LOWER_CODE" = "true" ]; then
               # A named, visible act: the input is on the dispatch record, unlike
               # a marker buried in a commit message.
-              echo "::warning::versionCode $CODE is below the highest one built ($HIGH). Building it because allow_lower_code was ticked on this run; that is only safe when Play has never accepted an upload carrying a higher code."
+              echo "::warning::versionCode $CODE is at or below the ceiling ($CEILING, from $CEILING_SOURCE). Building it because allow_lower_code was ticked on this run; that is only safe when Play has never accepted an upload carrying a higher code."
             else
-              echo "::error::versionCode $CODE is not above the highest one built ($HIGH). Play only accepts a higher number. If that higher number was never uploaded, dispatch this run with allow_lower_code=true and say why."
+              echo "::error::versionCode $CODE is not above the ceiling ($CEILING, from $CEILING_SOURCE). Play only accepts a number it has not seen. If the higher one was never uploaded, dispatch this run with allow_lower_code=true and say why in the run title."
               exit 1
             fi
           fi
