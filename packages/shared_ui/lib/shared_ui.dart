@@ -13,6 +13,7 @@ export 'src/widgets/app_contact_actions.dart';
 export 'src/widgets/app_content_width.dart';
 export 'src/widgets/app_card.dart';
 export 'src/widgets/app_chip.dart';
+export 'src/widgets/app_chip_row.dart';
 export 'src/widgets/app_dialog.dart';
 export 'src/widgets/app_empty_state.dart';
 export 'src/widgets/app_error_state.dart';

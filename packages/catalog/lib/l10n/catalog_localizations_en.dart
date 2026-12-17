@@ -194,15 +194,22 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get searchPromptTitle => 'Search for any dish';
 
   @override
-  String get searchPromptMessage =>
-      'Type a dish or a vendor name, in English or Arabic.';
+  String get searchPromptMessage => 'Type a name or pick a category.';
+
+  @override
+  String get searchPromptWithoutCategories => 'Type a dish or shop name.';
+
+  @override
+  String get searchTypeAction => 'Type a search';
+
+  @override
+  String get searchAgain => 'Search again';
 
   @override
   String get searchNoResultsTitle => 'Nothing found';
 
   @override
-  String get searchNoResultsMessage =>
-      'Try another word, or turn off Open now.';
+  String get searchNoResultsMessage => 'Try another word or turn off Open now.';
 
   @override
   String get searchErrorTitle => 'Search is not working right now';

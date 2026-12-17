@@ -247,15 +247,18 @@
   "@searchPromptTitle": {
     "description": "Dish search screen."
   },
-  "searchPromptMessage": "Type a dish or a vendor name, in English or Arabic.",
+  "searchPromptMessage": "Type a name or pick a category.",
   "@searchPromptMessage": {
     "description": "Dish search screen."
   },
+  "searchPromptWithoutCategories": "Type a dish or shop name.",
+  "searchTypeAction": "Type a search",
+  "searchAgain": "Search again",
   "searchNoResultsTitle": "Nothing found",
   "@searchNoResultsTitle": {
     "description": "Dish search screen."
   },
-  "searchNoResultsMessage": "Try another word, or turn off Open now.",
+  "searchNoResultsMessage": "Try another word or turn off Open now.",
   "@searchNoResultsMessage": {
     "description": "Dish search screen."
   },

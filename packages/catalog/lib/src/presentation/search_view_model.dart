@@ -6,17 +6,26 @@ import 'package:flutter/foundation.dart';
 import '../domain/dish_hit.dart';
 import '../domain/dish_hit_group.dart';
 import '../domain/dish_search_repository.dart';
+import '../domain/search_category.dart';
+import '../domain/vendor.dart';
 
 /// Search state: the typed text, the open now switch and the results.
 /// Typing waits a moment before it asks, and an answer to an older query
 /// never replaces a newer one.
 class SearchViewModel extends ChangeNotifier {
-  SearchViewModel({required this.repository, this.delay = AppDuration.medium});
+  SearchViewModel({
+    required this.repository,
+    this.vendors = const [],
+    this.delay = AppDuration.medium,
+  });
 
   final DishSearchRepository repository;
   final Duration delay;
+  final List<Vendor> vendors;
 
   String _query = '';
+  String? _selectedCategory;
+  final _categories = <(String, bool), List<SearchCategory>>{};
   bool _openOnly = false;
   List<DishHit> _results = const [];
   List<DishHitGroup> _groups = const [];
@@ -40,7 +49,26 @@ class SearchViewModel extends ChangeNotifier {
   /// Fewer than two letters is the prompt state: nothing is asked.
   bool get hasQuery => _query.trim().length >= 2;
 
+  String? get selectedCategory => _selectedCategory;
+
+  List<SearchCategory> categories(String languageCode) => hasQuery || _loading
+      ? const []
+      : _categories.putIfAbsent(
+          (languageCode, _openOnly),
+          () => SearchCategory.fromVendors(
+            vendors,
+            languageCode,
+            openOnly: _openOnly,
+          ),
+        );
+
+  void toggleCategory(String key) {
+    _selectedCategory = _selectedCategory == key ? null : key;
+    _emit();
+  }
+
   void setQuery(String text) {
+    _selectedCategory = null;
     _query = text;
     _schedule();
   }
@@ -48,6 +76,7 @@ class SearchViewModel extends ChangeNotifier {
   void setOpenOnly(bool value) {
     if (_openOnly == value) return;
     _openOnly = value;
+    _selectedCategory = null;
     _schedule(immediately: true);
   }
 

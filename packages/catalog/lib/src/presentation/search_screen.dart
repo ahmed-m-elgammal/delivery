@@ -1,14 +1,19 @@
 import 'package:core/core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
+import '../domain/cart_repository.dart';
 import '../domain/dish_hit.dart';
 import '../domain/dish_hit_group.dart';
 import '../domain/dish_search_repository.dart';
+import '../domain/search_category.dart';
+import '../domain/vendor.dart';
 import 'search_view_model.dart';
 import 'widgets/dish_hit_tile.dart';
 import 'widgets/search_vendor_header.dart';
+import 'widgets/vendor_card.dart';
 
 /// Dish search (Ali 60936075): type a dish or a vendor name in English or
 /// Arabic, see dish, price, vendor and open or closed, tap to open that
@@ -17,12 +22,20 @@ class SearchScreen extends StatefulWidget {
   const SearchScreen({
     required this.repository,
     required this.onOpenVendor,
+    this.vendors = const [],
+    this.cart,
+    this.onViewCart,
     this.viewModel,
     super.key,
   });
 
   final DishSearchRepository repository;
   final void Function(String vendorId) onOpenVendor;
+
+  /// The loaded catalogue that fed Home, before any Home category filter.
+  final List<Vendor> vendors;
+  final ValueListenable<CartSnapshot>? cart;
+  final VoidCallback? onViewCart;
 
   /// Test hook; null creates the default view model.
   final SearchViewModel? viewModel;
@@ -33,74 +46,151 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   late final SearchViewModel _vm =
-      widget.viewModel ?? SearchViewModel(repository: widget.repository);
+      widget.viewModel ??
+      SearchViewModel(repository: widget.repository, vendors: widget.vendors);
+  late final _queryField = TextEditingController(text: _vm.query);
+  final _queryFocus = FocusNode();
 
   @override
   void dispose() {
-    _vm.dispose();
+    _queryField.dispose();
+    _queryFocus.dispose();
+    if (widget.viewModel == null) _vm.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
+    final language = Localizations.localeOf(context).languageCode;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.searchTitle)),
+      appBar: AppAppBar(
+        title: l10n.searchTitle,
+        actions: [
+          if (widget.onViewCart != null)
+            AppCartButton.listening(
+              source: widget.cart,
+              countOf: (snapshot) => snapshot.itemCount,
+              onTap: widget.onViewCart,
+              tooltip: l10n.viewCart,
+              foreground: AppColors.textPrimary,
+              iconSize: AppIconSize.headerAction,
+            ),
+        ],
+      ),
       body: AppContentWidth(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: ListenableBuilder(
             listenable: _vm,
-            builder: (context, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppTextField(
-                  label: l10n.searchDishesHint,
-                  onChanged: _vm.setQuery,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppChip(
-                  label: l10n.searchOpenNow,
-                  selected: _vm.openOnly,
-                  onSelected: _vm.setOpenOnly,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Expanded(child: _body(l10n)),
-              ],
-            ),
+            builder: (context, _) {
+              final categories = _vm.categories(language);
+              final selected = categories.indexWhere(
+                (category) => category.key == _vm.selectedCategory,
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppTextField(
+                    label: l10n.searchDishesHint,
+                    controller: _queryField,
+                    focusNode: _queryFocus,
+                    onChanged: _vm.setQuery,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppChip(
+                    label: l10n.searchOpenNow,
+                    selected: _vm.openOnly,
+                    onSelected: _vm.setOpenOnly,
+                  ),
+                  if (categories.isNotEmpty)
+                    AppChipRow(
+                      labels: [
+                        for (final category in categories) category.label,
+                      ],
+                      selectedIndex: selected < 0 ? null : selected,
+                      onSelected: (index) {
+                        _queryFocus.unfocus();
+                        if (_queryField.text.isNotEmpty) {
+                          _queryField.clear();
+                          _vm.setQuery('');
+                        }
+                        _vm.toggleCategory(categories[index].key);
+                      },
+                    ),
+                  const SizedBox(height: AppSpacing.md),
+                  Expanded(
+                    child: _body(
+                      l10n,
+                      selected < 0 ? null : categories[selected],
+                      hasCategories: categories.isNotEmpty,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _body(CatalogLocalizations l10n) {
-    if (!_vm.hasQuery) {
-      return AppEmptyState(
-        title: l10n.searchPromptTitle,
-        message: l10n.searchPromptMessage,
-      );
-    }
-    if (_vm.failed) {
-      return AppEmptyState(
-        title: l10n.searchErrorTitle,
-        art: AppStateArt.error,
-        message: l10n.searchErrorMessage,
-        actionLabel: l10n.searchRetry,
-        onAction: _vm.retry,
-      );
-    }
+  Widget _body(
+    CatalogLocalizations l10n,
+    SearchCategory? category, {
+    required bool hasCategories,
+  }) {
     if (_vm.loading && _vm.results.isEmpty) {
       return const Center(child: AppSpinner());
     }
-    if (_vm.results.isEmpty) {
+    if (_vm.failed) {
+      return AppErrorState(
+        message: l10n.searchErrorTitle,
+        detail: l10n.searchErrorMessage,
+        retryLabel: l10n.searchRetry,
+        onRetry: _vm.retry,
+      );
+    }
+    if (category != null) return _categoryResults(category);
+    if (!_vm.hasQuery || _vm.results.isEmpty) {
+      final noMatches = _vm.hasQuery;
       return AppEmptyState(
-        title: l10n.searchNoResultsTitle,
-        message: l10n.searchNoResultsMessage,
+        icon: Icons.search_rounded,
+        title: noMatches ? l10n.searchNoResultsTitle : l10n.searchPromptTitle,
+        message: noMatches
+            ? l10n.searchNoResultsMessage
+            : hasCategories
+            ? l10n.searchPromptMessage
+            : l10n.searchPromptWithoutCategories,
+        actionLabel: noMatches ? l10n.searchAgain : l10n.searchTypeAction,
+        primaryAction: true,
+        onAction: () {
+          if (noMatches) {
+            _queryField.clear();
+            _vm.setQuery('');
+          }
+          _queryFocus.requestFocus();
+        },
       );
     }
     return _results(_vm.groups);
   }
+
+  Widget _categoryResults(SearchCategory category) => ListView.builder(
+    key: ValueKey(category.key),
+    padding: EdgeInsets.zero,
+    itemCount: category.vendors.length,
+    itemBuilder: (_, index) {
+      final vendor = category.vendors[index];
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: VendorCard(
+          vendor: vendor,
+          onTap: () => widget.onOpenVendor(vendor.id),
+        ),
+      );
+    },
+  );
 
   /// The results by vendor: one header per vendor with its state, then its
   /// dishes. A dish at a closed vendor stays visible and cannot be opened.

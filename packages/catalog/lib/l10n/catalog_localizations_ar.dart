@@ -196,14 +196,22 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get searchPromptTitle => 'ابحث عن أي طبق';
 
   @override
-  String get searchPromptMessage =>
-      'اكتب اسم طبق أو مطعم بالعربية أو الإنجليزية.';
+  String get searchPromptMessage => 'اكتب اسم طبق أو محل، أو دوس على قسم فوق.';
 
   @override
-  String get searchNoResultsTitle => 'لا توجد نتائج';
+  String get searchPromptWithoutCategories => 'اكتب اسم طبق أو محل.';
 
   @override
-  String get searchNoResultsMessage => 'جرّب كلمة أخرى، أو أوقف «مفتوح الآن».';
+  String get searchTypeAction => 'اكتب هنا';
+
+  @override
+  String get searchAgain => 'بحث جديد';
+
+  @override
+  String get searchNoResultsTitle => 'مفيش نتائج';
+
+  @override
+  String get searchNoResultsMessage => 'جرّب كلمة تانية، أو اقفل «مفتوح الآن».';
 
   @override
   String get searchErrorTitle => 'البحث لا يعمل الآن';

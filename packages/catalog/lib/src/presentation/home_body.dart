@@ -39,6 +39,7 @@ class HomeBody extends StatelessWidget {
     this.itemPricing,
     this.customerPoint,
     this.mapCreditText,
+    this.mapTilesUrl = MapEndpoints.tilesUrl,
   });
 
   final HomeViewModel vm;
@@ -81,12 +82,16 @@ class HomeBody extends StatelessWidget {
   /// offered at all: a map without its licence line is not one we may draw, and
   /// a toggle that opens nothing is worse than no toggle.
   final String? mapCreditText;
+  final String mapTilesUrl;
 
   void _openSearch(BuildContext context) {
     Navigator.of(context).push(
       AppPageRoute<void>(
         builder: (_) => SearchScreen(
           repository: dishSearchRepository!,
+          vendors: vm.searchVendors,
+          cart: cartRepository?.cart,
+          onViewCart: onViewCart,
           onOpenVendor: (id) => _openVendor(context, id),
         ),
       ),
@@ -147,11 +152,25 @@ class HomeBody extends StatelessWidget {
       children: [
         _list(context, l10n, data),
         if (vm.mapOpened && mapCreditText != null)
-          VendorMapBody(
-            repository: repository,
-            creditText: mapCreditText!,
-            customerPoint: customerPoint,
-            onOpenVendor: (id) => _openVendor(context, id),
+          Column(
+            children: [
+              AppContentWidth(
+                fillHeight: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: _header(context, data),
+                ),
+              ),
+              Expanded(
+                child: VendorMapBody(
+                  repository: repository,
+                  creditText: mapCreditText!,
+                  tilesUrl: mapTilesUrl,
+                  customerPoint: customerPoint,
+                  onOpenVendor: (id) => _openVendor(context, id),
+                ),
+              ),
+            ],
           )
         else
           const SizedBox.shrink(),
@@ -159,8 +178,19 @@ class HomeBody extends StatelessWidget {
     );
   }
 
+  Widget _header(BuildContext context, HomeData data) => HomeHeader(
+    address:
+        vm.addressLine ??
+        data.address(Localizations.localeOf(context).languageCode),
+    cartItemCount: data.cartItemCount,
+    cart: cartRepository?.cart,
+    onCartTap: onViewCart,
+    onAddressTap: vm.canChangeAddress ? () => vm.changeAddress() : null,
+    showMap: vm.showMap,
+    onToggleMap: mapCreditText == null ? null : vm.toggleMap,
+  );
+
   Widget _list(BuildContext context, CatalogLocalizations l10n, HomeData data) {
-    final languageCode = Localizations.localeOf(context).languageCode;
     // CustomScrollView + a lazy SliverList for the vendor section:
     // cards build on scroll, not eagerly (perf audit finding 3).
     // AppContentWidth caps the column on tablets (Ali 52780749).
@@ -181,22 +211,7 @@ class HomeBody extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    HomeHeader(
-                      // the saved address when the shell read one, else
-                      // whatever the home data carries
-                      address: vm.addressLine ?? data.address(languageCode),
-                      cartItemCount: data.cartItemCount,
-                      cart: cartRepository?.cart,
-                      onCartTap: onViewCart,
-                      // the header is the address selector (Ali 84150019)
-                      onAddressTap: vm.canChangeAddress
-                          ? () => vm.changeAddress()
-                          : null,
-                      showMap: vm.showMap,
-                      // the map is a view of the same vendors, not a second
-                      // destination: the toggle swaps the list for the pins
-                      onToggleMap: mapCreditText == null ? null : vm.toggleMap,
-                    ),
+                    _header(context, data),
                     const SizedBox(height: AppSpacing.md),
                     HomeSearchBar(
                       onTap: dishSearchRepository == null

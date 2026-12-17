@@ -173,6 +173,9 @@
   "@emptyOrdersMessage": {
     "description": "Orders empty state message"
   },
+  "filteredEmptyTitle": "No matching orders",
+  "filteredEmptyMessage": "Try a different filter.",
+  "filteredEmptyAction": "Show all orders",
   "emptyOrdersAction": "Make your first order",
   "@emptyOrdersAction": {
     "description": "Orders empty state action, routes to home"

@@ -5,6 +5,7 @@ import 'package:core/core.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/home_category.dart';
 import '../domain/home_data.dart';
+import '../domain/vendor.dart';
 
 /// Home screen state. The view renders this and forwards events; no
 /// business logic or navigation lives in the view.
@@ -92,6 +93,8 @@ class HomeViewModel extends ChangeNotifier {
   /// The home to render: every vendor, or only the chosen tile's vendors.
   /// Null while the first load is in flight.
   HomeData? get data => _all?.filteredTo(_selectedCategory);
+
+  List<Vendor> get searchVendors => _all?.vendors ?? const [];
 
   /// The browse tiles, read from every vendor so choosing one never takes
   /// the other off the screen; a tile with nothing open under it is not

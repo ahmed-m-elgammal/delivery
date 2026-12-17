@@ -157,7 +157,8 @@ screens call.
   together), then Popular near you, New vendors and Open now. Closed vendors are
   dimmed with the time they open.
 - [x] 1.7 Search. **built.** `0078` searches dishes and vendor names in Arabic
-  and English, with an open-now switch and a two letter minimum.
+  and English, with an open-now switch and a two letter minimum. Before the
+  customer types, categories from the loaded catalogue open matching vendors.
 - [x] 1.8 Vendor page. **built.** Cover, name, open or busy pill, prep time, fee,
   call and WhatsApp buttons, address, opening hours, menu sections, the cart bar.
 - [x] 1.9 Product list and details. **built**, and it now includes choices: item
@@ -347,8 +348,9 @@ General
   `docs/design/logo/final`, both listings are written in `docs/app-store/`, and
   no screenshots are taken.
 - [x] 5.24 Cart icon in the browse headers. **built.** Top right of the home
-  header, opposite the address, with the item-count badge; the vendor page keeps
-  its bottom cart bar; checkout and tracking show no icon.
+  header, opposite the address, with the live item-count badge. The same button
+  is available on the home map, search and the vendor cover; the vendor page
+  keeps its bottom cart bar. Checkout and tracking show no icon.
 
 ## Open questions for Ali (answer before the tasks that name them)
 

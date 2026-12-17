@@ -30,6 +30,9 @@
   "orderAgainUnavailable": "مبقاش عندنا اللي كان في الأوردر ده، فمش هينفع تطلبه تاني.",
   "emptyOrdersTitle": "لسه مفيش طلبات",
   "emptyOrdersMessage": "طلباتك هتظهر هنا",
+  "filteredEmptyTitle": "مفيش طلبات مطابقة",
+  "filteredEmptyMessage": "جرّب فلتر تاني.",
+  "filteredEmptyAction": "اعرض كل الطلبات",
   "emptyOrdersAction": "اطلب أول أوردر",
   "moneyAmount": "{amount} {currency}",
   "@moneyAmount": {

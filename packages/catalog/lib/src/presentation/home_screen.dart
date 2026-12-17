@@ -42,6 +42,7 @@ class HomeScreen extends StatefulWidget {
     this.addressPicker,
     this.addressPointLoader,
     this.mapCreditText,
+    this.mapTilesUrl = MapEndpoints.tilesUrl,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -77,7 +78,8 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback? onViewCart;
 
   /// Order again from the Orders tab; the shell refills the cart.
-  final void Function(PastOrderSummary order)? onOrderAgain;
+  final void Function(PastOrderSummary order, VoidCallback openBrowse)?
+  onOrderAgain;
 
   /// Dish search behind the search bar; null leaves the bar inert.
   final DishSearchRepository? dishSearchRepository;
@@ -109,6 +111,9 @@ class HomeScreen extends StatefulWidget {
   /// Null leaves the header without its map toggle, which is what a build with
   /// no map should show.
   final String? mapCreditText;
+
+  /// Uses the configured map archive unless an offline preview supplies one.
+  final String mapTilesUrl;
 
   /// Track action on the in-flight order cards (home and orders
   /// tab); the composition root pushes the tracking screen (tasks
@@ -218,6 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onWhatsApp: widget.onWhatsApp,
                 customerPoint: _vm.customerPoint,
                 mapCreditText: widget.mapCreditText,
+                mapTilesUrl: widget.mapTilesUrl,
               ),
               OrdersBody(
                 repository: widget.ordersRepository,
@@ -225,7 +231,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 onSignIn: widget.onSignIn,
                 onBrowse: () => _vm.selectTab(0),
                 onTrack: widget.onTrackOrder,
-                onOrderAgain: widget.onOrderAgain,
+                onOrderAgain: widget.onOrderAgain == null
+                    ? null
+                    : (order) =>
+                          widget.onOrderAgain!(order, () => _vm.selectTab(0)),
               ),
               if (widget.isGuest)
                 Column(

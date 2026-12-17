@@ -418,8 +418,26 @@ abstract class CatalogLocalizations {
   /// Dish search screen.
   ///
   /// In en, this message translates to:
-  /// **'Type a dish or a vendor name, in English or Arabic.'**
+  /// **'Type a name or pick a category.'**
   String get searchPromptMessage;
+
+  /// No description provided for @searchPromptWithoutCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a dish or shop name.'**
+  String get searchPromptWithoutCategories;
+
+  /// No description provided for @searchTypeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a search'**
+  String get searchTypeAction;
+
+  /// No description provided for @searchAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Search again'**
+  String get searchAgain;
 
   /// Dish search screen.
   ///
@@ -430,7 +448,7 @@ abstract class CatalogLocalizations {
   /// Dish search screen.
   ///
   /// In en, this message translates to:
-  /// **'Try another word, or turn off Open now.'**
+  /// **'Try another word or turn off Open now.'**
   String get searchNoResultsMessage;
 
   /// Dish search screen.
