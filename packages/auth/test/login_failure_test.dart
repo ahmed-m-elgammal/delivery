@@ -202,6 +202,61 @@ void main() {
     );
   }
 
+  // The seam. 700 is where the badge used to stop being flexible and the
+  // spacers came back, so a large text scale could overflow that band where 699
+  // was fine. The switch now sits at 780, which puts these two heights on
+  // opposite sides of it: the short layout at 700 and the roomy one at 780 both
+  // have to hold the longest sentence at a 1.3 scale with the buttons reachable.
+  for (final height in const [700.0, 780.0]) {
+    testWidgets(
+      'the misconfigured sentence fits a 400x${height.toInt()} window at a 1.3 text scale',
+      (tester) async {
+        tester.view.physicalSize = Size(400, height);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final seen = <LoginOutcome>[];
+        final vm = LoginViewModel(
+          gateway: _Gateway(
+            const AuthMisconfigured(
+              code: 'clientConfigurationError',
+              detail: 'DEVELOPER_ERROR',
+            ),
+          ),
+        );
+        await pump(tester, vm, seen);
+        await tester.tap(find.text('Continue with Google'));
+        await tester.pump();
+        await tester.pump();
+
+        // an overflow is thrown as an exception by the framework, so this is
+        // the assertion that the layout fits at this height and scale
+        expect(tester.takeException(), isNull);
+        expect(
+          find.text(
+            "Google sign-in isn't set up for this version of the app. "
+            'Please update the app and try again.',
+          ),
+          findsOneWidget,
+        );
+        final screen = tester.getSize(find.byType(Scaffold));
+        for (final label in [
+          'Continue with Google',
+          'Continue with Apple',
+          'Explore as guest',
+        ]) {
+          final box = tester.getRect(find.text(label));
+          expect(
+            box.bottom,
+            lessThanOrEqualTo(screen.height),
+            reason: '$label ends below the window',
+          );
+        }
+      },
+    );
+  }
+
   testWidgets('a failure that never reached the server names the connection', (
     tester,
   ) async {

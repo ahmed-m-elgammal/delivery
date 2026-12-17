@@ -16,6 +16,20 @@ import 'widgets/terms_footer.dart';
 /// 52207415) - brand badge, taglines, Apple and Google pills, guest link and the
 /// legal footer over the floating-icon gradient. Built from shared_ui
 /// components; state lives in [LoginViewModel].
+/// The window height at which the login screen stops treating itself as short.
+///
+/// The badge is flexible below it and fixed above it, so this is the one height
+/// where a fixed badge has to fit next to the spacers: it needs slack, not just
+/// a few pixels more than the small-phone case.
+const double _roomyHeight = 780;
+
+/// The smallest the badge is allowed to get before it stops shrinking.
+///
+/// The badge block is 92 * 1.4 tall plus the app name under it, so this is a
+/// little over half its natural height: readable, and still the first thing to
+/// give way when the column runs out of room.
+const double _badgeMinHeight = 96;
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
@@ -70,7 +84,12 @@ class _LoginScreenState extends State<LoginScreen> {
     // up the decorative breathing room before it gives up anything the person
     // has to tap. The badge and the taglines are decoration; the two buttons and
     // the guest link are the screen's job. A tall window is unchanged.
-    final roomy = MediaQuery.sizeOf(context).height >= 700;
+    //
+    // 780 rather than 700: the switch is where the badge stops being flexible
+    // and the spacers come back, so it has to sit at a height with slack left
+    // over. At 700 with a 1.3 text scale the longest failure sentence had
+    // nothing left to give and that band overflowed where 699 was fine.
+    final roomy = MediaQuery.sizeOf(context).height >= _roomyHeight;
     final gap = roomy ? AppSpacing.md : AppSpacing.sm;
     final footGap = roomy ? AppSpacing.lg : AppSpacing.sm;
     return Scaffold(
@@ -95,9 +114,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       _BadgeWithSparkles(appName: l10n.appName)
                     else
                       Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: _BadgeWithSparkles(appName: l10n.appName),
+                        // Floored: with no minimum the badge shrank to a sliver
+                        // on a small phone with large accessibility text - about
+                        // a quarter of its size at a 1.5 scale - so the app's own
+                        // name became unreadable. It still gives way first, it
+                        // just stops at a size a person can read.
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: _badgeMinHeight,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _BadgeWithSparkles(appName: l10n.appName),
+                          ),
                         ),
                       ),
                     SizedBox(height: gap),
