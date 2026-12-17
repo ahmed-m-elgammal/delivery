@@ -27,6 +27,9 @@ jobs:
           CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect" >> "$out"; exit 1; }
           export PGPASSWORD="$SUPABASE_DB_PASSWORD"
           q() { psql "$CONN" -X -At -c "$1" >> "$out" 2>&1; }
+          q "select 'ledger_0162', to_jsonb(m)::text from public._ci_migrations m where filename like '0162%'"
+          q "select 'ledger_0228', to_jsonb(m)::text from public._ci_migrations m where filename like '0228%'"
+          q "select 'ledger_0230', to_jsonb(m)::text from public._ci_migrations m where filename like '0230%'"
           q "select 'newest_migration', coalesce(max(filename),'none') from public._ci_migrations"
           q "select 'migrations_recorded', count(*)::text from public._ci_migrations"
           q "select 'has_lat_lon', (select count(*) from information_schema.columns where table_schema='public' and table_name='addresses' and column_name in ('lat','lon'))::text"
@@ -35,6 +38,10 @@ jobs:
           q "select 'lat_lon_of_points', id::text, lat::text, lon::text from public.addresses where location is not null order by created_at desc limit 3"
           q "select 'lat_lon_of_no_point', id::text, lat::text, lon::text from public.addresses where location is null order by created_at desc limit 3"
           q "select 'lat_lon_nulls', count(*) filter (where lat is null)::text, count(*) filter (where lon is null)::text from public.addresses where location is not null"
+          q "select 'address_column', column_name, data_type, is_generated, is_nullable from information_schema.columns where table_schema='public' and table_name='addresses' and column_name in ('lat','lon') order by column_name"
+          q "select 'parts_delivered_present', (select count(*) from information_schema.columns where table_schema='public' and table_name='orders' and column_name='parts_delivered')::text"
+          q "select 'parts_delivered_resolves', count(*)::text, count(parts_delivered)::text from public.orders"
+          q "select 'deliberately_fake_column', definitely_not_a_column from public.orders limit 1"
           cat "$out"
       - uses: actions/upload-artifact@v4
         if: always()
