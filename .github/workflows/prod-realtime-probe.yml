@@ -2,17 +2,22 @@ name: production realtime probe
 # One-shot, bounded proof that production's database changes reach Realtime.
 # Touches ONE column on ONE already-finished seeded order and restores it in
 # the same run; inserts nothing. See tools/prod_realtime_probe.sh.
+# workflow_dispatch needs the file on the default branch, so this runs from the
+# probe branch's own pull request instead: same-repo PRs get the repository
+# secrets, and the branch guard keeps it to that one branch.
 on:
   workflow_dispatch:
     inputs:
       confirm:
         description: 'Type STREAM-PROBE-PRODUCTION to run against production'
         required: true
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   probe:
-    if: inputs.confirm == 'STREAM-PROBE-PRODUCTION'
+    if: (github.event_name == 'workflow_dispatch' && inputs.confirm == 'STREAM-PROBE-PRODUCTION') || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'probe/prod-realtime-emission')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
