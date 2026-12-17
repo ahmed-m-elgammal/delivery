@@ -23,17 +23,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      PGHOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
-      PGUSER: postgres
-      PGPASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
-      PGDATABASE: postgres
+      # the same resolution the schema audit uses: the direct host is IPv6-only
+      # on newer projects and GitHub runners are IPv4, so tools/supabase_conn.sh
+      # falls back to the pooler
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
       REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
       TEST_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
       - uses: actions/checkout@v4
       - name: nothing is read without the production credentials
         run: |
-          if [ -z "$REF" ] || [ -z "$PGPASSWORD" ]; then
+          if [ -z "$REF" ] || [ -z "$SUPABASE_DB_PASSWORD" ]; then
             echo "::error::nothing read: SUPABASE_PROD_PROJECT_REF or SUPABASE_PROD_DB_PASSWORD is empty"
             exit 1
           fi
@@ -43,20 +45,13 @@ jobs:
           fi
           echo "reading the production project"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
-      - name: the direct host, when the variable is not set
-        # SUPABASE_PROD_DB_HOST is optional; without it psql would look for a
-        # local socket and read nothing. The pooler host follows from the
-        # project reference, which is how tools/db_schema_audit.sh gets there.
-        run: |
-          if [ -z "${PGHOST:-}" ]; then
-            echo "PGHOST=db.${REF}.supabase.co" >> "$GITHUB_ENV"
-          fi
       - name: ledger, push setting, push rows (read only)
         run: |
           set -o pipefail
+          CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect to production"; exit 1; }
           {
             echo "== migration ledger"
-            psql ${PGHOST:+-h "$PGHOST"} -v ON_ERROR_STOP=1 -At \
+            psql "$CONN" -X -v ON_ERROR_STOP=1 -At \
               -c "begin read only" \
               -c "select 'has_ledger', (to_regclass('public._ci_migrations') is not null)::text" \
               -c "select 'has_0175', exists(select 1 from public._ci_migrations where filename like '0175%')::text" \
@@ -64,7 +59,7 @@ jobs:
               -c "select 'addresses_location_nullable', coalesce((select is_nullable from information_schema.columns where table_schema='public' and table_name='addresses' and column_name='location'),'column missing')" \
               -c "commit"
             echo "== push"
-            psql ${PGHOST:+-h "$PGHOST"} -v ON_ERROR_STOP=1 -At \
+            psql "$CONN" -X -v ON_ERROR_STOP=1 -At \
               -c "begin read only" \
               -c "select 'push_function_url', coalesce((select value #>> '{}' from public.settings where key='push_function_url'),'<missing row>')" \
               -c "select 'notifications_total', count(*)::text from public.notifications" \
