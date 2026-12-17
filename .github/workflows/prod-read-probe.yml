@@ -49,6 +49,8 @@ jobs:
         run: |
           set -o pipefail
           CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect to production"; exit 1; }
+          # the export inside the script dies with its subshell, so set it here
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
           {
             echo "== migration ledger"
             psql "$CONN" -X -v ON_ERROR_STOP=1 -At \
