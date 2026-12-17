@@ -21,7 +21,12 @@ import 'widgets/terms_footer.dart';
 /// The badge is flexible below it and fixed above it, so this is the one height
 /// where a fixed badge has to fit next to the spacers: it needs slack, not just
 /// a few pixels more than the small-phone case.
-const double _roomyHeight = 780;
+///
+/// Measured, not estimated: at 780 with a 1.3 text scale and the misconfigured
+/// sentence on screen the roomy layout overflowed by 37 px, so the content is
+/// about 817 and 780 was never enough. 840 leaves room above that and still
+/// keeps an ordinary phone (844 tall) on the roomy side.
+const double _roomyHeight = 840;
 
 /// The box the short layout's badge floor is applied to.
 ///
@@ -91,10 +96,11 @@ class _LoginScreenState extends State<LoginScreen> {
     // has to tap. The badge and the taglines are decoration; the two buttons and
     // the guest link are the screen's job. A tall window is unchanged.
     //
-    // 780 rather than 700: the switch is where the badge stops being flexible
+    // 840 rather than 700: the switch is where the badge stops being flexible
     // and the spacers come back, so it has to sit at a height with slack left
     // over. At 700 with a 1.3 text scale the longest failure sentence had
-    // nothing left to give and that band overflowed where 699 was fine.
+    // nothing left to give and that band overflowed where 699 was fine, and at
+    // 780 the same test showed the roomy layout still 37 px short.
     final roomy = MediaQuery.sizeOf(context).height >= _roomyHeight;
     final gap = roomy ? AppSpacing.md : AppSpacing.sm;
     final footGap = roomy ? AppSpacing.lg : AppSpacing.sm;
@@ -218,10 +224,16 @@ class _LoginScreenState extends State<LoginScreen> {
                           color: AppColors.onPrimary.withValues(alpha: 0.85),
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        Text(
-                          l10n.fastSecureLogin,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.onPrimary.withValues(alpha: 0.85),
+                        // Flexible, not free: at 320 wide with a 1.3 text scale
+                        // this row ran 62 px off the right edge, and the line is
+                        // a reassurance nobody can act on if half of it is gone.
+                        Flexible(
+                          child: Text(
+                            l10n.fastSecureLogin,
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: AppColors.onPrimary.withValues(alpha: 0.85),
+                            ),
                           ),
                         ),
                       ],

@@ -204,10 +204,10 @@ void main() {
 
   // The seam. 700 is where the badge used to stop being flexible and the
   // spacers came back, so a large text scale could overflow that band where 699
-  // was fine. The switch now sits at 780, which puts these two heights on
-  // opposite sides of it: the short layout at 700 and the roomy one at 780 both
-  // have to hold the longest sentence at a 1.3 scale with the buttons reachable.
-  for (final size in const [Size(400, 700), Size(400, 780), Size(320, 780)]) {
+  // was fine. The switch now sits at 840 - measured, because 780 left the roomy
+  // layout 37 px short - so 700 is the short side and 840 the roomy one, at 400
+  // wide and again at 320 where the same sentence wraps taller.
+  for (final size in const [Size(400, 700), Size(400, 840), Size(320, 840)]) {
     testWidgets(
       'the misconfigured sentence fits a ${size.width.toInt()}x${size.height.toInt()} window at a 1.3 text scale',
       (tester) async {
@@ -244,7 +244,7 @@ void main() {
         // has to be at least the floor tall where there is room for it. Without
         // this the two tests would pass with the ConstrainedBox deleted, which
         // is a test that cannot fail for the reason it exists.
-        if (size.height < 780) {
+        if (size.height < 840) {
           final floor = tester.getSize(find.byKey(loginBadgeFloorKey));
           expect(
             floor.height,
