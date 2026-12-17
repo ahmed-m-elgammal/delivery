@@ -259,28 +259,29 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
   const serviceEvent =
     partId && serviceWatch ? (serviceWatch.events.find((e) => e.row.id === partId) ?? null) : null;
   serviceWatch?.stop();
+  // The name says what the leg can actually show. When 33 saw the INSERT the
+  // table demonstrably streams, so this leg adds nothing to the verdict and is
+  // reported as a note; it is a verdict only when 33 is red, which is the case
+  // it was written for.
+  const crossCheck = '33b cross-check: the service role also hears order_parts (RLS bypassed)';
   if (!partId) {
+    ctx.later(crossCheck, `no order was placed, so nothing was written to watch${service.client ? '' : ` (${service.why})`}`);
+  } else if (partEvent) {
     ctx.later(
-      '33b the service role hears order_parts with RLS bypassed',
-      `no order was placed, so nothing was written to watch${service.client ? '' : ` (${service.why})`}`,
+      crossCheck,
+      serviceEvent
+        ? `note, not a verdict: 33 already received the INSERT on an authenticated channel, and the service role heard it too (${service.why})`
+        : `note, not a verdict: 33 received the INSERT on an authenticated channel, so the table streams; nothing arrived here in 60s with a key ${service.why}, which leaves open only whether Realtime accepts that key as the service role - it is read from the management api and is not proved to be a JWT, so this leg may be subscribed as anon and filtered by RLS`,
     );
   } else if (!serviceWatch) {
-    report(
-      '33b the service role hears order_parts with RLS bypassed',
-      !!partEvent,
-      partEvent
-        ? `not needed: 33 received the INSERT on an authenticated channel, so the table streams; no service client to cross-check with (${service.why})`
-        : `no service client (${service.why}) and 33 saw no event either, so neither leg can say why`,
-    );
+    report(crossCheck, false, `no service client (${service.why}) and 33 saw no event either, so neither leg can say why`);
   } else {
     report(
-      '33b the service role hears order_parts with RLS bypassed',
-      !!serviceEvent || !!partEvent,
+      crossCheck,
+      !!serviceEvent,
       serviceEvent
         ? `event ${serviceEvent.type} for part ${String(serviceEvent.row.id).slice(0, 8)} (${service.why}): the table streams, so a silent authenticated channel is the policy, not the publication`
-        : partEvent
-          ? `cross-check heard nothing in 60s with a key ${service.why}; not a failure, because 33 received the INSERT on an authenticated channel and that is the product behaviour. Open question: whether Realtime accepts that key as the service role - it is read from the management api and is not proved to be a JWT, so this leg may be subscribed as anon and filtered by RLS`
-          : `no event in 60s with the service role (${service.why}), and 33 saw nothing either: the table is not streaming at all, so the next move is a Realtime restart on the project`,
+        : `no event in 60s with the service role (${service.why}), and 33 saw nothing either: the table is not streaming at all, so the next move is a Realtime restart on the project`,
     );
   }
   if (!partId) return;
