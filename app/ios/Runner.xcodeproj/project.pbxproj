@@ -304,7 +304,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nBASE=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts\"\nRUN=\"$BASE/firebase-ios-sdk/Crashlytics/run\"\nif [ ! -f \"$RUN\" ]; then\n  for c in \"$BASE\"/*/Crashlytics/run; do\n    if [ -f \"$c\" ]; then RUN=\"$c\"; break; fi\n  done\nfi\nif [ ! -f \"$RUN\" ]; then\n  echo \"error: the Crashlytics run script was not found. Looked for $BASE/firebase-ios-sdk/Crashlytics/run and $BASE/*/Crashlytics/run\" >&2\n  echo \"BUILD_DIR=$BUILD_DIR\" >&2\n  echo \"SourcePackages=$BASE\" >&2\n  if [ -d \"$BASE\" ]; then ls -la \"$BASE\" >&2; else ls -la \"${BUILD_DIR%/Build/*}\" >&2; fi\n  exit 1\nfi\n[ -x \"$RUN\" ] || chmod +x \"$RUN\"\necho \"Crashlytics run script: $RUN\"\n\"$RUN\"\n";
+			shellScript = "set -e\nBASE=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts\"\nRUN=\"\"\nfor d in \"$BASE\" \"$HOME\"/Library/Developer/Xcode/DerivedData/*/SourcePackages/checkouts; do\n  [ -d \"$d\" ] || continue\n  for c in \"$d\"/*/Crashlytics/run; do\n    if [ -f \"$c\" ]; then RUN=\"$c\"; break 2; fi\n  done\ndone\nif [ -z \"$RUN\" ]; then\n  CHECKOUTS=\"$(ls -1 \"$BASE\" 2>/dev/null | paste -sd' ' - || true)\"\n  PROJECTS=\"$(ls -1 \"$HOME/Library/Developer/Xcode/DerivedData\" 2>/dev/null | paste -sd' ' - || true)\"\n  echo \"error: no Crashlytics run script. BUILD_DIR=$BUILD_DIR base=$BASE base_has=[$CHECKOUTS] derived_data_projects=[$PROJECTS]\" >&2\n  exit 1\nfi\n[ -x \"$RUN\" ] || chmod +x \"$RUN\"\necho \"Crashlytics run script: $RUN\"\n\"$RUN\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
