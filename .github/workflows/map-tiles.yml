@@ -93,7 +93,11 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       NAME: ${{ inputs.name || 'arish' }}
-      DAY: ${{ inputs.day || '20261203' }}
+      # Empty means "find the newest build day in the last seven", which is what
+      # the resolve step already does. A hardcoded default date is a date that
+      # expires: Protomaps keeps only recent days, so every run that named no day
+      # started failing at its first step once 20261203 aged out.
+      DAY: ${{ inputs.day || '' }}
       BBOX: ${{ inputs.bbox || '33.5,30.8,34.5,31.4' }}
       MAXZOOM: ${{ inputs.maxzoom || '15' }}
       REFRESH: ${{ inputs.refresh && 'true' || 'false' }}
