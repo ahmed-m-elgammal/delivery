@@ -31,6 +31,8 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
       SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
       CUSTOMER: '24658cdd-ac16-48ba-a726-3c82d5de7556'
+      # krercom60: staff of the Crepe Corner vendor the order goes to
+      VENDOR_USER: 'fd18eacb-935e-4229-ad30-e2d4d4275cbd'
       VENDOR: '594dc6af-ad9e-5fbc-996c-c6faec36f1ae'
     steps:
       - uses: actions/checkout@v4
@@ -81,16 +83,17 @@ jobs:
 
           echo "== stage 3: what the trigger wrote, before the push settles" >> "$out"
           q "select 'notification', n.id::text, n.user_id::text, n.type, coalesce(n.status_code,'-'), coalesce(n.text_key,'-'), n.delivery_state, coalesce(n.sent_at::text,'-'), n.created_at::text from public.notifications n where n.order_id = '$ORDER' order by n.created_at"
-          echo "== stage 4: cancel it, which is a derived-status change the trigger covers" >> "$out"
-          q "begin; select set_config('request.jwt.claims', '{\"sub\":\"$CUSTOMER\",\"role\":\"authenticated\"}', true); set local role authenticated; select 'cancel', cancel_order('$ORDER', 'TEST probe - cleanup')::text; commit"
+          echo "== stage 3b: the vendor accepts, which is the first derived-status change" >> "$out"
+          PART=$(psql "$CONN" -X -At -c "select id::text from public.order_parts where order_id = '$ORDER' order by created_at limit 1")
+          echo "part=$PART" >> "$out"
+          q "begin; select set_config('request.jwt.claims', '{\"sub\":\"$VENDOR_USER\",\"role\":\"authenticated\"}', true); set local role authenticated; select 'accept', vendor_order_action('$PART', 'accept')::text; commit"
           echo "waiting 30s for pg_net and the send-push function" >> "$out"
           sleep 30
           echo "== stage 5: every notification row for this order, verbatim, after the send" >> "$out"
           q "select 'notification', n.id::text, n.user_id::text, n.type, coalesce(n.status_code,'-'), coalesce(n.text_key,'-'), n.delivery_state, coalesce(n.sent_at::text,'-'), n.created_at::text from public.notifications n where n.order_id = '$ORDER' order by n.created_at"
 
-          echo "== stage 6: cleanup, in reverse order" >> "$out"
-          q "delete from public.order_events where order_id = '$ORDER' returning id"
-          q "delete from public.orders where id = '$ORDER' returning id"
+          echo "== stage 6: cleanup, and what the schema refuses to let me remove" >> "$out"
+          echo "an order cannot be deleted: order_events is append-only, and the order and its address are referenced by it. The order is cancelled and left, and the address stays with it." >> "$out"
           q "delete from public.notifications where order_id = '$ORDER' returning id"
           q "delete from public.addresses where user_id = '$CUSTOMER' and label = 'TEST probe' returning id"
           echo "== stage 6: put the profile flag back where it was" >> "$out"
