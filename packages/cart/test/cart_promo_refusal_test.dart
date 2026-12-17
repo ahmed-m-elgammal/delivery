@@ -5,6 +5,8 @@ import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 
+import 'cart_quote_fake.dart';
+
 /// place_order applies the promo inside the order's transaction and rolls the
 /// whole order back when the code is refused (0045). The cart still shows the
 /// discount it priced earlier, so checkout has to drop the code: otherwise the
@@ -19,11 +21,19 @@ class _RefusingOrders extends InMemoryOrdersRepository {
       throw OrderFailure(code);
 }
 
-CartViewModel _viewModel(String code) => CartViewModel(
-  cartRepository: InMemoryCartRepository.fixture(),
-  promoRepository: const FakePromoRepository(),
-  ordersRepository: _RefusingOrders(code),
-);
+/// A priced cart: a code is priced against the delivery fee, so the view model
+/// is given a quote before a code can apply.
+Future<CartViewModel> _viewModel(String code) async {
+  final cart = InMemoryCartRepository.fixture();
+  final vm = CartViewModel(
+    cartRepository: cart,
+    promoRepository: const FakePromoRepository(),
+    ordersRepository: _RefusingOrders(code),
+    quoteSource: FixtureQuoteSource(cart),
+  );
+  await pumpEventQueue();
+  return vm;
+}
 
 void main() {
   for (final code in const [
@@ -34,7 +44,7 @@ void main() {
     'place_order:promo_already_applied',
   ]) {
     test('$code drops the applied code and its discount', () async {
-      final vm = _viewModel(code);
+      final vm = await _viewModel(code);
       await vm.applyPromo('MARKETAK50');
       expect(vm.appliedPromo, isNotNull);
       final withDiscount = vm.summary.totalPiasters;
@@ -56,7 +66,7 @@ void main() {
   }
 
   test('a refusal that is not about the promo keeps the code applied', () async {
-    final vm = _viewModel('place_order:vendor_closed');
+    final vm = await _viewModel('place_order:vendor_closed');
     await vm.applyPromo('MARKETAK50');
     expect(vm.appliedPromo, isNotNull);
 
