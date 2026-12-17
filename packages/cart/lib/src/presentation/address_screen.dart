@@ -94,7 +94,42 @@ class _AddressScreenState extends State<AddressScreen> {
         ),
       ),
     );
-    if (chosen != null) _viewModel.setPin(chosen);
+    if (chosen == null) return;
+    await _viewModel.setPin(chosen, language: _language);
+    _syncFills();
+  }
+
+  /// The language the geocode should answer in: the one the customer is
+  /// reading, so an Arabic screen gets Arabic street names where they exist.
+  String get _language => Localizations.localeOf(context).languageCode;
+
+  /// "Use my location", and then the street that point is on.
+  Future<void> _useMyLocation() async {
+    await _viewModel.useMyLocation(language: _language);
+    _syncFills();
+  }
+
+  /// Puts what the geocode filled into the fields the customer sees.
+  ///
+  /// Only the line and the label can arrive this way, and only when they were
+  /// empty: the view model has already refused to fill over anything typed.
+  void _syncFills() {
+    if (!mounted) return;
+    final line = _viewModel.filledLine;
+    final label = _viewModel.filledLabel;
+    if (line != null) {
+      _lineController.value = TextEditingValue(
+        text: line,
+        selection: TextSelection.collapsed(offset: line.length),
+      );
+    }
+    if (label != null) {
+      _labelController.value = TextEditingValue(
+        text: label,
+        selection: TextSelection.collapsed(offset: label.length),
+      );
+    }
+    _viewModel.consumeFills();
   }
 
   @override
@@ -195,7 +230,7 @@ class _AddressScreenState extends State<AddressScreen> {
                   label: l10n.useMyLocation,
                   kind: AppButtonKind.secondary,
                   loading: _viewModel.locating,
-                  onPressed: _viewModel.useMyLocation,
+                  onPressed: _useMyLocation,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 if (_viewModel.fix != null)

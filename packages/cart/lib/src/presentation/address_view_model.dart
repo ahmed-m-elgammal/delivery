@@ -9,10 +9,15 @@ import '../domain/address_line.dart';
 /// renders this and forwards events; no business logic or navigation lives in
 /// the view (MVVM audit).
 class AddressViewModel extends ChangeNotifier {
-  AddressViewModel(this._placement, this._locationService);
+  AddressViewModel(
+    this._placement,
+    this._locationService, {
+    ReverseGeocoder? geocoder,
+  }) : _geocoder = geocoder ?? const HttpReverseGeocoder();
 
   final OrderPlacement _placement;
   final LocationService _locationService;
+  final ReverseGeocoder _geocoder;
 
   String _line = '';
   String _phone = '';
@@ -59,6 +64,20 @@ class AddressViewModel extends ChangeNotifier {
   /// The saved address, or null before it saved. The view pops with it.
   CustomerAddress? get saved => _saved;
 
+  /// The line a geocode filled in, waiting for the view to put it in the field,
+  /// or null. The view owns the text controller, so the fill travels through
+  /// the view model rather than the other way round.
+  String? get filledLine => _filledLine;
+  String? _filledLine;
+
+  /// The area a geocode suggested as the label, on the same terms.
+  String? get filledLabel => _filledLabel;
+  String? _filledLabel;
+
+  /// True once the customer has typed a line of their own. From then on a
+  /// geocode that arrives late is dropped: it is their address, not the map's.
+  bool _lineTyped = false;
+
   /// True when the form has enough to try a save: a line that can be an
   /// address and a phone. The line rule is the database's (migration 0086), so
   /// the button does not enable on `25-` and then send the customer to the
@@ -75,6 +94,7 @@ class AddressViewModel extends ChangeNotifier {
   bool get savesWithoutPoint => canSave && _fix == null;
 
   void setLine(String value) {
+    if (value.trim().isNotEmpty) _lineTyped = true;
     if (value == _line) return;
     _line = value;
     _failureCode = null;
@@ -125,17 +145,19 @@ class AddressViewModel extends ChangeNotifier {
 
   /// A point the customer chose on the map. It is the fix the save sends, so
   /// what the map showed is what the address stores.
-  void setPin(LocationFix point) {
+  Future<void> setPin(LocationFix point, {String language = 'en'}) async {
     if (!point.isUsable) return;
     _locationMissing = false;
     _failureCode = null;
     if (_fix == point) return;
     _fix = point;
     _emit();
+    await _autofill(point, language);
   }
 
-  /// "Use my current location": asks the device once, on the customer's tap.
-  Future<void> useMyLocation() async {
+  /// "Use my current location": asks the device once, on the customer's tap,
+  /// and then asks what street that point is on.
+  Future<void> useMyLocation({String language = 'en'}) async {
     if (_locating) return;
     _locating = true;
     _locationMissing = false;
@@ -145,6 +167,53 @@ class AddressViewModel extends ChangeNotifier {
     _locationMissing = fix == null || !fix.isUsable;
     _fix = _locationMissing ? null : fix;
     _emit();
+    if (fix != null && fix.isUsable) await _autofill(fix, language);
+  }
+
+  /// Writes what the geocode knows into the line and the label, and nothing
+  /// else.
+  ///
+  /// A reverse geocode can only name the street, and sometimes the area around
+  /// it. It cannot supply the phone, the floor, the apartment, a landmark or a
+  /// note - those are what the customer knows and the rider needs, and no
+  /// later change should start filling them from a coordinate.
+  ///
+  /// It is silent in every failure: no provider configured, provider down,
+  /// nothing there to name, or a customer who has already typed. The common
+  /// case in a town whose streets are mostly unnamed in OpenStreetMap is that
+  /// nothing comes back, and the form then looks exactly as it did before this
+  /// existed - the point saved, the street typed.
+  Future<void> _autofill(LocationFix point, String language) async {
+    if (_lineTyped) return;
+    GeocodedPlace? place;
+    try {
+      place = await _geocoder.at(point, language: language);
+    } on Object {
+      // a geocode is a convenience, and this is the seam where one that throws
+      // is stopped: the form never shows its failure
+      return;
+    }
+    if (_disposed || place == null) return;
+    // typed while the geocode was in flight: their words win
+    if (_lineTyped) return;
+    final line = place.line;
+    if (line == null) return;
+    _line = line;
+    _filledLine = line;
+    final area = place.areaName;
+    if (_label.trim().isEmpty && area != null) {
+      final suggestion = area.length <= 40 ? area : area.substring(0, 40);
+      _label = suggestion;
+      _filledLabel = suggestion;
+    }
+    _emit();
+  }
+
+  /// The view has taken the fills into its text controllers.
+  void consumeFills() {
+    if (_filledLine == null && _filledLabel == null) return;
+    _filledLine = null;
+    _filledLabel = null;
   }
 
   /// Saves through the backend and keeps the result for the view to pop with.
