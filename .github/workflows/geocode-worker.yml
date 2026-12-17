@@ -1,0 +1,82 @@
+name: Geocode worker
+
+# Deploys workers/geocode, the reverse geocode proxy the address form's "use my
+# location" goes through. It lives on Cloudflare because Supabase's function
+# egress is refused by Cloudflare-fronted providers while Cloudflare's own
+# network is not.
+#
+# Needs the same two secrets the other worker lanes use: CLOUDFLARE_API_TOKEN
+# (Account > Workers Scripts > Edit, plus Workers R2 Storage for the map worker)
+# and CLOUDFLARE_ACCOUNT_ID.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/geocode/**'
+      - '.github/workflows/geocode-worker.yml'
+  pull_request:
+    paths:
+      - 'workers/geocode/**'
+      - '.github/workflows/geocode-worker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: workers/geocode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: workers/geocode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy 2>&1 | tee /tmp/deploy.log
+      - name: what it answers, recorded rather than assumed
+        run: |
+          set -uo pipefail
+          out=/tmp/geocode.txt
+          : > "$out"
+          url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
+          echo "worker: ${url:-unknown}" >> "$out"
+          ask() {
+            echo "== $1" >> "$out"
+            curl -sS -w '\nHTTP %{http_code}\n' --max-time 30 "$url?$2" >> "$out" 2>&1
+          }
+          ask 'central Arish, English' 'lat=31.1316&lon=33.7984&lang=en'
+          ask 'central Arish, Arabic' 'lat=31.1316&lon=33.7984&lang=ar'
+          ask 'western desert, nothing should be named' 'lat=22.0&lon=25.0&lang=en'
+          ask 'the (0,0) a device reports before it has a fix' 'lat=0&lon=0&lang=en'
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geocode-worker-smoke
+          path: /tmp/geocode.txt

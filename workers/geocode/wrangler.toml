@@ -1,0 +1,18 @@
+# Marketak geocode. A reverse geocode proxy for the address form: take a point,
+# return the street at it. It exists because Supabase's function egress is
+# refused by Cloudflare-fronted providers, and Cloudflare does not refuse its own
+# network. It is not an open proxy: one point in, four fields out, no URL and no
+# headers passed through.
+name = "marketak-geocode"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Public values only.
+ALLOWED_ORIGIN = ""
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/reverse"
+# Nominatim's usage policy requires a real identifying agent with a contact.
+USER_AGENT = "Marketak/1.0 (delivery address autofill; +https://marketak.app; ops@marketak.app)"
+
+[observability]
+enabled = true
