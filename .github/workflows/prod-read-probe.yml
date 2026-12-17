@@ -69,6 +69,14 @@ jobs:
               -c "select 'device_tokens', count(*)::text, coalesce(max(created_at)::text,'-') from public.device_tokens" \
               -c "select 'send_push_setting_is_a_url', (value #>> '{}') like 'https://%'" \
               -c "commit" || echo "(push queries stopped early)"
+            echo "== the four vendor logins, and the vendors they might belong to"
+            psql "$CONN" -X -v ON_ERROR_STOP=1 -At \
+              -c "begin read only" \
+              -c "select 'auth_user', u.id::text, u.created_at::text, u.email, coalesce(u.email_confirmed_at::text,'<null>') from auth.users u where u.email in ('krercom60@gmail.com','prv8ghost@gmail.com','ahmedlokykoky@gmail.com','aelgammal952@gmail.com') order by u.created_at" \
+              -c "select 'user_meta', u.email, coalesce(u.raw_user_meta_data::text,'<null>'), coalesce(u.raw_app_meta_data::text,'<null>') from auth.users u where u.email in ('krercom60@gmail.com','prv8ghost@gmail.com','ahmedlokykoky@gmail.com','aelgammal952@gmail.com') order by u.created_at" \
+              -c "select 'vendor', v.id::text, v.name::text, v.created_at::text from public.vendors v order by v.created_at" \
+              -c "select 'vendor_staff', vs.vendor_id::text, vs.user_id::text, vs.created_at::text from public.vendor_staff vs order by vs.created_at" \
+              -c "commit" || echo "(vendor queries stopped early)"
             echo "== send-push function answers at all"
             code=$(curl -s -o /tmp/fn.txt -w '%{http_code}' --max-time 20 -X POST \
               -H 'content-type: application/json' -d '{}' \
