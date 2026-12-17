@@ -12,9 +12,18 @@ const bandTop = 0.25;
 const bandBottom = 0.75;
 
 /// The colour the map paints where no tile has been drawn: the style's `earth`
-/// fill, #e0e0e0 in the bundled style. It is also the colour of drawn land,
+/// fill, #f7f2e9 in the bundled style. It is also the colour of drawn land,
 /// which is why it is not the release condition on its own.
-const placeholderRgb = 0xE0E0E0;
+///
+/// It moved with the style on 17 Dec 2026, when the ground went from grey
+/// #e0e0e0 to warm paper so white roads read against it. The caller that reads
+/// the screen passes the style's own colour (MapDrawWatch takes it from the
+/// parsed style), so this default is for callers that have none - the tests.
+/// The two checked-in screenshots in `test/fixtures` are captures of the older
+/// style and the tests that read them pass #e0e0e0 explicitly rather than this
+/// value: they are still real renders, and the grid they also measure is the
+/// map package's own colour, which no style change can move.
+const placeholderRgb = 0xF7F2E9;
 
 /// The colour of the package's placeholder grid lines, #bababa, measured from a
 /// screenshot of a blank map on this emulator. A drawn tile paints over the
