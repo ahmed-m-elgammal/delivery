@@ -65,8 +65,8 @@ void main() {
 
     expect(source.calls, 1);
     expect(vm.quoteReading, isFalse);
-    expect(vm.deliveryPiasters, 3800);
-    expect(vm.totalPiasters, vm.itemsSubtotalPiasters + 3800);
+    expect(vm.summary.deliveryPiasters, 3800);
+    expect(vm.summary.totalPiasters, vm.summary.itemsTotalPiasters! + 3800);
     vm.dispose();
   });
 
@@ -94,7 +94,7 @@ void main() {
     await pumpEventQueue();
 
     expect(vm.quoteReading, isFalse);
-    expect(vm.deliveryPiasters, 1500);
+    expect(vm.summary.deliveryPiasters, 1500);
     vm.dispose();
   });
 
@@ -107,7 +107,7 @@ void main() {
     );
 
     expect(vm.quoteReading, isFalse);
-    expect(vm.deliveryPiasters, 1500);
+    expect(vm.summary.deliveryPiasters, 1500);
     await vm.placeOrder();
     expect(orders.placements, 1);
     vm.dispose();
@@ -129,11 +129,14 @@ void main() {
             // the menu's add-on moved: the server charges more than the cart
             // was holding
             unitPricePiasters: before.unitPricePiasters + 400,
+            lineTotalPiasters:
+                (before.unitPricePiasters + 400) * before.quantity,
           ),
           for (final line in cart.parts.value.single.lines.skip(1))
             CartQuoteLine(
               variantId: line.product.id,
               unitPricePiasters: line.unitPricePiasters,
+              lineTotalPiasters: line.totalPiasters,
             ),
         ],
       ),
@@ -160,12 +163,12 @@ void main() {
     final source = _Quote(_perDistance);
     final vm = _viewModel(source);
     await pumpEventQueue();
-    expect(vm.deliveryPiasters, 3800);
+    expect(vm.summary.deliveryPiasters, 3800);
 
     await vm.applyPromo(FakePromoRepository.deliveryCode);
     await pumpEventQueue();
     // JAYLAK20 takes 20% off the fee the backend was asked about
-    expect(vm.discountPiasters, 760);
+    expect(vm.summary.discountPiasters, 760);
 
     // the customer switches to pickup: a collected order has no delivery fee,
     // so a discount off that fee is worth nothing (0045, 0144:112)
@@ -179,17 +182,17 @@ void main() {
     await pumpEventQueue();
     // the re-price is asked for when the quote lands, and the fake prices after
     // AppDuration.medium, so wait for it rather than for one microtask
-    for (var i = 0; i < 40 && vm.discountPiasters != 0; i++) {
+    for (var i = 0; i < 40 && vm.summary.discountPiasters != 0; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 25));
     }
 
-    expect(vm.deliveryPiasters, 0);
+    expect(vm.summary.deliveryPiasters, 0);
     expect(
-      vm.discountPiasters,
+      vm.summary.discountPiasters,
       0,
       reason: 'a delivery discount cannot outlive the fee it came off',
     );
-    expect(vm.totalPiasters, vm.itemsSubtotalPiasters);
+    expect(vm.summary.totalPiasters, vm.summary.itemsTotalPiasters);
     vm.dispose();
   });
 }

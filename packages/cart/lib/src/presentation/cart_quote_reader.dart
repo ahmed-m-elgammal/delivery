@@ -63,6 +63,9 @@ class CartQuoteReader {
   /// The fee the server will charge, or null when there is no quote yet.
   int? get feePiasters => _quote?.deliveryFeePiasters;
 
+  /// The server's total for the cart, or null when there is no quote yet.
+  int? get totalPiasters => _quote?.totalPiasters;
+
   /// True when the address is outside the delivery range.
   bool get outOfRange => _quote?.outOfRange ?? false;
 

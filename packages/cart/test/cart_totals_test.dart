@@ -29,7 +29,7 @@ void main() {
           ),
     );
 
-    expect(vm.itemsSubtotalPiasters, lineSum);
+    expect(vm.summary.itemsTotalPiasters, lineSum);
     // the fixture's own numbers, so a fixture edit cannot quietly disagree
     expect(lineSum, 9500);
   });
@@ -39,12 +39,12 @@ void main() {
     addTearDown(vm.dispose);
 
     expect(
-      vm.totalPiasters,
-      vm.itemsSubtotalPiasters + vm.deliveryPiasters - vm.discountPiasters,
+      vm.summary.totalPiasters,
+      vm.summary.itemsTotalPiasters! + vm.summary.deliveryPiasters! - vm.summary.discountPiasters,
     );
-    expect(vm.itemsSubtotalPiasters, 9500);
-    expect(vm.deliveryPiasters, 1500);
-    expect(vm.totalPiasters, 11000);
+    expect(vm.summary.itemsTotalPiasters, 9500);
+    expect(vm.summary.deliveryPiasters, 1500);
+    expect(vm.summary.totalPiasters, 11000);
   });
 
   test('the invariants hold after a quantity change', () {
@@ -62,10 +62,10 @@ void main() {
             (lineSum, line) => lineSum + line.totalPiasters,
           ),
     );
-    expect(vm.itemsSubtotalPiasters, lineSum);
+    expect(vm.summary.itemsTotalPiasters, lineSum);
     expect(
-      vm.totalPiasters,
-      vm.itemsSubtotalPiasters + vm.deliveryPiasters - vm.discountPiasters,
+      vm.summary.totalPiasters,
+      vm.summary.itemsTotalPiasters! + vm.summary.deliveryPiasters! - vm.summary.discountPiasters,
     );
   });
 }

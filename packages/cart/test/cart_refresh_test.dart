@@ -148,7 +148,7 @@ void main() {
     expect(menu.fetches, 1);
     expect(vm.parts.single.lines.length, 1);
     expect(vm.parts.single.lines.single.product.pricePiasters, 10500);
-    expect(vm.itemsSubtotalPiasters, 21000);
+    expect(vm.summary.itemsTotalPiasters, 21000);
     expect(vm.linesChanged, isTrue);
     expect(vm.refreshing, isFalse);
     vm.dispose();
@@ -245,7 +245,7 @@ void main() {
     await vm.refreshParts();
 
     expect(vm.parts.single.lines.length, 2);
-    expect(vm.itemsSubtotalPiasters, 24000);
+    expect(vm.summary.itemsTotalPiasters, 24000);
     expect(vm.linesChanged, isFalse);
     vm.dispose();
   });

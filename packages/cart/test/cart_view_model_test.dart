@@ -74,9 +74,9 @@ void main() {
       // shawarma 70 EGP + falafel 25 EGP, delivery 15 EGP
       expect(vm.parts, hasLength(1));
       expect(vm.isEmpty, isFalse);
-      expect(vm.itemsSubtotalPiasters, 9500);
-      expect(vm.deliveryPiasters, 1500);
-      expect(vm.totalPiasters, 11000);
+      expect(vm.summary.itemsTotalPiasters, 9500);
+      expect(vm.summary.deliveryPiasters, 1500);
+      expect(vm.summary.totalPiasters, 11000);
     });
 
     test('setQuantity updates the line and the totals', () {
@@ -86,8 +86,8 @@ void main() {
 
       vm.setQuantity('abu-tarek', 'chicken-shawarma', 3);
       // 3 * 7000 + 2500 = 23500, plus 1500 delivery
-      expect(vm.itemsSubtotalPiasters, 23500);
-      expect(vm.totalPiasters, 25000);
+      expect(vm.summary.itemsTotalPiasters, 23500);
+      expect(vm.summary.totalPiasters, 25000);
       expect(repo.cart.value.itemCount, 4);
     });
 
@@ -98,7 +98,7 @@ void main() {
 
       vm.setQuantity('abu-tarek', 'falafel', 0);
       expect(vm.parts.single.lines, hasLength(1));
-      expect(vm.itemsSubtotalPiasters, 7000);
+      expect(vm.summary.itemsTotalPiasters, 7000);
     });
 
     test('removing the last line empties the cart', () {
@@ -131,7 +131,7 @@ void main() {
 
       vm.setQuantity('no-such-vendor', 'chicken-shawarma', 5);
       vm.setQuantity('abu-tarek', 'no-such-product', 5);
-      expect(vm.itemsSubtotalPiasters, 9500);
+      expect(vm.summary.itemsTotalPiasters, 9500);
     });
 
     group('promo apply flow', () {
@@ -143,8 +143,8 @@ void main() {
         expect(vm.appliedPromo?.code, 'JAYLAK20');
         expect(vm.promoInvalid, isFalse);
         // 20% of the 1500 delivery fee
-        expect(vm.discountPiasters, 300);
-        expect(vm.totalPiasters, 10700);
+        expect(vm.summary.discountPiasters, 300);
+        expect(vm.summary.totalPiasters, 10700);
       });
 
       test('fixed code discounts the items subtotal', () async {
@@ -152,8 +152,8 @@ void main() {
         addTearDown(vm.dispose);
 
         await vm.applyPromo('MARKETAK50');
-        expect(vm.discountPiasters, 5000);
-        expect(vm.totalPiasters, 6000);
+        expect(vm.summary.discountPiasters, 5000);
+        expect(vm.summary.totalPiasters, 6000);
       });
 
       test('unknown code sets the invalid state and keeps totals', () async {
@@ -163,8 +163,8 @@ void main() {
         await vm.applyPromo('NOPE');
         expect(vm.appliedPromo, isNull);
         expect(vm.promoInvalid, isTrue);
-        expect(vm.discountPiasters, 0);
-        expect(vm.totalPiasters, 11000);
+        expect(vm.summary.discountPiasters, 0);
+        expect(vm.summary.totalPiasters, 11000);
 
         vm.promoTextChanged();
         expect(vm.promoInvalid, isFalse);
@@ -177,7 +177,7 @@ void main() {
         await vm.applyPromo('JAYLAK20');
         await vm.applyPromo('MARKETAK50');
         expect(vm.appliedPromo?.code, 'MARKETAK50');
-        expect(vm.discountPiasters, 5000);
+        expect(vm.summary.discountPiasters, 5000);
       });
 
       test('removePromo restores the undiscounted total', () async {
@@ -187,8 +187,8 @@ void main() {
         await vm.applyPromo('JAYLAK20');
         vm.removePromo();
         expect(vm.appliedPromo, isNull);
-        expect(vm.discountPiasters, 0);
-        expect(vm.totalPiasters, 11000);
+        expect(vm.summary.discountPiasters, 0);
+        expect(vm.summary.totalPiasters, 11000);
       });
 
       test('fixed discount recalculates when the subtotal shrinks', () async {
@@ -197,16 +197,16 @@ void main() {
         addTearDown(vm.dispose);
 
         await vm.applyPromo('MARKETAK50');
-        expect(vm.discountPiasters, 5000);
+        expect(vm.summary.discountPiasters, 5000);
 
         // drop the 7000-piaster shawarma: subtotal falls to 2500,
         // below the fixed 5000 discount, so the cap kicks in
         vm.setQuantity('abu-tarek', 'chicken-shawarma', 0);
-        expect(vm.itemsSubtotalPiasters, 2500);
+        expect(vm.summary.itemsTotalPiasters, 2500);
         // the backend prices the code again for the smaller cart
         await Future<void>.delayed(const Duration(milliseconds: 400));
-        expect(vm.discountPiasters, 2500);
-        expect(vm.totalPiasters, 1500);
+        expect(vm.summary.discountPiasters, 2500);
+        expect(vm.summary.totalPiasters, 1500);
       });
 
       test('a second apply while validating is ignored', () async {
@@ -249,7 +249,7 @@ void main() {
 
         await vm.applyPromo('MARKETAK50');
         vm.setNote('no spicy');
-        expect(vm.totalPiasters, 6000);
+        expect(vm.summary.totalPiasters, 6000);
 
         await vm.placeOrder();
 

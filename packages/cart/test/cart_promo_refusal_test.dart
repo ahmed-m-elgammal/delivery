@@ -37,15 +37,15 @@ void main() {
       final vm = _viewModel(code);
       await vm.applyPromo('MARKETAK50');
       expect(vm.appliedPromo, isNotNull);
-      final withDiscount = vm.totalPiasters;
+      final withDiscount = vm.summary.totalPiasters;
 
       await vm.placeOrder();
 
       expect(vm.placementFailed, isTrue);
       expect(vm.placementFailureCode, code);
       expect(vm.appliedPromo, isNull);
-      expect(vm.discountPiasters, 0);
-      expect(vm.totalPiasters, greaterThan(withDiscount));
+      expect(vm.summary.discountPiasters, 0);
+      expect(vm.summary.totalPiasters!, greaterThan(withDiscount!));
       // the promo field shows the code was rejected, not only the line
       // under Place order
       expect(vm.promoInvalid, isTrue);

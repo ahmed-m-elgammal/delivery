@@ -49,15 +49,15 @@ void main() {
       final vm = build(InMemoryCartRepository.fixture());
       addTearDown(vm.dispose);
 
-      final deliveryFee = vm.deliveryPiasters;
-      final deliveryTotal = vm.totalPiasters;
+      final deliveryFee = vm.summary.deliveryPiasters;
+      final deliveryTotal = vm.summary.totalPiasters;
       expect(deliveryFee, greaterThan(0));
 
       vm.setFulfilment(Fulfilment.pickup);
 
       expect(vm.pickup, isTrue);
-      expect(vm.deliveryPiasters, 0);
-      expect(vm.totalPiasters, deliveryTotal - deliveryFee);
+      expect(vm.summary.deliveryPiasters, 0);
+      expect(vm.summary.totalPiasters, deliveryTotal! - deliveryFee!);
     });
 
     test('a pickup order is placed with no address needed', () async {
