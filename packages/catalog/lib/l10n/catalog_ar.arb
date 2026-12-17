@@ -50,6 +50,10 @@
   "categoryRestaurantsSubtitle": "وجبات جاهزة",
   "categoryMarket": "ماركت",
   "categoryMarketSubtitle": "بقالة واحتياجات",
+  "categoryPizza": "بيتزا",
+  "categoryCrepes": "كريب",
+  "categoryFattah": "فتة",
+  "categoryStarters": "مقبلات",
   "vendorFeeValue": "{fee} {currency}",
   "@vendorFeeValue": {
     "placeholders": {

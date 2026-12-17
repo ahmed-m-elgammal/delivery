@@ -101,6 +101,18 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get categoryMarketSubtitle => 'Groceries, home';
 
   @override
+  String get categoryPizza => 'Pizza';
+
+  @override
+  String get categoryCrepes => 'Crepes';
+
+  @override
+  String get categoryFattah => 'Fattah';
+
+  @override
+  String get categoryStarters => 'Starters';
+
+  @override
   String vendorFeeValue(Object fee, Object currency) {
     return '$fee $currency';
   }

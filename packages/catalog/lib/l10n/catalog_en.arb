@@ -131,6 +131,10 @@
   "@categoryMarketSubtitle": {
     "description": "Home browse tile one-line subtitle"
   },
+  "categoryPizza": "Pizza",
+  "categoryCrepes": "Crepes",
+  "categoryFattah": "Fattah",
+  "categoryStarters": "Starters",
   "vendorFeeValue": "{fee} {currency}",
   "@vendorFeeValue": {
     "placeholders": {
