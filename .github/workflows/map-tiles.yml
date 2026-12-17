@@ -112,19 +112,36 @@ jobs:
           # is a delayed failure: it works when it is written and dies days
           # later at the download step. An explicit day is still honoured and
           # checked, so a dispatch that names one is told when it is gone.
+          # A ranged GET, not a HEAD: HEAD is refused by some edges and by some
+          # runner addresses, which is how this step failed twice on a day that
+          # answered 200 to a HEAD from an ordinary machine. One byte is enough
+          # to prove the object is there, and every attempt's status goes into
+          # the summary so the next failure names itself instead of needing the
+          # workflow log.
+          probe() {
+            curl -s -o /dev/null -w '%{http_code}' -r 0-0 --max-time 20 \
+              "https://build.protomaps.com/$1.pmtiles" || echo 'curl-failed'
+          }
           if [ -n "$DAY" ]; then
-            curl -fsI "https://build.protomaps.com/$DAY.pmtiles" >/dev/null \
-              || { echo "::error::no Protomaps build for $DAY"; exit 1; }
-            echo "build day $DAY (asked for)" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            code="$(probe "$DAY")"
+            echo "build day $DAY asked for -> HTTP $code" >> "$GITHUB_STEP_SUMMARY"
+            case "$code" in
+              200|206) echo "build day $DAY (asked for)" >> "$GITHUB_STEP_SUMMARY"; exit 0 ;;
+            esac
+            echo "::error::no Protomaps build for $DAY (HTTP $code)"
+            exit 1
           fi
           for back in 1 2 3 4 5 6 7; do
             candidate="$(date -u -d "-$back day" +%Y%m%d)"
-            if curl -fsI "https://build.protomaps.com/$candidate.pmtiles" >/dev/null; then
-              echo "DAY=$candidate" >> "$GITHUB_ENV"
-              echo "build day $candidate (newest of the last seven)" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
+            code="$(probe "$candidate")"
+            echo "build day probe $candidate -> HTTP $code" >> "$GITHUB_STEP_SUMMARY"
+            case "$code" in
+              200|206)
+                echo "DAY=$candidate" >> "$GITHUB_ENV"
+                echo "build day $candidate (newest of the last seven)" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+                ;;
+            esac
           done
           echo "::error::no Protomaps build answered in the last seven days"
           exit 1
