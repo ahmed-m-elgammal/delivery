@@ -18,6 +18,10 @@ select 'authenticated can select: ' || coalesce(has_table_privilege('authenticat
      || ', anon can select: ' || coalesce(has_table_privilege('anon','public.audit_feed','SELECT')::text,'n/a');
 select 'view owner: ' || coalesce((select pg_get_userbyid(relowner) from pg_class where oid='public.audit_feed'::regclass),'none');
 select 'audit_log RLS: ' || coalesce((select relrowsecurity::text from pg_class where oid='public.audit_log'::regclass),'no table');
+select 'authenticated can execute order_code(uuid): ' || coalesce(has_function_privilege('authenticated','public.order_code(uuid)','EXECUTE')::text,'n/a')
+     || ', anon: ' || coalesce(has_function_privilege('anon','public.order_code(uuid)','EXECUTE')::text,'n/a');
+select 'view is security_invoker: ' || coalesce((select (reloptions::text like '%security_invoker=true%')::text from pg_class where oid='public.audit_feed'::regclass),'n/a');
+select 'audit_log policies: ' || coalesce((select string_agg(policyname || '(' || cmd || ')', ' ; ') from pg_policies where schemaname='public' and tablename='audit_log'),'none');
 commit;
 SQL
 { echo "### audit feed probe: $LABEL"; echo '```'; cat /tmp/out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
