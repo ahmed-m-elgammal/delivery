@@ -79,6 +79,30 @@ void main() {
     );
   });
 
+  // The phone the 840 switch has to answer for: 400x800 logical, which is
+  // where most Android phones sit, and below the threshold, so this is the
+  // short, top-aligned layout. Captured so the trade is a picture in the repo
+  // rather than an argument about arithmetic.
+  testWidgets('login preview English 400x800', (tester) async {
+    await preview(
+      tester,
+      const Locale('en'),
+      'login_800_en',
+      size: const Size(800, 1600),
+      pixelRatio: 2,
+    );
+  });
+
+  testWidgets('login preview Arabic 400x800', (tester) async {
+    await preview(
+      tester,
+      const Locale('ar'),
+      'login_800_ar',
+      size: const Size(800, 1600),
+      pixelRatio: 2,
+    );
+  });
+
   testWidgets('login preview English desktop', (tester) async {
     await preview(
       tester,

@@ -1,6 +1,7 @@
 import 'package:auth/auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:test_harness/test_harness.dart';
 
 class _GuestFailsGateway extends _Gateway {
   _GuestFailsGateway() : super(null);
@@ -28,6 +29,15 @@ class _Gateway implements AuthGateway {
 }
 
 void main() {
+  // The three "fits a WxH window" tests below are assertions about layout, and
+  // flutter_test's default font is not the app's: it draws every glyph as a
+  // fixed-width box, so the same sentence is far wider than it is on a phone.
+  // With that font the 320x840 case overflowed by 111 px and the same window
+  // fitted once the brand fonts were loaded - a failure about the test's font,
+  // not about the screen. Everything visual in this repo renders through the
+  // harness for this reason; these do too now.
+  setUpAll(loadBrandFonts);
+
   Future<void> pump(
     WidgetTester tester,
     LoginViewModel vm,
@@ -35,6 +45,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: brandTestTheme(),
         localizationsDelegates: const [
           ...AuthLocalizations.localizationsDelegates,
           ...GlobalMaterialLocalizations.delegates,
@@ -197,6 +208,73 @@ void main() {
           final box = tester.getRect(find.text(label));
           expect(box.bottom, lessThanOrEqualTo(screen.height),
               reason: '$label ends below the window');
+        }
+      },
+    );
+  }
+
+  // The seam. 700 is where the badge used to stop being flexible and the
+  // spacers came back, so a large text scale could overflow that band where 699
+  // was fine. The switch now sits at 840 - measured, because 780 left the roomy
+  // layout 37 px short - so 700 is the short side and 840 the roomy one, at 400
+  // wide and again at 320 where the same sentence wraps taller.
+  for (final size in const [Size(400, 700), Size(400, 840), Size(320, 840)]) {
+    testWidgets(
+      'the misconfigured sentence fits a ${size.width.toInt()}x${size.height.toInt()} window at a 1.3 text scale',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final seen = <LoginOutcome>[];
+        final vm = LoginViewModel(
+          gateway: _Gateway(
+            const AuthMisconfigured(
+              code: 'clientConfigurationError',
+              detail: 'DEVELOPER_ERROR',
+            ),
+          ),
+        );
+        await pump(tester, vm, seen);
+        await tester.tap(find.text('Continue with Google'));
+        await tester.pump();
+        await tester.pump();
+
+        // an overflow is thrown as an exception by the framework, so this is
+        // the assertion that the layout fits at this height and scale
+        expect(tester.takeException(), isNull);
+        expect(
+          find.text(
+            "Google sign-in isn't set up for this version of the app. "
+            'Please update the app and try again.',
+          ),
+          findsOneWidget,
+        );
+        // The floor, measured rather than assumed: the short layout's badge box
+        // has to be at least the floor tall where there is room for it. Without
+        // this the two tests would pass with the ConstrainedBox deleted, which
+        // is a test that cannot fail for the reason it exists.
+        if (size.height < 840) {
+          final floor = tester.getSize(find.byKey(loginBadgeFloorKey));
+          expect(
+            floor.height,
+            greaterThanOrEqualTo(96),
+            reason: 'the badge floor is not being applied',
+          );
+        }
+        final screen = tester.getSize(find.byType(Scaffold));
+        for (final label in [
+          'Continue with Google',
+          'Continue with Apple',
+          'Explore as guest',
+        ]) {
+          final box = tester.getRect(find.text(label));
+          expect(
+            box.bottom,
+            lessThanOrEqualTo(screen.height),
+            reason: '$label ends below the window',
+          );
         }
       },
     );
