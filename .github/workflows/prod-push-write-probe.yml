@@ -54,6 +54,9 @@ jobs:
           q() { echo "-- $1" >> "$out"; psql "$CONN" -X -At -c "$1" >> "$out" 2>&1; echo "(exit $?)" >> "$out"; }
 
           echo "== clear anything a previous attempt left" >> "$out"
+          q "delete from public.order_events where order_id in (select id from public.orders where customer_id = '$CUSTOMER' and id not in (select id from public.orders where created_at < now() - interval '1 day')) returning id"
+          q "delete from public.orders where customer_id = '$CUSTOMER' returning id"
+          q "delete from public.notifications where user_id = '$CUSTOMER' returning id"
           q "delete from public.addresses where label = 'TEST probe' returning id"
           q "select 'leftover_orders', count(*)::text from public.orders"
           echo "== before" >> "$out"
@@ -78,15 +81,15 @@ jobs:
 
           echo "== stage 3: what the trigger wrote, before the push settles" >> "$out"
           q "select 'notification', n.id::text, n.user_id::text, n.type, coalesce(n.status_code,'-'), coalesce(n.text_key,'-'), n.delivery_state, coalesce(n.sent_at::text,'-'), n.created_at::text from public.notifications n where n.order_id = '$ORDER' order by n.created_at"
-          echo "waiting 25s for pg_net and the function" >> "$out"
-          sleep 25
-          echo "== stage 4: the same rows after the send" >> "$out"
-          q "select 'notification', n.id::text, n.delivery_state, coalesce(n.sent_at::text,'-'), n.created_at::text from public.notifications n where n.order_id = '$ORDER' order by n.created_at"
-
-          echo "== stage 5: cleanup, in reverse order" >> "$out"
+          echo "== stage 4: cancel it, which is a derived-status change the trigger covers" >> "$out"
           q "begin; select set_config('request.jwt.claims', '{\"sub\":\"$CUSTOMER\",\"role\":\"authenticated\"}', true); set local role authenticated; select 'cancel', cancel_order('$ORDER', 'TEST probe - cleanup')::text; commit"
-          sleep 5
-          q "select 'notification_after_cancel', count(*)::text from public.notifications n where n.order_id = '$ORDER'"
+          echo "waiting 30s for pg_net and the send-push function" >> "$out"
+          sleep 30
+          echo "== stage 5: every notification row for this order, verbatim, after the send" >> "$out"
+          q "select 'notification', n.id::text, n.user_id::text, n.type, coalesce(n.status_code,'-'), coalesce(n.text_key,'-'), n.delivery_state, coalesce(n.sent_at::text,'-'), n.created_at::text from public.notifications n where n.order_id = '$ORDER' order by n.created_at"
+
+          echo "== stage 6: cleanup, in reverse order" >> "$out"
+          q "delete from public.order_events where order_id = '$ORDER' returning id"
           q "delete from public.orders where id = '$ORDER' returning id"
           q "delete from public.notifications where order_id = '$ORDER' returning id"
           q "delete from public.addresses where user_id = '$CUSTOMER' and label = 'TEST probe' returning id"
