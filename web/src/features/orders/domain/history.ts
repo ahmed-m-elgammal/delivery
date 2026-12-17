@@ -13,6 +13,8 @@ export interface RawHistoryRow {
   closed_at: string | null;
   item_count: number | string;
   customer_name: string | null;
+  /** The order's note (0233), null when the customer wrote none. */
+  note?: string | null;
   cash_holder: string;
 }
 
@@ -51,6 +53,11 @@ export interface HistoryRow {
   closedAt: string | null;
   itemCount: number;
   customerName: string | null;
+  /**
+   * What the customer asked for, kept on the row after the order closed so a
+   * complaint about this morning's order can be read back from the day view.
+   */
+  note: string | null;
   /** Who ends up with the cash: the branch itself or a platform rider. */
   cashHolder: 'vendor' | 'rider';
 }
@@ -105,6 +112,7 @@ export function parseHistory(raw: RawHistory): OrderDay {
     closedAt: row.closed_at,
     itemCount: num(row.item_count),
     customerName: row.customer_name?.trim() || null,
+    note: row.note?.trim() || null,
     cashHolder: row.cash_holder === 'vendor' ? 'vendor' : 'rider',
   }));
   return {

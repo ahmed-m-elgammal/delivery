@@ -21,8 +21,9 @@ const card: RawCard = {
   customer_name: 'Test Customer',
   customer_phone: '01099999991',
   item_count: 3,
+  note: ' Ring twice ',
   lines: [
-    { name_ar: 'شاورما', name_en: 'Shawarma', quantity: 2 },
+    { name_ar: 'شاورما', name_en: 'Shawarma', quantity: 2, note: 'No onions' },
     { name_ar: 'بيبسي', name_en: null, quantity: 1 },
   ],
   rider: null,
@@ -42,6 +43,20 @@ test('a line with one language falls back to the other', () => {
   const [, pepsi] = parseCard(card).lines;
   assert.equal(pepsi.nameEn, 'بيبسي');
   assert.equal(pepsi.nameAr, 'بيبسي');
+});
+
+test('the customer note and each line note come through the card (0233)', () => {
+  const order = parseCard(card);
+  assert.equal(order.note, 'Ring twice');
+  assert.equal(order.lines[0]?.note, 'No onions');
+  // a line the customer wrote nothing on is null, not ''
+  assert.equal(order.lines[1]?.note, null);
+});
+
+test('a card from before 0233 reads no note, and a blank note reads null', () => {
+  const { note: _dropped, ...withoutNote } = card;
+  assert.equal(parseCard(withoutNote).note, null);
+  assert.equal(parseCard({ ...card, note: '   ' }).note, null);
 });
 
 test('status codes map to the three columns', () => {

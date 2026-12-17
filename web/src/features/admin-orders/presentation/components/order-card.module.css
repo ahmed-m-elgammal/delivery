@@ -348,3 +348,32 @@
   color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
 }
+
+/* the customer's note: set apart from the card's own lines, because it is the
+   only free text on it that the customer wrote */
+/* one line's note, under the item summary it belongs to */
+.itemNotes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.itemNote {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-tight);
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-chrome-fill-soft);
+  border-inline-start: var(--space-2xs) solid var(--color-chrome-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-chrome-text);
+  font-size: var(--text-caption);
+  line-height: var(--leading-tight);
+}

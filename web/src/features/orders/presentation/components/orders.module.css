@@ -138,6 +138,41 @@
   color: var(--color-text-primary);
 }
 
+/* one line of the order, with the customer's note about it underneath */
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.lineNote {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-tight);
+}
+
+/* the customer's note for the whole order: a block, because the kitchen reads
+   it before it cooks and it must not look like another dish */
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface-alt);
+  border-inline-start: var(--space-2xs) solid var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-size: var(--text-body);
+  line-height: var(--leading-tight);
+}
+
+.noteLabel {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
 .cardMeta {
   color: var(--color-text-secondary);
   font-size: var(--text-caption);

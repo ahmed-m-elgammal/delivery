@@ -129,6 +129,9 @@ export const arAdmin: Record<string, string> = {
   'admin.orders.confirm.confirm': 'افتحه',
   'admin.orders.confirm.keep': 'سيبه مقفول',
   'admin.orders.cancelReason': 'سبب الإلغاء',
+  // كلام العميل: ملاحظة على الطلب (0232) وملاحظة على الصنف (0006)
+  'admin.orders.note': 'ملاحظة العميل',
+  'admin.orders.itemLineNote': '{name}: {note}',
   'admin.orders.loadMore': 'عرض طلبات أقدم',
   'admin.orders.allShown': 'دي كل الطلبات.',
   'admin.orders.empty': 'مفيش طلبات هنا',

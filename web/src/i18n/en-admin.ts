@@ -131,6 +131,9 @@ export const enAdmin: Record<string, string> = {
   'admin.orders.confirm.confirm': 'Release it',
   'admin.orders.confirm.keep': 'Keep it held',
   'admin.orders.cancelReason': 'Cancel reason',
+  // the customer's own words: one note for the order (0232), one per line (0006)
+  'admin.orders.note': 'Customer note',
+  'admin.orders.itemLineNote': '{name}: {note}',
   'admin.orders.loadMore': 'Show older orders',
   'admin.orders.allShown': 'That is every order.',
   'admin.orders.empty': 'No orders here',

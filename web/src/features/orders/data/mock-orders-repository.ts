@@ -125,6 +125,7 @@ export class MockOrdersRepository implements OrdersRepository {
           closedAt: null,
           itemCount: order.itemCount,
           customerName: order.customer?.name ?? null,
+          note: order.note ?? null,
           cashHolder: (vendorCash ? 'vendor' : 'rider') as 'vendor' | 'rider',
         };
       });

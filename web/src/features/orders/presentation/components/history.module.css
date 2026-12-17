@@ -102,6 +102,16 @@
   font-weight: var(--weight-bold);
 }
 
+/* the customer's note sits under the order number: the row keeps its columns,
+   and a closed order can still be read back with what was asked for */
+.rowNote {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+}
+
 .money {
   white-space: nowrap;
 }

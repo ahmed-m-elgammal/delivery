@@ -15,6 +15,8 @@ type Json = Record<string, unknown>;
 const isJson = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+/** A field that means "nothing written" when it is blank, so the screen has one absence to check. */
+const note = (value: unknown): string | null => text(value).trim() || null;
 const count = (value: unknown): number => {
   const parsed = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -32,6 +34,7 @@ function preview(value: unknown): OrderItemPreview[] {
     nameAr: text(line.nameAr),
     nameEn: text(line.nameEn),
     quantity: count(line.quantity),
+    note: note(line.note),
   }));
 }
 
@@ -51,6 +54,7 @@ export function parseOrderRow(value: unknown): AdminOrderRow | null {
     statusCode: text(value.statusCode) || 'placed',
     waitingForRider: typeof value.waitingForRider === 'boolean' ? value.waitingForRider : undefined,
     cancelReason: text(value.cancelReason),
+    note: note(value.note),
     vendorNamesAr: strings(value.vendorNamesAr),
     vendorNamesEn: strings(value.vendorNamesEn),
     fulfilment: value.fulfilment === 'pickup' ? 'pickup' : 'delivery',

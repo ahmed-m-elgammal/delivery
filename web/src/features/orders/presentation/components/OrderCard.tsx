@@ -66,9 +66,10 @@ export function OrderCard({
   // ticks every second, a card without one only every minute (the "assigned N
   // min ago" line), and the board and its columns never re-render on a timer.
   const now = useNow(order.acceptDeadlineAt ? 1000 : 60_000);
-  const lines = order.lines.map((line) => ({
-    key: `${line.nameEn}-${line.quantity}`,
+  const lines = order.lines.map((line, index) => ({
+    key: `${line.nameEn}-${line.quantity}-${index}`,
     text: `${formatCount(line.quantity, locale)}× ${locale === 'ar' ? line.nameAr : line.nameEn}`,
+    note: line.note ?? null,
   }));
 
   const secondsLeft =
@@ -81,6 +82,9 @@ export function OrderCard({
   const actions = cardActions(order, step);
   const chipKey = statusChipKey(order);
   const isPickup = order.fulfilment === 'pickup';
+  // free text the customer typed: spaces at either end are noise, and a note
+  // that is only spaces is no note at all (0233 sends null for one)
+  const note = order.note?.trim() || null;
 
   const actionLabel = (action: CardAction): string => {
     if (action.kind === 'accept') return 'order.accept';
@@ -124,11 +128,27 @@ export function OrderCard({
 
       <div className={styles.cardLines}>
         {lines.map((line) => (
-          // the dish name is the vendor's own text: isolated, so a Latin name
-          // cannot reorder against the quantity beside it
-          <BidiText key={line.key}>{line.text}</BidiText>
+          <span key={line.key} className={styles.line}>
+            {/* the dish name is the vendor's own text: isolated, so a Latin name
+                cannot reorder against the quantity beside it */}
+            <BidiText>{line.text}</BidiText>
+            {line.note ? (
+              // what the customer asked for on this line: free text, its own run
+              <BidiText className={styles.lineNote}>{line.note}</BidiText>
+            ) : null}
+          </span>
         ))}
       </div>
+
+      {note ? (
+        // the customer's request for the whole order (0232). It is the line the
+        // kitchen has to read before it cooks, so it sits with the dishes and
+        // not at the bottom of the card with the timestamps.
+        <p className={styles.note}>
+          <span className={styles.noteLabel}>{t('order.note')}</span>
+          <BidiText>{note}</BidiText>
+        </p>
+      ) : null}
 
       <span className={styles.cardMeta}>
         {isPickup ? t('order.pickupAtBranch') : t('order.cashOnDelivery')} ·{' '}

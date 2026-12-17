@@ -19,6 +19,12 @@ export interface OrderLine {
   nameAr: string;
   nameEn: string;
   quantity: number;
+  /**
+   * What the customer wrote about this line (order_items.note, 0006), read
+   * through vendor_card_json. Null when they wrote nothing; absent from a
+   * payload recorded before 0233.
+   */
+  note?: string | null;
 }
 
 export interface RiderInfo {
@@ -50,6 +56,12 @@ export interface VendorOrder {
   /** Null on a pickup part: nobody delivers it. */
   deliveryMode: DeliveryMode | null;
   lines: OrderLine[];
+  /**
+   * The customer's request for the whole order (orders.note, 0232), read
+   * through vendor_card_json. Null when there is none; absent from a payload
+   * recorded before 0233, which is why the card reads it as falsy.
+   */
+  note?: string | null;
   itemCount: number;
   totalPiasters: number;
   payment: 'cash_on_delivery';

@@ -24,9 +24,13 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       fulfilment: 'delivery',
       deliveryMode: 'platform_riders',
       lines: [
-        { nameAr: 'شاورما فراخ', nameEn: 'Chicken shawarma', quantity: 2 },
+        // a line note on purpose: the kitchen reads it under the dish, not in a
+        // separate list at the bottom of the card
+        { nameAr: 'شاورما فراخ', nameEn: 'Chicken shawarma', quantity: 2, note: 'No onions, please' },
         { nameAr: 'بيبسي', nameEn: 'Pepsi', quantity: 1 },
       ],
+      // and one for the whole order (0232)
+      note: 'Please ring the bell twice, the lift is broken.',
       itemCount: 3,
       totalPiasters: 8500,
       payment: 'cash_on_delivery',
@@ -154,6 +158,7 @@ export function createIncomingOrder(nowMs: number): VendorOrder {
     fulfilment: 'delivery',
     deliveryMode: 'platform_riders',
     lines: [{ nameAr: 'كفتة مشوية', nameEn: 'Grilled kofta', quantity: 1 }],
+    note: 'Extra tahini on the side, if you have it.',
     itemCount: 1,
     totalPiasters: 4500,
     payment: 'cash_on_delivery',

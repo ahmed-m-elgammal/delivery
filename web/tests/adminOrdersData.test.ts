@@ -25,7 +25,7 @@ const wire = {
   promoCode: 'WELCOME10',
   paymentMethod: 'cash',
   itemCount: 2,
-  itemPreview: [{ nameAr: 'بيتزا', nameEn: 'Pizza', quantity: 2 }],
+  itemPreview: [{ nameAr: 'بيتزا', nameEn: 'Pizza', quantity: 2, note: 'no olives' }],
   customer: { name: 'Cust One', phone: '01000046101' },
   addressLine: '1 Nile St',
   location: { lat: 30.1, lon: 31.2 },
@@ -64,6 +64,20 @@ test('the cancel reason comes back with the card, and reads empty when none', ()
   assert.equal(parseOrderRow({ ...wire, cancelReason: 'customer called' })?.cancelReason, 'customer called');
   assert.equal(parseOrderRow(wire)?.cancelReason, '');
   assert.equal(parseOrderRow({ ...wire, cancelReason: null })?.cancelReason, '');
+});
+
+test('the order note and the line notes read into the card (0233)', () => {
+  const row = parseOrderRow({ ...wire, note: ' Call on arrival ' });
+  assert.equal(row?.note, 'Call on arrival');
+  assert.equal(row?.itemPreview[0]?.note, 'no olives');
+});
+
+test('no note reads null, and a blank one is the same as none', () => {
+  assert.equal(parseOrderRow(wire)?.note, null);
+  assert.equal(parseOrderRow({ ...wire, note: '   ' })?.note, null);
+  assert.equal(parseOrderRow({ ...wire, note: null })?.note, null);
+  // a server without 0233 sends no note at all, and an old line carries none
+  assert.equal(parseOrderRow({ ...wire, itemPreview: [{ nameAr: 'ب', nameEn: 'B', quantity: 1 }] })?.itemPreview[0]?.note, null);
 });
 
 test('riders read with their open order count', () => {
