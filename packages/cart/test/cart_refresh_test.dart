@@ -222,6 +222,8 @@ void main() {
       menu,
       orders: _RefusingOrders('place_order:item_unavailable'),
     );
+    // the price lands before the order is placed, as it does on the screen
+    await pumpEventQueue();
 
     await vm.placeOrder();
 
@@ -244,6 +246,8 @@ void main() {
       menu,
       orders: _RefusingOrders('place_order:vendor_closed'),
     );
+    // the price lands before the order is placed, as it does on the screen
+    await pumpEventQueue();
 
     await vm.placeOrder();
 
