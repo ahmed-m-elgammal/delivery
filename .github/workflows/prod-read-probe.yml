@@ -77,6 +77,16 @@ jobs:
               -c "select 'vendor', v.id::text, v.name::text, v.created_at::text from public.vendors v order by v.created_at" \
               -c "select 'vendor_staff', vs.vendor_id::text, vs.user_id::text, vs.created_at::text from public.vendor_staff vs order by vs.created_at" \
               -c "commit" || echo "(vendor queries stopped early)"
+            echo "== what a real order would need"
+            psql "$CONN" -X -v ON_ERROR_STOP=1 -At \
+              -c "begin read only" \
+              -c "select 'orders', count(*)::text from public.orders" \
+              -c "select 'users', u.id::text, u.created_at::text, a.email, coalesce(u.role,'?') from public.users u left join auth.users a on a.id = u.id order by u.created_at" \
+              -c "select 'address', ad.id::text, ad.user_id::text, coalesce(ad.label,'-'), (ad.location is not null)::text from public.addresses ad order by ad.created_at" \
+              -c "select 'vendor_stock', v.name->>'en', count(iv.id)::text from public.vendors v left join public.items i on i.vendor_id = v.id and i.deleted_at is null left join public.item_variants iv on iv.item_id = i.id group by 1,2 order by 2" \
+              -c "select 'branch', b.id::text, b.vendor_id::text, (b.location is not null)::text from public.vendor_branches b order by b.created_at" \
+              -c "select 'setting', key, value::text from public.settings where key in ('delivery_range_km','delivery_fee_mode','rider_self_signup_enabled') order by key" \
+              -c "commit" || echo "(order-readiness queries stopped early)"
             echo "== send-push function answers at all"
             code=$(curl -s -o /tmp/fn.txt -w '%{http_code}' --max-time 20 -X POST \
               -H 'content-type: application/json' -d '{}' \
