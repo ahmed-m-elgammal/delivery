@@ -125,6 +125,18 @@ abstract class AuthLocalizations {
   /// **'Apple sign-in isn\'t switched on yet. Please use another way in.'**
   String get signInAppleNotEnabled;
 
+  /// Shown instead of the generic failure line when Google refused this build's client (missing Android OAuth client or a SHA-1 that does not match the signing key)
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t set up for this version of the app. Please update the app and try again.'**
+  String get signInNotConfigured;
+
+  /// Shown instead of the generic failure line when the sign-in attempt never reached the auth server
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t reach the server. Check your connection and try again.'**
+  String get signInNetwork;
+
   /// Apple sign-in button label
   ///
   /// In en, this message translates to:

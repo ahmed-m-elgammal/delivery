@@ -20,6 +20,8 @@ class LoginViewModel extends ChangeNotifier {
   LoginOutcome? _pending;
   bool _failed = false;
   bool _providerDisabled = false;
+  bool _misconfigured = false;
+  bool _networkFailure = false;
   bool _disposed = false;
 
   @override
@@ -46,6 +48,16 @@ class LoginViewModel extends ChangeNotifier {
   /// sends them round the same loop again.
   bool get providerDisabled => _providerDisabled;
 
+  /// True when the failure is the build's own configuration (Google refused the
+  /// client: a missing Android OAuth client, or a SHA-1 that does not match the
+  /// signing key). Nothing the person holding the phone does can fix it, so the
+  /// screen says that rather than "try again".
+  bool get misconfigured => _misconfigured;
+
+  /// True when the attempt never reached the auth server. The next move is the
+  /// connection, not the account.
+  bool get networkFailure => _networkFailure;
+
   /// The sign-in option currently in flight, so only its button spins.
   LoginOutcome? get pending => _pending;
 
@@ -64,6 +76,8 @@ class LoginViewModel extends ChangeNotifier {
     _pending = outcome;
     _failed = false;
     _providerDisabled = false;
+    _misconfigured = false;
+    _networkFailure = false;
     _emit();
     try {
       await switch (outcome) {
@@ -77,8 +91,17 @@ class LoginViewModel extends ChangeNotifier {
     } on AuthProviderDisabled {
       _failed = true;
       _providerDisabled = true;
-    } on Exception {
+    } on AuthMisconfigured {
+      // the build is not registered for this sign-in; the code and the detail
+      // were logged where they were caught
+      _failed = true;
+      _misconfigured = true;
+    } on AuthNetworkFailed {
+      _failed = true;
+      _networkFailure = true;
+    } on Exception catch (e) {
       // TODO(0.30): report the error to Sentry once it is wired.
+      debugPrint('[auth] sign-in failed: $e');
       _failed = true;
     } finally {
       _loading = false;

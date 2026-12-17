@@ -149,6 +149,29 @@ certificate the **installed** app is signed with.
 - So a client registered against `8B:66` matches the APK the APK lane builds
   and does not match anything a customer installs from Play.
 
+Measured on 17 Dec 2026, on the installed Play build (`com.jaylak.mobile`
+1.0.0+5), with `apksigner`:
+
+```
+D7:D1:00:40:A0:6E:46:AC:31:D4:11:54:27:39:88:BD:5C:E5:A1:5
+DN: CN=Android, O=Google Inc.
+```
+
+That is Play's certificate, and it is neither the upload key above nor the
+fingerprint Play Console showed under "app signing key" that day. Two Play-side
+certificates is what key rotation looks like from the device, and the device is
+the only place the answer is authoritative: **read the fingerprint off the
+installed APK** (`apksigner verify --print-certs <apk>`) rather than off the
+console, and register every certificate that appears.
+
+What the mismatch looked like in the app, for the next person: the picker never
+drew, logcat said `UNREGISTERED_ON_API_CONSOLE` ("This android application is
+not registered to use OAuth2.0 ..."), and the exception arrived as a
+*cancellation* after 24 seconds - which the old timing rule in
+`google_id_token_source.dart` read as the user closing the picker, so the screen
+stayed silent. That rule is gone: a cancel carrying that message is now a
+configuration failure with its own line on the login screen.
+
 `docs/production-go-live.md` part 5 used to say the `8B:66` key is the one to
 register, which is exactly this trap; it now says both.
 

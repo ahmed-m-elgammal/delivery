@@ -1,5 +1,4 @@
 import 'package:auth/auth.dart';
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -21,32 +20,43 @@ void main() {
     );
   });
 
-  test('a cancel that arrives before a picker could be drawn is a failure', () {
-    // this is the shape a wrong fingerprint or a missing Android client takes
+  test('a cancel that names a refused client is configuration, however long it took', () {
+    // the shape that reached us on 17 Dec 2026: GMS refused the client and the
+    // platform reported it as a cancellation, 24 seconds after the tap
+    const gms = GoogleSignInException(
+      code: GoogleSignInExceptionCode.canceled,
+      description: 'This android application is not registered to use OAuth2.0, '
+          'please confirm the package name and SHA-1 certificate fingerprint '
+          'match what you registered in Google Developer Console. '
+          'status=UNREGISTERED_ON_API_CONSOLE',
+    );
     for (final waited in [
       Duration.zero,
-      const Duration(milliseconds: 40),
       const Duration(milliseconds: 300),
+      const Duration(seconds: 24),
+      const Duration(milliseconds: 24625),
     ]) {
-      expect(
-        googleSignInFailure(closed, waited),
-        isA<AuthFailed>(),
-        reason: '${waited.inMilliseconds}ms',
-      );
+      final failure = googleSignInFailure(gms, waited);
+      expect(failure, isA<AuthMisconfigured>(), reason: '${waited.inMilliseconds}ms');
+      expect((failure as AuthFailed).code, 'canceled');
+      expect(failure.detail, contains('UNREGISTERED_ON_API_CONSOLE'));
     }
   });
 
-  test('the floor itself is the boundary, and it is a real second', () {
-    const floor = AppDuration.googlePickerCancelFloor;
-    expect(floor, const Duration(seconds: 1));
-    expect(googleSignInFailure(closed, floor), isA<AuthCancelled>());
-    expect(
-      googleSignInFailure(
-        closed,
-        floor - const Duration(milliseconds: 1),
-      ),
-      isA<AuthFailed>(),
-    );
+  test('a cancel with nothing to explain it is the user changing their mind', () {
+    // timing is not the decider any more: silence is what a cancel means
+    for (final waited in [
+      Duration.zero,
+      const Duration(milliseconds: 300),
+      const Duration(seconds: 3),
+      const Duration(seconds: 30),
+    ]) {
+      expect(
+        googleSignInFailure(closed, waited),
+        isA<AuthCancelled>(),
+        reason: '${waited.inMilliseconds}ms',
+      );
+    }
   });
 
   test('every non-cancel code is a failure however long it took', () {
@@ -69,5 +79,34 @@ void main() {
         );
       }
     }
+  });
+
+  test('a refused client is named as configuration, and keeps the platform code', () {
+    for (final code in [
+      GoogleSignInExceptionCode.clientConfigurationError,
+      GoogleSignInExceptionCode.providerConfigurationError,
+    ]) {
+      final failure = googleSignInFailure(
+        GoogleSignInException(code: code, description: 'DEVELOPER_ERROR'),
+        Duration.zero,
+      );
+      expect(failure, isA<AuthMisconfigured>(), reason: code.name);
+      expect((failure as AuthFailed).code, code.name);
+      expect(failure.detail, 'DEVELOPER_ERROR');
+    }
+  });
+
+  test('any other failure keeps the code and the words instead of dropping them', () {
+    final failure = googleSignInFailure(
+      const GoogleSignInException(
+        code: GoogleSignInExceptionCode.unknownError,
+        description: 'boom',
+      ),
+      Duration.zero,
+    );
+    expect(failure, isA<AuthFailed>());
+    expect(failure, isNot(isA<AuthMisconfigured>()));
+    expect((failure as AuthFailed).code, 'unknownError');
+    expect(failure.detail, 'boom');
   });
 }

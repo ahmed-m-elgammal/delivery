@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -17,18 +16,50 @@ abstract interface class GoogleIdTokenSource {
 /// What a plugin failure means for the sign-in, given how long the picker had
 /// to be on screen.
 ///
-/// A cancellation is the one outcome the login screen stays quiet about, so a
-/// cancellation that arrives before any picker could have been drawn must not
-/// count as one: Google answers a misconfigured Android client that way, and
-/// staying silent about it hid every such mistake (docs/google-sign-in.md).
+/// A cancellation is the one outcome the login screen stays quiet about, and on
+/// 17 Dec 2026 that silence swallowed a hard failure: GMS's
+/// UNREGISTERED_ON_API_CONSOLE arrived as a cancellation after 24 seconds, and
+/// the old rule - "a cancel is only believed within a second of the picker
+/// opening" - read it as the user changing their mind. Timing cannot tell the
+/// two apart, so it is no longer the decider.
+///
+/// The rule now: the platform's own words decide. A message that names a client
+/// Google will not accept is a configuration failure whatever code it arrived
+/// under; a cancellation with no such message is the user closing the picker.
 /// Pure, so the rule is tested without a device
 /// (test/google_sign_in_failure_test.dart).
 Exception googleSignInFailure(GoogleSignInException e, Duration pickerOpen) {
-  final isCancel = e.code == GoogleSignInExceptionCode.canceled;
-  if (isCancel && pickerOpen >= AppDuration.googlePickerCancelFloor) {
+  final code = e.code.name;
+  final detail = e.description ?? '';
+  // Google refused the client itself: the app is not registered for this build
+  // (a missing Android OAuth client, or a SHA-1 that does not match the signing
+  // key). Retrying cannot help; the build has to be fixed. The code alone is not
+  // enough - the GMS failure above arrived as `canceled`.
+  final refusedClient =
+      e.code == GoogleSignInExceptionCode.clientConfigurationError ||
+      e.code == GoogleSignInExceptionCode.providerConfigurationError ||
+      looksLikeRefusedClient(detail);
+  if (refusedClient) {
+    return AuthMisconfigured(code: code, detail: detail);
+  }
+  if (e.code == GoogleSignInExceptionCode.canceled) {
     return const AuthCancelled();
   }
-  return const AuthFailed();
+  return AuthFailed(code: code, detail: detail);
+}
+
+/// Whether the platform's message says Google refused this app's client.
+///
+/// Matched on what GMS actually said (17 Dec 2026, on the installed build):
+/// "This android application is not registered to use OAuth2.0 ...", status
+/// UNREGISTERED_ON_API_CONSOLE, and the classic DEVELOPER_ERROR 10.
+bool looksLikeRefusedClient(String detail) {
+  final text = detail.toLowerCase();
+  return text.contains('unregistered') ||
+      text.contains('not registered') ||
+      text.contains('api console') ||
+      text.contains('developer_error') ||
+      text.contains('oauth2.0');
 }
 
 /// Native Google sign-in (google_sign_in 7): the system account picker, so
@@ -58,6 +89,7 @@ class NativeGoogleIdTokenSource implements GoogleIdTokenSource {
       return token;
     } on GoogleSignInException catch (e) {
       picker.stop();
+      debugPrint('[auth] google sign-in failed: ${e.code.name} - ${e.description}');
       // The device log is the only place the real reason exists: no OAuth
       // client for this package and the certificate the installed app is
       // signed with, a web client from another Cloud project, or no usable

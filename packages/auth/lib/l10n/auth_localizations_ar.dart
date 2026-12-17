@@ -26,6 +26,13 @@ class AuthLocalizationsAr extends AuthLocalizations {
       'الدخول بـ Apple مش متفعّل لسه. جرّب طريقة تانية للدخول.';
 
   @override
+  String get signInNotConfigured =>
+      'الدخول بـ Google مش متظبّط في النسخة دي من التطبيق. حدّث التطبيق وجرّب تاني.';
+
+  @override
+  String get signInNetwork => 'مقدرناش نوصل للسيرفر. اتأكد من النت وجرّب تاني.';
+
+  @override
   String get continueWithApple => 'المتابعة عبر Apple';
 
   @override
