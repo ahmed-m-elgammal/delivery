@@ -56,7 +56,7 @@ jobs:
           q "select 'user', to_jsonb(u)::text from public.users u where u.id = '$CUSTOMER'"
 
           echo "== stage 1: the TEST address, at the vendor's own branch point" >> "$out"
-          q "insert into public.addresses (user_id, label, line, phone, location, is_default) select '$CUSTOMER', 'TEST probe', 'TEST - safe to delete', '+201000000000', b.location, false from public.vendor_branches b where b.vendor_id = '$VENDOR' returning id"
+          q "insert into public.addresses (user_id, label, line, phone, location, is_default) select '$CUSTOMER', 'TEST probe', 'TEST - safe to delete', '+201000000000', b.location, false from public.vendor_branches b where b.vendor_id = '$VENDOR' order by b.created_at limit 1 returning id"
 
           echo "== stage 2: place_order as the customer, the same function the app calls" >> "$out"
           q "select 'variant', iv.id::text from public.item_variants iv join public.items i on i.id = iv.item_id where i.vendor_id = '$VENDOR' and i.deleted_at is null and i.is_available and iv.is_available limit 1"
