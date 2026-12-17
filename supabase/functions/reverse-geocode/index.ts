@@ -1,50 +1,50 @@
 // reverse-geocode: names the street at a point, for the address form's
 // "use my location".
 //
-// The app calls this with ?lat=&lon=&lang= and gets back provider-neutral
-// fields: { road, houseNumber, area, city }. Nulls mean the provider has
-// nothing there, which is the normal answer in a town whose streets are mostly
-// unnamed in OpenStreetMap, and the app treats it as "nothing to fill".
+// The provider work happens in workers/geocode on Cloudflare: Nominatim and
+// Photon both answer 403 to this runtime's egress, and Cloudflare does not
+// refuse its own network. This function is the app's authenticated door to that
+// worker. It keeps the worker's shared key off the phone, and the platform's
+// JWT check (left on for this function, see deploy-functions.yml) means only a
+// signed-in customer can spend our provider quota.
 //
-// Why a proxy at all: the provider is a detail of this file. Swapping Nominatim
-// for a paid provider is a change here and a deploy, not an app release. The
-// app also never gets to hold a provider key, and the request carries the
-// User-Agent OpenStreetMap's usage policy requires, which a phone app cannot
-// reliably set.
-//
-// Nominatim's policy (https://operations.osmfoundation.org/policies/nominatim/):
-// at most one request per second, an identifying User-Agent, and results must
-// be cached on our side. The in-memory cache below is per instance and is what
-// keeps a screen full of taps from turning into a burst; it is not shared
-// between instances, so a real cache belongs in front of this if the volume
-// ever justifies one.
+// The app asks with ?lat=&lon=&lang= and gets provider-neutral fields back:
+// { road, houseNumber, area, city }. Nulls mean the provider names nothing
+// there, which is the normal answer in a town whose streets are mostly unnamed
+// in OpenStreetMap, and the app treats it as "nothing to fill" rather than as
+// an error it has to explain to a customer.
 
-const NOMINATIM = "https://nominatim.openstreetmap.org/reverse";
-const USER_AGENT =
-  "Marketak/1.0 (delivery address autofill; +https://marketak.app)";
-
-interface Place {
+export interface Place {
   road: string | null;
   houseNumber: string | null;
   area: string | null;
   city: string | null;
 }
 
-const EMPTY: Place = { road: null, houseNumber: null, area: null, city: null };
+export const EMPTY: Place = { road: null, houseNumber: null, area: null, city: null };
+
+/** Where the worker answers. Set as a function secret; empty means no geocoder. */
+export const WORKER_URL_ENV = "GEOCODE_URL";
+
+/** The worker's shared key, when it has one. Server-side only, never the app. */
+export const WORKER_KEY_ENV = "GEOCODE_KEY";
+
+/** Four seconds: the worker bounds each of its own upstream calls at that. */
+export const WORKER_TIMEOUT_MS = 4000;
 
 function reply(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      // a street name at a point does not change by the minute, and caching is
-      // a condition of using the provider at all
+      // a street name at a point does not change by the minute, and the worker
+      // caches on a ~10 m grid behind this
       "Cache-Control": "public, max-age=86400",
     },
   });
 }
 
-/** Reads the numbers out of the query string, or null when they are not real. */
+/** The point, or null when the numbers are not a real point on earth. */
 export function pointFrom(url: URL): { lat: number; lon: number } | null {
   const lat = Number(url.searchParams.get("lat"));
   const lon = Number(url.searchParams.get("lon"));
@@ -60,64 +60,75 @@ export function languageFrom(url: URL): "ar" | "en" {
   return url.searchParams.get("lang") === "ar" ? "ar" : "en";
 }
 
+const text = (value: unknown): string | null =>
+  typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+
 /**
- * Nominatim's answer, reduced to the four things the app can use.
+ * The worker's answer, reduced to the four fields the app can use.
  *
- * Only `road` and `house_number` become a street line; the city is carried
- * separately and never folded into it. A line that says just the city would
- * pass the app's own address rule and put a rider on a street nobody chose.
+ * Only those four are copied. Whatever else the worker sends - which upstream
+ * answered, whether it was a cache hit, what the budget has left - is not the
+ * app's business and must never end up in an address line.
  */
 export function placeFrom(body: unknown): Place {
   if (!body || typeof body !== "object") return EMPTY;
-  const address = (body as { address?: unknown }).address;
-  if (!address || typeof address !== "object") return EMPTY;
-  const a = address as Record<string, unknown>;
-  const text = (value: unknown): string | null =>
-    typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+  const p = body as Record<string, unknown>;
   return {
-    road: text(a.road) ?? text(a.pedestrian) ?? text(a.footway),
-    houseNumber: text(a.house_number),
-    area: text(a.neighbourhood) ?? text(a.suburb) ?? text(a.city_district) ??
-      text(a.quarter),
-    city: text(a.city) ?? text(a.town) ?? text(a.village) ?? text(a.municipality),
+    road: text(p.road),
+    houseNumber: text(p.houseNumber),
+    area: text(p.area),
+    city: text(p.city),
   };
 }
 
-const cache = new Map<string, Place>();
-
-const PHOTON = "https://photon.komoot.io/reverse";
-
-/** Photon's GeoJSON answer, reduced to the same four fields. */
-export function placeFromPhoton(body: unknown): Place {
-  if (!body || typeof body !== "object") return EMPTY;
-  const features = (body as { features?: unknown }).features;
-  if (!Array.isArray(features) || features.length === 0) return EMPTY;
-  const props = (features[0] as { properties?: unknown }).properties;
-  if (!props || typeof props !== "object") return EMPTY;
-  const p = props as Record<string, unknown>;
-  const text = (value: unknown): string | null =>
-    typeof value === "string" && value.trim() !== "" ? value.trim() : null;
-  const road = text(p.street) ?? (p.osm_key === "highway" ? text(p.name) : null);
-  return {
-    road,
-    houseNumber: text(p.housenumber),
-    area: text(p.district) ?? text(p.locality),
-    city: text(p.city) ?? text(p.town) ?? text(p.village),
-  };
+export interface WorkerConfig {
+  url: string;
+  key: string;
+  timeout: number;
+  fetch: typeof fetch;
 }
 
-/** What a fetch answered, or the exception's message when it never got there. */
-async function attempt(
-  url: URL,
-  headers: Record<string, string> = {},
-): Promise<{ status: number | string; body: unknown }> {
+export type GeocodeResult =
+  | { ok: true; place: Place }
+  | { ok: false; status: number; error: string; workerStatus?: number | string };
+
+/**
+ * One call to the worker: the four fields, or the reason there are none.
+ *
+ * The two failures are kept apart on purpose. No configured worker is our
+ * configuration; a worker that answers badly is the worker. Both come back as a
+ * result rather than an exception, because the caller has to answer a customer
+ * either way.
+ */
+export async function geocode(
+  point: { lat: number; lon: number },
+  lang: "ar" | "en",
+  cfg: WorkerConfig,
+): Promise<GeocodeResult> {
+  if (!cfg.url) return { ok: false, status: 503, error: "geocoder_not_configured" };
+  const target = new URL(cfg.url);
+  target.searchParams.set("lat", String(point.lat));
+  target.searchParams.set("lon", String(point.lon));
+  target.searchParams.set("lang", lang);
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (cfg.key) headers["x-geocode-key"] = cfg.key;
+
+  let workerStatus: number | string;
+  let body: unknown = null;
   try {
-    const response = await fetch(url, { headers });
-    if (!response.ok) return { status: response.status, body: null };
-    return { status: response.status, body: await response.json().catch(() => null) };
+    const response = await cfg.fetch(target, {
+      headers,
+      signal: AbortSignal.timeout(cfg.timeout),
+    });
+    workerStatus = response.status;
+    if (response.ok) body = await response.json().catch(() => null);
   } catch (e) {
-    return { status: (e as Error).message.slice(0, 80), body: null };
+    workerStatus = (e as Error).message.slice(0, 80);
   }
+  if (workerStatus !== 200) {
+    return { ok: false, status: 502, error: "upstream_failed", workerStatus };
+  }
+  return { ok: true, place: placeFrom(body) };
 }
 
 Deno.serve(async (req) => {
@@ -127,63 +138,16 @@ Deno.serve(async (req) => {
   if (!point) return reply(400, { error: "invalid_point" });
   const lang = languageFrom(url);
 
-  const key = `${point.lat.toFixed(4)},${point.lon.toFixed(4)},${lang}`;
-  const hit = cache.get(key);
-  if (hit) return reply(200, hit);
-
-  // Photon first: free, no key, and it answers cloud egress where Nominatim's
-  // usage policy refuses it. Nominatim is still tried when Photon names nothing
-  // rather than only when it errors, because Photon's Arabic is thinner.
-  const photon = new URL(PHOTON);
-  photon.searchParams.set("lat", String(point.lat));
-  photon.searchParams.set("lon", String(point.lon));
-  photon.searchParams.set("limit", "1");
-  const first = await attempt(photon, { Accept: "application/json" });
-  const fromPhoton = placeFromPhoton(first.body);
-  if (fromPhoton.road || fromPhoton.city) {
-    if (cache.size < 5000) cache.set(key, fromPhoton);
-    return reply(200, { ...fromPhoton, provider: "photon" });
-  }
-
-  const target = new URL(NOMINATIM);
-  target.searchParams.set("format", "jsonv2");
-  target.searchParams.set("lat", String(point.lat));
-  target.searchParams.set("lon", String(point.lon));
-  target.searchParams.set("zoom", "18");
-  target.searchParams.set("accept-language", lang);
-  const second = await attempt(target, {
-    "User-Agent": USER_AGENT,
-    Accept: "application/json",
+  const result = await geocode(point, lang, {
+    url: Deno.env.get(WORKER_URL_ENV) ?? "",
+    key: Deno.env.get(WORKER_KEY_ENV) ?? "",
+    timeout: WORKER_TIMEOUT_MS,
+    fetch,
   });
-  const fromNominatim = placeFrom(second.body);
-  if (fromNominatim.road || fromNominatim.city) {
-    if (cache.size < 5000) cache.set(key, fromNominatim);
-    return reply(200, { ...fromNominatim, provider: "nominatim" });
+  if (!result.ok) {
+    // Which of the two failed is the difference between our configuration and
+    // the worker, so it goes in the body instead of a log nobody reads.
+    return reply(result.status, { error: result.error, worker: result.workerStatus ?? null });
   }
-
-  // Neither named anything. If neither even answered, that is a different fault
-  // from a provider answering "nothing here", so say which, and whether outbound
-  // fetch works at all from this runtime.
-  if (first.status === 200 && second.status === 200) {
-    if (cache.size < 5000) cache.set(key, EMPTY);
-    return reply(200, { ...EMPTY, provider: "none" });
-  }
-  // Is the egress broken, or is it Cloudflare refusing these two hosts? The
-  // providers above are both behind Cloudflare; these three are not, and one of
-  // them answering is the difference between "this project has no egress" and
-  // "these two hosts will not talk to us".
-  const [github, httpbin, google] = await Promise.all([
-    attempt(new URL("https://api.github.com/zen")),
-    attempt(new URL("https://httpbin.org/get")),
-    attempt(new URL("https://www.google.com/generate_204")),
-  ]);
-  return reply(502, {
-    error: "upstream_failed",
-    photon: first.status,
-    nominatim: second.status,
-    outbound_ok: [github, httpbin, google].some((r) => r.status === 200 || r.status === 204),
-    probe_github: github.status,
-    probe_httpbin: httpbin.status,
-    probe_google: google.status,
-  });
+  return reply(200, result.place);
 });
