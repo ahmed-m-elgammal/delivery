@@ -28,19 +28,20 @@ q "select 'wal_lsn=' || pg_current_wal_lsn()"
 q "select 'slot ' || slot_name || ' active=' || active || ' confirmed_flush=' || coalesce(confirmed_flush_lsn::text,'-') from pg_replication_slots order by slot_name" || echo "slot read failed"
 q "select 'walsender ' || application_name || ' ' || state from pg_stat_replication" || true
 q "select 'publication ' || pubname || ' -> ' || schemaname || '.' || tablename from pg_publication_tables where schemaname='public' order by tablename" || true
-q "select 'orders replica identity=' || c.relreplident from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname='orders'" || true
+q "select 'orders columns: ' || string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name='orders'" || true
+q "select 'orders replica identity=' || c.relreplident::text from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname='orders'" || true
 
-ROW="$(q "select id::text || '|' || coalesce(derived_status,'') || '|' || created_at::text || '|' || updated_at::text from public.orders where derived_status in ('delivered','cancelled') order by created_at asc limit 1")"
+ROW="$(q "select id::text || '|' || created_at::text || '|' || updated_at::text from public.orders where cancelled_at is not null order by created_at asc limit 1")"
 [ -n "$ROW" ] || { echo "::error::no finished seeded order found; nothing changed"; exit 1; }
 ID="${ROW%%|*}"; ORIG="${ROW##*|}"
-say "target order $ID  status/created/updated_at: $ROW"
+say "target order $ID  created/updated_at: $ROW"
 say "original updated_at: $ORIG"
 
 restore() {
   say "restore"
   q "begin; set local session_replication_role = replica; update public.orders set updated_at = '$ORIG'::timestamptz where id = '$ID'; commit;" \
     || { echo "::error::RESTORE FAILED for order $ID - set updated_at back to $ORIG by hand"; return 1; }
-  q "select 'restored row: ' || id::text || ' ' || coalesce(derived_status,'?') || ' created=' || created_at::text || ' updated_at=' || updated_at::text from public.orders where id='$ID'"
+  q "select 'restored row: ' || id::text || ' created=' || created_at::text || ' updated_at=' || updated_at::text from public.orders where id='$ID'"
 }
 trap restore EXIT
 
