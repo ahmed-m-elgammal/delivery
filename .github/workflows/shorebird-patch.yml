@@ -241,15 +241,18 @@ jobs:
         run: |
           if [ -n "$TILES" ]; then
             case "$TILES" in
-              https://*.pmtiles)
-                echo "map tiles: $TILES" >> "$GITHUB_STEP_SUMMARY"
-                exit 0
-                ;;
+              https://*.pmtiles) ;;
               *)
                 echo "::error::MAP_TILES_URL is '$TILES', which is not a pmtiles archive address. The picker reads one archive over HTTP range requests (workers/map-tiles), so it has to look like https://marketak-map-tiles.<subdomain>.workers.dev/tiles/arish-<YYYYMMDD>.pmtiles."
                 exit 1
                 ;;
             esac
+            # present and well shaped is not enough: ask it for its first bytes,
+            # the way the picker does, so a dead host or the wrong object fails
+            # here instead of on a phone
+            tools/check_map_tiles_url.sh "$TILES"
+            echo "map tiles: $TILES" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             echo "::warning::no map tiles address on this run (a pull request from a fork sees no variables), so this build draws no map in the address picker. It is install-and-look only; every lane that ships refuses to build without it."
