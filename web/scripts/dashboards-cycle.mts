@@ -54,6 +54,11 @@ function later(step: string, why: string) {
   pending += 1;
   console.log(`PENDING | ${step} | ${why}`);
 }
+/** An observation that is neither a verdict nor a deferral: it must not touch
+ * the pending count, which reads as "waiting on a later migration". */
+function note(step: string, text: string) {
+  console.log(`NOTE | ${step} | ${text}`);
+}
 
 const fresh = (): SupabaseClient =>
   createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -301,7 +306,7 @@ await runPromoLegs({
 
 // 33-36. the live half: the vendor board and the customer's tracking screen
 // get their Realtime events, and a status change writes the notification row
-await runLiveLegs({ admin, vendor, customer, vendorId, branchId, report, later });
+await runLiveLegs({ admin, vendor, customer, vendorId, branchId, report, later, note });
 
 // 14-19. riders, delivery and cash settlement (0059, 0060)
 await runMoneyLegs({

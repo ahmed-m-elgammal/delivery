@@ -26,6 +26,8 @@ export interface LiveLegContext {
   branchId: string;
   report: (step: string, ok: boolean, observed: string) => void;
   later: (step: string, why: string) => void;
+  /** A note is an observation, not a verdict and not a deferral. */
+  note: (step: string, text: string) => void;
 }
 
 interface LiveEvent {
@@ -265,9 +267,9 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
   // it was written for.
   const crossCheck = '33b cross-check: the service role also hears order_parts (RLS bypassed)';
   if (!partId) {
-    ctx.later(crossCheck, `no order was placed, so nothing was written to watch${service.client ? '' : ` (${service.why})`}`);
+    ctx.note(crossCheck, `no order was placed, so nothing was written to watch${service.client ? '' : ` (${service.why})`}`);
   } else if (partEvent) {
-    ctx.later(
+    ctx.note(
       crossCheck,
       serviceEvent
         ? `note, not a verdict: 33 already received the INSERT on an authenticated channel, and the service role heard it too (${service.why})`
