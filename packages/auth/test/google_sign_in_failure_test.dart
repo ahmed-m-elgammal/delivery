@@ -70,4 +70,33 @@ void main() {
       }
     }
   });
+
+  test('a refused client is named as configuration, and keeps the platform code', () {
+    for (final code in [
+      GoogleSignInExceptionCode.clientConfigurationError,
+      GoogleSignInExceptionCode.providerConfigurationError,
+    ]) {
+      final failure = googleSignInFailure(
+        GoogleSignInException(code: code, description: 'DEVELOPER_ERROR'),
+        Duration.zero,
+      );
+      expect(failure, isA<AuthMisconfigured>(), reason: code.name);
+      expect((failure as AuthFailed).code, code.name);
+      expect(failure.detail, 'DEVELOPER_ERROR');
+    }
+  });
+
+  test('any other failure keeps the code and the words instead of dropping them', () {
+    final failure = googleSignInFailure(
+      const GoogleSignInException(
+        code: GoogleSignInExceptionCode.unknownError,
+        description: 'boom',
+      ),
+      Duration.zero,
+    );
+    expect(failure, isA<AuthFailed>());
+    expect(failure, isNot(isA<AuthMisconfigured>()));
+    expect((failure as AuthFailed).code, 'unknownError');
+    expect(failure.detail, 'boom');
+  });
 }

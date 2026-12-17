@@ -103,6 +103,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             LoginErrorLine(
                               message: _vm.providerDisabled
                                   ? l10n.signInAppleNotEnabled
+                                  : _vm.misconfigured
+                                  ? l10n.signInNotConfigured
+                                  : _vm.networkFailure
+                                  ? l10n.signInNetwork
                                   : l10n.signInFailed,
                             ),
                           AppleSignInButton(

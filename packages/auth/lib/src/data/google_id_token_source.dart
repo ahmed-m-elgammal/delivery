@@ -28,7 +28,20 @@ Exception googleSignInFailure(GoogleSignInException e, Duration pickerOpen) {
   if (isCancel && pickerOpen >= AppDuration.googlePickerCancelFloor) {
     return const AuthCancelled();
   }
-  return const AuthFailed();
+  // The code and the platform's own words travel with the failure so it can be
+  // named in a log or a report instead of collapsing to "sign-in failed".
+  final code = e.code.name;
+  final detail = e.description;
+  switch (e.code) {
+    // Google refused the client itself: the app is not registered for this
+    // build (a missing Android OAuth client, or a SHA-1 that does not match the
+    // signing key). Retrying cannot help; the build has to be fixed.
+    case GoogleSignInExceptionCode.clientConfigurationError:
+    case GoogleSignInExceptionCode.providerConfigurationError:
+      return AuthMisconfigured(code: code, detail: detail);
+    default:
+      return AuthFailed(code: code, detail: detail);
+  }
 }
 
 /// Native Google sign-in (google_sign_in 7): the system account picker, so
@@ -58,6 +71,7 @@ class NativeGoogleIdTokenSource implements GoogleIdTokenSource {
       return token;
     } on GoogleSignInException catch (e) {
       picker.stop();
+      debugPrint('[auth] google sign-in failed: ${e.code.name} - ${e.description}');
       // The device log is the only place the real reason exists: no OAuth
       // client for this package and the certificate the installed app is
       // signed with, a web client from another Cloud project, or no usable

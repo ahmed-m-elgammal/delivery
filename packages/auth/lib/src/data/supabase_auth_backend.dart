@@ -125,8 +125,9 @@ class SupabaseAuthBackend implements AuthBackend {
         // back (docs/google-sign-in.md).
         authScreenLaunchMode: sb.LaunchMode.externalApplication,
       );
-    } on sb.AuthException {
-      throw const AuthFailed();
+    } on sb.AuthException catch (e) {
+      debugPrint('[auth] oauth sign-in failed: ${e.code} - ${e.message}');
+      throw AuthFailed(code: e.code, detail: e.message);
     }
   }
 
@@ -138,8 +139,16 @@ class SupabaseAuthBackend implements AuthBackend {
         idToken: token,
       );
       return true;
-    } on sb.AuthException {
-      throw const AuthFailed();
+    } on sb.AuthException catch (e) {
+      // the server answered and refused: keep what it said
+      debugPrint('[auth] google token exchange refused: ${e.code} - ${e.message}');
+      throw AuthFailed(code: e.code, detail: e.message);
+    } on Exception catch (e) {
+      // nothing answered at all: a dropped connection, a DNS failure, a timeout.
+      // The next move for the person holding the phone is the network, not the
+      // account, so this is its own case.
+      debugPrint('[auth] google token exchange did not reach the server: $e');
+      throw AuthNetworkFailed(detail: e.toString());
     }
   }
 

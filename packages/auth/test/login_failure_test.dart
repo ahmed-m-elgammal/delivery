@@ -124,4 +124,52 @@ void main() {
     expect(vm.outcome, isNull);
     vm.dispose();
   });
+
+  testWidgets('a build Google will not accept says so, not "try again"', (
+    tester,
+  ) async {
+    final seen = <LoginOutcome>[];
+    final vm = LoginViewModel(
+      gateway: _Gateway(
+        const AuthMisconfigured(
+          code: 'clientConfigurationError',
+          detail: 'DEVELOPER_ERROR',
+        ),
+      ),
+    );
+    await pump(tester, vm, seen);
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pump();
+    await tester.pump();
+    expect(vm.misconfigured, isTrue);
+    expect(
+      find.text(
+        "Google sign-in isn't set up for this version of the app. "
+        'Please update the app and try again.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(failure), findsNothing);
+  });
+
+  testWidgets('a failure that never reached the server names the connection', (
+    tester,
+  ) async {
+    final seen = <LoginOutcome>[];
+    final vm = LoginViewModel(
+      gateway: _Gateway(const AuthNetworkFailed(detail: 'SocketException')),
+    );
+    await pump(tester, vm, seen);
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pump();
+    await tester.pump();
+    expect(vm.networkFailure, isTrue);
+    expect(
+      find.text(
+        "We couldn't reach the server. Check your connection and try again.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(failure), findsNothing);
+  });
 }

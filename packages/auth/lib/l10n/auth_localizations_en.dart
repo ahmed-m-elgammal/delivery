@@ -26,6 +26,13 @@ class AuthLocalizationsEn extends AuthLocalizations {
       'Apple sign-in isn\'t switched on yet. Please use another way in.';
 
   @override
+  String get signInNotConfigured =>
+      'Google sign-in isn\'t set up for this version of the app. Please update the app and try again.';
+
+  @override
+  String get signInNetwork => 'We couldn\'t reach the server. Check your connection and try again.';
+
+  @override
   String get continueWithApple => 'Continue with Apple';
 
   @override
