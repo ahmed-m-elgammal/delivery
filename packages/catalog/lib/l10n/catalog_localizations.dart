@@ -457,6 +457,12 @@ abstract class CatalogLocalizations {
   /// **'This vendor has no contact number'**
   String get vendorNoContact;
 
+  /// Vendor page: shown where the branch's address belongs, when the branch has not set one. Customer words, never the internal note the field may hold
+  ///
+  /// In en, this message translates to:
+  /// **'Address not available'**
+  String get vendorNoAddress;
+
   /// Vendor page: heading over the week's opening hours
   ///
   /// In en, this message translates to:

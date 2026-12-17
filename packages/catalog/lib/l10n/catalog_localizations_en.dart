@@ -217,6 +217,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get vendorNoContact => 'This vendor has no contact number';
 
   @override
+  String get vendorNoAddress => 'Address not available';
+
+  @override
   String get vendorHoursTitle => 'Opening hours';
 
   @override

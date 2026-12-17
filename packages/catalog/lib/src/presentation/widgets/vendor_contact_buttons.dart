@@ -14,6 +14,10 @@ import '../../domain/contact_links.dart';
 /// the only one there is; with more than one number on the page every button
 /// carries the number it dials.
 ///
+/// The row is the compact form (icon and label as text, not a full-width
+/// outlined button): the menu is what the page is for, and a button that wide
+/// under the info card read as the bigger thing on the screen.
+///
 /// Each button is drawn only when the composition root gave an action for it:
 /// the catalog package holds no platform call, so the app opens the `tel:` and
 /// `wa.me` links (see `contact_links.dart` for the number normalization). A
@@ -51,6 +55,7 @@ class VendorContactButtons extends StatelessWidget {
         for (var i = 0; i < numbers.length; i++) ...[
           if (i > 0) const SizedBox(height: AppSpacing.sm),
           AppContactActions(
+            compact: true,
             callLabel: labelWithNumber
                 ? l10n.callNumber(numbers[i])
                 : l10n.call,

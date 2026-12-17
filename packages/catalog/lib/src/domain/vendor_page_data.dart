@@ -1,5 +1,6 @@
 import 'branch_hours.dart';
 import 'contact_links.dart';
+import 'customer_text.dart';
 import 'product.dart';
 import 'vendor.dart';
 
@@ -58,9 +59,20 @@ class VendorPageData {
   String branchName(String languageCode) =>
       languageCode == 'ar' ? branchNameAr : branchNameEn;
 
-  /// Address in the active locale.
+  /// The branch as the hours heading names it, or null when there is nothing
+  /// to add: no branch name, or the branch is named after the vendor itself,
+  /// which would print the same name twice on one page.
+  String? branchLabel(String languageCode) {
+    if (!showBranchName) return null;
+    final label = branchName(languageCode).trim();
+    if (label.isEmpty) return null;
+    return _sameName(label, vendor.name(languageCode)) ? null : label;
+  }
+
+  /// Address in the active locale, without the notes we wrote to ourselves
+  /// (customer_text.dart). Empty when the branch has no address we can show.
   String address(String languageCode) =>
-      languageCode == 'ar' ? addressAr : addressEn;
+      customerText(languageCode == 'ar' ? addressAr : addressEn);
 
   /// The first stored number, or empty when the branch has none.
   String get phone => phones.isEmpty ? '' : phones.first;
@@ -73,3 +85,12 @@ class VendorPageData {
       if (egyptE164(phone) != null) phone,
   ];
 }
+
+/// True when two names differ only in case and spacing: "Abu Tarek Restaurant"
+/// and "abu tarek restaurant" are one name, and the page says it once.
+bool _sameName(String a, String b) {
+  final left = _nameKey(a);
+  return left.isNotEmpty && left == _nameKey(b);
+}
+
+String _nameKey(String name) => name.toLowerCase().replaceAll(' ', '').trim();

@@ -26,6 +26,10 @@ class VendorInfoCard extends StatelessWidget {
     final languageCode = Localizations.localeOf(context).languageCode;
     final vendor = data.vendor;
     final fleetLabel = vendorFleetLabel(l10n, vendor.fleet);
+    // the address a customer may read, or the one honest line when the branch
+    // has none: a page that prints nothing where the address belongs reads as
+    // a page that forgot it
+    final address = data.address(languageCode);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,15 +92,13 @@ class VendorInfoCard extends StatelessWidget {
               ),
             ],
           ),
-          if (data.address(languageCode).trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            AppBidiText(
-              data.address(languageCode),
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+          const SizedBox(height: AppSpacing.sm),
+          AppBidiText(
+            address.isEmpty ? l10n.vendorNoAddress : address,
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
             ),
-          ],
+          ),
           if (data.phones.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             AppBidiText(
@@ -110,9 +112,9 @@ class VendorInfoCard extends StatelessWidget {
           VendorHoursBlock(
             hours: data.hours,
             closure: data.closure,
-            branchName: data.showBranchName
-                ? data.branchName(languageCode)
-                : null,
+            // null when the branch is named after the vendor: the page says
+            // the vendor's name once, in the title
+            branchName: data.branchLabel(languageCode),
           ),
         ],
       ),

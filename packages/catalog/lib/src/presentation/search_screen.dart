@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
-import '../domain/dish_hit.dart';
+import '../domain/dish_hit_group.dart';
 import '../domain/dish_search_repository.dart';
 import 'search_view_model.dart';
 import 'widgets/dish_hit_tile.dart';
+import 'widgets/search_vendor_header.dart';
 
 /// Dish search (Ali 60936075): type a dish or a vendor name in English or
 /// Arabic, see dish, price, vendor and open or closed, tap to open that
@@ -97,17 +98,29 @@ class _SearchScreenState extends State<SearchScreen> {
         message: l10n.searchNoResultsMessage,
       );
     }
-    return _results(_vm.results);
+    return _results(_vm.groups);
   }
 
-  Widget _results(List<DishHit> hits) {
-    return ListView.separated(
-      itemCount: hits.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (_, i) => DishHitTile(
-        hit: hits[i],
-        onTap: () => widget.onOpenVendor(hits[i].vendorId),
-      ),
+  /// The results by vendor: one header per vendor with its state, then its
+  /// dishes. A dish at a closed vendor stays visible and cannot be opened.
+  Widget _results(List<DishHitGroup> groups) {
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        for (final group in groups) ...[
+          SearchVendorHeader(group: group),
+          for (final hit in group.hits)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: DishHitTile(
+                hit: hit,
+                onTap: group.isOpen
+                    ? () => widget.onOpenVendor(group.vendorId)
+                    : null,
+              ),
+            ),
+        ],
+      ],
     );
   }
 }
