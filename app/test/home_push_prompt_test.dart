@@ -15,7 +15,6 @@ import 'package:profile/profile_testing.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
 import 'package:settings/settings_testing.dart';
-import 'package:shared_ui/shared_ui.dart';
 
 /// The Home is where a signed-in customer who browses actually is. Until this
 /// host wrapped it, the ask lived only on order tracking and in Settings, so a
@@ -101,6 +100,31 @@ void main() {
       registry.registered,
       ['android:token-1'],
       reason: 'the token the backend needs to send anything at all',
+    );
+    expect(find.text('Order updates'), findsNothing);
+  });
+
+  testWidgets('a refused prompt is final and registers nothing', (
+    tester,
+  ) async {
+    final gateway = FakePushGateway(onRequest: PushPermission.denied);
+    final registry = FakeDeviceTokenRegistry();
+
+    await _pumpHome(
+      tester,
+      isGuest: false,
+      wiring: _wiring(push: _service(gateway, registry)),
+    );
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.requests, 1);
+    expect(
+      registry.registered,
+      isEmpty,
+      reason: 'a refused prompt must not register a token: that is a push the '
+          'backend would send and the phone would drop',
     );
     expect(find.text('Order updates'), findsNothing);
   });
