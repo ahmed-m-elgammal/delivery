@@ -6,6 +6,8 @@ import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 
+import 'cart_quote_fake.dart';
+
 /// One key per checkout attempt (0108). A retry of the same attempt has to
 /// carry the same key, or the server places a second order; a new attempt has
 /// to carry a new one, or a customer who really is ordering twice gets the
@@ -78,6 +80,7 @@ CartViewModel _viewModel(InMemoryCartRepository cart, _KeyedOrders orders) =>
       cartRepository: cart,
       promoRepository: const FakePromoRepository(),
       ordersRepository: orders,
+      quoteSource: FixtureQuoteSource(cart),
     );
 
 void main() {
@@ -85,6 +88,7 @@ void main() {
     final cart = _cart();
     final orders = _KeyedOrders()..failures = 1;
     final vm = _viewModel(cart, orders);
+    await pumpEventQueue();
 
     await vm.placeOrder();
     expect(vm.placementFailed, isTrue);
@@ -101,6 +105,7 @@ void main() {
     final cart = _cart();
     final firstOrders = _KeyedOrders();
     final first = _viewModel(cart, firstOrders);
+    await pumpEventQueue();
     await first.placeOrder();
     final firstKey = firstOrders.keys.single;
     first.dispose();
@@ -109,6 +114,7 @@ void main() {
     cart.addItem(_kitchen, _shawarma);
     final secondOrders = _KeyedOrders();
     final second = _viewModel(cart, secondOrders);
+    await pumpEventQueue();
     await second.placeOrder();
     expect(secondOrders.keys.single, isNotNull);
     expect(secondOrders.keys.single, isNot(firstKey));
@@ -119,6 +125,7 @@ void main() {
     final cart = _cart();
     final orders = _KeyedOrders()..failures = 1;
     final vm = _viewModel(cart, orders);
+    await pumpEventQueue();
 
     await vm.placeOrder();
     expect(vm.placementFailed, isTrue);
@@ -127,6 +134,7 @@ void main() {
     // what is being bought changed, so this is no longer the same attempt: a
     // retry must not be answered with an order for the cart as it was
     cart.addItem(_kitchen, _falafel);
+    await pumpEventQueue();
     await vm.placeOrder();
     expect(orders.keys.length, 2);
     expect(orders.keys[1], isNotNull);
