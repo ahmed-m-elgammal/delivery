@@ -66,19 +66,20 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
     subscribe(query: BoardQuery, handlers: OrdersRealtimeHandlers): () => void {
       handlers.onConnectionChange('connecting');
       let closed = false;
-      // A change that arrives before the first snapshot has landed would be
-      // overwritten by that snapshot if it were applied straight away, and
-      // dropping it loses an order that arrived during the connect. Hold the
-      // part ids and replay them once the snapshot is in.
-      let landed = false;
-      const early = new Set<string>();
-      // The same hazard applies to every later snapshot, not just the first: a
-      // snapshot is a read at one moment, and an event that lands after that
-      // moment but before the read returns is older news than the row it would
-      // be overwritten by. Ids seen while a snapshot is in flight are replayed
-      // once it lands. Replay goes through deliver, which reads the row, so a
-      // row that is also in the snapshot is applied once.
-      let inFlight: Set<string> | null = null;
+      // Two snapshots can be in the air at once (the paint, then the reconcile),
+      // and they can finish in either order, so each one carries a generation.
+      // A snapshot is applied only if its generation is newer than the newest one
+      // already applied: an older read landing late must never repaint the board
+      // with what it saw first, which would drop an order placed in between.
+      let issued = 0;
+      let newestApplied = 0;
+      // A snapshot is a read at one moment. An event that lands after that moment
+      // but before the answer returns is newer than the read, so applying it
+      // straight away would let the read overwrite it. Ids are held against every
+      // read that is in flight and replayed once those reads have settled, which
+      // loses nothing and (because replay reads the row itself) applies a row
+      // that is also in a snapshot exactly once.
+      const inFlight = new Map<number, Set<string>>();
 
       async function deliver(partId: string): Promise<void> {
         let raw: RawCard | null;
@@ -97,16 +98,36 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
       }
 
       async function snapshot(): Promise<void> {
+        const generation = ++issued;
         const mine = new Set<string>();
-        inFlight = mine;
-        const board = await loadBoard(query);
+        inFlight.set(generation, mine);
+        let board: OrdersBoard;
+        try {
+          board = await loadBoard(query);
+        } catch (error) {
+          // a read that failed still held ids: they are the only record of what
+          // changed while it was open, so they are applied rather than dropped
+          inFlight.delete(generation);
+          for (const partId of mine) await deliver(partId);
+          throw error;
+        }
+        inFlight.delete(generation);
         if (closed) return;
-        inFlight = null;
+        if (generation <= newestApplied) {
+          // an older read finishing late: its ids are still news, its board is
+          // not
+          for (const partId of mine) await deliver(partId);
+          return;
+        }
+        newestApplied = generation;
         handlers.onSnapshot(board);
-        landed = true;
-        const missed = [...early, ...mine];
-        early.clear();
-        for (const partId of missed) await deliver(partId);
+        // this read has replayed everything it held, and every open read held the
+        // same ids, so the older ones still open no longer need them: without
+        // this an older read landing late would apply the same row a second time
+        for (const [older, held] of inFlight) {
+          if (older < generation) held.clear();
+        }
+        for (const partId of mine) await deliver(partId);
       }
 
       const channel = client
@@ -128,15 +149,13 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
             }
             const partId = (payload.new as { id?: string }).id;
             if (!partId) return;
-            if (!landed) {
-              early.add(partId);
+            if (inFlight.size === 0) {
+              void deliver(partId);
               return;
             }
-            if (inFlight) {
-              inFlight.add(partId);
-              return;
-            }
-            void deliver(partId);
+            // a read is open and may be older than this change: hold the id for
+            // every open read, so whichever settles replays it
+            for (const held of inFlight.values()) held.add(partId);
           },
         )
         .subscribe((status) => {

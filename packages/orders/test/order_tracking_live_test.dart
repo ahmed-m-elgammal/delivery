@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orders/orders.dart';
@@ -116,6 +117,42 @@ void main() {
       vm.detail?.etaEn,
       'about 12 min',
       reason: 'the change written during the connect must be on the screen',
+    );
+  });
+
+  test('an older read landing late cannot put a stale step back', () async {
+    // Reads overlap once events flow: the connect read is open, an event starts
+    // another, and the older one finishes last. The newest must win, or the
+    // screen puts the step it had before the change back.
+    final repo = _HeldRepository();
+    final live = _FakeLiveSource();
+    final vm = OrderTrackingViewModel(repository: repo, live: live);
+    addTearDown(vm.dispose);
+
+    final loading = vm.load();
+    await Future<void>.delayed(Duration.zero);
+    repo.reads[0].complete(_detail('about 25 min'));
+    await Future<void>.delayed(Duration.zero);
+    // the stream is live and the connect read is open
+    while (repo.reads.length < 2) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    // an event on the order starts a newer read while the connect read is open
+    live.push();
+    while (repo.reads.length < 3) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    repo.reads[2].complete(_detail('about 12 min'));
+    await Future<void>.delayed(Duration.zero);
+    // now the older connect read answers with what the server said before
+    repo.reads[1].complete(_detail('about 25 min'));
+    await loading;
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      vm.detail?.etaEn,
+      'about 12 min',
+      reason: 'the older read must not overwrite the newer one',
     );
   });
 
@@ -265,3 +302,46 @@ class _WritingLiveSource implements LiveOrderSource {
     return _FakeSubscription(_FakeLiveSource());
   }
 }
+
+/// A repository whose reads the test completes by hand, so two of them can be
+/// in the air at once and finish in the order the test chooses.
+class _HeldRepository implements OrdersRepository {
+  final List<Completer<OrderTrackingDetail?>> reads = [];
+
+  @override
+  ValueListenable<int> get revision => ValueNotifier<int>(0);
+
+  @override
+  Future<OrdersData> fetchOrders() async =>
+      const OrdersData(activeOrder: null, pastOrders: []);
+
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) async =>
+      const ActiveOrderSummary(
+        displayId: 'MK-1',
+        statusCode: 'placed',
+        vendorCount: 1,
+        itemCount: 2,
+        payment: PaymentMethod.cashOnDelivery,
+      );
+
+  @override
+  Future<void> cancelOrder() async {}
+
+  @override
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking() {
+    final completer = Completer<OrderTrackingDetail?>();
+    reads.add(completer);
+    return completer.future;
+  }
+}
+
+OrderTrackingDetail _detail(String eta) => OrderTrackingDetail(
+  displayId: 'MK-1',
+  vendorCount: 1,
+  itemCount: 2,
+  totalPiasters: 9500,
+  etaEn: eta,
+  parts: const [],
+  cancelWindowMin: 5,
+);
