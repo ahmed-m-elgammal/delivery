@@ -77,6 +77,7 @@ Anything unspecified is under Open items, not filled in.
 - **Dispatch defaults**: removed (no radius, no offer count, no offer time), Ali 51969145 and 51973730.
 - **No rider takes it**: SUPERSEDED 3 Dec (Ali 51973730): no alert to Ali, he watches the live board. Manual rider assignment from admin stays.
 - **After accepting** [AGREED]: The rider sees the customer and vendor details and can call or WhatsApp both.
+- **The two ends on a map** [AGREED, Ali 18 Dec 2026 through main]: The rider's order screen draws the shop's pin and the customer's pin on one map, each labelled, fitted so both are on screen at once, and each stop keeps its Directions button. It is a view of the two places and not a live one: nothing moves, no position is streamed, the map file is opened once when the screen opens and closed when it is left. A stop with no pin is said out loud rather than drawn as a map with one end on it, a map file with no tiles at these points says so with no retry to offer, and a map that fails to load offers the retry the customer side has. **Built**: `RiderStopsMap` in `packages/rider` over the map in `packages/location`.
 - **Multi-vendor orders** [AGREED]: Ali's riders can carry orders from several vendors.
 - **Mixed delivery** [MY PICK]: A cart mixing Ali's delivery with an own-rider vendor is blocked in version one.
 
@@ -169,7 +170,7 @@ The screens that exist today, with what each one reads and writes, are listed in
 
 - No medicine or prescription items.
 - No ratings for restaurants or riders.
-- No live rider map. Status steps only.
+- No live rider map. Status steps only, and the customer never sees a moving rider. The rider's own screen shows a still map of the two ends of his job (rider flow above); it is not a live map of anybody.
 - No proof of delivery: no code, no photo and no signature. The rider marks the order delivered and the app collects nothing at the door.
 - No online payments. Cash on delivery only.
 - No vendor fees or subscriptions.

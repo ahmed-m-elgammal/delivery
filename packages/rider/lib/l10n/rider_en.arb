@@ -1223,5 +1223,49 @@
   "riderRefuseRiderNeverArrived": "I never arrived",
   "@riderRefuseRiderNeverArrived": {
     "description": "English: the rider is spoken to, plainly."
+  },
+  "riderMapSection": "On the map",
+  "@riderMapSection": {
+    "description": "Card heading over the map of the two ends of the job"
+  },
+  "riderMapPickupPin": "Pickup",
+  "@riderMapPickupPin": {
+    "description": "The word on the map's dot at the shop. Short: it sits on the map"
+  },
+  "riderMapDropPin": "Drop-off",
+  "@riderMapDropPin": {
+    "description": "The word on the map's dot at the customer. Short: it sits on the map"
+  },
+  "riderMapNoPickup": "The shop has no map point, so the map can't show both ends. Its address below still opens in your maps app.",
+  "@riderMapNoPickup": {
+    "description": "Shown instead of the map when the shop has no pin"
+  },
+  "riderMapNoDrop": "The customer has no map point, so the map can't show both ends. The address below still opens in your maps app.",
+  "@riderMapNoDrop": {
+    "description": "Shown instead of the map when the customer has no pin"
+  },
+  "riderMapNoPoints": "Neither stop has a map point, so there is nothing to put on a map. The addresses below still open in your maps app.",
+  "@riderMapNoPoints": {
+    "description": "Shown instead of the map when neither stop has a pin"
+  },
+  "riderMapUncovered": "The map doesn't cover these two places.",
+  "@riderMapUncovered": {
+    "description": "Shown instead of the map when the map file has no tiles at these points. Not a failure: there is nothing to retry"
+  },
+  "riderMapUncoveredHint": "The addresses below still open in your maps app.",
+  "@riderMapUncoveredHint": {
+    "description": "The line under riderMapUncovered"
+  },
+  "riderMapFailed": "The map didn't load.",
+  "@riderMapFailed": {
+    "description": "The map could not be drawn: the file, the style or the tiles did not arrive"
+  },
+  "riderMapFailedDetail": "That's usually a connection problem.",
+  "@riderMapFailedDetail": {
+    "description": "The second line under riderMapFailed"
+  },
+  "riderMapRetry": "Try again",
+  "@riderMapRetry": {
+    "description": "The button under riderMapFailed"
   }
 }

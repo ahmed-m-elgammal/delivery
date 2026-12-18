@@ -5,6 +5,7 @@ import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
+import '../domain/map_coverage.dart';
 import 'map_startup.dart';
 import 'map_tile_feed.dart';
 
@@ -17,17 +18,39 @@ import 'map_tile_feed.dart';
 /// the one path a customer hits when the connection is bad, and a test with no
 /// way to count those calls could not see it.
 class MapArchive {
-  const MapArchive({required this.provider, required this.close});
+  const MapArchive({
+    required this.provider,
+    required this.close,
+    this.coverage,
+  });
 
   final VectorTileProvider provider;
 
   /// Closes the archive's own HTTP client. Idempotent enough for a retry.
   final Future<void> Function() close;
 
+  /// The area the file has tiles for, or null when its header does not say.
+  ///
+  /// The file is a regional extract, so a point outside this box has no map
+  /// behind it however good the connection is. A screen reads it to say that,
+  /// rather than leaving an empty grid and calling it a map.
+  final MapCoverage? coverage;
+
   /// The real archive: the picker's open, with the client it must give back.
   static Future<MapArchive> open(String url) async {
     final provider = await PmTilesVectorTileProvider.fromSource(url);
-    return MapArchive(provider: provider, close: provider.archive.close);
+    final header = provider.archive.header;
+    return MapArchive(
+      provider: provider,
+      close: provider.archive.close,
+      // a header that wrote no bounds is not a file that covers nothing
+      coverage: MapCoverage.fromHeader(
+        minLat: header.minPosition.latitude,
+        minLon: header.minPosition.longitude,
+        maxLat: header.maxPosition.latitude,
+        maxLon: header.maxPosition.longitude,
+      ),
+    );
   }
 }
 
@@ -60,9 +83,9 @@ class MapLoad {
     required MapArchiveOpen open,
     required MapStyleRead readStyle,
     Duration bound = AppDuration.mapOpenBound,
-  })  : _open = open,
-        _readStyle = readStyle,
-        _bound = bound {
+  }) : _open = open,
+       _readStyle = readStyle,
+       _bound = bound {
     feed.onChanged = (_, _) => onChanged?.call();
   }
 
@@ -120,39 +143,49 @@ class MapLoad {
       _failure = MapFailure.archive;
       onChanged?.call();
     });
-    opening.then((_) {
-      _boundTimer?.cancel();
-      // A success that lands after the bound fired is still a map: the notice
-      // said it did not arrive and it did. Clearing it here is the difference
-      // between a map that shows up late and a map that stays behind a notice
-      // until the customer taps Try again.
-      if (_failure == MapFailure.archive) {
-        _failure = null;
-        onChanged?.call();
-      }
-    }, onError: (Object _) {
-      _boundTimer?.cancel();
-      _failure = MapFailure.archive;
-      onChanged?.call();
-    }).ignore();
+    opening
+        .then(
+          (_) {
+            _boundTimer?.cancel();
+            // A success that lands after the bound fired is still a map: the notice
+            // said it did not arrive and it did. Clearing it here is the difference
+            // between a map that shows up late and a map that stays behind a notice
+            // until the customer taps Try again.
+            if (_failure == MapFailure.archive) {
+              _failure = null;
+              onChanged?.call();
+            }
+          },
+          onError: (Object _) {
+            _boundTimer?.cancel();
+            _failure = MapFailure.archive;
+            onChanged?.call();
+          },
+        )
+        .ignore();
   }
 
   /// Reads the style for [language], and says so when it cannot.
   void readStyle(String language) {
     if (language == _language) return;
-    MapStartup.track('style', _readStyle(language)).then((style) {
-      _style = style;
-      _language = language;
-      if (_failure == MapFailure.style) _failure = null;
-      onChanged?.call();
-    }, onError: (Object _) {
-      // the language is remembered only once its style is in hand: remembering
-      // it here would make a failed read look like a finished one, and the map
-      // would keep the spinner for good
-      _language = null;
-      _failure = MapFailure.style;
-      onChanged?.call();
-    }).ignore();
+    MapStartup.track('style', _readStyle(language))
+        .then(
+          (style) {
+            _style = style;
+            _language = language;
+            if (_failure == MapFailure.style) _failure = null;
+            onChanged?.call();
+          },
+          onError: (Object _) {
+            // the language is remembered only once its style is in hand: remembering
+            // it here would make a failed read look like a finished one, and the map
+            // would keep the spinner for good
+            _language = null;
+            _failure = MapFailure.style;
+            onChanged?.call();
+          },
+        )
+        .ignore();
   }
 
   /// Opens the archive and reads the style again, from the failure notice.

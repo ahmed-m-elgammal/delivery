@@ -25,5 +25,6 @@ export 'src/domain/nearest_first.dart';
 export 'src/presentation/map_credit.dart';
 export 'src/presentation/map_pins_view.dart';
 export 'src/presentation/map_state_surface.dart';
+export 'src/presentation/pins_map.dart';
 export 'src/presentation/pin_map.dart';
 export 'src/presentation/pin_picker_view_model.dart';

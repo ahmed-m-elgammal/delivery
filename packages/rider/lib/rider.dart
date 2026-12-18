@@ -39,6 +39,8 @@ export 'src/domain/rider_refusal.dart';
 export 'src/presentation/rider_refusal_sheet.dart';
 export 'src/presentation/rider_order_screen.dart';
 export 'src/presentation/rider_order_sections.dart';
+export 'src/presentation/rider_map_pin.dart';
+export 'src/presentation/rider_stops_map.dart';
 export 'src/presentation/rider_order_view_model.dart';
 export 'src/data/rider_refusal_from_error.dart';
 export 'src/data/supabase_rider_account.dart';
