@@ -81,6 +81,7 @@ class OrderSummaryCard extends StatelessWidget {
               ),
               AppIconButton(
                 icon: Icons.info_outline_rounded,
+                label: l10n.orderSummaryShowItems,
                 diameter: AppSize.iconBadge,
                 iconSize: AppIconSize.rowLeading,
                 foreground: AppColors.primary,

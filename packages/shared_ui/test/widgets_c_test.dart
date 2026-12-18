@@ -75,6 +75,8 @@ void main() {
           QuantityStepper(
             value: value,
             valueLabel: '$value',
+            decreaseLabel: 'Remove one',
+            increaseLabel: 'Add another',
             min: 1,
             max: 3,
             onChanged: (v) => setState(() => value = v),

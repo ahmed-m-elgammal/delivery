@@ -108,7 +108,7 @@ void main() {
 
   testWidgets('stepper and image goldens', (tester) async {
     await golden(tester, 'stepper', [
-      QuantityStepper(value: 2, valueLabel: '2', onChanged: (_) {}),
+      QuantityStepper(value: 2, valueLabel: '2', decreaseLabel: 'Remove one', increaseLabel: 'Add another', onChanged: (_) {}),
       const SizedBox(height: 8),
       AppImage(image: MemoryImage(_pixel), width: 64, height: 64),
     ]);

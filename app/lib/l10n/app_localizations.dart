@@ -118,6 +118,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No delivery address yet'**
   String get checkoutNoAddress;
+
+  /// Legal screen: names the refresh button on the failed state, for a screen reader and on a long press.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get legalRetry;
 }
 
 class _AppLocalizationsDelegate

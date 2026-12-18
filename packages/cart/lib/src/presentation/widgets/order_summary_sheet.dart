@@ -161,6 +161,8 @@ class _LineRow extends StatelessWidget {
                 QuantityStepper(
                   value: line.quantity,
                   valueLabel: AppNumberFormat.integer(line.quantity, lang),
+                  decreaseLabel: l10n.cartLineRemoveOne(line.name),
+                  increaseLabel: l10n.cartLineAddAnother(line.name),
                   min: 0,
                   onChanged: (quantity) =>
                       onQuantity(line.vendorId, line.lineKey, quantity),

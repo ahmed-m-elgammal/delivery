@@ -91,14 +91,21 @@ class CheckoutActions extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
         ],
         if (failed) ...[
-          Text(
-            checkoutFailureText(
-              l10n,
-              code: failureCode,
-              needsAddress: needsAddress,
+          // a live region: the refusal appears above the button that was just
+          // pressed, and a screen reader focused there does not re-read the
+          // bar on its own, so the order looks sent
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(
+              checkoutFailureText(
+                l10n,
+                code: failureCode,
+                needsAddress: needsAddress,
+              ),
+              textAlign: TextAlign.center,
+              style: small?.copyWith(color: AppColors.error),
             ),
-            textAlign: TextAlign.center,
-            style: small?.copyWith(color: AppColors.error),
           ),
           const SizedBox(height: AppSpacing.md),
         ],

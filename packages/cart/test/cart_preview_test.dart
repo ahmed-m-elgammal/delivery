@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:test_harness/test_harness.dart';
 
@@ -124,6 +125,36 @@ void main() {
       matchesGoldenFile('goldens/$name.png'),
     );
   }
+
+  testWidgets('a rejected promo code is announced, not only shown', (
+    tester,
+  ) async {
+    final said = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<Object?>(
+      SystemChannels.accessibility,
+      (message) async {
+        if (message is Map && message['type'] == 'announce') {
+          said.add((message['data'] as Map)['message'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<
+        Object?
+      >(SystemChannels.accessibility, null),
+    );
+    await pumpCart(
+      tester,
+      const Locale('en'),
+      empty: false,
+      size: const Size(1170, 4200),
+      promoCode: 'BADCODE',
+    );
+    // the message lives inside the field's decoration and the customer is on
+    // Apply, so nothing moves focus to it
+    expect(said, contains("This code doesn't work. Check it and try again."));
+  });
 
   testWidgets('cart preview English with an applied promo', (tester) async {
     await promoPreview(

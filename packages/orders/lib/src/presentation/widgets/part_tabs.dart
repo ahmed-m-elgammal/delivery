@@ -23,32 +23,44 @@ class PartTabs extends StatelessWidget {
       child: Row(
         children: [
           for (var i = 0; i < labels.length; i++)
-            InkWell(
-              onTap: () => onSelected(i),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      width: AppSpacing.xs / 2,
-                      color: i == selected
-                          ? AppColors.controlBorder
-                          : AppColors.border,
+            Semantics(
+              // an InkWell is not a tab: without this the row reads as three
+              // plain lines of text and which one is showing is lost
+              selected: i == selected,
+              button: true,
+              child: InkWell(
+                onTap: () => onSelected(i),
+                child: Container(
+                  // 48 minimum: the tab was 36 tall, under the tap target every
+                  // other control keeps
+                  constraints: const BoxConstraints(
+                    minHeight: AppSize.tapTarget,
+                  ),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        width: AppSpacing.xs / 2,
+                        color: i == selected
+                            ? AppColors.controlBorder
+                            : AppColors.border,
+                      ),
                     ),
                   ),
-                ),
-                child: Text(
-                  labels[i],
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: i == selected
-                        ? AppFontWeights.emphasis
-                        : FontWeight.normal,
-                    color: i == selected
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
+                  child: Text(
+                    labels[i],
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: i == selected
+                          ? AppFontWeights.emphasis
+                          : FontWeight.normal,
+                      color: i == selected
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ),

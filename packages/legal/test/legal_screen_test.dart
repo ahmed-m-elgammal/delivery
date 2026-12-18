@@ -24,6 +24,7 @@ Widget _app(LegalDocument document, String code) => MaterialApp(
   home: LegalScreen(
     key: ValueKey(document),
     document: document,
+    retryLabel: 'Try again',
     source: _FileSource(),
   ),
 );

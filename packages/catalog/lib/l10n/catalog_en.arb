@@ -609,5 +609,36 @@
   "vendorMapOpenShop": "View shop",
   "@vendorMapOpenShop": {
     "description": "Vendor map card: opens the vendor page. The card title is the shop name, so the button does not repeat it"
+  },
+  "itemAddNamed": "Add {item} to cart",
+  "@itemAddNamed": {
+    "description": "Menu row: names the add button for a screen reader and a long press. The row is one of many, so it carries the item, never a bare Add.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "itemAddAnotherNamed": "Add another {item}",
+  "@itemAddAnotherNamed": {
+    "description": "Menu row stepper: names the plus button, with the item it changes.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "itemRemoveOneNamed": "Remove one {item}",
+  "@itemRemoveOneNamed": {
+    "description": "Menu row stepper: names the minus button, with the item it changes.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "backAction": "Back",
+  "@backAction": {
+    "description": "Vendor page: names the cover back arrow for a screen reader and on a long press."
   }
 }

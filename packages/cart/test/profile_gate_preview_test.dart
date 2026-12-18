@@ -89,4 +89,15 @@ void main() {
   testWidgets('profile gate preview Arabic', (tester) async {
     await preview(tester, const Locale('ar'), 'profile_gate_ar');
   });
+
+  testWidgets('the phone field reads left to right in Arabic', (tester) async {
+    await preview(tester, const Locale('ar'), 'profile_gate_ar');
+    // a phone number is left to right in any language: without this the
+    // leading + jumps to the end of the line in the Arabic frame above
+    final phone = tester.widgetList<TextField>(find.byType(TextField)).where(
+      (field) => field.keyboardType == TextInputType.phone,
+    );
+    expect(phone, hasLength(1));
+    expect(phone.single.textDirection, TextDirection.ltr);
+  });
 }

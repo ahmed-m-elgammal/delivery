@@ -10,7 +10,7 @@ void main() {
       final seen = <int>[];
       await tester.pumpWidget(
         wrapForTest(
-          QuantityStepper(value: 1, valueLabel: '1', onChanged: seen.add),
+          QuantityStepper(value: 1, valueLabel: '1', decreaseLabel: 'Remove one', increaseLabel: 'Add another', onChanged: seen.add),
         ),
       );
       await tester.tap(find.byIcon(Icons.remove_rounded));
@@ -29,6 +29,8 @@ void main() {
           QuantityStepper(
             value: 5,
             valueLabel: '5',
+            decreaseLabel: 'Remove one',
+            increaseLabel: 'Add another',
             max: 5,
             onChanged: seen.add,
           ),
@@ -52,6 +54,8 @@ void main() {
           QuantityStepper(
             value: 0,
             valueLabel: '0',
+            decreaseLabel: 'Remove one',
+            increaseLabel: 'Add another',
             min: 0,
             onChanged: seen.add,
           ),
@@ -66,7 +70,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         wrapForTest(
-          QuantityStepper(value: 3, valueLabel: '12', onChanged: (_) {}),
+          QuantityStepper(value: 3, valueLabel: '12', decreaseLabel: 'Remove one', increaseLabel: 'Add another', onChanged: (_) {}),
           direction: TextDirection.rtl,
         ),
       );
@@ -77,7 +81,7 @@ void main() {
     testWidgets('buttons meet the 48 px tap target', (tester) async {
       await tester.pumpWidget(
         wrapForTest(
-          QuantityStepper(value: 2, valueLabel: '2', onChanged: (_) {}),
+          QuantityStepper(value: 2, valueLabel: '2', decreaseLabel: 'Remove one', increaseLabel: 'Add another', onChanged: (_) {}),
         ),
       );
       for (final icon in [Icons.add_rounded, Icons.remove_rounded]) {

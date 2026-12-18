@@ -22,4 +22,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutNoAddress => 'No delivery address yet';
+
+  @override
+  String get legalRetry => 'Try again';
 }

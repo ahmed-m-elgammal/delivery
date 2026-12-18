@@ -586,5 +586,23 @@
   "orderErrorPickupOneVendor": "Pickup is one shop at a time. Your cart has more than one vendor.",
   "@orderErrorPickupOneVendor": {
     "description": "Checkout refusal place_order:pickup_one_vendor."
+  },
+  "cartLineAddAnother": "Add another {item}",
+  "@cartLineAddAnother": {
+    "description": "Cart line stepper: names the plus button, with the item it changes.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "cartLineRemoveOne": "Remove one {item}",
+  "@cartLineRemoveOne": {
+    "description": "Cart line stepper: names the minus button, with the item it changes.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
   }
 }

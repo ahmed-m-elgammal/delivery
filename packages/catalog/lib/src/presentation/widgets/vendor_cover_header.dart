@@ -69,6 +69,7 @@ class VendorCoverHeader extends StatelessWidget {
                     children: [
                       AppIconButton(
                         icon: Icons.arrow_back_rounded,
+                        label: CatalogLocalizations.of(context).backAction,
                         onTap: () => Navigator.of(context).maybePop(),
                         background: AppColors.surface,
                       ),

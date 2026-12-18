@@ -20,5 +20,6 @@
   "checkoutNoAddress": "لا يوجد عنوان توصيل بعد",
   "@checkoutNoAddress": {
     "description": "Checkout address line on a configured build when the customer has no saved address."
-  }
+  },
+  "legalRetry": "حاول مرة أخرى"
 }

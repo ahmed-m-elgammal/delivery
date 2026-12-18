@@ -828,6 +828,30 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'View shop'**
   String get vendorMapOpenShop;
+
+  /// Menu row: names the add button for a screen reader and a long press. The row is one of many, so it carries the item, never a bare Add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {item} to cart'**
+  String itemAddNamed(String item);
+
+  /// Menu row stepper: names the plus button, with the item it changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another {item}'**
+  String itemAddAnotherNamed(String item);
+
+  /// Menu row stepper: names the minus button, with the item it changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove one {item}'**
+  String itemRemoveOneNamed(String item);
+
+  /// Vendor page: names the cover back arrow for a screen reader and on a long press.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backAction;
 }
 
 class _CatalogLocalizationsDelegate

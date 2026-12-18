@@ -18,6 +18,7 @@ class CartLineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
     final lang = Localizations.localeOf(context).languageCode;
+    final l10n = CartLocalizations.of(context);
     // the vendor's own photo when the menu has one, the same address and the
     // same empty slot as the menu row it was added from: a line that shows the
     // photo on the menu and a grey shop tile in the cart reads as a bug
@@ -65,12 +66,12 @@ class CartLineTile extends StatelessWidget {
                 Text(
                   // the unit price the server gave this configuration; a plain
                   // line's own price is that same number
-                  CartLocalizations.of(context).moneyAmount(
+                  l10n.moneyAmount(
                     AppNumberFormat.egpFromPiasters(
                       line.unitPricePiasters,
                       lang,
                     ),
-                    CartLocalizations.of(context).currencyEgp,
+                    l10n.currencyEgp,
                   ),
                   style: theme.bodySmall?.copyWith(
                     color: AppColors.textSecondary,
@@ -79,6 +80,12 @@ class CartLineTile extends StatelessWidget {
                 QuantityStepper(
                   value: line.quantity,
                   valueLabel: AppNumberFormat.integer(line.quantity, lang),
+                  // the line's own item: "add" on every row of a cart says
+                  // nothing about which row
+                  decreaseLabel: l10n.cartLineRemoveOne(line.product.name(lang)),
+                  increaseLabel: l10n.cartLineAddAnother(
+                    line.product.name(lang),
+                  ),
                   min: 0,
                   onChanged: onChanged,
                 ),
@@ -87,7 +94,7 @@ class CartLineTile extends StatelessWidget {
           ),
           PriceLabel(
             amount: AppNumberFormat.egpFromPiasters(line.totalPiasters, lang),
-            currency: CartLocalizations.of(context).currencyEgp,
+            currency: l10n.currencyEgp,
           ),
         ],
       ),

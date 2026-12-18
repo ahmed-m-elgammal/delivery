@@ -497,4 +497,14 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get orderErrorPickupOneVendor =>
       'Pickup is one shop at a time. Your cart has more than one vendor.';
+
+  @override
+  String cartLineAddAnother(String item) {
+    return 'Add another $item';
+  }
+
+  @override
+  String cartLineRemoveOne(String item) {
+    return 'Remove one $item';
+  }
 }

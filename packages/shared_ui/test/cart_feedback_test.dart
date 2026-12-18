@@ -70,7 +70,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       wrapForTest(
-        QuantityStepper(value: 2, valueLabel: '2', onChanged: (_) {}),
+        QuantityStepper(value: 2, valueLabel: '2', decreaseLabel: 'Remove one', increaseLabel: 'Add another', onChanged: (_) {}),
       ),
     );
     await tester.pumpAndSettle();
@@ -78,7 +78,7 @@ void main() {
 
     await tester.pumpWidget(
       wrapForTest(
-        QuantityStepper(value: 3, valueLabel: '3', onChanged: (_) {}),
+        QuantityStepper(value: 3, valueLabel: '3', decreaseLabel: 'Remove one', increaseLabel: 'Add another', onChanged: (_) {}),
       ),
     );
     await tester.pump();
@@ -95,12 +95,12 @@ void main() {
     AppMotion.turnOffForTests();
     await tester.pumpWidget(
       wrapForTest(
-        QuantityStepper(value: 2, valueLabel: '2', onChanged: (_) {}),
+        QuantityStepper(value: 2, valueLabel: '2', decreaseLabel: 'Remove one', increaseLabel: 'Add another', onChanged: (_) {}),
       ),
     );
     await tester.pumpWidget(
       wrapForTest(
-        QuantityStepper(value: 5, valueLabel: '5', onChanged: (_) {}),
+        QuantityStepper(value: 5, valueLabel: '5', decreaseLabel: 'Remove one', increaseLabel: 'Add another', onChanged: (_) {}),
       ),
     );
     await tester.pump();

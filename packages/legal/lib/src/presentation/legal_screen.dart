@@ -16,12 +16,20 @@ import 'widgets/legal_block_view.dart';
 class LegalScreen extends StatefulWidget {
   const LegalScreen({
     required this.document,
+    required this.retryLabel,
     this.source = const AssetLegalSource(),
     this.viewModel,
     super.key,
   });
 
   final LegalDocument document;
+
+  /// Names the refresh button on the failed state, for a screen reader and on
+  /// a long press. The document's own text is already in the customer's
+  /// language, but this one control is the app's word, so the caller that
+  /// knows the app's language passes it (the module has no strings of its
+  /// own).
+  final String retryLabel;
 
   /// Where the text is read from; the bundled assets by default.
   final LegalSource source;
@@ -68,7 +76,12 @@ class _LegalScreenState extends State<LegalScreen> {
           child: Column(
             children: [
               _LanguageSwitch(viewModel: viewModel),
-              Expanded(child: _Body(viewModel: viewModel)),
+              Expanded(
+                child: _Body(
+                  viewModel: viewModel,
+                  retryLabel: widget.retryLabel,
+                ),
+              ),
             ],
           ),
         ),
@@ -103,9 +116,10 @@ class _LanguageSwitch extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.viewModel});
+  const _Body({required this.viewModel, required this.retryLabel});
 
   final LegalViewModel viewModel;
+  final String retryLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +130,7 @@ class _Body extends StatelessWidget {
       return Center(
         child: IconButton(
           icon: const Icon(Icons.refresh),
+          tooltip: retryLabel,
           onPressed: viewModel.load,
         ),
       );
