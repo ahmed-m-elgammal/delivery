@@ -27,11 +27,12 @@ CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 
 CODE="${FLOW_RIDER_CODE:-}"
-CUSTOMER_EMAIL="${E2E_CUSTOMER_EMAIL:?the order e2e seed must run first}"
+CUSTOMER_EMAIL="${E2E_CUSTOMER_EMAIL:-}"
 SHOP_EN="${FLOW_SHOP_EN:-Nour Kitchen}"
 SHOP_AR="${FLOW_SHOP_AR:-مطبخ النور}"
 
 if [ "$MODE" = "take" ]; then
+  : "${CUSTOMER_EMAIL:?the order e2e seed must run first}"
   if [ -z "$CODE" ]; then
     CODE="FLOW$(openssl rand -hex 3 | tr '[:lower:]' '[:upper:]')"
   fi
