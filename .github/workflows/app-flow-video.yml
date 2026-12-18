@@ -135,15 +135,15 @@ jobs:
 
       - name: read the logins and the take code
         run: |
-          set -a
-          . /tmp/flow-creds/flow.env
-          set +a
-          cat /tmp/flow-creds/flow.env >> "$GITHUB_ENV"
+          # Read it, do not source it: a shop name has a space in it and a
+          # sourced line would run the second word as a command.
+          get() { grep -m1 "^$1=" /tmp/flow-creds/flow.env | cut -d= -f2-; }
           for v in E2E_CUSTOMER_PASSWORD E2E_VENDOR_PASSWORD E2E_RIDER_CODE; do
-            eval "val=\$$v"
+            val="$(get "$v")"
             [ -n "$val" ] || { echo "::error::$v is empty"; exit 1; }
             echo "::add-mask::$val"
           done
+          cat /tmp/flow-creds/flow.env >> "$GITHUB_ENV"
 
       - name: boot a Simulator
         run: |
@@ -256,6 +256,101 @@ jobs:
             /tmp/clip-1-signin.mp4
             /tmp/clip-2-en.mp4
             /tmp/clip-2-ar.mp4
+          retention-days: 14
+          if-no-files-found: warn
+
+  android:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+
+      - name: the menu photo gateway address
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OVERRIDE: ${{ vars.MENU_PHOTOS_URL }}
+        run: |
+          url="${OVERRIDE:-}"
+          if [ -z "$url" ]; then url=$(tools/cf_worker_url.sh marketak-menu-photos || true); fi
+          echo "MENU_PHOTO_BASE_URL=$url" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: flow-creds
+          path: /tmp/flow-creds
+
+      - name: read the logins and the take code
+        run: |
+          # Read it, do not source it: a shop name has a space in it and a
+          # sourced line would run the second word as a command.
+          get() { grep -m1 "^$1=" /tmp/flow-creds/flow.env | cut -d= -f2-; }
+          for v in E2E_CUSTOMER_PASSWORD E2E_VENDOR_PASSWORD E2E_RIDER_CODE; do
+            val="$(get "$v")"
+            [ -n "$val" ] || { echo "::error::$v is empty"; exit 1; }
+            echo "::add-mask::$val"
+          done
+          cat /tmp/flow-creds/flow.env >> "$GITHUB_ENV"
+
+      - name: boot the emulator, install, sign in, film the flow
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            cd app
+            flutter pub get
+            DEFINES="--dart-define=SUPABASE_URL=$SUPABASE_URL --dart-define=SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }} --dart-define=MAP_TILES_URL=${{ vars.MAP_TILES_URL }} --dart-define=MENU_PHOTO_BASE_URL=$MENU_PHOTO_BASE_URL --dart-define=ADDRESS_AUTOFILL=false"
+            flutter build apk --debug $DEFINES
+            adb install -r build/app/outputs/flutter-apk/app-debug.apk
+            # clip 1: the sign-in screen, from a cold launch
+            adb shell screenrecord --size 720x1560 --bit-rate 6000000 /sdcard/clip1.mp4 &
+            REC=$!
+            sleep 2
+            adb shell am start -n com.jaylak.mobile/.MainActivity
+            sleep 9
+            adb shell am force-stop com.jaylak.mobile
+            wait $REC || true
+            adb pull /sdcard/clip1.mp4 /tmp/clip-1-signin-android.mp4
+            adb shell rm -f /sdcard/clip1.mp4
+            # warm-up: leave a signed-in session on this device
+            flutter test integration_test/sign_in_warmup_test.dart -d emulator-5554 \
+              --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+              --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+              --dart-define=E2E_CUSTOMER_EMAIL="$E2E_CUSTOMER_EMAIL" \
+              --dart-define=E2E_CUSTOMER_PASSWORD="$E2E_CUSTOMER_PASSWORD"
+            # clip 2: the flow
+            adb shell screenrecord --size 720x1560 --bit-rate 6000000 /sdcard/clip2.mp4 &
+            REC=$!
+            sleep 2
+            flutter test integration_test/customer_rider_flow_test.dart -d emulator-5554 \
+              $DEFINES \
+              --dart-define=FLOW_LOCALE=en \
+              --dart-define=E2E_VENDOR_EMAIL="$E2E_VENDOR_EMAIL" \
+              --dart-define=E2E_VENDOR_PASSWORD="$E2E_VENDOR_PASSWORD" \
+              --dart-define=E2E_RIDER_CODE="$E2E_RIDER_CODE" \
+              --dart-define=E2E_SHOP_NAME="$FLOW_SHOP_EN" || STATUS=$?
+            wait $REC || true
+            adb pull /sdcard/clip2.mp4 /tmp/clip-2-en-android.mp4
+            adb shell rm -f /sdcard/clip2.mp4
+            exit ${STATUS:-0}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-flow-clips
+          path: |
+            /tmp/clip-1-signin-android.mp4
+            /tmp/clip-2-en-android.mp4
           retention-days: 14
           if-no-files-found: warn
 
