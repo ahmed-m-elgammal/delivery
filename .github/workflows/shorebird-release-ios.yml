@@ -401,6 +401,7 @@ jobs:
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           V: ${{ steps.version.outputs.value }}
         run: |
+          # address autofill: off in every lane, on only when a lane says so
           # Without pipefail the tee below hands back its own exit status, so a
           # failed Xcode build reports success and the failure surfaces one
           # step later as a missing IPA.
@@ -412,7 +413,6 @@ jobs:
             --export-options-plist ios/ExportOptions.plist \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
-            # address autofill: off in every lane, on only when a lane says so
             --dart-define=ADDRESS_AUTOFILL=false \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
             --dart-define=APP_VERSION="$V" \
@@ -497,6 +497,7 @@ jobs:
           V: ${{ steps.version.outputs.value }}
           TRACK: ${{ inputs.track }}
         run: |
+          # address autofill: off in every lane, on only when a lane says so
           # Without pipefail the tee below hands back its own exit status, so a
           # failed patch build reports success.
           set -o pipefail
@@ -508,7 +509,6 @@ jobs:
             --export-options-plist ios/ExportOptions.plist \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
-            # address autofill: off in every lane, on only when a lane says so
             --dart-define=ADDRESS_AUTOFILL=false \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
             --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \

@@ -281,6 +281,7 @@ jobs:
           TRACK: ${{ inputs.track }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
+          # address autofill: off in every lane, on only when a lane says so
           # Without pipefail the tee below hands back its own exit status, so a
           # failed build reports success and the failure surfaces one step later.
           set -o pipefail
@@ -294,7 +295,6 @@ jobs:
             --build-name "${V%%+*}" \
             --build-number "${V##*+}" \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            # address autofill: off in every lane, on only when a lane says so
             --dart-define=ADDRESS_AUTOFILL=false \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
