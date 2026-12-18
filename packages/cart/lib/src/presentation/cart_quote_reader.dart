@@ -125,6 +125,12 @@ class CartQuoteReader {
     final who = source;
     if (who == null) return;
     if (parts.isEmpty) {
+      // Nothing to price. This is also where a read queued by a cart that was
+      // emptied mid-quote lands, so the flag is cleared here too: the answer in
+      // flight was discarded by the token bump, and if this branch left
+      // `reading` true nothing would ever clear it and Place order would stay
+      // disabled for good.
+      _reading = false;
       if (_quote == null && _lastFee == null && !_failed) return;
       _token++;
       _quote = null;

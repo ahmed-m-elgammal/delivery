@@ -130,4 +130,35 @@ void main() {
     expect(_ids(cart), ['p1', 'p2'], reason: 'the added line must survive');
     vm.dispose();
   });
+
+  test('emptying the cart mid-quote leaves no read in flight', () async {
+    // the discard means the answer in flight never completes the read, and the
+    // queued read is the empty-cart branch: if neither clears `reading`, the
+    // screen keeps Place order disabled forever
+    final cart = InMemoryCartRepository(
+      seed: [
+        CartVendorPart(
+          vendor: _vendor,
+          lines: const [CartLine(product: _shawarma, quantity: 1)],
+        ),
+      ],
+    );
+    final quote = _GatedQuote();
+    final vm = CartViewModel(
+      cartRepository: cart,
+      promoRepository: FakePromoRepository(),
+      ordersRepository: InMemoryOrdersRepository(),
+      quoteSource: quote,
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(quote.calls, 1);
+
+    cart.clear();
+    quote.release();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+
+    expect(vm.quoteReading, isFalse, reason: 'the read must not stay in flight');
+    expect(_ids(cart), isEmpty);
+    vm.dispose();
+  });
 }
