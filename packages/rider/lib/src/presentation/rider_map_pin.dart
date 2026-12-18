@@ -61,7 +61,10 @@ class RiderMapPin extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: dotColor,
-                border: Border.all(color: AppColors.onPrimary, width: 2),
+                border: Border.all(
+                  color: AppColors.onPrimary,
+                  width: AppSize.hairline * 2,
+                ),
               ),
             ),
           ),
