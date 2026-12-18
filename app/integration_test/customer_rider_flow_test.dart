@@ -42,16 +42,17 @@ void main() {
       say('locale forced to Arabic');
     }
 
-    // What the warm-up left behind, for the log: a null here means the tool
-    // removed the app and its storage between the two runs.
-    final restored = Supabase.instance.client.auth.currentSession;
-    say('session on this device: ${restored?.user.email ?? "none"}');
-
     await waitFor(
       tester,
       find.byType(HomeScreen),
       what: 'customer home (signed in)',
       timeout: const Duration(seconds: 120),
+    );
+    // Read only after the app is up: Supabase.instance throws until main() has
+    // started the client, and main() is asynchronous.
+    say(
+      'session on this device: '
+      '${Supabase.instance.client.auth.currentSession?.user.email ?? "none"}',
     );
     await beat(tester, 2600);
 
