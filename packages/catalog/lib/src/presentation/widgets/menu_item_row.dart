@@ -82,100 +82,105 @@ class MenuItemRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _MenuPhoto(
-            product: product,
-            onAdd: onAdd,
-            showAdd: !showStepper,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product.name(languageCode),
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: AppFontWeights.emphasis,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  product.description(languageCode),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Row(
-                  children: [
-                    PriceLabel(
-                      amount: AppNumberFormat.egpFromPiasters(
-                        product.pricePiasters,
-                        languageCode,
-                      ),
-                      currency: l10n.currencyEgp,
+      // the row names the dish and opens it; without the role a reader
+      // hears a line of text and cannot tell it is the way in
+      child: Semantics(
+        button: true,
+        child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _MenuPhoto(
+              product: product,
+              onAdd: onAdd,
+              showAdd: !showStepper,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name(languageCode),
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: AppFontWeights.emphasis,
                     ),
-                    if (hasOptions) ...[
-                      const SizedBox(width: AppSpacing.xs),
-                      AppStatusPill(
-                        label: l10n.itemChooseOptions,
-                        tone: AppStatusTone.inProgress,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    product.description(languageCode),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    children: [
+                      PriceLabel(
+                        amount: AppNumberFormat.egpFromPiasters(
+                          product.pricePiasters,
+                          languageCode,
+                        ),
+                        currency: l10n.currencyEgp,
+                      ),
+                      if (hasOptions) ...[
+                        const SizedBox(width: AppSpacing.xs),
+                        AppStatusPill(
+                          label: l10n.itemChooseOptions,
+                          tone: AppStatusTone.inProgress,
+                        ),
+                      ],
+                      const Spacer(),
+                      // The stepper grows in from the row's end while the add
+                      // button on the photo shrinks away, so an add reads as
+                      // one control turning into the other rather than two
+                      // widgets swapping places.
+                      AnimatedSwitcher(
+                        duration: AppMotion.resolve(context, AppMotion.addMorph),
+                        switchInCurve: AppMotion.enter,
+                        switchOutCurve: AppMotion.exit,
+                        // grows in from the row's end, which is the right in
+                        // English and the left in Arabic
+                        transitionBuilder: (child, animation) => SizeTransition(
+                          sizeFactor: animation,
+                          axis: Axis.horizontal,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: FadeTransition(opacity: animation, child: child),
+                        ),
+                        child: showStepper
+                            // min 0: the last tap removes the line instead of
+                            // leaving a one-item row the customer cannot clear
+                            ? QuantityStepper(
+                                key: const ValueKey('stepper'),
+                                value: quantity,
+                                valueLabel: AppNumberFormat.integer(
+                                  quantity,
+                                  languageCode,
+                                ),
+                                // the row's own item, so a customer hearing a
+                                // list of steppers knows which one they are on
+                                decreaseLabel: l10n.itemRemoveOneNamed(
+                                  product.name(languageCode),
+                                ),
+                                increaseLabel: l10n.itemAddAnotherNamed(
+                                  product.name(languageCode),
+                                ),
+                                min: 0,
+                                onChanged: onQuantityChanged,
+                              )
+                            : const SizedBox.shrink(key: ValueKey('add')),
                       ),
                     ],
-                    const Spacer(),
-                    // The stepper grows in from the row's end while the add
-                    // button on the photo shrinks away, so an add reads as
-                    // one control turning into the other rather than two
-                    // widgets swapping places.
-                    AnimatedSwitcher(
-                      duration: AppMotion.resolve(context, AppMotion.addMorph),
-                      switchInCurve: AppMotion.enter,
-                      switchOutCurve: AppMotion.exit,
-                      // grows in from the row's end, which is the right in
-                      // English and the left in Arabic
-                      transitionBuilder: (child, animation) => SizeTransition(
-                        sizeFactor: animation,
-                        axis: Axis.horizontal,
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: FadeTransition(opacity: animation, child: child),
-                      ),
-                      child: showStepper
-                          // min 0: the last tap removes the line instead of
-                          // leaving a one-item row the customer cannot clear
-                          ? QuantityStepper(
-                              key: const ValueKey('stepper'),
-                              value: quantity,
-                              valueLabel: AppNumberFormat.integer(
-                                quantity,
-                                languageCode,
-                              ),
-                              // the row's own item, so a customer hearing a
-                              // list of steppers knows which one they are on
-                              decreaseLabel: l10n.itemRemoveOneNamed(
-                                product.name(languageCode),
-                              ),
-                              increaseLabel: l10n.itemAddAnotherNamed(
-                                product.name(languageCode),
-                              ),
-                              min: 0,
-                              onChanged: onQuantityChanged,
-                            )
-                          : const SizedBox.shrink(key: ValueKey('add')),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+        ),
       ),
     );
   }

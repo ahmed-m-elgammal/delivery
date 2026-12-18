@@ -52,15 +52,21 @@ class AppIconButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
-          child: Center(
-            child: Container(
-              width: diameter,
-              height: diameter,
-              decoration: BoxDecoration(
-                color: background,
-                shape: BoxShape.circle,
+          // the tooltip names this control; without the role a reader hears the
+          // name and the tap and nothing that says it can be pressed. Inside the
+          // InkWell so the flag reaches the node carrying the name and the tap
+          child: Semantics(
+            button: true,
+            child: Center(
+              child: Container(
+                width: diameter,
+                height: diameter,
+                decoration: BoxDecoration(
+                  color: background,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: iconSize, color: foreground),
               ),
-              child: Icon(icon, size: iconSize, color: foreground),
             ),
           ),
         ),

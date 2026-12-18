@@ -39,50 +39,55 @@ class SettingsRow extends StatelessWidget {
     final leading = this.leading;
     return InkWell(
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSize.tapTarget),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              if (leading != null) ...[
-                leading,
-                const SizedBox(width: AppSpacing.md),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: destructive
-                            ? AppColors.error
-                            : AppColors.textPrimary,
-                      ),
-                    ),
-                    if (hint != null)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          hint,
-                          textDirection: hintLtr ? TextDirection.ltr : null,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+      // every settings row is a button: it says its name and opens
+      // something. The role belongs on this node, not outside it
+      child: Semantics(
+        button: true,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSize.tapTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                if (leading != null) ...[
+                  leading,
+                  const SizedBox(width: AppSpacing.md),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: destructive
+                              ? AppColors.error
+                              : AppColors.textPrimary,
                         ),
                       ),
-                  ],
+                      if (hint != null)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            hint,
+                            textDirection: hintLtr ? TextDirection.ltr : null,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              if (trailing != null) ...[
-                const SizedBox(width: AppSpacing.sm),
-                trailing,
+                if (trailing != null) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  trailing,
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

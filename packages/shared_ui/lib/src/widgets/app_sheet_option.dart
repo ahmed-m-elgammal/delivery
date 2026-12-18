@@ -34,41 +34,46 @@ class AppSheetOption extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          child: Row(
-            children: [
-              Container(
-                width: AppSize.tapTarget,
-                height: AppSize.tapTarget,
-                decoration: BoxDecoration(
-                  color: on ? AppColors.primarySoft : scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Icon(
-                  icon,
-                  size: AppIconSize.overlayIcon,
-                  color: on ? scheme.primary : scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  label,
-                  style: text.titleSmall?.copyWith(
-                    color: on ? scheme.onSurface : scheme.onSurfaceVariant,
+        // a named choice a reader cannot act on: the row says its word and
+        // does nothing when a thumb goes for it
+        child: Semantics(
+          button: true,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Row(
+              children: [
+                Container(
+                  width: AppSize.tapTarget,
+                  height: AppSize.tapTarget,
+                  decoration: BoxDecoration(
+                    color: on ? AppColors.primarySoft : scheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: AppIconSize.overlayIcon,
+                    color: on ? scheme.primary : scheme.onSurfaceVariant,
                   ),
                 ),
-              ),
-              if (on)
-                Icon(
-                  // Direction-aware on its own: chevron_right_rounded carries
-                  // matchTextDirection in the pinned Flutter SDK.
-                  Icons.chevron_right_rounded,
-                  size: AppIconSize.meta,
-                  color: scheme.onSurfaceVariant,
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: text.titleSmall?.copyWith(
+                      color: on ? scheme.onSurface : scheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
-            ],
+                if (on)
+                  Icon(
+                    // Direction-aware on its own: chevron_right_rounded carries
+                    // matchTextDirection in the pinned Flutter SDK.
+                    Icons.chevron_right_rounded,
+                    size: AppIconSize.meta,
+                    color: scheme.onSurfaceVariant,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
