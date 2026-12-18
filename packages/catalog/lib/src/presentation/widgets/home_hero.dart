@@ -34,12 +34,19 @@ class HomeHero extends StatelessWidget {
         onTrack: onTrackOrder,
       ),
       HomeHeroKind.lastOrder => LastOrderCard(order: data.lastOrder!),
-      HomeHeroKind.promo => SizedBox(
-        width: double.infinity,
-        height: AppSize.promoCard,
-        child: PromoCard(
+      // no fixed height: the hero is the first promo a new customer reads, and
+      // a box sized for 100% text clipped it at 130% and above. The card sizes
+      // to its own content, exactly as it does in the carousel
+      HomeHeroKind.promo => ConstrainedBox(
+        // the height the hero had, kept as a minimum so 100% looks exactly as
+        // it did, and a raised text size grows the card instead of clipping it
+        constraints: const BoxConstraints(minHeight: AppSize.promoCard),
+        child: SizedBox(
+          width: double.infinity,
+          child: PromoCard(
           promo: data.promos.first,
-          onTap: promoTap?.call(data.promos.first),
+            onTap: promoTap?.call(data.promos.first),
+          ),
         ),
       ),
       HomeHeroKind.none => null,

@@ -8,6 +8,15 @@ import 'package:orders/orders_testing.dart';
 
 /// Tapping a home promo (tasks 5.3): a code promo hands its code to the
 /// composition root, a vendor promo opens that vendor's page.
+
+/// The card the customer can touch. The carousel lays every card out a second
+/// time, invisibly, to learn how tall the row has to be, so a bare find.text
+/// matches twice; the pager's copy is the one on screen.
+Finder onScreen(String text) => find.descendant(
+  of: find.byType(PageView),
+  matching: find.text(text),
+);
+
 void main() {
   Future<List<String>> pumpHome(
     WidgetTester tester, {
@@ -38,7 +47,7 @@ void main() {
 
   testWidgets('a code promo passes its code up and confirms', (tester) async {
     final codes = await pumpHome(tester);
-    await tester.tap(find.text('Code JAYLAK20'));
+    await tester.tap(onScreen('Code JAYLAK20'));
     await tester.pump();
     expect(codes, ['JAYLAK20']);
     expect(find.textContaining('JAYLAK20 saved'), findsOneWidget);
@@ -46,9 +55,9 @@ void main() {
 
   testWidgets('a vendor promo opens the vendor page', (tester) async {
     await pumpHome(tester);
-    await tester.drag(find.text('Code JAYLAK20'), const Offset(-400, 0));
+    await tester.drag(onScreen('Code JAYLAK20'), const Offset(-400, 0));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('First order'));
+    await tester.tap(onScreen('First order'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(find.byType(VendorScreen), findsOneWidget);
@@ -75,7 +84,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('No action'));
+    await tester.tap(onScreen('No action'));
     expect(taps, 0);
   });
 
@@ -98,7 +107,7 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
-    await tester.tap(find.text('Code JAYLAK20'));
+    await tester.tap(onScreen('Code JAYLAK20'));
     await tester.pump();
     expect(find.textContaining('saved'), findsNothing);
   });
