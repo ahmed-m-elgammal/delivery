@@ -188,6 +188,30 @@ jobs:
           kill -INT "$REC"; wait "$REC" || true
           ls -l /tmp/clip-1-signin.mp4
 
+      - name: make sure the passwords in hand are the live ones
+        # Another run on the same project can re-seed between the prepare job
+        # and this one, and the seed resets every password it makes. Setting
+        # them again here costs two requests and removes the race.
+        run: |
+          KEY=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/api-keys?reveal=true" \
+            | jq -r '[.[] | select(.name=="service_role")][0].api_key // empty')
+          [ -n "$KEY" ] || { echo "::error::no service key for the project"; exit 1; }
+          echo "::add-mask::$KEY"
+          users=$(curl -fsS -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            "$SUPABASE_URL/auth/v1/admin/users?per_page=1000")
+          for pair in "E2E_CUSTOMER_EMAIL:E2E_CUSTOMER_PASSWORD" "E2E_VENDOR_EMAIL:E2E_VENDOR_PASSWORD"; do
+            mail_var=${pair%%:*}; pass_var=${pair##*:}
+            mail=$(eval "printf '%s' \"\$$mail_var\"")
+            pass=$(eval "printf '%s' \"\$$pass_var\"")
+            id=$(printf '%s' "$users" | jq -r --arg e "$mail" '[.users[] | select(.email==$e)][0].id // empty')
+            [ -n "$id" ] || { echo "::error::$mail is not in the project"; exit 1; }
+            curl -fsS -o /dev/null -X PUT -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+              -H "Content-Type: application/json" "$SUPABASE_URL/auth/v1/admin/users/$id" \
+              -d "$(jq -n --arg p "$pass" '{password: $p, email_confirm: true}')"
+            echo "reset the password for $mail"
+          done
+
       - name: warm-up, sign the seeded customer in on this device
         working-directory: app
         run: |
