@@ -11,8 +11,8 @@ than quietly supported, so a client that speaks the wrong method fails at the do
 turning a 405 into "nothing here".
 
 There is no language input. The worker asks every provider for the Arabic name of the street,
-because the line stored on an address is the one the rider reads at the door; the app's own
-language decides what the customer reads on screen, not what is stored.
+because the line stored on an address is the one the rider reads at the door; the app's own language
+decides what the customer reads on screen, not what is stored.
 
 Every field may be null. Null `road` means there is no street to name there, which is the ordinary
 answer in Arish: the town's OpenStreetMap extract has 1,195 ways and ten of them are named, and no
