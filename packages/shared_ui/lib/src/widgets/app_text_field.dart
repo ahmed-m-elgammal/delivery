@@ -15,6 +15,7 @@ class AppTextField extends StatelessWidget {
     this.maxLines = 1,
     this.maxLength,
     this.textDirection,
+    this.autofillHints,
     this.onChanged,
     super.key,
   });
@@ -55,6 +56,11 @@ class AppTextField extends StatelessWidget {
   /// to the end of the line. The label still follows the screen's direction.
   final TextDirection? textDirection;
 
+  /// What the OS may fill this field with (WCAG 1.3.5): a phone field says
+  /// [AutofillHints.telephoneNumber] so the keyboard offers the customer's own
+  /// number instead of making them type it again.
+  final List<String>? autofillHints;
+
   /// Change callback for editable fields.
   final ValueChanged<String>? onChanged;
 
@@ -69,6 +75,7 @@ class AppTextField extends StatelessWidget {
       maxLines: maxLines,
       maxLength: maxLength,
       textDirection: textDirection,
+      autofillHints: autofillHints,
       onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,

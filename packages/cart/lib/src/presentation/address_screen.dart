@@ -115,6 +115,7 @@ class _AddressScreenState extends State<AddressScreen> {
                   controller: _lineController,
                   maxLines: 2,
                   maxLength: 200,
+                  autofillHints: const [AutofillHints.fullStreetAddress],
                   onChanged: _viewModel.setLine,
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -123,6 +124,7 @@ class _AddressScreenState extends State<AddressScreen> {
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
                   maxLength: 20,
+                  autofillHints: const [AutofillHints.telephoneNumber],
                   // the leading + of a phone number jumps to the end of the
                   // line in an Arabic screen unless the field is forced
                   textDirection: TextDirection.ltr,

@@ -99,6 +99,7 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                     label: l10n.profileNameLabel,
                     controller: _nameController,
                     maxLength: 80,
+                    autofillHints: const [AutofillHints.name],
                     onChanged: _viewModel.setName,
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -109,6 +110,7 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
                     maxLength: 20,
+                    autofillHints: const [AutofillHints.telephoneNumber],
                     // the leading + of a phone number jumps to the end of the
                     // line in an Arabic screen unless the field is forced
                     textDirection: TextDirection.ltr,
@@ -122,6 +124,7 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                     controller: _lineController,
                     maxLines: 2,
                     maxLength: 200,
+                    autofillHints: const [AutofillHints.fullStreetAddress],
                     onChanged: _viewModel.setLine,
                   ),
                   const SizedBox(height: AppSpacing.xs),
