@@ -139,9 +139,14 @@ function watch(client: SupabaseClient, table: string, column?: string, value?: s
     })
     .subscribe((status) => {
       statuses.push(status);
-      if (status === 'SUBSCRIBED') {
-        setTimeout(() => fire('SUBSCRIBED + 1000ms fallback'), 1000);
-      }
+      // Nothing here makes the channel ready. A fixed delay after SUBSCRIBED is
+      // not a readiness signal: the socket joining and the backend listening are
+      // two different moments, and a write made in between is delivered to
+      // nobody. Readiness is the backend's own postgres_changes confirmation and
+      // nothing else, which is why the 1000ms fallback that used to sit here is
+      // gone: it made channels ready that had never confirmed, and the two that
+      // missed the insert in the failing run were exactly the two it had waved
+      // through.
     });
   return {
     events,
@@ -212,10 +217,26 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
   // policy drops it inside Realtime; neither hears it means the table is not
   // streaming at all.
   const serviceWatch = service.client ? watch(service.client, 'order_parts') : null;
-  await Promise.race([
+  const confirmed = await Promise.race([
     Promise.all([boardWatch.ready, boardWatchAll.ready, serviceWatch?.ready ?? Promise.resolve()]),
-    sleep(15000),
-  ]);
+    sleep(15000).then(() => Promise.reject(new Error('no confirmation'))),
+  ]).then(
+    () => true,
+    () => false,
+  );
+  if (!confirmed) {
+    // Placing the order now would test the gap rather than the board: the write
+    // could land before the backend is listening and be delivered to nobody.
+    // Report that plainly and stop, instead of failing a step on evidence the
+    // cycle itself produced.
+    const why = `the backend never confirmed the subscription within 15s - filtered ${boardWatch.statuses.join('/') || 'no status'} (ready: ${boardWatch.readiness.join(', ') || 'never'}), unfiltered ${boardWatchAll.statuses.join('/') || 'no status'} (ready: ${boardWatchAll.readiness.join(', ') || 'never'}) - so an order placed now could be written into the gap between the socket joining and the backend listening; no order was placed`;
+    report('33 the vendor board receives a new order over Realtime, without a reload', false, why);
+    ctx.note('33b cross-check: the service role also hears order_parts (RLS bypassed)', 'not run: the subscription never confirmed, so there was nothing to cross-check');
+    boardWatch.stop();
+    boardWatchAll.stop();
+    serviceWatch?.stop();
+    return;
+  }
   const directRead = await ctx.vendor.from('order_parts').select('id').limit(3);
   const placed = await withBusyRetry('place_order on the vendor board leg', () =>
     ctx.customer.rpc('place_order', {
@@ -283,7 +304,7 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
       !!serviceEvent,
       serviceEvent
         ? `event ${serviceEvent.type} for part ${String(serviceEvent.row.id).slice(0, 8)} (${service.why}): the table streams, so a silent authenticated channel is the policy, not the publication`
-        : `no event in 60s with the service role (${service.why}), and 33 saw nothing either: the table is not streaming at all, so the next move is a Realtime restart on the project`,
+        : `no event in 60s with the service role (${service.why}), and 33 saw nothing either. This leg cannot say why on its own: it is one channel, so it says the row did not reach it, not that the table is silent. The filtered and unfiltered vendor channels are reported separately above and are the evidence to read`,
     );
   }
   if (!partId) return;

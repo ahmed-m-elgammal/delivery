@@ -72,6 +72,13 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
       // part ids and replay them once the snapshot is in.
       let landed = false;
       const early = new Set<string>();
+      // The same hazard applies to every later snapshot, not just the first: a
+      // snapshot is a read at one moment, and an event that lands after that
+      // moment but before the read returns is older news than the row it would
+      // be overwritten by. Ids seen while a snapshot is in flight are replayed
+      // once it lands. Replay goes through deliver, which reads the row, so a
+      // row that is also in the snapshot is applied once.
+      let inFlight: Set<string> | null = null;
 
       async function deliver(partId: string): Promise<void> {
         let raw: RawCard | null;
@@ -90,12 +97,14 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
       }
 
       async function snapshot(): Promise<void> {
+        const mine = new Set<string>();
+        inFlight = mine;
         const board = await loadBoard(query);
         if (closed) return;
+        inFlight = null;
         handlers.onSnapshot(board);
-        if (landed) return;
         landed = true;
-        const missed = [...early];
+        const missed = [...early, ...mine];
         early.clear();
         for (const partId of missed) await deliver(partId);
       }
@@ -123,6 +132,10 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
               early.add(partId);
               return;
             }
+            if (inFlight) {
+              inFlight.add(partId);
+              return;
+            }
             void deliver(partId);
           },
         )
@@ -139,6 +152,15 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
             handlers.onConnectionChange('reconnecting');
           }
         });
+
+      // Paint from a snapshot straight away instead of waiting for the
+      // confirmation: a vendor staring at an empty board while the socket
+      // settles is a worse bug than the one this fixes. The snapshot below, on
+      // SUBSCRIBED, is the reconcile read, and anything written in between is
+      // caught by it because it is newer than the first.
+      void snapshot().catch(() => {
+        // no board yet; the confirmation's snapshot is the retry
+      });
 
       // A part that becomes held after the vendor saw it gets no event (RLS hides
       // the row), so the board is re-read when the tab comes back to the
