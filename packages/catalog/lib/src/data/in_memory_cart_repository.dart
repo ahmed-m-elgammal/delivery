@@ -156,16 +156,32 @@ class InMemoryCartRepository implements CartRepository {
   @override
   Future<CartRefresh> refresh(CatalogRepository catalog) async {
     if (_parts.value.isEmpty) return const CartRefresh();
+    // Every vendor's menu is read first, all of them at once, into a map: the
+    // cart is not touched until the last read has landed, so the reads cannot
+    // overwrite what the customer does while they are open.
+    final pages = <String, VendorPageData?>{};
+    await Future.wait([
+      for (final part in _parts.value)
+        catalog.fetchVendor(part.vendor.id).then<void>(
+          (page) => pages[part.vendor.id] = page,
+          // offline or a failed read: the map says so, and the lines stay
+          onError: (Object _) => pages[part.vendor.id] = null,
+        ),
+    ]);
+
     final dropped = <String>[];
     var priceChanged = false;
     var vendorChanged = false;
     final parts = <CartVendorPart>[];
+    // From here to the assignment there is no await: the cart is read and written
+    // in one pass over the cart as it stands now, so a removal, an add, a
+    // quantity change or a clear made while the reads were open is what gets
+    // written back rather than what was there before them.
     for (final part in _parts.value) {
-      VendorPageData page;
-      try {
-        page = await catalog.fetchVendor(part.vendor.id);
-      } on Object {
-        // offline or a failed read: the line stays as the customer left it
+      final page = pages[part.vendor.id];
+      if (page == null) {
+        // the read failed, or this vendor joined the cart after the reads were
+        // issued: the customer's lines stay exactly as they left them
         parts.add(part);
         continue;
       }

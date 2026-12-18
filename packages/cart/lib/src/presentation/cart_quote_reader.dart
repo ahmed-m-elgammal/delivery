@@ -89,6 +89,12 @@ class CartQuoteReader {
     String? addressId,
   }) {
     if (_inFlight) {
+      // The answer on the wire was priced for the cart as it was before this
+      // change, and applying it would write those prices onto a cart that has
+      // moved - dropping the line the customer just added, because the quote
+      // never priced it. Bumping the token discards it, and the queued read
+      // prices the cart as it now stands.
+      _token++;
       _queued = () => read(parts, fulfilment, addressId: addressId);
       return Future<void>.value();
     }
