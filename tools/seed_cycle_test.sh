@@ -11,6 +11,21 @@
 #
 # Credentials are made here, masked in the Actions log and exported to the
 # next step through $GITHUB_ENV. They are never printed and never stored.
+#
+# That last word is load-bearing: the two passwords are regenerated on every
+# run, so a copy saved anywhere else is stale the next time any of the three
+# workflows that call this script runs - cycle-test.yml on its 00:00 UTC
+# schedule, role-smoke.yml, and menu-photos-proof.yml.
+#
+# admin-invite-smoke.yml is not one of them, though its header used to say it
+# was: it runs no seed step and makes its own admin and probe accounts, so it
+# never resets these logins. It is named here because the next reader will check
+# that file and find it looking like a fourth caller.
+#
+# Do not sign in as cycle-admin@marketak.test by hand from a stored password;
+# it will be rejected and the rejection looks like a wrong account rather than
+# an expired one. Manual checks use a real admin login, and the nightlies seed
+# their own.
 # The service-role key is fetched with the access token for this job only and
 # stays on the runner; it never goes into the browser bundle.
 set -euo pipefail
