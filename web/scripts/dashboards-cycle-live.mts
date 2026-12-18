@@ -14,9 +14,10 @@
 // says whether push delivery is wired on this project (settings.push_function_url).
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseOrdersRepository } from '../src/features/orders/data/supabase-orders-repository.ts';
 import { withBusyRetry } from './dashboards-cycle-busy.mts';
+import { sleep, waitFor, watch } from './dashboards-cycle-watch.mts';
 
 export interface LiveLegContext {
   admin: SupabaseClient;
@@ -30,14 +31,9 @@ export interface LiveLegContext {
   note: (step: string, text: string) => void;
 }
 
-interface LiveEvent {
-  type: string;
-  row: Record<string, unknown>;
-}
 
 const errOf = (e: { code?: string; message?: string } | null) =>
   e ? `${e.code ?? '?'} ${e.message ?? ''}`.trim() : 'none';
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 // Realtime only delivers tables that are in the publication, so the list is
 // printed before any channel is opened: a silent subscription is a table
@@ -82,88 +78,6 @@ async function serviceClient(): Promise<{ client: SupabaseClient | null; why: st
 }
 
 /** The same subscription shape the screens open, with the events kept in a list. */
-function watch(client: SupabaseClient, table: string, column?: string, value?: string) {
-  const events: LiveEvent[] = [];
-  const statuses: string[] = [];
-  // Why we decided the channel was ready. SUBSCRIBED only means the socket
-  // joined; Supabase documents a gap between that and the backend's replication
-  // listener actually streaming, and a write made inside the gap is lost
-  // (Postgres Changes troubleshooting, step 6). The readiness signal is the
-  // system message carrying extension 'postgres_changes' and status 'ok'; it is
-  // not formally documented yet, so a fixed delay after SUBSCRIBED stays as the
-  // fallback the same page offers.
-  const readiness: string[] = [];
-  // Every system message the channel emits, verbatim. The pool-size theory
-  // shows up here as a postgres_changes error ("Too many database timeouts"),
-  // and the readiness signal is one of these messages too.
-  const system: string[] = [];
-  let settled = false;
-  let markReady: () => void = () => {};
-  const ready = new Promise<void>((resolve) => {
-    markReady = resolve;
-  });
-  const fire = (why: string) => {
-    if (settled) return;
-    settled = true;
-    readiness.push(why);
-    markReady();
-  };
-  // realtime-js types the 'system' listener, but the installed version's
-  // overloads do not expose it, so the channel is widened just far enough to
-  // add it and narrowed straight back to the channel type the client wants.
-  type WithSystem = {
-    on: (type: 'system', filter: Record<string, never>, cb: (payload: unknown) => void) => RealtimeChannel;
-  };
-  const base = client
-    .channel(`e2e-live:${table}:${value ?? 'all'}`)
-    .on(
-      'postgres_changes',
-      {
-        event: '*',
-        schema: 'public',
-        table,
-        ...(column && value ? { filter: `${column}=eq.${value}` } : {}),
-      },
-      (payload) => {
-        events.push({ type: payload.eventType, row: (payload.new ?? {}) as Record<string, unknown> });
-      },
-    );
-  const channel = (base as unknown as WithSystem)
-    .on('system', {}, (payload) => {
-      system.push(JSON.stringify(payload));
-      console.log(`[live ${table}${value ? ` ${column}=${value}` : ''}] system ${JSON.stringify(payload)}`);
-      const message = payload as { extension?: string; status?: string };
-      if (message.extension === 'postgres_changes' && message.status === 'ok') {
-        fire('system message: postgres_changes listening');
-      }
-    })
-    .subscribe((status) => {
-      statuses.push(status);
-      if (status === 'SUBSCRIBED') {
-        setTimeout(() => fire('SUBSCRIBED + 1000ms fallback'), 1000);
-      }
-    });
-  return {
-    events,
-    statuses,
-    readiness,
-    system,
-    ready,
-    stop: () => {
-      void client.removeChannel(channel);
-    },
-  };
-}
-
-async function waitFor(events: LiveEvent[], match: (e: LiveEvent) => boolean, ms: number) {
-  const started = Date.now();
-  while (Date.now() - started < ms) {
-    const hit = events.find(match);
-    if (hit) return hit;
-    await sleep(250);
-  }
-  return null;
-}
 
 export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
   const { report } = ctx;
@@ -212,10 +126,26 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
   // policy drops it inside Realtime; neither hears it means the table is not
   // streaming at all.
   const serviceWatch = service.client ? watch(service.client, 'order_parts') : null;
-  await Promise.race([
+  const confirmed = await Promise.race([
     Promise.all([boardWatch.ready, boardWatchAll.ready, serviceWatch?.ready ?? Promise.resolve()]),
-    sleep(15000),
-  ]);
+    sleep(15000).then(() => Promise.reject(new Error('no confirmation'))),
+  ]).then(
+    () => true,
+    () => false,
+  );
+  if (!confirmed) {
+    // Placing the order now would test the gap rather than the board: the write
+    // could land before the backend is listening and be delivered to nobody.
+    // Report that plainly and stop, instead of failing a step on evidence the
+    // cycle itself produced.
+    const why = `the backend never confirmed the subscription within 15s - filtered ${boardWatch.statuses.join('/') || 'no status'} (ready: ${boardWatch.readiness.join(', ') || 'never'}), unfiltered ${boardWatchAll.statuses.join('/') || 'no status'} (ready: ${boardWatchAll.readiness.join(', ') || 'never'}) - so an order placed now could be written into the gap between the socket joining and the backend listening; no order was placed`;
+    report('33 the vendor board receives a new order over Realtime, without a reload', false, why);
+    ctx.note('33b cross-check: the service role also hears order_parts (RLS bypassed)', 'not run: the subscription never confirmed, so there was nothing to cross-check');
+    boardWatch.stop();
+    boardWatchAll.stop();
+    serviceWatch?.stop();
+    return;
+  }
   const directRead = await ctx.vendor.from('order_parts').select('id').limit(3);
   const placed = await withBusyRetry('place_order on the vendor board leg', () =>
     ctx.customer.rpc('place_order', {
@@ -283,7 +213,7 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
       !!serviceEvent,
       serviceEvent
         ? `event ${serviceEvent.type} for part ${String(serviceEvent.row.id).slice(0, 8)} (${service.why}): the table streams, so a silent authenticated channel is the policy, not the publication`
-        : `no event in 60s with the service role (${service.why}), and 33 saw nothing either: the table is not streaming at all, so the next move is a Realtime restart on the project`,
+        : `no event in 60s with the service role (${service.why}), and 33 saw nothing either. This leg cannot say why on its own: it is one channel, so it says the row did not reach it, not that the table is silent. The filtered and unfiltered vendor channels are reported separately above and are the evidence to read`,
     );
   }
   if (!partId) return;

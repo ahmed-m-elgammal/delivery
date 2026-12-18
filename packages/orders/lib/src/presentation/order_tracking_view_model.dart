@@ -26,6 +26,9 @@ class OrderTrackingViewModel extends ChangeNotifier {
   /// The open subscription; cancelled when the screen closes.
   OrderLiveSubscription? _subscription;
 
+  /// Which read is the newest. Two can overlap, and the older one must not win.
+  int _readGeneration = 0;
+
   /// Clock for the cancel window; tests pin it.
   final DateTime Function() _now;
 
@@ -108,6 +111,10 @@ class OrderTrackingViewModel extends ChangeNotifier {
         return;
       }
       _subscription = subscription;
+      // the subscription is live now, so a change written between the first
+      // read and this confirmation reached neither: read once more to close
+      // that window. One extra read at connect, not a poll
+      if (!_disposed) await _refetch();
     } catch (_) {
       // live updates are an improvement, not the read: the screen keeps the
       // snapshot it loaded
@@ -121,13 +128,21 @@ class OrderTrackingViewModel extends ChangeNotifier {
   }
 
   Future<void> _refetch() async {
+    // two reads can be in the air at once now (the connect read and one an
+    // event triggered), and they can finish in either order. Only the newest
+    // may land: an older read returning late would put a stale step back on the
+    // screen, which is the very thing the connect read was added to stop.
+    final generation = ++_readGeneration;
     try {
-      _detail = await _repository.fetchActiveOrderTracking();
+      final detail = await _repository.fetchActiveOrderTracking();
+      if (_disposed || generation != _readGeneration) return;
+      _detail = detail;
       _failed = false;
       final partCount = _detail?.parts.length ?? 0;
       if (_selectedPart >= partCount) _selectedPart = 0;
       _armWindowTimer();
     } catch (error) {
+      if (_disposed || generation != _readGeneration) return;
       _failed = true;
       _offline = isOfflineFailure(error);
     }

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/order_live_updates.dart';
@@ -45,8 +48,26 @@ class SupabaseOrderLiveUpdates implements OrderLiveUpdates {
         ),
         callback: (_) => onChange(),
       );
-    // subscribe() returns the channel, not a future
-    channel.subscribe();
+    // subscribe() returns the channel, not a future, and the socket joining is
+    // not the same as the backend listening: a change written before the
+    // backend confirms is delivered to nobody, so a screen that reads its order
+    // and subscribes at the same time can miss the first update. Wait for the
+    // confirmation, bounded so a slow socket cannot hold the screen: the caller
+    // reads again once this returns, which is what closes the window.
+    final confirmed = Completer<void>();
+    channel.subscribe((status, _) {
+      if (status == RealtimeSubscribeStatus.subscribed &&
+          !confirmed.isCompleted) {
+        confirmed.complete();
+      }
+    });
+    await confirmed.future.timeout(
+      AppDuration.liveConfirm,
+      onTimeout: () {
+        // an unconfirmed socket still delivers when it comes up; the read that
+        // follows is the fallback, not a hang
+      },
+    );
     return _ChannelSubscription(channel);
   }
 }

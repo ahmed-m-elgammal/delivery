@@ -37,6 +37,10 @@ function failure(message: string): OrdersError {
  *
  * A card is identified by its part id. One order can have a part per vendor and
  * both parts carry the same order code, so nothing here keys by the code.
+ *
+ * A board showing cards while the connection still reads 'connecting' has
+ * painted from a read that has not been confirmed yet: that is the paint, not a
+ * live feed, and 'live' is what says the backend is listening.
  */
 export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRepository {
   async function fetchCard(partId: string): Promise<RawCard | null> {
@@ -66,12 +70,20 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
     subscribe(query: BoardQuery, handlers: OrdersRealtimeHandlers): () => void {
       handlers.onConnectionChange('connecting');
       let closed = false;
-      // A change that arrives before the first snapshot has landed would be
-      // overwritten by that snapshot if it were applied straight away, and
-      // dropping it loses an order that arrived during the connect. Hold the
-      // part ids and replay them once the snapshot is in.
-      let landed = false;
-      const early = new Set<string>();
+      // Two snapshots can be in the air at once (the paint, then the reconcile),
+      // and they can finish in either order, so each one carries a generation.
+      // A snapshot is applied only if its generation is newer than the newest one
+      // already applied: an older read landing late must never repaint the board
+      // with what it saw first, which would drop an order placed in between.
+      let issued = 0;
+      let newestApplied = 0;
+      // A snapshot is a read at one moment. An event that lands after that moment
+      // but before the answer returns is newer than the read, so applying it
+      // straight away would let the read overwrite it. Ids are held against every
+      // read that is in flight and replayed once those reads have settled, which
+      // loses nothing and (because replay reads the row itself) applies a row
+      // that is also in a snapshot exactly once.
+      const inFlight = new Map<number, Set<string>>();
 
       async function deliver(partId: string): Promise<void> {
         let raw: RawCard | null;
@@ -90,14 +102,40 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
       }
 
       async function snapshot(): Promise<void> {
-        const board = await loadBoard(query);
+        const generation = ++issued;
+        const mine = new Set<string>();
+        inFlight.set(generation, mine);
+        let board: OrdersBoard;
+        try {
+          board = await loadBoard(query);
+        } catch (error) {
+          inFlight.delete(generation);
+          // a read that failed still held ids: they are the only record of what
+          // changed while it was open, so they must not be dropped. An older read
+          // that is still open holds the same ids and will apply them when it
+          // lands, which is the better moment: after the board that predates them.
+          // Only when nothing older is open does this read have to apply them.
+          const olderOpen = [...inFlight.keys()].some((open) => open < generation);
+          if (!olderOpen) for (const partId of mine) await deliver(partId);
+          throw error;
+        }
+        inFlight.delete(generation);
         if (closed) return;
+        if (generation <= newestApplied) {
+          // an older read finishing late: its ids are still news, its board is
+          // not
+          for (const partId of mine) await deliver(partId);
+          return;
+        }
+        newestApplied = generation;
         handlers.onSnapshot(board);
-        if (landed) return;
-        landed = true;
-        const missed = [...early];
-        early.clear();
-        for (const partId of missed) await deliver(partId);
+        // this read has replayed everything it held, and every open read held the
+        // same ids, so the older ones still open no longer need them: without
+        // this an older read landing late would apply the same row a second time
+        for (const [older, held] of inFlight) {
+          if (older < generation) held.clear();
+        }
+        for (const partId of mine) await deliver(partId);
       }
 
       const channel = client
@@ -119,11 +157,13 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
             }
             const partId = (payload.new as { id?: string }).id;
             if (!partId) return;
-            if (!landed) {
-              early.add(partId);
+            if (inFlight.size === 0) {
+              void deliver(partId);
               return;
             }
-            void deliver(partId);
+            // a read is open and may be older than this change: hold the id for
+            // every open read, so whichever settles replays it
+            for (const held of inFlight.values()) held.add(partId);
           },
         )
         .subscribe((status) => {
@@ -139,6 +179,15 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
             handlers.onConnectionChange('reconnecting');
           }
         });
+
+      // Paint from a snapshot straight away instead of waiting for the
+      // confirmation: a vendor staring at an empty board while the socket
+      // settles is a worse bug than the one this fixes. The snapshot below, on
+      // SUBSCRIBED, is the reconcile read, and anything written in between is
+      // caught by it because it is newer than the first.
+      void snapshot().catch(() => {
+        // no board yet; the confirmation's snapshot is the retry
+      });
 
       // A part that becomes held after the vendor saw it gets no event (RLS hides
       // the row), so the board is re-read when the tab comes back to the
