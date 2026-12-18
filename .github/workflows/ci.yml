@@ -69,6 +69,11 @@ jobs:
         run: tools/check_release_defines.sh
       - name: every shipping lane refuses to build without a map source
         run: tools/check_map_tiles_define.sh
+      - name: the app's map coverage box matches the archive the workflow cuts
+        # Two places know where the tiles stop, and both directions of drift are
+        # silent: too big draws pins on ground with no tiles and the screen says
+        # the map did not load, too small hides shops that could be drawn.
+        run: python3 tools/check_map_coverage.py
       - name: no duplicated widgets
         run: python3 tools/check_duplicate_widgets.py
       - name: brand colors pass WCAG AA contrast

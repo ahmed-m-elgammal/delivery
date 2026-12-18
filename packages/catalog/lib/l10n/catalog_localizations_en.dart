@@ -419,6 +419,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get vendorMapEmpty => 'No shop has a location yet';
 
   @override
+  String get vendorMapOutside => 'No shop is in the map area yet';
+
+  @override
   String get vendorMapFailed => 'The map could not load';
 
   @override

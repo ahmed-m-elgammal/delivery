@@ -1,6 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AdminVendorsRepository } from '../domain/vendors-repository.ts';
 import {
+  BranchLocationError,
+  branchLocationFailureFor,
+  parseBranchRow,
+  type BranchRow,
+} from '../domain/branch-location.ts';
+import {
   VendorsError,
   vendorFailureFor,
   type AdminVendor,
@@ -45,6 +51,11 @@ export function createSupabaseVendorsRepository(client: SupabaseClient): AdminVe
   const fail = (error: { code?: string; message?: string }): never => {
     throw new VendorsError(vendorFailureFor(error));
   };
+  // The branch point answers with its own codes, so the screen can word a
+  // refused point apart from a refused vendor write.
+  const failLocation = (error: { code?: string; message?: string }): never => {
+    throw new BranchLocationError(branchLocationFailureFor(error));
+  };
   return {
     async list() {
       const { data, error } = await client.rpc('admin_vendors_list');
@@ -72,6 +83,19 @@ export function createSupabaseVendorsRepository(client: SupabaseClient): AdminVe
         p_staff_role: 'owner',
       });
       if (error) fail(error);
+    },
+    async branches(vendorId) {
+      const { data, error } = await client.rpc('admin_vendor_branches', { p_vendor_id: vendorId });
+      if (error) failLocation(error);
+      return ((data ?? []) as BranchRow[]).map(parseBranchRow);
+    },
+    async setBranchLocation(branchId, point) {
+      const { error } = await client.rpc('admin_set_branch_location', {
+        p_branch_id: branchId,
+        p_lat: point === null ? null : point.lat,
+        p_lon: point === null ? null : point.lon,
+      });
+      if (error) failLocation(error);
     },
   };
 }
