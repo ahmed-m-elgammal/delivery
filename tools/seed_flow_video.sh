@@ -60,7 +60,11 @@ SQL
   echo "code=$CODE" >> "${GITHUB_OUTPUT:-/dev/null}"
   echo "shop_en=$SHOP_EN" >> "${GITHUB_OUTPUT:-/dev/null}"
   echo "shop_ar=$SHOP_AR" >> "${GITHUB_OUTPUT:-/dev/null}"
-  echo "FLOW_RIDER_CODE=$CODE" >> "${GITHUB_ENV:-/dev/null}"
+  {
+    echo "FLOW_RIDER_CODE=$CODE"
+    echo "FLOW_SHOP_EN=$SHOP_EN"
+    echo "FLOW_SHOP_AR=$SHOP_AR"
+  } >> "${GITHUB_ENV:-/dev/null}"
   echo "flow video: shop renamed, rider row switch on, one take code minted"
   exit 0
 fi

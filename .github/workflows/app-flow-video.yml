@@ -45,14 +45,6 @@ jobs:
     concurrency:
       group: marketak-test
       cancel-in-progress: false
-    outputs:
-      customer_email: ${{ steps.creds.outputs.customer_email }}
-      customer_password: ${{ steps.creds.outputs.customer_password }}
-      vendor_email: ${{ steps.creds.outputs.vendor_email }}
-      vendor_password: ${{ steps.creds.outputs.vendor_password }}
-      rider_code: ${{ steps.take.outputs.code }}
-      shop_en: ${{ steps.take.outputs.shop_en }}
-      shop_ar: ${{ steps.take.outputs.shop_ar }}
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
@@ -87,12 +79,26 @@ jobs:
         run: tools/seed_flow_video.sh take
 
       - name: hand the logins and the take code to the recording jobs
-        id: creds
+        # Through a file, not job outputs: a masked value is redacted out of an
+        # output, and the seed masks every password it makes.
         run: |
-          echo "customer_email=$E2E_CUSTOMER_EMAIL" >> "$GITHUB_OUTPUT"
-          echo "customer_password=$E2E_CUSTOMER_PASSWORD" >> "$GITHUB_OUTPUT"
-          echo "vendor_email=$E2E_VENDOR_EMAIL" >> "$GITHUB_OUTPUT"
-          echo "vendor_password=$E2E_VENDOR_PASSWORD" >> "$GITHUB_OUTPUT"
+          mkdir -p /tmp/flow-creds
+          {
+            echo "E2E_CUSTOMER_EMAIL=$E2E_CUSTOMER_EMAIL"
+            echo "E2E_CUSTOMER_PASSWORD=$E2E_CUSTOMER_PASSWORD"
+            echo "E2E_VENDOR_EMAIL=$E2E_VENDOR_EMAIL"
+            echo "E2E_VENDOR_PASSWORD=$E2E_VENDOR_PASSWORD"
+            echo "E2E_RIDER_CODE=$FLOW_RIDER_CODE"
+            echo "FLOW_SHOP_EN=$FLOW_SHOP_EN"
+            echo "FLOW_SHOP_AR=$FLOW_SHOP_AR"
+          } > /tmp/flow-creds/flow.env
+          echo "wrote $(wc -l < /tmp/flow-creds/flow.env) lines for the recording jobs"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flow-creds
+          path: /tmp/flow-creds/flow.env
+          retention-days: 1
 
   ios:
     needs: prepare
@@ -121,6 +127,23 @@ jobs:
           if [ -z "$url" ]; then url=$(tools/cf_worker_url.sh marketak-menu-photos || true); fi
           echo "MENU_PHOTO_BASE_URL=$url" >> "$GITHUB_ENV"
           echo "item photos: ${url:-none}" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: flow-creds
+          path: /tmp/flow-creds
+
+      - name: read the logins and the take code
+        run: |
+          set -a
+          . /tmp/flow-creds/flow.env
+          set +a
+          cat /tmp/flow-creds/flow.env >> "$GITHUB_ENV"
+          for v in E2E_CUSTOMER_PASSWORD E2E_VENDOR_PASSWORD E2E_RIDER_CODE; do
+            eval "val=\$$v"
+            [ -n "$val" ] || { echo "::error::$v is empty"; exit 1; }
+            echo "::add-mask::$val"
+          done
 
       - name: boot a Simulator
         run: |
@@ -165,9 +188,6 @@ jobs:
 
       - name: warm-up, sign the seeded customer in on this device
         working-directory: app
-        env:
-          E2E_CUSTOMER_EMAIL: ${{ needs.prepare.outputs.customer_email }}
-          E2E_CUSTOMER_PASSWORD: ${{ needs.prepare.outputs.customer_password }}
         run: |
           echo "::add-mask::$E2E_CUSTOMER_PASSWORD"
           flutter test integration_test/sign_in_warmup_test.dart -d "$SIM" \
@@ -178,11 +198,6 @@ jobs:
 
       - name: clip 2, the flow in English
         working-directory: app
-        env:
-          E2E_VENDOR_EMAIL: ${{ needs.prepare.outputs.vendor_email }}
-          E2E_VENDOR_PASSWORD: ${{ needs.prepare.outputs.vendor_password }}
-          E2E_RIDER_CODE: ${{ needs.prepare.outputs.rider_code }}
-          E2E_SHOP_NAME: ${{ needs.prepare.outputs.shop_en }}
         run: |
           echo "::add-mask::$E2E_VENDOR_PASSWORD"
           echo "::add-mask::$E2E_RIDER_CODE"
@@ -200,7 +215,7 @@ jobs:
             --dart-define=E2E_VENDOR_EMAIL="$E2E_VENDOR_EMAIL" \
             --dart-define=E2E_VENDOR_PASSWORD="$E2E_VENDOR_PASSWORD" \
             --dart-define=E2E_RIDER_CODE="$E2E_RIDER_CODE" \
-            --dart-define=E2E_SHOP_NAME="$E2E_SHOP_NAME"
+            --dart-define=E2E_SHOP_NAME="$FLOW_SHOP_EN"
           STATUS=$?
           sleep 1
           kill -INT "$REC"; wait "$REC" || true
@@ -209,11 +224,6 @@ jobs:
 
       - name: clip 3, the flow in Arabic
         working-directory: app
-        env:
-          E2E_VENDOR_EMAIL: ${{ needs.prepare.outputs.vendor_email }}
-          E2E_VENDOR_PASSWORD: ${{ needs.prepare.outputs.vendor_password }}
-          E2E_RIDER_CODE: ${{ needs.prepare.outputs.rider_code }}
-          E2E_SHOP_NAME: ${{ needs.prepare.outputs.shop_ar }}
         run: |
           echo "::add-mask::$E2E_VENDOR_PASSWORD"
           echo "::add-mask::$E2E_RIDER_CODE"
@@ -231,7 +241,7 @@ jobs:
             --dart-define=E2E_VENDOR_EMAIL="$E2E_VENDOR_EMAIL" \
             --dart-define=E2E_VENDOR_PASSWORD="$E2E_VENDOR_PASSWORD" \
             --dart-define=E2E_RIDER_CODE="$E2E_RIDER_CODE" \
-            --dart-define=E2E_SHOP_NAME="$E2E_SHOP_NAME"
+            --dart-define=E2E_SHOP_NAME="$FLOW_SHOP_AR"
           STATUS=$?
           sleep 1
           kill -INT "$REC"; wait "$REC" || true
