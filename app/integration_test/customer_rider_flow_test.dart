@@ -7,9 +7,10 @@
 // because the video has no browser in it.
 import 'package:cart/cart.dart';
 import 'package:catalog/catalog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:mobile/features/profile/profile_wiring.dart' show appLocale;
 import 'package:mobile/main.dart' as app;
 import 'package:rider/rider.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -88,34 +89,41 @@ void main() {
     // ---- the tracking screen --------------------------------------------
     await tapText(tester, cartL10n.orderPlacedTrack, what: 'Track your order');
     await beat(tester, 3000);
-    tester.pageBack();
+    await tester.pageBack();
     await beat(tester, 1200);
 
     // ---- the same account becomes a rider --------------------------------
     await tapText(tester, catalog.navProfile, what: 'the Profile tab');
     await beat(tester, 1500);
-    await tapText(tester, riderL10n.riderRequestRowTitle, what: 'Deliver with Marketak');
-    await beat(tester, 1800);
 
-    final codeField = find.byType(TextField);
-    await waitFor(tester, codeField, what: 'the access code field');
-    await tester.enterText(codeField.first, riderCode);
-    await beat(tester, 900);
-    await tapText(tester, riderL10n.riderRequestCodeSubmit, what: 'Use code');
-    await beat(tester, 2600);
-    say('after the code: ${visibleText(tester)}');
-
-    // the role arrives; the row that opens the rider side follows it
-    for (var i = 0; i < 8; i++) {
-      if (find.text(riderL10n.riderModeLabel).evaluate().isNotEmpty) break;
-      if (find.text(riderL10n.riderRequestRefresh).evaluate().isNotEmpty) {
-        await tapText(tester, riderL10n.riderRequestRefresh, what: 'Check again');
-      }
-      await beat(tester, 1200);
+    // The first take turns this account into a rider with a code; a second take
+    // in the same account finds the row already gone and goes straight to the
+    // rider side, which is the same app in the other language.
+    if (find.text(riderL10n.riderRequestRowTitle).evaluate().isNotEmpty &&
+        find.text(riderL10n.riderModeLabel).evaluate().isEmpty) {
+      await tapText(tester, riderL10n.riderRequestRowTitle, what: 'Deliver with Marketak');
+      await beat(tester, 1800);
+      final codeField = find.byType(TextField);
+      await waitFor(tester, codeField, what: 'the access code field');
+      await tester.enterText(codeField.first, riderCode);
+      await beat(tester, 900);
+      await tapText(tester, riderL10n.riderRequestCodeSubmit, what: 'Use code');
+      await beat(tester, 3000);
+      say('after the code: ${visibleText(tester)}');
+      await tester.pageBack();
+      await beat(tester, 1500);
+    } else {
+      say('already a rider on this account, skipping the code');
     }
-    tester.pageBack();
-    await beat(tester, 1200);
 
+    // the role is a row on the account, so the row that opens the rider side
+    // follows it on the next read of the profile
+    await waitFor(
+      tester,
+      find.text(riderL10n.riderModeLabel),
+      what: 'the Rider mode row',
+      timeout: const Duration(seconds: 40),
+    );
     await tapText(tester, riderL10n.riderModeLabel, what: 'Rider mode');
     await waitFor(tester, find.byType(RiderHomeScreen), what: 'the rider home');
     await beat(tester, 2600);
@@ -125,6 +133,10 @@ void main() {
     if (find.text(riderL10n.riderShiftStart).evaluate().isNotEmpty) {
       await tapText(tester, riderL10n.riderShiftStart, what: 'Start shift');
       await beat(tester, 1800);
+    } else if (find.text(riderL10n.riderOnline).evaluate().isNotEmpty) {
+      // already on shift: the pill says so, nothing to press
+      say('already online');
+      await beat(tester, 1200);
     }
     await tapText(tester, riderL10n.riderPoolClaim, what: 'Take this order');
     await beat(tester, 2600);

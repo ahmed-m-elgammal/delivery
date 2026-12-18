@@ -207,6 +207,37 @@ jobs:
           ls -l /tmp/clip-2-en.mp4
           exit $STATUS
 
+      - name: clip 3, the flow in Arabic
+        working-directory: app
+        env:
+          E2E_VENDOR_EMAIL: ${{ needs.prepare.outputs.vendor_email }}
+          E2E_VENDOR_PASSWORD: ${{ needs.prepare.outputs.vendor_password }}
+          E2E_RIDER_CODE: ${{ needs.prepare.outputs.rider_code }}
+          E2E_SHOP_NAME: ${{ needs.prepare.outputs.shop_ar }}
+        run: |
+          echo "::add-mask::$E2E_VENDOR_PASSWORD"
+          echo "::add-mask::$E2E_RIDER_CODE"
+          xcrun simctl io "$SIM" recordVideo --codec=h264 --force /tmp/clip-2-ar.mp4 &
+          REC=$!
+          sleep 2
+          flutter test integration_test/customer_rider_flow_test.dart -d "$SIM" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="${{ vars.GOOGLE_WEB_CLIENT_ID }}" \
+            --dart-define=MAP_TILES_URL="${{ vars.MAP_TILES_URL }}" \
+            --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
+            --dart-define=ADDRESS_AUTOFILL=false \
+            --dart-define=FLOW_LOCALE=ar \
+            --dart-define=E2E_VENDOR_EMAIL="$E2E_VENDOR_EMAIL" \
+            --dart-define=E2E_VENDOR_PASSWORD="$E2E_VENDOR_PASSWORD" \
+            --dart-define=E2E_RIDER_CODE="$E2E_RIDER_CODE" \
+            --dart-define=E2E_SHOP_NAME="$E2E_SHOP_NAME"
+          STATUS=$?
+          sleep 1
+          kill -INT "$REC"; wait "$REC" || true
+          ls -l /tmp/clip-2-ar.mp4
+          exit $STATUS
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -214,6 +245,7 @@ jobs:
           path: |
             /tmp/clip-1-signin.mp4
             /tmp/clip-2-en.mp4
+            /tmp/clip-2-ar.mp4
           retention-days: 14
           if-no-files-found: warn
 

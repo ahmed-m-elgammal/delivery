@@ -47,7 +47,11 @@ create temp table take_customer on commit drop as
   select id from public.users where email = :'ce';
 delete from public.user_roles where role = 'rider'
   and user_id in (select id from take_customer);
-delete from public.riders where user_id in (select id from take_customer);
+-- the rider row stays and is online, so the code alone is what grants the
+-- role: a rider who is approved but not on shift sees no pool
+insert into public.riders (user_id, vendor_id, is_online)
+  select id, null, true from take_customer
+  on conflict (user_id) do update set vendor_id = null, is_online = true;
 insert into public.role_codes (code, role, max_uses, expires_at, note)
 values (upper(:'code'), 'rider', 5, now() + interval '7 days', 'app flow video')
 on conflict (code) do update set revoked_at = null, expires_at = now() + interval '7 days';

@@ -5,6 +5,7 @@
 // This is not a product sign-in path. Nothing in the app is added or changed:
 // the test talks to the same client the app already started, and the session it
 // leaves behind is exactly the session a Google round trip would have left.
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:mobile/main.dart' as app;
@@ -22,8 +23,15 @@ void main() {
     expect(password, isNotEmpty, reason: 'the job passes the seeded password');
 
     app.main();
-    // the login screen is what the first clip films: give it a few seconds
-    for (var i = 0; i < 40; i++) {
+    // the login screen is what the first clip films: give it a few seconds.
+    // Once a button is on screen the app has rendered, which means main() got
+    // as far as starting the Supabase client.
+    final button = find.byType(FilledButton);
+    for (var i = 0; i < 120; i++) {
+      if (button.evaluate().isNotEmpty) break;
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
     say('sign-in screen up: ${visibleText(tester)}');
