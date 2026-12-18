@@ -793,6 +793,13 @@ abstract class CatalogLocalizations {
   /// **'No shop has a location yet'**
   String get vendorMapEmpty;
 
+  /// Vendor map: shops exist but none is inside the ground the tile archive
+  /// covers
+  ///
+  /// In en, this message translates to:
+  /// **'No shop is in the map area yet'**
+  String get vendorMapOutside;
+
   /// Vendor map: the tiles or the style failed
   ///
   /// In en, this message translates to:

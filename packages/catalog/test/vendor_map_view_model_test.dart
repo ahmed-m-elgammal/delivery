@@ -144,4 +144,70 @@ void main() {
     expect(model.pinned, isEmpty);
     expect(model.centre, isNull);
   });
+
+  // The map draws one tile archive, and the archive holds one box of ground.
+  // A shop outside it is not a pin: there are no tiles under it, so a camera
+  // fitted to it opens on blank ground and the screen can only report that the
+  // map did not load. That is the report this rule answers.
+
+  test('a shop outside the archive is not a pin, and is counted', () async {
+    final model = VendorMapViewModel(
+      repository: _Repo([
+        // Arish, inside the archive
+        _vendor('arish', lat: 31.1316, lon: 33.7984),
+        // Heliopolis, about 250 km outside it
+        _vendor('heliopolis', lat: 30.0915, lon: 31.3272),
+      ]),
+    );
+    await model.load();
+    expect(model.pinned.map((v) => v.id), ['arish'],
+        reason: 'the camera must not be dragged out to ground with no tiles');
+    expect(model.unplaced, 1,
+        reason: 'the shop is still there, it is just not on this map');
+    expect(model.centre?.latitude, 31.1316,
+        reason: 'the map opens on the pin that can be drawn');
+  });
+
+  test('a customer outside the archive still opens the map where the shops are',
+      () async {
+    final model = VendorMapViewModel(
+      repository: _Repo([_vendor('arish', lat: 31.1316, lon: 33.7984)]),
+      customerPoint: const LocationFix(latitude: 30.0915, longitude: 31.3272),
+    );
+    await model.load();
+    expect(model.centre?.latitude, 31.1316);
+  });
+
+  test('no shop on the map area is an empty map, not a failure', () async {
+    final model = VendorMapViewModel(
+      repository: _Repo([
+        _vendor('heliopolis', lat: 30.0915, lon: 31.3272),
+        _vendor('nasr-city', lat: 30.056, lon: 31.34),
+      ]),
+    );
+    await model.load();
+    expect(model.pinned, isEmpty);
+    expect(model.unplaced, 2);
+    expect(model.anyVendors, isTrue,
+        reason: 'the screen says "no shop in the map area", not "no shop has a location"');
+    expect(model.failed, isFalse, reason: 'a map with nothing on it is not a map that failed');
+  });
+
+  test('no shop at all is told apart from no shop on the map', () async {
+    final model = VendorMapViewModel(repository: _Repo(const []));
+    await model.load();
+    expect(model.unplaced, 0);
+    expect(model.anyVendors, isFalse);
+  });
+
+  test('the box is the one the archive was cut over', () {
+    const coverage = MapCoverage.northSinai;
+    expect(coverage.covers(lat: 31.1316, lon: 33.7984), isTrue);
+    expect(coverage.covers(lat: 30.0915, lon: 31.3272), isFalse);
+    // the edges count: a tile that covers the edge exists
+    expect(coverage.covers(lat: 29.90, lon: 32.20), isTrue);
+    expect(coverage.covers(lat: 31.52, lon: 34.93), isTrue);
+    // the transposed pair lands off the coast, which is the whole defect
+    expect(coverage.covers(lat: 31.3272, lon: 30.0915), isFalse);
+  });
 }
