@@ -99,7 +99,7 @@ Future<String?> _saveNewHomeAddress(
     placement: placement,
     locationService: const GeolocatorLocationService(),
     autofill: addressAutofill(),
-    addressBook: placement is AddressBook ? placement : null,
+    addressBook: placement is AddressBook ? placement as AddressBook : null,
   );
   if (saved == null) return null;
   await w.addresses.setDefault(saved.id);
