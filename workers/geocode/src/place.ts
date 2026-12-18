@@ -34,10 +34,6 @@ export function pointFrom(url: URL): { lat: number; lon: number } | null {
   return { lat, lon };
 }
 
-export function languageFrom(url: URL): "ar" | "en" {
-  return url.searchParams.get("lang") === "ar" ? "ar" : "en";
-}
-
 /**
  * ~10 m: finer than a street, coarse enough that a street shares one entry.
  * This is what makes a hundred customers on one street cost one upstream call.

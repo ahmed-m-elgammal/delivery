@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { languageFrom, placeFrom, pointFrom } from "../src/index.ts";
+import { placeFrom, pointFrom } from "../src/index.ts";
+import { buildUpstream } from "../src/upstreams.ts";
 
 const at = (q: string) => new URL(`https://geocode.test/?${q}`);
 
@@ -23,9 +24,29 @@ test("a missing parameter is not zero", () => {
   assert.equal(pointFrom(at("lat=31.1316&lon=")), null);
 });
 
-test("two languages, anything else is English", () => {
-  assert.equal(languageFrom(at("lang=ar")), "ar");
-  assert.equal(languageFrom(at("lang=fr")), "en");
+test("the street is asked for in Arabic, whatever the app asked for", () => {
+  // The same point answers the Arabic name to accept-language=ar and the
+  // English one to en. The line stored on an address is the one the rider reads
+  // at the door, so the answer is pinned to Arabic here and the `lang` the
+  // function sends is ignored.
+  const ctx = {
+    nominatimUrl: "https://nominatim.test/reverse",
+    geoapifyUrl: "https://geoapify.test/reverse",
+    photonUrl: "https://photon.test/reverse",
+    userAgent: "marketak/1 (+https://example.test)",
+    geoapifyKey: "k",
+  };
+  const point = { lat: 31.1316, lon: 33.7984 };
+
+  const nominatim = buildUpstream("nominatim", ctx, point);
+  assert.equal(nominatim?.url.searchParams.get("accept-language"), "ar");
+  assert.equal(nominatim?.url.searchParams.get("lat"), "31.1316");
+
+  const geoapify = buildUpstream("geoapify", ctx, point);
+  assert.equal(geoapify?.url.searchParams.get("lang"), "ar");
+
+  const photon = buildUpstream("photon", ctx, point);
+  assert.equal(photon?.url.searchParams.get("lang"), "ar");
 });
 
 test("a street answer keeps the city out of the street", () => {

@@ -349,6 +349,8 @@ jobs:
             --build-name "${V%%+*}" \
             --build-number "${V##*+}" \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            # address autofill: off in every lane, on only when a lane says so
+            --dart-define=ADDRESS_AUTOFILL=false \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \

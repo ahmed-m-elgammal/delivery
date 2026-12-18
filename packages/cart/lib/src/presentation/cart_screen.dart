@@ -7,9 +7,10 @@ import 'package:promo/promo.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/cart_localizations.dart';
+import '../domain/address_autofill.dart';
 import '../domain/checkout_policy.dart';
 import 'address_picker.dart';
-import 'address_screen.dart';
+import 'address_route.dart';
 import 'cart_view_model.dart';
 import 'profile_gate_screen.dart';
 import 'widgets/cancel_window_note.dart';
@@ -38,6 +39,7 @@ class CartScreen extends StatefulWidget {
     this.orderPlacement,
     this.addressBook,
     this.locationService,
+    this.autofill,
     this.initialPromoCode,
     required this.addressLine,
     required this.etaLine,
@@ -74,6 +76,9 @@ class CartScreen extends StatefulWidget {
 
   /// Where the device is, for the address screen.
   final LocationService? locationService;
+
+  /// The address autofill; null on a build with the switch off.
+  final AddressAutofill? autofill;
 
   /// A code the customer picked on a home promo (tasks 5.3).
   final String? initialPromoCode;
@@ -161,14 +166,12 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Future<void> _addAddress() async {
-    final placement = widget.orderPlacement;
-    final service = widget.locationService;
-    if (placement == null || service == null) return;
-    final saved = await Navigator.of(context).push<CustomerAddress>(
-      AppPageRoute<CustomerAddress>(
-        builder: (_) =>
-            AddressScreen(placement: placement, locationService: service),
-      ),
+    final saved = await openAddressScreen(
+      context,
+      placement: widget.orderPlacement,
+      locationService: widget.locationService,
+      autofill: widget.autofill,
+      addressBook: widget.addressBook,
     );
     if (saved != null) await _viewModel.placeOrder();
   }
@@ -182,23 +185,17 @@ class _CartScreenState extends State<CartScreen> {
     );
     if (!mounted || answer == null) return;
     if (answer == addNewAddressAnswer) {
-      await _addNewAddress();
+      final saved = await openAddressScreen(
+        context,
+        placement: widget.orderPlacement,
+        locationService: widget.locationService,
+        autofill: widget.autofill,
+        addressBook: widget.addressBook,
+      );
+      if (saved != null) _viewModel.addressSaved(saved);
       return;
     }
     _viewModel.selectAddress(answer);
-  }
-
-  Future<void> _addNewAddress() async {
-    final placement = widget.orderPlacement;
-    final service = widget.locationService;
-    if (placement == null || service == null) return;
-    final saved = await Navigator.of(context).push<CustomerAddress>(
-      AppPageRoute<CustomerAddress>(
-        builder: (_) =>
-            AddressScreen(placement: placement, locationService: service),
-      ),
-    );
-    if (saved != null) _viewModel.addressSaved(saved);
   }
 
   @override

@@ -22,6 +22,8 @@ dependencies:
     path: ../help
   location:
     path: ../location
+  # the address corrections, kept on the device (item: remember a correction)
+  shared_preferences: ^2.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

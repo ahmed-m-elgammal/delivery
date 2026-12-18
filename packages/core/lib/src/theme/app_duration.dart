@@ -129,9 +129,17 @@ abstract final class AppDuration {
   static const Duration riderRequestCooldown = Duration(hours: 24);
 
   /// How long the address form waits for the geocoder before it leaves the
-  /// street line to the customer. The geocode worker bounds each of its own
-  /// upstream calls at four seconds, so this is that bound and no more: an
-  /// answer slower than the server's own limit is a request that is not coming
-  /// back, and the form must not sit on it.
-  static const Duration geocodeWait = Duration(seconds: 4);
+  /// street line to the customer: the last rung of one ladder.
+  ///
+  /// The geocode worker bounds each upstream at 1800 ms and may ask two, so its
+  /// own worst case is 3.6 s; the function waits 4500 ms for the worker
+  /// (`WORKER_TIMEOUT_MS` in supabase/functions/reverse-geocode/geocode.ts).
+  /// This is longer than both, so a slow answer fails at the worker, where it
+  /// is logged, rather than on the phone. All three rungs used to be 4000 ms,
+  /// which cut a two-upstream miss off here and again in the function before
+  /// the worker could finish.
+  ///
+  /// The form does not sit on this wait either way: the point is saved first
+  /// and the street line fills when the answer lands.
+  static const Duration geocodeWait = Duration(seconds: 5);
 }

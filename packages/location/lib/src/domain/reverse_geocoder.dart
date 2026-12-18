@@ -9,16 +9,24 @@ import 'location_fix.dart';
 class GeocodedPlace {
   const GeocodedPlace({this.road, this.houseNumber, this.area, this.city});
 
-  /// The street's name in the language that was asked for, or null when the
-  /// provider has no street at this point.
+  /// The street's name, or null when the provider has no street at this point.
+  ///
+  /// Always the Arabic name: the worker asks every provider for it, whatever
+  /// language the app is in, because this is the line a rider reads at the
+  /// door. The same point answers "شارع الساحه" to an Arabic request and "Al
+  /// Saha Street" to an English one, and only one of them is useful to the
+  /// person delivering.
   final String? road;
 
   /// The building number, when the provider has one. In Egypt it usually does
   /// not, and that is not a failure.
   final String? houseNumber;
 
-  /// The neighbourhood or district, which is what the address form's label
-  /// field is for.
+  /// The neighbourhood or district, when the provider names one.
+  ///
+  /// Not the address form's label field: that one is the customer's own name
+  /// for the place (Home, Work), and a district in it is a name the rider
+  /// cannot use and the customer did not choose.
   final String? area;
 
   final String? city;
@@ -35,7 +43,12 @@ class GeocodedPlace {
     return number == null ? street : '$number $street';
   }
 
-  /// The area to suggest as the address's label, or null when there is none.
+  /// The area or the city, whichever the provider named, or null when it named
+  /// neither.
+  ///
+  /// What the form says when there is no street to fill: "only the city was
+  /// found here" is a better answer than an empty field the customer cannot
+  /// tell apart from a geocoder that never ran.
   String? get areaName => _clean(area) ?? _clean(city);
 
   static String? _clean(String? value) {
@@ -64,7 +77,7 @@ class GeocodedPlace {
 /// works without a geocode, so a provider that is down, slow or unconfigured
 /// must cost the customer nothing but the typing they do today.
 abstract interface class ReverseGeocoder {
-  Future<GeocodedPlace?> at(LocationFix point, {required String language});
+  Future<GeocodedPlace?> at(LocationFix point);
 }
 
 /// Used where nothing is configured: answers nothing, asks nobody.
@@ -72,6 +85,5 @@ class NoReverseGeocoder implements ReverseGeocoder {
   const NoReverseGeocoder();
 
   @override
-  Future<GeocodedPlace?> at(LocationFix point, {required String language}) async =>
-      null;
+  Future<GeocodedPlace?> at(LocationFix point) async => null;
 }

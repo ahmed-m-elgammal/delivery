@@ -2,8 +2,17 @@
 
 Names the street at a point, for the address form's "use my location".
 
-    GET /functions/v1/reverse-geocode?lat=31.1316&lon=33.8033&lang=ar
+    POST /functions/v1/reverse-geocode   {"lat":31.1316,"lon":33.8033}
     -> {"road":"شارع الساحه","houseNumber":null,"area":"الساحة","city":"Arish"}
+
+POST with a JSON body, and only POST: the app calls this through its own Supabase client, which
+sends the body and attaches the customer's token. A GET is answered 405 `method_not_allowed` rather
+than quietly supported, so a client that speaks the wrong method fails at the door instead of
+turning a 405 into "nothing here".
+
+There is no language input. The worker asks every provider for the Arabic name of the street,
+because the line stored on an address is the one the rider reads at the door; the app's own
+language decides what the customer reads on screen, not what is stored.
 
 Every field may be null. Null `road` means there is no street to name there, which is the ordinary
 answer in Arish: the town's OpenStreetMap extract has 1,195 ways and ten of them are named, and no
@@ -49,3 +58,11 @@ than as four recorded codes.
 If the worker has a `SHARED_SECRET`, the function needs the same value as `GEOCODE_KEY` and sends it
 as `x-geocode-key`. The worker answers anyone who knows its address while that secret is unset,
 which the worker's own deploy run says in a warning.
+
+## Timeouts
+
+One ladder, each rung longer than the one below it: an upstream gets 1800 ms and the worker may ask
+two (`workers/geocode/src/index.ts`), the worker gets 4500 ms here (`WORKER_TIMEOUT_MS`), and the
+app waits 5000 ms (`AppDuration.geocodeWait`). They were 4000 / 4000 / 4000, so a two-upstream miss
+was cut off by this function and again by the phone before the worker could finish, and the customer
+waited four seconds for an answer that was never going to arrive.

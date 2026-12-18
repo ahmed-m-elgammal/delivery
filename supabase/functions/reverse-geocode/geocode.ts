@@ -8,11 +8,16 @@
 // JWT check (left on for this function, see deploy-functions.yml) means only a
 // signed-in customer can spend our provider quota.
 //
-// The app asks with ?lat=&lon=&lang= and gets provider-neutral fields back:
+// The app POSTs { lat, lon } and gets provider-neutral fields back:
 // { road, houseNumber, area, city }. Nulls mean the provider names nothing
 // there, which is the normal answer in a town whose streets are mostly unnamed
 // in OpenStreetMap, and the app treats it as "nothing to fill" rather than as
 // an error it has to explain to a customer.
+//
+// There is no language input. The worker asks every provider for the Arabic
+// name of the street (ANSWER_LANGUAGE in workers/geocode), because the line
+// stored on an address is the one the rider reads at the door, and the app's
+// own language is about what the customer reads on screen.
 
 export interface Place {
   road: string | null;
@@ -29,8 +34,16 @@ export const WORKER_URL_ENV = "GEOCODE_URL";
 /** The worker's shared key, when it has one. Server-side only, never the app. */
 export const WORKER_KEY_ENV = "GEOCODE_KEY";
 
-/** Four seconds: the worker bounds each of its own upstream calls at that. */
-export const WORKER_TIMEOUT_MS = 4000;
+/**
+ * How long the worker gets, and the middle rung of one ladder.
+ *
+ * The worker bounds each upstream at 1800 ms and may ask two, so its own worst
+ * case is 3.6 s: 4500 ms leaves room for that and for the two hops, and is
+ * still shorter than the app's 5 s (AppDuration.geocodeWait). The three used to
+ * be 4000 / 4000 / 4000, which meant a two-upstream miss was cut off by this
+ * function and again by the phone before the worker could finish.
+ */
+export const WORKER_TIMEOUT_MS = 4500;
 
 function reply(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -68,12 +81,6 @@ export function pointFrom(body: unknown): { lat: number; lon: number } | null {
   // the (0, 0) a device reports before it has a fix
   if (lat === 0 && lon === 0) return null;
   return { lat, lon };
-}
-
-/** Two languages, because the app has two; anything else is English. */
-export function languageFrom(body: unknown): "ar" | "en" {
-  if (!body || typeof body !== "object") return "en";
-  return (body as Record<string, unknown>).lang === "ar" ? "ar" : "en";
 }
 
 const text = (value: unknown): string | null =>
@@ -118,14 +125,12 @@ export type GeocodeResult =
  */
 export async function geocode(
   point: { lat: number; lon: number },
-  lang: "ar" | "en",
   cfg: WorkerConfig,
 ): Promise<GeocodeResult> {
   if (!cfg.url) return { ok: false, status: 503, error: "geocoder_not_configured" };
   const target = new URL(cfg.url);
   target.searchParams.set("lat", String(point.lat));
   target.searchParams.set("lon", String(point.lon));
-  target.searchParams.set("lang", lang);
   const headers: Record<string, string> = { Accept: "application/json" };
   if (cfg.key) headers["x-geocode-key"] = cfg.key;
 
@@ -147,8 +152,19 @@ export async function geocode(
   return { ok: true, place: placeFrom(body) };
 }
 
-/** The function: one point in, four fields out, or the reason there are none. */
-export async function handle(req: Request): Promise<Response> {
+/**
+ * The function, with the worker it asks passed in.
+ *
+ * Kept apart from [handle] so a test can exercise the method gate, the body
+ * validation and the answer without a running server, a Deno environment or a
+ * global fetch to stub. The deploy smoke is the only thing that used to touch
+ * this code, which is how a POST-only gate and a GET client stayed green at the
+ * same time.
+ */
+export async function handleWith(
+  req: Request,
+  cfg: WorkerConfig,
+): Promise<Response> {
   // POST only. The app calls this through its own Supabase client, which sends
   // a body and carries the customer's token; a GET is not a shape anything here
   // answers, so it is refused rather than quietly supported.
@@ -161,18 +177,22 @@ export async function handle(req: Request): Promise<Response> {
   }
   const point = pointFrom(body);
   if (!point) return reply(400, { error: "invalid_point" });
-  const lang = languageFrom(body);
 
-  const result = await geocode(point, lang, {
-    url: Deno.env.get(WORKER_URL_ENV) ?? "",
-    key: Deno.env.get(WORKER_KEY_ENV) ?? "",
-    timeout: WORKER_TIMEOUT_MS,
-    fetch,
-  });
+  const result = await geocode(point, cfg);
   if (!result.ok) {
     // Which of the two failed is the difference between our configuration and
     // the worker, so it goes in the body instead of a log nobody reads.
     return reply(result.status, { error: result.error, worker: result.workerStatus ?? null });
   }
   return reply(200, result.place);
+}
+
+/** The function: one point in, four fields out, or the reason there are none. */
+export function handle(req: Request): Promise<Response> {
+  return handleWith(req, {
+    url: Deno.env.get(WORKER_URL_ENV) ?? "",
+    key: Deno.env.get(WORKER_KEY_ENV) ?? "",
+    timeout: WORKER_TIMEOUT_MS,
+    fetch,
+  });
 }

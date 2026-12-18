@@ -321,6 +321,10 @@ class CartLocalizationsEn extends CartLocalizations {
       'No map point on this address. The rider can\'t route to your door and will call you when they arrive.';
 
   @override
+  String get addressCityOnlyHint =>
+      'Only the city was found at this spot. Type the street name.';
+
+  @override
   String get profileNeedsName => 'Enter your name to continue.';
 
   @override

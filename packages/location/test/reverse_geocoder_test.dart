@@ -1,42 +1,39 @@
-import 'dart:convert';
+import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:location/location.dart';
 
-/// The geocoder answers null instead of failing, and never turns a city name
-/// into a street. Both are the difference between a helpful prefill and a rider
-/// sent to the wrong street.
+/// What the address form asks, and what it refuses to do with the answer.
+///
+/// The transport is not here: the function is reached through the app's own
+/// Supabase client, and the test that pins the method, the body and the
+/// Authorization header lives with that client (app/test). This file pins what
+/// is asked for and what the form is allowed to make of the reply, and both
+/// answers are null rather than a failure: the address form works without a
+/// geocode, so a provider that is down, slow or unconfigured costs the customer
+/// nothing but the typing they do today.
 void main() {
   const arish = LocationFix(latitude: 31.1316, longitude: 33.8033);
 
-  HttpReverseGeocoder asking(
-    Future<http.Response> Function(http.Request request) handler, {
-    String endpoint = 'https://example.test/reverse-geocode',
-  }) => HttpReverseGeocoder(
-    endpoint: endpoint,
-    client: MockClient(handler),
-  );
+  FunctionReverseGeocoder asking(Future<Object?> Function(String, Map<String, Object?>) invoke) =>
+      FunctionReverseGeocoder(invoke);
 
-  test('a road and a number become one street line', () async {
-    final geocoder = asking((request) async {
-      expect(request.url.queryParameters['lat'], '31.131600');
-      expect(request.url.queryParameters['lon'], '33.803300');
-      expect(request.url.queryParameters['lang'], 'ar');
-      return http.Response(
-        jsonEncode({
-          'road': 'شارع الساحه',
-          'houseNumber': '12',
-          'area': 'الساحة',
-          'city': 'Arish',
-        }),
-        200,
-        headers: {'content-type': 'application/json; charset=utf-8'},
-      );
-    });
+  test('the point is sent as a function name and a body, not a query string', () async {
+    String? name;
+    Map<String, Object?>? body;
+    final place = await FunctionReverseGeocoder((function, arguments) async {
+      name = function;
+      body = arguments;
+      return {
+        'road': 'شارع الساحه',
+        'houseNumber': '12',
+        'area': 'الساحة',
+        'city': 'Arish',
+      };
+    }).at(arish);
 
-    final place = await geocoder.at(arish, language: 'ar');
+    expect(name, 'reverse-geocode');
+    expect(body, {'lat': 31.1316, 'lon': 33.8033});
     expect(place, isNotNull);
     expect(place!.line, '12 شارع الساحه');
     expect(place.areaName, 'الساحة');
@@ -44,91 +41,47 @@ void main() {
 
   test('a road with no number is still a line', () async {
     final place = await asking(
-      (_) async => http.Response(
-        jsonEncode({'road': 'شارع اسيوط', 'city': 'Arish'}),
-        200,
-        headers: {'content-type': 'application/json; charset=utf-8'},
-      ),
-    ).at(arish, language: 'ar');
+      (_, _) async => {'road': 'شارع اسيوط', 'city': 'Arish'},
+    ).at(arish);
     expect(place!.line, 'شارع اسيوط');
   });
 
-  test('a city with no street is not a line', () async {
-    // the real answer for central Arish: city, governorate, country, no road
+  test('a city with no street is not a line, and says what it knows', () async {
+    // the common answer in central Arish: the town, no street named
     final place = await asking(
-      (_) async => http.Response(
-        jsonEncode({
-          'road': null,
-          'houseNumber': null,
-          'area': null,
-          'city': 'Arish',
-        }),
-        200,
-        headers: {'content-type': 'application/json; charset=utf-8'},
-      ),
-    ).at(arish, language: 'ar');
-    expect(place, isNotNull, reason: 'the area is still worth a label');
+      (_, _) async => {'road': null, 'houseNumber': null, 'area': null, 'city': 'Arish'},
+    ).at(arish);
+    expect(place, isNotNull, reason: 'the city is what the form says it found');
     expect(place!.line, isNull, reason: 'a city is not a street');
     expect(place.areaName, 'Arish');
   });
 
   test('nothing at all is null, not an empty place', () async {
-    final place = await asking(
-      (_) async => http.Response('{}', 200),
-    ).at(arish, language: 'en');
+    final place = await asking((_, _) async => <String, Object?>{}).at(arish);
     expect(place, isNull);
   });
 
-  test('an unconfigured endpoint asks nobody', () async {
-    var asked = false;
-    final place = await asking(
-      (_) async {
-        asked = true;
-        return http.Response('{}', 200);
-      },
-      endpoint: '',
-    ).at(arish, language: 'en');
-    expect(place, isNull);
-    expect(asked, isFalse);
+  test('a failing function costs the customer nothing', () async {
+    expect(await asking((_, _) async => throw StateError('down')).at(arish), isNull);
+    expect(await asking((_, _) async => 'not a map').at(arish), isNull);
+    expect(await asking((_, _) async => null).at(arish), isNull);
   });
 
-  test('a failing provider costs the customer nothing', () async {
-    expect(
-      await asking((_) async => http.Response('up', 502)).at(
-        arish,
-        language: 'ar',
-      ),
-      isNull,
+  test('an answer slower than the app wait is a null, not a spinner', () async {
+    final geocoder = FunctionReverseGeocoder(
+      (_, _) => Completer<Object?>().future,
+      timeout: const Duration(milliseconds: 10),
     );
-    expect(
-      await asking((_) async => throw const SocketExceptionLike()).at(
-        arish,
-        language: 'ar',
-      ),
-      isNull,
-    );
-    expect(
-      await asking((_) async => http.Response('not json', 200)).at(
-        arish,
-        language: 'ar',
-      ),
-      isNull,
-    );
+    expect(await geocoder.at(arish), isNull);
   });
 
-  test('the point the device reports with no fix is not asked about', () async {
+  test('the point a device reports before it has a fix is not asked about', () async {
     var asked = false;
-    final place = await asking((_) async {
+    final place = await asking((_, _) async {
       asked = true;
-      return http.Response('{}', 200);
-    }).at(const LocationFix(latitude: 0, longitude: 0), language: 'en');
+      return <String, Object?>{};
+    }).at(const LocationFix(latitude: 0, longitude: 0));
     expect(place, isNull);
     expect(asked, isFalse);
   });
-}
-
-/// Stands in for a transport failure without importing dart:io into a test
-/// that runs everywhere.
-class SocketExceptionLike implements Exception {
-  const SocketExceptionLike();
 }

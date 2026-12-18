@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:orders/orders.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/cart_localizations.dart';
+import '../domain/address_autofill.dart';
 import 'address_view_model.dart';
 import 'pin_picker_screen.dart';
 
@@ -21,12 +24,22 @@ class AddressScreen extends StatefulWidget {
   const AddressScreen({
     required this.placement,
     required this.locationService,
+    this.autofill,
+    this.addressBook,
     this.viewModel,
     super.key,
   });
 
   final OrderPlacement placement;
   final LocationService locationService;
+
+  /// How a point is named and where a correction is kept, or null on a build
+  /// with the address autofill switched off.
+  final AddressAutofill? autofill;
+
+  /// The customer's saved addresses: a point that lands on a door they already
+  /// described fills from that address instead of asking anyone.
+  final AddressBook? addressBook;
 
   /// Test hook; null creates the real view model.
   final AddressViewModel? viewModel;
@@ -52,7 +65,12 @@ class _AddressScreenState extends State<AddressScreen> {
     _ownsViewModel = widget.viewModel == null;
     _viewModel =
         widget.viewModel ??
-        AddressViewModel(widget.placement, widget.locationService);
+        AddressViewModel(
+          widget.placement,
+          widget.locationService,
+          autofill: widget.autofill,
+          book: widget.addressBook,
+        );
     _lineController = TextEditingController(text: _viewModel.line);
     _phoneController = TextEditingController(text: _viewModel.phone);
     _labelController = TextEditingController(text: _viewModel.label);
@@ -77,10 +95,19 @@ class _AddressScreenState extends State<AddressScreen> {
     super.dispose();
   }
 
-  /// Pops with the saved address, which is what checkout retries with.
+  /// Pops with the saved address, which is what checkout retries with, and
+  /// puts a fill into the field whenever one arrives.
+  ///
+  /// The fill is applied here rather than after the tap's own await: the point
+  /// is set before the lookup starts, so the customer can carry on typing while
+  /// it runs and the street appears under their hands when the answer lands.
   void _onChanged() {
     final saved = _viewModel.saved;
-    if (saved != null && mounted) Navigator.of(context).pop(saved);
+    if (saved != null && mounted) {
+      Navigator.of(context).pop(saved);
+      return;
+    }
+    _syncFills();
   }
 
   /// The map, full screen: the customer pans or taps until the pin sits on the
@@ -95,40 +122,32 @@ class _AddressScreenState extends State<AddressScreen> {
       ),
     );
     if (chosen == null) return;
-    await _viewModel.setPin(chosen, language: _language);
-    _syncFills();
+    // not awaited: the pin is set now, and the line fills when it lands
+    unawaited(_viewModel.setPin(chosen));
   }
-
-  /// The language the geocode should answer in: the one the customer is
-  /// reading, so an Arabic screen gets Arabic street names where they exist.
-  String get _language => Localizations.localeOf(context).languageCode;
 
   /// "Use my location", and then the street that point is on.
-  Future<void> _useMyLocation() async {
-    await _viewModel.useMyLocation(language: _language);
-    _syncFills();
+  ///
+  /// The button's spinner covers the device fix only. The lookup runs on after
+  /// it, and its answer arrives through the listener above, so nothing on this
+  /// screen waits for a geocoder.
+  void _useMyLocation() {
+    unawaited(_viewModel.useMyLocation());
   }
 
-  /// Puts what the geocode filled into the fields the customer sees.
+  /// Puts what a fill produced into the field the customer sees.
   ///
-  /// Only the line and the label can arrive this way, and only when they were
-  /// empty: the view model has already refused to fill over anything typed.
+  /// Only the line can arrive this way, and only when it was empty: the view
+  /// model has already refused to fill over anything typed. The label is the
+  /// customer's own name for the place (Home, Work), never a district.
   void _syncFills() {
     if (!mounted) return;
     final line = _viewModel.filledLine;
-    final label = _viewModel.filledLabel;
-    if (line != null) {
-      _lineController.value = TextEditingValue(
-        text: line,
-        selection: TextSelection.collapsed(offset: line.length),
-      );
-    }
-    if (label != null) {
-      _labelController.value = TextEditingValue(
-        text: label,
-        selection: TextSelection.collapsed(offset: label.length),
-      );
-    }
+    if (line == null) return;
+    _lineController.value = TextEditingValue(
+      text: line,
+      selection: TextSelection.collapsed(offset: line.length),
+    );
     _viewModel.consumeFills();
   }
 
@@ -153,6 +172,18 @@ class _AddressScreenState extends State<AddressScreen> {
                   autofillHints: const [AutofillHints.fullStreetAddress],
                   onChanged: _viewModel.setLine,
                 ),
+                // The lookup ran and found the town but no street: said under
+                // the field, so the customer knows to type the street rather
+                // than wondering whether the button did anything.
+                if (_viewModel.cityOnly) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.addressCityOnlyHint,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   label: l10n.addressPhoneLabel,

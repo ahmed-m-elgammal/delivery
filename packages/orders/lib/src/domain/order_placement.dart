@@ -97,6 +97,8 @@ class CustomerAddress {
     this.apartment,
     this.landmark,
     this.note,
+    this.latitude,
+    this.longitude,
   });
 
   final String id;
@@ -118,6 +120,19 @@ class CustomerAddress {
   /// True for the address the server sends an order to when checkout does not
   /// name one.
   final bool isDefault;
+
+  /// The address's own point, read from the generated columns in 0230.
+  ///
+  /// This is what lets the address form recognise a door it already knows: a
+  /// pin that lands within a few metres of a saved address fills from that
+  /// address instead of asking a geocoder anything. Null on an address saved
+  /// without a point (0175), and null means "no point", never zero - zero is a
+  /// real coordinate in the Gulf of Guinea.
+  final double? latitude;
+  final double? longitude;
+
+  /// Whether this address has a point to be matched against.
+  bool get hasPoint => latitude != null && longitude != null;
 }
 
 /// What the customer's profile is missing (0039 `profile_status`). One answer
