@@ -19,6 +19,11 @@ permissions:
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'flow records the take; recon walks as far as it can and logs every screen'
+        type: choice
+        options: [flow, recon]
+        default: flow
       rider_code_check:
         description: 'Optional: a rider access code to look up read-only in the test project (never echoed)'
         required: false
@@ -155,6 +160,16 @@ jobs:
           xcrun simctl bootstatus "$DEV" -b
           echo "SIM=$DEV" >> "$GITHUB_ENV"
 
+      - name: cache the pub cache and the pods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            app/ios/Pods
+          key: ios-flow-${{ hashFiles('app/pubspec.lock', 'app/ios/Podfile.lock') }}
+          restore-keys: |
+            ios-flow-
+
       - name: build the app for the Simulator
         working-directory: app
         run: |
@@ -225,7 +240,25 @@ jobs:
             --dart-define=E2E_CUSTOMER_EMAIL="$E2E_CUSTOMER_EMAIL" \
             --dart-define=E2E_CUSTOMER_PASSWORD="$E2E_CUSTOMER_PASSWORD"
 
+      - name: recon walk, no recording
+        if: inputs.mode == 'recon'
+        working-directory: app
+        run: |
+          flutter test integration_test/flow_recon_test.dart -d "$SIM" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="${{ vars.GOOGLE_WEB_CLIENT_ID }}" \
+            --dart-define=MAP_TILES_URL="${{ vars.MAP_TILES_URL }}" \
+            --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
+            --dart-define=ADDRESS_AUTOFILL=false \
+            --dart-define=FLOW_LOCALE=en \
+            --dart-define=E2E_VENDOR_EMAIL="$E2E_VENDOR_EMAIL" \
+            --dart-define=E2E_VENDOR_PASSWORD="$E2E_VENDOR_PASSWORD" \
+            --dart-define=E2E_RIDER_CODE="$E2E_RIDER_CODE" \
+            --dart-define=E2E_SHOP_NAME="$FLOW_SHOP_EN"
+
       - name: clip 2, the flow in English
+        if: inputs.mode != 'recon'
         working-directory: app
         run: |
           echo "::add-mask::$E2E_VENDOR_PASSWORD"
@@ -252,6 +285,7 @@ jobs:
           exit $STATUS
 
       - name: clip 3, the flow in Arabic
+        if: inputs.mode != 'recon'
         working-directory: app
         run: |
           echo "::add-mask::$E2E_VENDOR_PASSWORD"
