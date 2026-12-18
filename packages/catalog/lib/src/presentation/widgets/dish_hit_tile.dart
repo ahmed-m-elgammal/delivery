@@ -31,7 +31,14 @@ class DishHitTile extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Row(
         children: [
-          _PhotoSlot(url: menuPhotoUrl(hit.imageKey)),
+          // a closed vendor dims the picture only. Dimming the whole card took
+          // the dish name and its price with it, and half-opacity grey on white
+          // is under the contrast minimum for text - the one thing on the row a
+          // customer reads (vendor_logo_block draws the same line)
+          _PhotoSlot(
+            url: menuPhotoUrl(hit.imageKey),
+            dimmed: onTap == null,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -57,8 +64,7 @@ class DishHitTile extends StatelessWidget {
         ],
       ),
     );
-    if (onTap != null) return card;
-    return Opacity(opacity: AppOpacity.dimmed, child: card);
+    return card;
   }
 }
 
@@ -66,23 +72,32 @@ class DishHitTile extends StatelessWidget {
 /// load, the shared placeholder otherwise. It is the same 84 px block the menu
 /// row draws, so a search result and the row it opens look like one list.
 class _PhotoSlot extends StatelessWidget {
-  const _PhotoSlot({this.url});
+  const _PhotoSlot({this.url, this.dimmed = false});
 
   final String? url;
+
+  /// Fades and greys the picture only, for a shop that is closed: the name and
+  /// the price beside it stay at full token colours so they keep their
+  /// contrast.
+  final bool dimmed;
 
   @override
   Widget build(BuildContext context) {
     final url = this.url;
+    final placeholder = AppPhotoPlaceholder(muted: dimmed);
     return SizedBox(
       width: AppSize.menuPhoto,
       height: AppSize.menuPhoto,
-      child: url == null || url.isEmpty
-          ? const AppPhotoPlaceholder()
-          : AppImage.network(
-              url,
-              fit: BoxFit.cover,
-              fallback: const AppPhotoPlaceholder(),
-            ),
+      child: Opacity(
+        opacity: dimmed ? AppOpacity.dimmed : 1,
+        child: url == null || url.isEmpty
+            ? placeholder
+            : AppImage.network(
+                url,
+                fit: BoxFit.cover,
+                fallback: placeholder,
+              ),
+      ),
     );
   }
 }

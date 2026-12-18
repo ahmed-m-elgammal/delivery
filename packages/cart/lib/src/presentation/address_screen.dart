@@ -123,6 +123,9 @@ class _AddressScreenState extends State<AddressScreen> {
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
                   maxLength: 20,
+                  // the leading + of a phone number jumps to the end of the
+                  // line in an Arabic screen unless the field is forced
+                  textDirection: TextDirection.ltr,
                   onChanged: _viewModel.setPhone,
                 ),
                 const SizedBox(height: AppSpacing.sm),

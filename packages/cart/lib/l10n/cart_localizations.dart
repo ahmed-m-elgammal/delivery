@@ -892,6 +892,18 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Pickup is one shop at a time. Your cart has more than one vendor.'**
   String get orderErrorPickupOneVendor;
+
+  /// Cart line stepper: names the plus button, with the item it changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another {item}'**
+  String cartLineAddAnother(String item);
+
+  /// Cart line stepper: names the minus button, with the item it changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove one {item}'**
+  String cartLineRemoveOne(String item);
 }
 
 class _CartLocalizationsDelegate

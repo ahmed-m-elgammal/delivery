@@ -141,6 +141,14 @@ class _ItemExpandedBlockState extends State<ItemExpandedBlock> {
                       _vm.quantity,
                       languageCode,
                     ),
+                    // the item page names its own item, so the two buttons say
+                    // what they change
+                    decreaseLabel: l10n.itemRemoveOneNamed(
+                      _vm.product.name(languageCode),
+                    ),
+                    increaseLabel: l10n.itemAddAnotherNamed(
+                      _vm.product.name(languageCode),
+                    ),
                     max: ItemViewModel.maxQuantity,
                     onChanged: _vm.setQuantity,
                   ),

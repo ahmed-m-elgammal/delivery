@@ -494,4 +494,14 @@ class CartLocalizationsAr extends CartLocalizations {
   @override
   String get orderErrorPickupOneVendor =>
       'الاستلام من محل واحد بس. سلتك فيها أكتر من محل.';
+
+  @override
+  String cartLineAddAnother(String item) {
+    return 'أضف $item آخر';
+  }
+
+  @override
+  String cartLineRemoveOne(String item) {
+    return 'احذف واحداً من $item';
+  }
 }

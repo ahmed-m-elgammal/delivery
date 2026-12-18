@@ -39,6 +39,10 @@ class AppChip extends StatelessWidget {
         label: Text(label),
         selected: selected,
         onSelected: onSelected,
+        // No checkmark: the chosen chip inverts its fill (brand crimson with
+        // white text, 7.5:1 against the white chip beside it), so the state is
+        // already a light-or-dark difference that greyscale keeps, and a
+        // checkmark would only widen the row.
         showCheckmark: false,
         padding: dense
             ? const EdgeInsets.symmetric(horizontal: AppSpacing.sm)
@@ -47,31 +51,41 @@ class AppChip extends StatelessWidget {
       );
     }
     final textTheme = Theme.of(context).textTheme;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onSelected == null ? null : () => onSelected!(!selected),
-        customBorder: const StadiumBorder(),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          decoration: ShapeDecoration(
-            shape: StadiumBorder(
-              // same width either way: a selected chip must not be a hair
-              // taller than its neighbours
-              side: BorderSide(
-                color: selected ? Colors.transparent : AppColors.border,
-              ),
+    return Semantics(
+      // a painted chip is not a ChoiceChip, so it loses the selected and button
+      // semantics Material gave the filled one for free
+      selected: selected,
+      button: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onSelected == null ? null : () => onSelected!(!selected),
+          customBorder: const StadiumBorder(),
+          child: Container(
+            // 48 minimum, the same floor the filled chip keeps through
+            // Material: the painted chip was 36 and under every target rule
+            constraints: const BoxConstraints(minHeight: AppSize.tapTarget),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
             ),
-            color: selected ? Colors.transparent : AppColors.surface,
-          ),
-          child: Text(
-            label,
-            style: textTheme.labelLarge?.copyWith(
-              color: labelColor ?? AppColors.textPrimary,
-              fontWeight: selected ? AppFontWeights.emphasis : null,
+            decoration: ShapeDecoration(
+              shape: StadiumBorder(
+                // same width either way: a selected chip must not be a hair
+                // taller than its neighbours
+                side: BorderSide(
+                  color: selected ? Colors.transparent : AppColors.border,
+                ),
+              ),
+              color: selected ? Colors.transparent : AppColors.surface,
+            ),
+            child: Text(
+              label,
+              style: textTheme.labelLarge?.copyWith(
+                color: labelColor ?? AppColors.textPrimary,
+                fontWeight: selected ? AppFontWeights.emphasis : null,
+              ),
             ),
           ),
         ),

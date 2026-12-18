@@ -449,4 +449,22 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get vendorMapOpenShop => 'اعرض المتجر';
+
+  @override
+  String itemAddNamed(String item) {
+    return 'أضف $item إلى السلة';
+  }
+
+  @override
+  String itemAddAnotherNamed(String item) {
+    return 'أضف $item آخر';
+  }
+
+  @override
+  String itemRemoveOneNamed(String item) {
+    return 'احذف واحداً من $item';
+  }
+
+  @override
+  String get backAction => 'رجوع';
 }

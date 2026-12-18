@@ -22,4 +22,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkoutNoAddress => 'لا يوجد عنوان توصيل بعد';
+
+  @override
+  String get legalRetry => 'حاول مرة أخرى';
 }

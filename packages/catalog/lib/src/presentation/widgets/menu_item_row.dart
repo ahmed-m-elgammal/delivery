@@ -156,6 +156,14 @@ class MenuItemRow extends StatelessWidget {
                                 quantity,
                                 languageCode,
                               ),
+                              // the row's own item, so a customer hearing a
+                              // list of steppers knows which one they are on
+                              decreaseLabel: l10n.itemRemoveOneNamed(
+                                product.name(languageCode),
+                              ),
+                              increaseLabel: l10n.itemAddAnotherNamed(
+                                product.name(languageCode),
+                              ),
                               min: 0,
                               onChanged: onQuantityChanged,
                             )
@@ -192,6 +200,7 @@ class _MenuPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
+    final languageCode = Localizations.localeOf(context).languageCode;
     return SizedBox(
       width: AppSize.menuPhoto,
       height: AppSize.menuPhoto,
@@ -242,6 +251,7 @@ class _MenuPhoto extends StatelessWidget {
                       ? AppIconButton(
                           key: const ValueKey('add'),
                           icon: Icons.add_rounded,
+                          label: l10n.itemAddNamed(product.name(languageCode)),
                           onTap: onAdd,
                           haptic: AppHaptic.selection,
                           diameter: AppSize.addButton,

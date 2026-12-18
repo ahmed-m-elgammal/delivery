@@ -443,4 +443,22 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get vendorMapOpenShop => 'View shop';
+
+  @override
+  String itemAddNamed(String item) {
+    return 'Add $item to cart';
+  }
+
+  @override
+  String itemAddAnotherNamed(String item) {
+    return 'Add another $item';
+  }
+
+  @override
+  String itemRemoveOneNamed(String item) {
+    return 'Remove one $item';
+  }
+
+  @override
+  String get backAction => 'Back';
 }

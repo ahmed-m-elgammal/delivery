@@ -23,5 +23,9 @@
   "checkoutNoAddress": "No delivery address yet",
   "@checkoutNoAddress": {
     "description": "Checkout address line on a configured build when the customer has no saved address."
+  },
+  "legalRetry": "Try again",
+  "@legalRetry": {
+    "description": "Legal screen: names the refresh button on the failed state, for a screen reader and on a long press."
   }
 }

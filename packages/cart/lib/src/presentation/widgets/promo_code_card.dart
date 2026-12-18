@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -52,6 +53,37 @@ class PromoCodeCard extends StatefulWidget {
 
 class _PromoCodeCardState extends State<PromoCodeCard> {
   bool _editing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // a code picked on the home page arrives already refused
+    if (widget.invalid) _announceRejection();
+  }
+
+  @override
+  void didUpdateWidget(PromoCodeCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.invalid && !oldWidget.invalid) _announceRejection();
+  }
+
+  /// Says the refusal out loud, once, when it arrives.
+  ///
+  /// The message is the field's own `errorText`, which lives inside the
+  /// decoration: it has no node of its own to mark as a live region, and the
+  /// field's node cannot be one either - it would re-announce the value on
+  /// every keystroke. The customer has just pressed Apply, so nothing moves
+  /// focus back to the field and nothing else would read the reason.
+  void _announceRejection() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        CartLocalizations.of(context).invalidPromo,
+        Directionality.of(context),
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

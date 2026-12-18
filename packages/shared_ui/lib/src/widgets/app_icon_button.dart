@@ -9,6 +9,7 @@ import 'app_pressable.dart';
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
     required this.icon,
+    this.label,
     this.onTap,
     this.diameter = AppSize.overlayButton,
     this.iconSize = AppIconSize.overlayIcon,
@@ -20,6 +21,13 @@ class AppIconButton extends StatelessWidget {
 
   final IconData icon;
   final VoidCallback? onTap;
+
+  /// Names the control for a screen reader and on a long press; null leaves
+  /// the icon unnamed. An icon alone says nothing to a customer who cannot see
+  /// it, so every customer-facing icon button passes this. The same rule
+  /// AppButton keeps for its square form (rule 3), and the same wrap. Pass the
+  /// localized string, never a literal (rule 2).
+  final String? label;
 
   /// Visible circle diameter; the hit area stays AppSize.tapTarget.
   final double diameter;
@@ -35,7 +43,7 @@ class AppIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPressable(
+    final button = AppPressable(
       enabled: onTap != null,
       haptic: haptic,
       child: SizedBox(
@@ -58,5 +66,9 @@ class AppIconButton extends StatelessWidget {
         ),
       ),
     );
+    final label = this.label;
+    // the same wrap AppButton and AppCartButton use: Tooltip carries the text
+    // into the semantics node, so the control has a name and a long-press hint
+    return label == null ? button : Tooltip(message: label, child: button);
   }
 }

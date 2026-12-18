@@ -9,6 +9,8 @@ class QuantityStepper extends StatelessWidget {
   const QuantityStepper({
     required this.value,
     required this.valueLabel,
+    required this.decreaseLabel,
+    required this.increaseLabel,
     required this.onChanged,
     this.min = 1,
     this.max,
@@ -19,6 +21,16 @@ class QuantityStepper extends StatelessWidget {
 
   /// [value] formatted via AppNumberFormat (Arabic digits when Arabic).
   final String valueLabel;
+
+  /// Names the minus control for a screen reader and on a long press. It has to
+  /// say what it changes: "Add" on every row of a menu is worse than no label,
+  /// because it sounds like it worked. The row's caller knows the item, so it
+  /// builds the sentence and this widget only carries it.
+  final String decreaseLabel;
+
+  /// Names the plus control; the same rule as [decreaseLabel].
+  final String increaseLabel;
+
   final ValueChanged<int> onChanged;
   final int min;
   final int? max;
@@ -33,6 +45,7 @@ class QuantityStepper extends StatelessWidget {
           haptic: AppHaptic.selection,
           child: IconButton(
             icon: const Icon(Icons.remove_rounded),
+            tooltip: decreaseLabel,
             onPressed: value > min ? () => onChanged(value - 1) : null,
           ),
         ),
@@ -63,6 +76,7 @@ class QuantityStepper extends StatelessWidget {
           haptic: AppHaptic.selection,
           child: IconButton(
             icon: const Icon(Icons.add_rounded),
+            tooltip: increaseLabel,
             onPressed: (max == null || value < max!)
                 ? () => onChanged(value + 1)
                 : null,

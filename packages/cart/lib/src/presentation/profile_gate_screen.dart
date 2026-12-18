@@ -109,6 +109,9 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
                     maxLength: 20,
+                    // the leading + of a phone number jumps to the end of the
+                    // line in an Arabic screen unless the field is forced
+                    textDirection: TextDirection.ltr,
                     onChanged: _viewModel.setPhone,
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -171,10 +174,16 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                 ],
                 if (_viewModel.failureCode != null) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.profileSaveFailed,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.error,
+                  // the refusal lands under a form the customer just left, so
+                  // it has to say itself that it arrived
+                  Semantics(
+                    container: true,
+                    liveRegion: true,
+                    child: Text(
+                      l10n.profileSaveFailed,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.error,
+                      ),
                     ),
                   ),
                 ],

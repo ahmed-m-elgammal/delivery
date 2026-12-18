@@ -291,5 +291,7 @@
   "orderErrorInvalidLines": "في حاجة في سلتك مقدرناش نقراها. راجع الأصناف وأكّد الطلب تاني.",
   "orderErrorNoteTooLong": "الطلب الخاص طويل أوي. قصّره وجرب تاني.",
   "orderErrorInvalidIdempotencyKey": "المحاولة دي ما اتبعتتش. أكّد الطلب تاني.",
-  "orderErrorPickupOneVendor": "الاستلام من محل واحد بس. سلتك فيها أكتر من محل."
+  "orderErrorPickupOneVendor": "الاستلام من محل واحد بس. سلتك فيها أكتر من محل.",
+  "cartLineAddAnother": "أضف {item} آخر",
+  "cartLineRemoveOne": "احذف واحداً من {item}"
 }

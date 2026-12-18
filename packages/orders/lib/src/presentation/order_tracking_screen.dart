@@ -132,7 +132,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               // the app bar is the one place a customer can reach without
               // scrolling, so both controls are here and in the body
               if (call != null)
-                AppIconButton(icon: Icons.call_rounded, onTap: call),
+                AppIconButton(
+                  icon: Icons.call_rounded,
+                  label: l10n.supportCall,
+                  onTap: call,
+                ),
               if (help != null)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
@@ -208,11 +212,18 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               alignment: AlignmentDirectional.centerStart,
               children: [...previous, ?current],
             ),
-            child: Text(
-              trackingStepLabel(l10n, detail.headlinePart.currentStep),
-              key: ValueKey(detail.headlinePart.currentStep.code),
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: AppFontWeights.emphasis,
+            // a live region: the step moves on its own, while the customer is
+            // looking at the timeline or has the phone down, and the haptic
+            // says nothing to a customer who cannot feel it
+            child: Semantics(
+              container: true,
+              liveRegion: true,
+              child: Text(
+                trackingStepLabel(l10n, detail.headlinePart.currentStep),
+                key: ValueKey(detail.headlinePart.currentStep.code),
+                style: textTheme.headlineSmall?.copyWith(
+                  fontWeight: AppFontWeights.emphasis,
+                ),
               ),
             ),
           ),
