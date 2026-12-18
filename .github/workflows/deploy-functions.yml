@@ -172,12 +172,14 @@ jobs:
           # Each answer is compared to what it must be. Recording four codes and
           # asserting none of them is how a function with no geocoder configured
           # - four 503s - would have looked like a green smoke.
+          last_code=""
           ask() {
             local name="$1" want="$2" body="$3"
             local got
             got=$(curl -sS -o /tmp/answer.json -w '%{http_code}' --max-time 30 \
               -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
               -X POST -d "$body" "$url")
+            last_code="$got"
             echo "== $name -> HTTP $got (want $want)" >> "$out"
             echo "   $(head -c 300 /tmp/answer.json)" >> "$out"
             if [ "$got" != "$want" ]; then
@@ -188,7 +190,37 @@ jobs:
               fail=1
             fi
           }
-          ask 'central Arish' 200 '{"lat":31.1316,"lon":33.7984}'
+          # The worker and this function deploy from the same push, in two
+          # workflows that do not wait for each other. On 18 Dec this smoke asked
+          # at 13:04:13 while the worker deploy on the same commit was still
+          # finishing, and the previous build answered it - with a Latin name
+          # from its old cache entry - so the job went red for a build that was
+          # three minutes from being right. The answer therefore gets a bounded
+          # wait to turn Arabic: the same request, asked again. The assertions
+          # below are unchanged, so a chain that never answers in Arabic still
+          # fails this job; only the moment it is judged moved.
+          deadline=$(( $(date +%s) + 300 ))
+          attempt=0
+          while :; do
+            attempt=$((attempt + 1))
+            ask 'central Arish' 200 '{"lat":31.1316,"lon":33.7984}'
+            # a status that is not the one asked for will not turn Arabic by
+            # waiting: the 503 hint above has already said why, so stop here
+            # rather than spending the window on it
+            if [ "$last_code" != "200" ]; then
+              break
+            fi
+            if grep -Eq '"(road|city)"[[:space:]]*:[[:space:]]*"[^"]+"' /tmp/answer.json &&
+               python3 -c 'import json,re,sys;d=json.load(open("/tmp/answer.json"));n=[v for v in d.values() if v];sys.exit(0 if not n or any(re.search("[\u0600-\u06FF]",str(v)) for v in n) else 1)'; then
+              break
+            fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "attempt $attempt answered without an Arabic name and the five-minute window is spent" >> "$out"
+              break
+            fi
+            echo "attempt $attempt answered without an Arabic name; the worker deploy on this commit may still be landing" >> "$out"
+            sleep 30
+          done
           if ! grep -Eq '"(road|city)"[[:space:]]*:[[:space:]]*"[^"]+"' /tmp/answer.json; then
             echo "::error::the Arish point answered without naming a street or a city, so the chain behind the function is not working"
             fail=1
