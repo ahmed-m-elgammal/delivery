@@ -212,15 +212,13 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               alignment: AlignmentDirectional.centerStart,
               children: [...previous, ?current],
             ),
-            // a live region: the step moves on its own, while the customer is
-            // looking at the timeline or has the phone down, and the haptic
-            // says nothing to a customer who cannot feel it
+            // live region, keyed on the wrapper so it still cross-fades
             child: Semantics(
+              key: ValueKey(detail.headlinePart.currentStep.code),
               container: true,
               liveRegion: true,
               child: Text(
                 trackingStepLabel(l10n, detail.headlinePart.currentStep),
-                key: ValueKey(detail.headlinePart.currentStep.code),
                 style: textTheme.headlineSmall?.copyWith(
                   fontWeight: AppFontWeights.emphasis,
                 ),

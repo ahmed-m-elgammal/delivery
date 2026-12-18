@@ -34,6 +34,26 @@ void main() {
     await failedPreview(tester, const Locale('en'), 'cart_failed_en');
   });
 
+  testWidgets('the refusal says itself to a screen reader', (tester) async {
+    await failedPreview(tester, const Locale('en'), 'cart_failed_en');
+    // the message appears above the button that was just pressed, so a
+    // customer focused there hears nothing unless the message is a live region
+    final refusal = find.byWidgetPredicate(
+      (widget) => widget is Semantics && (widget.properties.liveRegion ?? false),
+    );
+    expect(refusal, findsOneWidget);
+    final handle = tester.ensureSemantics();
+    expect(
+      tester
+          .getSemantics(find.descendant(of: refusal, matching: find.byType(Text)))
+          .getSemanticsData()
+          .flagsCollection
+          .isLiveRegion,
+      isTrue,
+    );
+    handle.dispose();
+  });
+
   testWidgets('cart placement failed Arabic', (tester) async {
     await failedPreview(tester, const Locale('ar'), 'cart_failed_ar');
   });
