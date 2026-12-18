@@ -1,15 +1,27 @@
 name: App flow video
-# Records the customer app walking its flow on an iOS Simulator and an Android
-# emulator, as an mp4 for the App Store review attachment.
+# Records the customer app walking its flow on an iOS Simulator, as the mp4 that
+# goes to App Review: the app opens on the sign-in screen, then the seeded test
+# customer orders from a shop and the same account becomes a rider and delivers
+# that order.
 #
-# No signing material: a Simulator build is unsigned, so this lane reads only
-# the same public client values the APK lane reads. The app on the Simulator
-# talks to the test project.
+# Two clips per language, stitched afterwards: the sign-in screen on its own,
+# then the signed-in flow. Sign-in itself cannot be filmed, because the app's
+# only ways in are Google and Apple, and Google opens the system browser, which
+# no job can drive. So a warm-up run signs the seeded customer in through the
+# app's own Supabase client and leaves the session on the device; the filmed run
+# opens already signed in. Nothing in the product is added or changed for this.
+#
+# The app talks to the TEST project and orders from test data. The kitchen's
+# acceptance happens over the same RPC its dashboard calls, off camera.
 permissions:
   contents: read
 
 on:
   workflow_dispatch:
+    inputs:
+      rider_code_check:
+        description: 'Optional: a rider access code to look up read-only in the test project (never echoed)'
+        required: false
   push:
     branches: ['video/**']
 
@@ -17,10 +29,75 @@ concurrency:
   group: app-flow-video-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CYCLE_TEST_OK: yes
+  DEMO_SUSPEND_CYCLE_VENDORS: no
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+  SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+
 jobs:
-  ios-build:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
+    outputs:
+      customer_email: ${{ steps.creds.outputs.customer_email }}
+      customer_password: ${{ steps.creds.outputs.customer_password }}
+      vendor_email: ${{ steps.creds.outputs.vendor_email }}
+      vendor_password: ${{ steps.creds.outputs.vendor_password }}
+      rider_code: ${{ steps.take.outputs.code }}
+      shop_en: ${{ steps.take.outputs.shop_en }}
+      shop_ar: ${{ steps.take.outputs.shop_ar }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: look up a code read-only, without spending it
+        # Ali's code must not be spent here. This only says whether the test
+        # project even holds it, which decides where his reviewer code lives.
+        if: inputs.rider_code_check != ''
+        env:
+          CODE: ${{ inputs.rider_code_check }}
+        run: |
+          echo "::add-mask::$CODE"
+          CONN="$(source tools/supabase_conn.sh)"
+          PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "$CONN" -v ON_ERROR_STOP=1 -q \
+            -v code="$CODE" -t -A -F' ' <<'SQL'
+          select 'found', max_uses, used_count, expires_at, coalesce(revoked_at::text, 'not revoked')
+            from public.role_codes where code = upper(:'code');
+          SQL
+          PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "$CONN" -q -t -A -v code="$CODE" <<'SQL'
+          select case when exists (select 1 from public.role_codes where code = upper(:'code'))
+                      then 'that code exists in the TEST project'
+                      else 'that code is NOT in the test project' end;
+          SQL
+
+      - name: seed the demo kitchen, its menu and the e2e logins
+        run: |
+          tools/seed_demo_menus.sh
+          tools/seed_order_e2e.sh
+
+      - name: prepare the take
+        id: take
+        run: tools/seed_flow_video.sh take
+
+      - name: hand the logins and the take code to the recording jobs
+        id: creds
+        run: |
+          echo "customer_email=$E2E_CUSTOMER_EMAIL" >> "$GITHUB_OUTPUT"
+          echo "customer_password=$E2E_CUSTOMER_PASSWORD" >> "$GITHUB_OUTPUT"
+          echo "vendor_email=$E2E_VENDOR_EMAIL" >> "$GITHUB_OUTPUT"
+          echo "vendor_password=$E2E_VENDOR_PASSWORD" >> "$GITHUB_OUTPUT"
+
+  ios:
+    needs: prepare
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -35,10 +112,6 @@ jobs:
           flutter-version: 3.50.2
 
       - name: the menu photo gateway address
-        id: photos
-        # Same derivation as the APK lane: item photos come from the
-        # workers/menu-photos gateway, and an empty value draws a placeholder
-        # for every item, which is not something to put in a review video.
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -49,40 +122,115 @@ jobs:
           echo "MENU_PHOTO_BASE_URL=$url" >> "$GITHUB_ENV"
           echo "item photos: ${url:-none}" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: build the simulator app
+      - name: boot a Simulator
+        run: |
+          DEV=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | test("iPhone"))][0].udid')
+          echo "simulator: $DEV"
+          xcrun simctl boot "$DEV" || true
+          xcrun simctl bootstatus "$DEV" -b
+          echo "SIM=$DEV" >> "$GITHUB_ENV"
+
+      - name: build the app for the Simulator
         working-directory: app
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
-          MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
         run: |
           flutter pub get
           flutter build ios --simulator --debug \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
-            --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
-            --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="${{ vars.GOOGLE_WEB_CLIENT_ID }}" \
+            --dart-define=MAP_TILES_URL="${{ vars.MAP_TILES_URL }}" \
             --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
             --dart-define=ADDRESS_AUTOFILL=false
 
       - name: verify the binary is built for the Simulator
-        # A device build crashes the Simulator on launch, and the only thing
-        # that tells the two apart is the Mach-O platform id (7, IOSSIMULATOR).
         run: |
           APP=app/build/ios/iphonesimulator/Runner.app
-          ls -d "$APP"
           vtool -show-build "$APP/Runner" | tee vtool.txt
           grep -q "platform IOSSIMULATOR" vtool.txt
+          xcrun simctl install "$SIM" "$APP"
 
-      - name: zip the app for the Simulator
+      - name: clip 1, the sign-in screen
+        # Filmed from a cold launch before anything signs in, so it is the real
+        # first screen a customer sees.
         run: |
-          cd app/build/ios/iphonesimulator
-          zip -qry "$GITHUB_WORKSPACE/marketak-sim.zip" Runner.app
-          ls -l "$GITHUB_WORKSPACE/marketak-sim.zip"
+          xcrun simctl io "$SIM" recordVideo --codec=h264 --force /tmp/clip-1-signin.mp4 &
+          REC=$!
+          sleep 2
+          xcrun simctl launch "$SIM" com.jaylak.mobile
+          sleep 9
+          xcrun simctl terminate "$SIM" com.jaylak.mobile || true
+          sleep 1
+          kill -INT "$REC"; wait "$REC" || true
+          ls -l /tmp/clip-1-signin.mp4
+
+      - name: warm-up, sign the seeded customer in on this device
+        working-directory: app
+        env:
+          E2E_CUSTOMER_EMAIL: ${{ needs.prepare.outputs.customer_email }}
+          E2E_CUSTOMER_PASSWORD: ${{ needs.prepare.outputs.customer_password }}
+        run: |
+          echo "::add-mask::$E2E_CUSTOMER_PASSWORD"
+          flutter test integration_test/sign_in_warmup_test.dart -d "$SIM" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=E2E_CUSTOMER_EMAIL="$E2E_CUSTOMER_EMAIL" \
+            --dart-define=E2E_CUSTOMER_PASSWORD="$E2E_CUSTOMER_PASSWORD"
+
+      - name: clip 2, the flow in English
+        working-directory: app
+        env:
+          E2E_VENDOR_EMAIL: ${{ needs.prepare.outputs.vendor_email }}
+          E2E_VENDOR_PASSWORD: ${{ needs.prepare.outputs.vendor_password }}
+          E2E_RIDER_CODE: ${{ needs.prepare.outputs.rider_code }}
+          E2E_SHOP_NAME: ${{ needs.prepare.outputs.shop_en }}
+        run: |
+          echo "::add-mask::$E2E_VENDOR_PASSWORD"
+          echo "::add-mask::$E2E_RIDER_CODE"
+          xcrun simctl io "$SIM" recordVideo --codec=h264 --force /tmp/clip-2-en.mp4 &
+          REC=$!
+          sleep 2
+          flutter test integration_test/customer_rider_flow_test.dart -d "$SIM" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="${{ vars.GOOGLE_WEB_CLIENT_ID }}" \
+            --dart-define=MAP_TILES_URL="${{ vars.MAP_TILES_URL }}" \
+            --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
+            --dart-define=ADDRESS_AUTOFILL=false \
+            --dart-define=FLOW_LOCALE=en \
+            --dart-define=E2E_VENDOR_EMAIL="$E2E_VENDOR_EMAIL" \
+            --dart-define=E2E_VENDOR_PASSWORD="$E2E_VENDOR_PASSWORD" \
+            --dart-define=E2E_RIDER_CODE="$E2E_RIDER_CODE" \
+            --dart-define=E2E_SHOP_NAME="$E2E_SHOP_NAME"
+          STATUS=$?
+          sleep 1
+          kill -INT "$REC"; wait "$REC" || true
+          ls -l /tmp/clip-2-en.mp4
+          exit $STATUS
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: ios-simulator-app
-          path: marketak-sim.zip
+          name: ios-flow-clips
+          path: |
+            /tmp/clip-1-signin.mp4
+            /tmp/clip-2-en.mp4
           retention-days: 14
+          if-no-files-found: warn
+
+  cleanup:
+    needs: [prepare, ios]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: put the take's changes back
+        if: always()
+        run: tools/seed_flow_video.sh restore
+      - name: remove the order this take placed
+        if: always()
+        run: tools/cleanup_order_e2e.sh
