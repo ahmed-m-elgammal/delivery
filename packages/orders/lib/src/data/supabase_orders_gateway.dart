@@ -42,7 +42,9 @@ class SupabaseOrdersGateway implements OrdersGateway {
   Future<List<Map<String, dynamic>>> addresses() async {
     final rows = await _client
         .from('addresses')
-        .select('id, label, line, phone, is_default')
+        // lat and lon are generated from the point (0230), so the address list
+        // already carries the point without a second read or a WKB parser
+        .select('id, label, line, phone, is_default, lat, lon')
         .filter('deleted_at', 'is', null)
         .order('is_default', ascending: false)
         .order('created_at');

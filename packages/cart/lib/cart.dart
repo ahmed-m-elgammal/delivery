@@ -5,12 +5,18 @@
 library;
 
 export 'l10n/cart_localizations.dart';
+export 'src/data/prefs_address_corrections.dart';
+export 'src/domain/address_corrections.dart';
+export 'src/domain/address_autofill.dart';
+export 'src/domain/address_fill.dart';
+export 'src/domain/address_filler.dart';
 export 'src/domain/address_line.dart';
 export 'src/domain/checkout_policy.dart';
 export 'src/domain/reorder_limits.dart';
 export 'src/domain/reorder_message.dart';
 export 'src/domain/reorder_use_case.dart';
 export 'src/presentation/address_picker.dart';
+export 'src/presentation/address_route.dart';
 export 'src/presentation/address_screen.dart';
 export 'src/presentation/address_view_model.dart';
 export 'src/presentation/pin_picker_screen.dart';

@@ -337,6 +337,7 @@ jobs:
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           V: ${{ steps.version.outputs.value }}
         run: |
+          # address autofill: off in every lane, on only when a lane says so
           # Without pipefail the tee below hands back its own exit status, so a
           # failed Gradle build reports success and the failure surfaces one
           # step later as a missing file.
@@ -349,6 +350,7 @@ jobs:
             --build-name "${V%%+*}" \
             --build-number "${V##*+}" \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=ADDRESS_AUTOFILL=false \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \

@@ -6,9 +6,12 @@
 // api.github.com, httpbin.org and google.com answer normally from the same
 // runtime. Cloudflare does not refuse its own network.
 //
-// It is deliberately not a proxy. The only inputs are lat, lon and lang; there
-// is no URL parameter, no header passthrough and no other host is reachable
-// from here.
+// It is deliberately not a proxy. The only inputs are lat and lon; there is no
+// URL parameter, no header passthrough and no other host is reachable from
+// here. The function sends no language at all - it is not a parameter here -
+// and the street name is always asked for in Arabic (see ANSWER_LANGUAGE in
+// upstreams.ts), because the line stored on an address is the one the rider
+// reads at the door.
 //
 // Three things sit between the app and a provider:
 //   1. the edge cache, keyed on a ~10 m grid, so a street costs one lookup
@@ -20,13 +23,13 @@
 // a desert point, not an error it has to explain to a customer.
 
 import type { Place } from "./place.ts";
-import { EMPTY, gridOf, languageFrom, pointFrom } from "./place.ts";
+import { EMPTY, gridOf, pointFrom } from "./place.ts";
 import type { UpstreamId, Verdict } from "./upstreams.ts";
 import { ORDER, buildUpstream, classify, isConfigured } from "./upstreams.ts";
 import { Budget } from "./budget.ts";
 
 export { Budget };
-export { pointFrom, languageFrom, placeFrom, placeFromPhoton, placeFromGeoapify } from "./place.ts";
+export { pointFrom, placeFrom, placeFromPhoton, placeFromGeoapify } from "./place.ts";
 
 export interface Env {
   NOMINATIM_URL: string;
@@ -42,6 +45,23 @@ export interface Env {
 
 /** Two providers per request. More than that is latency the form does not have. */
 const MAX_ATTEMPTS = 2;
+
+/**
+ * How long one upstream gets, and the first rung of one ladder.
+ *
+ * The rungs used to disagree: an upstream got 4000 ms here, two of them could
+ * be asked, and the function waited 4000 ms for this worker while the app
+ * waited 4000 ms for the function - so a two-upstream miss was cut off twice
+ * before the worker could finish, and the customer waited four seconds for an
+ * answer that was never going to arrive. Now: 1800 ms x 2 attempts = 3.6 s
+ * here, 4.5 s in the function (WORKER_TIMEOUT_MS in geocode.ts), 5 s in the
+ * app (AppDuration.geocodeWait). Each rung is longer than the one below it, so
+ * a slow answer fails here, where it can be logged, rather than on the phone.
+ *
+ * Nominatim answers well inside 1800 ms at the 1 rps its policy allows; a
+ * cold upstream that cannot is a request the form does not need to wait for.
+ */
+const UPSTREAM_TIMEOUT_MS = 1800;
 
 /** A named answer does not change today; an empty one does not change this week. */
 const TTL_NAMED = 86400;
@@ -105,16 +125,15 @@ async function ask(
   id: UpstreamId,
   env: Env,
   point: { lat: number; lon: number },
-  lang: "ar" | "en",
 ): Promise<Verdict> {
-  const built = buildUpstream(id, ctxOf(env), point, lang);
+  const built = buildUpstream(id, ctxOf(env), point);
   if (!built) return { kind: "error", status: "not_configured" };
   let status: number | string;
   let body: unknown = null;
   try {
     const response = await fetch(built.url, {
       headers: built.headers,
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     status = response.status;
     if (response.ok) body = await response.json().catch(() => null);
@@ -155,7 +174,7 @@ export default {
           probes[id] = { configured: false };
           continue;
         }
-        const verdict = await ask(id, env, point, "en");
+        const verdict = await ask(id, env, point);
         probes[id] = { kind: verdict.kind, ...(verdict.kind === "ok" ? { place: verdict.place } : {}) };
       }
       return reply(200, { ...snapshot, probes }, env);
@@ -165,11 +184,13 @@ export default {
 
     const point = pointFrom(url);
     if (!point) return reply(400, { error: "invalid_point" }, env);
-    const lang = languageFrom(url);
 
     const grid = gridOf(point);
     const cache = caches.default;
-    const cacheKey = new Request(`https://geocode.cache/v2/${grid}?lang=${lang}`, { method: "GET" });
+    // v3: the answer no longer depends on the requested language, so a point
+    // has one entry instead of one per language. The version in the key is what
+    // keeps the v2 entries (half of them English) from being served.
+    const cacheKey = new Request(`https://geocode.cache/v3/${grid}`, { method: "GET" });
     const hit = await cache.match(cacheKey);
     if (hit) {
       const cached = (await hit.json()) as Place;
@@ -208,7 +229,7 @@ export default {
 
       const id = decision.upstream as UpstreamId;
       attempts += 1;
-      const verdict = await ask(id, env, point, lang);
+      const verdict = await ask(id, env, point);
 
       if (verdict.kind === "ok") {
         if (verdict.place.road) {

@@ -31,6 +31,16 @@ DEFINES=(
   SUPABASE_PUBLISHABLE_KEY
 )
 
+# Switches that must be OFF in every lane that ships, and only ever turned on by
+# a lane that says so on purpose. Checked for the value, not just for presence:
+# the address autofill's switch used to be a URL that three lanes passed and two
+# did not, so the same code shipped on in the Play build and off in a Shorebird
+# Android patch with nothing failing either way. A flag that decides whether a
+# customer's address fills itself cannot depend on which lane compiled it.
+OFF_DEFINES=(
+  ADDRESS_AUTOFILL
+)
+
 failed=0
 for lane in "${LANES[@]}"; do
   if [ ! -f "$lane" ]; then
@@ -44,10 +54,16 @@ for lane in "${LANES[@]}"; do
       failed=1
     fi
   done
+  for define in "${OFF_DEFINES[@]}"; do
+    if ! grep -q -- "--dart-define=${define}=false" "$lane"; then
+      echo "::error file=$lane::does not pass --dart-define=${define}=false; it must be off in every lane that ships"
+      failed=1
+    fi
+  done
 done
 
 if [ "$failed" -ne 0 ]; then
   echo "A release lane that omits one of these compiles the empty fallback into the app."
   exit 1
 fi
-echo "every release lane passes ${DEFINES[*]}"
+echo "every release lane passes ${DEFINES[*]}, and ${OFF_DEFINES[*]} is off in all of them"

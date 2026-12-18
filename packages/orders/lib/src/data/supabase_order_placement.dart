@@ -18,13 +18,17 @@ class SupabaseOrderPlacement
   }
 
   /// One gateway row as the customer's address. The label is the customer's own
-  /// words and may be missing; the default flag is the server's.
+  /// words and may be missing; the default flag is the server's, and the point
+  /// comes from the generated lat/lon columns (0230) so the address form can
+  /// match a new pin to a door it already knows.
   CustomerAddress _address(Map<String, dynamic> row) => CustomerAddress(
     id: row['id'] as String,
     line: (row['line'] as String?) ?? '',
     phone: (row['phone'] as String?) ?? '',
     label: row['label'] as String?,
     isDefault: row['is_default'] as bool? ?? false,
+    latitude: (row['lat'] as num?)?.toDouble(),
+    longitude: (row['lon'] as num?)?.toDouble(),
   );
 
   @override
@@ -77,6 +81,8 @@ class SupabaseOrderPlacement
       apartment: apartment,
       landmark: landmark,
       note: note,
+      latitude: latitude,
+      longitude: longitude,
     );
   }
 

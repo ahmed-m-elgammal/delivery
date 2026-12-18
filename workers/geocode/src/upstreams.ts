@@ -86,12 +86,23 @@ export function isConfigured(id: UpstreamId, ctx: Ctx): boolean {
   return false;
 }
 
+/**
+ * The language the street name is asked for: Arabic, always.
+ *
+ * The same point answers "شارع الساحه" to accept-language=ar and "Al Saha
+ * Street" to en, and the line that gets stored is the one the rider reads at
+ * the door. The app's own language decides what the customer reads on screen,
+ * not what a rider has to match against a building, so it is not consulted
+ * here. The `lang` query parameter the function still sends is accepted and
+ * ignored: one answer per point is also one cache entry per point.
+ */
+export const ANSWER_LANGUAGE = "ar";
+
 /** The request for one upstream, or null when it is not configured. */
 export function buildUpstream(
   id: UpstreamId,
   ctx: Ctx,
   point: { lat: number; lon: number },
-  lang: "ar" | "en",
 ): Built | null {
   if (!isConfigured(id, ctx)) return null;
 
@@ -101,7 +112,7 @@ export function buildUpstream(
     url.searchParams.set("lat", String(point.lat));
     url.searchParams.set("lon", String(point.lon));
     url.searchParams.set("zoom", "18");
-    url.searchParams.set("accept-language", lang);
+    url.searchParams.set("accept-language", ANSWER_LANGUAGE);
     // Nominatim's policy requires a real identifying agent with a contact.
     return { url, headers: { "User-Agent": ctx.userAgent, Accept: "application/json" } };
   }
@@ -110,7 +121,7 @@ export function buildUpstream(
     const url = new URL(ctx.geoapifyUrl);
     url.searchParams.set("lat", String(point.lat));
     url.searchParams.set("lon", String(point.lon));
-    url.searchParams.set("lang", lang);
+    url.searchParams.set("lang", ANSWER_LANGUAGE);
     url.searchParams.set("format", "geojson");
     url.searchParams.set("apiKey", ctx.geoapifyKey ?? "");
     return { url, headers: { Accept: "application/json" } };
@@ -120,7 +131,7 @@ export function buildUpstream(
   url.searchParams.set("lat", String(point.lat));
   url.searchParams.set("lon", String(point.lon));
   url.searchParams.set("limit", "1");
-  url.searchParams.set("lang", lang);
+  url.searchParams.set("lang", ANSWER_LANGUAGE);
   return { url, headers: { Accept: "application/json" } };
 }
 

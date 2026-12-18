@@ -138,6 +138,89 @@ jobs:
         if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
         run: supabase functions deploy invite-admin --remote="$SUPABASE_PROJECT_REF" --yes --use-api
 
+  reverse-geocode:
+    needs: guard
+    # The app calls this with the customer's own token, so the gateway's JWT
+    # check stays on: no --no-verify-jwt here.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: say so when a secret is missing
+        if: env.SUPABASE_ACCESS_TOKEN == '' || env.SUPABASE_PROJECT_REF == ''
+        run: "echo 'reverse-geocode not deployed: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF must both be set as repository secrets.'"
+      - uses: supabase/setup-cli@v1
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        with:
+          version: 3.5.0
+      - name: deploy reverse-geocode with the JWT check on
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        run: supabase functions deploy reverse-geocode --remote="$SUPABASE_PROJECT_REF" --yes --use-api
+      - name: curls against the function it just deployed
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        run: |
+          set -uo pipefail
+          out=/tmp/geocode.txt
+          : > "$out"
+          KEY="$(curl -sS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN"             "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/api-keys"             | python3 -c 'import sys,json;d=json.load(sys.stdin);print(next(k["api_key"] for k in d if k.get("name")=="anon"))' 2>>"$out")"
+          echo "anon key present: $([ -n "$KEY" ] && echo yes || echo no)" >> "$out"
+          url="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/reverse-geocode"
+          fail=0
+          # Each answer is compared to what it must be. Recording four codes and
+          # asserting none of them is how a function with no geocoder configured
+          # - four 503s - would have looked like a green smoke.
+          ask() {
+            local name="$1" want="$2" body="$3"
+            local got
+            got=$(curl -sS -o /tmp/answer.json -w '%{http_code}' --max-time 30 \
+              -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+              -X POST -d "$body" "$url")
+            echo "== $name -> HTTP $got (want $want)" >> "$out"
+            echo "   $(head -c 300 /tmp/answer.json)" >> "$out"
+            if [ "$got" != "$want" ]; then
+              echo "::error::$name answered HTTP $got, expected $want"
+              if grep -q 'geocoder_not_configured' /tmp/answer.json; then
+                echo "::error::the function has no GEOCODE_URL secret, so it answers 503 to every request. Set GEOCODE_URL on the project before this smoke can mean anything."
+              fi
+              fail=1
+            fi
+          }
+          ask 'central Arish' 200 '{"lat":31.1316,"lon":33.7984}'
+          if ! grep -Eq '"(road|city)"[[:space:]]*:[[:space:]]*"[^"]+"' /tmp/answer.json; then
+            echo "::error::the Arish point answered without naming a street or a city, so the chain behind the function is not working"
+            fail=1
+          fi
+          # The stored line is Arabic whatever the app asked for: the rider reads
+          # it at the door. A name that comes back in Latin letters means the
+          # worker is not asking the provider for the Arabic one.
+          if ! python3 -c 'import json,re,sys;d=json.load(open("/tmp/answer.json"));n=[v for v in d.values() if v];sys.exit(0 if not n or any(re.search("[\u0600-\u06FF]",str(v)) for v in n) else 1)'; then
+            echo "::error::the Arish point answered in Latin letters, so the Arabic street name is not being asked for"
+            fail=1
+          fi
+          ask 'western desert, nothing should be named' 200 '{"lat":22.0,"lon":25.0}'
+          ask 'the (0,0) a device reports before it has a fix' 400 '{"lat":0,"lon":0}'
+          ask 'a longitude with no latitude' 400 '{"lon":33.7984}'
+          # the app calls this through its own client, which posts a body; a GET
+          # is refused at the door rather than answered
+          got=$(curl -sS -o /tmp/answer.json -w '%{http_code}' --max-time 30 \
+            -H "Authorization: Bearer $KEY" "$url?lat=31.1316&lon=33.7984")
+          echo "== a GET, which is not how the app calls this -> HTTP $got (want 405)" >> "$out"
+          echo "   $(head -c 300 /tmp/answer.json)" >> "$out"
+          if [ "$got" != 405 ]; then
+            echo "::error::a GET answered HTTP $got, expected 405"
+            fail=1
+          fi
+          cat "$out"
+          exit "$fail"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reverse-geocode-smoke
+          path: /tmp/geocode.txt
+
   delete-account:
     needs: guard
     # The customer's own token decides whose login is deleted, so this one keeps

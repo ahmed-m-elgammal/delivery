@@ -20,6 +20,7 @@ import '../profile/app_version.dart';
 import '../profile/last_order_date.dart';
 import '../profile/profile_wiring.dart';
 import '../rider/rider_wiring.dart';
+import 'address_autofill.dart';
 
 /// Opens the branch's number in the dialer. The vendor page only offers the
 /// button when the branch has a phone, so the link always has a number.
@@ -93,13 +94,12 @@ Future<String?> _saveNewHomeAddress(
 ) async {
   final placement = w.orderPlacement;
   if (placement == null) return null;
-  final saved = await Navigator.of(context).push<CustomerAddress>(
-    AppPageRoute<CustomerAddress>(
-      builder: (_) => AddressScreen(
-        placement: placement,
-        locationService: const GeolocatorLocationService(),
-      ),
-    ),
+  final saved = await openAddressScreen(
+    context,
+    placement: placement,
+    locationService: const GeolocatorLocationService(),
+    autofill: addressAutofill(),
+    addressBook: placement is AddressBook ? placement as AddressBook : null,
   );
   if (saved == null) return null;
   await w.addresses.setDefault(saved.id);
@@ -149,6 +149,7 @@ Widget customerHome(
             addressBook: w.orderPlacement is AddressBook
                 ? w.orderPlacement as AddressBook
                 : null,
+            autofill: addressAutofill(),
             locationService: w.orderPlacement == null
                 ? null
                 : const GeolocatorLocationService(),

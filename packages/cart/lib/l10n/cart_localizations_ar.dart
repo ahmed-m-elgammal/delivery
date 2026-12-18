@@ -319,6 +319,9 @@ class CartLocalizationsAr extends CartLocalizations {
       'العنوان ده من غير نقطة على الخريطة. الطيار مش هيقدر يحدد بابك وهيتصل بيك لما يوصل.';
 
   @override
+  String get addressCityOnlyHint => 'لقينا المدينة بس في المكان ده. اكتب اسم الشارع.';
+
+  @override
   String get profileNeedsName => 'اكتب اسمك عشان تكمّل.';
 
   @override

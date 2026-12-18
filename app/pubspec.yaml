@@ -45,6 +45,10 @@ dependencies:
     path: ../packages/core
   shared_ui:
     path: ../packages/shared_ui
+  # the address autofill calls reverse-geocode through the app's own client;
+  # already in the graph through auth and profile, declared here because this
+  # file imports it directly
+  supabase_flutter: ^2.18.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

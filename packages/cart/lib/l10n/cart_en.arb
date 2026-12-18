@@ -379,6 +379,10 @@
   "@addressNoPointNote": {
     "description": "Said above the save button when the address will be saved without a point (0175): the save goes through, and this is what it costs"
   },
+  "addressCityOnlyHint": "Only the city was found at this spot. Type the street name.",
+  "@addressCityOnlyHint": {
+    "description": "Said under the street field when the lookup named the town and no street, which is the ordinary answer in Arish"
+  },
   "profileNeedsName": "Enter your name to continue.",
   "@profileNeedsName": {
     "description": "Why the gate's save button is disabled"

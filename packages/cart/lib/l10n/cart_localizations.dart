@@ -629,6 +629,12 @@ abstract class CartLocalizations {
   /// **'No map point on this address. The rider can\'t route to your door and will call you when they arrive.'**
   String get addressNoPointNote;
 
+  /// Said under the street field when the lookup named the town and no street, which is the ordinary answer in Arish
+  ///
+  /// In en, this message translates to:
+  /// **'Only the city was found at this spot. Type the street name.'**
+  String get addressCityOnlyHint;
+
   /// Why the gate's save button is disabled
   ///
   /// In en, this message translates to:

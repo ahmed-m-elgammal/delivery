@@ -196,11 +196,13 @@ jobs:
           GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
         run: |
+          # address autofill: off in every lane, on only when a lane says so
           flutter pub get
           flutter build apk --release \
             --split-per-abi \
             --obfuscate --split-debug-info=build/symbols \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=ADDRESS_AUTOFILL=false \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
