@@ -101,6 +101,15 @@ class AddressViewModel extends ChangeNotifier {
   /// that arrives late is dropped: it is their address, not the map's.
   bool _lineTyped = false;
 
+  /// Bumped every time a lookup starts, and compared after its await. A point
+  /// can be replaced while the lookup for the previous one is still on the
+  /// wire - confirm a pin, then confirm another - and the first answer landing
+  /// last would otherwise put the first point's street under the second pin,
+  /// with [_proposedAt] pointing at the first point. Saving that stores a
+  /// street and coordinates that disagree, which is what the rider navigates
+  /// by, so a stale answer is dropped rather than applied.
+  int _lookup = 0;
+
   /// True when the form has enough to try a save: a line that can be an
   /// address and a phone. The line rule is the database's (migration 0086), so
   /// the button does not enable on `25-` and then send the customer to the
@@ -214,9 +223,13 @@ class AddressViewModel extends ChangeNotifier {
   /// to name, or a customer who has already typed.
   Future<void> _autofill(LocationFix point) async {
     if (_lineTyped) return;
+    final lookup = ++_lookup;
     _cityOnly = false;
     final fill = await _filler.at(point);
     if (_disposed || _lineTyped) return;
+    // a newer point was confirmed while this one was being looked up: its
+    // answer is the only one that describes the pin the customer can see
+    if (lookup != _lookup) return;
     final line = fill.line;
     if (line == null || line.isEmpty) {
       if (fill.cityOnly) {

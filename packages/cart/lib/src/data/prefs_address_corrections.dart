@@ -10,6 +10,13 @@ import '../domain/address_fill.dart';
 /// corrects a line the form proposed. It is the customer's own words about
 /// their own door, so it stays on their phone and is never sent anywhere; the
 /// address they save is the one the server stores.
+///
+/// Two things this deliberately does not do, so nobody has to rediscover them:
+/// the cell is a coarse hundred-metre square, so a correction written at one
+/// door is offered for any tap inside that square, including a neighbouring
+/// building in a dense street; and the key carries no account, so two accounts
+/// on the same phone share cells. Both are acceptable for a hint the customer
+/// can type over, and both would cost a per-door or per-account key to remove.
 class PrefsAddressCorrections implements AddressCorrections {
   static const _prefix = 'address_correction:';
 

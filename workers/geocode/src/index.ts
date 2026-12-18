@@ -8,9 +8,10 @@
 //
 // It is deliberately not a proxy. The only inputs are lat and lon; there is no
 // URL parameter, no header passthrough and no other host is reachable from
-// here. The `lang` the function sends is accepted and ignored: the street name
-// is always asked for in Arabic (see ANSWER_LANGUAGE in upstreams.ts), because
-// the line stored on an address is the one the rider reads at the door.
+// here. The function sends no language at all - it is not a parameter here -
+// and the street name is always asked for in Arabic (see ANSWER_LANGUAGE in
+// upstreams.ts), because the line stored on an address is the one the rider
+// reads at the door.
 //
 // Three things sit between the app and a provider:
 //   1. the edge cache, keyed on a ~10 m grid, so a street costs one lookup

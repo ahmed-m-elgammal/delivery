@@ -102,9 +102,34 @@ class _Geocoder implements ReverseGeocoder {
 
 const _arish = LocationFix(latitude: 31.1316, longitude: 33.8033);
 
+/// Answers by point, each answer released by the test, so two lookups can be
+/// open at once and finish in either order.
+class _TwoPoints implements ReverseGeocoder {
+  final Map<String, Completer<void>> gates = {};
+  final Map<String, GeocodedPlace> places = {};
+
+  Completer<void> gate(String id) =>
+      gates.putIfAbsent(id, () => Completer<void>());
+
+  void release(String id) {
+    if (!gate(id).isCompleted) gate(id).complete();
+  }
+
+  @override
+  Future<GeocodedPlace?> at(LocationFix point) async {
+    final id = '${point.latitude},${point.longitude}';
+    await gate(id).future;
+    return places[id];
+  }
+}
+
+const _first = LocationFix(latitude: 31.1316, longitude: 33.8033);
+const _second = LocationFix(latitude: 31.1402, longitude: 33.8111);
+
+
 void main() {
   AddressViewModel viewModel(
-    _Geocoder geocoder, {
+    ReverseGeocoder geocoder, {
     LocationFix? fix = _arish,
     AddressBook? book,
     AddressCorrections? corrections,
@@ -300,4 +325,5 @@ void main() {
     expect(vm.line, isEmpty);
     expect(vm.cityOnly, isFalse);
   });
+
 }
