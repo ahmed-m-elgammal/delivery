@@ -113,13 +113,14 @@ class _CategoryTile extends StatelessWidget {
       final foreground = selected
           ? AppColors.onPrimarySoft
           : AppColors.textPrimary;
-      return Semantics(
-        button: true,
-        selected: selected,
-        child: AppCard(
-          onTap: onTap,
-          color: selected ? AppColors.primarySoft : null,
-          padding: const EdgeInsets.all(AppSpacing.sm),
+      return AppCard(
+        onTap: onTap,
+        color: selected ? AppColors.primarySoft : null,
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        // the card carries the button role inside itself; the selected state
+        // has to land on that same node, so it goes inside too
+        child: Semantics(
+          selected: selected,
           child: Row(
             children: [
               photo,

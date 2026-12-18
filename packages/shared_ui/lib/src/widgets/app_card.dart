@@ -39,7 +39,16 @@ class AppCard extends StatelessWidget {
       clipBehavior: clipBehavior,
       color: color,
       elevation: elevation,
-      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
+      child: onTap == null
+          ? content
+          : InkWell(
+              onTap: onTap,
+              // a card with a tap is a control, but a Card opens its own
+              // semantics node: a role wrapped around it lands on an empty
+              // node beside the words. Inside, the role reaches the node that
+              // already carries the name and the tap
+              child: Semantics(button: true, child: content),
+            ),
     );
   }
 }

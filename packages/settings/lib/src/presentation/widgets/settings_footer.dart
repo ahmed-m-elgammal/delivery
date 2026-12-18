@@ -84,9 +84,15 @@ class _FooterLink extends StatelessWidget {
     );
     return InkWell(
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSize.tapTarget),
-        child: Center(widthFactor: 1, child: Text(label, style: style)),
+      // Terms and Privacy are controls, not sentences: a reader that only
+      // hears the words never learns they can be opened. They are links
+      // rather than buttons because they open a document
+      child: Semantics(
+        link: true,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSize.tapTarget),
+          child: Center(widthFactor: 1, child: Text(label, style: style)),
+        ),
       ),
     );
   }

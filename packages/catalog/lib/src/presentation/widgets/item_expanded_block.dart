@@ -190,52 +190,56 @@ class _Summary extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: SizedBox(
-              width: AppSize.menuPhoto,
-              height: AppSize.menuPhoto,
-              child: url == null || url.isEmpty
-                  // the app's own empty slot, the same one the row draws, so an
-                  // item with no photo still looks finished
-                  ? const AppPhotoPlaceholder()
-                  : AppImage.network(
-                      url,
-                      fit: BoxFit.cover,
-                      fallback: const AppPhotoPlaceholder(),
+      // tapping the open item closes it again; the role is what says so
+      child: Semantics(
+        button: true,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: SizedBox(
+                width: AppSize.menuPhoto,
+                height: AppSize.menuPhoto,
+                child: url == null || url.isEmpty
+                    // the app's own empty slot, the same one the row draws, so an
+                    // item with no photo still looks finished
+                    ? const AppPhotoPlaceholder()
+                    : AppImage.network(
+                        url,
+                        fit: BoxFit.cover,
+                        fallback: const AppPhotoPlaceholder(),
+                      ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name(languageCode),
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: AppFontWeights.emphasis,
                     ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product.name(languageCode),
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: AppFontWeights.emphasis,
                   ),
-                ),
-                if (!available) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  AppStatusPill(
-                    label: l10n.itemUnavailable,
-                    tone: AppStatusTone.danger,
-                  ),
+                  if (!available) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    AppStatusPill(
+                      label: l10n.itemUnavailable,
+                      tone: AppStatusTone.danger,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          Icon(
-            Icons.expand_less_rounded,
-            color: AppColors.textSecondary,
-            size: AppIconSize.meta,
-          ),
-        ],
+            Icon(
+              Icons.expand_less_rounded,
+              color: AppColors.textSecondary,
+              size: AppIconSize.meta,
+            ),
+          ],
+        ),
       ),
     );
   }

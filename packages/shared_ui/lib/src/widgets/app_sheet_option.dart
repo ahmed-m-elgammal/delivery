@@ -29,48 +29,52 @@ class AppSheetOption extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final on = onTap != null;
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Row(
+        children: [
+          Container(
+            width: AppSize.tapTarget,
+            height: AppSize.tapTarget,
+            decoration: BoxDecoration(
+              color: on ? AppColors.primarySoft : scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Icon(
+              icon,
+              size: AppIconSize.overlayIcon,
+              color: on ? scheme.primary : scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              label,
+              style: text.titleSmall?.copyWith(
+                color: on ? scheme.onSurface : scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          if (on)
+            Icon(
+              // Direction-aware on its own: chevron_right_rounded carries
+              // matchTextDirection in the pinned Flutter SDK.
+              Icons.chevron_right_rounded,
+              size: AppIconSize.meta,
+              color: scheme.onSurfaceVariant,
+            ),
+        ],
+      ),
+    );
     return AppPressable(
       enabled: on,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          child: Row(
-            children: [
-              Container(
-                width: AppSize.tapTarget,
-                height: AppSize.tapTarget,
-                decoration: BoxDecoration(
-                  color: on ? AppColors.primarySoft : scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Icon(
-                  icon,
-                  size: AppIconSize.overlayIcon,
-                  color: on ? scheme.primary : scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  label,
-                  style: text.titleSmall?.copyWith(
-                    color: on ? scheme.onSurface : scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              if (on)
-                Icon(
-                  // Direction-aware on its own: chevron_right_rounded carries
-                  // matchTextDirection in the pinned Flutter SDK.
-                  Icons.chevron_right_rounded,
-                  size: AppIconSize.meta,
-                  color: scheme.onSurfaceVariant,
-                ),
-            ],
-          ),
-        ),
+        // a named choice a reader cannot act on: the row says its word and
+        // does nothing when a thumb goes for it. An option with no tap is
+        // drawn dimmed and inert, so it must not announce as a button either
+        child: on ? Semantics(button: true, child: row) : row,
       ),
     );
   }
