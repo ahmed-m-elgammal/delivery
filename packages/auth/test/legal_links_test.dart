@@ -107,6 +107,16 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));
+    // the footer is on the screen, so the two nulls below are about the links
+    // being inert and not about a missing footer
+    expect(
+      find.textContaining('Terms of Service', findRichText: true),
+      findsWidgets,
+    );
+    expect(
+      find.textContaining('Privacy Policy', findRichText: true),
+      findsWidgets,
+    );
     // with nothing to open, the span is plain text: no node of its own
     expect(nodeOf(tester, 'Terms of Service'), isNull);
     expect(nodeOf(tester, 'Privacy Policy.'), isNull);

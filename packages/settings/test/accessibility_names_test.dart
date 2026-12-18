@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,7 +66,10 @@ void main() {
       1,
       reason: 'the title must not be announced twice',
     );
-    expect(data.flagsCollection.isToggled, isNotNull);
+    // read the value, not the presence of a flag: a Tristate would satisfy an
+    // isNotNull the same way isButton did before it was read properly
+    final toggled = data.flagsCollection.isToggled;
+    expect(toggled is bool ? toggled : toggled == Tristate.isTrue, isTrue);
     expect(data.hasAction(SemanticsAction.tap), isTrue);
     handle.dispose();
   });
