@@ -83,6 +83,19 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('an option with no tap is not a button', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(
+      tester,
+      const AppSheetOption(
+        icon: Icons.location_on_rounded,
+        label: 'Deliver to this address',
+      ),
+    );
+    expect(isButton(tester, find.text('Deliver to this address')), isFalse);
+    handle.dispose();
+  });
+
   testWidgets('a sheet option is a button, and keeps its word', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(

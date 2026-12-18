@@ -77,12 +77,25 @@ void main() {
       tester,
       CategoryTiles(
         tiles: const [HomeCategory.restaurants, HomeCategory.market],
+        selected: HomeCategory.restaurants,
         onTap: (_) {},
       ),
     );
     final label = find.textContaining('Restaurants');
     expect(label, findsWidgets);
     expect(isButton(tester, label.first), isTrue);
+    // the whole point of moving the state inside the card: a reader hears
+    // which category is showing on the same node as the role
+    expect(
+      flag(
+        tester
+            .getSemantics(label.first)
+            .getSemanticsData()
+            .flagsCollection
+            .isSelected,
+      ),
+      isTrue,
+    );
     handle.dispose();
   });
 

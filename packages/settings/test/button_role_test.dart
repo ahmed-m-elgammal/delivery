@@ -58,7 +58,16 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('the legal links are buttons and keep their words', (
+  testWidgets('a row with no tap is not a button', (tester) async {
+    final handle = tester.ensureSemantics();
+    // the notifications row carries a switch and no onTap, and the rows that
+    // open something pass a null tap while the screen is busy
+    await pump(tester, const SettingsRow(title: 'Push notifications'));
+    expect(isButton(tester, find.text('Push notifications')), isFalse);
+    handle.dispose();
+  });
+
+  testWidgets('the legal links are links, and keep their words', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -66,8 +75,13 @@ void main() {
       tester,
       SettingsFooter(onOpenTerms: () {}, onOpenPrivacy: () {}),
     );
-    expect(isButton(tester, find.text('Terms of Service')), isTrue);
-    expect(isButton(tester, find.text('Privacy Policy')), isTrue);
+    for (final words in const ['Terms of Service', 'Privacy Policy']) {
+      final data = tester.getSemantics(find.text(words)).getSemanticsData();
+      // they open a document, so a reader hears "link", not "button"
+      expect(flag(data.flagsCollection.isLink), isTrue, reason: words);
+      expect(flag(data.flagsCollection.isButton), isFalse, reason: words);
+      expect(data.hasAction(SemanticsAction.tap), isTrue, reason: words);
+    }
     handle.dispose();
   });
 }
