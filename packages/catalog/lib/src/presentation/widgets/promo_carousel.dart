@@ -42,8 +42,8 @@ class _PromoCarouselState extends State<PromoCarousel> {
 
   @override
   void dispose() {
-    _stop();
     _controller.dispose();
+    _stop();
     super.dispose();
   }
 
@@ -75,37 +75,79 @@ class _PromoCarouselState extends State<PromoCarousel> {
 
   @override
   Widget build(BuildContext context) {
+    final gap = widget.promos.length > 1 ? AppSpacing.sm : 0.0;
     return Column(
       children: [
-        SizedBox(
-          height: AppSize.promoCard,
-          child: Listener(
-            // a finger down pauses the auto-advance whether it turns
-            // into a drag or a tap; lifting starts it again
-            onPointerDown: AppMotion.carouselPauseOnTouch
-                ? (_) => _stop()
-                : null,
-            onPointerUp: AppMotion.carouselPauseOnTouch
-                ? (_) => _syncTimer()
-                : null,
-            onPointerCancel: AppMotion.carouselPauseOnTouch
-                ? (_) => _syncTimer()
-                : null,
-            child: PageView.builder(
-              controller: _controller,
-              onPageChanged: (page) => setState(() => _page = page),
-              itemCount: widget.promos.length,
-              itemBuilder: (context, index) => Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: widget.promos.length > 1 ? AppSpacing.sm : 0,
-                ),
-                child: PromoCard(
-                  promo: widget.promos[index],
-                  onTap: widget.promoTap?.call(widget.promos[index]),
-                ),
+        // The card sizes to its own content and the row takes the tallest
+        // card's height, so text the customer has scaled up makes the card
+        // taller instead of being clipped by a fixed box. The box this
+        // replaces was 112: enough for one line of each of the three parts at
+        // 100%, short by about nine at 130% and about twenty-four at 200%,
+        // which is why the title and then the subtitle were cut off.
+        //
+        // The minimum keeps 100% exactly where it was, so nothing below the
+        // carousel moves. The invisible stack is the measurer: every card laid
+        // out at the pager's own width, their tallest box counted. It never
+        // paints, never takes a tap and is hidden from a screen reader, so the
+        // only card a customer or a reader meets is the one on screen.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cardWidth = constraints.maxWidth - gap;
+            return ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSize.promoCard),
+              child: Stack(
+                children: [
+                  SizedBox(
+                    width: constraints.maxWidth,
+                    child: ExcludeSemantics(
+                      child: Opacity(
+                        opacity: 0,
+                        child: IgnorePointer(
+                          child: Stack(
+                            alignment: AlignmentDirectional.topStart,
+                            children: [
+                              for (final promo in widget.promos)
+                                SizedBox(
+                                  width: cardWidth,
+                                  child: PromoCard(promo: promo),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: Listener(
+                      // a finger down pauses the auto-advance whether it turns
+                      // into a drag or a tap; lifting starts it again
+                      onPointerDown: AppMotion.carouselPauseOnTouch
+                          ? (_) => _stop()
+                          : null,
+                      onPointerUp: AppMotion.carouselPauseOnTouch
+                          ? (_) => _syncTimer()
+                          : null,
+                      onPointerCancel: AppMotion.carouselPauseOnTouch
+                          ? (_) => _syncTimer()
+                          : null,
+                      child: PageView.builder(
+                        controller: _controller,
+                        onPageChanged: (page) => setState(() => _page = page),
+                        itemCount: widget.promos.length,
+                        itemBuilder: (context, index) => Padding(
+                          padding: EdgeInsetsDirectional.only(end: gap),
+                          child: PromoCard(
+                            promo: widget.promos[index],
+                            onTap: widget.promoTap?.call(widget.promos[index]),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ),
+            );
+          },
         ),
         if (widget.promos.length > 1) ...[
           const SizedBox(height: AppSpacing.sm),
