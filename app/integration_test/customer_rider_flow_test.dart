@@ -62,9 +62,32 @@ void main() {
     final riderL10n = RiderLocalizations.of(context);
 
     // ---- the shop and a basket -------------------------------------------
-    await tapText(tester, shopName, what: 'the shop card');
-    await waitFor(tester, find.byType(VendorScreen), what: 'the menu');
+    // The home shows the newest offer once per device, over the shop cards, so
+    // the first tap of the take would land on it instead of a shop.
+    for (var i = 0; i < 3; i++) {
+      if (find.text(catalog.offerClose).evaluate().isEmpty) break;
+      await tapFinder(tester, find.text(catalog.offerClose), what: 'the offer close');
+      await beat(tester, 900);
+    }
+
+    // Tap the card, not the word: the same shop appears in three shelves and a
+    // bare text tap can land on the shelf's own hit target.
+    var card = find.ancestor(
+      of: find.text(shopName).first,
+      matching: find.byWidgetPredicate(
+        (w) => w.runtimeType.toString() == 'VendorCard',
+      ),
+    );
+    if (card.evaluate().isEmpty) card = find.text(shopName).first;
+    await tapFinder(tester, card, what: 'the shop card');
+    await waitFor(
+      tester,
+      find.byType(VendorScreen),
+      what: 'the menu',
+      timeout: const Duration(seconds: 60),
+    );
     await beat(tester, 2200);
+    say('menu up: ${visibleText(tester)}');
 
     await tapFinder(tester, find.byKey(const ValueKey('add')), what: 'the add button');
     await beat(tester, 1200);
