@@ -62,29 +62,75 @@ void main() {
     final riderL10n = RiderLocalizations.of(context);
 
     // ---- the shop and a basket -------------------------------------------
-    // The home shows the newest offer once per device, over the shop cards, so
-    // the first tap of the take would land on it instead of a shop.
-    for (var i = 0; i < 3; i++) {
-      if (find.text(catalog.offerClose).evaluate().isEmpty) break;
-      await tapFinder(tester, find.text(catalog.offerClose), what: 'the offer close');
-      await beat(tester, 900);
+    // Two things cover the home after a restore: the push prompt ("Order
+    // updates") and the newest-offer sheet. Both close with the same word, and
+    // the app can come back on any tab, so close what is open and then go Home
+    // on purpose.
+    for (var i = 0; i < 6; i++) {
+      final close = find.text(catalog.offerClose);
+      if (close.evaluate().isEmpty) break;
+      await tester.tap(close.last, warnIfMissed: false);
+      await tester.pump(const Duration(seconds: 1));
+      say('closed an overlay; screen: ${visibleText(tester)}');
+    }
+    await tapText(tester, catalog.navHome, what: 'the Home tab');
+    await beat(tester, 2000);
+    await waitFor(
+      tester,
+      find.text(shopName),
+      what: 'the shop on the home',
+      timeout: const Duration(seconds: 40),
+    );
+
+    // Tap the card, not the word, and hit it by coordinates: the shop sits in a
+    // horizontal shelf and a widget tap can land off its own hit box.
+    Future<bool> tryOpen(String label, Finder target) async {
+      say('trying to open the shop: $label');
+      try {
+        await tester.ensureVisible(target);
+        await tester.pump(const Duration(milliseconds: 500));
+        final rect = tester.getRect(target);
+        say('$label rect: $rect');
+        await tester.tapAt(rect.center);
+      } catch (e) {
+        say('$label failed: $e');
+        return false;
+      }
+      await tester.pump(const Duration(seconds: 3));
+      final opened = find.byType(VendorScreen).evaluate().isNotEmpty;
+      say('$label opened: $opened; screen: ${visibleText(tester)}');
+      return opened;
     }
 
-    // Tap the card, not the word: the same shop appears in three shelves and a
-    // bare text tap can land on the shelf's own hit target.
-    var card = find.ancestor(
-      of: find.text(shopName).first,
+    Finder cardFor(Finder of) => find.ancestor(
+      of: of,
       matching: find.byWidgetPredicate(
         (w) => w.runtimeType.toString() == 'VendorCard',
       ),
     );
-    if (card.evaluate().isEmpty) card = find.text(shopName).first;
-    await tapFinder(tester, card, what: 'the shop card');
+
+    var opened = false;
+    for (final entry in <String, Finder>{
+      'the last card (the vertical list)': cardFor(find.text(shopName).last),
+      'the first card (the shelf)': cardFor(find.text(shopName).first),
+      'the last word': find.text(shopName).last,
+    }.entries) {
+      if (entry.value.evaluate().isEmpty) {
+        say('no target for ${entry.key}');
+        continue;
+      }
+      opened = await tryOpen(entry.key, entry.value);
+      if (opened) break;
+    }
+    if (!opened) {
+      say('could not open the shop; screen: ${visibleText(tester)}');
+      fail('could not open the shop');
+    }
     await waitFor(
       tester,
       find.byType(VendorScreen),
       what: 'the menu',
-      timeout: const Duration(seconds: 60),
+      timeout: const Duration(seconds: 30),
     );
     await beat(tester, 2200);
     say('menu up: ${visibleText(tester)}');
