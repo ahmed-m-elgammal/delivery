@@ -109,10 +109,14 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
         try {
           board = await loadBoard(query);
         } catch (error) {
-          // a read that failed still held ids: they are the only record of what
-          // changed while it was open, so they are applied rather than dropped
           inFlight.delete(generation);
-          for (const partId of mine) await deliver(partId);
+          // a read that failed still held ids: they are the only record of what
+          // changed while it was open, so they must not be dropped. An older read
+          // that is still open holds the same ids and will apply them when it
+          // lands, which is the better moment: after the board that predates them.
+          // Only when nothing older is open does this read have to apply them.
+          const olderOpen = [...inFlight.keys()].some((open) => open < generation);
+          if (!olderOpen) for (const partId of mine) await deliver(partId);
           throw error;
         }
         inFlight.delete(generation);

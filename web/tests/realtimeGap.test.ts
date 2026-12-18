@@ -279,3 +279,103 @@ test('a reconnect reads again and the newer read still wins', async () => {
   );
   stop();
 });
+
+/** A board whose reads the test answers by hand, in whatever order it chooses. */
+function heldHarness() {
+  const held: Array<(value: { data: unknown; error: unknown }) => void> = [];
+  const cardReads: string[] = [];
+  const seen: string[] = [];
+  let boardReads = 0;
+  const { client, insert, subscribed } = clientWith((name, args) => {
+    if (name === 'vendor_board') {
+      boardReads++;
+      return new Promise((resolve) => {
+        held[boardReads - 1] = resolve;
+      });
+    }
+    const partId = (args as { p_part_id: string }).p_part_id;
+    cardReads.push(partId);
+    return Promise.resolve({ data: rawCard(partId), error: null });
+  });
+  const stop = createSupabaseOrdersRepository(client).subscribe(
+    { vendorId: 'v1', branchId: 'b1' },
+    {
+      onConnectionChange: () => {},
+      onSnapshot: (b) => seen.push(`snapshot:${b.orders.length}`),
+      onOrderUpserted: (o) => seen.push(`upsert:${o.partId}`),
+      onOrderRemoved: (partId) => seen.push(`removed:${partId}`),
+    },
+  );
+  return { held, insert, subscribed, stop, seen, cardReads, boardReads: () => boardReads };
+}
+
+
+test('an event that lands during a later snapshot is applied after it, not under it', async () => {
+  // the case the paint-early change created: a second read can be open on its
+  // own, and an event that lands while it is in flight must not be applied
+  // before the answer that predates it arrives
+  stubDocument();
+  const h = heldHarness();
+  await flush();
+  h.held[0]({ data: board(['p1']), error: null });
+  await flush();
+  h.subscribed();
+  await flush();
+  assert.equal(h.boardReads(), 2);
+  h.insert('p2');
+  await flush();
+  assert.deepEqual(h.seen, ['snapshot:1'], 'nothing lands while the read is in flight');
+  h.held[1]({ data: board(['p1']), error: null });
+  await flush();
+  await flush();
+  assert.deepEqual(h.seen, ['snapshot:1', 'snapshot:1', 'upsert:p2']);
+  h.stop();
+});
+
+test('an event held by two open reads is applied once, after both', async () => {
+  // the ordering, not the count: an implementation that kept one shared buffer
+  // would still apply the row, and would lose it when the newer snapshot lands
+  stubDocument();
+  const h = heldHarness();
+  await flush();
+  h.subscribed();
+  await flush();
+  // the paint read answers, the reconcile read stays open
+  h.held[0]({ data: board(['p1']), error: null });
+  await flush();
+  await flush();
+  h.insert('p9');
+  await flush();
+  await flush();
+  h.held[1]({ data: board(['p1']), error: null });
+  await flush();
+  await flush();
+  assert.deepEqual(h.seen, ['snapshot:1', 'snapshot:1', 'upsert:p9']);
+  assert.deepEqual(h.cardReads, ['p9'], 'the held id is read exactly once');
+  h.stop();
+});
+
+test('a failing read still applies what it held, and does not block the older one', async () => {
+  stubDocument();
+  const h = heldHarness();
+  await flush();
+  h.subscribed();
+  await flush();
+  h.insert('p7');
+  await flush();
+  // the newer read fails
+  h.held[1]({ error: { message: 'boom' }, data: null });
+  await flush();
+  await flush();
+  // the older read then answers with a board that predates the event
+  h.held[0]({ data: board(['p1']), error: null });
+  await flush();
+  await flush();
+  assert.deepEqual(
+    h.seen,
+    ['snapshot:1', 'upsert:p7'],
+    'the older read still paints, and the id the failed read held is applied',
+  );
+  assert.ok(h.cardReads.includes('p7'), 'the held id is not dropped with the failed read');
+  h.stop();
+});
