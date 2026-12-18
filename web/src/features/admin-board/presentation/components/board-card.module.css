@@ -12,8 +12,14 @@
   cursor: pointer;
 }
 
+/* The head wraps as two whole pieces rather than breaking inside them: at the
+   board's narrowest column the age of the order and its code are the two things
+   an admin scans for, and "14 min" over "ago" or "MK-" over "000007" reads as
+   two different facts. The code is never ellipsised - half a reference is worse
+   than a wrapped one. */
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-xs);
@@ -24,6 +30,7 @@
   font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-tight);
+  white-space: nowrap;
 }
 
 .ident {
@@ -37,6 +44,8 @@
   font-size: var(--text-caption);
   color: var(--color-chrome-text-muted);
   font-variant-numeric: tabular-nums;
+  /* the hyphen in MK-000007 is a break opportunity, and a split code is a wrong reference */
+  white-space: nowrap;
 }
 
 .customer {
