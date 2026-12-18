@@ -89,6 +89,12 @@ class CartQuoteReader {
     String? addressId,
   }) {
     if (_inFlight) {
+      // The answer on the wire was priced for the cart as it was before this
+      // change, and applying it would write those prices onto a cart that has
+      // moved - dropping the line the customer just added, because the quote
+      // never priced it. Bumping the token discards it, and the queued read
+      // prices the cart as it now stands.
+      _token++;
       _queued = () => read(parts, fulfilment, addressId: addressId);
       return Future<void>.value();
     }
@@ -119,6 +125,12 @@ class CartQuoteReader {
     final who = source;
     if (who == null) return;
     if (parts.isEmpty) {
+      // Nothing to price. This is also where a read queued by a cart that was
+      // emptied mid-quote lands, so the flag is cleared here too: the answer in
+      // flight was discarded by the token bump, and if this branch left
+      // `reading` true nothing would ever clear it and Place order would stay
+      // disabled for good.
+      _reading = false;
       if (_quote == null && _lastFee == null && !_failed) return;
       _token++;
       _quote = null;
