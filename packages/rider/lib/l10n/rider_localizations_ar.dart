@@ -247,9 +247,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDoorNote => 'ملاحظة العميل';
 
   @override
-  String get riderOrderNote => 'ملاحظة الطلب';
-
-  @override
   String get riderDropAction => 'مش هقدر آخده';
 
   @override
@@ -465,6 +462,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderOnline => 'شغّال';
+
+  @override
+  String get riderOrderNote => 'ملاحظة الطلب';
 
   @override
   String riderOrderNumber(String number) {
@@ -896,4 +896,41 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderRefuseRiderNeverArrived => 'أنا مجتش';
+
+  @override
+  String get riderMapSection => 'على الخريطة';
+
+  @override
+  String get riderMapPickupPin => 'الاستلام';
+
+  @override
+  String get riderMapDropPin => 'التسليم';
+
+  @override
+  String get riderMapNoPickup =>
+      'الفرع ملوش نقطة على الخريطة، فالخريطة مش هتقدر تعرض الطرفين. عنوانه تحت لسه بيفتح في تطبيق الخرايط.';
+
+  @override
+  String get riderMapNoDrop =>
+      'العميل ملوش نقطة على الخريطة، فالخريطة مش هتقدر تعرض الطرفين. العنوان تحت لسه بيفتح في تطبيق الخرايط.';
+
+  @override
+  String get riderMapNoPoints =>
+      'مفيش نقطة على الخريطة لأي من الطرفين، فمفيش حاجة تتعرض على الخريطة. العناوين تحت لسه بتفتح في تطبيق الخرايط.';
+
+  @override
+  String get riderMapUncovered => 'الخريطة مش مغطية المكانين دول.';
+
+  @override
+  String get riderMapUncoveredHint =>
+      'العناوين تحت لسه بتفتح في تطبيق الخرايط.';
+
+  @override
+  String get riderMapFailed => 'الخريطة ما اتحمّلتش.';
+
+  @override
+  String get riderMapFailedDetail => 'غالبًا المشكلة في الاتصال.';
+
+  @override
+  String get riderMapRetry => 'جرّب تاني';
 }

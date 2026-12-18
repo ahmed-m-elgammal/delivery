@@ -12,8 +12,21 @@ dependencies:
     path: ../core
   shared_ui:
     path: ../shared_ui
+  # the map itself: the same archive, style, credit and failure states the
+  # customer's pin picker and shop map draw. 0176 kept this module off
+  # packages/location because it wanted two doubles and would have carried the
+  # tile reader and its archive pin to get them; a map of the two ends is the
+  # tile reader's actual job, so that reason no longer holds. See the
+  # decisions-log row of 18 Dec 2026.
+  location:
+    path: ../location
   shared_preferences: ^2.5.0
   supabase_flutter: ^2.8.0
+# pmtiles (the map reader in packages/location) and lottie (shared_ui) disagree
+# about archive; the same override app, cart and catalog carry, for the same
+# reason.
+dependency_overrides:
+  archive: ^4.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

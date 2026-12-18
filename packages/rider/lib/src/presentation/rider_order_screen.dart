@@ -7,6 +7,7 @@ import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
 import 'rider_order_actions_bar.dart';
 import 'rider_order_sections.dart';
+import 'rider_stops_map.dart';
 import 'rider_order_view_model.dart';
 import 'rider_refusal_sheet.dart';
 import 'rider_report_sheet.dart';
@@ -283,6 +284,12 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 CashSection(order: order),
+                // Where the two ends are, together: the same two pins the two
+                // cards below carry one at a time, drawn on the map file the
+                // customer side already ships. Nothing here changes a step,
+                // the money or a button; the Directions buttons stay in the
+                // cards they belong to.
+                RiderStopsMap(order: order),
                 PickupSection(
                   order: order,
                   onCall: widget.onCall,

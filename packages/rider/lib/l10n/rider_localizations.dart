@@ -521,12 +521,6 @@ abstract class RiderLocalizations {
   /// **'Customer\'s note'**
   String get riderDoorNote;
 
-  /// Label over the customer's note for the whole order (0232), under the items
-  ///
-  /// In en, this message translates to:
-  /// **'Order note'**
-  String get riderOrderNote;
-
   /// The quiet button under the step, before pickup: hands the order back to the pool (0155).
   ///
   /// In en, this message translates to:
@@ -862,6 +856,12 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Online'**
   String get riderOnline;
+
+  /// Label over the customer's note for the whole order (0232), above the note itself
+  ///
+  /// In en, this message translates to:
+  /// **'Order note'**
+  String get riderOrderNote;
 
   /// Order code on a rider card
   ///
@@ -1630,6 +1630,72 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'I never arrived'**
   String get riderRefuseRiderNeverArrived;
+
+  /// Card heading over the map of the two ends of the job
+  ///
+  /// In en, this message translates to:
+  /// **'On the map'**
+  String get riderMapSection;
+
+  /// The word on the map's dot at the shop. Short: it sits on the map
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get riderMapPickupPin;
+
+  /// The word on the map's dot at the customer. Short: it sits on the map
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off'**
+  String get riderMapDropPin;
+
+  /// Shown instead of the map when the shop has no pin
+  ///
+  /// In en, this message translates to:
+  /// **'The shop has no map point, so the map can\'t show both ends. Its address below still opens in your maps app.'**
+  String get riderMapNoPickup;
+
+  /// Shown instead of the map when the customer has no pin
+  ///
+  /// In en, this message translates to:
+  /// **'The customer has no map point, so the map can\'t show both ends. The address below still opens in your maps app.'**
+  String get riderMapNoDrop;
+
+  /// Shown instead of the map when neither stop has a pin
+  ///
+  /// In en, this message translates to:
+  /// **'Neither stop has a map point, so there is nothing to put on a map. The addresses below still open in your maps app.'**
+  String get riderMapNoPoints;
+
+  /// Shown instead of the map when the map file has no tiles at these points. Not a failure: there is nothing to retry
+  ///
+  /// In en, this message translates to:
+  /// **'The map doesn\'t cover these two places.'**
+  String get riderMapUncovered;
+
+  /// The line under riderMapUncovered
+  ///
+  /// In en, this message translates to:
+  /// **'The addresses below still open in your maps app.'**
+  String get riderMapUncoveredHint;
+
+  /// The map could not be drawn: the file, the style or the tiles did not arrive
+  ///
+  /// In en, this message translates to:
+  /// **'The map didn\'t load.'**
+  String get riderMapFailed;
+
+  /// The second line under riderMapFailed
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s usually a connection problem.'**
+  String get riderMapFailedDetail;
+
+  /// The button under riderMapFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get riderMapRetry;
 }
 
 class _RiderLocalizationsDelegate

@@ -559,5 +559,49 @@
   "riderRefuseRiderNeverArrived": "أنا مجتش",
   "@riderRefuseRiderNeverArrived": {
     "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderMapSection": "على الخريطة",
+  "@riderMapSection": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderMapPickupPin": "الاستلام",
+  "@riderMapPickupPin": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderMapDropPin": "التسليم",
+  "@riderMapDropPin": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderMapNoPickup": "الفرع ملوش نقطة على الخريطة، فالخريطة مش هتقدر تعرض الطرفين. عنوانه تحت لسه بيفتح في تطبيق الخرايط.",
+  "@riderMapNoPickup": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderMapNoDrop": "العميل ملوش نقطة على الخريطة، فالخريطة مش هتقدر تعرض الطرفين. العنوان تحت لسه بيفتح في تطبيق الخرايط.",
+  "@riderMapNoDrop": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderMapNoPoints": "مفيش نقطة على الخريطة لأي من الطرفين، فمفيش حاجة تتعرض على الخريطة. العناوين تحت لسه بتفتح في تطبيق الخرايط.",
+  "@riderMapNoPoints": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderMapUncovered": "الخريطة مش مغطية المكانين دول.",
+  "@riderMapUncovered": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderMapUncoveredHint": "العناوين تحت لسه بتفتح في تطبيق الخرايط.",
+  "@riderMapUncoveredHint": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderMapFailed": "الخريطة ما اتحمّلتش.",
+  "@riderMapFailed": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderMapFailedDetail": "غالبًا المشكلة في الاتصال.",
+  "@riderMapFailedDetail": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
+  },
+  "riderMapRetry": "جرّب تاني",
+  "@riderMapRetry": {
+    "description": "Arabic: Egyptian, the rider is spoken to."
   }
 }

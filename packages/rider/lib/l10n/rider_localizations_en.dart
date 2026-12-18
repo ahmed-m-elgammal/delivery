@@ -253,9 +253,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDoorNote => 'Customer\'s note';
 
   @override
-  String get riderOrderNote => 'Order note';
-
-  @override
   String get riderDropAction => 'Can\'t take it';
 
   @override
@@ -466,6 +463,9 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderOnline => 'Online';
+
+  @override
+  String get riderOrderNote => 'Order note';
 
   @override
   String riderOrderNumber(String number) {
@@ -908,4 +908,41 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderRefuseRiderNeverArrived => 'I never arrived';
+
+  @override
+  String get riderMapSection => 'On the map';
+
+  @override
+  String get riderMapPickupPin => 'Pickup';
+
+  @override
+  String get riderMapDropPin => 'Drop-off';
+
+  @override
+  String get riderMapNoPickup =>
+      'The shop has no map point, so the map can\'t show both ends. Its address below still opens in your maps app.';
+
+  @override
+  String get riderMapNoDrop =>
+      'The customer has no map point, so the map can\'t show both ends. The address below still opens in your maps app.';
+
+  @override
+  String get riderMapNoPoints =>
+      'Neither stop has a map point, so there is nothing to put on a map. The addresses below still open in your maps app.';
+
+  @override
+  String get riderMapUncovered => 'The map doesn\'t cover these two places.';
+
+  @override
+  String get riderMapUncoveredHint =>
+      'The addresses below still open in your maps app.';
+
+  @override
+  String get riderMapFailed => 'The map didn\'t load.';
+
+  @override
+  String get riderMapFailedDetail => 'That\'s usually a connection problem.';
+
+  @override
+  String get riderMapRetry => 'Try again';
 }

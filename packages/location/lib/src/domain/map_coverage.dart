@@ -28,6 +28,27 @@ class MapCoverage {
     required this.maxLon,
   });
 
+  /// The box an archive states in its own header, or null when it states none.
+  ///
+  /// A header that never wrote its bounds reads back as 0,0 at both corners.
+  /// That is a file that did not say, not a file that covers nothing, and the
+  /// two have opposite answers: [isEmpty] turns the first into null here, so a
+  /// screen draws the map it was given instead of refusing every point.
+  static MapCoverage? fromHeader({
+    required double minLat,
+    required double minLon,
+    required double maxLat,
+    required double maxLon,
+  }) {
+    final box = MapCoverage(
+      minLat: minLat,
+      minLon: minLon,
+      maxLat: maxLat,
+      maxLon: maxLon,
+    );
+    return box.isEmpty ? null : box;
+  }
+
   /// North Sinai, the launch area (docs/hosting-free-tiers-v1.1.md).
   static const northSinai = MapCoverage(
     minLat: 29.90,
