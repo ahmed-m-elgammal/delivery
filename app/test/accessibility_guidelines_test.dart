@@ -165,11 +165,39 @@ void main() {
         }
         await tester.pump(const Duration(milliseconds: 500));
         // the closed shop's dish: the photo is dimmed, the words beside it are
-        // not, so the contrast gate is a measurement of the fix rather than a
-        // statement about it
-        await expectLater(
-          tester,
-          meetsGuideline(textContrastGuideline),
+        // not.
+        //
+        // Not measured with textContrastGuideline: it reads the text style's
+        // colour and the nearest background from the render tree, and an
+        // Opacity ancestor changes neither because it composites at paint time.
+        // On a59ec0e, where the whole closed card sat under one Opacity, that
+        // guideline passed while the dish names and prices were painted at
+        // 3.46:1, so it would have stayed green through the very regression it
+        // was written for. This is what fails there instead: no word on the
+        // screen is painted down, and the closed shop still dims its photo.
+        final dimmed = <String>[];
+        for (final text in find.byType(Text).evaluate()) {
+          final words = (text.widget as Text).data;
+          if (words == null || words.trim().isEmpty) continue;
+          if (find
+              .ancestor(
+                of: find.byWidget(text.widget),
+                matching: find.byType(Opacity),
+              )
+              .evaluate()
+              .isNotEmpty) {
+            dimmed.add(words);
+          }
+        }
+        expect(
+          dimmed,
+          isEmpty,
+          reason: 'these words are painted down with the closed card: $dimmed',
+        );
+        expect(
+          find.byType(Opacity),
+          findsWidgets,
+          reason: 'the closed vendor still dims its photo',
         );
         await expectLater(
           tester,
