@@ -85,9 +85,6 @@ export function BoardCard({ row, steps, now, late, onOpen }: BoardCardProps) {
             label={row.customer.name}
           />
           <span className={styles.name}>{row.customer.name}</span>
-          <a className={styles.phone} href={telHref(row.customer.phone)} dir="ltr">
-            {row.customer.phone}
-          </a>
         </span>
         <a
           className={styles.call}
@@ -98,6 +95,13 @@ export function BoardCard({ row, steps, now, late, onOpen }: BoardCardProps) {
           <IconPhone />
         </a>
       </div>
+
+      {/* The number keeps a row of its own. In the name's row it was squeezed
+          under the call button at the board's narrowest column, which is a
+          digit a vendor reads out to a rider and never gets back. */}
+      <a className={styles.phone} href={telHref(row.customer.phone)} dir="ltr">
+        {row.customer.phone}
+      </a>
 
       <p className={row.rider ? styles.rider : slot === 'unassigned' ? styles.noRider : styles.rider}>
         {row.rider ? row.rider.name : slot === 'unassigned' ? t('admin.board.noRider') : t(`admin.orders.slot.${slot}`)}

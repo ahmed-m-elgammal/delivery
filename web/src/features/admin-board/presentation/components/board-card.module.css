@@ -61,7 +61,11 @@
   white-space: nowrap;
 }
 
+/* Its own row, never a flex item of the truncating line: a number sharing a row
+   with the name and the call button loses a digit in the board's narrowest
+   column. Start-aligned so the row reads in Arabic as well as English. */
 .phone {
+  align-self: flex-start;
   font-size: var(--text-caption);
   color: var(--color-primary);
   text-decoration: underline;
