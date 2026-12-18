@@ -169,6 +169,32 @@ test('a failing read still applies what it held, and does not block the older on
     ['snapshot:1', 'upsert:p7'],
     'the older read still paints, and the id the failed read held is applied',
   );
-  assert.ok(h.cardReads.includes('p7'), 'the held id is not dropped with the failed read');
+  assert.deepEqual(
+    h.cardReads,
+    ['p7'],
+    'the held id is applied exactly once, not once per read that held it',
+  );
+  h.stop();
+});
+
+test('a failed read with nothing older open applies its own held ids', async () => {
+  // the other half of the branch above: with no older read to hand the ids to,
+  // the failed read must apply them itself or they are lost with it
+  stubDocument();
+  const h = heldHarness();
+  await flush();
+  // the paint read answers, so the only read left open is the reconcile one
+  h.held[0]({ data: board(['p1']), error: null });
+  await flush();
+  h.subscribed();
+  await flush();
+  assert.equal(h.boardReads(), 2);
+  h.insert('p7');
+  await flush();
+  h.held[1]({ error: { message: 'boom' }, data: null });
+  await flush();
+  await flush();
+  assert.deepEqual(h.seen, ['snapshot:1', 'upsert:p7'], 'the id survives the failed read');
+  assert.deepEqual(h.cardReads, ['p7'], 'and it is read once');
   h.stop();
 });
