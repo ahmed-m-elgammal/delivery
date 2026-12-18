@@ -12,7 +12,9 @@ import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import type { AdminVendor } from '../../domain/vendors';
+import { useAdminBranchLocation } from '../useAdminBranchLocation';
 import type { AdminVendorsState } from '../useAdminVendors';
+import { BranchLocationPanel } from './BranchLocationPanel';
 import styles from './vendors.module.css';
 
 export function VendorManage({
@@ -26,6 +28,9 @@ export function VendorManage({
 }) {
   const { t, locale } = useI18n();
   const [email, setEmail] = useState('');
+  // Where the branch pins are, read and written on their own (0235): a branch
+  // that cannot be read must not take the vendor's status and owner with it.
+  const branchLocation = useAdminBranchLocation(vendor.id);
   const needsOwner = vendor.staffCount === 0;
   const name = locale === 'ar' ? vendor.nameAr : vendor.nameEn;
 
@@ -98,6 +103,8 @@ export function VendorManage({
         {state.failure ? (
           <Callout tone="danger">{t(`admin.vendors.failure.${state.failure}`)}</Callout>
         ) : null}
+
+        <BranchLocationPanel state={branchLocation} />
       </div>
     </Sheet>
   );

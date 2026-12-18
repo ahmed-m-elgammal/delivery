@@ -168,7 +168,15 @@ class _VendorMapBodyState extends State<VendorMapBody> {
           return AppLoadingState(title: l10n.vendorMapTitle);
         }
         if (centre == null) {
-          return AppEmptyState(title: l10n.vendorMapEmpty);
+          // Two different nothings: no shop has a point, or every shop is
+          // outside the ground the archive covers (the view model keeps both
+          // out of the pins, and says how many). Neither is a map failure, so
+          // neither is worded as one.
+          return AppEmptyState(
+            title: _viewModel.anyVendors
+                ? l10n.vendorMapOutside
+                : l10n.vendorMapEmpty,
+          );
         }
         if (_viewModel.selected != null) _measureCard();
         return Stack(

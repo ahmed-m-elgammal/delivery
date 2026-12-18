@@ -1,4 +1,5 @@
 import type { AdminVendor } from '../domain/vendors';
+import type { AdminBranch } from '../domain/branch-location';
 import type { AdminVendorsRepository } from '../domain/vendors-repository';
 
 const VENDORS: AdminVendor[] = [
@@ -21,9 +22,46 @@ function demoState(rows: AdminVendor[]): AdminVendor[] {
   return rows.map((row) => ({ ...row, status: asked }));
 }
 
+// Demo branches, kept for the session so a point saved on a build with no
+// backend stays where it was put. One branch starts with a point and one
+// without, so both states of the panel can be read without a database.
+const BRANCHES: Record<string, AdminBranch[]> = {};
+
+function seedBranches(vendorId: string): AdminBranch[] {
+  return [
+    {
+      id: `${vendorId}-b1`,
+      name: 'Arish',
+      address: 'El Arish, North Sinai',
+      point: { lat: 31.1316, lon: 33.7984 },
+      isActive: true,
+    },
+    {
+      id: `${vendorId}-b2`,
+      name: 'El Rawda',
+      address: 'El Rawda, El Arish',
+      point: null,
+      isActive: true,
+    },
+  ];
+}
+
+function demoBranches(vendorId: string): AdminBranch[] {
+  BRANCHES[vendorId] ??= seedBranches(vendorId);
+  return BRANCHES[vendorId];
+}
+
 export const adminVendorsRepository: AdminVendorsRepository = {
   list: () => Promise.resolve(demoState(VENDORS)),
   create: () => Promise.resolve('demo'),
   setStatus: () => Promise.resolve(),
   assignOwner: () => Promise.resolve(),
+  branches: (vendorId) => Promise.resolve(demoBranches(vendorId)),
+  setBranchLocation: (branchId, point) => {
+    for (const rows of Object.values(BRANCHES)) {
+      const branch = rows.find((row) => row.id === branchId);
+      if (branch) branch.point = point;
+    }
+    return Promise.resolve();
+  },
 };

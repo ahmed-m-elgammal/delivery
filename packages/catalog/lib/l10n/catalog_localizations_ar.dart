@@ -421,6 +421,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorMapEmpty => 'لا يوجد متجر بموقعه بعد';
 
   @override
+  String get vendorMapOutside => 'لا يوجد متجر في منطقة الخريطة بعد';
+
+  @override
   String get vendorMapFailed => 'تعذّر تحميل الخريطة';
 
   @override

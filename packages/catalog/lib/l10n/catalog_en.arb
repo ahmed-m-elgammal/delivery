@@ -581,6 +581,10 @@
   "@vendorMapEmpty": {
     "description": "Vendor map: nothing can be pinned"
   },
+  "vendorMapOutside": "No shop is in the map area yet",
+  "@vendorMapOutside": {
+    "description": "Vendor map: shops exist but none is inside the ground the tile archive covers"
+  },
   "vendorMapFailed": "The map could not load",
   "@vendorMapFailed": {
     "description": "Vendor map: the tiles or the style failed"
