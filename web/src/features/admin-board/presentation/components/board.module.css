@@ -19,8 +19,12 @@
   border-radius: var(--radius-md);
 }
 
+/* Title, count and the plain sentence wrap as pieces. They used to share one
+   line, so a status name that is one word in Arabic ("في الطريق") was broken
+   across two lines at the column floor while its English name survived. */
 .columnHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
@@ -29,6 +33,7 @@
 .columnTitle {
   font-size: var(--text-body);
   font-weight: var(--weight-bold);
+  white-space: nowrap;
 }
 
 .columnCount {
