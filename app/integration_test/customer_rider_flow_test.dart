@@ -42,6 +42,11 @@ void main() {
       say('locale forced to Arabic');
     }
 
+    // What the warm-up left behind, for the log: a null here means the tool
+    // removed the app and its storage between the two runs.
+    final restored = Supabase.instance.client.auth.currentSession;
+    say('session on this device: ${restored?.user.email ?? "none"}');
+
     await waitFor(
       tester,
       find.byType(HomeScreen),

@@ -216,7 +216,10 @@ jobs:
         working-directory: app
         run: |
           echo "::add-mask::$E2E_CUSTOMER_PASSWORD"
-          flutter test integration_test/sign_in_warmup_test.dart -d "$SIM" \
+          # --no-uninstall: the tool removes the app when an integration test
+          # finishes, and that takes the signed-in session with it. The flow
+          # take that follows needs the app and its storage to still be there.
+          flutter test integration_test/sign_in_warmup_test.dart -d "$SIM" --no-uninstall \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=E2E_CUSTOMER_EMAIL="$E2E_CUSTOMER_EMAIL" \
