@@ -108,6 +108,10 @@ class OrderTrackingViewModel extends ChangeNotifier {
         return;
       }
       _subscription = subscription;
+      // the subscription is live now, so a change written between the first
+      // read and this confirmation reached neither: read once more to close
+      // that window. One extra read at connect, not a poll
+      if (!_disposed) await _refetch();
     } catch (_) {
       // live updates are an improvement, not the read: the screen keeps the
       // snapshot it loaded

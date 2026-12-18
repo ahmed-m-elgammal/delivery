@@ -60,7 +60,7 @@ class _CountingRepository implements OrdersRepository {
 
 void main() {
   test(
-    'the screen watches the live order once, after the first read',
+    'the screen watches once, and reads again when the stream is live',
     () async {
       final live = _FakeLiveSource();
       final repo = _CountingRepository(InMemoryOrdersRepository());
@@ -72,9 +72,52 @@ void main() {
       await vm.load(); // a rebuild is not a second subscription
 
       expect(live.watches, 1);
-      expect(repo.reads, 1);
+      // two reads: the first paints the screen, the second closes the window
+      // between that read and the live confirmation, where a change written by
+      // the server reaches neither the snapshot nor the stream
+      expect(repo.reads, 2);
     },
   );
+
+  test('a change written while the screen connects still reaches it', () async {
+    // the nightly's shape: the order moves between the screen's first read and
+    // the stream being confirmed, so it is in neither the snapshot nor the
+    // stream. The read after the confirmation is what catches it.
+    final repo = _MovingRepository(
+      const OrderTrackingDetail(
+        displayId: 'MK-1',
+        vendorCount: 1,
+        itemCount: 2,
+        totalPiasters: 9500,
+        etaEn: 'about 25 min',
+        parts: [],
+        cancelWindowMin: 5,
+      ),
+    );
+    final live = _WritingLiveSource(() {
+      repo.detail = const OrderTrackingDetail(
+        displayId: 'MK-1',
+        vendorCount: 1,
+        itemCount: 2,
+        totalPiasters: 9500,
+        etaEn: 'about 12 min',
+        parts: [],
+        cancelWindowMin: 5,
+      );
+    });
+    final vm = OrderTrackingViewModel(repository: repo, live: live);
+    addTearDown(vm.dispose);
+
+    await vm.load();
+
+    expect(live.watches, 1);
+    expect(repo.reads, 2);
+    expect(
+      vm.detail?.etaEn,
+      'about 12 min',
+      reason: 'the change written during the connect must be on the screen',
+    );
+  });
 
   test('a change on the order refetches the tracking read', () async {
     final live = _FakeLiveSource();
@@ -82,12 +125,14 @@ void main() {
     final vm = OrderTrackingViewModel(repository: repo, live: live);
     addTearDown(vm.dispose);
     await vm.load();
-    expect(repo.reads, 1);
+    // the first read paints, the second closes the connect window
+    expect(repo.reads, 2);
 
     live.push();
     await Future<void>.delayed(Duration.zero);
 
-    expect(repo.reads, 2);
+    // one more read per change on the order, counted from where the load left it
+    expect(repo.reads, 3);
     expect(vm.detail!.displayId, '1042');
   });
 
@@ -165,4 +210,58 @@ class _RefusingLiveSource implements LiveOrderSource {
   @override
   Future<OrderLiveSubscription?> watchActiveOrder(void Function() onChange) =>
       throw StateError('realtime unavailable');
+}
+
+/// A repository whose tracking read answers from a value the test moves, so a
+/// change written while the screen is connecting shows up on the next read.
+class _MovingRepository implements OrdersRepository {
+  _MovingRepository(this.detail);
+
+  OrderTrackingDetail detail;
+  int reads = 0;
+
+  @override
+  ValueListenable<int> get revision => ValueNotifier<int>(0);
+
+  @override
+  Future<OrdersData> fetchOrders() async =>
+      const OrdersData(activeOrder: null, pastOrders: []);
+
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) async =>
+      const ActiveOrderSummary(
+        displayId: 'MK-1',
+        statusCode: 'placed',
+        vendorCount: 1,
+        itemCount: 2,
+        payment: PaymentMethod.cashOnDelivery,
+      );
+
+  @override
+  Future<void> cancelOrder() async {}
+
+  @override
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking() async {
+    reads++;
+    return detail;
+  }
+}
+
+/// A live source that writes the change inside the connect window: the order
+/// moves between the screen's first read and the confirmation, which is the
+/// window the nightly caught.
+class _WritingLiveSource implements LiveOrderSource {
+  _WritingLiveSource(this.write);
+
+  final void Function() write;
+  int watches = 0;
+
+  @override
+  Future<OrderLiveSubscription?> watchActiveOrder(
+    void Function() onChange,
+  ) async {
+    watches++;
+    write();
+    return _FakeSubscription(_FakeLiveSource());
+  }
 }
