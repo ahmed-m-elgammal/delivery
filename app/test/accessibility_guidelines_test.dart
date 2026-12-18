@@ -1,6 +1,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:catalog/catalog.dart';
+import 'package:catalog/src/presentation/widgets/dish_hit_tile.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:core/core.dart';
 import 'package:flutter/semantics.dart';
@@ -194,11 +195,25 @@ void main() {
           isEmpty,
           reason: 'these words are painted down with the closed card: $dimmed',
         );
-        expect(
-          find.byType(Opacity),
-          findsWidgets,
-          reason: 'the closed vendor still dims its photo',
-        );
+        // and the dim it should have kept, at the value it should have, on a
+        // closed shop's photo: "an Opacity exists" would pass on every tile
+        // whether or not anything was dimmed, so this reads the value.
+        final tiles = find.byType(DishHitTile);
+        var closed = 0;
+        for (var i = 0; i < tiles.evaluate().length; i++) {
+          // a closed vendor's tile carries no onTap: it cannot be ordered from
+          if (tester.widget<DishHitTile>(tiles.at(i)).onTap != null) continue;
+          closed++;
+          final dims = tester.widgetList<Opacity>(
+            find.descendant(of: tiles.at(i), matching: find.byType(Opacity)),
+          );
+          expect(
+            dims.map((slot) => slot.opacity).toSet(),
+            {AppOpacity.dimmed},
+            reason: 'the closed shop dims its photo, to the dim value',
+          );
+        }
+        expect(closed, greaterThan(0), reason: 'the fixture has a closed vendor');
         await expectLater(
           tester,
           meetsGuideline(androidTapTargetGuideline),
