@@ -47,6 +47,15 @@ abstract final class AppDuration {
   /// yet, so the loop never has to guess a number of its own.
   static const Duration riderLocationProbe = Duration(seconds: 30);
 
+  /// How long the customer's tracking screen waits for Realtime to confirm its
+  /// subscription before it carries on with the read it already has.
+  ///
+  /// The socket joining is not the backend listening: a change written in
+  /// between is delivered to nobody, so the screen reads once more when this
+  /// returns. The bound keeps a dead socket from holding the screen, which
+  /// already has its first read on display by then.
+  static const Duration liveConfirm = Duration(seconds: 5);
+
   /// A duration in whole seconds, for a number the server sent (the rider's
   /// location interval, 0176) rather than a token. Not a value: the caller's
   /// number is the value, and this only keeps `Duration(seconds:)` out of a

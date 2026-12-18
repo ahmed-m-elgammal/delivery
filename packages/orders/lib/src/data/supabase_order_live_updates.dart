@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/order_live_updates.dart';
@@ -17,11 +18,6 @@ class SupabaseOrderLiveUpdates implements OrderLiveUpdates {
       SupabaseOrderLiveUpdates(Supabase.instance.client);
 
   final SupabaseClient _client;
-
-  /// How long the customer's screen waits for the backend to confirm before it
-  /// carries on with its snapshot. Long enough for a slow phone, short enough
-  /// that a dead socket does not hold the read.
-  static const Duration _confirmTimeout = Duration(seconds: 5);
 
   @override
   Future<OrderLiveSubscription> watch({
@@ -66,7 +62,7 @@ class SupabaseOrderLiveUpdates implements OrderLiveUpdates {
       }
     });
     await confirmed.future.timeout(
-      _confirmTimeout,
+      AppDuration.liveConfirm,
       onTimeout: () {
         // an unconfirmed socket still delivers when it comes up; the read that
         // follows is the fallback, not a hang

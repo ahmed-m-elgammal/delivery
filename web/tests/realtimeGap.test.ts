@@ -187,7 +187,7 @@ test('an older read landing after the newer one cannot rewind the board', async 
   stop();
 });
 
-test('an event that arrives while two reads are open lands exactly once', async () => {
+test('an event that arrives while two reads are open is applied after both, once', async () => {
   stubDocument();
   const held: Array<(value: { data: unknown; error: unknown }) => void> = [];
   const { client, insert, subscribed } = clientWith((name) => {
@@ -198,50 +198,9 @@ test('an event that arrives while two reads are open lands exactly once', async 
     }
     return Promise.resolve({ data: rawCard('p9'), error: null });
   });
-  const upserted: string[] = [];
-  const stop = createSupabaseOrdersRepository(client).subscribe(
-    { vendorId: 'v1', branchId: 'b1' },
-    {
-      onConnectionChange: () => {},
-      onSnapshot: () => {},
-      onOrderUpserted: (o) => upserted.push(o.partId),
-      onOrderRemoved: () => {},
-    },
-  );
-  await flush();
-  subscribed();
-  await flush();
-  assert.equal(held.length, 2, 'both reads are open');
-  insert('p9');
-  await flush();
-  // the reconcile read answers first, then the paint read
-  held[1]({ data: board([]), error: null });
-  await flush();
-  held[0]({ data: board([]), error: null });
-  await flush();
-  await flush();
-  assert.deepEqual(upserted, ['p9'], 'the row lands once for both reads');
-  stop();
-});
-
-test('an event that lands during a later snapshot is applied after it, not under it', async () => {
-  stubDocument();
-  let release: (value: { data: unknown; error: unknown }) => void = () => {};
-  let reads = 0;
-  const { client, insert, subscribed } = clientWith((name) => {
-    if (name === 'vendor_board') {
-      reads++;
-      if (reads === 1) return Promise.resolve({ data: board(['p1']), error: null });
-      // the second read (the reconcile on SUBSCRIBED) is held open, so an event
-      // can land while it is in flight
-      return new Promise((resolve) => {
-        release = resolve;
-      });
-    }
-    return Promise.resolve({ data: rawCard('p2'), error: null });
-  });
-  // the order of what the board was told matters, not just what it ended with:
-  // an upsert applied before the older read lands would be overwritten by it
+  // the order of what the board was told is the property, not the count: an
+  // upsert applied before a read taken earlier is a row that read then wipes,
+  // which is the missed-order bug wearing a passing test
   const seen: string[] = [];
   const stop = createSupabaseOrdersRepository(client).subscribe(
     { vendorId: 'v1', branchId: 'b1' },
@@ -255,17 +214,68 @@ test('an event that lands during a later snapshot is applied after it, not under
   await flush();
   subscribed();
   await flush();
-  // p2 is written after the snapshot's moment but before its answer returns
-  insert('p2');
+  assert.equal(held.length, 2, 'both reads are open');
+  insert('p9');
   await flush();
-  assert.deepEqual(seen, ['snapshot'], 'nothing is applied while the read is in flight');
-  release({ data: board(['p1']), error: null });
+  assert.deepEqual(seen, [], 'nothing is applied while a read older than the event is open');
+  // the reconcile read answers first, then the paint read
+  held[1]({ data: board([]), error: null });
+  await flush();
+  held[0]({ data: board([]), error: null });
   await flush();
   await flush();
   assert.deepEqual(
     seen,
-    ['snapshot', 'snapshot', 'upsert:p2'],
-    'the event lands after the snapshot it raced, so the older read cannot hide it',
+    ['snapshot', 'upsert:p9'],
+    'the newer read paints and replays the held row; the older read is discarded '
+      + 'rather than repainting, so nothing can wipe it',
+  );
+  stop();
+});
+
+test('a reconnect reads again and the newer read still wins', async () => {
+  stubDocument();
+  let reads = 0;
+  const held: Array<(value: { data: unknown; error: unknown }) => void> = [];
+  const { client, subscribed } = clientWith((name) => {
+    if (name === 'vendor_board') {
+      reads++;
+      if (reads === 1) return Promise.resolve({ data: board(['p1']), error: null });
+      // every later read is held, so the test decides which finishes first
+      return new Promise((resolve) => {
+        held.push(resolve);
+      });
+    }
+    return Promise.resolve({ data: rawCard('p1'), error: null });
+  });
+  const painted: number[] = [];
+  const stop = createSupabaseOrdersRepository(client).subscribe(
+    { vendorId: 'v1', branchId: 'b1' },
+    {
+      onConnectionChange: () => {},
+      onSnapshot: (b) => painted.push(b.orders.length),
+      onOrderUpserted: () => {},
+      onOrderRemoved: () => {},
+    },
+  );
+  await flush();
+  // first confirmation, then the socket drops and comes back: the second
+  // confirmation reads again, as it must, and that read is the newest
+  subscribed();
+  await flush();
+  subscribed();
+  await flush();
+  assert.equal(held.length, 2, 'each confirmation reads once');
+  // the reconnect read answers first, the earlier one last
+  held[1]({ data: board(['p1', 'p2', 'p3']), error: null });
+  await flush();
+  held[0]({ data: board(['p1']), error: null });
+  await flush();
+  await flush();
+  assert.deepEqual(
+    painted,
+    [1, 3],
+    'the board keeps the reconnect read, and the older one does not rewind it',
   );
   stop();
 });

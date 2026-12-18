@@ -37,6 +37,10 @@ function failure(message: string): OrdersError {
  *
  * A card is identified by its part id. One order can have a part per vendor and
  * both parts carry the same order code, so nothing here keys by the code.
+ *
+ * A board showing cards while the connection still reads 'connecting' has
+ * painted from a read that has not been confirmed yet: that is the paint, not a
+ * live feed, and 'live' is what says the backend is listening.
  */
 export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRepository {
   async function fetchCard(partId: string): Promise<RawCard | null> {
