@@ -5,11 +5,11 @@ name: admin invite smoke
 # invites a fresh address from /admin/admins/, the role row lands, and the new
 # admin signs in and passes an admin-only call.
 #
-# It seeds the cycle test logins (tools/seed_cycle_test.sh, the same ones the
-# role smoke uses) and writes nothing else. The one password it sets is on the
-# login it just invited, because nobody can read an invite email here; that is
-# how the seed makes its own logins, and the script refuses any project but the
-# test one.
+# It does NOT run tools/seed_cycle_test.sh, and it must not: that script resets
+# the cycle logins' passwords on every run, so a smoke that called it would pull
+# them out from under anything else using them. It makes its own admin and probe
+# accounts instead, and writes nothing else. The one password it sets is on the
+# login it just invited, because nobody can read an invite email here.
 on:
   workflow_dispatch:
     inputs:
