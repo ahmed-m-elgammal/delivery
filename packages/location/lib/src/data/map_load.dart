@@ -40,17 +40,16 @@ class MapArchive {
   static Future<MapArchive> open(String url) async {
     final provider = await PmTilesVectorTileProvider.fromSource(url);
     final header = provider.archive.header;
-    final coverage = MapCoverage(
-      minLatitude: header.minPosition.latitude,
-      minLongitude: header.minPosition.longitude,
-      maxLatitude: header.maxPosition.latitude,
-      maxLongitude: header.maxPosition.longitude,
-    );
     return MapArchive(
       provider: provider,
       close: provider.archive.close,
       // a header that wrote no bounds is not a file that covers nothing
-      coverage: coverage.isEmpty ? null : coverage,
+      coverage: MapCoverage.fromHeader(
+        minLat: header.minPosition.latitude,
+        minLon: header.minPosition.longitude,
+        maxLat: header.maxPosition.latitude,
+        maxLon: header.maxPosition.longitude,
+      ),
     );
   }
 }

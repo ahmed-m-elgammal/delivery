@@ -33,18 +33,18 @@ Future<_Style> _styleOk(String language) async =>
 
 /// Arish, and a box around it: what the real archive covers.
 const _arish = MapCoverage(
-  minLatitude: 30.9,
-  minLongitude: 33.5,
-  maxLatitude: 31.3,
-  maxLongitude: 34.1,
+  minLat: 30.9,
+  minLon: 33.5,
+  maxLat: 31.3,
+  maxLon: 34.1,
 );
 
 /// Cairo: inside Egypt, outside this file.
 const _cairo = MapCoverage(
-  minLatitude: 29.9,
-  minLongitude: 31.1,
-  maxLatitude: 30.2,
-  maxLongitude: 31.5,
+  minLat: 29.9,
+  minLon: 31.1,
+  maxLat: 30.2,
+  maxLon: 31.5,
 );
 
 MapArchive _archive({MapCoverage? coverage = _arish}) =>

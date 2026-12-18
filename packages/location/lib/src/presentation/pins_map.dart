@@ -218,7 +218,7 @@ class _PinsMapState extends State<PinsMap> {
     final coverage = archive.coverage;
     if (coverage == null) return true;
     return widget.pins.every(
-      (pin) => coverage.covers(pin.latitude, pin.longitude),
+      (pin) => coverage.covers(lat: pin.latitude, lon: pin.longitude),
     );
   }
 
