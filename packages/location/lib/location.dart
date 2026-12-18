@@ -18,7 +18,6 @@ export 'src/data/map_tile_feed.dart';
 export 'src/data/map_endpoints.dart';
 export 'src/data/map_theme.dart';
 export 'src/domain/distanced.dart';
-export 'src/domain/map_coverage.dart';
 export 'src/domain/geo_distance.dart';
 export 'src/domain/pin_hit.dart';
 export 'src/domain/pin_tap.dart';
