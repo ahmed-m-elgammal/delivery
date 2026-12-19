@@ -1,0 +1,278 @@
+name: App flow video v2
+# The App Review demo: ninety seconds of the real customer app on an iOS
+# Simulator, home to order placed, with no system dialog, no debug ribbon and
+# no dead time at the head.
+#
+# How this differs from app-flow-video.yml, and why:
+#
+#  - The app is installed ONCE, and then only launched. `flutter test` installs
+#    the app immediately before it launches it, and that install is what takes
+#    the Simulator's notification answer with it, so the "Would Like to Send You
+#    Notifications" alert landed twenty seconds into every take. Here the
+#    answer is written after the install and before the first launch, and
+#    nothing installs again.
+#  - The take is the app's own entrypoint, so the app drives itself. No flutter
+#    tooling runs while the camera is rolling.
+#  - The camera starts when the app is settled on the home screen, and the app
+#    waits for the runner's go. The recording opens on the home: no Simulator
+#    home screen, no build, no dead time.
+#  - The flow is the customer's only. The rider leg (access code, shift, claim,
+#    three swipes) is not in the brief, and it was most of the fragility.
+#
+# One install, two launches, one mp4. tools/flow_video_take.sh is the driver and
+# runs on any Mac with a booted Simulator, not only here.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'take records the video; probe stops after the notification answer'
+        type: choice
+        options: [take, probe]
+        default: take
+
+permissions:
+  contents: read
+
+concurrency:
+  # per run, not per ref: a cancelled run's macOS job can linger, and it must
+  # not hold the next take behind it
+  group: app-flow-video-v2-${{ github.run_id }}
+  cancel-in-progress: false
+
+env:
+  CYCLE_TEST_OK: yes
+  DEMO_SUSPEND_CYCLE_VENDORS: no
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+  SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: seed the demo kitchen, its menu and the e2e logins
+        run: |
+          tools/seed_demo_menus.sh
+          tools/seed_order_e2e.sh
+
+      - name: prepare the take
+        id: take
+        run: tools/seed_flow_video.sh take
+
+      - name: hand the logins to the recording job
+        # Through a file, not job outputs: a masked value is redacted out of an
+        # output, and the seed masks every password it makes.
+        run: |
+          mkdir -p /tmp/flow-creds
+          {
+            echo "E2E_CUSTOMER_EMAIL=$E2E_CUSTOMER_EMAIL"
+            echo "E2E_CUSTOMER_PASSWORD=$E2E_CUSTOMER_PASSWORD"
+            echo "FLOW_SHOP_EN=$FLOW_SHOP_EN"
+          } > /tmp/flow-creds/flow.env
+          echo "wrote $(wc -l < /tmp/flow-creds/flow.env) lines for the recording job"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flow-creds
+          path: /tmp/flow-creds/flow.env
+          retention-days: 1
+
+  lint:
+    # A compile error in the take must cost three minutes on Linux, not forty
+    # on macOS. This is the only step that can catch it before the build.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+      - name: the take compiles
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos integration_test/video_take_test.dart
+
+  ios:
+    needs: [prepare, lint]
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+
+      - name: the menu photo gateway address
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OVERRIDE: ${{ vars.MENU_PHOTOS_URL }}
+        run: |
+          url="${OVERRIDE:-}"
+          if [ -z "$url" ]; then url=$(tools/cf_worker_url.sh marketak-menu-photos || true); fi
+          echo "MENU_PHOTO_BASE_URL=$url" >> "$GITHUB_ENV"
+          echo "item photos: ${url:-none}" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: flow-creds
+          path: /tmp/flow-creds
+
+      - name: read the logins
+        run: |
+          # Read it, do not source it: a shop name has a space in it and a
+          # sourced line would run the second word as a command.
+          get() { grep -m1 "^$1=" /tmp/flow-creds/flow.env | cut -d= -f2-; }
+          val="$(get E2E_CUSTOMER_PASSWORD)"
+          [ -n "$val" ] || { echo "::error::E2E_CUSTOMER_PASSWORD is empty"; exit 1; }
+          echo "::add-mask::$val"
+          cat /tmp/flow-creds/flow.env >> "$GITHUB_ENV"
+
+      - name: boot a fresh Simulator
+        # A device this run creates starts with no history: no leftover app, no
+        # leftover permission answers, no leftover shift.
+        run: |
+          RUNTIME=$(xcrun simctl list runtimes -j \
+            | jq -r '[.runtimes[] | select(.isAvailable and (.identifier | test("iOS")))] | last | .identifier')
+          TYPE=$(xcrun simctl list devicetypes -j \
+            | jq -r '[.devicetypes[] | select(.name == "iPhone 16 Pro")][0].identifier // empty')
+          if [ -z "$TYPE" ]; then
+            TYPE=$(xcrun simctl list devicetypes -j \
+              | jq -r '[.devicetypes[] | select(.name | test("^iPhone 1[6-9]"))][0].identifier')
+          fi
+          echo "runtime: $RUNTIME / type: $TYPE"
+          SIM=$(xcrun simctl create marketak-take "$TYPE" "$RUNTIME")
+          echo "simulator: $SIM"
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+
+      - name: cache the pub cache and the pods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            app/ios/Pods
+          key: ios-flow-v2-${{ hashFiles('app/pubspec.lock', 'app/ios/Podfile.lock') }}
+          restore-keys: |
+            ios-flow-v2-
+
+      - name: build the app, with the take as its entrypoint
+        # Not `flutter test`: this build is installed once and launched twice.
+        # The take is the entrypoint, so the app walks the flow by itself.
+        working-directory: app
+        timeout-minutes: 40
+        run: |
+          flutter pub get
+          flutter build ios --simulator --debug \
+            -t integration_test/video_take_test.dart \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="${{ vars.GOOGLE_WEB_CLIENT_ID }}" \
+            --dart-define=MAP_TILES_URL="${{ vars.MAP_TILES_URL }}" \
+            --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
+            --dart-define=ADDRESS_AUTOFILL=false \
+            --dart-define=E2E_CUSTOMER_EMAIL="$E2E_CUSTOMER_EMAIL" \
+            --dart-define=E2E_CUSTOMER_PASSWORD="$E2E_CUSTOMER_PASSWORD" \
+            --dart-define=E2E_SHOP_NAME="$FLOW_SHOP_EN"
+
+      - name: the binary is built for the Simulator
+        run: |
+          APP=app/build/ios/iphonesimulator/Runner.app
+          vtool -show-build "$APP/Runner" | tee vtool.txt
+          grep -q "platform IOSSIMULATOR" vtool.txt
+
+      - name: record the take
+        id: take
+        working-directory: .
+        timeout-minutes: 25
+        run: |
+          set +e
+          SIM="$SIM" BUNDLE=com.jaylak.mobile OUT=/tmp/take-raw.mp4 LOG=/tmp/app.log \
+            tools/flow_video_take.sh
+          STATUS=$?
+          echo "driver exit: $STATUS"
+          ls -l /tmp/take-raw.mp4 /tmp/app.log 2>&1 | tee /tmp/files.txt
+          exit $STATUS
+
+      - name: trim, normalise and read the take back
+        if: always()
+        run: |
+          mkdir -p /tmp/frames
+          RAW=/tmp/take-raw.mp4
+          if [ ! -s "$RAW" ]; then
+            echo "::error::no recording was produced"
+            exit 1
+          fi
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,codec_name,r_frame_rate \
+            -of json "$RAW" | tee /tmp/probe-raw.json
+          # one clean encode: h264, yuv420p, faststart, no audio track
+          ffmpeg -y -loglevel error -i "$RAW" \
+            -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p \
+            -movflags +faststart -an /tmp/take.mp4
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/take.mp4)
+          echo "final duration: ${DUR}s"
+          {
+            echo "### the take"
+            echo ""
+            echo "- duration: ${DUR}s"
+            echo "- file: $(du -h /tmp/take.mp4 | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # frames a person can look at: the head, every screen, and the tail
+          for t in 0 0.4 1 3 8 12 16 22 28 34 40 46 52 58 64 70 76 82 88; do
+            ffmpeg -y -loglevel error -ss "$t" -i /tmp/take.mp4 -frames:v 1 \
+              "/tmp/frames/f-$(printf '%05.1f' "$t").png" 2>/dev/null || true
+          done
+          ffmpeg -y -loglevel error -sseof -0.6 -i /tmp/take.mp4 -frames:v 1 /tmp/frames/f-last.png || true
+          ls -l /tmp/frames | head -30
+          awk -v d="$DUR" 'BEGIN { if (d < 80 || d > 100) { print "::warning::the take is " d "s, not the ninety seconds the brief asks for" } }'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flow-video-v2
+          path: |
+            /tmp/take.mp4
+            /tmp/take-raw.mp4
+            /tmp/frames
+            /tmp/probe-raw.json
+            /tmp/app.log
+            /tmp/files.txt
+          retention-days: 14
+          if-no-files-found: warn
+
+  cleanup:
+    needs: [prepare, ios]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: put the take's changes back
+        if: always()
+        run: tools/seed_flow_video.sh restore
+      - name: remove the order this take placed
+        if: always()
+        run: tools/cleanup_order_e2e.sh

@@ -1,0 +1,356 @@
+// The App Review demo take: the real customer app, walking home -> shop ->
+// menu -> add to basket -> basket -> checkout -> order placed at human pace.
+//
+// This file is built as the app's ENTRYPOINT and launched by simctl:
+//
+//   flutter build ios --simulator --debug -t integration_test/video_take_test.dart
+//   xcrun simctl install  <sim> build/ios/iphonesimulator/Runner.app
+//   xcrun simctl launch   <sim> com.jaylak.mobile
+//
+// Nothing here is run by `flutter test`, because that command reinstalls the app
+// immediately before launching it, and the install is what takes the
+// Simulator's notification answer with it. One install, then launches.
+//
+// It runs twice against that one install, and decides which run it is from the
+// session on the device:
+//
+//   launch 1, no session: sign the seeded customer in, leave the session on the
+//     device, write `warm.done`, stop. Off camera, no UI to film.
+//   launch 2, session: settle the home, write `ready`, wait for the runner's
+//     `go`, walk the flow, write `done`.
+//
+// The runner starts the screen recorder between `ready` and `go`, so the
+// recording opens on the settled home and carries no dead time at the head.
+import 'dart:io';
+
+import 'package:cart/cart.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
+import 'package:catalog/catalog.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:mobile/features/profile/profile_wiring.dart' show appLocale;
+import 'package:mobile/features/rider/rider_wiring.dart' show riderSide;
+import 'package:mobile/main.dart' as app;
+import 'package:rider/rider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// The words on screen right now, so a stuck run says what it saw.
+String visibleText(WidgetTester tester) {
+  final out = <String>[];
+  for (final element in find.byType(Text).evaluate()) {
+    final widget = element.widget as Text;
+    final text = widget.data ?? widget.textSpan?.toPlainText();
+    if (text != null && text.trim().isNotEmpty) out.add(text.trim());
+  }
+  return out.join(' | ');
+}
+
+void say(String message) {
+  // The job reads this log to know how far a take got.
+  // ignore: avoid_print
+  print('VIDEO: $message');
+}
+
+/// The shop the take orders from; the job seeds it and passes its name.
+const shopName = String.fromEnvironment('E2E_SHOP_NAME', defaultValue: 'Nour Kitchen');
+
+/// Pumps until [finder] matches, or fails with what was on screen.
+Future<void> waitFor(
+  WidgetTester tester,
+  Finder finder, {
+  String what = 'widget',
+  Duration timeout = const Duration(seconds: 45),
+}) async {
+  final end = DateTime.now().add(timeout);
+  while (DateTime.now().isBefore(end)) {
+    if (finder.evaluate().isNotEmpty) {
+      say('saw $what');
+      return;
+    }
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+  say('TIMEOUT waiting for $what; screen said: ${visibleText(tester)}');
+  fail('timed out waiting for $what');
+}
+
+Future<void> tapFinder(WidgetTester tester, Finder finder, {String what = 'widget'}) async {
+  await waitFor(tester, finder, what: what);
+  await tester.ensureVisible(finder.first);
+  await tester.pump(const Duration(milliseconds: 200));
+  await tester.tap(finder.first, warnIfMissed: false);
+  await hold(tester, 700);
+}
+
+Future<void> tapText(WidgetTester tester, String text, {String? what}) =>
+    tapFinder(tester, find.text(text), what: what ?? '"$text"');
+
+/// The runner hands these over in the app's own tmp directory: it is the one
+/// place both the app and the job can reach, so the handshake needs no log
+/// scraping and no fixed sleep.
+File _markerFile(String name) =>
+    File('${Directory.systemTemp.path}/$name');
+
+Future<void> mark(String name, [String body = '']) async {
+  try {
+    await _markerFile(name).writeAsString(body);
+  } on Object catch (e) {
+    say('could not write marker $name: $e');
+  }
+}
+
+bool hasMarker(String name) => _markerFile(name).existsSync();
+
+/// Waits for a marker the runner writes, or gives up and says so.
+Future<bool> waitForMarker(
+  String name, {
+  Duration timeout = const Duration(seconds: 120),
+}) async {
+  final end = DateTime.now().add(timeout);
+  while (DateTime.now().isBefore(end)) {
+    if (hasMarker(name)) return true;
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+  }
+  say('TIMEOUT waiting for the runner to write $name');
+  return false;
+}
+
+/// Real elapsed time, not pumped frames: the video is watched by a person, so
+/// a screen has to be on it for as long as it looks like it is.
+Future<void> hold(WidgetTester tester, int ms) async {
+  final end = DateTime.now().add(Duration(milliseconds: ms));
+  while (DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Future<void> step(WidgetTester tester, String name, int holdMs) async {
+  say('step: $name');
+  await mark('step', name);
+  await hold(tester, holdMs);
+}
+
+/// Signs the seeded customer in and leaves the session on the device. This is
+/// the one leg that cannot be filmed (the app's only ways in are Google and
+/// Apple, and Google leaves for the system browser), so it happens before the
+/// camera and the next launch opens already signed in.
+Future<void> warmUp(WidgetTester tester) async {
+  const email = String.fromEnvironment('E2E_CUSTOMER_EMAIL');
+  const password = String.fromEnvironment('E2E_CUSTOMER_PASSWORD');
+  expect(email, isNotEmpty, reason: 'the job passes the seeded customer');
+  expect(password, isNotEmpty, reason: 'the job passes the seeded password');
+
+  app.main();
+  // the login screen is up once a button renders, which means main() got as
+  // far as starting the Supabase client
+  final button = find.byType(FilledButton);
+  for (var i = 0; i < 120; i++) {
+    if (button.evaluate().isNotEmpty) break;
+    await hold(tester, 250);
+  }
+  say('login screen up: ${visibleText(tester)}');
+
+  await Supabase.instance.client.auth.signInWithPassword(
+    email: email,
+    password: password,
+  );
+  final session = Supabase.instance.client.auth.currentSession;
+  expect(session, isNotNull, reason: 'the password grant must leave a session');
+  say('signed in as ${session!.user.email}');
+  // let the client write the session to the device before the process ends
+  await hold(tester, 6000);
+  await mark('warm.done', session.user.email ?? '');
+  say('warm-up done');
+}
+
+/// The take. Everything before the first frame of the video is setup: the
+/// recording starts once the home is settled and this run says `ready`.
+Future<void> take(WidgetTester tester) async {
+  app.main();
+  appLocale.value = const Locale('en');
+
+  // A restored session can come back on the rider side; this is the customer's
+  // take, so put the app back on the customer side first.
+  for (var i = 0; i < 40; i++) {
+    if (find.byType(RiderHomeScreen).evaluate().isNotEmpty) {
+      say('opened on the rider side; switching to the customer');
+      await riderSide.choose(RiderSide.customer);
+      break;
+    }
+    if (find.byType(HomeScreen).evaluate().isNotEmpty) break;
+    await hold(tester, 250);
+  }
+  await waitFor(
+    tester,
+    find.byType(HomeScreen),
+    what: 'customer home (signed in)',
+    timeout: const Duration(seconds: 120),
+  );
+  say(
+    'session on this device: '
+    '${Supabase.instance.client.auth.currentSession?.user.email ?? "none"}',
+  );
+
+  final context = tester.element(find.byType(HomeScreen));
+  final catalog = CatalogLocalizations.of(context);
+  final cartL10n = CartLocalizations.of(context);
+
+  // The offer sheet can cover the home on restore. It closes with one word and
+  // is closed before the camera; the push explanation is NOT answered here,
+  // because answering it would raise the system prompt on camera. It only
+  // appears when the Simulator's notification answer is missing, which is a
+  // fault this run reports rather than works around.
+  for (var i = 0; i < 6; i++) {
+    final close = find.text(catalog.offerClose);
+    if (close.evaluate().isEmpty) break;
+    await tester.tap(close.last, warnIfMissed: false);
+    await hold(tester, 1200);
+    say('closed an overlay; screen: ${visibleText(tester)}');
+  }
+  if (find.text('Continue').evaluate().isNotEmpty) {
+    say('WARNING: the push explanation is up, so the Simulator has no '
+        'notification answer: the system prompt will land on camera');
+    await mark('warn', 'push sheet up: notification answer missing');
+  }
+  await tapText(tester, catalog.navHome, what: 'the Home tab');
+  await hold(tester, 1500);
+  await waitFor(
+    tester,
+    find.text(shopName),
+    what: 'the shop on the home',
+    timeout: const Duration(seconds: 40),
+  );
+
+  // Everything from here is on camera. Say we are ready, then wait for the
+  // runner to start the recorder.
+  await mark('ready');
+  say('ready; waiting for the camera');
+  if (!await waitForMarker('go', timeout: const Duration(seconds: 120))) {
+    await mark('fail', 'no go from the runner');
+    fail('the runner never said go');
+  }
+  say('camera rolling');
+
+  // ---- home -------------------------------------------------------------
+  await step(tester, 'home', 6000);
+  // a short scroll of the home, so the shelves move like a person's thumb
+  await tester.dragFrom(const Offset(200, 620), const Offset(0, -260));
+  await step(tester, 'home scroll', 4000);
+  await tester.dragFrom(const Offset(200, 400), const Offset(0, 260));
+  await step(tester, 'home back', 2500);
+
+  // ---- the shop ---------------------------------------------------------
+  // Tap the card, not the word, and hit it by coordinates: the shop sits in a
+  // horizontal shelf and a widget tap can land off its own hit box.
+  Finder cardFor(Finder of) => find.ancestor(
+    of: of,
+    matching: find.byWidgetPredicate(
+      (w) => w.runtimeType.toString() == 'VendorCard',
+    ),
+  );
+  var opened = false;
+  for (final entry in <String, Finder>{
+    'the last card (the vertical list)': cardFor(find.text(shopName).last),
+    'the first card (the shelf)': cardFor(find.text(shopName).first),
+    'the last word': find.text(shopName).last,
+  }.entries) {
+    if (entry.value.evaluate().isEmpty) continue;
+    say('trying to open the shop: ${entry.key}');
+    await tester.ensureVisible(entry.value);
+    await hold(tester, 500);
+    await tester.tapAt(tester.getRect(entry.value).center);
+    await hold(tester, 2500);
+    opened = find.byType(VendorScreen).evaluate().isNotEmpty;
+    say('${entry.key} opened: $opened');
+    if (opened) break;
+  }
+  if (!opened) {
+    say('could not open the shop; screen: ${visibleText(tester)}');
+    await mark('fail', 'shop did not open');
+    fail('could not open the shop');
+  }
+  await waitFor(
+    tester,
+    find.byType(VendorScreen),
+    what: 'the menu',
+    timeout: const Duration(seconds: 30),
+  );
+
+  // ---- the menu ---------------------------------------------------------
+  await step(tester, 'menu', 5000);
+  await tester.dragFrom(const Offset(200, 620), const Offset(0, -320));
+  await step(tester, 'menu scroll 1', 4500);
+  await tester.dragFrom(const Offset(200, 620), const Offset(0, -320));
+  await step(tester, 'menu scroll 2', 4500);
+
+  // ---- a dish in the basket --------------------------------------------
+  final add = find.byKey(const ValueKey('add'));
+  await waitFor(tester, add, what: 'an add button');
+  await tester.ensureVisible(add.first);
+  await hold(tester, 800);
+  await tester.tapAt(tester.getCenter(add.first));
+  await step(tester, 'added a dish', 3000);
+  await tester.dragFrom(const Offset(200, 620), const Offset(0, -260));
+  await step(tester, 'menu scroll 3', 3000);
+  final addAgain = find.byKey(const ValueKey('add'));
+  if (addAgain.evaluate().isNotEmpty) {
+    await tester.ensureVisible(addAgain.first);
+    await hold(tester, 800);
+    await tester.tapAt(tester.getCenter(addAgain.first));
+    await step(tester, 'added a second dish', 3500);
+  }
+
+  // ---- the basket -------------------------------------------------------
+  await tapFinder(tester, find.byType(AppCartButton), what: 'the basket');
+  await waitFor(tester, find.byType(CartScreen), what: 'the basket screen');
+  await step(tester, 'basket', 8000);
+  await tester.dragFrom(const Offset(200, 620), const Offset(0, -240));
+  await step(tester, 'basket scroll', 4000);
+  await tester.dragFrom(const Offset(200, 400), const Offset(0, 240));
+  await step(tester, 'basket back', 3000);
+
+  // ---- place it ---------------------------------------------------------
+  await tapFinder(
+    tester,
+    find.textContaining(cartL10n.placeOrderPlain),
+    what: 'Place order',
+  );
+  await waitFor(
+    tester,
+    find.textContaining(cartL10n.orderPlacedTitle.replaceAll('!', '')),
+    what: 'the placed state',
+    timeout: const Duration(seconds: 60),
+  );
+  await step(tester, 'order placed', 14000);
+
+  say('finished: ${visibleText(tester)}');
+  await mark('done');
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  // The debug ribbon is drawn by MaterialApp in a debug build, and a Simulator
+  // build is always a debug build (flutter only builds debug for the
+  // Simulator). This is the same switch `flutter run` flips when it takes a
+  // screenshot; set before the app builds its first frame, it keeps the ribbon
+  // out of every frame of the video. Nothing in the app is changed.
+  WidgetsApp.debugAllowBannerOverride = false;
+
+  // Which run this is, decided without touching Supabase (it is not up until
+  // main() runs): the warm-up leaves this marker behind, and the runner keeps
+  // it across the relaunch.
+  final warmed = hasMarker('warm.done');
+  testWidgets(warmed ? 'the take' : 'the warm-up', (tester) async {
+    try {
+      if (warmed) {
+        await take(tester);
+      } else {
+        await warmUp(tester);
+      }
+    } on Object catch (e) {
+      await mark('fail', '$e');
+      rethrow;
+    }
+  });
+}
