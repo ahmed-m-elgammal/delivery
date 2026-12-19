@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider/rider.dart';
 
@@ -33,17 +34,46 @@ class _Store implements RiderSideStore {
   }
 }
 
+/// A notifier that says how many listeners it holds, so a missed removal on
+/// dispose is visible instead of silent. The real one is process-global, which
+/// makes a leak here outlive every gate that ever listened to it.
+class _CountingNotifier implements ValueListenable<bool> {
+  @override
+  bool value = false;
+  int listeners = 0;
+  final _inner = ValueNotifier<bool>(false);
+
+  @override
+  void addListener(VoidCallback listener) {
+    listeners++;
+    _inner.addListener(listener);
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    listeners--;
+    _inner.removeListener(listener);
+  }
+
+  void set(bool next) {
+    value = next;
+    _inner.value = next;
+  }
+}
+
 void main() {
   RoleGateViewModel gate(
     RiderAccessRepository? access, {
     bool guest = false,
     bool fresh = false,
     RiderSideChoice? side,
+    ValueListenable<bool>? roleUpdates,
   }) => RoleGateViewModel(
     access: access,
     isGuest: guest,
     fresh: fresh,
     side: side,
+    roleUpdates: roleUpdates,
   );
 
   RiderSideChoice side(RiderSide? saved, [_Store? store]) => RiderSideChoice(
@@ -217,5 +247,76 @@ void main() {
     final vm = gate(null);
     await vm.resolve();
     expect(vm.destination, RoleGateDestination.customer);
+  });
+
+  test('a role update after the read opens the rider side without moving the '
+      'home', () async {
+    final approved = _CountingNotifier();
+    final vm = gate(
+      _Access(() async => RiderAccess.notRider),
+      side: side(RiderSide.rider),
+      roleUpdates: approved,
+    );
+    await vm.resolve();
+    expect(vm.destination, RoleGateDestination.customer);
+    expect(vm.isApproved, isFalse);
+
+    approved.set(true);
+    expect(vm.isApproved, isTrue);
+    // the home stays where it is: the row is still the only way across
+    expect(vm.destination, RoleGateDestination.customer);
+  });
+
+  test('a guest is never moved by a role update', () async {
+    final approved = _CountingNotifier();
+    final vm = gate(
+      _Access(() async => RiderAccess.approved),
+      guest: true,
+      side: side(RiderSide.rider),
+      roleUpdates: approved,
+    );
+    await vm.resolve();
+    approved.set(true);
+    expect(vm.isApproved, isFalse);
+    expect(vm.destination, RoleGateDestination.customer);
+  });
+
+  test('a build with no role source is never moved by a role update', () async {
+    final approved = _CountingNotifier();
+    final vm = gate(null, side: side(RiderSide.rider), roleUpdates: approved);
+    await vm.resolve();
+    approved.set(true);
+    expect(vm.isApproved, isFalse);
+    expect(vm.destination, RoleGateDestination.customer);
+  });
+
+  test('a false role update does not take the rider side away: the latch is '
+      'one-way on purpose', () async {
+    final approved = _CountingNotifier();
+    final vm = gate(
+      _Access(() async => RiderAccess.approved),
+      side: side(RiderSide.rider),
+      roleUpdates: approved,
+    );
+    await vm.resolve();
+    expect(vm.destination, RoleGateDestination.rider);
+
+    approved.set(false);
+    expect(vm.isApproved, isTrue);
+    expect(vm.destination, RoleGateDestination.rider);
+  });
+
+  test('the role listener is removed when the gate is disposed', () async {
+    final approved = _CountingNotifier();
+    final vm = gate(
+      _Access(() async => RiderAccess.notRider),
+      roleUpdates: approved,
+    );
+    await vm.resolve();
+    expect(approved.listeners, 1);
+    vm.dispose();
+    expect(approved.listeners, 0);
+    // and a late answer after dispose is harmless
+    approved.set(true);
   });
 }

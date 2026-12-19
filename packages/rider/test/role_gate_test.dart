@@ -84,15 +84,48 @@ void main() {
     await t.pump();
     expect(find.text('customer home'), findsOneWidget);
 
-    // the code is redeemed: the request row sets the notifier the gate reads
+    // the code is redeemed: the request row sets the notifier the gate reads.
+    // The gate follows it, and nothing moves on its own: the home it is on stays
+    // and the rider home is not built behind the customer's back.
     approved.value = true;
     await t.pump();
+    await t.pump();
+    expect(find.text('customer home'), findsOneWidget);
+    expect(find.text('rider home'), findsNothing);
+    expect(built, isNot(contains('rider')));
 
     // the row's tap
     await side.choose(RiderSide.rider);
     await t.pump();
     await t.pump();
     expect(find.text('rider home'), findsOneWidget);
+  });
+
+  testWidgets('a customer whose role was never updated is still refused at the '
+      'rider side', (t) async {
+    // The guard in _onSideChanged: choosing the rider side is not enough, the
+    // gate has to have been told the account is a rider.
+    final built = <String>[];
+    final approved = ValueNotifier<bool>(false);
+    addTearDown(approved.dispose);
+    final side = RiderSideChoice(store: _Store(null), userId: () => 'user-1');
+    await t.pumpWidget(
+      _app(
+        _Access(() async => RiderAccess.notRider),
+        side: side,
+        roleUpdates: approved,
+        built: built,
+      ),
+    );
+    await t.pump();
+    await t.pump();
+    expect(find.text('customer home'), findsOneWidget);
+
+    await side.choose(RiderSide.rider);
+    await t.pump();
+    await t.pump();
+    expect(find.text('customer home'), findsOneWidget);
+    expect(find.text('rider home'), findsNothing);
   });
 
   testWidgets('a customer approved while the app was away stays on the customer '

@@ -22,10 +22,10 @@ class RoleGateViewModel extends ChangeNotifier {
     required this._isGuest,
     required this._fresh,
     this._side,
-    this.roleUpdates,
+    this._roleUpdates,
   }) {
     _side?.addListener(_onSideChanged);
-    roleUpdates?.addListener(_onRoleUpdate);
+    _roleUpdates?.addListener(_onRoleUpdate);
   }
 
   final RiderAccessRepository? _access;
@@ -42,7 +42,7 @@ class RoleGateViewModel extends ChangeNotifier {
   /// and then holds that answer, which is right for a launch and wrong for a
   /// code redeemed while the app is open: the profile's row appears and the tap
   /// behind it is refused. Whoever learns the new answer tells this notifier.
-  final ValueListenable<bool>? roleUpdates;
+  final ValueListenable<bool>? _roleUpdates;
 
   /// The last answer from the role read. The side choice can only move an
   /// approved rider; a customer's tap cannot reach it, and a stale one cannot
@@ -61,16 +61,28 @@ class RoleGateViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _side?.removeListener(_onSideChanged);
-    roleUpdates?.removeListener(_onRoleUpdate);
+    _roleUpdates?.removeListener(_onRoleUpdate);
     super.dispose();
   }
 
-  /// A role answer that arrived after the gate resolved. Only a yes is taken,
-  /// and the home does not move: the customer side can now offer the rider row,
-  /// and the row's tap can cross, which is exactly what the recheck on resume
-  /// already did one frame too late.
+  /// A role answer that arrived after the gate resolved. The home does not
+  /// move: the customer side can now offer the rider row, and the row's tap can
+  /// cross, which is what the recheck on resume already did one frame too late.
+  ///
+  /// A guest and a build with no role source are ignored outright. Neither has a
+  /// role to update, and a guest must never reach the rider home whatever a
+  /// notifier says.
+  ///
+  /// Only a yes is taken, and that one-way latch is deliberate, not an
+  /// oversight. A false on this notifier means "not known to be a rider": it is
+  /// also the value the customer side writes when it has nothing new to say, and
+  /// taking it would move a rider off the rider home in the middle of a shift
+  /// the first time anything wrote false. Revocation is handled where it can be
+  /// handled safely: the server refuses every rider call (0084), and the recheck
+  /// on resume is the only thing allowed to reconsider the answer.
   void _onRoleUpdate() {
-    if (roleUpdates?.value != true || _approved) return;
+    if (_isGuest || _access == null) return;
+    if (_roleUpdates?.value != true || _approved) return;
     _approved = true;
     _notify();
   }
