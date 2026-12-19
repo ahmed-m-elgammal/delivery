@@ -81,11 +81,12 @@ class RoleGateViewModel extends ChangeNotifier {
   /// the exact path the value check closes.
   ///
   /// The cost of the one-way latch, stated plainly: a rider whose role is
-  /// revoked while the app is open keeps the rider home, with every call refused
-  /// by the server (0084) and no explanation, until they sign out or relaunch.
-  /// recheck() cannot correct it either, because it returns immediately once
-  /// approved is true. That is the trade this fix accepts; changing it is a
-  /// separate decision for Ali, not something this comment hides.
+  /// revoked while the app is open is not moved off the rider home by this path.
+  /// They are not left guessing either. The rider home polls every thirty
+  /// seconds, the server answers not_a_rider, and the home renders
+  /// RiderNotARiderState: "Your rider access is off", a reason, Contact support
+  /// and Sign out (rider_home_screen.dart:196). Whether the app should also move
+  /// them on its own is the product question this change leaves alone.
   void _onRoleUpdate() {
     if (_isGuest || _access == null) return;
     if (_roleUpdates?.value != true || _approved) return;
@@ -120,9 +121,11 @@ class RoleGateViewModel extends ChangeNotifier {
   ///
   /// The role is read again only while the account is not a confirmed rider: for
   /// one that is, the answer cannot change anything on this screen, so it is not
-  /// asked for. That is why a rider is not moved away when the role is revoked
-  /// mid-shift: it only shows as an empty home and the server refuses every
-  /// call, and no answer arrives here to act on. A failed read changes nothing.
+  /// asked for. A revoked rider is therefore not moved off the rider home here;
+  /// what they get instead is the rider home's own refusal state, because every
+  /// rider call answers not_a_rider and the home polls for it
+  /// (RiderNotARiderState, rider_home_screen.dart:196). A failed read changes
+  /// nothing.
   Future<void> recheck() async {
     final access = _access;
     if (_isGuest || access == null || _approved) return;

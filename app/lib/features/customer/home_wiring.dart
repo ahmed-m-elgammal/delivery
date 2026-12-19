@@ -250,8 +250,10 @@ Widget customerHome(
         openPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
         riderSelfSignup: riderSelfSignup,
         onSignedOut: () {
-          // the next person to sign in must not find this cart
+          // the next person to sign in must not find this cart, or this
+          // account's role answer
           w.cart.clear();
+          clearRiderRole();
           Navigator.of(homeContext).pushAndRemoveUntil(
             AppPageRoute<void>(builder: (_) => w.login()),
             (_) => false,
