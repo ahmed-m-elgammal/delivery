@@ -348,7 +348,7 @@ Future<void> take(WidgetTester tester) async {
   // ---- the basket -------------------------------------------------------
   await tapFinder(tester, find.byType(AppCartButton), what: 'the basket');
   await waitFor(tester, find.byType(CartScreen), what: 'the basket screen');
-  await step(tester, 'basket', 9500);
+  await step(tester, 'basket', 10500);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -240));
   await step(tester, 'basket scroll', 4500);
   await tester.dragFrom(const Offset(200, 400), const Offset(0, 240));
@@ -366,7 +366,7 @@ Future<void> take(WidgetTester tester) async {
     what: 'the placed state',
     timeout: const Duration(seconds: 60),
   );
-  await step(tester, 'order placed', 17000);
+  await step(tester, 'order placed', 19500);
 
   say('finished: ${visibleText(tester)}');
   await mark('done');
