@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:mobile/features/profile/profile_wiring.dart' show appLocale;
+import 'package:mobile/features/rider/rider_wiring.dart' show riderSide;
 import 'package:mobile/main.dart' as app;
 import 'package:rider/rider.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -40,6 +41,19 @@ void main() {
     if (_locale == 'ar') {
       appLocale.value = const Locale('ar');
       say('locale forced to Arabic');
+    }
+
+    // A restored session keeps the side it was on, and the English take ended
+    // on the rider home, so this run can open there. This take is the
+    // customer's: go back to the customer side before anything else.
+    for (var i = 0; i < 40; i++) {
+      if (find.byType(RiderHomeScreen).evaluate().isNotEmpty) {
+        say('opened on the rider side; switching to the customer');
+        await riderSide.choose(RiderSide.customer);
+        break;
+      }
+      if (find.byType(HomeScreen).evaluate().isNotEmpty) break;
+      await tester.pump(const Duration(milliseconds: 500));
     }
 
     await waitFor(
@@ -205,7 +219,20 @@ void main() {
       what: 'the Rider mode row',
       timeout: const Duration(seconds: 40),
     );
-    await tapText(tester, riderL10n.riderModeLabel, what: 'Rider mode');
+    await tapRow(tester, riderL10n.riderModeLabel, what: 'Rider mode');
+    for (var i = 0;
+        i < 20 && find.byType(RiderHomeScreen).evaluate().isEmpty;
+        i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    if (find.byType(RiderHomeScreen).evaluate().isEmpty) {
+      // The row and this are the same call; saying it here keeps the take
+      // going when the tap lands on the screen above the row.
+      say('the Rider mode tap did not switch; screen said: '
+          '${visibleText(tester)}');
+      await riderSide.choose(RiderSide.rider);
+      await tester.pump(const Duration(milliseconds: 900));
+    }
     await waitFor(tester, find.byType(RiderHomeScreen), what: 'the rider home');
     await beat(tester, 2600);
     say('rider home: ${visibleText(tester)}');

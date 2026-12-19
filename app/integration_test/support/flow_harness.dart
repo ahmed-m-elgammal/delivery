@@ -65,6 +65,28 @@ Future<void> tapFinder(WidgetTester tester, Finder finder, {String what = 'widge
 Future<void> tapText(WidgetTester tester, String text, {String? what}) =>
     tapFinder(tester, find.text(text), what: what ?? '"$text"');
 
+/// Taps a row by its label, and says which copy it hit.
+///
+/// A route the take has moved past stays in the widget tree, so a label can
+/// have two matches: one on the screen, one under it. The last copy is the one
+/// built most recently, which is the one on top, and its centre is where the
+/// finger goes. Tapping the finder instead lets the covering screen swallow it
+/// with nothing in the log to say so.
+Future<void> tapRow(WidgetTester tester, String label, {String? what}) async {
+  final all = find.text(label);
+  await waitFor(tester, all, what: what ?? '"$label"');
+  final live = all.hitTestable();
+  say('"$label": ${all.evaluate().length} in the tree, '
+      '${live.evaluate().length} on screen');
+  await tester.ensureVisible(all.last);
+  await tester.pump(const Duration(milliseconds: 300));
+  final target = live.evaluate().isNotEmpty ? live.last : all.last;
+  final centre = tester.getCenter(target);
+  say('tapping "$label" at $centre');
+  await tester.tapAt(centre);
+  await beat(tester, 900);
+}
+
 /// Signs in over the auth API and returns the access token. The kitchen leg is
 /// not on screen: it accepts and readies the order the way its dashboard would,
 /// so the video needs no browser.

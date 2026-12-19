@@ -244,7 +244,7 @@ jobs:
         if: inputs.mode == 'recon'
         working-directory: app
         run: |
-          flutter test integration_test/flow_recon_test.dart -d "$SIM" \
+          flutter test integration_test/flow_recon_test.dart -d "$SIM" --no-uninstall \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="${{ vars.GOOGLE_WEB_CLIENT_ID }}" \
@@ -268,7 +268,10 @@ jobs:
           xcrun simctl io "$SIM" recordVideo --codec=h264 --force /tmp/clip-2-en.mp4 &
           REC=$!
           sleep 2
-          flutter test integration_test/customer_rider_flow_test.dart -d "$SIM" \
+          # --no-uninstall: the tool removes the app when a test ends, and the
+          # session goes with it. The next take (Arabic) and the recon need the
+          # app and its storage still on the device.
+          flutter test integration_test/customer_rider_flow_test.dart -d "$SIM" --no-uninstall \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="${{ vars.GOOGLE_WEB_CLIENT_ID }}" \
@@ -292,7 +295,7 @@ jobs:
         if: always() && steps.clip2.outcome == 'failure'
         working-directory: app
         run: |
-          flutter test integration_test/flow_recon_test.dart -d "$SIM" \
+          flutter test integration_test/flow_recon_test.dart -d "$SIM" --no-uninstall \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="${{ vars.GOOGLE_WEB_CLIENT_ID }}" \
@@ -320,7 +323,10 @@ jobs:
           xcrun simctl io "$SIM" recordVideo --codec=h264 --force /tmp/clip-2-ar.mp4 &
           REC=$!
           sleep 2
-          flutter test integration_test/customer_rider_flow_test.dart -d "$SIM" \
+          # --no-uninstall: the tool removes the app when a test ends, and the
+          # session goes with it. The next take (Arabic) and the recon need the
+          # app and its storage still on the device.
+          flutter test integration_test/customer_rider_flow_test.dart -d "$SIM" --no-uninstall \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="${{ vars.GOOGLE_WEB_CLIENT_ID }}" \
