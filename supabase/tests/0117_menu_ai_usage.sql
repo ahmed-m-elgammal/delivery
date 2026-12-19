@@ -2,8 +2,10 @@
 -- is charged to is the signed-in user and not the restaurant they work for.
 -- The gateway sent the restaurant id, the guard refused it with 42501, and
 -- every upload answered 502 budget_unavailable. This pins the contract from the
--- database's side: the restaurant id is refused, the user id is accepted, and
--- neither leaves a row behind when it is refused. Authenticated role, rolls back.
+-- database's side: the restaurant id is refused, the user id is accepted, and a
+-- refusal leaves no row behind - the guard raises before the insert, and the
+-- helper's exception block rolls the statement back either way. Authenticated
+-- role, rolls back.
 reset role;
 begin;
 
@@ -28,8 +30,21 @@ select t_assert(t_fails_0117($q$select menu_ai_refine('117aaaaa-aaaa-4aaa-8aaa-a
   'a refinement charged to the restaurant id is refused');
 select t_assert(t_fails_0117($q$select * from menu_ai_reserve('11722222-2222-4222-8222-222222222222'::uuid, '2026-12-07'::date, 360, 4000)$q$, '42501'),
   'a reservation charged to another user is refused');
+-- The three accounts this file names - the restaurant id, another user, and the
+-- signed-in user below - hold no ledger row when the refusals are done. The
+-- refusals are proved by the assertions above and not here: a refusal cannot
+-- leave a row for any account, because the guard raises before the insert and
+-- t_fails_0117's exception block rolls the statement back. What this line keeps
+-- is the accepted call below starting from nothing, and it counts these three
+-- accounts rather than the table because the table is shared on the project - a
+-- real call or a seed leaves rows for other accounts and other days, and the
+-- suite does not own the database's contents.
 reset role;
-select t_assert((select count(*) from menu_ai_usage) = 0, 'the refusals wrote no ledger row');
+select t_assert((select count(*) from menu_ai_usage
+  where account_id in ('117aaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
+    '11722222-2222-4222-8222-222222222222'::uuid,
+    '11711111-1111-4111-8111-111111111111'::uuid)) = 0,
+  'the ledger is empty for the accounts this file charges');
 
 -- The user id is the account: the worst case is reserved, the row is the user's,
 -- and the refinement replaces the reservation with what the call cost.
