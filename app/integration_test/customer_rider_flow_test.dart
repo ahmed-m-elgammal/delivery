@@ -280,6 +280,16 @@ void main() {
       say('already online');
       await beat(tester, 1200);
     }
+    // going on shift can land the location sheet over the pool, and a sheet
+    // over the claim button eats the tap
+    for (var i = 0; i < 4; i++) {
+      final cont = find.text(riderL10n.riderLocationSheetContinue);
+      if (cont.evaluate().isEmpty) break;
+      await tester.tap(cont.last, warnIfMissed: false);
+      await beat(tester, 1400);
+      say('dismissed the location sheet; screen: ${visibleText(tester)}');
+    }
+
     // the claim button carries the order id in its key, so this taps the
     // button itself rather than any text that happens to read the same
     final claim = find.byWidgetPredicate(
