@@ -83,9 +83,19 @@ first_of() { # name: path of the first copy of a marker, if any
   return 1
 }
 
+GRANTS=0
 wait_marker() {
   local name="$1" timeout="$2" i=0 found
   while ! found="$(first_of "$name")"; do
+    # The app says it cannot see the notification answer: write it again. The
+    # write is the only lever that keeps the explanation sheet off the home.
+    if first_of need.notifications >/dev/null; then
+      GRANTS=$((GRANTS + 1))
+      say "the app cannot see the notification answer; writing it again ($GRANTS)"
+      npx --yes serve-sim permissions grant notifications "$BUNDLE" -d "$SIM" \
+        >/dev/null 2>&1 || true
+      rm -f "$TMP/need.notifications" "$DATA/Documents/need.notifications"
+    fi
     if found="$(first_of fail)"; then
       say "the app reported a failure: $(cat "$found")"
       return 2

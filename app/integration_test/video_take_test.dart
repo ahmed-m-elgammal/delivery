@@ -32,6 +32,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:mobile/features/profile/profile_wiring.dart' show appLocale;
 import 'package:mobile/features/rider/rider_wiring.dart' show riderSide;
 import 'package:mobile/main.dart' as app;
+import 'package:notifications/notifications.dart';
 import 'package:rider/rider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -217,6 +218,24 @@ Future<void> take(WidgetTester tester) async {
     '${Supabase.instance.client.auth.currentSession?.user.email ?? "none"}',
   );
 
+  // The push explanation sheet is shown only while the OS still calls the
+  // permission "not asked", and it lands over the home. The runner writes the
+  // answer before the first launch, but the write does not always take: ask the
+  // app what it can actually see, and have the runner write it again until the
+  // app agrees. This is all off camera.
+  var permission = await FirebasePushGateway().permission();
+  for (var i = 0; i < 20 && permission == PushPermission.notAsked; i++) {
+    say('the app still sees notifications as not asked; asking the runner to '
+        'write the answer again');
+    await mark('need.notifications');
+    await hold(tester, 2000);
+    permission = await FirebasePushGateway().permission();
+  }
+  say('notification permission as the app sees it: $permission');
+  if (permission == PushPermission.notAsked) {
+    await mark('warn', 'the app never saw a notification answer');
+  }
+
   final context = tester.element(find.byType(HomeScreen));
   final catalog = CatalogLocalizations.of(context);
   final cartL10n = CartLocalizations.of(context);
@@ -234,8 +253,8 @@ Future<void> take(WidgetTester tester) async {
     say('closed an overlay; screen: ${visibleText(tester)}');
   }
   if (find.text('Continue').evaluate().isNotEmpty) {
-    say('WARNING: the push explanation is up, so the Simulator has no '
-        'notification answer: the system prompt will land on camera');
+    say('WARNING: the push explanation is still up, so the Simulator has no '
+        'notification answer: the system prompt would land on camera');
     await mark('warn', 'push sheet up: notification answer missing');
   }
   await tapText(tester, catalog.navHome, what: 'the Home tab');
@@ -253,6 +272,18 @@ Future<void> take(WidgetTester tester) async {
   // promo sheet over the head of the last take.
   var clear = 0;
   for (var i = 0; i < 40 && clear < 12; i++) {
+    // The explanation sheet is up already if the app showed it before the
+    // answer landed. With the answer written, its button returns at once and
+    // no system prompt appears; without the answer, tapping it would raise
+    // one on camera, so it is only tapped when the app can see the answer.
+    final cont = find.text('Continue');
+    if (cont.evaluate().isNotEmpty && permission != PushPermission.notAsked) {
+      say('closing the push explanation; the answer is already written');
+      await tester.tap(cont.last, warnIfMissed: false);
+      await hold(tester, 1500);
+      clear = 0;
+      continue;
+    }
     final close = find.text(catalog.offerClose);
     if (close.evaluate().isNotEmpty) {
       await tester.tap(close.last, warnIfMissed: false);
