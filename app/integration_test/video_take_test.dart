@@ -53,6 +53,9 @@ void say(String message) {
   print('VIDEO: $message');
 }
 
+/// What the take types into the search box: the shop's first word.
+final searchQuery = shopName.split(' ').first;
+
 /// The shop the take orders from; the job seeds it and passes its name.
 const shopName = String.fromEnvironment('E2E_SHOP_NAME', defaultValue: 'Nour Kitchen');
 
@@ -339,50 +342,74 @@ Future<void> take(WidgetTester tester) async {
 
   // ---- home -------------------------------------------------------------
   await step(tester, 'home', 5000);
-  // a short scroll of the home, so the shelves move like a person's thumb
-  await tester.dragFrom(const Offset(200, 620), const Offset(0, -260));
-  await step(tester, 'home scroll', 5000);
-  if (!await recover(tester, catalog)) {
-    say('could not get the menu back online');
-    await mark('fail', 'the menu stayed offline');
-    fail('the menu stayed offline');
-  }
-  await tester.dragFrom(const Offset(200, 400), const Offset(0, 260));
-  await step(tester, 'home back', 3000);
-  if (!await recover(tester, catalog)) {
-    say('could not get the menu back online');
-    await mark('fail', 'the menu stayed offline');
-    fail('the menu stayed offline');
-  }
 
-  // ---- the shop ---------------------------------------------------------
-  // Tap the card, not the word, and hit it by coordinates: the shop sits in a
-  // horizontal shelf and a widget tap can land off its own hit box.
-  Finder cardFor(Finder of) => find.ancestor(
-    of: of,
-    matching: find.byWidgetPredicate(
-      (w) => w.runtimeType.toString() == 'VendorCard',
-    ),
-  );
+  // ---- search -----------------------------------------------------------
+  // The box on the home, a name typed into it, and the shop opened from what
+  // comes back: the search is doing real work in the video, not decorating it.
+  final box = find.text(catalog.searchHint);
+  if (box.evaluate().isNotEmpty) {
+    await tester.tap(box.first, warnIfMissed: false);
+  } else {
+    await tapFinder(tester, find.byType(TextField).first, what: 'the search box');
+  }
+  await hold(tester, 1800);
+  final field = find.byType(TextField);
+  await waitFor(tester, field, what: 'the search field');
+  await tester.enterText(field.first, searchQuery);
+  await hold(tester, 2500);
+  say('search results for "$searchQuery": ${visibleText(tester)}');
+  await step(tester, 'search results', 5000);
+
   var opened = false;
-  for (final entry in <String, Finder>{
-    'the last card (the vertical list)': cardFor(find.text(shopName).last),
-    'the first card (the shelf)': cardFor(find.text(shopName).first),
-    'the last word': find.text(shopName).last,
-  }.entries) {
-    if (entry.value.evaluate().isEmpty) continue;
-    say('trying to open the shop: ${entry.key}');
-    await tester.ensureVisible(entry.value);
-    await hold(tester, 500);
-    await tester.tapAt(tester.getRect(entry.value).center);
+  final hit = find.text(shopName);
+  if (hit.evaluate().isNotEmpty) {
+    await tester.tap(hit.last, warnIfMissed: false);
     await hold(tester, 2500);
     opened = find.byType(VendorScreen).evaluate().isNotEmpty;
-    say('${entry.key} opened: $opened');
-    if (opened) break;
+    say('opened from the results: $opened');
+  }
+  if (!opened) {
+    // the results are tiles rather than words; try the rows themselves
+    for (final dy in <double>[300, 380, 460]) {
+      await tester.tapAt(Offset(200, dy));
+      await hold(tester, 2200);
+      if (find.byType(VendorScreen).evaluate().isNotEmpty) {
+        opened = true;
+        say('opened by tapping the results at y=$dy');
+        break;
+      }
+    }
+  }
+  if (!opened) {
+    // last resort, so the take still finishes: back to the home, open the card
+    say('WARNING: could not open the shop from the search results');
+    await mark('warn', 'the search results did not open the shop');
+    await tester.pageBack();
+    await hold(tester, 1500);
+    await waitFor(tester, find.byType(HomeScreen), what: 'the home again');
+    Finder cardFor(Finder of) => find.ancestor(
+      of: of,
+      matching: find.byWidgetPredicate(
+        (w) => w.runtimeType.toString() == 'VendorCard',
+      ),
+    );
+    for (final entry in <String, Finder>{
+      'the last card (the vertical list)': cardFor(find.text(shopName).last),
+      'the first card (the shelf)': cardFor(find.text(shopName).first),
+      'the last word': find.text(shopName).last,
+    }.entries) {
+      if (entry.value.evaluate().isEmpty) continue;
+      await tester.ensureVisible(entry.value);
+      await hold(tester, 500);
+      await tester.tapAt(tester.getRect(entry.value).center);
+      await hold(tester, 2500);
+      opened = find.byType(VendorScreen).evaluate().isNotEmpty;
+      if (opened) break;
+    }
   }
   if (!opened) {
     say('could not open the shop; screen: ${visibleText(tester)}');
-    await mark('fail', 'shop did not open');
+    await mark('fail', 'the shop did not open');
     fail('could not open the shop');
   }
   await waitFor(
@@ -391,18 +418,19 @@ Future<void> take(WidgetTester tester) async {
     what: 'the menu',
     timeout: const Duration(seconds: 30),
   );
+  await step(tester, 'the shop', 4500);
 
   // ---- the menu ---------------------------------------------------------
-  await step(tester, 'menu', 7000);
+  await step(tester, 'menu', 4000);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -320));
-  await step(tester, 'menu scroll 1', 5500);
+  await step(tester, 'menu scroll 1', 3500);
   if (!await recover(tester, catalog)) {
     say('could not get the menu back online');
     await mark('fail', 'the menu stayed offline');
     fail('the menu stayed offline');
   }
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -320));
-  await step(tester, 'menu scroll 2', 5500);
+  await step(tester, 'menu scroll 2', 3000);
   if (!await recover(tester, catalog)) {
     say('could not get the menu back online');
     await mark('fail', 'the menu stayed offline');
@@ -420,9 +448,9 @@ Future<void> take(WidgetTester tester) async {
   await tester.ensureVisible(add.first);
   await hold(tester, 800);
   await tester.tapAt(tester.getCenter(add.first));
-  await step(tester, 'added a dish', 3500);
+  await step(tester, 'added a dish', 2500);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -260));
-  await step(tester, 'menu scroll 3', 3500);
+  await step(tester, 'menu scroll 3', 2500);
   if (!await recover(tester, catalog)) {
     say('could not get the menu back online');
     await mark('fail', 'the menu stayed offline');
@@ -435,7 +463,7 @@ Future<void> take(WidgetTester tester) async {
     await tester.ensureVisible(addAgain.first);
     await hold(tester, 800);
     await tester.tapAt(tester.getCenter(addAgain.first));
-    await step(tester, 'added a second dish', 4000);
+    await step(tester, 'added a second dish', 3000);
   }
 
   // ---- the basket -------------------------------------------------------
@@ -452,11 +480,9 @@ Future<void> take(WidgetTester tester) async {
     await tapFinder(tester, find.byType(AppCartButton), what: 'the basket');
   }
   await waitFor(tester, find.byType(CartScreen), what: 'the basket screen');
-  await step(tester, 'basket', 10500);
+  await step(tester, 'basket', 9000);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -240));
-  await step(tester, 'basket scroll', 4500);
-  await tester.dragFrom(const Offset(200, 400), const Offset(0, 240));
-  await step(tester, 'basket back', 3500);
+  await step(tester, 'basket read', 2500);
 
   // ---- place it ---------------------------------------------------------
   await tapFinder(
@@ -470,7 +496,14 @@ Future<void> take(WidgetTester tester) async {
     what: 'the placed state',
     timeout: const Duration(seconds: 60),
   );
-  await step(tester, 'order placed', 19500);
+  await step(tester, 'order placed', 6000);
+
+  // ---- tracking ---------------------------------------------------------
+  // The order exists, and this screen is where the app proves it: the status,
+  // the number, the shop, the rider. It is the last thing on the video.
+  await tapText(tester, cartL10n.orderPlacedTrack, what: 'Track your order');
+  await hold(tester, 2500);
+  await step(tester, 'tracking', 16000);
 
   say('finished: ${visibleText(tester)}');
   await mark('done');

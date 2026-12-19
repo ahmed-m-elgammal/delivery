@@ -78,10 +78,24 @@ SQL
   psql "$CONN" -v ON_ERROR_STOP=1 -q \
     -v ce="$CUSTOMER_EMAIL" -v code="$CODE" -v slug="$SHOP_SLUG" <<'SQL'
 begin;
--- the demo kitchen must not sit on the home beside the real shops
-update public.vendors set is_test = true where slug = 'demo-marketak-kitchen';
+-- the test kitchens must not sit on the home beside the real shops
+update public.vendors set is_test = true
+ where slug in ('demo-marketak-kitchen', 'dash-cycle-kitchen');
 -- the shop on camera must be visible and open
 update public.vendors set is_test = false where slug = :'slug';
+-- nothing that says "test" on screen: the customer's address is what the home
+-- header and checkout read, and the shop's branch is what its page shows
+update public.addresses
+   set line = 'El Geish Street 12, Arish', phone = '01023456789'
+ where id = (select a.id from public.addresses a
+               join public.users u on u.id = a.user_id
+              where u.email = :'ce'
+              order by a.is_default desc, a.created_at desc
+              limit 1);
+update public.vendor_branches b
+   set address = 'El Geish Street 12, Arish', phones = '{01023456789}'
+ where b.vendor_id = (select v.id from public.vendors v where v.slug = :'slug')
+   and (b.address ilike 'Test street%' or '01001234567' = any(b.phones));
 -- the "test" promo popup is fetched after the home draws and would land on it
 -- mid-take; off for the take, back on in restore
 update public.offer_popups
@@ -127,6 +141,13 @@ update public.vendors
 update public.offer_popups
    set is_active = true
  where promo_code = 'ABC2026' or lower(coalesce(title ->> 'en', '')) = 'test';
+update public.vendors set is_test = false where slug = 'dash-cycle-kitchen';
+update public.addresses
+   set line = 'Test street 1, Arish', phone = '01000000099'
+ where line = 'El Geish Street 12, Arish';
+update public.vendor_branches
+   set address = 'Test street, Arish', phones = '{01001234567}'
+ where address = 'El Geish Street 12, Arish';
 update public.settings set value = 'false'::jsonb where key = 'rider_self_signup_enabled';
 update public.role_codes set revoked_at = now()
  where note = 'app flow video' and revoked_at is null;
