@@ -162,10 +162,25 @@ Future<void> warmUp(WidgetTester tester) async {
   }
   say('login screen up: ${visibleText(tester)}');
 
-  await Supabase.instance.client.auth.signInWithPassword(
-    email: email,
-    password: password,
-  );
+  // The runner's network drops connections now and then, and a sign-in that
+  // dies on a closed socket would fail the whole take before it started. Try
+  // again, and say what each attempt said.
+  Object? lastError;
+  for (var attempt = 1; attempt <= 5; attempt++) {
+    try {
+      await Supabase.instance.client.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+      lastError = null;
+      break;
+    } on Object catch (e) {
+      lastError = e;
+      say('sign-in attempt $attempt failed: $e');
+      await hold(tester, 3000);
+    }
+  }
+  expect(lastError, isNull, reason: 'sign-in kept failing: $lastError');
   final session = Supabase.instance.client.auth.currentSession;
   expect(session, isNotNull, reason: 'the password grant must leave a session');
   say('signed in as ${session!.user.email}');
