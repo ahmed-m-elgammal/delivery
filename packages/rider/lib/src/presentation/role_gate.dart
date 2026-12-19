@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -18,6 +19,7 @@ class RoleGate extends StatefulWidget {
     required this.customerHome,
     required this.riderHome,
     this.side,
+    this.roleUpdates,
     this.onResolved,
     super.key,
   });
@@ -36,6 +38,14 @@ class RoleGate extends StatefulWidget {
   /// rider side is reached only through this choice, so without it an approved
   /// rider opens the customer home like everyone else.
   final RiderSideChoice? side;
+
+  /// Told the role answer by whoever learns it after this gate resolved: the
+  /// profile's request row sets it the moment a code is redeemed. Without it the
+  /// gate keeps its first answer for the session, the row appears, and the tap
+  /// that should cross to the rider side is refused by the gate's own stale
+  /// copy (role_gate_view_model's _onSideChanged). It never moves the home: the
+  /// row is still the only way across, this only stops the gate refusing it.
+  final ValueListenable<bool>? roleUpdates;
 
   /// Told the role answer once it is known, so the customer side can show the
   /// rider row only to an approved rider. Never called for a guest.
@@ -56,6 +66,7 @@ class _RoleGateState extends State<RoleGate> with WidgetsBindingObserver {
       isGuest: widget.isGuest,
       fresh: widget.fresh,
       side: widget.side,
+      roleUpdates: widget.roleUpdates,
     )..resolve();
     _viewModel.addListener(_reportApproved);
     WidgetsBinding.instance.addObserver(this);

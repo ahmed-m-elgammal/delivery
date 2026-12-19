@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rider/rider.dart';
@@ -32,6 +33,7 @@ Widget _app(
   bool guest = false,
   bool fresh = false,
   RiderSideChoice? side,
+  ValueListenable<bool>? roleUpdates,
   void Function(bool)? onResolved,
   required List<String> built,
 }) => MaterialApp(
@@ -45,6 +47,7 @@ Widget _app(
     isGuest: guest,
     fresh: fresh,
     side: side,
+    roleUpdates: roleUpdates,
     onResolved: onResolved,
     customerHome: (_) {
       built.add('customer');
@@ -58,6 +61,40 @@ Widget _app(
 );
 
 void main() {
+  testWidgets('a customer approved while the app is open crosses to the rider '
+      'side on the first tap, without a resume', (t) async {
+    // The bug: a code redeemed with the app open tells the profile's row, the
+    // row appears, and the tap behind it is refused because the gate still
+    // holds the answer it resolved before the code existed. Nothing here
+    // background the app: this is the first tap, on the screen the customer is
+    // looking at.
+    final built = <String>[];
+    final approved = ValueNotifier<bool>(false);
+    addTearDown(approved.dispose);
+    final side = RiderSideChoice(store: _Store(null), userId: () => 'user-1');
+    await t.pumpWidget(
+      _app(
+        _Access(() async => RiderAccess.notRider),
+        side: side,
+        roleUpdates: approved,
+        built: built,
+      ),
+    );
+    await t.pump();
+    await t.pump();
+    expect(find.text('customer home'), findsOneWidget);
+
+    // the code is redeemed: the request row sets the notifier the gate reads
+    approved.value = true;
+    await t.pump();
+
+    // the row's tap
+    await side.choose(RiderSide.rider);
+    await t.pump();
+    await t.pump();
+    expect(find.text('rider home'), findsOneWidget);
+  });
+
   testWidgets('a customer approved while the app was away stays on the customer '
       'home when it comes back, and the rider side is offered', (t) async {
     final built = <String>[];

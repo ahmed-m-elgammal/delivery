@@ -197,6 +197,9 @@ Widget afterSignIn(
   isGuest: isGuest,
   fresh: fresh,
   side: riderSide,
+  // the same notifier the two profile rows read: a code redeemed while the app
+  // is open sets it, and the gate follows, so the row's first tap crosses
+  roleUpdates: riderApproved,
   onResolved: (approved) => riderApproved.value = approved,
   customerHome: (context) => home(context, isGuest: isGuest),
   riderHome: (context) => PushHost(

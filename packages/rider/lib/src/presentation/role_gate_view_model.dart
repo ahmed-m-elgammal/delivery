@@ -22,8 +22,10 @@ class RoleGateViewModel extends ChangeNotifier {
     required this._isGuest,
     required this._fresh,
     this._side,
+    this.roleUpdates,
   }) {
     _side?.addListener(_onSideChanged);
+    roleUpdates?.addListener(_onRoleUpdate);
   }
 
   final RiderAccessRepository? _access;
@@ -35,6 +37,12 @@ class RoleGateViewModel extends ChangeNotifier {
   /// already open: a fresh sign-in starts on the customer home whatever the
   /// device remembers.
   final RiderSideChoice? _side;
+
+  /// The role answer as the rest of the app learns it. The gate resolves once
+  /// and then holds that answer, which is right for a launch and wrong for a
+  /// code redeemed while the app is open: the profile's row appears and the tap
+  /// behind it is refused. Whoever learns the new answer tells this notifier.
+  final ValueListenable<bool>? roleUpdates;
 
   /// The last answer from the role read. The side choice can only move an
   /// approved rider; a customer's tap cannot reach it, and a stale one cannot
@@ -53,7 +61,18 @@ class RoleGateViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _side?.removeListener(_onSideChanged);
+    roleUpdates?.removeListener(_onRoleUpdate);
     super.dispose();
+  }
+
+  /// A role answer that arrived after the gate resolved. Only a yes is taken,
+  /// and the home does not move: the customer side can now offer the rider row,
+  /// and the row's tap can cross, which is exactly what the recheck on resume
+  /// already did one frame too late.
+  void _onRoleUpdate() {
+    if (roleUpdates?.value != true || _approved) return;
+    _approved = true;
+    _notify();
   }
 
   Future<void> resolve() async {
