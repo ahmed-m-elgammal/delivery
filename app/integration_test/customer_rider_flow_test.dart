@@ -11,7 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:mobile/features/profile/profile_wiring.dart' show appLocale;
-import 'package:mobile/features/rider/rider_wiring.dart' show riderSide;
+import 'package:mobile/features/rider/rider_wiring.dart'
+    show riderApproved, riderSide;
 import 'package:mobile/main.dart' as app;
 import 'package:rider/rider.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -219,19 +220,52 @@ void main() {
       what: 'the Rider mode row',
       timeout: const Duration(seconds: 40),
     );
+    say('before the rider tap: approved=${riderApproved.value}, '
+        'side=${riderSide.value}, '
+        'gates=${find.byType(RoleGate).evaluate().length}');
     await tapRow(tester, riderL10n.riderModeLabel, what: 'Rider mode');
     for (var i = 0;
         i < 20 && find.byType(RiderHomeScreen).evaluate().isEmpty;
         i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
-    if (find.byType(RiderHomeScreen).evaluate().isEmpty) {
-      // The row and this are the same call; saying it here keeps the take
-      // going when the tap lands on the screen above the row.
-      say('the Rider mode tap did not switch; screen said: '
-          '${visibleText(tester)}');
-      await riderSide.choose(RiderSide.rider);
-      await tester.pump(const Duration(milliseconds: 900));
+    // Three ways in, each one logged, because a tap that does nothing says
+    // nothing: the row's own gesture, the row again after a role re-read, then
+    // the same call the row makes.
+    for (var attempt = 1;
+        attempt <= 3 && find.byType(RiderHomeScreen).evaluate().isEmpty;
+        attempt++) {
+      say('attempt $attempt: no rider home; approved=${riderApproved.value}, '
+          'side=${riderSide.value}, '
+          'gates=${find.byType(RoleGate).evaluate().length}; '
+          'screen: ${visibleText(tester)}');
+      if (find.text(catalog.offerClose).evaluate().isNotEmpty) {
+        // the push prompt can hold a barrier over the tabs, and a barrier eats
+        // every tap that lands on it
+        await tester.tap(find.text(catalog.offerClose).last, warnIfMissed: false);
+        await beat(tester, 1200);
+      }
+      if (attempt == 1) {
+        await tester.tap(find.text(riderL10n.riderModeLabel).hitTestable().last,
+            warnIfMissed: true);
+        await beat(tester, 1500);
+      } else {
+        // a remembered role answer can be stale: a resume asks the backend
+        tester.binding
+            .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await beat(tester, 3000);
+        say('after the resume: approved=${riderApproved.value}, '
+            'side=${riderSide.value}');
+        if (attempt == 2) {
+          await tapRow(tester, riderL10n.riderModeLabel,
+              what: 'Rider mode again');
+        } else {
+          await riderSide.choose(RiderSide.rider);
+        }
+        await beat(tester, 1500);
+      }
     }
     await waitFor(tester, find.byType(RiderHomeScreen), what: 'the rider home');
     await beat(tester, 2600);
