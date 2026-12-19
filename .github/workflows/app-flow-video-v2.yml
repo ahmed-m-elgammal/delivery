@@ -1,7 +1,7 @@
 name: App flow video v2
-# The App Review demo: ninety seconds of the real customer app on an iOS
-# Simulator, home to order placed, with no system dialog, no debug ribbon and
-# no dead time at the head.
+# The App Review demo: the real Marketak app on an iOS Simulator, the customer
+# half (home to order tracking) and the rider half (access code, shift, claim,
+# deliver), with no system dialog, no debug ribbon and no dead time at the head.
 #
 # How this differs from app-flow-video.yml, and why:
 #
@@ -9,18 +9,21 @@ name: App flow video v2
 #    the app immediately before it launches it, and that install is what takes
 #    the Simulator's notification answer with it, so the "Would Like to Send You
 #    Notifications" alert landed twenty seconds into every take. Here the
-#    answer is written after the install and before the first launch, and
-#    nothing installs again.
+#    answer is written after the install, SpringBoard is restarted so the app
+#    reads it, and nothing installs again.
 #  - The take is the app's own entrypoint, so the app drives itself. No flutter
 #    tooling runs while the camera is rolling.
 #  - The camera starts when the app is settled on the home screen, and the app
 #    waits for the runner's go. The recording opens on the home: no Simulator
 #    home screen, no build, no dead time.
-#  - The flow is the customer's only. The rider leg (access code, shift, claim,
-#    three swipes) is not in the brief, and it was most of the fragility.
+#  - The flow is both halves: the customer orders, then on a fresh third launch
+#    the same account redeems the access code, goes on shift, takes the order
+#    the customer half placed and swipes it through to delivered. The kitchen
+#    accepts off camera through the same RPC its dashboard calls.
 #
-# One install, two launches, one mp4. tools/flow_video_take.sh is the driver and
-# runs on any Mac with a booted Simulator, not only here.
+# One install, three launches, two raw halves joined into one mp4 by verify.
+# tools/flow_video_take.sh is the driver and runs on any Mac with a booted
+# Simulator, not only here.
 on:
   # A push to the rebuild branch records a take. workflow_dispatch needs the
   # workflow on the default branch to be dispatchable by name, and this branch
@@ -72,7 +75,7 @@ jobs:
         id: take
         run: tools/seed_flow_video.sh take
 
-      - name: hand the logins to the recording job
+      - name: hand the logins and the undo values to the recording and cleanup jobs
         # Through a file, not job outputs: a masked value is redacted out of an
         # output, and the seed masks every password it makes.
         run: |
@@ -85,12 +88,21 @@ jobs:
             echo "E2E_RIDER_CODE=$FLOW_RIDER_CODE"
             echo "FLOW_SHOP_EN=$FLOW_SHOP_EN"
           } > /tmp/flow-creds/flow.env
-          echo "wrote $(wc -l < /tmp/flow-creds/flow.env) lines for the recording job"
+          {
+            echo "FLOW_BRANCH_ID=${FLOW_BRANCH_ID:-}"
+            echo "FLOW_BRANCH_OLD_ADDRESS=${FLOW_BRANCH_OLD_ADDRESS:-}"
+            echo "FLOW_BRANCH_OLD_PHONES=${FLOW_BRANCH_OLD_PHONES:-}"
+            echo "FLOW_BRANCH_OLD_LOCATION=${FLOW_BRANCH_OLD_LOCATION:-}"
+            echo "FLOW_VENDOR_STAFF_ADDED=${FLOW_VENDOR_STAFF_ADDED:-0}"
+            echo "FLOW_STAFF_VENDOR_ID=${FLOW_STAFF_VENDOR_ID:-}"
+            echo "FLOW_STAFF_USER_ID=${FLOW_STAFF_USER_ID:-}"
+          } > /tmp/flow-creds/undo.env
+          echo "wrote $(wc -l < /tmp/flow-creds/flow.env) login lines and the undo values"
 
       - uses: actions/upload-artifact@v4
         with:
           name: flow-creds
-          path: /tmp/flow-creds/flow.env
+          path: /tmp/flow-creds
           retention-days: 1
 
   lint:
@@ -183,7 +195,8 @@ jobs:
             ios-flow-v2-
 
       - name: build the app, with the take as its entrypoint
-        # Not `flutter test`: this build is installed once and launched twice.
+        # Not `flutter test`: this build is installed once and launched three
+        # times (warm-up, customer half, rider half).
         # The take is the entrypoint, so the app walks the flow by itself.
         working-directory: app
         timeout-minutes: 40
@@ -269,6 +282,7 @@ jobs:
               -an "$2"
           }
           norm "$CUST" /tmp/half-1.mp4
+          RIDER_OK=1
           if [ -s "$RIDER" ]; then
             norm "$RIDER" /tmp/half-2.mp4
             printf "file '%s'\n" /tmp/half-1.mp4 /tmp/half-2.mp4 > /tmp/join.txt
@@ -276,13 +290,14 @@ jobs:
               -c copy -movflags +faststart /tmp/take.mp4
             echo "joined the customer and rider halves"
           else
+            RIDER_OK=0
             cp /tmp/half-1.mp4 /tmp/take.mp4
-            echo "::warning::the rider half is missing; the file is the customer half alone"
+            echo "the rider half is missing; the file is the customer half alone"
           fi
           DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/take.mp4)
           echo "final duration: ${DUR}s"
           mkdir -p /tmp/frames
-          for t in 0 2 6 12 20 28 36 44 52 60 68 76 84 92 100 110 120 130 140 150 160 170; do
+          for t in 0 2 6 12 20 28 36 44 52 60 68 76 84 92 100 110 120 130 140 150 160 170 180; do
             ffmpeg -y -loglevel error -ss "$t" -i /tmp/take.mp4 -frames:v 1 \
               "/tmp/frames/f-$(printf '%05.1f' "$t").png" 2>/dev/null || true
           done
@@ -294,10 +309,16 @@ jobs:
             echo ""
             echo "- duration: ${DUR}s"
             echo "- file: $(du -h /tmp/take.mp4 | cut -f1)"
+            echo "- rider half: $([ "$RIDER_OK" -eq 1 ] && echo included || echo missing)"
           } >> "$GITHUB_STEP_SUMMARY"
           awk -v d="$DUR" 'BEGIN { if (d < 80) { print "::warning::the take is only " d "s" } }'
+          if [ "$RIDER_OK" -ne 1 ]; then
+            echo "::error::the rider half is missing; the file is the customer half alone"
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: flow-video-final
           path: |
@@ -314,6 +335,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: flow-creds
+          path: /tmp/flow-creds
+      - name: read the undo values from the prepare job
+        run: |
+          if [ -f /tmp/flow-creds/undo.env ]; then
+            cat /tmp/flow-creds/undo.env >> "$GITHUB_ENV"
+            echo "read the take undo values"
+          else
+            echo "::warning::no undo.env; restore falls back to the generic cleanup"
+          fi
       - name: put the take's changes back
         if: always()
         run: tools/seed_flow_video.sh restore

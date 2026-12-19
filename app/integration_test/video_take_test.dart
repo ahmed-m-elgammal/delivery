@@ -11,16 +11,20 @@
 // immediately before launching it, and the install is what takes the
 // Simulator's notification answer with it. One install, then launches.
 //
-// It runs twice against that one install, and decides which run it is from the
-// session on the device:
+// It runs three times against that one install, and decides which run it is
+// from the markers on the device:
 //
-//   launch 1, no session: sign the seeded customer in, leave the session on the
-//     device, write `warm.done`, stop. Off camera, no UI to film.
-//   launch 2, session: settle the home, write `ready`, wait for the runner's
-//     `go`, walk the flow, write `done`.
+//   launch 1, no `warm.done`: sign the seeded customer in, leave the session on
+//     the device, write `warm.done`, stop. Off camera, no UI to film.
+//   launch 2, `warm.done`: settle the home, write `ready`, wait for the
+//     runner's `go`, walk the customer flow, write `done`.
+//   launch 3, `warm.done` and `done`: the rider half: the same account becomes
+//     a rider with the access code, goes on shift, takes the order the customer
+//     half placed and swipes it through to delivered, writes `rider.done`.
 //
-// The runner starts the screen recorder between `ready` and `go`, so the
-// recording opens on the settled home and carries no dead time at the head.
+// The runner starts the recorder between `ready`/`rider.ready` and
+// `go`/`rider.go`, so each recording opens on the settled screen with no dead
+// time at the head.
 import 'dart:convert';
 import 'dart:io';
 
@@ -264,6 +268,27 @@ Future<List<String>> latestOrderParts(String token) async {
   return parts.map((p) => (p as Map<String, dynamic>)['id'] as String).toList();
 }
 
+/// Like [rpc], but hands back the error body instead of failing, so the caller
+/// can accept one refusal it expects.
+Future<String> rpcRefusal(
+  String name,
+  Map<String, dynamic> params,
+  String token,
+) async {
+  const url = String.fromEnvironment('SUPABASE_URL');
+  const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  final res = await http.post(
+    Uri.parse('$url/rest/v1/rpc/$name'),
+    headers: {
+      'apikey': key,
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    },
+    body: jsonEncode(params),
+  );
+  return res.statusCode >= 300 ? res.body : '';
+}
+
 /// The kitchen accepts the order and marks it ready, part by part. Off camera:
 /// the video has no vendor dashboard in it.
 Future<void> kitchenAccepts(List<String> partIds) async {
@@ -271,7 +296,16 @@ Future<void> kitchenAccepts(List<String> partIds) async {
   const password = String.fromEnvironment('E2E_VENDOR_PASSWORD');
   final token = await passwordSignIn(email, password);
   for (final id in partIds) {
-    await rpc('vendor_order_action', {'p_part_id': id, 'p_action': 'accept'}, token);
+    // A part with nothing to prepare is already accepted at placement (0119),
+    // so "not_new" means the order was accepted without the vendor's tap.
+    final refusal = await rpcRefusal(
+      'vendor_order_action',
+      {'p_part_id': id, 'p_action': 'accept'},
+      token,
+    );
+    if (refusal.isNotEmpty && !refusal.contains('vendor_order:not_new')) {
+      fail('vendor_order_action accept failed: $refusal');
+    }
     await rpc('vendor_order_action', {'p_part_id': id, 'p_action': 'ready'}, token);
   }
   say('kitchen accepted and readied ${partIds.length} part(s)');
@@ -336,19 +370,34 @@ Future<void> take(WidgetTester tester) async {
   // The push explanation sheet is shown only while the OS still calls the
   // permission "not asked", and it lands over the home. The runner writes the
   // answer before the first launch, but the write does not always take: ask the
-  // app what it can actually see, and have the runner write it again until the
-  // app agrees. This is all off camera.
+  // app what it can actually see. If it still says "not asked", ask the runner
+  // to write it again once and wait for the answer to land. This is all off
+  // camera. If the app never sees an answer the take stops here: continuing
+  // would put the system prompt on camera.
   var permission = await FirebasePushGateway().permission();
-  for (var i = 0; i < 20 && permission == PushPermission.notAsked; i++) {
+  if (permission == PushPermission.notAsked) {
     say('the app still sees notifications as not asked; asking the runner to '
         'write the answer again');
     await mark('need.notifications');
-    await hold(tester, 2000);
-    permission = await FirebasePushGateway().permission();
+    final end = DateTime.now().add(const Duration(seconds: 90));
+    while (DateTime.now().isBefore(end) &&
+        permission == PushPermission.notAsked) {
+      await hold(tester, 1000);
+      permission = await FirebasePushGateway().permission();
+    }
+    for (final dir in _markerDirs) {
+      try {
+        final file = File('${dir.path}/need.notifications');
+        if (file.existsSync()) file.deleteSync();
+      } on Object catch (e) {
+        say('could not clear need.notifications in ${dir.path}: $e');
+      }
+    }
   }
   say('notification permission as the app sees it: $permission');
   if (permission == PushPermission.notAsked) {
-    await mark('warn', 'the app never saw a notification answer');
+    await mark('fail', 'the app never saw a notification answer');
+    fail('refusing to roll the camera with the notification prompt unanswered');
   }
 
   final context = tester.element(find.byType(HomeScreen));
@@ -665,17 +714,36 @@ Future<void> riderTake(WidgetTester tester) async {
   await tapText(tester, catalog.navProfile, what: 'the Profile tab');
   await step(tester, 'rider profile open', 3500);
 
-  if (find.text(riderL10n.riderRequestRowTitle).evaluate().isNotEmpty &&
+  final requestRow = find.text(riderL10n.riderRequestRowTitle);
+  for (var i = 0; i < 20 && requestRow.evaluate().isEmpty; i++) {
+    await hold(tester, 250);
+  }
+  if (requestRow.evaluate().isEmpty) {
+    await tester.dragFrom(const Offset(200, 620), const Offset(0, -300));
+    await hold(tester, 800);
+  }
+  if (requestRow.evaluate().isNotEmpty &&
       find.text(riderL10n.riderModeLabel).evaluate().isEmpty) {
     await tapText(tester, riderL10n.riderRequestRowTitle,
         what: 'Deliver with Marketak');
     await hold(tester, 1800);
     final codeField = find.byType(TextField);
+    if (codeField.evaluate().isEmpty) {
+      await tester.dragFrom(const Offset(200, 620), const Offset(0, -300));
+      await hold(tester, 800);
+    }
     await waitFor(tester, codeField, what: 'the access code field');
+    await tester.ensureVisible(codeField.first);
+    await hold(tester, 600);
     await tester.enterText(codeField.first, riderCode);
     await step(tester, 'rider code typed', 2500);
     await tapText(tester, riderL10n.riderRequestCodeSubmit, what: 'Use code');
-    await hold(tester, 3000);
+    await waitFor(
+      tester,
+      find.text(riderL10n.riderModeHint),
+      what: 'the approved screen',
+      timeout: const Duration(seconds: 40),
+    );
     say('after the code: ${visibleText(tester)}');
     await step(tester, 'rider approved', 2500);
     await tester.pageBack();
@@ -720,6 +788,15 @@ Future<void> riderTake(WidgetTester tester) async {
   await step(tester, 'rider home', 4000);
 
   // ---- on shift ---------------------------------------------------------
+  // The presence line reads after the home opens; wait for it before deciding.
+  for (var i = 0;
+      i < 40 &&
+          find.text(riderL10n.riderShiftStart).evaluate().isEmpty &&
+          find.text(riderL10n.riderOnline).evaluate().isEmpty &&
+          find.text(riderL10n.riderOffline).evaluate().isEmpty;
+      i++) {
+    await hold(tester, 250);
+  }
   if (find.text(riderL10n.riderShiftStart).evaluate().isNotEmpty) {
     await tapText(tester, riderL10n.riderShiftStart, what: 'Start shift');
     await step(tester, 'on shift', 3500);
@@ -746,14 +823,25 @@ Future<void> riderTake(WidgetTester tester) async {
   await tester.ensureVisible(claim.first);
   await hold(tester, 600);
   await tester.tapAt(tester.getCenter(claim.first));
-  await step(tester, 'claimed', 4000);
+  await step(tester, 'claimed', 3500);
+
+  // The claim moves the order from the pool onto the rider's own list; its
+  // card is the way into the order screen.
+  final jobCard = find.byWidgetPredicate(
+    (w) => w.key?.toString().contains('rider_job_card_') ?? false,
+  );
+  await waitFor(tester, jobCard, what: 'the claimed job card');
+  await tester.ensureVisible(jobCard.first);
+  await hold(tester, 800);
+  await tester.tapAt(tester.getCenter(jobCard.first));
+  await hold(tester, 1500);
 
   // ---- and deliver it ---------------------------------------------------
-  await swipeUp(tester, riderL10n.riderActionPickedUp);
+  await swipeUp(tester, riderL10n.riderSwipePickedUp);
   await step(tester, 'picked up', 3000);
-  await swipeUp(tester, riderL10n.riderActionOnTheWay);
+  await swipeUp(tester, riderL10n.riderSwipeOnTheWay);
   await step(tester, 'on the way', 3000);
-  await swipeUp(tester, riderL10n.riderActionDelivered);
+  await swipeUp(tester, riderL10n.riderSwipeDelivered);
   await step(tester, 'delivered', 2000);
   if (find.text(riderL10n.riderConfirm).evaluate().isNotEmpty) {
     await tapText(tester, riderL10n.riderConfirm, what: 'Confirm');
@@ -774,10 +862,8 @@ void main() {
   // out of every frame of the video. Nothing in the app is changed.
   WidgetsApp.debugAllowBannerOverride = false;
 
-  // Which run this is, decided without touching Supabase (it is not up until
-  // main() runs): the warm-up leaves this marker behind, and the runner keeps
-  // it across the relaunch.
-  // Which run this is, decided from the markers the runner leaves behind.
+  // Which run this is, decided from the markers the runner leaves behind (the
+  // backend is not up until main() runs, so this cannot be asked of Supabase).
   final warmed = hasMarker('warm.done');
   final customerDone = hasMarker('done');
   final phase = !warmed

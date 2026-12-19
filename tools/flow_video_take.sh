@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 # Records the App Review take on a booted iOS Simulator.
 #
-# One install, then launches. That is the whole point: `flutter test` installs
-# the app immediately before it launches it, and the install is what takes the
-# Simulator's notification answer with it, so the "Marketak Would Like to Send
-# You Notifications" alert lands twenty seconds into every take. Here the app is
-# installed once, the answer is written after that install and before the first
-# launch, and nothing installs again.
+# One install, then three launches. That is the whole point: `flutter test`
+# installs the app immediately before it launches it, and the install is what
+# takes the Simulator's notification answer with it, so the "Marketak Would
+# Like to Send You Notifications" alert lands twenty seconds into every take.
+# Here the app is installed once, the answer is written after that install and
+# before the first launch (and SpringBoard is restarted so it reads the answer),
+# and nothing installs again.
 #
 # The app is built with the take as its entrypoint, so it drives itself: launch
 # 1 signs the seeded customer in (the only leg that cannot be filmed), launch 2
-# walks the flow. The two sides talk through files in the app's own tmp
-# directory, which is the one place the app and this script both reach, so
-# nothing depends on scraping logs or on a fixed sleep.
+# records the customer half, launch 3 records the rider half. The two sides talk
+# through files in the app's own tmp directory, which is the one place the app
+# and this script both reach, so nothing depends on scraping logs or on a fixed
+# sleep. The two halves are joined into one file afterwards by the workflow.
 #
 # Usage: SIM=<udid> BUNDLE=com.jaylak.mobile OUT=/tmp/take.mp4 tools/flow_video_take.sh
 set -euo pipefail
@@ -49,13 +51,41 @@ say "app data: $DATA"
 # `simctl privacy` has no notifications service; the answer lives in the
 # Simulator's BulletinBoard state, which serve-sim writes. It is written after
 # the install and before the first launch, and no later step installs again.
+# SpringBoard caches the answer, so it is restarted after the write; without
+# that the app still sees "not asked" and raises the system prompt on camera.
+springboard_pid() {
+  xcrun simctl spawn "$SIM" launchctl list 2>/dev/null \
+    | awk '$3 == "com.apple.SpringBoard" && $1 ~ /^[0-9]+$/ { print $1; exit }'
+}
+grant_notifications() {
+  local before after i
+  if ! npx --yes serve-sim permissions grant notifications "$BUNDLE" -d "$SIM" \
+      >/dev/null 2>&1; then
+    say "WARNING: could not write the notification answer"
+    return 0
+  fi
+  say "wrote the notification answer"
+  before="$(springboard_pid)"
+  xcrun simctl spawn "$SIM" launchctl stop com.apple.SpringBoard >/dev/null 2>&1 || true
+  if [ -n "$before" ]; then
+    for i in $(seq 1 45); do
+      sleep 1
+      after="$(springboard_pid)"
+      if [ -n "$after" ] && [ "$after" != "$before" ]; then
+        say "SpringBoard restarted (pid $before -> $after)"
+        sleep 2
+        return 0
+      fi
+    done
+    say "WARNING: SpringBoard did not come back with a new pid"
+    sleep 5
+  else
+    sleep 8
+  fi
+}
 say "--- notification answer ---"
 xcrun simctl privacy "$SIM" grant location "$BUNDLE" || true
-if npx --yes serve-sim permissions grant notifications "$BUNDLE" -d "$SIM"; then
-  say "wrote the notification answer"
-else
-  say "WARNING: could not write the notification answer"
-fi
+grant_notifications
 npx --yes serve-sim permissions list "$BUNDLE" -d "$SIM" -q || true
 say "--- end notification answer ---"
 
@@ -68,8 +98,27 @@ if [ -n "${LOG:-}" ]; then
   trap 'kill "$LOGPID" 2>/dev/null || true' EXIT
 fi
 
+app_pid() {
+  xcrun simctl spawn "$SIM" launchctl list 2>/dev/null \
+    | awk -v b="$BUNDLE" '$1 ~ /^[0-9]+$/ && index($3, b) > 0 { print $1; exit }'
+}
+stop_app() {
+  xcrun simctl terminate "$SIM" "$BUNDLE" >/dev/null 2>&1 || true
+  local i
+  for i in $(seq 1 30); do
+    if [ -z "$(app_pid)" ]; then
+      sleep 1
+      return 0
+    fi
+    sleep 1
+  done
+  die "$BUNDLE is still running after terminate"
+}
+
 for d in "${DIRS[@]}"; do
-  rm -f "$d/ready" "$d/go" "$d/done" "$d/fail" "$d/step" "$d/warn"
+  rm -f "$d/warm.done" "$d/ready" "$d/go" "$d/done" "$d/fail" "$d/step" \
+    "$d/warn" "$d/need.notifications" "$d/rider.ready" "$d/rider.go" \
+    "$d/rider.done"
 done
 
 # ---- launch 1: the warm-up, off camera ------------------------------------
@@ -88,13 +137,13 @@ GRANTS=0
 wait_marker() {
   local name="$1" timeout="$2" i=0 found
   while ! found="$(first_of "$name")"; do
-    # The app says it cannot see the notification answer: write it again. The
-    # write is the only lever that keeps the explanation sheet off the home.
+    # The app says it cannot see the notification answer: write it again and
+    # restart SpringBoard so the new answer is the one the app reads.
     if first_of need.notifications >/dev/null; then
       GRANTS=$((GRANTS + 1))
       say "the app cannot see the notification answer; writing it again ($GRANTS)"
-      npx --yes serve-sim permissions grant notifications "$BUNDLE" -d "$SIM" \
-        >/dev/null 2>&1 || true
+      rm -f "$TMP/need.notifications" "$DATA/Documents/need.notifications"
+      grant_notifications
       rm -f "$TMP/need.notifications" "$DATA/Documents/need.notifications"
     fi
     if found="$(first_of fail)"; then
@@ -114,8 +163,7 @@ wait_marker() {
 
 wait_marker warm.done "$WARM_TIMEOUT" || die "the warm-up did not finish"
 say "warm-up finished: $(cat "$(first_of warm.done)")"
-xcrun simctl terminate "$SIM" "$BUNDLE" >/dev/null 2>&1 || true
-sleep 2
+stop_app
 
 # ---- launch 2: the take, recorded ----------------------------------------
 say "launch 2: the take"
@@ -144,21 +192,22 @@ wait "$REC" 2>/dev/null || true
 
 [ -s "$OUT" ] || die "the recorder left no file"
 say "recorded $(du -h "$OUT" | cut -f1) to $OUT"
+stop_app
 
 # ---- launch 3: the rider half -------------------------------------------
-# Same install, same session, a third launch. The rider half is its own
-# recording, joined to the customer half afterwards, because the app has to be
-# relaunched to pick the rider side up cleanly.
+# Same install, same session, a fresh process: the customer launch is stopped
+# for real before this one starts, because launching over a live process only
+# brings it to the foreground and never runs the rider half.
 say "launch 3: the rider half"
 xcrun simctl launch "$SIM" "$BUNDLE" >/dev/null
 
+RSTATUS=0
 if wait_marker rider.ready "$READY_TIMEOUT"; then
   say "starting the recorder for the rider half"
   xcrun simctl io "$SIM" recordVideo --codec=h264 --force "$OUT2" &
   REC2=$!
   sleep 1
   for d in "${DIRS[@]}"; do touch "$d/rider.go"; done
-  RSTATUS=0
   wait_marker rider.done "$FLOW_TIMEOUT" || RSTATUS=$?
   sleep 1
   kill -INT "$REC2" 2>/dev/null || true
@@ -170,8 +219,9 @@ if wait_marker rider.ready "$READY_TIMEOUT"; then
     RSTATUS=1
   fi
 else
-  say "the rider half never got ready"
-  RSTATUS=1
+  RSTATUS=$?
+  say "the rider half never got ready (wait exit $RSTATUS)"
+  [ "$RSTATUS" -eq 0 ] && RSTATUS=1
 fi
 xcrun simctl terminate "$SIM" "$BUNDLE" >/dev/null 2>&1 || true
 
@@ -180,7 +230,7 @@ if [ "$STATUS" -ne 0 ]; then
   exit "$STATUS"
 fi
 if [ "$RSTATUS" -ne 0 ]; then
-  say "the rider half did not finish; the customer half is still good"
-  exit 0
+  say "the rider half did not finish; the customer half alone is not the take"
+  exit "$RSTATUS"
 fi
 exit 0
