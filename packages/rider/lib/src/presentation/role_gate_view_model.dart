@@ -74,18 +74,20 @@ class RoleGateViewModel extends ChangeNotifier {
   /// notifier says.
   ///
   /// Only a yes is taken, and that one-way latch is deliberate, not an
-  /// oversight. The notifier is process-global and nothing clears it on sign-out,
-  /// so it can still say true when the next account signs in; resolve() then
-  /// lands on the customer home and onResolved writes false. Taking that false
-  /// would latch the wrong answer for an account that is not a rider, which is
-  /// the exact path the value check closes.
+  /// oversight. Sign-out clears this notifier (clearRiderRole in rider_wiring)
+  /// and every resolve writes the account's real answer into it through
+  /// onResolved, so it is not expected to arrive here stale. The value check is
+  /// kept as a guard rather than as a design assumption: onResolved can deliver
+  /// a false from a notifier that was true when this gate was built, and taking
+  /// that false would latch an approval for an account that is not a rider.
   ///
   /// The cost of the one-way latch, stated plainly: a rider whose role is
   /// revoked while the app is open is not moved off the rider home by this path.
   /// They are not left guessing either. The rider home polls every thirty
   /// seconds, the server answers not_a_rider, and the home renders
-  /// RiderNotARiderState: "Your rider access is off", a reason, Contact support
-  /// and Sign out (rider_home_screen.dart:196). Whether the app should also move
+  /// RiderNotARiderState: "Your rider access is off", a reason, and one action,
+  /// Contact support or Sign out depending on whether a support number is
+  /// configured (rider_home_screen.dart:196). Whether the app should also move
   /// them on its own is the product question this change leaves alone.
   void _onRoleUpdate() {
     if (_isGuest || _access == null) return;

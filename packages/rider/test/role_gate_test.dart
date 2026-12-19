@@ -270,7 +270,13 @@ void main() {
     // its own notification. That loop has to settle, and it has to end with the
     // account where the role says it belongs.
     final built = <String>[];
-    final shared = _SharedNotifier();
+    // starts true, the way a notifier left over from an earlier session can:
+    // the gate then writes a different value into the thing it is listening to,
+    // which is the case that actually re-enters. With it starting false the
+    // gate would only ever write back the value already there, and
+    // ValueNotifier suppresses an equal set, so onResolved could be null and
+    // this test would still pass.
+    final shared = _SharedNotifier()..set(true);
     addTearDown(shared.dispose);
     final side = RiderSideChoice(store: _Store(null), userId: () => 'user-1');
     await t.pumpWidget(
@@ -285,6 +291,8 @@ void main() {
     await t.pump();
     await t.pump();
     expect(find.text('customer home'), findsOneWidget);
+    // onResolved wrote the account's real answer into the notifier the gate is
+    // listening to, and the gate stayed where that answer says it belongs
     expect(shared.value, isFalse);
     expect(shared.listeners, 1);
 

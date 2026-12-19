@@ -30,10 +30,11 @@ void useRiderSide(RiderSideChoice choice) => riderSide = choice;
 /// the gate would not route to the rider home.
 final riderApproved = ValueNotifier<bool>(false);
 
-/// Clears the role answer this device holds. Sign-out calls it for the same
-/// reason the cart is emptied: the next account to sign in on this phone must
-/// not inherit the one before it. Nothing else clears it, and it is read by the
-/// profile rows and by the gate that decides which home opens.
+/// Clears the role answer this session holds, so a rider who signs out does not
+/// leave the rider row drawn for whoever signs in next on this phone. It is the
+/// session copy only: the gate's resolve writes this notifier again on every
+/// launch, and the per-account answer kept in preferences is keyed by user id
+/// and deliberately left alone.
 void clearRiderRole() => riderApproved.value = false;
 
 /// Where the customer asks to become a rider, set with [riderAccess]. Null on a

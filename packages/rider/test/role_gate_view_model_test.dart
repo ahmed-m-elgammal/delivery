@@ -321,11 +321,10 @@ void main() {
   });
 
   test('a false role update on a gate that is not approved opens nothing', () async {
-    // The reachable path: the notifier is process-global and is not cleared on
-    // sign-out, so a rider signs out with it true, the next account signs in,
-    // resolve lands on the customer home and onResolved writes false. That
-    // true-to-false notification must not latch an approval for an account that
-    // is not a rider. Remove the value check and this test fails.
+    // The reachable path: onResolved can deliver a false from a notifier that
+    // was true when the gate was built, for an account that resolves as a
+    // customer. That true-to-false notification must not latch an approval.
+    // Remove the value check and this test fails.
     final approved = _CountingNotifier()..set(true);
     final chosen = side(RiderSide.rider);
     final vm = gate(
