@@ -267,6 +267,10 @@ jobs:
         timeout-minutes: 20
         working-directory: app
         run: |
+          # set +e: the shell runs with -e, and a failing test would abort the
+          # script before the line that stops the recorder, which throws the
+          # whole take away and leaves a 0-byte file behind.
+          set +e
           echo "::add-mask::$E2E_VENDOR_PASSWORD"
           echo "::add-mask::$E2E_RIDER_CODE"
           xcrun simctl io "$SIM" recordVideo --codec=h264 --force /tmp/clip-2-en.mp4 &
@@ -290,6 +294,10 @@ jobs:
           STATUS=$?
           sleep 1
           kill -INT "$REC"; wait "$REC" || true
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            [ -s /tmp/clip-2-en.mp4 ] && break
+            sleep 1
+          done
           ls -l /tmp/clip-2-en.mp4
           exit $STATUS
 
@@ -323,6 +331,7 @@ jobs:
         timeout-minutes: 20
         working-directory: app
         run: |
+          set +e
           echo "::add-mask::$E2E_VENDOR_PASSWORD"
           echo "::add-mask::$E2E_RIDER_CODE"
           xcrun simctl io "$SIM" recordVideo --codec=h264 --force /tmp/clip-2-ar.mp4 &
@@ -346,6 +355,10 @@ jobs:
           STATUS=$?
           sleep 1
           kill -INT "$REC"; wait "$REC" || true
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            [ -s /tmp/clip-2-ar.mp4 ] && break
+            sleep 1
+          done
           ls -l /tmp/clip-2-ar.mp4
           exit $STATUS
 
