@@ -2,8 +2,10 @@
 -- is charged to is the signed-in user and not the restaurant they work for.
 -- The gateway sent the restaurant id, the guard refused it with 42501, and
 -- every upload answered 502 budget_unavailable. This pins the contract from the
--- database's side: the restaurant id is refused, the user id is accepted, and
--- neither leaves a row behind when it is refused. Authenticated role, rolls back.
+-- database's side: the restaurant id is refused, the user id is accepted, and a
+-- refusal leaves no row behind - the guard raises before the insert, and the
+-- helper's exception block rolls the statement back either way. Authenticated
+-- role, rolls back.
 reset role;
 begin;
 
@@ -28,19 +30,30 @@ select t_assert(t_fails_0117($q$select menu_ai_refine('117aaaaa-aaaa-4aaa-8aaa-a
   'a refinement charged to the restaurant id is refused');
 select t_assert(t_fails_0117($q$select * from menu_ai_reserve('11722222-2222-4222-8222-222222222222'::uuid, '2026-12-07'::date, 360, 4000)$q$, '42501'),
   'a reservation charged to another user is refused');
--- The refusals named three accounts - the restaurant id, another user, and the
--- signed-in user below - and none of them has a ledger row. The table is shared
--- on the project: a vendor's real call or a seed leaves rows for other accounts
--- and other days, and the suite does not own the database's contents, so the
--- count is scoped to the accounts this file names rather than to the table being
--- empty. A refusal that wrote a row is still caught, because a row written by
--- one of these calls can only be for one of these three.
+-- The three accounts this file names - the restaurant id, another user, and the
+-- signed-in user below - hold no ledger row. A refusal cannot leave one for any
+-- account: the guard raises before the insert, and t_fails_0117's exception block
+-- rolls the statement back, so this line is a backstop against a guard that stops
+-- raising rather than the proof that it refuses. It counts these three accounts
+-- and not the table, because the table is shared on the project - a vendor's real
+-- call or a seed leaves rows for other accounts and other days, and the suite
+-- does not own the database's contents.
 reset role;
 select t_assert((select count(*) from menu_ai_usage
-    where account_id in ('117aaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
-                         '11722222-2222-4222-8222-222222222222'::uuid,
-                         '11711111-1111-4111-8111-111111111111'::uuid)) = 0,
+  where account_id in ('117aaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
+    '11722222-2222-4222-8222-222222222222'::uuid,
+    '11711111-1111-4111-8111-111111111111'::uuid)) = 0,
   'the refusals wrote no ledger row');
+
+-- What a row left behind would look like, over the whole table. The migration
+-- lets reserved_neurons run ahead of spent_neurons while a call is in flight and
+-- only menu_ai_refine brings them level, so a row still ahead an hour later is a
+-- call that reserved and never refined: the day over-counted on purpose, and the
+-- one failure this ledger can leave standing. Benign rows cannot fail this, and a
+-- stuck reservation anywhere on the project fails it.
+select t_assert((select count(*) from menu_ai_usage
+  where reserved_neurons > spent_neurons and updated_at < now() - interval '1 hour') = 0,
+  'no reservation is still standing an hour after it was made');
 
 -- The user id is the account: the worst case is reserved, the row is the user's,
 -- and the refinement replaces the reservation with what the call cost.
