@@ -203,6 +203,21 @@ jobs:
           kill -INT "$REC"; wait "$REC" || true
           ls -l /tmp/clip-1-signin.mp4
 
+      - name: answer the notification prompt before the camera rolls
+        # The iOS notification prompt is the one dialog that lands over every
+        # screen of the take. `simctl privacy` has no notifications service: the
+        # answer lives in the simulator's BulletinBoard plist, which serve-sim
+        # writes directly. Both are tried, and what the simulator ended up with
+        # is printed either way.
+        run: |
+          xcrun simctl privacy "$SIM" grant notifications com.jaylak.mobile \
+            && echo "simctl granted notifications" \
+            || echo "simctl has no notifications grant"
+          npx --yes serve-sim permissions grant notifications \
+            com.jaylak.mobile -d "$SIM" \
+            || echo "serve-sim could not grant notifications"
+          npx --yes serve-sim permissions list com.jaylak.mobile -d "$SIM" -q || true
+
       - name: make sure the passwords in hand are the live ones
         # Another run on the same project can re-seed between the prepare job
         # and this one, and the seed resets every password it makes. Setting
@@ -250,6 +265,12 @@ jobs:
         working-directory: app
         run: |
           xcrun simctl privacy "$SIM" grant location com.jaylak.mobile || true
+          # the notification prompt is the one dialog that lands in the middle
+          # of the take. Answer it before the camera rolls if this Xcode can.
+          xcrun simctl privacy "$SIM" grant notifications com.jaylak.mobile \
+            && echo "notifications pre-granted" \
+            || echo "this simctl has no notifications grant: the prompt will show"
+          xcrun simctl privacy 2>&1 | head -20 || true
           flutter test integration_test/settle_test.dart -d "$SIM" --no-uninstall \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
