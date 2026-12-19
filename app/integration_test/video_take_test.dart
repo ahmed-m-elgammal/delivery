@@ -607,10 +607,31 @@ Future<void> take(WidgetTester tester) async {
   final addAgain = find.byKey(const ValueKey('add'));
   if (addAgain.evaluate().isNotEmpty) {
     await tester.ensureVisible(addAgain.first);
-    await hold(tester, 800);
+    await hold(tester, 600);
+    // ensureVisible can park the row's button on the bottom edge, under the
+    // basket bar, where the tap hits nothing. Nudge the list up first.
+    if (tester.getCenter(addAgain.first).dy > 680) {
+      await tester.dragFrom(const Offset(200, 620), const Offset(0, -160));
+      await hold(tester, 600);
+    }
     await tester.tapAt(tester.getCenter(addAgain.first));
-    await step(tester, 'added a second dish', 3000);
+    await hold(tester, 1200);
+    if (find.textContaining('2 items').evaluate().isEmpty) {
+      await tester.dragFrom(const Offset(200, 620), const Offset(0, -180));
+      await hold(tester, 600);
+      final retry = find.byKey(const ValueKey('add'));
+      if (retry.evaluate().isNotEmpty) {
+        await tester.tapAt(tester.getCenter(retry.first));
+        await hold(tester, 1200);
+      }
+    }
+    say(
+      find.textContaining('2 items').evaluate().isNotEmpty
+          ? 'the second dish landed'
+          : 'the second add missed; the basket keeps one item',
+    );
   }
+  await step(tester, 'added a second dish', 3000);
 
   // ---- the basket -------------------------------------------------------
   // A real menu is longer than the demo kitchen's, so the cover's cart button
@@ -813,6 +834,49 @@ Future<void> riderTake(WidgetTester tester) async {
     await tester.tap(cont.last, warnIfMissed: false);
     await hold(tester, 1400);
     say('dismissed the location sheet');
+  }
+
+  // The pool reads when the home opens and then on its own 30 s timer. Going
+  // online after opening would leave the home on its offline snapshot for
+  // half a minute of video, so step over to the customer side and back: the
+  // home opens again and reads the online pool at once.
+  await tapText(
+    tester,
+    riderL10n.riderShopAsCustomer,
+    what: 'Shop as a customer',
+  );
+  await waitFor(tester, find.byType(HomeScreen), what: 'the customer side');
+  await hold(tester, 1200);
+  await tapText(tester, catalog.navProfile, what: 'the Profile tab');
+  await hold(tester, 1500);
+  // The profile opens at the top on this fresh visit; bring the Account
+  // section's row on screen the way the first visit did.
+  for (var i = 0;
+      i < 4 &&
+          find.text(riderL10n.riderModeLabel).hitTestable().evaluate().isEmpty;
+      i++) {
+    await tester.dragFrom(const Offset(200, 620), const Offset(0, -280));
+    await hold(tester, 700);
+  }
+  await waitFor(
+    tester,
+    find.text(riderL10n.riderModeLabel),
+    what: 'the Rider mode row',
+    timeout: const Duration(seconds: 40),
+  );
+  await tapRow(tester, riderL10n.riderModeLabel, what: 'Rider mode');
+  await waitFor(
+    tester,
+    find.byType(RiderHomeScreen),
+    what: 'the rider home again',
+  );
+  await step(tester, 'rider home again', 2500);
+  for (var i = 0; i < 4; i++) {
+    final cont = find.text(riderL10n.riderLocationSheetContinue);
+    if (cont.evaluate().isEmpty) break;
+    await tester.tap(cont.last, warnIfMissed: false);
+    await hold(tester, 1400);
+    say('dismissed the location sheet again');
   }
 
   // ---- take the order ---------------------------------------------------

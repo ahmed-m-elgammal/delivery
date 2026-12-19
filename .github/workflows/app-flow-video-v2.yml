@@ -182,6 +182,14 @@ jobs:
           echo "simulator: $SIM"
           xcrun simctl boot "$SIM" || true
           xcrun simctl bootstatus "$SIM" -b
+          # The first keyboard on a fresh Simulator covers the keys with iOS's
+          # first-use sheets (slide-to-type, second-language and productivity
+          # tips). Mark them shown so none of them can land on camera.
+          for key in DidShowContinuousPathIntroduction MultilingualKeyboardTip \
+            KeyboardDidShowProductivityTutorial; do
+            xcrun simctl spawn "$SIM" defaults write \
+              com.apple.keyboard.preferences "$key" -bool YES
+          done
           echo "SIM=$SIM" >> "$GITHUB_ENV"
 
       - name: cache the pub cache and the pods
