@@ -74,12 +74,18 @@ class RoleGateViewModel extends ChangeNotifier {
   /// notifier says.
   ///
   /// Only a yes is taken, and that one-way latch is deliberate, not an
-  /// oversight. A false on this notifier means "not known to be a rider": it is
-  /// also the value the customer side writes when it has nothing new to say, and
-  /// taking it would move a rider off the rider home in the middle of a shift
-  /// the first time anything wrote false. Revocation is handled where it can be
-  /// handled safely: the server refuses every rider call (0084), and the recheck
-  /// on resume is the only thing allowed to reconsider the answer.
+  /// oversight. The notifier is process-global and nothing clears it on sign-out,
+  /// so it can still say true when the next account signs in; resolve() then
+  /// lands on the customer home and onResolved writes false. Taking that false
+  /// would latch the wrong answer for an account that is not a rider, which is
+  /// the exact path the value check closes.
+  ///
+  /// The cost of the one-way latch, stated plainly: a rider whose role is
+  /// revoked while the app is open keeps the rider home, with every call refused
+  /// by the server (0084) and no explanation, until they sign out or relaunch.
+  /// recheck() cannot correct it either, because it returns immediately once
+  /// approved is true. That is the trade this fix accepts; changing it is a
+  /// separate decision for Ali, not something this comment hides.
   void _onRoleUpdate() {
     if (_isGuest || _access == null) return;
     if (_roleUpdates?.value != true || _approved) return;

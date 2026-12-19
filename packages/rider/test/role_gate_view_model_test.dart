@@ -319,4 +319,30 @@ void main() {
     // and a late answer after dispose is harmless
     approved.set(true);
   });
+
+  test('a false role update on a gate that is not approved opens nothing', () async {
+    // The reachable path: the notifier is process-global and is not cleared on
+    // sign-out, so a rider signs out with it true, the next account signs in,
+    // resolve lands on the customer home and onResolved writes false. That
+    // true-to-false notification must not latch an approval for an account that
+    // is not a rider. Remove the value check and this test fails.
+    final approved = _CountingNotifier()..set(true);
+    final chosen = side(RiderSide.rider);
+    final vm = gate(
+      _Access(() async => RiderAccess.notRider),
+      side: chosen,
+      roleUpdates: approved,
+    );
+    await vm.resolve();
+    expect(vm.destination, RoleGateDestination.customer);
+    expect(vm.isApproved, isFalse);
+
+    approved.set(false);
+    expect(vm.isApproved, isFalse);
+    expect(vm.destination, RoleGateDestination.customer);
+
+    // and the rider side stays refused for this account
+    await chosen.choose(RiderSide.rider);
+    expect(vm.destination, RoleGateDestination.customer);
+  });
 }
