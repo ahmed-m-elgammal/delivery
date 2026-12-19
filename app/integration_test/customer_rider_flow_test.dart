@@ -280,8 +280,25 @@ void main() {
       say('already online');
       await beat(tester, 1200);
     }
-    await tapText(tester, riderL10n.riderPoolClaim, what: 'Take this order');
-    await beat(tester, 2600);
+    // the claim button carries the order id in its key, so this taps the
+    // button itself rather than any text that happens to read the same
+    final claim = find.byWidgetPredicate(
+      (w) => w.key?.toString().contains('rider_pool_claim') ?? false,
+    );
+    await waitFor(tester, claim, what: 'the claim button');
+    await tester.ensureVisible(claim.first);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tapAt(tester.getCenter(claim.first));
+    await beat(tester, 3000);
+    say('after the claim: ${visibleText(tester)}');
+    if (find
+        .byWidgetPredicate(
+          (w) => w.key?.toString().contains('rider_pool_at_cap') ?? false,
+        )
+        .evaluate()
+        .isNotEmpty) {
+      say('the rider is at the active-claim cap, so the claim button is off');
+    }
 
     await _swipe(tester, riderL10n.riderActionPickedUp);
     await _swipe(tester, riderL10n.riderActionOnTheWay);

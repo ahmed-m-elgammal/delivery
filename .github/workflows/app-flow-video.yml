@@ -243,6 +243,22 @@ jobs:
             --dart-define=E2E_CUSTOMER_EMAIL="$E2E_CUSTOMER_EMAIL" \
             --dart-define=E2E_CUSTOMER_PASSWORD="$E2E_CUSTOMER_PASSWORD"
 
+      - name: settle the app before the take
+        # The take should start on a clean home: the notification sheet and the
+        # offer sheet are answered here, off camera, on the same session.
+        timeout-minutes: 12
+        working-directory: app
+        run: |
+          xcrun simctl privacy "$SIM" grant location com.jaylak.mobile || true
+          flutter test integration_test/settle_test.dart -d "$SIM" --no-uninstall \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="${{ vars.GOOGLE_WEB_CLIENT_ID }}" \
+            --dart-define=MAP_TILES_URL="${{ vars.MAP_TILES_URL }}" \
+            --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
+            --dart-define=ADDRESS_AUTOFILL=false \
+            --dart-define=FLOW_LOCALE=en
+
       - name: recon walk, no recording
         if: inputs.mode == 'recon'
         working-directory: app
