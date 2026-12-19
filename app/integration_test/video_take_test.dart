@@ -232,6 +232,29 @@ Future<void> take(WidgetTester tester) async {
     timeout: const Duration(seconds: 40),
   );
 
+  // The newest-offer sheet is fetched after the home draws, so it lands a
+  // second or two later, not on the first check. Close it, and only believe it
+  // is gone after several clear checks in a row: one clean frame is what put a
+  // promo sheet over the head of the last take.
+  var clear = 0;
+  for (var i = 0; i < 40 && clear < 12; i++) {
+    final close = find.text(catalog.offerClose);
+    if (close.evaluate().isNotEmpty) {
+      await tester.tap(close.last, warnIfMissed: false);
+      await hold(tester, 800);
+      clear = 0;
+      say('closed the offer sheet; screen: ${visibleText(tester)}');
+      continue;
+    }
+    clear++;
+    await hold(tester, 400);
+  }
+  say('home is clear ($clear clean checks); screen: ${visibleText(tester)}');
+  if (clear < 12) {
+    say('WARNING: the home never settled');
+    await mark('warn', 'the home never settled before the camera');
+  }
+
   // Everything from here is on camera. Say we are ready, then wait for the
   // runner to start the recorder.
   await mark('ready');
@@ -242,13 +265,24 @@ Future<void> take(WidgetTester tester) async {
   }
   say('camera rolling');
 
+  // Belt and braces: if the offer sheet somehow lands after the checks above,
+  // one tap on its Close is the least bad thing on camera, and the marker says
+  // it happened.
+  final late = find.text(catalog.offerClose);
+  if (late.evaluate().isNotEmpty) {
+    say('WARNING: the offer sheet was up when the camera rolled');
+    await mark('warn', 'offer sheet closed on camera');
+    await tester.tap(late.last, warnIfMissed: false);
+    await hold(tester, 1200);
+  }
+
   // ---- home -------------------------------------------------------------
-  await step(tester, 'home', 6000);
+  await step(tester, 'home', 5000);
   // a short scroll of the home, so the shelves move like a person's thumb
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -260));
-  await step(tester, 'home scroll', 4000);
+  await step(tester, 'home scroll', 5000);
   await tester.dragFrom(const Offset(200, 400), const Offset(0, 260));
-  await step(tester, 'home back', 2500);
+  await step(tester, 'home back', 3000);
 
   // ---- the shop ---------------------------------------------------------
   // Tap the card, not the word, and hit it by coordinates: the shop sits in a
@@ -288,11 +322,11 @@ Future<void> take(WidgetTester tester) async {
   );
 
   // ---- the menu ---------------------------------------------------------
-  await step(tester, 'menu', 5000);
+  await step(tester, 'menu', 7000);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -320));
-  await step(tester, 'menu scroll 1', 4500);
+  await step(tester, 'menu scroll 1', 5500);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -320));
-  await step(tester, 'menu scroll 2', 4500);
+  await step(tester, 'menu scroll 2', 5500);
 
   // ---- a dish in the basket --------------------------------------------
   final add = find.byKey(const ValueKey('add'));
@@ -300,25 +334,25 @@ Future<void> take(WidgetTester tester) async {
   await tester.ensureVisible(add.first);
   await hold(tester, 800);
   await tester.tapAt(tester.getCenter(add.first));
-  await step(tester, 'added a dish', 3000);
+  await step(tester, 'added a dish', 3500);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -260));
-  await step(tester, 'menu scroll 3', 3000);
+  await step(tester, 'menu scroll 3', 3500);
   final addAgain = find.byKey(const ValueKey('add'));
   if (addAgain.evaluate().isNotEmpty) {
     await tester.ensureVisible(addAgain.first);
     await hold(tester, 800);
     await tester.tapAt(tester.getCenter(addAgain.first));
-    await step(tester, 'added a second dish', 3500);
+    await step(tester, 'added a second dish', 4000);
   }
 
   // ---- the basket -------------------------------------------------------
   await tapFinder(tester, find.byType(AppCartButton), what: 'the basket');
   await waitFor(tester, find.byType(CartScreen), what: 'the basket screen');
-  await step(tester, 'basket', 8000);
+  await step(tester, 'basket', 9500);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -240));
-  await step(tester, 'basket scroll', 4000);
+  await step(tester, 'basket scroll', 4500);
   await tester.dragFrom(const Offset(200, 400), const Offset(0, 240));
-  await step(tester, 'basket back', 3000);
+  await step(tester, 'basket back', 3500);
 
   // ---- place it ---------------------------------------------------------
   await tapFinder(
@@ -332,7 +366,7 @@ Future<void> take(WidgetTester tester) async {
     what: 'the placed state',
     timeout: const Duration(seconds: 60),
   );
-  await step(tester, 'order placed', 14000);
+  await step(tester, 'order placed', 17000);
 
   say('finished: ${visibleText(tester)}');
   await mark('done');

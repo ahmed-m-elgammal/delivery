@@ -118,7 +118,9 @@ wait_marker ready "$READY_TIMEOUT" || die "the take never reached the home scree
 say "starting the recorder"
 xcrun simctl io "$SIM" recordVideo --codec=h264 --force "$OUT" &
 REC=$!
-for _ in $(seq 1 50); do [ -s "$OUT" ] && break; sleep 0.1; done
+# One second for the recorder to start capturing, then go. Waiting for the file
+# to become non-empty looked safer and cost ten seconds of a frozen home at the
+# head of the take: the recorder does not flush until well after it starts.
 sleep 1
 for d in "${DIRS[@]}"; do touch "$d/go"; done
 
