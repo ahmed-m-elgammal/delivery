@@ -228,6 +228,9 @@ jobs:
           done
 
       - name: warm-up, sign the seeded customer in on this device
+        # A hung simulator or a stuck test build should fail here, not sit on
+        # the runner for forty minutes with nothing in the log.
+        timeout-minutes: 12
         working-directory: app
         run: |
           echo "::add-mask::$E2E_CUSTOMER_PASSWORD"
@@ -261,6 +264,7 @@ jobs:
         id: clip2
         continue-on-error: true
         if: inputs.mode != 'recon'
+        timeout-minutes: 20
         working-directory: app
         run: |
           echo "::add-mask::$E2E_VENDOR_PASSWORD"
@@ -316,6 +320,7 @@ jobs:
 
       - name: clip 3, the flow in Arabic
         if: inputs.mode != 'recon'
+        timeout-minutes: 20
         working-directory: app
         run: |
           echo "::add-mask::$E2E_VENDOR_PASSWORD"
