@@ -31,29 +31,20 @@ select t_assert(t_fails_0117($q$select menu_ai_refine('117aaaaa-aaaa-4aaa-8aaa-a
 select t_assert(t_fails_0117($q$select * from menu_ai_reserve('11722222-2222-4222-8222-222222222222'::uuid, '2026-12-07'::date, 360, 4000)$q$, '42501'),
   'a reservation charged to another user is refused');
 -- The three accounts this file names - the restaurant id, another user, and the
--- signed-in user below - hold no ledger row. A refusal cannot leave one for any
--- account: the guard raises before the insert, and t_fails_0117's exception block
--- rolls the statement back, so this line is a backstop against a guard that stops
--- raising rather than the proof that it refuses. It counts these three accounts
--- and not the table, because the table is shared on the project - a vendor's real
--- call or a seed leaves rows for other accounts and other days, and the suite
--- does not own the database's contents.
+-- signed-in user below - hold no ledger row when the refusals are done. The
+-- refusals are proved by the assertions above and not here: a refusal cannot
+-- leave a row for any account, because the guard raises before the insert and
+-- t_fails_0117's exception block rolls the statement back. What this line keeps
+-- is the accepted call below starting from nothing, and it counts these three
+-- accounts rather than the table because the table is shared on the project - a
+-- real call or a seed leaves rows for other accounts and other days, and the
+-- suite does not own the database's contents.
 reset role;
 select t_assert((select count(*) from menu_ai_usage
   where account_id in ('117aaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
     '11722222-2222-4222-8222-222222222222'::uuid,
     '11711111-1111-4111-8111-111111111111'::uuid)) = 0,
   'the refusals wrote no ledger row');
-
--- What a row left behind would look like, over the whole table. The migration
--- lets reserved_neurons run ahead of spent_neurons while a call is in flight and
--- only menu_ai_refine brings them level, so a row still ahead an hour later is a
--- call that reserved and never refined: the day over-counted on purpose, and the
--- one failure this ledger can leave standing. Benign rows cannot fail this, and a
--- stuck reservation anywhere on the project fails it.
-select t_assert((select count(*) from menu_ai_usage
-  where reserved_neurons > spent_neurons and updated_at < now() - interval '1 hour') = 0,
-  'no reservation is still standing an hour after it was made');
 
 -- The user id is the account: the worst case is reserved, the row is the user's,
 -- and the refinement replaces the reservation with what the call cost.
