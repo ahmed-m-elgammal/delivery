@@ -14,6 +14,37 @@ class _Access implements RiderAccessRepository {
   Future<RiderAccess> check({bool fresh = false}) => _answer();
 }
 
+/// One notifier wired to both ends, the way production wires it: the gate
+/// listens to it and the gate's own onResolved writes back into it. It counts
+/// its listeners so the setup line cannot be tidied away into silence.
+class _SharedNotifier implements ValueListenable<bool> {
+  bool _value = false;
+  int listeners = 0;
+  final _inner = ValueNotifier<bool>(false);
+
+  @override
+  bool get value => _value;
+
+  @override
+  void addListener(VoidCallback listener) {
+    listeners++;
+    _inner.addListener(listener);
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    listeners--;
+    _inner.removeListener(listener);
+  }
+
+  void set(bool next) {
+    _value = next;
+    _inner.value = next;
+  }
+
+  void dispose() => _inner.dispose();
+}
+
 class _Store implements RiderSideStore {
   _Store(this.saved);
 
@@ -84,15 +115,48 @@ void main() {
     await t.pump();
     expect(find.text('customer home'), findsOneWidget);
 
-    // the code is redeemed: the request row sets the notifier the gate reads
+    // the code is redeemed: the request row sets the notifier the gate reads.
+    // The gate follows it, and nothing moves on its own: the home it is on stays
+    // and the rider home is not built behind the customer's back.
     approved.value = true;
     await t.pump();
+    await t.pump();
+    expect(find.text('customer home'), findsOneWidget);
+    expect(find.text('rider home'), findsNothing);
+    expect(built, isNot(contains('rider')));
 
     // the row's tap
     await side.choose(RiderSide.rider);
     await t.pump();
     await t.pump();
     expect(find.text('rider home'), findsOneWidget);
+  });
+
+  testWidgets('a customer whose role was never updated is still refused at the '
+      'rider side', (t) async {
+    // The guard in _onSideChanged: choosing the rider side is not enough, the
+    // gate has to have been told the account is a rider.
+    final built = <String>[];
+    final approved = ValueNotifier<bool>(false);
+    addTearDown(approved.dispose);
+    final side = RiderSideChoice(store: _Store(null), userId: () => 'user-1');
+    await t.pumpWidget(
+      _app(
+        _Access(() async => RiderAccess.notRider),
+        side: side,
+        roleUpdates: approved,
+        built: built,
+      ),
+    );
+    await t.pump();
+    await t.pump();
+    expect(find.text('customer home'), findsOneWidget);
+
+    await side.choose(RiderSide.rider);
+    await t.pump();
+    await t.pump();
+    expect(find.text('customer home'), findsOneWidget);
+    expect(find.text('rider home'), findsNothing);
   });
 
   testWidgets('a customer approved while the app was away stays on the customer '
@@ -197,5 +261,54 @@ void main() {
     );
     await t.pump();
     expect(built, ['customer']);
+  });
+
+  testWidgets('the production loop settles: the gate writes the notifier it '
+      'listens to', (t) async {
+    // In the app the same notifier is both the gate's source and the target of
+    // its onResolved, so the gate writes into what it is listening to, inside
+    // its own notification. That loop has to settle, and it has to end with the
+    // account where the role says it belongs.
+    final built = <String>[];
+    // starts true, the way a notifier left over from an earlier session can:
+    // the gate then writes a different value into the thing it is listening to,
+    // which is the case that actually re-enters. With it starting false the
+    // gate would only ever write back the value already there, and
+    // ValueNotifier suppresses an equal set, so onResolved could be null and
+    // this test would still pass.
+    final shared = _SharedNotifier()..set(true);
+    addTearDown(shared.dispose);
+    final side = RiderSideChoice(store: _Store(null), userId: () => 'user-1');
+    await t.pumpWidget(
+      _app(
+        _Access(() async => RiderAccess.notRider),
+        side: side,
+        roleUpdates: shared,
+        onResolved: shared.set,
+        built: built,
+      ),
+    );
+    await t.pump();
+    await t.pump();
+    expect(find.text('customer home'), findsOneWidget);
+    // onResolved wrote the account's real answer into the notifier the gate is
+    // listening to, and the gate stayed where that answer says it belongs
+    expect(shared.value, isFalse);
+    expect(shared.listeners, 1);
+
+    // the code is redeemed: the row writes the same notifier the gate reads
+    shared.set(true);
+    await t.pump();
+    await t.pump();
+    expect(shared.value, isTrue);
+    expect(find.text('customer home'), findsOneWidget);
+    expect(shared.listeners, 1);
+
+    await side.choose(RiderSide.rider);
+    await t.pump();
+    await t.pump();
+    expect(find.text('rider home'), findsOneWidget);
+    expect(shared.value, isTrue);
+    expect(shared.listeners, 1);
   });
 }

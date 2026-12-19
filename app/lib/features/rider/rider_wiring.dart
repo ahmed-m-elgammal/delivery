@@ -30,6 +30,13 @@ void useRiderSide(RiderSideChoice choice) => riderSide = choice;
 /// the gate would not route to the rider home.
 final riderApproved = ValueNotifier<bool>(false);
 
+/// Clears the role answer this session holds, so a rider who signs out does not
+/// leave the rider row drawn for whoever signs in next on this phone. It is the
+/// session copy only: the gate's resolve writes this notifier again on every
+/// launch, and the per-account answer kept in preferences is keyed by user id
+/// and deliberately left alone.
+void clearRiderRole() => riderApproved.value = false;
+
 /// Where the customer asks to become a rider, set with [riderAccess]. Null on a
 /// demo build, which has no backend to ask through: the request row in the
 /// Account section is not drawn there.
@@ -246,6 +253,7 @@ Widget afterSignIn(
             onShopAsCustomer: () => riderSide.choose(RiderSide.customer),
             onSignOut: () async {
               await settings.signOut();
+              clearRiderRole();
               if (!context.mounted) return;
               await Navigator.of(context).pushAndRemoveUntil(
                 AppPageRoute<void>(builder: (_) => login()),

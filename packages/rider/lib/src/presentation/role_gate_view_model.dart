@@ -22,10 +22,10 @@ class RoleGateViewModel extends ChangeNotifier {
     required this._isGuest,
     required this._fresh,
     this._side,
-    this.roleUpdates,
+    this._roleUpdates,
   }) {
     _side?.addListener(_onSideChanged);
-    roleUpdates?.addListener(_onRoleUpdate);
+    _roleUpdates?.addListener(_onRoleUpdate);
   }
 
   final RiderAccessRepository? _access;
@@ -42,7 +42,7 @@ class RoleGateViewModel extends ChangeNotifier {
   /// and then holds that answer, which is right for a launch and wrong for a
   /// code redeemed while the app is open: the profile's row appears and the tap
   /// behind it is refused. Whoever learns the new answer tells this notifier.
-  final ValueListenable<bool>? roleUpdates;
+  final ValueListenable<bool>? _roleUpdates;
 
   /// The last answer from the role read. The side choice can only move an
   /// approved rider; a customer's tap cannot reach it, and a stale one cannot
@@ -61,16 +61,37 @@ class RoleGateViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _side?.removeListener(_onSideChanged);
-    roleUpdates?.removeListener(_onRoleUpdate);
+    _roleUpdates?.removeListener(_onRoleUpdate);
     super.dispose();
   }
 
-  /// A role answer that arrived after the gate resolved. Only a yes is taken,
-  /// and the home does not move: the customer side can now offer the rider row,
-  /// and the row's tap can cross, which is exactly what the recheck on resume
-  /// already did one frame too late.
+  /// A role answer that arrived after the gate resolved. The home does not
+  /// move: the customer side can now offer the rider row, and the row's tap can
+  /// cross, which is what the recheck on resume already did one frame too late.
+  ///
+  /// A guest and a build with no role source are ignored outright. Neither has a
+  /// role to update, and a guest must never reach the rider home whatever a
+  /// notifier says.
+  ///
+  /// Only a yes is taken, and that one-way latch is deliberate, not an
+  /// oversight. Sign-out clears this notifier (clearRiderRole in rider_wiring)
+  /// and every resolve writes the account's real answer into it through
+  /// onResolved, so it is not expected to arrive here stale. The value check is
+  /// kept as a guard rather than as a design assumption: onResolved can deliver
+  /// a false from a notifier that was true when this gate was built, and taking
+  /// that false would latch an approval for an account that is not a rider.
+  ///
+  /// The cost of the one-way latch, stated plainly: a rider whose role is
+  /// revoked while the app is open is not moved off the rider home by this path.
+  /// They are not left guessing either. The rider home polls every thirty
+  /// seconds, the server answers not_a_rider, and the home renders
+  /// RiderNotARiderState: "Your rider access is off", a reason, and one action,
+  /// Contact support or Sign out depending on whether a support number is
+  /// configured (rider_home_screen.dart:196). Whether the app should also move
+  /// them on its own is the product question this change leaves alone.
   void _onRoleUpdate() {
-    if (roleUpdates?.value != true || _approved) return;
+    if (_isGuest || _access == null) return;
+    if (_roleUpdates?.value != true || _approved) return;
     _approved = true;
     _notify();
   }
@@ -102,9 +123,11 @@ class RoleGateViewModel extends ChangeNotifier {
   ///
   /// The role is read again only while the account is not a confirmed rider: for
   /// one that is, the answer cannot change anything on this screen, so it is not
-  /// asked for. That is why a rider is not moved away when the role is revoked
-  /// mid-shift: it only shows as an empty home and the server refuses every
-  /// call, and no answer arrives here to act on. A failed read changes nothing.
+  /// asked for. A revoked rider is therefore not moved off the rider home here;
+  /// what they get instead is the rider home's own refusal state, because every
+  /// rider call answers not_a_rider and the home polls for it
+  /// (RiderNotARiderState, rider_home_screen.dart:196). A failed read changes
+  /// nothing.
   Future<void> recheck() async {
     final access = _access;
     if (_isGuest || access == null || _approved) return;
