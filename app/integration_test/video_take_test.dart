@@ -174,6 +174,21 @@ Future<void> warmUp(WidgetTester tester) async {
   say('warm-up done');
 }
 
+
+/// The menu is fetched page by page, and a scroll can land on a page the
+/// runner's network dropped. The app says so and offers Try again; take it,
+/// rather than film an offline card. Returns false when it could not recover.
+Future<bool> recover(WidgetTester tester, CatalogLocalizations catalog) async {
+  for (var i = 0; i < 4; i++) {
+    final retry = find.text(catalog.retry);
+    if (retry.evaluate().isEmpty) return true;
+    say('the screen went offline; tapping Try again');
+    await tester.tap(retry.last, warnIfMissed: false);
+    await hold(tester, 2500);
+  }
+  return find.text(catalog.retry).evaluate().isEmpty;
+}
+
 /// The take. Everything before the first frame of the video is setup: the
 /// recording starts once the home is settled and this run says `ready`.
 Future<void> take(WidgetTester tester) async {
@@ -281,8 +296,18 @@ Future<void> take(WidgetTester tester) async {
   // a short scroll of the home, so the shelves move like a person's thumb
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -260));
   await step(tester, 'home scroll', 5000);
+  if (!await recover(tester, catalog)) {
+    say('could not get the menu back online');
+    await mark('fail', 'the menu stayed offline');
+    fail('the menu stayed offline');
+  }
   await tester.dragFrom(const Offset(200, 400), const Offset(0, 260));
   await step(tester, 'home back', 3000);
+  if (!await recover(tester, catalog)) {
+    say('could not get the menu back online');
+    await mark('fail', 'the menu stayed offline');
+    fail('the menu stayed offline');
+  }
 
   // ---- the shop ---------------------------------------------------------
   // Tap the card, not the word, and hit it by coordinates: the shop sits in a
@@ -325,10 +350,25 @@ Future<void> take(WidgetTester tester) async {
   await step(tester, 'menu', 7000);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -320));
   await step(tester, 'menu scroll 1', 5500);
+  if (!await recover(tester, catalog)) {
+    say('could not get the menu back online');
+    await mark('fail', 'the menu stayed offline');
+    fail('the menu stayed offline');
+  }
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -320));
   await step(tester, 'menu scroll 2', 5500);
+  if (!await recover(tester, catalog)) {
+    say('could not get the menu back online');
+    await mark('fail', 'the menu stayed offline');
+    fail('the menu stayed offline');
+  }
 
   // ---- a dish in the basket --------------------------------------------
+  if (!await recover(tester, catalog)) {
+    say('could not get the menu back online before adding');
+    await mark('fail', 'the menu stayed offline');
+    fail('the menu stayed offline');
+  }
   final add = find.byKey(const ValueKey('add'));
   await waitFor(tester, add, what: 'an add button');
   await tester.ensureVisible(add.first);
@@ -337,6 +377,11 @@ Future<void> take(WidgetTester tester) async {
   await step(tester, 'added a dish', 3500);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -260));
   await step(tester, 'menu scroll 3', 3500);
+  if (!await recover(tester, catalog)) {
+    say('could not get the menu back online');
+    await mark('fail', 'the menu stayed offline');
+    fail('the menu stayed offline');
+  }
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -300));
   await hold(tester, 600);
   final addAgain = find.byKey(const ValueKey('add'));
