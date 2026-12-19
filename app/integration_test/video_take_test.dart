@@ -56,6 +56,9 @@ void say(String message) {
   print('VIDEO: $message');
 }
 
+/// The access code the seed mints for this take; the rider half types it.
+const riderCode = String.fromEnvironment('E2E_RIDER_CODE');
+
 /// What the take types into the search box: the shop's first word.
 final searchQuery = shopName.split(' ').first;
 
