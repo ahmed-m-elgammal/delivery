@@ -337,6 +337,8 @@ Future<void> take(WidgetTester tester) async {
   await step(tester, 'added a dish', 3500);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -260));
   await step(tester, 'menu scroll 3', 3500);
+  await tester.dragFrom(const Offset(200, 620), const Offset(0, -300));
+  await hold(tester, 600);
   final addAgain = find.byKey(const ValueKey('add'));
   if (addAgain.evaluate().isNotEmpty) {
     await tester.ensureVisible(addAgain.first);
@@ -346,7 +348,18 @@ Future<void> take(WidgetTester tester) async {
   }
 
   // ---- the basket -------------------------------------------------------
-  await tapFinder(tester, find.byType(AppCartButton), what: 'the basket');
+  // A real menu is longer than the demo kitchen's, so the cover's cart button
+  // has scrolled away by the time the basket is full. The bar at the bottom
+  // does not scroll: use it, and keep the header button for a menu short
+  // enough that nothing moved.
+  await hold(tester, 800);
+  final bar = find.text(catalog.viewCart);
+  if (bar.evaluate().isNotEmpty) {
+    say('opening the basket from the bar');
+    await tester.tap(bar.last, warnIfMissed: false);
+  } else {
+    await tapFinder(tester, find.byType(AppCartButton), what: 'the basket');
+  }
   await waitFor(tester, find.byType(CartScreen), what: 'the basket screen');
   await step(tester, 'basket', 10500);
   await tester.dragFrom(const Offset(200, 620), const Offset(0, -240));
