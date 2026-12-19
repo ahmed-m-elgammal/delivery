@@ -21,6 +21,7 @@
 //
 // The runner starts the screen recorder between `ready` and `go`, so the
 // recording opens on the settled home and carries no dead time at the head.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cart/cart.dart';
@@ -30,9 +31,11 @@ import 'package:catalog/catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:mobile/features/profile/profile_wiring.dart' show appLocale;
-import 'package:mobile/features/rider/rider_wiring.dart' show riderSide;
+import 'package:mobile/features/rider/rider_wiring.dart'
+    show riderSide, riderApproved;
 import 'package:mobile/main.dart' as app;
 import 'package:notifications/notifications.dart';
+import 'package:http/http.dart' as http;
 import 'package:rider/rider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -206,6 +209,97 @@ Future<bool> recover(WidgetTester tester, CatalogLocalizations catalog) async {
     await hold(tester, 2500);
   }
   return find.text(catalog.retry).evaluate().isEmpty;
+}
+
+
+/// Signs in over the auth API and returns the access token: the kitchen leg is
+/// not on screen, so it is done the way its dashboard does it.
+Future<String> passwordSignIn(String email, String password) async {
+  const url = String.fromEnvironment('SUPABASE_URL');
+  const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  final res = await http.post(
+    Uri.parse('$url/auth/v1/token?grant_type=password'),
+    headers: {'apikey': key, 'Content-Type': 'application/json'},
+    body: jsonEncode({'email': email, 'password': password}),
+  );
+  if (res.statusCode >= 300) {
+    fail('password sign-in for $email failed ${res.statusCode}: ${res.body}');
+  }
+  return (jsonDecode(res.body) as Map<String, dynamic>)['access_token'] as String;
+}
+
+Future<dynamic> rpc(String name, Map<String, dynamic> params, String token) async {
+  const url = String.fromEnvironment('SUPABASE_URL');
+  const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  final res = await http.post(
+    Uri.parse('$url/rest/v1/rpc/$name'),
+    headers: {
+      'apikey': key,
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    },
+    body: jsonEncode(params),
+  );
+  if (res.statusCode >= 300) fail('$name failed ${res.statusCode}: ${res.body}');
+  return res.body.isEmpty ? null : jsonDecode(res.body);
+}
+
+/// The newest order this customer placed, and the parts the kitchen works.
+Future<List<String>> latestOrderParts(String token) async {
+  const url = String.fromEnvironment('SUPABASE_URL');
+  const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  final res = await http.get(
+    Uri.parse(
+      '$url/rest/v1/orders?select=id,order_parts(id)&order=placed_at.desc&limit=1',
+    ),
+    headers: {'apikey': key, 'Authorization': 'Bearer $token'},
+  );
+  if (res.statusCode >= 300) fail('reading the order failed ${res.statusCode}');
+  final rows = jsonDecode(res.body) as List<dynamic>;
+  if (rows.isEmpty) fail('no order was placed');
+  final parts = (rows.first as Map<String, dynamic>)['order_parts'] as List<dynamic>;
+  return parts.map((p) => (p as Map<String, dynamic>)['id'] as String).toList();
+}
+
+/// The kitchen accepts the order and marks it ready, part by part. Off camera:
+/// the video has no vendor dashboard in it.
+Future<void> kitchenAccepts(List<String> partIds) async {
+  const email = String.fromEnvironment('E2E_VENDOR_EMAIL');
+  const password = String.fromEnvironment('E2E_VENDOR_PASSWORD');
+  final token = await passwordSignIn(email, password);
+  for (final id in partIds) {
+    await rpc('vendor_order_action', {'p_part_id': id, 'p_action': 'accept'}, token);
+    await rpc('vendor_order_action', {'p_part_id': id, 'p_action': 'ready'}, token);
+  }
+  say('kitchen accepted and readied ${partIds.length} part(s)');
+}
+
+/// Taps a row by its label, and says which copy it hit: a route the take has
+/// moved past stays in the tree, and its centre is where the finger goes.
+Future<void> tapRow(WidgetTester tester, String label, {String? what}) async {
+  final all = find.text(label);
+  await waitFor(tester, all, what: what ?? '"$label"');
+  final live = all.hitTestable();
+  say('"$label": ${all.evaluate().length} in the tree, '
+      '${live.evaluate().length} on screen');
+  await tester.ensureVisible(all.last);
+  await hold(tester, 300);
+  final target = live.evaluate().isNotEmpty ? live.last : all.last;
+  await tester.tapAt(tester.getCenter(target));
+  await hold(tester, 900);
+}
+
+/// The rider's action bars are swipes, not taps.
+Future<void> swipeUp(WidgetTester tester, String label) async {
+  await waitFor(tester, find.text(label), what: '"$label" swipe');
+  await hold(tester, 600);
+  final bar = find.byType(AppSwipeConfirm);
+  if (bar.evaluate().isNotEmpty) {
+    await tester.drag(bar.first, const Offset(600, 0));
+  } else {
+    await tester.drag(find.text(label).first, const Offset(600, 0));
+  }
+  await hold(tester, 2200);
 }
 
 /// The take. Everything before the first frame of the video is setup: the
@@ -509,6 +603,164 @@ Future<void> take(WidgetTester tester) async {
   await mark('done');
 }
 
+
+/// The rider half: the same account turns itself into a rider with an access
+/// code, goes on shift, takes the order the customer half placed, and swipes it
+/// through to delivered. Everything before `rider.ready` is off camera.
+Future<void> riderTake(WidgetTester tester) async {
+  app.main();
+  appLocale.value = const Locale('en');
+
+  for (var i = 0; i < 40; i++) {
+    if (find.byType(HomeScreen).evaluate().isNotEmpty) break;
+    await hold(tester, 250);
+  }
+  await waitFor(
+    tester,
+    find.byType(HomeScreen),
+    what: 'the customer home',
+    timeout: const Duration(seconds: 120),
+  );
+
+  // The kitchen accepts the order the first half placed, the way its dashboard
+  // would. Without it the order never reaches the rider pool.
+  final token = Supabase.instance.client.auth.currentSession!.accessToken;
+  final parts = await latestOrderParts(token);
+  await kitchenAccepts(parts);
+
+  final context = tester.element(find.byType(HomeScreen));
+  final catalog = CatalogLocalizations.of(context);
+  final riderL10n = RiderLocalizations.of(context);
+
+  // the offer sheet, if it landed, and the push explanation: off camera
+  for (var i = 0; i < 10; i++) {
+    final close = find.text(catalog.offerClose);
+    final cont = find.text('Continue');
+    if (close.evaluate().isNotEmpty) {
+      await tester.tap(close.last, warnIfMissed: false);
+      await hold(tester, 1000);
+      continue;
+    }
+    if (cont.evaluate().isNotEmpty) break;
+    await hold(tester, 400);
+  }
+  if (find.text('Continue').evaluate().isNotEmpty) {
+    say('WARNING: the push explanation is up for the rider half');
+    await mark('warn', 'push sheet up on the rider half');
+  }
+
+  await mark('rider.ready');
+  say('rider half ready; waiting for the camera');
+  if (!await waitForMarker('rider.go', timeout: const Duration(seconds: 120))) {
+    await mark('fail', 'no rider go from the runner');
+    fail('the runner never said go for the rider half');
+  }
+  say('camera rolling (rider)');
+
+  // ---- profile: become a rider -----------------------------------------
+  await step(tester, 'rider profile', 3000);
+  await tapText(tester, catalog.navProfile, what: 'the Profile tab');
+  await step(tester, 'rider profile open', 3500);
+
+  if (find.text(riderL10n.riderRequestRowTitle).evaluate().isNotEmpty &&
+      find.text(riderL10n.riderModeLabel).evaluate().isEmpty) {
+    await tapText(tester, riderL10n.riderRequestRowTitle,
+        what: 'Deliver with Marketak');
+    await hold(tester, 1800);
+    final codeField = find.byType(TextField);
+    await waitFor(tester, codeField, what: 'the access code field');
+    await tester.enterText(codeField.first, riderCode);
+    await step(tester, 'rider code typed', 2500);
+    await tapText(tester, riderL10n.riderRequestCodeSubmit, what: 'Use code');
+    await hold(tester, 3000);
+    say('after the code: ${visibleText(tester)}');
+    await step(tester, 'rider approved', 2500);
+    await tester.pageBack();
+    await hold(tester, 1500);
+  } else {
+    say('already a rider on this account, skipping the code');
+  }
+
+  await waitFor(
+    tester,
+    find.text(riderL10n.riderModeLabel),
+    what: 'the Rider mode row',
+    timeout: const Duration(seconds: 40),
+  );
+  await tapRow(tester, riderL10n.riderModeLabel, what: 'Rider mode');
+  for (var i = 0; i < 20 && find.byType(RiderHomeScreen).evaluate().isEmpty; i++) {
+    await hold(tester, 500);
+  }
+  for (var attempt = 1;
+      attempt <= 3 && find.byType(RiderHomeScreen).evaluate().isEmpty;
+      attempt++) {
+    say('attempt $attempt: no rider home; approved=${riderApproved.value}, '
+        'screen: ${visibleText(tester)}');
+    if (attempt == 1) {
+      await tester.tap(find.text(riderL10n.riderModeLabel).hitTestable().last,
+          warnIfMissed: true);
+      await hold(tester, 1500);
+    } else {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await hold(tester, 3000);
+      if (attempt == 2) {
+        await tapRow(tester, riderL10n.riderModeLabel, what: 'Rider mode again');
+      } else {
+        await riderSide.choose(RiderSide.rider);
+      }
+      await hold(tester, 1500);
+    }
+  }
+  await waitFor(tester, find.byType(RiderHomeScreen), what: 'the rider home');
+  await step(tester, 'rider home', 4000);
+
+  // ---- on shift ---------------------------------------------------------
+  if (find.text(riderL10n.riderShiftStart).evaluate().isNotEmpty) {
+    await tapText(tester, riderL10n.riderShiftStart, what: 'Start shift');
+    await step(tester, 'on shift', 3500);
+  } else if (find.text(riderL10n.riderOnline).evaluate().isNotEmpty) {
+    say('already online');
+    await step(tester, 'already online', 2500);
+  } else if (find.text(riderL10n.riderOffline).evaluate().isNotEmpty) {
+    await tapText(tester, riderL10n.riderOffline, what: 'the offline pill');
+    await step(tester, 'back online', 3500);
+  }
+  for (var i = 0; i < 4; i++) {
+    final cont = find.text(riderL10n.riderLocationSheetContinue);
+    if (cont.evaluate().isEmpty) break;
+    await tester.tap(cont.last, warnIfMissed: false);
+    await hold(tester, 1400);
+    say('dismissed the location sheet');
+  }
+
+  // ---- take the order ---------------------------------------------------
+  final claim = find.byWidgetPredicate(
+    (w) => w.key?.toString().contains('rider_pool_claim') ?? false,
+  );
+  await waitFor(tester, claim, what: 'the claim button');
+  await tester.ensureVisible(claim.first);
+  await hold(tester, 600);
+  await tester.tapAt(tester.getCenter(claim.first));
+  await step(tester, 'claimed', 4000);
+
+  // ---- and deliver it ---------------------------------------------------
+  await swipeUp(tester, riderL10n.riderActionPickedUp);
+  await step(tester, 'picked up', 3000);
+  await swipeUp(tester, riderL10n.riderActionOnTheWay);
+  await step(tester, 'on the way', 3000);
+  await swipeUp(tester, riderL10n.riderActionDelivered);
+  await step(tester, 'delivered', 2000);
+  if (find.text(riderL10n.riderConfirm).evaluate().isNotEmpty) {
+    await tapText(tester, riderL10n.riderConfirm, what: 'Confirm');
+  }
+  await step(tester, 'done', 9000);
+
+  say('rider finished: ${visibleText(tester)}');
+  await mark('rider.done');
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -522,13 +774,22 @@ void main() {
   // Which run this is, decided without touching Supabase (it is not up until
   // main() runs): the warm-up leaves this marker behind, and the runner keeps
   // it across the relaunch.
+  // Which run this is, decided from the markers the runner leaves behind.
   final warmed = hasMarker('warm.done');
-  testWidgets(warmed ? 'the take' : 'the warm-up', (tester) async {
+  final customerDone = hasMarker('done');
+  final phase = !warmed
+      ? 'the warm-up'
+      : customerDone
+      ? 'the rider half'
+      : 'the customer half';
+  testWidgets(phase, (tester) async {
     try {
-      if (warmed) {
-        await take(tester);
-      } else {
+      if (!warmed) {
         await warmUp(tester);
+      } else if (customerDone) {
+        await riderTake(tester);
+      } else {
+        await take(tester);
       }
     } on Object catch (e) {
       await mark('fail', '$e');

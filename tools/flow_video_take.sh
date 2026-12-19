@@ -19,7 +19,8 @@ set -euo pipefail
 
 SIM="${SIM:?pass the booted simulator udid}"
 BUNDLE="${BUNDLE:-com.jaylak.mobile}"
-OUT="${OUT:-/tmp/take.mp4}"
+OUT="${OUT:-/tmp/customer.mp4}"
+OUT2="${OUT2:-/tmp/rider.mp4}"
 APP="${APP:-app/build/ios/iphonesimulator/Runner.app}"
 WARM_TIMEOUT="${WARM_TIMEOUT:-300}"
 READY_TIMEOUT="${READY_TIMEOUT:-240}"
@@ -143,10 +144,43 @@ wait "$REC" 2>/dev/null || true
 
 [ -s "$OUT" ] || die "the recorder left no file"
 say "recorded $(du -h "$OUT" | cut -f1) to $OUT"
+
+# ---- launch 3: the rider half -------------------------------------------
+# Same install, same session, a third launch. The rider half is its own
+# recording, joined to the customer half afterwards, because the app has to be
+# relaunched to pick the rider side up cleanly.
+say "launch 3: the rider half"
+xcrun simctl launch "$SIM" "$BUNDLE" >/dev/null
+
+if wait_marker rider.ready "$READY_TIMEOUT"; then
+  say "starting the recorder for the rider half"
+  xcrun simctl io "$SIM" recordVideo --codec=h264 --force "$OUT2" &
+  REC2=$!
+  sleep 1
+  for d in "${DIRS[@]}"; do touch "$d/rider.go"; done
+  RSTATUS=0
+  wait_marker rider.done "$FLOW_TIMEOUT" || RSTATUS=$?
+  sleep 1
+  kill -INT "$REC2" 2>/dev/null || true
+  wait "$REC2" 2>/dev/null || true
+  if [ -s "$OUT2" ]; then
+    say "recorded $(du -h "$OUT2" | cut -f1) to $OUT2"
+  else
+    say "the rider half left no file"
+    RSTATUS=1
+  fi
+else
+  say "the rider half never got ready"
+  RSTATUS=1
+fi
 xcrun simctl terminate "$SIM" "$BUNDLE" >/dev/null 2>&1 || true
 
 if [ "$STATUS" -ne 0 ]; then
-  say "the take did not finish; the file above is what it got to"
+  say "the customer half did not finish; the file above is what it got to"
   exit "$STATUS"
+fi
+if [ "$RSTATUS" -ne 0 ]; then
+  say "the rider half did not finish; the customer half is still good"
+  exit 0
 fi
 exit 0
