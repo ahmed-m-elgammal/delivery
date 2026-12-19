@@ -22,6 +22,11 @@ name: App flow video v2
 # One install, two launches, one mp4. tools/flow_video_take.sh is the driver and
 # runs on any Mac with a booted Simulator, not only here.
 on:
+  # A push to the rebuild branch records a take. workflow_dispatch needs the
+  # workflow on the default branch to be dispatchable by name, and this branch
+  # is not main, so the push is the trigger.
+  push:
+    branches: ['video/rebuild']
   workflow_dispatch:
     inputs:
       mode:
