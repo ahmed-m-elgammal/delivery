@@ -107,6 +107,12 @@ jobs:
     needs: [prepare, lint]
     runs-on: macos-26
     timeout-minutes: 90
+    # Hold the seed for the whole recording. A cleanup job from another run
+    # sharing this project would otherwise put the shop name back while the
+    # camera is rolling, and the take would film a shop that is not there.
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
