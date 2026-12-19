@@ -310,6 +310,16 @@ jobs:
           set +e
           echo "::add-mask::$E2E_VENDOR_PASSWORD"
           echo "::add-mask::$E2E_RIDER_CODE"
+          # flutter test installs the app again just before it launches it, and
+          # the install takes the simulator's notification answer with it. Keep
+          # answering it in the background so the state is right by the time the
+          # app asks, about twenty seconds after launch.
+          ( while true; do
+              npx --yes serve-sim permissions grant notifications \
+                com.jaylak.mobile -d "$SIM" >/dev/null 2>&1
+              sleep 4
+            done ) &
+          GRANT=$!
           xcrun simctl io "$SIM" recordVideo --codec=h264 --force /tmp/clip-2-en.mp4 &
           REC=$!
           sleep 2
@@ -329,6 +339,7 @@ jobs:
             --dart-define=E2E_RIDER_CODE="$E2E_RIDER_CODE" \
             --dart-define=E2E_SHOP_NAME="$FLOW_SHOP_EN"
           STATUS=$?
+          kill "$GRANT" 2>/dev/null || true
           sleep 1
           kill -INT "$REC"; wait "$REC" || true
           for i in 1 2 3 4 5 6 7 8 9 10; do

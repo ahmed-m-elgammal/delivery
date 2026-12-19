@@ -279,6 +279,12 @@ void main() {
       // already on shift: the pill says so, nothing to press
       say('already online');
       await beat(tester, 1200);
+    } else if (find.text(riderL10n.riderOffline).evaluate().isNotEmpty) {
+      // a shift left open by an earlier take comes back Offline, with no
+      // Start shift to press and no pool to claim from: the pill is the switch
+      await tapText(tester, riderL10n.riderOffline, what: 'the offline pill');
+      await beat(tester, 2200);
+      say('after the pill: ${visibleText(tester)}');
     }
     // going on shift can land the location sheet over the pool, and a sheet
     // over the claim button eats the tap
