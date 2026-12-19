@@ -258,6 +258,8 @@ jobs:
             --dart-define=E2E_SHOP_NAME="$FLOW_SHOP_EN"
 
       - name: clip 2, the flow in English
+        id: clip2
+        continue-on-error: true
         if: inputs.mode != 'recon'
         working-directory: app
         run: |
@@ -283,6 +285,31 @@ jobs:
           kill -INT "$REC"; wait "$REC" || true
           ls -l /tmp/clip-2-en.mp4
           exit $STATUS
+
+      - name: recon walk after a failed take
+        # The run that tries the take also returns the vocabulary of whatever
+        # screen stopped it, so the next edit is written from evidence.
+        if: always() && steps.clip2.outcome == 'failure'
+        working-directory: app
+        run: |
+          flutter test integration_test/flow_recon_test.dart -d "$SIM" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="${{ vars.GOOGLE_WEB_CLIENT_ID }}" \
+            --dart-define=MAP_TILES_URL="${{ vars.MAP_TILES_URL }}" \
+            --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
+            --dart-define=ADDRESS_AUTOFILL=false \
+            --dart-define=FLOW_LOCALE=en \
+            --dart-define=E2E_VENDOR_EMAIL="$E2E_VENDOR_EMAIL" \
+            --dart-define=E2E_VENDOR_PASSWORD="$E2E_VENDOR_PASSWORD" \
+            --dart-define=E2E_RIDER_CODE="$E2E_RIDER_CODE" \
+            --dart-define=E2E_SHOP_NAME="$FLOW_SHOP_EN"
+
+      - name: the take failed
+        if: always() && steps.clip2.outcome == 'failure'
+        run: |
+          echo "::error::the English take did not finish; the recon step above says where"
+          exit 1
 
       - name: clip 3, the flow in Arabic
         if: inputs.mode != 'recon'

@@ -164,8 +164,14 @@ void main() {
     // ---- the tracking screen --------------------------------------------
     await tapText(tester, cartL10n.orderPlacedTrack, what: 'Track your order');
     await beat(tester, 3000);
-    await tester.pageBack();
-    await beat(tester, 1200);
+    // Back from tracking lands on the shop, not the home: the cart was opened
+    // from the menu and tracking replaced it. Pop until the tabs are back.
+    for (var i = 0; i < 5; i++) {
+      if (find.text(catalog.navProfile).evaluate().isNotEmpty) break;
+      await tester.pageBack();
+      await beat(tester, 1200);
+      say('popped back; screen: ${visibleText(tester)}');
+    }
 
     // ---- the same account becomes a rider --------------------------------
     await tapText(tester, catalog.navProfile, what: 'the Profile tab');
