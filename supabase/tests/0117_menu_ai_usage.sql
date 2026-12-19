@@ -28,8 +28,19 @@ select t_assert(t_fails_0117($q$select menu_ai_refine('117aaaaa-aaaa-4aaa-8aaa-a
   'a refinement charged to the restaurant id is refused');
 select t_assert(t_fails_0117($q$select * from menu_ai_reserve('11722222-2222-4222-8222-222222222222'::uuid, '2026-12-07'::date, 360, 4000)$q$, '42501'),
   'a reservation charged to another user is refused');
+-- The refusals named three accounts - the restaurant id, another user, and the
+-- signed-in user below - and none of them has a ledger row. The table is shared
+-- on the project: a vendor's real call or a seed leaves rows for other accounts
+-- and other days, and the suite does not own the database's contents, so the
+-- count is scoped to the accounts this file names rather than to the table being
+-- empty. A refusal that wrote a row is still caught, because a row written by
+-- one of these calls can only be for one of these three.
 reset role;
-select t_assert((select count(*) from menu_ai_usage) = 0, 'the refusals wrote no ledger row');
+select t_assert((select count(*) from menu_ai_usage
+    where account_id in ('117aaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
+                         '11722222-2222-4222-8222-222222222222'::uuid,
+                         '11711111-1111-4111-8111-111111111111'::uuid)) = 0,
+  'the refusals wrote no ledger row');
 
 -- The user id is the account: the worst case is reserved, the row is the user's,
 -- and the refinement replaces the reservation with what the call cost.
