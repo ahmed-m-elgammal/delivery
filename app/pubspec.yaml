@@ -52,6 +52,11 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # The take is built as the app's entrypoint and launched by simctl, so the
+  # integration test binding has to be in the app's own build. Test-only: it
+  # adds nothing to a release build.
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
   test_harness:
     path: ../packages/test_harness

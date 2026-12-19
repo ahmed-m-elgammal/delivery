@@ -85,21 +85,32 @@ Future<void> tapFinder(WidgetTester tester, Finder finder, {String what = 'widge
 Future<void> tapText(WidgetTester tester, String text, {String? what}) =>
     tapFinder(tester, find.text(text), what: what ?? '"$text"');
 
-/// The runner hands these over in the app's own tmp directory: it is the one
-/// place both the app and the job can reach, so the handshake needs no log
-/// scraping and no fixed sleep.
-File _markerFile(String name) =>
-    File('${Directory.systemTemp.path}/$name');
+/// The runner and the app talk through files in the app's own container: the
+/// one place both of them can reach, so the handshake needs no log scraping and
+/// no fixed sleep. Both directories the container offers are used, because
+/// which one the OS reports is not worth betting a run on.
+List<Directory> get _markerDirs {
+  final dirs = <Directory>[Directory.systemTemp];
+  final home = Platform.environment['HOME'];
+  if (home != null && home.isNotEmpty) {
+    dirs.add(Directory('$home/Documents'));
+  }
+  return dirs;
+}
 
 Future<void> mark(String name, [String body = '']) async {
-  try {
-    await _markerFile(name).writeAsString(body);
-  } on Object catch (e) {
-    say('could not write marker $name: $e');
+  for (final dir in _markerDirs) {
+    try {
+      if (!dir.existsSync()) dir.createSync(recursive: true);
+      await File('${dir.path}/$name').writeAsString(body);
+    } on Object catch (e) {
+      say('could not write marker $name in ${dir.path}: $e');
+    }
   }
 }
 
-bool hasMarker(String name) => _markerFile(name).existsSync();
+bool hasMarker(String name) =>
+    _markerDirs.any((d) => File('${d.path}/$name').existsSync());
 
 /// Waits for a marker the runner writes, or gives up and says so.
 Future<bool> waitForMarker(

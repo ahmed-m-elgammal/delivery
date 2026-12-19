@@ -36,8 +36,12 @@ say "installing $APP once"
 xcrun simctl install "$SIM" "$APP"
 
 DATA="$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data)"
+# The app writes its markers to the container's tmp directory and, when the OS
+# gives it a HOME, to Documents. Watch both and answer in both: which one the
+# app ends up using is not worth betting a take on.
 TMP="$DATA/tmp"
-mkdir -p "$TMP"
+mkdir -p "$TMP" "$DATA/Documents"
+DIRS=("$TMP" "$DATA/Documents")
 say "app data: $DATA"
 
 # ---- answer the notification prompt before anything can ask ---------------
@@ -63,24 +67,34 @@ if [ -n "${LOG:-}" ]; then
   trap 'kill "$LOGPID" 2>/dev/null || true' EXIT
 fi
 
-rm -f "$TMP/ready" "$TMP/go" "$TMP/done" "$TMP/fail" "$TMP/step" "$TMP/warn"
+for d in "${DIRS[@]}"; do
+  rm -f "$d/ready" "$d/go" "$d/done" "$d/fail" "$d/step" "$d/warn"
+done
 
 # ---- launch 1: the warm-up, off camera ------------------------------------
 say "launch 1: warm-up (sign the seeded customer in)"
 xcrun simctl launch "$SIM" "$BUNDLE" >/dev/null
 
+first_of() { # name: path of the first copy of a marker, if any
+  local d
+  for d in "${DIRS[@]}"; do
+    [ -e "$d/$1" ] && { printf '%s' "$d/$1"; return 0; }
+  done
+  return 1
+}
+
 wait_marker() {
-  local name="$1" timeout="$2" i=0
-  while [ ! -e "$TMP/$name" ]; do
-    if [ -e "$TMP/fail" ]; then
-      say "the app reported a failure: $(cat "$TMP/fail")"
+  local name="$1" timeout="$2" i=0 found
+  while ! found="$(first_of "$name")"; do
+    if found="$(first_of fail)"; then
+      say "the app reported a failure: $(cat "$found")"
       return 2
     fi
     sleep 1
     i=$((i + 1))
     if [ "$i" -ge "$timeout" ]; then
       say "timed out after ${timeout}s waiting for $name"
-      say "last step: $(cat "$TMP/step" 2>/dev/null || echo none)"
+      say "last step: $(cat "$(first_of step)" 2>/dev/null || echo none)"
       return 1
     fi
   done
@@ -88,7 +102,7 @@ wait_marker() {
 }
 
 wait_marker warm.done "$WARM_TIMEOUT" || die "the warm-up did not finish"
-say "warm-up finished: $(cat "$TMP/warm.done")"
+say "warm-up finished: $(cat "$(first_of warm.done)")"
 xcrun simctl terminate "$SIM" "$BUNDLE" >/dev/null 2>&1 || true
 sleep 2
 
@@ -106,11 +120,11 @@ xcrun simctl io "$SIM" recordVideo --codec=h264 --force "$OUT" &
 REC=$!
 for _ in $(seq 1 50); do [ -s "$OUT" ] && break; sleep 0.1; done
 sleep 1
-touch "$TMP/go"
+for d in "${DIRS[@]}"; do touch "$d/go"; done
 
 STATUS=0
 wait_marker done "$FLOW_TIMEOUT" || STATUS=$?
-if [ -e "$TMP/warn" ]; then say "WARNING: $(cat "$TMP/warn")"; fi
+if w="$(first_of warn)"; then say "WARNING: $(cat "$w")"; fi
 sleep 1
 kill -INT "$REC" 2>/dev/null || true
 wait "$REC" 2>/dev/null || true
