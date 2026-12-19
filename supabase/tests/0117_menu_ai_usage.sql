@@ -44,7 +44,7 @@ select t_assert((select count(*) from menu_ai_usage
   where account_id in ('117aaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
     '11722222-2222-4222-8222-222222222222'::uuid,
     '11711111-1111-4111-8111-111111111111'::uuid)) = 0,
-  'the refusals wrote no ledger row');
+  'the ledger is empty for the accounts this file charges');
 
 -- The user id is the account: the worst case is reserved, the row is the user's,
 -- and the refinement replaces the reservation with what the call cost.
