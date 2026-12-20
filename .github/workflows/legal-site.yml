@@ -1,0 +1,91 @@
+name: legal site deploy
+
+# Publishes the two pages Google Play asks for on the store listing - the
+# privacy policy and the account-deletion page - to the Cloudflare Pages
+# project marketak-legal.
+#
+# Why a separate Pages project: the dashboards live on
+# marketak-dashboard-prod, whose SPA fallback rewrites unknown paths to the
+# admin app. A policy URL behind that fallback, or behind auth, is a listing
+# rejection, so the legal pages get their own project with no rewrite rules,
+# no auth and no build step. Nothing here touches the dashboards.
+#
+# Secrets: CLOUDFLARE_API_TOKEN (needs Account > Cloudflare Pages > Edit) and
+# CLOUDFLARE_ACCOUNT_ID. Both are already in this repo.
+#
+# The published pages:
+#   https://marketak-legal.pages.dev/privacy
+#   https://marketak-legal.pages.dev/delete-account
+#
+# The policy text is the app's own copy: packages/legal/assets/legal/
+# privacy.en.md and privacy.ar.md are what the app bundles. The HTML in
+# legal-site/ is that same text rendered, so change both together or the page
+# and the in-app copy drift apart.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'legal-site/**'
+      - '.github/workflows/legal-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legal-site-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PAGES_PROJECT: marketak-legal
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: check the pages before touching production
+        run: |
+          for f in index.html privacy.html delete-account.html; do
+            test -s "legal-site/$f" || { echo "::error::legal-site/$f is missing or empty"; exit 1; }
+          done
+          grep -q 'ahmedmelgammal6@gmail.com' legal-site/privacy.html || { echo "::error::the privacy page does not carry the contact address"; exit 1; }
+          grep -q 'ahmedmelgammal6@gmail.com' legal-site/delete-account.html || { echo "::error::the deletion page does not carry the contact address"; exit 1; }
+
+      - name: create the Pages project (no-op when it exists)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler@4 pages project create "$PAGES_PROJECT" --production-branch main 2>&1 | tee /tmp/create.log || true
+          grep -qiE "already exists|Successfully created|created" /tmp/create.log || { echo "::error::could not create or find the Pages project. Check that CLOUDFLARE_API_TOKEN has Account > Cloudflare Pages > Edit."; exit 1; }
+
+      - name: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler@4 pages deploy legal-site --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true 2>&1 | tee /tmp/deploy.log
+
+      - name: prove both pages answer
+        run: |
+          base=$(grep -oE "https://[a-z0-9.-]+\.pages\.dev" /tmp/deploy.log | tail -1)
+          test -n "$base" || { echo "::error::no pages.dev URL in the deploy output"; exit 1; }
+          echo "deployed $base"
+          for p in /privacy /delete-account; do
+            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "$base$p")
+            echo "$p -> $code ($(wc -c < /tmp/page.html) bytes)"
+            test "$code" = "200" || { echo "::error::$base$p returned $code"; exit 1; }
+            grep -q 'ahmedmelgammal6@gmail.com' /tmp/page.html || { echo "::error::$base$p does not carry the contact address"; exit 1; }
+          done
+          {
+            echo "### legal site"
+            echo "privacy: $base/privacy"
+            echo "delete account: $base/delete-account"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -102,6 +102,6 @@ We update this policy when the service or the law changes. The current version i
 
 ## 16. Contact us
 
-For any privacy question, request or complaint, including the rights in section 10, write to privacy@marketak.com or use the support link in the app. You can also complain to the competent data-protection authority in Egypt. We answer verified requests within the periods the law sets.
+For any privacy question, request or complaint, including the rights in section 10, write to ahmedmelgammal6@gmail.com or use the support link in the app. You can also complain to the competent data-protection authority in Egypt. We answer verified requests within the periods the law sets.
 
 © 2026 Marketak. All rights reserved.
