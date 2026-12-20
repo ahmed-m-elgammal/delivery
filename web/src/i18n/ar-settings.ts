@@ -29,7 +29,7 @@ export const arSettings: Record<string, string> = {
   'admin.settings.fail.unknown_setting': 'هذا الإعداد غير معروف للخادم بعد. لم يُحفظ شيء من هذه البطاقة.',
   'admin.settings.fail.nothing_to_save': 'لا يوجد ما يُحفظ.',
   'admin.settings.fail.failed':
-    'الحفظ ما تمّش، ولم يُحفظ شيء من هذه البطاقة. تعديلاتك ما زالت في مكانها، فحاول مرة أخرى.',
+    'لم يكتمل الحفظ، ولم يُحفظ شيء من هذه البطاقة. تعديلاتك ما زالت في مكانها، فحاول مرة أخرى.',
 
 
   'admin.settings.tabs': 'مجموعات الإعدادات',

@@ -61,6 +61,9 @@ function Shell({ mounted }: { mounted: boolean }) {
 let root: ReturnType<typeof createRoot> | null = null;
 
 function start() {
+  // the same container is reused by every case: unmount the previous tree first,
+  // or React is handed a container that already holds a root
+  if (root) act(() => root?.unmount());
   const host = win.document.getElementById('root') as HTMLElement;
   host.innerHTML = '';
   root = createRoot(host);

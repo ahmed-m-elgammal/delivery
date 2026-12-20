@@ -118,6 +118,8 @@ export const enMoney: Record<string, string> = {
   'admin.settlements.error.invalidMethod': 'Choose how the money went: cash or wallet.',
   'admin.riders.error.failed':
     'The change did not save, so nothing on this screen changed. Check the connection and try again.',
+  'admin.settlements.error.statement':
+    'Could not load this account statement. Check the connection and try again.',
   'admin.settlements.error.failed':
     'The server did not answer. The balance was just refreshed, so check it before you try again.',
 };

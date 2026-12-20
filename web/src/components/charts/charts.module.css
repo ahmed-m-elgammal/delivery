@@ -8,6 +8,13 @@
 }
 
 .chart {
+  /* A block, not an inline box: an inline SVG sits on the text baseline and
+     leaves a descender's worth of space under itself, so .drawing grew about
+     6 px taller than the drawing and the absolutely positioned dots, which
+     span .drawing, were placed against that taller box - every dot hung below
+     its point, by more the lower it sat. The dots and the drawing must measure
+     the same box. */
+  display: block;
   width: 100%;
   height: var(--chart-height);
   overflow: visible;

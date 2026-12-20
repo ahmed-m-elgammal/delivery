@@ -27,5 +27,10 @@ test('the card is the positioning context the hit area is laid out against', () 
 test('the Details button covers the whole card, so a tap anywhere opens the order', () => {
   const after = block('.details::after');
   assert.match(after, /position:\s*absolute/);
-  assert.match(after, /inset:\s*0/);
+  // the content property is what generates the pseudo-element at all: without
+  // it there is no ::after and the card stops opening, whatever else the rule says
+  assert.match(after, /content:\s*(''|"")/);
+  // anchored to all four sides. `inset: 0 auto auto 0` would be a 0x0 box in the
+  // corner, which the looser match above happily accepted
+  assert.match(after, /inset:\s*0\s*;/);
 });
