@@ -1,7 +1,23 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+// The pin, and the two numbers beside it, as one piece of state.
+//
+// The map and the fields are two ways into the same point, so they cannot each
+// keep their own copy: a tap or a drag writes both fields, and a pair typed into
+// a field moves the pin. `pin` is the point the map draws and the last one the
+// text made; `draft` is what the text makes right now, which is what a save
+// would store. They differ only while the text is not a point yet, and then
+// `draft` is null and the screen's save stays shut.
+import { useCallback, useMemo, useState } from 'react';
+import { useI18n } from '@/i18n';
+import { formatDecimal } from '@/lib/format';
 import { isUsablePin, type GeoPoint } from '../domain/geo';
+import {
+  coordinateFailure,
+  pointFromCoordinateText,
+  splitCoordinatePair,
+  type CoordinateFailure,
+} from '../domain/pinInput';
 
 export type LocateFailure = 'denied' | 'unavailable';
 
@@ -13,6 +29,20 @@ export interface PinPickerState {
   setPin: (point: GeoPoint) => void;
   clear: () => void;
   useMyLocation: () => void;
+  /** Latitude and longitude as typed. They follow the pin and are a way into it. */
+  latText: string;
+  lonText: string;
+  setLatText: (text: string) => void;
+  setLonText: (text: string) => void;
+  /** Whether the admin has typed in a field yet, so an empty one is not red on arrival. */
+  latTouched: boolean;
+  lonTouched: boolean;
+  latFailure: CoordinateFailure | null;
+  lonFailure: CoordinateFailure | null;
+  /** Both halves are numbers in range but together they are not a place, e.g. 0, 0. */
+  pairFailure: CoordinateFailure | null;
+  /** What a save would store: null while the two fields do not make a usable point. */
+  draft: GeoPoint | null;
 }
 
 type Locator = (
@@ -38,19 +68,56 @@ const browserLocator: Locator = (onFix, onFail) => {
 
 /** State of the pin picker. The locator is injectable so tests need no browser. */
 export function usePinPicker(initial: GeoPoint | null = null, locate: Locator = browserLocator): PinPickerState {
-  const [pin, setPinState] = useState<GeoPoint | null>(isUsablePin(initial) ? initial : null);
+  const { locale } = useI18n();
+  const start = isUsablePin(initial) ? initial : null;
+  const [pin, setPinState] = useState<GeoPoint | null>(start);
+  const [latText, setLatText] = useState(() => (start ? formatDecimal(start.lat, locale) : ''));
+  const [lonText, setLonText] = useState(() => (start ? formatDecimal(start.lon, locale) : ''));
+  const [latTouched, setLatTouched] = useState(false);
+  const [lonTouched, setLonTouched] = useState(false);
   const [locating, setLocating] = useState(false);
   const [failure, setFailure] = useState<LocateFailure | null>(null);
 
-  const setPin = useCallback((point: GeoPoint) => {
-    if (!isUsablePin(point)) return;
-    setFailure(null);
-    setPinState(point);
-  }, []);
+  /** A point from outside the fields - a tap, a drag, the phone's position: both fields follow it. */
+  const setPin = useCallback(
+    (point: GeoPoint) => {
+      if (!isUsablePin(point)) return;
+      setFailure(null);
+      setPinState(point);
+      setLatText(formatDecimal(point.lat, locale));
+      setLonText(formatDecimal(point.lon, locale));
+    },
+    [locale],
+  );
+
+  /** Typed text: the pin moves only once both halves make a usable point. */
+  const typeInto = useCallback((axis: 'lat' | 'lon', text: string) => {
+    const pair = splitCoordinatePair(text);
+    // a pasted pair fills both fields wherever it was pasted, and a single
+    // number only the field it was typed in
+    const nextLat = pair ? pair.lat : axis === 'lat' ? text : latText;
+    const nextLon = pair ? pair.lon : axis === 'lon' ? text : lonText;
+    if (axis === 'lat') setLatTouched(true);
+    else setLonTouched(true);
+    setLatText(nextLat);
+    setLonText(nextLon);
+    const point = pointFromCoordinateText(nextLat, nextLon);
+    if (point) {
+      setFailure(null);
+      setPinState(point);
+    }
+  }, [latText, lonText]);
+
+  const setLatTextValue = useCallback((text: string) => typeInto('lat', text), [typeInto]);
+  const setLonTextValue = useCallback((text: string) => typeInto('lon', text), [typeInto]);
 
   const clear = useCallback(() => {
     setFailure(null);
     setPinState(null);
+    setLatText('');
+    setLonText('');
+    setLatTouched(false);
+    setLonTouched(false);
   }, []);
 
   const useMyLocation = useCallback(() => {
@@ -59,7 +126,7 @@ export function usePinPicker(initial: GeoPoint | null = null, locate: Locator = 
     locate(
       (point) => {
         setLocating(false);
-        if (isUsablePin(point)) setPinState(point);
+        if (isUsablePin(point)) setPin(point);
         else setFailure('unavailable');
       },
       (why) => {
@@ -67,7 +134,34 @@ export function usePinPicker(initial: GeoPoint | null = null, locate: Locator = 
         setFailure(why);
       },
     );
-  }, [locate]);
+  }, [locate, setPin]);
 
-  return { pin, locating, failure, setPin, clear, useMyLocation };
+  const latFailure = useMemo(() => coordinateFailure('lat', latText), [latText]);
+  const lonFailure = useMemo(() => coordinateFailure('lon', lonText), [lonText]);
+  const point = useMemo(() => pointFromCoordinateText(latText, lonText), [latText, lonText]);
+  // A pair the two fields accept one at a time and refuse together: 0, 0 is
+  // where a device sits before it has a fix, never a shop.
+  const pairFailure = useMemo<CoordinateFailure | null>(
+    () => (!latFailure && !lonFailure && point === null ? 'zeroPoint' : null),
+    [latFailure, lonFailure, point],
+  );
+
+  return {
+    pin,
+    locating,
+    failure,
+    setPin,
+    clear,
+    useMyLocation,
+    latText,
+    lonText,
+    setLatText: setLatTextValue,
+    setLonText: setLonTextValue,
+    latTouched,
+    lonTouched,
+    latFailure,
+    lonFailure,
+    pairFailure,
+    draft: point,
+  };
 }

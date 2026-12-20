@@ -113,7 +113,7 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.branchCancel': 'إلغاء',
   'admin.vendors.branchFailure.notAllowed': 'الأدمن بس يقدر يحدد مكان الفرع.',
   'admin.vendors.branchFailure.notFound': 'الفرع ده مش موجود. حمّل الشاشة تاني.',
-  'admin.vendors.branchFailure.invalidPoint': 'اختار نقطة على الخريطة الأول.',
+  'admin.vendors.branchFailure.invalidPoint': 'حدد نقطة على الخريطة أو اكتب الرقمين الأول.',
   'admin.vendors.branchFailure.failed': 'المكان ما اتحفظش. جرّب تاني.',
 
   'admin.orders.title': 'الطلبات',
