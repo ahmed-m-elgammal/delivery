@@ -109,7 +109,7 @@ export const ar: Record<string, string> = {
   'login.subtitle': 'ادخل بحساب متجرك في ماركتك.',
   'login.brandTitle': 'لوحة التاجر',
   'login.brandSubtitle': 'الطلبات والقائمة وفلوسك في مكان واحد.',
-  'login.tagline': 'اطلب · تسوّق · يوصلك في دقائق',
+  'login.tagline': 'من محلات البلد لباب البيت.',
   'login.emailLabel': 'الإيميل',
   'login.emailPlaceholder': 'name@example.com',
   'login.passwordLabel': 'كلمة السر',

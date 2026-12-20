@@ -98,7 +98,8 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.failure.invalid': 'راجع الأسماء والاسم القصير وجرّب تاني.',
   'admin.vendors.failure.needsStaff': 'اربط حساب مالك قبل التفعيل.',
   'admin.vendors.failure.noUser': 'مفيش حساب بالإيميل ده.',
-  'admin.vendors.failure.failed': 'حصلت مشكلة. جرّب تاني.',
+  'admin.vendors.failure.failed':
+    'التغيير ما اتحفظش. السيرفر رجّع خطأ وقايمة المحلات زي ما هي، فجرّب تاني.',
   'admin.vendors.branchLocation': 'مكان الفرع على الخريطة',
   'admin.vendors.branchLocationHint': 'حدّد مكان الفرع على الخريطة. العميل بيشوف الدبوس ده على خريطة المتاجر.',
   'admin.vendors.branchNoBranches': 'المتجر ده لسه مفيش له فرع.',

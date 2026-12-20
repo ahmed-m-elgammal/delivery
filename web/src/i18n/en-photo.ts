@@ -44,7 +44,8 @@ export const enPhoto: Record<string, string> = {
   'photo.error.badType': 'Use a JPG, PNG or WebP photo.',
   'photo.error.unreadable': 'We could not read this photo. Try a clearer one.',
   'photo.error.quota': 'The menu reader cannot take more photos today. Add the items by hand, or try this photo again later.',
-  'photo.error.failed': 'Something went wrong. Nothing was sent, so you can try again.',
+  'photo.error.failed':
+    'The server did not answer, so nothing was queued and your menu is unchanged. Try again.',
   'photo.ready.one': '1 ready',
   'photo.ready.two': '2 ready',
   'photo.ready.few': '{count} ready',
