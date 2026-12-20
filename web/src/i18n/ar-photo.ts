@@ -44,7 +44,8 @@ export const arPhoto: Record<string, string> = {
   'photo.error.badType': 'استخدم صورة JPG أو PNG أو WebP.',
   'photo.error.unreadable': 'معرفناش نقرا الصورة دي. جرّب صورة أوضح.',
   'photo.error.quota': 'قارئ المنيو مش قادر يستقبل صور تاني النهاردة. ضيف الأصناف بإيدك، أو جرّب الصورة تاني بعدين.',
-  'photo.error.failed': 'حصلت مشكلة. مفيش حاجة اتبعتت، فتقدر تجرّب تاني.',
+  'photo.error.failed':
+    'السيرفر ما ردّش، فمفيش حاجة اتبعتت للموافقة والمنيو زي ما هو. جرّب تاني.',
   'photo.ready.one': 'واحد جاهز',
   'photo.ready.two': 'اتنين جاهزين',
   'photo.ready.few': '{count} جاهزين',

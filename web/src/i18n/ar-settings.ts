@@ -28,7 +28,8 @@ export const arSettings: Record<string, string> = {
   'admin.settings.fail.invalid_value': 'لم يقبل الخادم قيمة "{label}". لم يُحفظ شيء من هذه البطاقة.',
   'admin.settings.fail.unknown_setting': 'هذا الإعداد غير معروف للخادم بعد. لم يُحفظ شيء من هذه البطاقة.',
   'admin.settings.fail.nothing_to_save': 'لا يوجد ما يُحفظ.',
-  'admin.settings.fail.failed': 'حدث خطأ. لم يُحفظ شيء من هذه البطاقة، ويمكنك المحاولة مرة أخرى.',
+  'admin.settings.fail.failed':
+    'لم يكتمل الحفظ، ولم يُحفظ شيء من هذه البطاقة. تعديلاتك ما زالت في مكانها، فحاول مرة أخرى.',
 
 
   'admin.settings.tabs': 'مجموعات الإعدادات',

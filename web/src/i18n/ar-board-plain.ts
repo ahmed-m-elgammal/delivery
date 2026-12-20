@@ -11,7 +11,7 @@ export const arBoardPlain: Record<string, string> = {
   'admin.plain.board.late.many': '{count} طلب فوق الحد.',
   'admin.plain.board.column.act': 'حد لازم يتصرف هنا.',
   'admin.plain.board.column.moving': 'محدش متعطل.',
-  'admin.plain.board.column.problem': 'فيه حاجة غلط في الطلبات دي.',
+  'admin.plain.board.column.problem': 'طلبات مقفولة. محدش مستني عليها.',
   'admin.plain.board.column.other': 'ملهاش عمود لوحدها.',
   'admin.plain.step.placed.one': 'طلب واحد جديد',
   'admin.plain.step.placed.two': 'طلبين جداد',

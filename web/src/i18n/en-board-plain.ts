@@ -12,7 +12,7 @@ export const enBoardPlain: Record<string, string> = {
   'admin.plain.board.late.many': '{count} orders are past their limit.',
   'admin.plain.board.column.act': 'Someone has to act here.',
   'admin.plain.board.column.moving': 'Nobody is blocked.',
-  'admin.plain.board.column.problem': 'Something went wrong on these.',
+  'admin.plain.board.column.problem': 'Closed orders. Nobody is waiting on them.',
   'admin.plain.board.column.other': 'No column of its own.',
   'admin.plain.step.placed.one': '{count} new',
   'admin.plain.step.placed.two': '{count} new',

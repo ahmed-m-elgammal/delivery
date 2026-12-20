@@ -28,7 +28,8 @@ export const enSettings: Record<string, string> = {
   'admin.settings.fail.invalid_value': 'The server did not accept "{label}". Nothing in this card was saved.',
   'admin.settings.fail.unknown_setting': 'This setting is not known to the server yet. Nothing in this card was saved.',
   'admin.settings.fail.nothing_to_save': 'There is nothing to save.',
-  'admin.settings.fail.failed': 'Something went wrong. Nothing in this card was saved, so you can try again.',
+  'admin.settings.fail.failed':
+    'The save did not go through, and nothing in this card was saved. Your edits are still here, so try again.',
 
 
   'admin.settings.tabs': 'Settings groups',

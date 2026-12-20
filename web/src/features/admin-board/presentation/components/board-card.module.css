@@ -1,6 +1,7 @@
 /* Dense board card. Sizes, colors and radii come from tokens only. */
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
@@ -72,8 +73,11 @@
 
 /* Its own row, never a flex item of the truncating line: a number sharing a row
    with the name and the call button loses a digit in the board's narrowest
-   column. Start-aligned so the row reads in Arabic as well as English. */
+   column. Start-aligned so the row reads in Arabic as well as English. It sits
+   above the card's stretched button, so a tap on the number still dials. */
 .phone {
+  position: relative;
+  z-index: 1;
   align-self: flex-start;
   font-size: var(--text-caption);
   color: var(--color-primary);
@@ -83,6 +87,8 @@
 }
 
 .call {
+  position: relative;
+  z-index: 1;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -137,4 +143,14 @@
   text-decoration: underline;
   text-underline-offset: var(--underline-offset);
   cursor: pointer;
+}
+
+/* The Details button is the card's one control, so its hit area is the card:
+   the overlay below is laid out against .card and takes every tap that is not
+   on a link, which keeps the card opening from anywhere without a div that
+   answers to a mouse alone. */
+.details::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }

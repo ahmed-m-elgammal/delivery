@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { LinkButton } from '@/components/ui/LinkButton';
+import { useFocusReturn } from '@/components/ui/use-focus-return';
 import { IconMore } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
 import { menuPhotoImport } from '@/lib/flags';
@@ -20,6 +21,9 @@ export function MenuActionsBar() {
   const actions = menuActions({ photoImport: menuPhotoImport });
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  // Escape closes the menu, so focus goes back to the trigger that opened it
+  // instead of falling to the body when the menu's own item unmounts.
+  useFocusReturn(open);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -54,6 +58,8 @@ export function MenuActionsBar() {
           <IconMore size="sm" />
         </Button>
         {open ? (
+          // pointer-only scrim: Escape and the trigger are the keyboard route
+          // unslop-anything-ignore clickable-div
           <div className={styles.actionScrim} aria-hidden="true" onClick={() => setOpen(false)} />
         ) : null}
         {open ? (

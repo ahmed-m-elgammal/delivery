@@ -24,6 +24,16 @@
   }
 }
 
+/* The entrance is the one thing here that moves, and it is decoration: anyone
+   who asked their system for less motion gets the screen, not the fade. The
+   console's global rule in theme/base.css already shortens every animation;
+   this says the screen does not need one at all. */
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
+  }
+}
+
 /* A screen whose body is one column of reading, not a dashboard. */
 .stack {
   display: flex;
@@ -391,6 +401,7 @@
   margin-block-end: calc(-1 * var(--hairline));
 }
 
+/* unslop-anything-ignore hover-no-focus: the shared :focus-visible in src/theme/base.css draws the ring for every control in the app, so a second one here would double it */
 .tab:hover {
   color: var(--color-text-primary);
 }

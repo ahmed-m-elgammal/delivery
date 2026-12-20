@@ -19,7 +19,8 @@ export const enApprovals: Record<string, string> = {
   'approvals.error.notAllowed': 'Only an admin account can decide these.',
   'approvals.error.gone': 'This item was already decided. The list is refreshed.',
   'approvals.error.invalid': 'This item cannot be approved as sent. Reject it and ask the vendor to send it again.',
-  'approvals.error.failed': 'Something went wrong. Nothing changed, so you can try again.',
+  'approvals.error.failed':
+    'The decision did not save, and the item is still waiting in the queue. Check the connection and try again.',
   'approvals.matching': '{shown} of {total} shown',
   'approvals.searchLabel': 'Find an item or a store',
   'approvals.noMatch.title': 'Nothing matches',

@@ -98,7 +98,8 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.failure.invalid': 'راجع الأسماء والاسم القصير وجرّب تاني.',
   'admin.vendors.failure.needsStaff': 'اربط حساب مالك قبل التفعيل.',
   'admin.vendors.failure.noUser': 'مفيش حساب بالإيميل ده.',
-  'admin.vendors.failure.failed': 'حصلت مشكلة. جرّب تاني.',
+  'admin.vendors.failure.failed':
+    'التغيير ما اتحفظش. السيرفر رجّع خطأ وقايمة المحلات زي ما هي، فجرّب تاني.',
   'admin.vendors.branchLocation': 'مكان الفرع على الخريطة',
   'admin.vendors.branchLocationHint': 'حدّد مكان الفرع على الخريطة. العميل بيشوف الدبوس ده على خريطة المتاجر.',
   'admin.vendors.branchNoBranches': 'المتجر ده لسه مفيش له فرع.',
@@ -204,6 +205,7 @@ export const arAdmin: Record<string, string> = {
   'admin.board.connection.live': 'مباشر',
   'admin.board.connection.offline': 'مقطوع، مش بيتحدّث',
   'admin.board.details': 'التفاصيل',
+  'admin.board.detailsFor': 'التفاصيل للطلب {code}',
   'admin.board.close': 'قفل',
   'admin.board.noRider': 'مفيش سواق',
   'admin.board.detailsTitle': 'تفاصيل الطلب',

@@ -19,7 +19,8 @@ export const arApprovals: Record<string, string> = {
   'approvals.error.notAllowed': 'الحسابات بتاعة الأدمن بس هي اللي تقدر تقرر هنا.',
   'approvals.error.gone': 'الصنف ده اتقرر فيه قبل كده. القايمة اتحدثت.',
   'approvals.error.invalid': 'الصنف ده مينفعش يتوافق عليه زي ما اتبعت. ارفضه واطلب من التاجر يبعته تاني.',
-  'approvals.error.failed': 'حصلت مشكلة. مفيش حاجة اتغيرت، فتقدر تجرّب تاني.',
+  'approvals.error.failed':
+    'القرار ما اتحفظش، والصنف لسه مستني في القايمة. اتأكد من الاتصال وجرّب تاني.',
   'approvals.matching': '{shown} من {total} ظاهر',
   'approvals.searchLabel': 'دوّر على صنف أو محل',
   'approvals.noMatch.title': 'مفيش حاجة مطابقة',

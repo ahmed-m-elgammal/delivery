@@ -6,6 +6,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { avatarSeed } from '@/components/ui/person-initials';
 import { Pill } from '@/components/ui/Pill';
 import { IconCheck, IconChevronDown, IconGlobe, IconMore, IconStore, IconVolume, IconVolumeOff } from '@/components/ui/icons';
+import { useFocusReturn } from '@/components/ui/use-focus-return';
 import { PAUSE_CHOICES } from '@/features/branch/domain/branch-status';
 import { useBranchStatus } from '@/features/hours/presentation/BranchStatusProvider';
 import { useInstallPrompt } from '@/features/pwa/presentation/useInstallPrompt';
@@ -37,6 +38,11 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
   const menuRoot = useRef<HTMLDivElement>(null);
   const pauseRoot = useRef<HTMLDivElement>(null);
   const storeRoot = useRef<HTMLDivElement>(null);
+  // One per overlay: each remembers its own trigger, so Escape on the pause
+  // menu lands on the pause chip and not on the store picker.
+  useFocusReturn(storeOpen);
+  useFocusReturn(pauseOpen);
+  useFocusReturn(menuOpen);
 
   useEffect(() => {
     if (!menuOpen && !pauseOpen && !storeOpen) return undefined;
@@ -129,6 +135,8 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
               <IconChevronDown size="sm" />
             </button>
             {storeOpen ? (
+              // pointer-only scrim: Escape and the trigger are the keyboard route
+              // unslop-anything-ignore clickable-div
               <div className={topbar.scrim} aria-hidden="true" onClick={() => setStoreOpen(false)} />
             ) : null}
             {storeOpen ? (
@@ -183,6 +191,8 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
             </Pill>
           </button>
           {pauseOpen ? (
+            // pointer-only scrim: Escape and the trigger are the keyboard route
+            // unslop-anything-ignore clickable-div
             <div className={topbar.scrim} aria-hidden="true" onClick={() => setPauseOpen(false)} />
           ) : null}
           {pauseOpen ? (
@@ -243,6 +253,8 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
             <IconMore size="sm" />
           </button>
           {menuOpen ? (
+            // pointer-only scrim: Escape and the trigger are the keyboard route
+            // unslop-anything-ignore clickable-div
             <div className={topbar.scrim} aria-hidden="true" onClick={() => setMenuOpen(false)} />
           ) : null}
           {menuOpen ? (

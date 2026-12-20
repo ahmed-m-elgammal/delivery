@@ -100,7 +100,8 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.failure.invalid': 'Check the names and the short name, then try again.',
   'admin.vendors.failure.needsStaff': 'Link an owner login before activating.',
   'admin.vendors.failure.noUser': 'No login found with that email.',
-  'admin.vendors.failure.failed': 'Something went wrong. Try again.',
+  'admin.vendors.failure.failed':
+    'The change did not save. The server sent back an error and the vendor list is as it was, so try again.',
   'admin.vendors.branchLocation': 'Branch location',
   'admin.vendors.branchLocationHint': 'Set where this branch is on the map. Customers see this pin on the shop map.',
   'admin.vendors.branchNoBranches': 'This vendor has no branch yet.',
@@ -206,6 +207,7 @@ export const enAdmin: Record<string, string> = {
   'admin.board.connection.live': 'Live',
   'admin.board.connection.offline': 'Offline, not updating',
   'admin.board.details': 'Details',
+  'admin.board.detailsFor': 'Details for order {code}',
   'admin.board.close': 'Close',
   'admin.board.noRider': 'No rider',
   'admin.board.detailsTitle': 'Order details',

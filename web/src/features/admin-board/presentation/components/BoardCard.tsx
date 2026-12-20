@@ -1,9 +1,9 @@
 'use client';
 
-import type { MouseEvent } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
 import { IconPhone } from '@/components/ui/icons';
 import { Pill } from '@/components/ui/Pill';
+import { isolate } from '@/features/admin-admins/presentation/bidi';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { formatCount, formatPlural, minutesSince } from '@/lib/format';
@@ -56,14 +56,13 @@ export function BoardCard({ row, steps, now, late, onOpen }: BoardCardProps) {
     many: 'admin.orders.items.many',
   });
 
-  const openFromBody = (event: MouseEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest('a, button')) return;
-    onOpen(row.id);
-  };
-
   return (
-    // The card body is a pointer shortcut. The Details button is the keyboard route.
-    <article className={styles.card} onClick={openFromBody}>
+    // The whole card opens the order, and the Details button is the control that
+    // does it: its hit area is stretched over the card in the stylesheet, so a
+    // tap anywhere works and a keyboard user reaches the same action with Tab
+    // and Enter. The card itself stays an article with no handler, because a
+    // click on a div is a control only a mouse can find.
+    <article className={styles.card}>
       <header className={styles.head}>
         <span className={styles.elapsed}>{elapsed}</span>
         <span className={styles.ident}>
@@ -117,7 +116,12 @@ export function BoardCard({ row, steps, now, late, onOpen }: BoardCardProps) {
         <span className={styles.meta}>
           {items} · <PriceLabel piasters={row.totalPiasters} />
         </span>
-        <button type="button" className={styles.details} onClick={() => onOpen(row.id)}>
+        <button
+          type="button"
+          className={styles.details}
+          aria-label={t('admin.board.detailsFor', { code: isolate(row.code) })}
+          onClick={() => onOpen(row.id)}
+        >
           {t('admin.board.details')}
         </button>
       </div>

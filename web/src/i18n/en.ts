@@ -109,7 +109,7 @@ export const en: Record<string, string> = {
   'login.subtitle': 'Sign in with your store account on Marketak.',
   'login.brandTitle': 'Vendor dashboard',
   'login.brandSubtitle': 'Live orders, menu and payouts in one place.',
-  'login.tagline': 'Order · Shop · Delivered',
+  'login.tagline': 'Local shops, delivered.',
   'login.emailLabel': 'Email',
   'login.emailPlaceholder': 'name@example.com',
   'login.passwordLabel': 'Password',

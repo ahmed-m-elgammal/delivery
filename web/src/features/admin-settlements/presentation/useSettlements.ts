@@ -8,6 +8,15 @@ import {
   isNotAllowedFailure,
   type MoneyFailure,
 } from '../../admin-money/domain/money-error';
+
+/**
+ * The settlements screen's own reasons, beside the money ones it shares with the
+ * riders screen. `statement` is a read that did not answer: it must not borrow
+ * the line about the balance, because nothing was attempted, and it stays here
+ * rather than in MoneyFailure so no other screen can be handed a reason it has
+ * no sentence for.
+ */
+export type SettlementsFailure = MoneyFailure | 'statement';
 import { settlementsRepository } from '../data';
 import {
   STATEMENT_PAGE_SIZE,
@@ -47,7 +56,7 @@ export interface SettlementsState {
   method: PayoutMethod;
   amountError: 'invalid' | 'exceeds' | null;
   saving: boolean;
-  error: MoneyFailure | null;
+  error: SettlementsFailure | null;
   /** Why the first load failed: a refusal for want of a session is not a connection problem. */
   loadFailure: 'notAllowed' | 'failed' | null;
   /** A refresh failed while rows are on screen: the rows stay and say they may be old. */
@@ -80,7 +89,7 @@ export function useSettlements(): SettlementsState {
   const [note, setNote] = useState('');
   const [method, setMethodState] = useState<PayoutMethod>('cash');
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<MoneyFailure | null>(null);
+  const [error, setError] = useState<SettlementsFailure | null>(null);
   const [loadFailure, setLoadFailure] = useState<SettlementsState['loadFailure']>(null);
   const [justSettled, setJustSettled] = useState<number | null>(null);
   const [stale, setStale] = useState(false);
@@ -154,7 +163,10 @@ export function useSettlements(): SettlementsState {
       } catch (caught) {
         // a read a newer pick has already replaced is not this screen's news
         if (generation !== readGeneration.current) return;
-        setError(failureFromUnknown(caught));
+        // A statement that did not load is a read, not a payment: it must not
+        // borrow the line that talks about the balance, because nothing was
+        // attempted.
+        setError(failureFromUnknown(caught) === 'notAdmin' ? 'notAdmin' : 'statement');
       }
     },
     [type],

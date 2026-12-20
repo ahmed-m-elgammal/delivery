@@ -145,8 +145,9 @@ export function AreaChart({
   const chartLabel = sentence
     ? t('admin.charts.seriesLabel', { series: seriesName, summary: sentence })
     : seriesName;
-  // The drawing is mirrored in Arabic, the overlays are not: mirror their x.
-  const xShare = (x: number) => (dir === 'rtl' ? 100 - (x / WIDTH) * 100 : (x / WIDTH) * 100);
+  // The drawing is mirrored in Arabic and the overlays are not, so an overlay
+  // is placed from its inline start: the same share lands under the same point.
+  const xShare = (x: number) => (x / WIDTH) * 100;
   const yShare = (y: number) => (y / HEIGHT) * 100;
 
   return (
@@ -220,7 +221,7 @@ export function AreaChart({
                 <li
                   key={`${point.label}-${index}`}
                   className={styles.point}
-                  style={{ left: `${xShare(spot.x)}%`, top: `${yShare(spot.y)}%` }}
+                  style={{ insetInlineStart: `${xShare(spot.x)}%`, insetBlockStart: `${yShare(spot.y)}%` }}
                 >
                   <span className={styles.pointDot} />
                 </li>
@@ -237,7 +238,7 @@ export function AreaChart({
                 key={`${point.label}-${index}`}
                 className={styles.point}
                 data-active={active === index ? 'true' : undefined}
-                style={{ left: `${xShare(spot.x)}%`, top: `${yShare(spot.y)}%` }}
+                style={{ insetInlineStart: `${xShare(spot.x)}%`, insetBlockStart: `${yShare(spot.y)}%` }}
               >
                 <button
                   type="button"
@@ -267,13 +268,15 @@ export function AreaChart({
             // the points sit inset from the box, so the ends are read off the
             // share rather than assumed to be 0 and 100
             const share = xShare(spot.x);
+            // a label at either end hangs off that edge and grows inward, so it
+            // is anchored by the edge it sits on rather than by its start
             const edge = share <= 12 ? 'start' : share >= 88 ? 'end' : 'middle';
             return (
               <span
                 key={`${point.label}-${index}`}
                 className={styles.axisLabel}
                 data-edge={edge}
-                style={{ left: `${share}%` }}
+                style={edge === 'end' ? { insetInlineEnd: `${100 - share}%` } : { insetInlineStart: `${share}%` }}
               >
                 {point.label}
               </span>

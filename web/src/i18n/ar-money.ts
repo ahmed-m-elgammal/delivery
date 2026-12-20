@@ -116,6 +116,10 @@ export const arMoney: Record<string, string> = {
   'admin.settlements.error.notARider': 'الشخص ده مش طيار.',
   'admin.settlements.error.nothingOwed': 'مفيش حاجة على الحساب ده، يعني مفيش حاجة تتدفع. الرصيد اتحدّث.',
   'admin.settlements.error.invalidMethod': 'اختار الفلوس خرجت إزاي: كاش ولا محفظة.',
-  'admin.riders.error.failed': 'حصلت مشكلة. مفيش حاجة اتغيّرت، تقدر تجرّب تاني.',
-  'admin.settlements.error.failed': 'حصلت مشكلة. مفيش حاجة اتغيّرت، تقدر تجرّب تاني.',
+  'admin.riders.error.failed':
+    'التغيير ما اتحفظش، فمفيش حاجة اتغيرت على الشاشة دي. اتأكد من الاتصال وجرّب تاني.',
+  'admin.settlements.error.statement':
+    'مقدرناش نحمّل كشف الحساب ده. اتأكد من النت وجرّب تاني.',
+  'admin.settlements.error.failed':
+    'السيرفر ما ردّش. الرصيد اتحدّث دلوقتي، فاتأكد منه قبل ما تجرّب تاني.',
 };
