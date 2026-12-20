@@ -154,7 +154,10 @@ export function useSettlements(): SettlementsState {
       } catch (caught) {
         // a read a newer pick has already replaced is not this screen's news
         if (generation !== readGeneration.current) return;
-        setError(failureFromUnknown(caught));
+        // A statement that did not load is a read, not a payment: it must not
+        // borrow the line that talks about the balance not having changed,
+        // because nothing was attempted.
+        setError(failureFromUnknown(caught) === 'notAdmin' ? 'notAdmin' : 'load');
       }
     },
     [type],

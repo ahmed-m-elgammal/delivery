@@ -207,6 +207,7 @@ export const enAdmin: Record<string, string> = {
   'admin.board.connection.live': 'Live',
   'admin.board.connection.offline': 'Offline, not updating',
   'admin.board.details': 'Details',
+  'admin.board.detailsFor': 'Details for order {code}',
   'admin.board.close': 'Close',
   'admin.board.noRider': 'No rider',
   'admin.board.detailsTitle': 'Order details',

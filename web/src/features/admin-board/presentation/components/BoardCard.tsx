@@ -3,6 +3,7 @@
 import { Avatar } from '@/components/ui/Avatar';
 import { IconPhone } from '@/components/ui/icons';
 import { Pill } from '@/components/ui/Pill';
+import { isolate } from '@/features/admin-admins/presentation/bidi';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { formatCount, formatPlural, minutesSince } from '@/lib/format';
@@ -118,7 +119,7 @@ export function BoardCard({ row, steps, now, late, onOpen }: BoardCardProps) {
         <button
           type="button"
           className={styles.details}
-          aria-label={`${t('admin.board.details')} ${row.code}`}
+          aria-label={t('admin.board.detailsFor', { code: isolate(row.code) })}
           onClick={() => onOpen(row.id)}
         >
           {t('admin.board.details')}

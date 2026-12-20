@@ -37,7 +37,7 @@ export function Sheet({
   if (!open) return null;
   return (
     <div className={styles.sheetRoot}>
-      {/* pointer-only scrim: Escape and the panel's own controls are the keyboard route */}
+      {/* pointer-only scrim: Escape is the keyboard route, since this panel carries no close control */}
       {/* unslop-anything-ignore clickable-div */}
       <div className={styles.sheetScrim} onClick={onClose} aria-hidden="true" />
       <div ref={panelRef} tabIndex={-1} className={styles.sheetPanel} role="dialog" aria-modal="true" aria-labelledby={titleId}>

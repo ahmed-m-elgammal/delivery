@@ -205,6 +205,7 @@ export const arAdmin: Record<string, string> = {
   'admin.board.connection.live': 'مباشر',
   'admin.board.connection.offline': 'مقطوع، مش بيتحدّث',
   'admin.board.details': 'التفاصيل',
+  'admin.board.detailsFor': 'تفاصيل الطلب {code}',
   'admin.board.close': 'قفل',
   'admin.board.noRider': 'مفيش سواق',
   'admin.board.detailsTitle': 'تفاصيل الطلب',

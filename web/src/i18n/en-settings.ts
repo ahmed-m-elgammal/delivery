@@ -29,7 +29,7 @@ export const enSettings: Record<string, string> = {
   'admin.settings.fail.unknown_setting': 'This setting is not known to the server yet. Nothing in this card was saved.',
   'admin.settings.fail.nothing_to_save': 'There is nothing to save.',
   'admin.settings.fail.failed':
-    'The save did not reach the server, and nothing in this card was saved. Your edits are still here, so try again.',
+    'The save did not go through, and nothing in this card was saved. Your edits are still here, so try again.',
 
 
   'admin.settings.tabs': 'Settings groups',

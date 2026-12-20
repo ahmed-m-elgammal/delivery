@@ -3,7 +3,12 @@
 // An overlay that takes focus owes the keyboard user their place back. Without
 // this, closing a sheet drops focus on the body and the next Tab starts at the
 // top of the document, so a vendor who opened row nine of a list has to walk
-// back to it. Shared by every sheet and menu that moves focus on open.
+// back to it.
+//
+// Used by the overlays that call it: ConfirmSheet, the board detail, the menu
+// board sheet, the menu actions menu and the vendor top-bar menus. The
+// dashboards' own ui/Sheet keeps a copy of this logic inline and is not
+// migrated here; moving it is a follow-up, not part of this change.
 import { useEffect, useRef } from 'react';
 
 /**

@@ -16,6 +16,8 @@ export type MoneyFailure =
   | 'requestChanged'
   | 'nothingOwed'
   | 'invalidMethod'
+  /** A read that did not answer. Its own reason, so it never talks about a change. */
+  | 'load'
   | 'failed';
 
 const CODES: Record<string, MoneyFailure> = {

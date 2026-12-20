@@ -119,5 +119,5 @@ export const enMoney: Record<string, string> = {
   'admin.riders.error.failed':
     'The change did not save, so nothing on this screen changed. Check the connection and try again.',
   'admin.settlements.error.failed':
-    'The server did not answer, so nothing on this account changed. Check the connection and try again.',
+    'The server did not answer. The balance was just refreshed, so check it before you try again.',
 };
