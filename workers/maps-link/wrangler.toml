@@ -1,0 +1,33 @@
+# Marketak maps link. One endpoint: a pasted Google Maps link in, the pin it
+# carries out, or a plain refusal when it carries none.
+#
+# Why a worker at all: a maps.app.goo.gl link is a redirect and Google sends no
+# CORS header, so the dashboard's page cannot see where it points. This hop
+# follows the redirect and reads the address; it never fetches the page behind
+# it, so there is no HTML to parse and no scraping to keep up with.
+#
+# It is not an open proxy: the first host must be a Google Maps host from a
+# fixed list, no other host is ever requested, and only GET is answered.
+#
+# Cost: Workers free plan, 100,000 requests a day, one request per pasted link.
+name = "marketak-maps-link"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# The dashboard's own origin, set at deploy time; "*" only in the preview.
+ALLOWED_ORIGIN = "*"
+
+# Secrets, set with `wrangler secret put`, never here:
+#   SHARED_SECRET  optional; when set, the caller must send x-maps-link-key
+
+[observability]
+enabled = true
+
+# A preview worker for pull requests: same code, different name, so a branch can
+# be tried against the real links without putting anything in front of a user.
+[env.preview]
+name = "marketak-maps-link-preview"
+
+[env.preview.vars]
+ALLOWED_ORIGIN = "*"
