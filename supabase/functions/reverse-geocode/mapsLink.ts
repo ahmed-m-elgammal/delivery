@@ -287,7 +287,9 @@ function jsonResponse(status: number, body: unknown, origin: string | null): Res
     headers["Access-Control-Allow-Headers"] = "authorization, apikey, content-type";
     headers["Access-Control-Max-Age"] = "86400";
   }
-  return new Response(JSON.stringify(body), { status, headers });
+  // a 204 must carry no body: building one with a body is what made the
+  // browser's preflight answer 500 and the dashboard's call fail before it left
+  return new Response(body === null ? null : JSON.stringify(body), { status, headers });
 }
 
 function nearFrom(body: Record<string, unknown>): Point | null {

@@ -165,6 +165,24 @@ Deno.test("the door answers a refusal as a refusal, and a GET not at all", async
   assertEquals(refused.status, 422);
   assertMatch(JSON.stringify(await refused.json()), /no_pin/);
 
+  // the browser asks first, and a preflight that answers 500 fails the call
+  const preflight = await handleMapsLink(
+    new Request("https://fn.test/reverse-geocode/maps-link", {
+      method: "OPTIONS",
+      headers: {
+        origin: "https://marketak-dashboard.pages.dev",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "authorization,apikey,content-type",
+      },
+    }),
+  );
+  assertEquals(preflight.status, 204);
+  assertEquals(
+    preflight.headers.get("access-control-allow-origin"),
+    "https://marketak-dashboard.pages.dev",
+  );
+  assertMatch(preflight.headers.get("access-control-allow-headers") ?? "", /apikey/);
+
   const get = new Request("https://fn.test/reverse-geocode/maps-link", { method: "GET" });
   assertEquals((await handleMapsLink(get)).status, 405);
 
