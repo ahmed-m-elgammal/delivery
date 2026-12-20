@@ -1,25 +1,38 @@
 'use client';
 
-// Asking the link reader about one pasted link.
+// Asking about one pasted link.
 //
-// The address is a build value (NEXT_PUBLIC_MAPS_LINK_URL) because the worker is
-// deployed per environment: the test dashboard and production are two workers.
-// A build without the value is not broken, it just has no reader, and the field
-// says so instead of failing silently.
+// The hop happens in the reverse-geocode function (supabase/functions/
+// reverse-geocode/mapsLink.ts): a maps.app.goo.gl link is a redirect, Google
+// sends no CORS header, and the page cannot follow it. The function is the door
+// the dashboards already have, so there is no second address to configure: the
+// build's own Supabase values are enough, and a build with no backend simply has
+// no reader and says so.
 import type { GeoPoint } from '../domain/geo';
 import { readLinkAnswer, type LinkRefusal, type LinkResolution } from '../domain/mapsLink';
 
-/** Read at call time: the address is a build value, and a build without one is a state, not a crash. */
-const readerUrl = () => (process.env.NEXT_PUBLIC_MAPS_LINK_URL ?? '').replace(/\/$/, '');
+const ROUTE = '/functions/v1/reverse-geocode/maps-link';
+
+/** Read at call time: a build without these has no reader, which is a state, not a crash. */
+const backend = () => ({
+  url: (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/$/, ''),
+  key: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
+});
 
 export async function resolveMapsLink(link: string, near: GeoPoint | null): Promise<LinkResolution | LinkRefusal> {
-  const reader = readerUrl();
-  if (!reader) return 'not_configured';
-  const url = new URL(`${reader}/resolve`);
-  url.searchParams.set('url', link.trim());
-  if (near) url.searchParams.set('near', `${near.lat},${near.lon}`);
+  const { url, key } = backend();
+  if (!url || !key) return 'not_configured';
   try {
-    const response = await fetch(url.toString(), { headers: { accept: 'application/json' } });
+    const response = await fetch(`${url}${ROUTE}`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json',
+        apikey: key,
+        authorization: `Bearer ${key}`,
+      },
+      body: JSON.stringify({ link: link.trim(), near: near ?? undefined }),
+    });
     const body: unknown = await response.json().catch(() => null);
     return readLinkAnswer(response.status, body);
   } catch {

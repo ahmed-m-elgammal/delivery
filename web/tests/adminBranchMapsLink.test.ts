@@ -95,7 +95,10 @@ function mount() {
 }
 
 function answerWith(status: number, body: unknown) {
-  process.env.NEXT_PUBLIC_MAPS_LINK_URL = 'https://maps-link.test';
+  // the reader rides on the dashboard's own Supabase door, so these two values
+  // are all a build needs to have one
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://project.supabase.test';
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'publishable-key';
   (g as Record<string, unknown>).fetch = async () => ({
     status,
     json: async () => body,
@@ -134,7 +137,8 @@ test('a link with no pin says so and leaves the numbers as the way out', async (
 });
 
 test('a build with no reader says so rather than pretending', async () => {
-  delete process.env.NEXT_PUBLIC_MAPS_LINK_URL;
+  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const screen = mount();
   screen.type(screen.link, 'https://maps.app.goo.gl/abc');
   await screen.press();
