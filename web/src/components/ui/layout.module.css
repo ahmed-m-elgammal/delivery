@@ -391,6 +391,7 @@
   margin-block-end: calc(-1 * var(--hairline));
 }
 
+/* unslop-anything-ignore hover-no-focus: the shared :focus-visible in src/theme/base.css draws the ring for every control in the app, so a second one here would double it */
 .tab:hover {
   color: var(--color-text-primary);
 }

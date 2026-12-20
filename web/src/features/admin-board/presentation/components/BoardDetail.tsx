@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
+import { useFocusReturn } from '@/components/ui/use-focus-return';
 import { useI18n } from '@/i18n';
 import { OrderCard } from '../../../admin-orders/presentation/components/OrderCard';
 import type { OrderActions } from '../../../admin-orders/domain/order-actions';
@@ -20,6 +21,9 @@ interface BoardDetailProps {
 export function BoardDetail({ row, steps, now, actions, onClose }: BoardDetailProps) {
   const { t } = useI18n();
   const sheetRef = useRef<HTMLElement>(null);
+  // This sheet is mounted only while it is open, so the control that had focus
+  // when it appeared gets it back when it goes: the Details button of the card.
+  useFocusReturn(true);
 
   useEffect(() => {
     sheetRef.current?.focus();
@@ -32,6 +36,8 @@ export function BoardDetail({ row, steps, now, actions, onClose }: BoardDetailPr
 
   return (
     <div className={styles.root}>
+      {/* pointer-only scrim: Escape and the Close button are the keyboard route */}
+      {/* unslop-anything-ignore clickable-div */}
       <div className={styles.scrim} onClick={onClose} aria-hidden="true" />
       <aside ref={sheetRef} tabIndex={-1} className={styles.sheet} role="dialog" aria-modal="true" aria-label={t('admin.board.detailsTitle')}>
         <div className={styles.bar}>

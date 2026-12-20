@@ -5,6 +5,7 @@
 // so it can only be reached on purpose. Phone: a bottom sheet. Wider: a card.
 import { useEffect, useId, useRef } from 'react';
 import { Button } from './Button';
+import { useFocusReturn } from './use-focus-return';
 import styles from './ui.module.css';
 
 export function ConfirmSheet({
@@ -35,6 +36,9 @@ export function ConfirmSheet({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // Declared before the focus effect below, so it reads the control that
+  // opened the sheet and not the sheet itself.
+  useFocusReturn(open);
 
   useEffect(() => {
     if (!open) return;
@@ -51,6 +55,11 @@ export function ConfirmSheet({
 
   return (
     <div className={styles.sheetRoot}>
+      {/* A pointer-only way out, so it stays a div: a button here would add a
+          control to the tab order that does nothing Cancel and Escape do not,
+          and a screen reader would announce it. Escape and Cancel are the
+          keyboard route. */}
+      {/* unslop-anything-ignore clickable-div */}
       <div className={styles.sheetScrim} onClick={onCancel} aria-hidden="true" />
       <div
         ref={panelRef}

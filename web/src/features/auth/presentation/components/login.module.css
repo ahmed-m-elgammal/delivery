@@ -97,6 +97,7 @@
   font-weight: var(--weight-medium);
 }
 
+/* unslop-anything-ignore hover-no-focus: the shared :focus-visible in src/theme/base.css draws the ring for every control in the app, so a second one here would double it */
 .languageButton:hover {
   background: var(--color-surface-alt);
   color: var(--color-text-primary);

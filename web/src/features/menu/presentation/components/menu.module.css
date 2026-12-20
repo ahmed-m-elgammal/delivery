@@ -247,6 +247,7 @@
   text-decoration: none;
 }
 
+/* unslop-anything-ignore hover-no-focus: the shared :focus-visible in src/theme/base.css draws the ring for every control in the app, so a second one here would double it */
 .actionMenuItem:hover {
   background: var(--color-surface-alt);
 }

@@ -27,7 +27,10 @@ export function PhotoImportView({ state }: { state: PhotoImportState }) {
     });
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // same landing spot as the Close button: the control that opened the
+        // photo, not the body of the page behind it
         setPhotoOpen(false);
+        photoTrigger.current?.focus();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -93,6 +96,10 @@ export function PhotoImportView({ state }: { state: PhotoImportState }) {
           <ReviewRowItem key={row.id} row={row} state={state} />
         ))}
         {photoOpen ? (
+          // The dialog is its own backdrop, so the click that closes it is the
+          // only handler on it; Escape, the Close button and the Tab loop below
+          // are the keyboard route, and the trigger takes focus back on close.
+          // unslop-anything-ignore clickable-div
           <div className={styles.photoModal} role="dialog" aria-modal="true" aria-label={t('photo.sourceTitle')} data-photo-dialog onClick={(event) => { if (event.target === event.currentTarget) { setPhotoOpen(false); photoTrigger.current?.focus(); } }}>
             <div className={styles.photoModalContent}>
               <div className={styles.photoModalHead}>
