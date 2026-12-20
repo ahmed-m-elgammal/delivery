@@ -12,15 +12,15 @@ Every "Marketak has" and "Marketak lacks" claim was read again in the repo at th
 | --- | --- | --- | --- |
 | 1 | Privacy | The home-kitchen shop type and the rule that hides her address, her phones and her pin in the database, not on a screen | nothing |
 | 2 | Chat | One thread per vendor part, in Postgres beside the order, scrubbed on the way in, closed when the part ends, deleted 48 hours after the order finishes | nothing |
-| 3 | The Mart, hidden | Your own market shop, invisible to customers, with what you paid recorded and the margin on a card | nothing |
+| 3 | The Mart, hidden | Your own market shop, invisible to customers, packaged goods only and saying so, with what you paid recorded and the margin on a card | nothing |
 | 4 | Stock | A count on an item and a record of what you bought; the count refuses the order and the item sells itself out at zero | 3 |
 | 5 | A missing item | The shop marks a line out, the customer is told, the line leaves the bill 3 minutes later, no substitution | 4 |
-| 6 | Weight | A kilo of tomatoes: the customer picks grams, the shop confirms the final weight, the price follows before the rider leaves | 3 |
-| 7 | Home kitchens live | The type becomes a real shop: one mom per order, delivery only, admin onboarding, no address anywhere | 1 |
+| 6 | Scheduled ordering | The customer picks a time later today, never sooner than 30 minutes, and the shop takes only what it can cook in that hour | nothing |
+| 7 | Home kitchens live | The type becomes a real shop: one mom per order, delivery only, admin onboarding, no address anywhere, and no "now" order at all | 1 and 6 |
 | 8 | Trust mark | A video you watch and a badge the customer can see, before a mom goes live | 7 |
-| 9 | Cook on demand | The customer picks a time later today and the shop sees the slot, instead of everything being "now" | 7 |
+| 9 | Weight | A kilo of tomatoes, deferred by your answer: the Mart opens packaged goods only | 3 |
 
-After phase 1 every phase stands on its own, so the order after that is a choice. This is the order I would take: the thing that cannot be undone, then the one surface where a mom could leak her own address by typing it, then your own shop and its three gaps, then the moms and their two. If you would rather the Mart came before chat, nothing in chat blocks it.
+Phase 1 cannot wait and phase 7 cannot happen without phase 6, because a mom cannot cook through a rush. The rest are independent, so their order is a choice: the thing that cannot be undone, then the one surface where a mom could leak her own address by typing it, then your own shop and its two gaps, then scheduling, then the moms and their badge. Weight is last because you deferred it. If you would rather the Mart came before chat, nothing in chat blocks it.
 
 ---
 
@@ -31,77 +31,42 @@ I re-read both at this commit. Most of what they say still holds, and I have not
 1. **v1 says the customer app needs nothing for privacy ("Customer app. Nothing to build", `docs/plan-mart-and-home-kitchen-v1.md`, section 2.1).** That is true, but it undercounts where the phones reach. Besides the vendor page, the branch's phones draw a Call and a WhatsApp button under the cart for any single-vendor cart (`packages/cart/lib/src/presentation/widgets/checkout_help_row.dart:55-67`, numbers carried from the card at `packages/catalog/lib/src/data/catalog_mapper.dart:63-66` and `packages/catalog/lib/src/domain/vendor.dart:106`). Both surfaces disappear only because an empty field draws nothing, so the test has to prove the two fields are empty, not that one page looks right.
 2. **Both documents say a branch row holds her address, phones and map point (v1 section 2.1, research section 1). Still true**, and one thing they do not mention: `branch_hours` and `branch_closures` stay readable by anyone (`supabase/migrations/0017_rls.sql:88-89`). Those carry opening times, not a location, so the privacy rule does not need to touch them, and the test should say so on purpose rather than by omission.
 3. **The research document says there is "no substitution idea anywhere in the schema" and that a line can only disappear when the whole order is cancelled (`docs/research-competitive-gaps.md`, gap 3).** Both still true, and the ground is better than it says: `order_items` already carries `is_unavailable` and `unavailable_at` (`supabase/migrations/0006_orders.sql:80-81`) and nothing writes either one (`supabase/migrations/0069_admin_kpi_operations.sql:36` says so in words). So the missing-item flow is two dead columns and one missing action, not a new table.
-4. **The research document treats the weight flow as a design nobody has decided (`docs/research-competitive-gaps.md`, gap 4).** It is decided and written: `docs/rules-v1.md:222-228` is the agreed rule, and `docs/design/vendor-weight-and-scheduled-note.md` section 1 is the server shape and the screen. What is missing is the build, and two small choices inside it (questions 12 and 13 below).
-5. **Both documents treat "a home cook cannot cook on demand" as a new idea to design.** Scheduled orders are already in version one and agreed (`docs/rules-v1.md:204-211`), with the server shape written (`docs/design/vendor-weight-and-scheduled-note.md` section 2) and three questions open in that note. What is missing is the build.
+4. **The research document treats the weight flow as a design nobody has decided (`docs/research-competitive-gaps.md`, gap 4).** It is decided and written: `docs/rules-v1.md:222-228` is the agreed rule, and `docs/design/vendor-weight-and-scheduled-note.md` section 1 is the server shape and the screen. What is missing is the build; the two choices inside it are decided (section 3, items 12 and 13).
+5. **Both documents treat "a home cook cannot cook on demand" as a new idea to design.** Scheduled orders are already in version one and agreed (`docs/rules-v1.md:204-211`), with the server shape written (`docs/design/vendor-weight-and-scheduled-note.md` section 2) and three questions open in that note, which phase 6 answers or defaults. What is missing is the build.
 6. **v1 cites the weight refusal at `supabase/migrations/0119_auto_accept_parts_without_preparation.sql:144`.** That line exists, but the refusal a customer meets today is in the live `place_order` at `supabase/migrations/0166_place_order_options.sql:146`.
 7. **New, and it changes the chat design: "the order finished" cannot be read from `orders.derived_status`.** `derive_order_status` answers `'delivered'` only when every part is delivered and `'cancelled'` only when every part was cancelled or rejected; an order with one delivered part and one rejected part falls through and returns `'placed'` (`supabase/migrations/0016_status_and_refusal_triggers.sql:19-35`). So the 48-hour clock has to be computed from the parts and their terminal events, not from the order row.
-8. **New, and it limits chat: a chat message cannot push a notification without changing a rule.** `AGENTS.md:85-86` says a push exists only because an order changed state, and the orders trigger in `0047` is the only writer of a notification row. A chat push is a deliberate change to that rule, not a detail (question 2).
+8. **New, and it limits chat: a chat message cannot push a notification without changing a rule.** `AGENTS.md:85-86` says a push exists only because an order changed state, and the orders trigger in `0047` is the only writer of a notification row. A chat push is a deliberate change to that rule, not a detail (decided: no chat push at first).
+9. **My own first draft was wrong about cook on demand, and your answer today settles it.** I had written that a mom setting her hours for the day and publishing today's dish was enough for now, with the slot later (assumption 14 in the first draft of this document). You said no: a mom cannot cook many orders in one hour in the Ramadan rush, so the customer schedules and the earliest slot is 30 minutes out. Scheduled ordering is therefore phase 6, and a home kitchen does not take an "now" order at all.
 
 ---
 
-## 3. Assumptions to confirm, one word each
+## 3. What you have decided, and the one thing still open
 
-Each one is a question I will not answer for you. Beside it is what I would do and why, so one word is enough.
+Your answers came on 20 December 2026, through main. Each one is a decision now, not an assumption, and the reason is recorded once here rather than repeated in every phase.
 
-**1. Does chat apply to every vendor, or only home kitchens and the Mart?**
-Recommend: every vendor.
-Why: the scrub and the "closed when it is over" rule have nothing to do with the shop type, and a second rule for one type is the rule that gets forgotten. A restaurant customer with a question gets the same thread on the same day.
+1. **Chat applies to every vendor.** Why: the scrub and the close rule have nothing to do with the shop type, and a second rule for one type is the rule that gets forgotten.
+2. **No push for a chat message at first.** Why: `AGENTS.md:85-86` makes a push legal only when an order changed state, and a message is not one. The vendor board shows a count because it is live.
+3. **48 hours after the order finishes, then gone for good, and a dispute is settled from the order record and not from the chat.** Why: a promise to a mom that her conversation does not live here forever.
+4. **The Mart opens with packaged goods only, and says so on its own page.** Why: the app drops every weight item (`packages/catalog/lib/src/data/catalog_mapper.dart:83-93`) and the server refuses one (`supabase/migrations/0166_place_order_options.sql:146`), so a produce aisle would be a lie on day one.
+5. **A missing item: the line is cancelled and the bill recalculated before the rider leaves, with no substitution.** Why: your Q22 already said so (`docs/rules-v1.md:61`), there is no wallet to make a difference good, and substituting without asking is the worst-rated model in the Cairo study.
+6. **A cancelled line pushes to the customer.** Why: it changes what they pay in cash, and otherwise they find out at the door. This is the one exception to the push rule, granted because it is money.
+7. **Stock at zero: the item sells itself out.** Why: two switches that can disagree is the worse answer, and the sold-out switch is already instant.
+8. **The Mart runs from the vendor dashboard with your own login as its staff.** Why: the admin console has no screen that creates an item (`supabase/migrations/0032_approve_item_edit.sql:77`, `supabase/migrations/0052_vendor_menu.sql:205`), and the dashboard already lists every store a login serves.
+9. **Mart commission zero, and the Mart kept out of settlements.** Why: you are both sides of that order, and the Mart must never appear in a list of vendors owed money (`supabase/migrations/0059_admin_riders_and_settlements.sql:149`).
+10. **Mart price and menu edits go live, not through the approval queue.** Why: the queue exists to stop a vendor changing a price behind your back, and that cannot happen to you.
+11. **Home kitchens are delivery only.** Why: pickup would hand a customer an address her page exists not to show.
+12. **Weight is confirmed after accepting, no band is shown, and the customer gets a push with the final price.** Why: the written design assumes the first, and a band is a rule to police at the door with no card to reverse a charge.
+13. **No browse tile for Home Kitchen.** Why: the tiles are a fixed list (`packages/catalog/lib/src/domain/home_category.dart:8-13`) and a new one is a design decision. She is in the list and in search anyway.
+14. **A mom takes scheduled orders only, with 30 minutes as the floor.** Your words: "the moms can't cook many orders in one hour in rush our for foreigner students in ramadan so schedule order on moms okay but not less than 30 min at least". Phase 6 is that build, and phase 7 depends on it.
 
-**2. Does a new chat message push a notification?**
-Recommend: no at first.
-Why: `AGENTS.md:85-86` says a push exists only because an order changed state, and a message is not a state change. Without a push, a thread is only seen while the screen is open; the vendor board already shows a count because it is live. If you want chat to push, say yes and I change that rule on purpose rather than quietly.
+**Taken as recommended, and you can strike it:** the trust mark. A video you watch and a badge the customer sees, done by hand, before a mom goes live (phase 8). Why: Homakl does exactly this and says so on its own front page, it is the cheapest item in this plan, and one bad meal in one town travels.
 
-**3. When the 48 hours are up, the messages are gone for good, and a dispute is settled from the order record, not from the chat.**
-Recommend: yes.
-Why: keeping chat "just in case" turns a promise to the mom into a permanent record of her home conversation. If you want a hold for a dispute, that is a flag on the order, and it needs your word.
+**The one thing still open: capacity.** A slot that takes ten orders for one o'clock is the same rush you named, so a cap is needed. Is it drawn per slot, per day, or both?
 
-**4. Does the Mart open with packaged goods only, with weight as its own phase?**
-Recommend: yes.
-Why: the app drops every sold-by-weight item from the menu today (`packages/catalog/lib/src/data/catalog_mapper.dart:83-93`) and the server refuses the whole order if one reaches checkout (`supabase/migrations/0166_place_order_options.sql:146`), so a produce aisle cannot work on day one. The flow is a build across app, cart and server even though the design is already yours.
+Recommend: per slot, with the day count beside it as a second setting.
+Why: a day cap alone still lets ten orders land at one o'clock, and a slot cap alone lets her take five an hour all afternoon, which is a supply problem she can see for herself. Two numbers, one check each, and both are settings (`AGENTS.md:50-53`).
 
-**5. When a count reaches zero, does the item sell itself out, or does the count only refuse the order?**
-Recommend: the item sells itself out.
-Why: two switches that can disagree is the worse answer, and the sold-out switch is already instant and outside the approval queue (`AGENTS.md:78-83`, `docs/rules-v1.md:255`).
-
-**6. Does a cancelled line push to the customer?**
-Recommend: yes.
-Why: it changes what they pay in cash and they find out at the door otherwise. This is the same exception as question 2, and it is the one I would grant first.
-
-**7. Is the Mart run from the vendor dashboard with your own login as its staff, or from new screens in the admin console?**
-Recommend: the vendor dashboard.
-Why: the admin console has no screen that creates an item; an item is created when an admin approves a vendor's queued edit (`supabase/migrations/0032_approve_item_edit.sql:77`, `supabase/migrations/0052_vendor_menu.sql:205`). The dashboard already lists every store you are staff of and lets you choose (`web/src/features/session/data/vendor-session-repository.ts:11-29`, `web/src/features/session/presentation/components/StoreChooser.tsx`). No code.
-
-**8. Mart commission zero, and the Mart kept out of settlements?**
-Recommend: yes.
-Why: you are both sides of that order, and the Mart must never appear in a list of vendors owed money (`admin_settlement_accounts`, `supabase/migrations/0059_admin_riders_and_settlements.sql:149`).
-
-**9. Mart price and menu edits live, or through the approval queue?**
-Recommend: live.
-Why: the queue exists to stop a vendor changing a price behind your back (`AGENTS.md:78-83`), and that cannot happen to you. It is an exception to Rule 6, so it is your call.
-
-**10. A video you watch plus a badge, before a mom goes live?**
-Recommend: yes, done by hand.
-Why: Homakl does exactly this and says so on its own site ("Every cook, on video", "Verified kitchens carry a badge you can see", https://homakl.com/). It is the cheapest item in this plan and one bad meal in one town travels.
-
-**11. Home kitchens delivery only, no pickup?**
-Recommend: yes.
-Why: pickup exists (`supabase/migrations/0045_pickup.sql`), the customer app shows no pickup address today, so a pickup order from a shop whose address is hidden is a customer with nowhere to go, and her address is the one thing her page must not show.
-
-**12. Weight: does the shop confirm the final weight only after accepting, or also before?**
-Recommend: after accepting, while preparing.
-Why: that is what the written design assumes (`docs/design/vendor-weight-and-scheduled-note.md`, section 1), and a shop that has not accepted has not started.
-
-**13. Weight: does the customer see a lower or upper band on the final weight, or is any final weight accepted with no message?**
-Recommend: no band, and a push with the final price.
-Why: a band is a rule to police at the door, and with cash only there is no card to reverse a charge with. `docs/rules-v1.md:228` already gives the customer a push with the final price.
-
-**14. Cook on demand: build the agreed same-day slot now, or leave a mom to set her hours for today and publish today's dish (which already works) until later?**
-Recommend: hours and dishes first, the slot when you want it.
-Why: the cheap version is not a build. Her hours are rows and `place_order` already refuses a closed shop (`place_order:vendor_closed`, `supabase/migrations/0166_place_order_options.sql:152`), and her dish is an item with an instant sold-out switch. What is missing is the customer picking a time, which is the agreed slot design with three questions still open (`docs/design/vendor-weight-and-scheduled-note.md`, section 2).
-
-**15. A browse tile for Home Kitchen on the home screen?**
-Recommend: no tile at first.
-Why: the tiles are a fixed list (`packages/catalog/lib/src/domain/home_category.dart:8-13`) and a new one is a design decision. She appears in the general list and in search anyway.
+One word: slot, day, or both.
 
 ---
 
@@ -163,7 +128,7 @@ The thread belongs to a vendor part, not to the order, because a part is what on
 - Rider: nothing at all. He has no thread.
 - Admin: reads any thread from the order screen, and cannot post.
 
-**What is still missing at the end of it.** No push on a message (question 2), no pictures or voice notes, no unread count outside an open screen, and nothing in the thread survives the 48 hours, which is the point.
+**What is still missing at the end of it.** No push on a message (section 3, item 2), no pictures or voice notes, no unread count outside an open screen, and nothing in the thread survives the 48 hours, which is the point.
 
 ---
 
@@ -177,19 +142,21 @@ The thread belongs to a vendor part, not to the order, because a part is what on
 - A read for the margin card: per item, price minus cost, and the period's sales from `order_items` (the lines carry `unit_price` and `quantity`, `supabase/migrations/0006_orders.sql:77-80`). Say it plainly on the card that this is price against the cost you typed in, not against the cost of the exact units sold; the exact figure needs the purchase record from phase 4.
 - The Mart's money settings: `commission_pct_override = 0` on the Mart (`supabase/migrations/0003_vendors.sql:36`, written by `admin_update_vendor` at `supabase/migrations/0055_admin_vendor_management.sql:33`) and the Mart kept out of `admin_settlement_accounts` (`supabase/migrations/0059_admin_riders_and_settlements.sql:149`), so its takings never mix with what vendors are owed.
 
-**How it is run.** Your own login is added as the Mart's staff by phone (`admin_assign_vendor_staff_by_phone`, `supabase/migrations/0055_admin_vendor_management.sql:104-119`), and you work the Mart from the vendor dashboard, which already lets a login choose between the stores it serves (`web/src/features/session/data/vendor-session-repository.ts:11-29`). No new screen. If you would rather have Mart screens in the admin console, that is question 7 and it is more work, not different work.
+**The page says what the shop is.** `vendors.notice_i18n jsonb` (the vendor row already has `description` at `supabase/migrations/0003_vendors.sql:27`, but nothing draws it: the page renders item descriptions only, `packages/catalog/lib/src/presentation/widgets/item_expanded_block.dart:90-93`). The notice is returned by `catalog_vendor_cards` and drawn under the shop's info card (`packages/catalog/lib/src/presentation/widgets/vendor_info_card.dart:85-112`) and as one line on the card, in both languages, set by an admin. The Mart's notice reads "packaged goods only, no fresh produce yet" until phase 9. That is the difference between a stated limit and a customer finding an empty aisle.
+
+**How it is run.** Your own login is added as the Mart's staff by phone (`admin_assign_vendor_staff_by_phone`, `supabase/migrations/0055_admin_vendor_management.sql:104-119`), and you work the Mart from the vendor dashboard, which already lets a login choose between the stores it serves (`web/src/features/session/data/vendor-session-repository.ts:11-29`). No new screen. Mart screens in the admin console are the alternative you did not take (section 3, item 8), and they are more work, not different work.
 
 **Hidden is not the same as unpublished.** The obvious way to hide a shop is `vendors.status = 'draft'` (`supabase/migrations/0003_vendors.sql:29`), and that also stops it selling: a vendor counts as sellable only when `status = 'active'` (`supabase/migrations/0165_place_order_lines_with_options.sql:51`) and `place_order` refuses otherwise (`supabase/migrations/0166_place_order_options.sql:149`). Draft is hidden and dead. The hidden flag is separate so the Mart is hidden and alive: it takes an order from anyone who has the link, and it goes public the moment you clear the flag.
 
 **Depends on:** nothing. It ships while hidden, so no customer sees a half-built shop.
 
 **What each side sees afterwards.**
-- Customer: nothing at all until you clear the flag. Then a market with your items, in the list, the map and search.
+- Customer: nothing at all until you clear the flag. Then a market with your items, in the list, the map and search, and one line on its page saying it is packaged goods only.
 - Vendor: the Mart appears in your own store chooser and nowhere else.
 - Rider: an ordinary shop with a pickup point (`supabase/migrations/0084_rider_order_functions.sql:42-44`).
 - Admin: a row on `/admin/vendors` (`web/src/app/admin/vendors/page.tsx`, `admin_vendors_list` at `supabase/migrations/0055_admin_vendor_management.sql:121-141`) with the hidden flag beside its status, and the margin card.
 
-**What is still missing at the end of it.** The Mart cannot count stock, cannot handle a missing item and cannot sell by weight. It is a shelf you can photograph and price, not a shop you can open.
+**What is still missing at the end of it.** The Mart cannot count stock and cannot handle a missing item, so it is a shelf you can photograph and price, not yet a shop you can open. Weight is deferred (phase 9) and the page says so.
 
 ---
 
@@ -202,7 +169,7 @@ The thread belongs to a vendor part, not to the order, because a part is what on
 - Why movements and not a bare number: you asked for what you bought and what you sold to be recorded. Sales are already recorded in `order_items`; purchases are recorded nowhere. A movement is the purchase, with its cost, and the count falls out of it.
 - The check goes into `place_order_lines`, the one resolver the cart's quote and the order both read (`supabase/migrations/0165_place_order_lines_with_options.sql:35-60`), and the refusal into `place_order` as `place_order:out_of_stock`. If the check lived anywhere else the cart could show one thing and the order charge another, which the repo already treats as a defect (`supabase/migrations/0079_quote_cart.sql:1-10`).
 - The count comes down inside `place_order` with a row lock on the item, so two customers cannot take the last bag, and goes back up on the three paths that undo an order: a customer cancel (`supabase/migrations/0120_cancel_window_survives_auto_accept.sql:106-107`), a refusal (`supabase/migrations/0065_admin_record_refusal.sql:80-81`), and a vendor reject, which writes the event but stamps no lines (`supabase/migrations/0058_vendor_actions_and_history.sql:197`), so that restore has to read the part's status and not `cancelled_at`. Each path gets its own test.
-- At zero the item goes sold out through the same writer the switch uses (`set_item_availability`, `supabase/migrations/0052_vendor_menu.sql:66`), so there is one switch and not two (question 5). A purchase that brings the count back above zero turns it on again.
+- At zero the item goes sold out through the same writer the switch uses (`set_item_availability`, `supabase/migrations/0052_vendor_menu.sql:66`), so there is one switch and not two (section 3, item 7). A purchase that brings the count back above zero turns it on again.
 
 **One limit, said now rather than found later.** The count is on the item, and an order line points at a variant (`supabase/migrations/0004_catalog.sql:36-45`). An item sold in two sizes would share one count, so in v1 the Mart should not use variants on a counted item. Per-variant counts are a later change, not a hidden one.
 
@@ -227,7 +194,7 @@ The flow is already yours and it is written down: the shop marks the item out, t
 - `vendor_mark_line_unavailable(p_order_item_id)`, for the vendor's staff or an admin, only while the part has not been picked up. It writes the two columns that already exist and nothing writes (`order_items.is_unavailable` and `unavailable_at`, `supabase/migrations/0006_orders.sql:80-81`).
 - A sweep, on the same guarded pg_cron block (`supabase/migrations/0062_vendor_alert_cron.sql:5-13`), cancels a marked line once the setting's minutes have passed: `cancelled_at`, then the part's `items_total`, the order's `items_total` and `total_payable` recomputed from the surviving lines. The rider's card already sums only lines with no `cancelled_at` (`supabase/migrations/0084_rider_order_functions.sql:63`), so the cash he collects is right by construction once the totals move before he collects.
 - No substitution, and none of the wallet machinery a substitute would need, because there is no wallet: cash on delivery is a rule (`AGENTS.md:57`). Substituting without asking is also the worst-rated model in the Cairo study (https://theconsultantsmea.com/insights/online-grocery-delivery-greater-cairo-2026: "MAF Carrefour substituted items without asking for approval, and the replacements frequently differed from what the customer would have chosen").
-- The customer is told, and the push for it is question 6.
+- The customer is told, and the push for it is decided (section 3, item 6).
 
 **Depends on:** phase 4 in practice, because a shop that cannot count runs out without knowing.
 
@@ -241,26 +208,35 @@ The flow is already yours and it is written down: the shop marks the item out, t
 
 ---
 
-### Phase 6. Selling by weight
+### Phase 6. Scheduled ordering, 30 minutes minimum
 
-**What ships.** One migration, one vendor sheet, and three app changes that already have a written design.
+**Why it sits here and not later.** A mom cannot cook through a rush, and you said so: "the moms can't cook many orders in one hour in rush our for foreigner students in ramadan so schedule order on moms okay but not less than 30 min at least". So scheduled ordering is not a convenience for a home kitchen, it is what makes one usable, and phase 7 depends on this phase.
 
-This is the phase where the least thinking is needed and the most typing: the rule is agreed (`docs/rules-v1.md:222-228`) and the server shape and the screen are written down (`docs/design/vendor-weight-and-scheduled-note.md`, section 1). What is missing is the build.
+**What already exists, so this is a build and not a design.** `orders.scheduled_for` (`supabase/migrations/0006_orders.sql:11`, indexed at `supabase/migrations/0012_indexes.sql:7`), `order_parts.release_at` (`supabase/migrations/0006_orders.sql:54`), and `place_order` writing `now()` with a comment that says exactly what is missing (`supabase/migrations/0166_place_order_options.sql:284-286`). Four settings are seeded and read by nothing: `scheduled_min_lead_min` 60, `scheduled_dispatch_lead_min` 30, `scheduled_free_cancel_before_min` 60, `scheduled_vendor_release_min` 60 (`supabase/migrations/0010_settings.sql:71-74`). `vendors.supports_scheduled` exists and nothing reads it (`supabase/migrations/0003_vendors.sql:34`). The rules are agreed (`docs/rules-v1.md:204-211`) and the server shape and the screen are written (`docs/design/vendor-weight-and-scheduled-note.md`, section 2).
 
-- `vendor_finalize_weight(p_part_id, p_lines)` as the design note describes: vendor member, part not held, part at accepted or preparing, one `order_item_price_events` row per line (`supabase/migrations/0006_orders.sql:95-104`, append-only), the line total recomputed at `price_per_kg * grams / 1000` rounded half up, then the part and the order totals, then the promo split. No ledger entry here: the ledger is written at delivery and reads the final totals.
-- The customer app stops dropping weight items (`packages/catalog/lib/src/data/catalog_mapper.dart:83-93`) and shows the weight options that already exist as a table (`weight_options`, `supabase/migrations/0004_catalog.sql:51-58`).
-- `place_order` stops refusing (`supabase/migrations/0166_place_order_options.sql:146`) and prices the estimate from the chosen grams.
-- The refusal line for a weight item already exists in both languages and stops being needed (`packages/cart/lib/src/presentation/checkout_failure_text.dart:44`).
+**What ships.**
 
-**Depends on:** phase 3. It is the only phase that is pure build against an agreed design.
+- **The floor, in one place.** `scheduled_min_lead_min` changes from 60 to 30, because that is your number and a business value is a setting and not a constant (`AGENTS.md:50-53`). The floor is not a constant in the app and not a second rule in the server: it is the same setting both read.
+- **One function answers the slots, and two callers read it.** `order_slots(p_vendor_id, p_date)` returns the slots a customer may pick for that shop that day: the shop's open hours for the day, minus anything closer than the floor, minus slots already full, in Cairo time. The cart renders exactly that list, and `place_order` re-checks the chosen `scheduled_for` against the same function and refuses with `place_order:slot_unavailable`. The app never computes a slot itself. That is the same rule that keeps the cart's price and the order's charge the same (`supabase/migrations/0079_quote_cart.sql:1-10`): one function answers, the other checks, and there is no second opinion to disagree with.
+- **The order carries the slot.** `place_order` writes `scheduled_for` and `release_at`, the alert and dispatch clocks count back from `release_at` using the settings that already exist, and a scheduled part does not sit in the live columns before its release (the board bucket in `docs/design/vendor-weight-and-scheduled-note.md`, section 2).
+- **The vendor board gets a Scheduled tab**, with the slot printed on the card and no accept countdown, because there is nothing to race.
+- **The customer app gets a slot picker at checkout** and the order screen shows the slot instead of an estimate.
+- **Capacity.** A shop can cap how many orders one slot takes. Null means no cap, so every restaurant and the Mart behave exactly as they do today. A home kitchen must have a cap before it can go live.
+- **A home kitchen never takes a "now" order.** Its earliest slot is the floor, and the picker is the only way to order from her. That is what makes "she cannot cook ten orders at one o'clock" true by construction rather than by hope.
+
+**The three questions in the written design, settled or defaulted.** A slot when the shop is closed is not offered, because the list is built from the shop's hours, and `docs/rules-v1.md:207` already says the time cannot be chosen. `scheduled_vendor_release_min` stays 60, a setting. The shop cannot start early: the slot is the promise, and starting early is how a bag goes cold.
+
+**The one question left inside this phase: capacity, per slot or per day** (section 3). Recommend per slot, with the day count beside it as a second setting, because a day cap alone still lets ten orders land at one o'clock.
+
+**Depends on:** nothing.
 
 **What each side sees afterwards.**
-- Customer: picks 125 g, 250 g, 500 g or 1 kg, sees an estimate, and sees the final price before delivery with a push.
-- Vendor: a "confirm weight" sheet on the preparing card, a grams field per line, and the new total under it.
-- Rider: the updated amount to collect, on the card he already reads.
-- Admin: the final total on the order, and the estimate beside it.
+- Customer: picks a time later today and sees it on the order; from a home kitchen there is no "now" button at all.
+- Vendor: a Scheduled tab, the slot on the card, an alert that starts before the slot, and a cap that stops a slot filling past what the kitchen can cook.
+- Rider: the order reaches him 30 minutes before the slot, not when it was placed (`scheduled_dispatch_lead_min`).
+- Admin: the slot on the order and four settings that finally mean something.
 
-**What is still missing at the end of it.** Nothing about weight itself. The two choices inside it are questions 12 and 13.
+**What is still missing at the end of it.** Multi-day scheduling, recurring menus, and a vendor moving a slot herself.
 
 ---
 
@@ -273,16 +249,17 @@ This is the phase where the least thinking is needed and the most typing: the ru
 - The type appears in the admin console's create form, which today offers a fixed list of four (`web/src/features/admin-vendors/domain/vendors.ts:13` and `:25`). One line, and it is the line that decides whether a mom can be created at all.
 - Onboarding, unchanged from the way any shop is created: an admin creates the vendor with the type and its one branch (`admin_create_vendor`, `supabase/migrations/0055_admin_vendor_management.sql:6-31`), then adds her phone as staff (`:104-119`). There is no vendor self sign-up: the rider side has one (`supabase/migrations/0204_role_codes.sql`, `0205_rider_self_signup_switch.sql`) and the vendor side does not.
 - The copy for a second mom, in both languages, in the same table the other checkout refusals use (`packages/cart/lib/src/presentation/checkout_failure_text.dart:20-58`, plus the ARB files).
+- No "now" order from a mom: the slot picker from phase 6 is the only way to order from her, and `place_order` refuses an immediate order for a home kitchen part with its own code. Her capacity cap is required, not optional, so she cannot be given a slot she cannot cook.
 
-**Depends on:** phase 1. In practice, do not onboard a real mom before phase 8.
+**Depends on:** phase 1 and phase 6. In practice, do not onboard a real mom before phase 8 either.
 
 **What each side sees afterwards.**
-- Customer: a mom is found in the list and in search like a shop, ordered like a shop, and cannot be combined with another mom in one cart. A mom and the Mart in one order is fine.
+- Customer: a mom is found in the list and in search like a shop, ordered like a shop, picked as a time rather than "now", and cannot be combined with another mom in one cart. A mom and the Mart in one order is fine.
 - Vendor: she signs in to the dashboard from a phone browser, which the dashboard is built for (`web/src/features/pwa`), sets her items, and sees an ordinary order.
 - Rider: nothing. She taps that it is prepared, he sees it and delivers it, and he has her door.
 - Admin: creates her, adds her phone, and sees her like any shop.
 
-**What is still missing at the end of it.** No trust mark until phase 8, no delivery time the customer can pick until phase 9, and no self sign-up, which stays out on purpose.
+**What is still missing at the end of it.** No trust mark until phase 8, no self sign-up (which stays out on purpose), and no way for her to see her own slots filling up beyond the cap refusing an order.
 
 ---
 
@@ -307,29 +284,35 @@ This is the phase where the least thinking is needed and the most typing: the ru
 
 ---
 
-### Phase 9. Cook on demand
+### Phase 9. Selling by weight, deferred
 
-**First, the part that is already built.** "She publishes a dish and the hour she can deliver today" mostly works today: a shop's hours are rows (`branch_hours`), `vendor_is_open` reads them, and `place_order` refuses a closed shop with `place_order:vendor_closed` (`supabase/migrations/0166_place_order_options.sql:152`). Her dish is an item, and the sold-out switch is instant (`supabase/migrations/0052_vendor_menu.sql:66`). So a mom who sets today's hours and marks what she has sold out is already selling today's food, with no build.
+**Deferred by your answer, not deleted.** The Mart opens with packaged goods only and says so on its page (phase 3). This phase is what turns that line off.
 
-**What is actually missing is the customer picking a time**, and that is a design that is already agreed and written: same-day scheduled orders, in version one, with the server shape and the screen in `docs/design/vendor-weight-and-scheduled-note.md`, section 2, and the rules at `docs/rules-v1.md:204-211`. `place_order` writes `release_at = now()` with a comment saying exactly what is missing (`supabase/migrations/0166_place_order_options.sql:284-286`), and the four `scheduled_*` settings are seeded and read by nothing (`supabase/migrations/0010_settings.sql:71-74`).
+**What ships when you say go.** One migration, one vendor sheet, and three app changes that already have a written design.
 
-**What ships when you want it.** The slot picker at checkout writing `scheduled_for` and `release_at`, a Scheduled bucket on the vendor board, dispatch reading `release_at` instead of the placed time, and the four settings getting their readers. Three questions are open inside it and they are written down in the design note.
+The rule is agreed (`docs/rules-v1.md:222-228`) and the server shape and the screen are written down (`docs/design/vendor-weight-and-scheduled-note.md`, section 1). What is missing is the build.
 
-**Depends on:** phase 7. Nothing in it depends on the Mart.
+- `vendor_finalize_weight(p_part_id, p_lines)` as the design note describes: vendor member, part not held, part at accepted or preparing, one `order_item_price_events` row per line (`supabase/migrations/0006_orders.sql:95-104`, append-only), the line total recomputed at `price_per_kg * grams / 1000` rounded half up, then the part and the order totals, then the promo split. No ledger entry here: the ledger is written at delivery and reads the final totals.
+- The customer app stops dropping weight items (`packages/catalog/lib/src/data/catalog_mapper.dart:83-93`) and shows the weight options that already exist as a table (`weight_options`, `supabase/migrations/0004_catalog.sql:51-58`).
+- `place_order` stops refusing (`supabase/migrations/0166_place_order_options.sql:146`) and prices the estimate from the chosen grams.
+- The refusal line for a weight item already exists in both languages and stops being needed (`packages/cart/lib/src/presentation/checkout_failure_text.dart:44`).
+- The Mart's notice loses its "packaged goods only" line.
+
+**Depends on:** phase 3, and on nothing else in this plan.
 
 **What each side sees afterwards.**
-- Customer: picks a time later today and the shop sees the order at once with the slot on the card.
-- Vendor: a Scheduled tab and an alert clock that starts before the slot.
-- Rider: the order reaches him 30 minutes before the slot, not when it was placed.
-- Admin: the slot on the order, and the four settings with a meaning.
+- Customer: picks 125 g, 250 g, 500 g or 1 kg, sees an estimate, and sees the final price before delivery with a push.
+- Vendor: a "confirm weight" sheet on the preparing card, a grams field per line, and the new total under it.
+- Rider: the updated amount to collect, on the card he already reads.
+- Admin: the final total on the order, with the estimate beside it.
 
-**What is still missing at the end of it.** Nothing from this list. Multi-day scheduling, recurring menus and pre-ordering for tomorrow are not in it.
+**What is still missing at the end of it.** Nothing about weight itself. The two choices inside it are decided (weight confirmed after accepting, no band, a push with the final price).
 
 ---
 
 ## 5. What is out of scope
 
-- **Substitution.** A missing item is cancelled, not replaced (question 5, and phase 5).
+- **Substitution.** A missing item is cancelled, not replaced (decided, section 3 item 5, and phase 5).
 - **A wallet, a card, or a refund.** Cash on delivery only (`AGENTS.md:57`). A cancelled line lowers the bill before the rider collects; nothing is credited.
 - **Low-stock warnings, automatic reordering, supplier invoices, expenses.** The purchase record is the whole of the cost side.
 - **A count per variant.** Phase 4 says why, and says what to do instead.
@@ -339,7 +322,9 @@ This is the phase where the least thinking is needed and the most typing: the ru
 - **The licence question.** Egypt has no home-kitchen licence, and food inspection moved to NFSA on 1 January 2026 (https://en.amwalalghad.com/egypts-nfsa-now-oversees-local-food-market-starting-1-january/). What a mom signs, what you check before she goes live and what you say to a customer is a decision and a page, not code, and it is not in this plan.
 - **Dark stores, a 15-minute promise, a subscription, own-brand lines, ad tech, a picker app.** Every one of those needs a city of millions, and the Cairo study says why they are not the thing to copy (https://theconsultantsmea.com/insights/online-grocery-delivery-greater-cairo-2026).
 - **Chat attachments, voice notes, read receipts, editing a message.** Text only, one way, then gone.
-- **A push for a chat message and a push for a cancelled line** until you answer questions 2 and 6.
+- **A push for a chat message** (decided: no, at first). A cancelled line does push (section 3, item 6).
+- **An immediate order from a home kitchen.** She takes scheduled orders only, with 30 minutes as the floor.
+- **Multi-day scheduling, recurring menus, and a vendor moving her own slot.** Phase 6 is same-day only, which is what the agreed rules say (`docs/rules-v1.md:205-206`).
 
 ---
 
@@ -352,10 +337,10 @@ This is the phase where the least thinking is needed and the most typing: the ru
 - **Breadfast's current product count and store count.** The 6,000 to 7,000 figure per fulfilment centre is Sacra's, not the company's.
 - **The two competitor claims I re-checked today, and the rest I did not.** I re-fetched https://homakl.com/ (the video verification and the badge are on its front page, quoted in phase 8) and https://theconsultantsmea.com/insights/online-grocery-delivery-greater-cairo-2026 (the out-of-stock numbers: 2% to 4% for the dark stores, 12% to 22% for the supermarket apps, 8% for talabat mart). The rest of the competitor picture in `docs/research-competitive-gaps.md` I read but did not re-fetch, and its URLs are still the ones to check.
 - **How the vendor dashboard actually behaves on a phone browser for a mom.** The PWA feature exists in the code (`web/src/features/pwa`) and I did not run it. If it is bad on a phone, phase 7 needs a screen before a mom is onboarded, and that would be a real addition to the plan.
-- **Whether 48 hours is long enough for a real dispute.** I found nothing on how long a customer takes to complain about a grocery order in Egypt, and the decision is yours anyway (question 3).
+- **Whether 48 hours is long enough for a real dispute.** I found nothing on how long a customer takes to complain about a grocery order in Egypt, and you decided it anyway: 48 hours, then gone (section 3, item 3).
 
 ---
 
-## 7. What happens after you answer
+## 7. What happens next
 
-Each answer becomes one row in `docs/decisions-log.md` with the date and your words, the way every other decision in this repo is recorded. A rule that changes behaviour goes into `docs/rules-v1.md`, and anything left open goes into `docs/open-items.md`. Each phase above is then its own migration and its own pull request, in this order, with its own tests, and phase 1 goes first because it is the only one that cannot be undone after a customer has seen an address.
+Your answers become rows in `docs/decisions-log.md` with the date and your words, the way every other decision in this repo is recorded. A rule that changes behaviour goes into `docs/rules-v1.md`, and anything left open goes into `docs/open-items.md`. Each phase above is then its own migration and its own pull request, in this order, with its own tests, and phase 1 goes first because it is the only one that cannot be undone after a customer has seen an address.
