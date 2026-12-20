@@ -24,6 +24,16 @@
   }
 }
 
+/* The entrance is the one thing here that moves, and it is decoration: anyone
+   who asked their system for less motion gets the screen, not the fade. The
+   console's global rule in theme/base.css already shortens every animation;
+   this says the screen does not need one at all. */
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
+  }
+}
+
 /* A screen whose body is one column of reading, not a dashboard. */
 .stack {
   display: flex;

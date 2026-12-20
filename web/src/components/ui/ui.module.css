@@ -300,11 +300,19 @@
   border-radius: 50%;
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
-  transition: inset-inline-start var(--duration-base) var(--ease-standard);
+  /* The knob slides on the compositor: a transform, not the inset that made the
+     browser lay the switch out again on every frame. A transform has no inline
+     start, so the direction still has the one word it needs, the sign. */
+  transition: transform var(--duration-base) var(--ease-standard);
 }
 
 .toggleTrackOn .toggleKnob {
-  inset-inline-start: var(--toggle-knob-travel);
+  /* the knob rests one inset in, so it slides the travel less that inset */
+  transform: translateX(calc(var(--toggle-knob-travel) - var(--toggle-inset)));
+}
+
+[dir='rtl'] .toggleTrackOn .toggleKnob {
+  transform: translateX(calc(var(--toggle-inset) - var(--toggle-knob-travel)));
 }
 
 /* Text field */

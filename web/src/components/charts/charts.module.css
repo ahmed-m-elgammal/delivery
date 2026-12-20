@@ -121,12 +121,27 @@
   cursor: pointer;
 }
 
+/* A dot is a mark, not a letter: an inline span keeps no width, height or
+   radius of its own, so a chart that draws no button per point showed only the
+   white ring, a small square a few pixels off the line. */
 .pointDot {
+  display: block;
   width: var(--space-sm);
   height: var(--space-sm);
   border-radius: var(--radius-pill);
   background: var(--color-primary);
   box-shadow: 0 0 0 var(--space-2xs) var(--color-surface);
+}
+
+/* Inside a point's button the flex box centres the dot on its point; with no
+   button there is nothing to do it, so the dot centres itself - by half its own
+   size, on the inline side and the block side, which needs no direction. */
+.point > .pointDot {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  margin-inline-start: calc(var(--space-sm) / -2);
+  margin-block-start: calc(var(--space-sm) / -2);
 }
 
 .pointValue {
@@ -182,19 +197,22 @@
   position: absolute;
   top: var(--space-2xs);
   white-space: nowrap;
-  transform: translateX(-50%);
   /* A label spills into the empty cells beside it rather than being cut to a
      stub: with a point per hour most cells carry nothing, and a clipped "0:("
      names no hour at all. */
   overflow: visible;
 }
 
-.axisLabel[data-edge='start'] {
-  transform: translateX(0);
+/* A label at either end of the axis is anchored by that edge and grows into the
+   chart, so it never hangs off it. The one in the middle is centred on its
+   point, and a transform has no inline start to centre from: the direction is
+   the one thing it cannot work out for itself. */
+.axisLabel[data-edge='middle'] {
+  transform: translateX(-50%);
 }
 
-.axisLabel[data-edge='end'] {
-  transform: translateX(-100%);
+[dir='rtl'] .axisLabel[data-edge='middle'] {
+  transform: translateX(50%);
 }
 
 .legend {
