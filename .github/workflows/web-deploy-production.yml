@@ -75,6 +75,7 @@ jobs:
           NEXT_PUBLIC_MAP_ASSETS_URL: ${{ vars.MAP_ASSETS_URL }}
           # empty until the menu photo gateway answers the production address
           NEXT_PUBLIC_MENU_PHOTOS_URL: ${{ vars.MENU_PHOTOS_PROD_URL }}
+          NEXT_PUBLIC_MAPS_LINK_URL: ${{ vars.MAPS_LINK_URL }}
         run: npm run build
 
       - name: the export has to be built against the production project

@@ -157,6 +157,9 @@ jobs:
           # production workflow leaves it unset, so the production build has no
           # button whose function is not there.
           NEXT_PUBLIC_ADMIN_INVITE: '1'
+          # The Google Maps link reader (workers/maps-link). Empty means the
+          # branch editor says it has no reader and asks for the numbers.
+          NEXT_PUBLIC_MAPS_LINK_URL: ${{ vars.MAPS_LINK_URL }}
         run: npm run build
 
       - name: a production deployment has to be the real build

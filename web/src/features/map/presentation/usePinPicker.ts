@@ -11,7 +11,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useI18n } from '@/i18n';
 import { formatDecimal } from '@/lib/format';
+import { resolveMapsLink } from '../data/mapsLink';
 import { isUsablePin, type GeoPoint } from '../domain/geo';
+import { DEFAULT_CENTER } from '../domain/mapConfig';
+import type { LinkRefusal } from '../domain/mapsLink';
 import {
   coordinateFailure,
   pointFromCoordinateText,
@@ -43,6 +46,16 @@ export interface PinPickerState {
   pairFailure: CoordinateFailure | null;
   /** What a save would store: null while the two fields do not make a usable point. */
   draft: GeoPoint | null;
+  /** The pasted Google Maps link, and what the reader made of it. */
+  linkText: string;
+  setLinkText: (text: string) => void;
+  linkBusy: boolean;
+  linkFailure: LinkRefusal | null;
+  /** True while the pin came from a decoded plus code: the block, not the door. */
+  linkApproximate: boolean;
+  /** True when the link gave exact coordinates, so the two numbers can stay hidden. */
+  exactFromLink: boolean;
+  resolveLink: () => void;
 }
 
 type Locator = (
@@ -77,6 +90,11 @@ export function usePinPicker(initial: GeoPoint | null = null, locate: Locator = 
   const [lonTouched, setLonTouched] = useState(false);
   const [locating, setLocating] = useState(false);
   const [failure, setFailure] = useState<LocateFailure | null>(null);
+  const [linkText, setLinkTextState] = useState('');
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkFailure, setLinkFailure] = useState<LinkRefusal | null>(null);
+  const [linkApproximate, setLinkApproximate] = useState(false);
+  const [exactFromLink, setExactFromLink] = useState(false);
 
   /** A point from outside the fields - a tap, a drag, the phone's position: both fields follow it. */
   const setPin = useCallback(
@@ -86,6 +104,8 @@ export function usePinPicker(initial: GeoPoint | null = null, locate: Locator = 
       setPinState(point);
       setLatText(formatDecimal(point.lat, locale));
       setLonText(formatDecimal(point.lon, locale));
+      setExactFromLink(false);
+      setLinkApproximate(false);
     },
     [locale],
   );
@@ -136,6 +156,33 @@ export function usePinPicker(initial: GeoPoint | null = null, locate: Locator = 
     );
   }, [locate, setPin]);
 
+  const setLinkText = useCallback((text: string) => {
+    setLinkTextState(text);
+    setLinkFailure(null);
+  }, []);
+
+  /**
+   * Ask the reader about the pasted link. The reference for a short plus code is
+   * the point on screen: the branch's own pin when it has one, otherwise the map
+   * the dashboard is showing.
+   */
+  const resolveLink = useCallback(() => {
+    const link = linkText.trim();
+    if (!link || linkBusy) return;
+    setLinkBusy(true);
+    setLinkFailure(null);
+    void resolveMapsLink(link, pin ?? DEFAULT_CENTER).then((answer) => {
+      setLinkBusy(false);
+      if (typeof answer === 'string') {
+        setLinkFailure(answer);
+        return;
+      }
+      setPin(answer.point);
+      setLinkApproximate(answer.approximate);
+      setExactFromLink(!answer.approximate);
+    });
+  }, [linkBusy, linkText, pin, setPin]);
+
   const latFailure = useMemo(() => coordinateFailure('lat', latText), [latText]);
   const lonFailure = useMemo(() => coordinateFailure('lon', lonText), [lonText]);
   const point = useMemo(() => pointFromCoordinateText(latText, lonText), [latText, lonText]);
@@ -163,5 +210,12 @@ export function usePinPicker(initial: GeoPoint | null = null, locate: Locator = 
     lonFailure,
     pairFailure,
     draft: point,
+    linkText,
+    setLinkText,
+    linkBusy,
+    linkFailure,
+    linkApproximate,
+    exactFromLink,
+    resolveLink,
   };
 }
