@@ -75,12 +75,19 @@ jobs:
 
       - name: prove both pages answer
         run: |
-          base=$(grep -oE "https://[a-z0-9.-]+\.pages\.dev" /tmp/deploy.log | tail -1)
-          test -n "$base" || { echo "::error::no pages.dev URL in the deploy output"; exit 1; }
+          # The stable production address, not the per-deployment hash URL: a
+          # brand-new project's hash URL has no certificate for the first
+          # minute, and a proof that fails on that tells you nothing.
+          base="https://${PAGES_PROJECT}.pages.dev"
           echo "deployed $base"
           for p in /privacy /delete-account; do
-            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "$base$p")
-            echo "$p -> $code ($(wc -c < /tmp/page.html) bytes)"
+            code=000
+            for attempt in 1 2 3 4 5 6; do
+              code=$(curl -sS -o /tmp/page.html -w '%{http_code}' "$base$p") || code=000
+              [ "$code" = "200" ] && break
+              echo "$p -> $code, retrying in 10s"; sleep 10
+            done
+            echo "$p -> $code ($(wc -c < /tmp/page.html 2>/dev/null || echo 0) bytes)"
             test "$code" = "200" || { echo "::error::$base$p returned $code"; exit 1; }
             grep -q 'ahmedmelgammal6@gmail.com' /tmp/page.html || { echo "::error::$base$p does not carry the contact address"; exit 1; }
           done
