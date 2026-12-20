@@ -2,9 +2,17 @@
 
 Written 20 December 2026 against `main` at commit `0cb7de8` (229 files in `supabase/migrations`, highest number 0235; 164 files in `supabase/tests`). Nothing below is built. This is a plan and the commit that carries it changes no code.
 
-Every "Marketak has" and "Marketak lacks" claim was read again in the repo at that commit, not carried over from the two earlier documents, and each one names the file and the line. Where an earlier document is wrong or silent, section 2 says so. Where I could not check something, section 7 says so instead of guessing.
+Every "Marketak has" and "Marketak lacks" claim was read again in the repo at that commit, not carried over from the two earlier documents, and each one names the file and the line. Where an earlier document is wrong or silent, section 2 says so. Where I could not check something, section 8 says so instead of guessing.
 
 **Home kitchens are the last phase, held at your instruction on 20 December 2026 until you have done your own reading on Tablya and apps like it.** The work is written out in full in section 5, in order, so nothing has to be worked out again when you come back to it. Nothing before it depends on it.
+
+**Standing constraint: two projects, and production is only touched on purpose.** You said it, and the repo already works that way. The details are here so no phase can quietly break the rule.
+
+- The test project is `marketak-test`, ref `fvfmxmvfnzqfpfbztpuw` (`supabase/seed/production-vendor-seed.sql:4`, `docs/decisions-log.md:307`). It takes every migration on a push to main, and again every night (`tools/apply_migrations_supabase.sh:4-8`, `.github/workflows/ci.yml`, `.github/workflows/db-nightly.yml`).
+- Production takes a migration only from a hand-run of `.github/workflows/production-migrate.yml`, which has no trigger but a person (`:20-24`), has its own secrets (`:17-18`), and refuses a run whose production ref equals the test ref (`:40-42`).
+- No file in the repo names a project. The app takes it at build time (`app/lib/main.dart:70-71`, `--dart-define=SUPABASE_URL`) and the dashboards take it from `NEXT_PUBLIC_SUPABASE_URL` (`web/src/lib/supabase.ts:6-7`). Which build points where is decided by the workflow: the Play `.aab` defaults to production and refuses a test build without a deliberate tick (`android-aab.yml:17-26`), the `.apk` lane builds against test (`android-apk.yml:194-195`), the dashboards deploy to test on every push (`web-deploy.yml:71-72`) and to production only by hand or when `PRODUCTION_DEPLOY_ON_MAIN` is true (`web-deploy-production.yml:38`, `:48-49`).
+- What is applied where is not in the repo. Each project tracks its own applied files in `public._ci_migrations` (`tools/apply_migrations_supabase.sh:14-18`), so the state of either project has to be read from the project; `.github/workflows/db-state-check.yml` is that check. I did not query either project, so I cannot tell you how far behind production is.
+- The four real vendors are on both. Production got them from a one-time hand-run seed on 16 December (`supabase/seed/production-vendor-seed.sql:1-16`, `.github/workflows/seed-production-catalog.yml:1-16`): 4 vendors, 28 branch hours, 20 categories, 177 items and 220 variants copied from the test project. One note for the record: the remembered figure is 195 items in the test project, and the seed says 177 were copied on 16 December, so either 18 were added afterwards or the remembered number is stale. The repo cannot settle that one.
 
 ---
 
@@ -12,7 +20,7 @@ Every "Marketak has" and "Marketak lacks" claim was read again in the repo at th
 
 | # | Phase | What ships | Needs |
 | --- | --- | --- | --- |
-| 1 | Hiding your own address | The rule that stops a hidden shop's branch row, vendor row and items being readable through the API, not just unlisted | nothing |
+| 1 | Hiding your own address | The rule that keeps a hidden shop's address, phones and pin private while the shop itself stays orderable from its link | nothing |
 | 2 | Chat | One thread per vendor part, in Postgres beside the order, scrubbed on the way in, closed when the part ends, deleted 48 hours after the order finishes | nothing |
 | 3 | The Mart | Your own market shop, hidden from customers, packaged goods only and saying so, with what you paid recorded and the margin on a card | 1 |
 | 4 | Stock | A count on an item and a record of what you bought; the count refuses the order and the item sells itself out at zero | 3 |
@@ -51,6 +59,7 @@ Your answers came on 20 December 2026, through main. Each one is a decision now,
 8. **The Mart runs from the vendor dashboard with your own login as its staff.** Why: the admin console has no screen that creates an item (`supabase/migrations/0032_approve_item_edit.sql:77`, `supabase/migrations/0052_vendor_menu.sql:205`), and the dashboard already lists every store a login serves (`web/src/features/session/data/vendor-session-repository.ts:11-29`).
 9. **Mart commission zero, and the Mart kept out of settlements.** Why: you are both sides of that order, and the Mart must never appear in a list of vendors owed money (`supabase/migrations/0059_admin_riders_and_settlements.sql:149`).
 10. **Mart price and menu edits go live, not through the approval queue.** Why: the queue exists to stop a vendor changing a price behind your back, and that cannot happen to you.
+11. **The Mart is orderable while it is hidden.** A customer with the link can open it and order. Why: you said so on 20 December, and it decides what phase 1 may close; the shop page, its items and its name stay readable by id, and only the list, the tiles and search skip it.
 
 **Still open, and it only matters when the home kitchen phase starts:** capacity, per slot or per day (section 5).
 
@@ -64,29 +73,33 @@ Your answers came on 20 December 2026, through main. Each one is a decision now,
 
 - `branches_read` is `for select using (true)` (`supabase/migrations/0017_rls.sql:87`), so every branch row is readable by anyone holding the app's own public key, guests included. That row carries `address`, `phones` and `location` (`supabase/migrations/0003_vendors.sql:48-50`). Hiding a shop from the list does not hide its row, so the Mart's storage address and its phone are readable the moment the row exists.
 - It does not stop at the branch. `vendors_read` is `status = 'active' or is_admin() or is_vendor_member(id)` (`supabase/migrations/0017_rls.sql:86`), and a hidden Mart still has to be active to sell anything (`supabase/migrations/0165_place_order_lines_with_options.sql:51`), so its vendor row is readable too.
-- And the catalogue follows the vendor: every read of items, categories, option groups, variants and their prices goes through `catalog_vendor_visible` (`supabase/migrations/0022_catalog_visibility.sql:12-19`, policies at `:55-73`), which answers true for any active vendor. So a hidden shop would be unlisted and completely readable: name, address, phones, pin, items and prices, to anyone who queries the API.
+- And the catalogue follows the vendor: every read of items, categories, option groups, variants and their prices goes through `catalog_vendor_visible` (`supabase/migrations/0022_catalog_visibility.sql:12-19`, policies at `:55-73`), which answers true for any active vendor. So a hidden shop would be unlisted and completely readable.
 
-So the flag on its own buys "not in the list". The rule below is what makes it "not there".
+**And your answer that the Mart is orderable changes the fix.** A customer with the link has to be able to open the shop and build a cart, so the shop page, its items and its name must stay readable. That means the rule cannot close the catalogue, and it must not close the vendor row either: the customer's order read embeds the shop's name through that row (`packages/orders/lib/src/data/supabase_orders_gateway.dart:166-176`, read into the part at `packages/orders/lib/src/data/orders_mapper.dart:26`), so hiding the row would blank the shop's name on tracking and in past orders. The QA pass found exactly that, and it is right.
+
+So the rule protects the one thing that is nobody's business, which is where the stock is, and leaves everything a customer needs to order.
 
 **What ships.** One migration and one test file.
 
-- `vendors.is_hidden boolean not null default false`, with a comment naming it the Mart's, and written by an admin only. No vendor can hide itself, so the flag never becomes a vendor feature by accident.
-- `branches_read` replaced: a branch row of a hidden vendor is readable only by that vendor's staff and by an admin.
-- `catalog_vendor_visible` gains the flag, answering false for a hidden vendor unless the caller is staff or an admin. That one function closes items, categories, option groups, variants and prices together, because they all pass through it.
-- `vendors_read` gains the flag the same way, so the vendor row itself is not readable either.
-- The two catalogue reads keep their own filter, so a hidden shop is not listed and not searchable: `catalog_vendor_cards` (`supabase/migrations/0228_vendor_map_points.sql:152`, the same line that already skips `is_test`) and `search_dishes` (`supabase/migrations/0159_test_vendors.sql:188`).
-- Left readable on purpose: `branch_hours` and `branch_closures` (`supabase/migrations/0017_rls.sql:88-89`) carry opening times, not a place.
-- Tests, as `anon` and as a signed-in customer: a hidden shop's branch row, vendor row and items each return zero; as its staff and as an admin they return everything; the rider's card still returns the address and the phones for the part he is carrying, because it is a security-definer function (`supabase/migrations/0084_rider_order_functions.sql:33`, fields at `:42-43`).
+- `vendors.is_hidden boolean not null default false`, with a comment naming it the Mart's, written by an admin only. No vendor can hide itself, so the flag never becomes a vendor feature by accident.
+- `branches_read` replaced: a branch row of a hidden vendor is readable only by that vendor's staff and by an admin. This is the line that protects the address, the phones and the pin.
+- `catalog_vendor_cards` splits by how it is called. With a vendor id it still answers for a hidden vendor, so a link opens the shop and a cart can be built. With no id, which is the list, it skips hidden. Its `branch_address`, `branch_phones`, `lat`, `lon` and `distance_m` come back null for a hidden vendor (`supabase/migrations/0228_vendor_map_points.sql:43-44`, `:48-50`, values at `:128-140`, the list filter at `:152`).
+- `search_dishes` skips a hidden vendor (`supabase/migrations/0159_test_vendors.sql:188`).
+- The home tiles need nothing: they are a client-side filter over the same list (`packages/catalog/lib/src/domain/home_category.dart:37-40`, `packages/catalog/lib/src/domain/home_data.dart:57`), so the list filter covers them.
+- Left readable on purpose, and this is a choice you should see: the vendor row and the catalogue, because the Mart has to be orderable. `branch_hours` and `branch_closures` stay readable too (`supabase/migrations/0017_rls.sql:88-89`); they carry times, not a place.
+- Tests, as `anon` and as a signed-in customer: a hidden shop's branch row returns zero; the card by id returns the shop with a null address, phones and point; the list and the search return nothing; an order placed from the Mart shows the shop's name on tracking and in past orders; as its staff and as an admin everything returns.
+
+**What "hidden" means now, said plainly.** Unlisted, and its address is private. Anyone holding the id can read its name, its items and its prices, because that is what being orderable requires. If you would rather nobody but you could order from it, that is a different decision and it takes the cart away from the link.
 
 **Depends on:** nothing.
 
 **What each side sees afterwards.**
-- Customer: a hidden shop is not there at all, by link or by search, not just missing from the list.
+- Customer: the Mart is absent from the list, the tiles and search; a link to it opens the shop, and a cart can be built; no address, no phones, no pin.
 - Vendor: nothing. A vendor cannot hide itself, and the flag is an admin write.
 - Rider: unchanged. He gets the door from the function, not from the table.
 - Admin: reads everything and sets the flag.
 
-**What is still missing at the end of it.** Nothing for the Mart. When a home kitchen arrives, this is the rule that hides her as well, and the held phase adds the one thing it does not do yet: hide a shop whose type says it must be hidden even when nobody has set the flag.
+**What is still missing at the end of it.** Nothing for the Mart. When a home kitchen arrives, this rule is half of what hides her: it hides the address, and the held phase adds the other half, hiding her by type so nobody has to remember a tick.
 
 ---
 
@@ -136,7 +149,7 @@ The thread belongs to a vendor part, not to the order, because a part is what on
 
 **How it is run.** Your own login is added as the Mart's staff by phone (`admin_assign_vendor_staff_by_phone`, `supabase/migrations/0055_admin_vendor_management.sql:104-119`), and you work the Mart from the vendor dashboard, which already lets a login choose between the stores it serves (`web/src/features/session/data/vendor-session-repository.ts:11-29`, `web/src/features/session/presentation/components/StoreChooser.tsx`). No new screen.
 
-**Hidden is not the same as unpublished, and it is phase 1 that makes hidden mean hidden.** `vendors.status = 'draft'` (`supabase/migrations/0003_vendors.sql:29`) also stops a shop selling, because a vendor counts as sellable only when `status = 'active'` (`supabase/migrations/0165_place_order_lines_with_options.sql:51`) and `place_order` refuses otherwise (`supabase/migrations/0166_place_order_options.sql:149`). Draft is hidden and dead. The flag is separate, so the Mart is hidden and alive: it takes an order from anyone who has the link, and it goes public the moment you clear the flag.
+**Hidden is not the same as unpublished, and phase 1 is what makes hidden mean hidden: unlisted, address private, still orderable from its link.** `vendors.status = 'draft'` (`supabase/migrations/0003_vendors.sql:29`) also stops a shop selling, because a vendor counts as sellable only when `status = 'active'` (`supabase/migrations/0165_place_order_lines_with_options.sql:51`) and `place_order` refuses otherwise (`supabase/migrations/0166_place_order_options.sql:149`). Draft is hidden and dead. The flag is separate, so the Mart is hidden and alive: it takes an order from anyone who has the link, and it goes public the moment you clear the flag.
 
 **Depends on:** phase 1, because a Mart with a public branch row is not hidden.
 
@@ -251,7 +264,45 @@ One word when you get here: slot, day, or both.
 
 ---
 
-## 6. What is out of scope
+## 6. Where each phase is applied and tested: three options
+
+These are options, not a decision. Three things hold in all of them: nothing reaches production except a hand-run of `production-migrate.yml`; a migration carries no data, so the Mart's items, cost prices and stock are entered or seeded on production separately; and a new screen reaches a real phone only in a build with `app_env=prod`, which is a deliberate upload.
+
+### Option 1: all five on the test project, production once at the end
+
+- **Where the migration is applied:** to `marketak-test` on each merge, as now. Production gets all five in one hand-run window after phase 5 is proven.
+- **Where it is tested:** the SQL suite in CI and the nightly on the test project, the dashboards on the test secrets, and the Mart traded on test with real orders from you.
+- **What ships to the app and when:** nothing on production until the window. Then five migrations at once, the dashboards redeployed to production, and one `.aab` with `app_env=prod` carrying chat, stock and the missing-item screens.
+- **What it costs in extra work:** the least. One window, one checklist, one build.
+- **What could still go wrong:** five changes land together, so a problem found in production has five suspects; production's migration ledger sits five files behind main until the window; and the Mart has to be set up on production in the same sitting, which makes the window long.
+
+### Option 2: one promotion per phase
+
+- **Where the migration is applied:** to `marketak-test` on each merge, then a hand-run of `production-migrate.yml` for that one phase as soon as it is green.
+- **Where it is tested:** the same suite on test, plus a production smoke check after each promotion.
+- **What ships to the app and when:** each phase reaches production as it finishes, so chat is in front of the four real shops first, and the Mart's screens arrive before its data does.
+- **What it costs in extra work:** five windows, five production checks, and an app build per phase if you want to see the new screens on a phone.
+- **What could still go wrong:** five chances to start the wrong workflow; each promotion lands while customers are ordering; and a phase pulled back on test after promotion cannot be pulled back in production, because a migration is never edited, so it needs a forward fix.
+
+### Option 3: two batches, phases 1 to 3, then 4 and 5
+
+- **Where the migration is applied:** to `marketak-test` on each merge; production in two hand-run windows, the first after phase 3, the second after phase 5.
+- **Where it is tested:** the suite and the nightly on test; the Mart ordered on test between the two windows.
+- **What ships to the app and when:** after the first window, chat and the Mart exist on production and the Mart can be stocked with items and prices; after the second, the count and the missing-item flow, and only then is the Mart safe to unhide.
+- **What it costs in extra work:** two windows, and the Mart's item and price entry split across them.
+- **What could still go wrong:** between the windows the Mart is orderable on production with no stock count and no missing-item flow, which is exactly the overselling the research warns about, so it must stay hidden until the second window lands.
+
+### Option 4, named so it is not asked for twice
+
+A third project as staging, mirroring production. It costs another project, another set of secrets and a seed that drifts from both, and there is no workflow for it in the repo. I would not.
+
+### My recommendation, one line
+
+Option 1: the Mart cannot open until it has stock and a missing-item flow, its data has to be entered on production by hand either way, and one sitting beats three. The only thing it delays that a real customer would notice is chat for the four shops already on production.
+
+---
+
+## 7. What is out of scope
 
 - **Weight, for now.** The Mart opens packaged goods only and says so. The flow is agreed (`docs/rules-v1.md:222-228`) and written (`docs/design/vendor-weight-and-scheduled-note.md`, section 1), so it is a build whenever you want it, not a decision.
 - **Substitution.** A missing item is cancelled, not replaced.
@@ -266,9 +317,10 @@ One word when you get here: slot, day, or both.
 
 ---
 
-## 7. What I could not verify
+## 8. What I could not verify
 
 - **Anything about the live database.** I read the repo at `0cb7de8` and nothing else. No migration, no project, no data was touched, and every "today" in this document means "at that commit".
+- **How far behind production is.** What has been applied lives in `public._ci_migrations` inside each project, not in the repo, so I cannot tell you whether production is at 0235 or further back. `.github/workflows/db-state-check.yml` answers it in one run, and the answer changes how big Option 1's window is.
 - **Whether the Mart needs a food-handling licence.** The sources show no home-kitchen category and a proposal asking for one to be invented (https://egyptforum.gov.eg/proposals/11927), which is evidence of absence, not a ruling, and the Mart's own case depends on what you sell.
 - **Whether NFSA would treat a home kitchen as licensable at all.** A lawyer's answer, and it may differ by governorate. It matters for the held phase, not for the four.
 - **Whether talabat has home cooks in Egypt.** I found its home-cook route only in Ras Al Khaimah, and its own listing says features vary by country.
@@ -278,7 +330,7 @@ One word when you get here: slot, day, or both.
 
 ---
 
-## 8. What happens next
+## 9. What happens next
 
 Your answers become rows in `docs/decisions-log.md` with the date and your words, the way every other decision in this repo is recorded. A rule that changes behaviour goes into `docs/rules-v1.md`, and anything left open goes into `docs/open-items.md`.
 
