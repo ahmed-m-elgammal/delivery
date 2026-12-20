@@ -12,6 +12,7 @@ Every "Marketak has" and "Marketak lacks" claim was read again in the repo at th
 - Production takes a migration only from a hand-run of `.github/workflows/production-migrate.yml`, which has no trigger but a person (`:20-24`), has its own secrets (`:17-18`), and refuses a run whose production ref equals the test ref (`:40-42`).
 - No file in the repo names a project. The app takes it at build time (`app/lib/main.dart:70-71`, `--dart-define=SUPABASE_URL`) and the dashboards take it from `NEXT_PUBLIC_SUPABASE_URL` (`web/src/lib/supabase.ts:6-7`). Which build points where is decided by the workflow: the Play `.aab` defaults to production and refuses a test build without a deliberate tick (`android-aab.yml:17-26`), the `.apk` lane builds against test (`android-apk.yml:194-195`), the dashboards deploy to test on every push (`web-deploy.yml:71-72`) and to production only by hand or when `PRODUCTION_DEPLOY_ON_MAIN` is true (`web-deploy-production.yml:38`, `:48-49`).
 - What is applied where is not in the repo. Each project tracks its own applied files in `public._ci_migrations` (`tools/apply_migrations_supabase.sh:14-18`), so the state of either project has to be read from the project; `.github/workflows/db-state-check.yml` is that check. I did not query either project, so I cannot tell you how far behind production is.
+- **How the five phases reach production, decided 20 December: option 1.** Everything is built and proven on `marketak-test`, and production is migrated once, in a single hand-run window, after phase 5 is proven. Section 6 records what that means and what it costs.
 - The four real vendors are on both. Production got them from a one-time hand-run seed on 16 December (`supabase/seed/production-vendor-seed.sql:1-16`, `.github/workflows/seed-production-catalog.yml:1-16`): 4 vendors, 28 branch hours, 20 categories, 177 items and 220 variants copied from the test project. One note for the record: the remembered figure is 195 items in the test project, and the seed says 177 were copied on 16 December, so either 18 were added afterwards or the remembered number is stale. The repo cannot settle that one.
 
 ---
@@ -22,7 +23,7 @@ Every "Marketak has" and "Marketak lacks" claim was read again in the repo at th
 | --- | --- | --- | --- |
 | 1 | Hiding your own address | The rule that keeps a hidden shop's address, phones and pin private while the shop itself stays orderable from its link | nothing |
 | 2 | Chat | One thread per vendor part, in Postgres beside the order, scrubbed on the way in, closed when the part ends, deleted 48 hours after the order finishes | nothing |
-| 3 | The Mart | Your own market shop, hidden from customers, packaged goods only and saying so, with what you paid recorded and the margin on a card | 1 |
+| 3 | The Mart | Your own market shop: an ordinary vendor that only an admin runs, hidden from customers, packaged goods only and saying so, with what you paid recorded and the margin on a card | 1 |
 | 4 | Stock | A count on an item and a record of what you bought; the count refuses the order and the item sells itself out at zero | 3 |
 | 5 | A missing item | The shop marks a line out, the customer is told, the line leaves the bill 3 minutes later, no substitution | 4 |
 | 6 | Home kitchens, held | The type, her privacy, one mom per order, delivery only, scheduled ordering with a 30 minute floor, onboarding, a trust mark | 1, and its own scheduling |
@@ -56,10 +57,12 @@ Your answers came on 20 December 2026, through main. Each one is a decision now,
 5. **A missing item: the line is cancelled and the bill recalculated before the rider leaves, with no substitution.** Why: your Q22 already said so (`docs/rules-v1.md:61`), there is no wallet to make a difference good, and substituting without asking is the worst-rated model in the Cairo study.
 6. **A cancelled line pushes to the customer.** Why: it changes what they pay in cash, and otherwise they find out at the door. This is the one exception to the push rule, granted because it is money.
 7. **Stock at zero: the item sells itself out.** Why: two switches that can disagree is the worse answer, and the sold-out switch is already instant.
-8. **The Mart runs from the vendor dashboard with your own login as its staff.** Why: the admin console has no screen that creates an item (`supabase/migrations/0032_approve_item_edit.sql:77`, `supabase/migrations/0052_vendor_menu.sql:205`), and the dashboard already lists every store a login serves (`web/src/features/session/data/vendor-session-repository.ts:11-29`).
-9. **Mart commission zero, and the Mart kept out of settlements.** Why: you are both sides of that order, and the Mart must never appear in a list of vendors owed money (`supabase/migrations/0059_admin_riders_and_settlements.sql:149`).
+8. **The Mart is an ordinary vendor that only an admin controls.** One vendor row, one branch row, the ordinary item table, the ordinary order path, nothing forked. What makes it different is who holds the keys: an admin creates it, an admin owns its items and prices, and no vendor login manages it. Why: you said so on 20 December, and because every menu function already accepts `is_admin()` (`supabase/migrations/0052_vendor_menu.sql:39` and `:78`, `0118_vendor_item_needs_preparation.sql:47`, `0152_vendor_menu_pending_category.sql:39`, `0171_vendor_item_options_submit.sql:35`), so the ordinary path already lets an admin do the work without a second login.
+9. **Mart commission zero, and the Mart kept out of the settlements list.** Why: you are both sides of that order, and the Mart must never appear as a vendor owed money. That is one filter line in `admin_settlement_accounts` (`supabase/migrations/0059_admin_riders_and_settlements.sql:149-165`), not a fork of the money path.
 10. **Mart price and menu edits go live, not through the approval queue.** Why: the queue exists to stop a vendor changing a price behind your back, and that cannot happen to you.
 11. **The Mart is orderable while it is hidden.** A customer with the link can open it and order. Why: you said so on 20 December, and it decides what phase 1 may close; the shop page, its items and its name stay readable by id, and only the list, the tiles and search skip it.
+12. **Everything is proven on the test project, and production is migrated once at the end.** Why: your rule, and the repo already enforces it; the cost is one long window rather than five short ones, and section 6 says what that costs.
+13. **Chat takes the easy path, and every case is still answered.** Why: the simplest thing that works is a table, one send function, one read policy and a sweeper; where the easy path accepts a limit instead of solving it, phase 2 says so in one line.
 
 **Still open, and it only matters when the home kitchen phase starts:** capacity, per slot or per day (section 5).
 
@@ -111,7 +114,8 @@ The thread belongs to a vendor part, not to the order, because a part is what on
 
 - **The table.** `part_messages`: id, part_id (references `order_parts`, on delete cascade), sender_id (references `users`), sender_role, body (text, 1 to 500 characters, the same kind of technical guard the order note uses at `supabase/migrations/0166_place_order_options.sql:130`), created_at. No attachments, no edits, no soft delete: the only delete is the 48-hour one.
 - **The send function.** `send_part_message(p_part_id, p_body)`, security definer, one way in.
-  - The caller must be the order's customer, or staff of the part's vendor while the part is not held, or an admin. That is the same three-way test the read policies already use (`supabase/migrations/0025_part_hold_flag.sql:44-52`, `is_vendor_member` at `supabase/migrations/0023_indexes_and_policy_perf.sql:41-45`). Anyone else gets `part_chat:not_allowed`.
+  - The caller must be the order's customer, or staff of the part's vendor. An admin reads and does not post, which is what the screens say. That is the same test the read policies already use, minus the admin (`supabase/migrations/0025_part_hold_flag.sql:44-52`, `is_vendor_member` at `supabase/migrations/0023_indexes_and_policy_perf.sql:41-45`). Anyone else gets `part_chat:not_allowed`.
+  - A held order's part is invisible to the shop (`supabase/migrations/0025_part_hold_flag.sql:43-44`), so a message written there would be read by nobody. A send on a held part is refused with `part_chat:held`, and the customer sees the reason rather than a message that went nowhere.
   - The part must not be at a terminal step. The step list already says which steps end a part: `status_steps.is_terminal` (`supabase/migrations/0005_status.sql:13`), true today for delivered, cancelled, rejected and collected (`:29-55`). A message after that gets `part_chat:closed`.
   - The order must not have finished more than 48 hours ago, otherwise `part_chat:expired`. That is a second lock on the same door as the sweeper, so a message cannot slip in between two sweeps.
   - The body is scrubbed before it is stored (below). The original is not kept, so there is nothing to redact later.
@@ -136,30 +140,43 @@ The thread belongs to a vendor part, not to the order, because a part is what on
 
 **What is still missing at the end of it.** No push on a message (decided: no, for now), no pictures or voice notes, no unread count outside an open screen, and nothing in the thread survives the 48 hours, which is the point.
 
+**The cases, answered one by one, and where the easy path accepts a limit.** Every one of these is in the phase, not left for the build to discover.
+
+- **A message at 47:59:59, or while the sweeper is running.** The send function checks the finished time inside the same transaction as the insert, and the sweeper deletes by the same computed time, so a message either lands before the window and is deleted with its siblings, or is refused. No message can survive the sweep that should have taken it.
+- **A part that never reaches a terminal step.** A part can sit open for ever: nothing auto-cancels a part, and the vendor alert repeats indefinitely (`supabase/migrations/0062_vendor_alert_cron.sql`). So the sweeper also deletes by age, at `order_parts.created_at` plus `part_chat_max_age_days` (default 7), whatever the status. The 48 hours after the order finishes stays the rule; the maximum age is the backstop for an order that never finishes.
+- **A shop that never opens the thread.** No push, so the shop may not know. The customer's screen says the message is not read yet, and Help still reaches you on WhatsApp, which is the route `docs/rules-v1.md` 6.2 already defines for a stuck order. **The limit being accepted:** a shop that never opens the dashboard cannot be reached by chat, and the only escalation is Help.
+- **The scrub cannot keep the whole promise.** A string matcher catches the address typed out and any number in digits. It does not catch "the building with the blue door behind the mosque", or a number split across two messages. **The limit being accepted:** the promise is "her address and her number never appear in the app", not "she can never tell you where she lives". The compose box says what is removed, and nothing claims more.
+- **The copy that outlives the retention.** The nightly dump to R2 keeps a copy of every table (`docs/production-go-live.md`, "The nightly backup", `.github/workflows/db-backup.yml`), so "gone" means gone from the app and from the database, not from a dump taken while the message existed. **The limit being accepted, and it is yours to close if you want:** a dump retention window is a separate decision, and the plan does not change the backup.
+- **A cancelled line, and whether the thread closes on it.** It does not: cancelling a line leaves the part's own status where it was, so the thread stays open and the customer can still ask why the bill changed. Only a part that ends closes its thread.
+- **A cancelled or rejected part.** The thread closes, as you asked, and the reason is on the order (`part_outcomes`, read at `packages/orders/lib/src/data/supabase_orders_gateway.dart:174-176`), so the customer is not left with a silent thread and no explanation.
+- **Fifty messages, or two staff on one thread.** The table takes any number; the screen shows the last page. Two staff posting at once is two rows, and the thread is ordered by `created_at`. No lock is needed and none is added.
+
 ---
 
 ### Phase 3. The Mart
 
-**What ships.** One migration, one notice on the shop's page, one admin card, no app change beyond that.
+**What ships.** One migration, one admin route, one notice on the shop's page, and one app change (the notice).
+
+The Mart is an ordinary vendor. Nothing is forked: it is a `vendors` row with type `market` (`supabase/migrations/0003_vendors.sql:15-19`), one branch row, items in the ordinary `items` table, and orders through the ordinary `place_order`. What makes it the Mart is that an admin owns it and no vendor login does.
 
 - `items.cost_price bigint`, in piasters, nullable, so what you paid per item has a home. Money is integer piasters only (`AGENTS.md:108`).
-- A read for the margin card: per item, price minus cost, and the period's sales from `order_items` (the lines carry `quantity` and `unit_price`, `supabase/migrations/0006_orders.sql:77-80`). The card says plainly that this is price against the cost you typed in, not against the cost of the exact units sold; the exact figure needs the purchase record from phase 4.
-- The Mart's money settings: `commission_pct_override = 0` on the Mart (`supabase/migrations/0003_vendors.sql:36`, written by `admin_update_vendor` at `supabase/migrations/0055_admin_vendor_management.sql:33`) and the Mart kept out of `admin_settlement_accounts` (`supabase/migrations/0059_admin_riders_and_settlements.sql:149`), so its takings never mix with what vendors are owed.
-- **The page says what the shop is.** `vendors.notice_i18n jsonb` (the vendor row already has `description` at `supabase/migrations/0003_vendors.sql:27`, but nothing draws it: the app renders item descriptions only, `packages/catalog/lib/src/presentation/widgets/item_expanded_block.dart:90-93`). The notice is returned by `catalog_vendor_cards` and drawn under the shop's info card (`packages/catalog/lib/src/presentation/widgets/vendor_info_card.dart:85-112`) and as one line on the card, in both languages, set by an admin. The Mart's notice reads "packaged goods only, no fresh produce yet". That is the difference between a stated limit and a customer finding an empty aisle.
+- **The cost is not public.** `0033` grants `select` on every table to `anon` and `authenticated` (`supabase/migrations/0033_api_role_grants.sql:26-30`), and row level security only decides rows, so a new column is readable by anyone holding the app's key: `GET /items?select=cost_price` answers for any active shop. So the migration revokes the column from both roles (`revoke select (cost_price) on items from anon, authenticated`) and the admin reads it through a security-definer function. The app never asks for it: its item read names its columns (`packages/catalog/lib/src/data/supabase_catalog_gateway.dart:20-26`). The same fix is owed to `stock_qty` in phase 4, and it is written there.
+- **A margin read for the card:** per item, price minus cost, and the period's sales from `order_items`. Two things it must do or the number lies: leave out lines whose `cancelled_at` is set and orders that were cancelled (`supabase/migrations/0006_orders.sql:82`, and `orders.cancelled_at` at `:23`), and subtract the discounts rather than counting gross. The card says plainly that it is price against the cost you typed in, not the cost of the exact units sold; the exact figure needs the purchase record from phase 4.
+- **The money settings:** `commission_pct_override = 0` (`supabase/migrations/0003_vendors.sql:36`, written by `admin_update_vendor` at `supabase/migrations/0055_admin_vendor_management.sql:33`), and one filter in `admin_settlement_accounts` so the Mart never appears as a vendor owed money (`supabase/migrations/0059_admin_riders_and_settlements.sql:149-165`).
+- **One admin route for its menu.** The admin console has no screen that creates an item (`web/src/app/admin` has no menu route; an item is created when an admin approves a vendor's queued edit, `supabase/migrations/0032_approve_item_edit.sql:77`). Every menu function already accepts `is_admin()` (`0052_vendor_menu.sql:39` and `:78`, `0118:47`, `0152:39`, `0171:35`), so the easy path is a route in the admin console that renders the existing menu board for a vendor the admin owns, with the admin session, plus one admin write that creates an item directly. No second item table, no second order path, no vendor login.
+- **The page says what the shop is.** `vendors.notice_i18n jsonb` (the vendor row already has `description` at `supabase/migrations/0003_vendors.sql:27`, but nothing draws it: the app renders item descriptions only, `packages/catalog/lib/src/presentation/widgets/item_expanded_block.dart:90-93`). The notice is returned by `catalog_vendor_cards`, drawn under the shop's info card (`packages/catalog/lib/src/presentation/widgets/vendor_info_card.dart:85-112`) and as one line on the card, in both languages, written by an admin. The Mart's notice reads "packaged goods only, no fresh produce yet". That is a real app change (two surfaces, both languages, a golden test), not a server-only one.
 
-**How it is run.** Your own login is added as the Mart's staff by phone (`admin_assign_vendor_staff_by_phone`, `supabase/migrations/0055_admin_vendor_management.sql:104-119`), and you work the Mart from the vendor dashboard, which already lets a login choose between the stores it serves (`web/src/features/session/data/vendor-session-repository.ts:11-29`, `web/src/features/session/presentation/components/StoreChooser.tsx`). No new screen.
-
-**Hidden is not the same as unpublished, and phase 1 is what makes hidden mean hidden: unlisted, address private, still orderable from its link.** `vendors.status = 'draft'` (`supabase/migrations/0003_vendors.sql:29`) also stops a shop selling, because a vendor counts as sellable only when `status = 'active'` (`supabase/migrations/0165_place_order_lines_with_options.sql:51`) and `place_order` refuses otherwise (`supabase/migrations/0166_place_order_options.sql:149`). Draft is hidden and dead. The flag is separate, so the Mart is hidden and alive: it takes an order from anyone who has the link, and it goes public the moment you clear the flag.
+**Hidden is not the same as unpublished, and phase 1 is what makes hidden mean hidden: unlisted, address private, still orderable from its link.** `vendors.status = 'draft'` (`supabase/migrations/0003_vendors.sql:29`) also stops a shop selling, because a vendor counts as sellable only when `status = 'active'` (`supabase/migrations/0165_place_order_lines_with_options.sql:51`) and `place_order` refuses otherwise (`supabase/migrations/0166_place_order_options.sql:149`). Draft is hidden and dead. The flag is separate, so the Mart is hidden and alive.
 
 **Depends on:** phase 1, because a Mart with a public branch row is not hidden.
 
 **What each side sees afterwards.**
 - Customer: nothing at all until you clear the flag. Then a market with your items, in the list, the map and search, and one line on its page saying it is packaged goods only.
-- Vendor: the Mart appears in your own store chooser and nowhere else.
+- Vendor: nothing. No vendor login manages the Mart, and no other vendor sees a difference.
 - Rider: an ordinary shop with a pickup point (`supabase/migrations/0084_rider_order_functions.sql:42-44`).
-- Admin: a row on `/admin/vendors` (`web/src/app/admin/vendors/page.tsx`, `admin_vendors_list` at `supabase/migrations/0055_admin_vendor_management.sql:121-141`) with the hidden flag beside its status, and the margin card.
+- Admin: a row on `/admin/vendors` (`web/src/app/admin/vendors/page.tsx`, `admin_vendors_list` at `supabase/migrations/0055_admin_vendor_management.sql:121-141`) with the hidden flag beside its status, a menu route for the Mart, and the margin card.
 
-**What is still missing at the end of it.** The Mart cannot count stock and cannot handle a missing item, so it is a shelf you can photograph and price, not yet a shop you can open. Weight is out on purpose (section 6).
+**What is still missing at the end of it.** The Mart cannot count stock and cannot handle a missing item, so it is a shelf you can photograph and price, not yet a shop you can open. Weight is out on purpose (section 7).
 
 ---
 
@@ -172,7 +189,15 @@ The thread belongs to a vendor part, not to the order, because a part is what on
 - Why movements and not a bare number: you asked for what you bought and what you sold to be recorded. Sales are already recorded in `order_items`; purchases are recorded nowhere. A movement is the purchase, with its cost, and the count falls out of it.
 - The check goes into `place_order_lines`, the one resolver the cart's quote and the order both read (`supabase/migrations/0165_place_order_lines_with_options.sql:35-60`), and the refusal into `place_order` as `place_order:out_of_stock`. If the check lived anywhere else the cart could show one thing and the order charge another, which the repo already treats as a defect (`supabase/migrations/0079_quote_cart.sql:1-10`).
 - The count comes down inside `place_order` with a row lock on the item, so two customers cannot take the last bag, and goes back up on the three paths that undo an order: a customer cancel (`supabase/migrations/0120_cancel_window_survives_auto_accept.sql:106-107`), a refusal (`supabase/migrations/0065_admin_record_refusal.sql:80-81`), and a vendor reject, which writes the event but stamps no lines (`supabase/migrations/0058_vendor_actions_and_history.sql:197`), so that restore has to read the part's status and not `cancelled_at`. Each path gets its own test.
-- At zero the item goes sold out through the same writer the switch uses (`set_item_availability`, `supabase/migrations/0052_vendor_menu.sql:66`), so there is one switch and not two (decided, section 3 item 7). A purchase that brings the count back above zero turns it on again.
+- At zero the item goes sold out through the same writer the switch uses (`set_item_availability`, `supabase/migrations/0052_vendor_menu.sql:66`), so there is one switch and not two (decided, section 3 item 7). A purchase that brings the count back above zero turns it on again, and only a zero-count sold-out: a dish a vendor took off the menu on purpose stays off, which means the writer records why it is off rather than reading one boolean back.
+- **One writer for the count.** `stock_qty` and the movement row are written together, in one function, and nothing updates `stock_qty` directly, because a dashboard field that writes the column while a sale writes a movement is two numbers that drift. A test asserts the column equals the sum of the movements after every path.
+- **Two restores on one line.** A customer cancel and a vendor reject can land on the same part at once, and two restores is phantom stock that phase 5 then turns into a wrong bill. The restore is keyed on the line and happens once: a `restored_at` on the line, checked inside the same statement.
+- **The two restore paths the code is missing today.** `admin_cancel_order` cancels every open part and stamps the lines and restores nothing (`supabase/migrations/0199_admin_cancel_reaches_the_audit_trail.sql:44-45`), and a pickup nobody collects has no step at all (`docs/rules-v1.md`, section 9: the no-show is not built, so `pickup_hold_min` has no reader). Both leave stock down for ever, so both get a restore, and the pickup one either reads the hold setting or the pickup no-show step is built with it.
+- **The count is not public either.** Same grant as `cost_price` in phase 3: `revoke select (stock_qty) on items from anon, authenticated`, because `0033` hands every column to both roles (`supabase/migrations/0033_api_role_grants.sql:26-30`). The customer needs "can I buy it", not the number, and gets that from the item's availability.
+- **A new refusal code needs copy in three places** or the customer reads raw text: the fixed map in `packages/cart/lib/src/presentation/checkout_failure_text.dart:20-58`, both ARB files, and a `quote_cart` code, because the check rides `place_order_lines` which the cart also calls (`supabase/migrations/0079_quote_cart.sql:1-10`).
+- **One line out of stock refuses the order, not the line.** That is what an unavailable item already does (`quote_cart:item_unavailable`, `supabase/migrations/0167_quote_cart_lines.sql:80-81`), and the cart refuses before the confirm tap because the quote runs first. It is the easy path and it is consistent; the alternative is phase 5's line cancel, which is for an item that ran out after the order existed, not before.
+- **Migration day.** An order placed before this phase was never counted down, so a cancel after the switch would restore stock that was never taken. Every counted item starts with a baseline movement, and the restore is skipped for a line whose part was placed before the baseline.
+- **The row lock is a guarantee the suite cannot prove today.** Two customers and one bag is one `for update` inside `place_order`, but the 164 test files have no two-session harness (no `dblink`, no `pg_sleep`), so the plan says the lock is in the code and unproven by a test rather than pretending otherwise.
 
 **One limit, said now rather than found later.** The count is on the item, and an order line points at a variant (`supabase/migrations/0004_catalog.sql:36-45`). An item sold in two sizes would share one count, so in v1 the Mart should not use variants on a counted item. Per-variant counts are a later change, not a hidden one.
 
@@ -197,7 +222,14 @@ The flow is already yours and it is written down: the shop marks the item out, t
 - `vendor_mark_line_unavailable(p_order_item_id)`, for the vendor's staff or an admin, only while the part has not been picked up. It writes the two columns that already exist and nothing writes (`order_items.is_unavailable` and `unavailable_at`, `supabase/migrations/0006_orders.sql:80-81`).
 - A sweep, on the same guarded pg_cron block (`supabase/migrations/0062_vendor_alert_cron.sql:5-13`), cancels a marked line once the setting's minutes have passed: `cancelled_at`, then the part's `items_total`, the order's `items_total` and `total_payable` recomputed from the surviving lines. The rider's card already sums only lines with no `cancelled_at` (`supabase/migrations/0084_rider_order_functions.sql:63`), so the cash he collects is right by construction once the totals move before he collects.
 - No substitution, and none of the wallet machinery a substitute would need, because there is no wallet: cash on delivery is a rule (`AGENTS.md:57`). Substituting without asking is also the worst-rated model in the Cairo study (https://theconsultantsmea.com/insights/online-grocery-delivery-greater-cairo-2026: "MAF Carrefour substituted items without asking for approval, and the replacements frequently differed from what the customer would have chosen").
-- The customer is told, and the push for it is decided (section 3, item 6).
+- The customer is told, and the push for it is decided (section 3, item 6). That push needs two things the repo does not have yet: a writer, because only a change to `orders.derived_status` writes a notification today (`supabase/migrations/0047_push_notifications.sql:47-70`), and an amendment to `AGENTS.md:85-86`, which says a push exists only because an order changed state. The table already carries `part_id`, `type` and `params` (`supabase/migrations/0011_notifications_audit.sql:2-16`), so the shape is there; the rule is what changes.
+- **The guard is on the cancel, not only on the mark.** Mark at 11:58, rider picks up at 11:59, sweep at 12:01: the bill moves after the cash was collected, and the ledger written at delivery keeps the old amount (`supabase/migrations/0105_rider_split_from_settings.sql:43-50`). So the sweep re-checks the part at cancel time and refuses to change a part that has been picked up, leaving the line to the refusal path that already knows how to charge for it.
+- **The discount is recomputed with the bill.** `order_parts.vendor_discount`, `promo_discount` and `orders.discount_total` are set at placement, so recomputing only `items_total` and `total_payable` can leave a discount bigger than the food and a rider's cash below zero, which `docs/rules-v1.md` Q55 forbids. The sweep recomputes the promo split the same way the weight path does and clamps at zero.
+- **The last line out.** If the cancelled line is the part's only line, the part is cancelled too, with its own status event, and the customer is told; if it is the order's only part, the order ends with it. Otherwise the rider is sent to a shop with nothing to carry.
+- **A pickup order has no "picked up".** Its steps run ready then collected, so the guard above says nothing for pickup and the customer may already be at the shop. Pickup gets its own guard, at `ready_for_pickup`, with its own copy.
+- **A mis-tap is undoable inside the window.** `unavailable_at` is written once and the sweep acts at 3 minutes, so a clear action inside the window takes the mark off and nothing else moves.
+- **The vendor's card cannot carry the control yet.** `vendor_board_card` returns lines as a name and a quantity, with no line id, and hides cancelled lines (`supabase/migrations/0058_vendor_actions_and_history.sql:49-56`). It gains the `order_item` id, the unavailable and cancelled state, and the pickup state, or the button has nothing to point at.
+- **A finished order must not start reading as "placed".** `derive_order_status` answers `'placed'` when every part is terminal but not all delivered and not all cancelled (`supabase/migrations/0016_status_and_refusal_triggers.sql:19-35`), and this phase makes that case common. The same migration fixes it: a mixed finished order answers `'delivered'` when any part was delivered, and `'cancelled'` when none was.
 
 **Depends on:** phase 4 in practice, because a shop that cannot count runs out without knowing.
 
@@ -215,12 +247,14 @@ The flow is already yours and it is written down: the shop marks the item out, t
 
 **Status: written, not started, waiting on your own reading of Tablya and apps like it (20 December 2026).** Nothing above depends on it. When you come back to it, this is the order, and none of it has to be worked out again.
 
-#### The store type and her privacy
+#### The store type, and what makes it a type rather than a flag
 
-- One row in `vendor_types`, code `home_kitchen`, with its Arabic and English name, `is_active` true and a sort order after the four that exist (`supabase/migrations/0003_vendors.sql:2-10`, rows at `:15-19`). `vendors.type_code` already points at that table (`:23`). No table or column changes.
-- The phase 1 rule extended by type as well as by flag: a branch row, vendor row and catalogue of a home kitchen are hidden even when nobody set `is_hidden`, because a type that must be hidden should not depend on a checkbox being ticked. The same helper answers both questions.
-- A SQL test that a signed-in customer reads zero branch rows for a home kitchen and one for a restaurant, and that her own staff and an admin read hers.
-- What a customer gets: her name, her photo, her items and her hours. No address, no phone, no pin. The rider still gets the door, from the function (`supabase/migrations/0084_rider_order_functions.sql:33`, `:42-43`).
+- One row in `vendor_types`, code `home_kitchen`, name الأكل البيتي in Arabic and Home Food in English, `is_active` true, and a sort order after the four that exist (`supabase/migrations/0003_vendors.sql:2-10`, rows at `:15-19`). `vendors.type_code` already points at that table (`:23`). No table or column changes.
+- **What the type decides, so it is a type and not a label.** Five rules hang off it and none of them is a checkbox an admin can forget: her branch row is hidden from customers without anybody setting `is_hidden` (the phase 1 rule, keyed on the type as well as the flag); she takes scheduled orders only, with 30 minutes as the floor, and no "now" order at all; a cart cannot hold two of her; she is delivery only, and a pickup order from her is refused; and she cannot go live without the trust mark. A flag could be forgotten on one row and the address would be public, which is why it is a type.
+- **What the customer sees for the type:** her chosen name, her photo, her items, her hours, the badge when she has one, and a time to pick instead of a "now". No address, no phone, no pin, and no pickup option. She appears in the list and in search like any shop; there is no separate tile (section 3, item 13).
+- **The phase 1 rule, keyed on the type as well as the flag.** Her branch row is hidden from customers whether or not anyone ticked `is_hidden`, and the card's address, phones, pin and distance come back null for her. One helper answers both questions. Her shop, her items and her name stay readable by id, exactly as the Mart's do, because a customer has to be able to open her page and order.
+- A SQL test that a signed-in customer reads zero branch rows for a home kitchen and one for a restaurant, that the card by id answers for her with nulls, and that her own staff and an admin read her branch.
+- The rider still gets the door, from the function (`supabase/migrations/0084_rider_order_functions.sql:33`, `:42-43`). He is the one stranger with her address, and her onboarding says so.
 - Two surfaces to test, because they draw nothing only when the field is empty: the shop page (`packages/catalog/lib/src/presentation/widgets/vendor_info_card.dart:102-112`) and the cart's Call and WhatsApp row (`packages/cart/lib/src/presentation/widgets/checkout_help_row.dart:55-67`).
 
 #### Scheduled ordering, 30 minutes minimum
@@ -264,41 +298,16 @@ One word when you get here: slot, day, or both.
 
 ---
 
-## 6. Where each phase is applied and tested: three options
+## 6. How it ships: option 1, chosen
 
-These are options, not a decision. Three things hold in all of them: nothing reaches production except a hand-run of `production-migrate.yml`; a migration carries no data, so the Mart's items, cost prices and stock are entered or seeded on production separately; and a new screen reaches a real phone only in a build with `app_env=prod`, which is a deliberate upload.
+Everything is built and proven on `marketak-test`, and production is migrated once, in a single hand-run window, after phase 5 is proven.
 
-### Option 1: all five on the test project, production once at the end
-
-- **Where the migration is applied:** to `marketak-test` on each merge, as now. Production gets all five in one hand-run window after phase 5 is proven.
-- **Where it is tested:** the SQL suite in CI and the nightly on the test project, the dashboards on the test secrets, and the Mart traded on test with real orders from you.
-- **What ships to the app and when:** nothing on production until the window. Then five migrations at once, the dashboards redeployed to production, and one `.aab` with `app_env=prod` carrying chat, stock and the missing-item screens.
-- **What it costs in extra work:** the least. One window, one checklist, one build.
-- **What could still go wrong:** five changes land together, so a problem found in production has five suspects; production's migration ledger sits five files behind main until the window; and the Mart has to be set up on production in the same sitting, which makes the window long.
-
-### Option 2: one promotion per phase
-
-- **Where the migration is applied:** to `marketak-test` on each merge, then a hand-run of `production-migrate.yml` for that one phase as soon as it is green.
-- **Where it is tested:** the same suite on test, plus a production smoke check after each promotion.
-- **What ships to the app and when:** each phase reaches production as it finishes, so chat is in front of the four real shops first, and the Mart's screens arrive before its data does.
-- **What it costs in extra work:** five windows, five production checks, and an app build per phase if you want to see the new screens on a phone.
-- **What could still go wrong:** five chances to start the wrong workflow; each promotion lands while customers are ordering; and a phase pulled back on test after promotion cannot be pulled back in production, because a migration is never edited, so it needs a forward fix.
-
-### Option 3: two batches, phases 1 to 3, then 4 and 5
-
-- **Where the migration is applied:** to `marketak-test` on each merge; production in two hand-run windows, the first after phase 3, the second after phase 5.
-- **Where it is tested:** the suite and the nightly on test; the Mart ordered on test between the two windows.
-- **What ships to the app and when:** after the first window, chat and the Mart exist on production and the Mart can be stocked with items and prices; after the second, the count and the missing-item flow, and only then is the Mart safe to unhide.
-- **What it costs in extra work:** two windows, and the Mart's item and price entry split across them.
-- **What could still go wrong:** between the windows the Mart is orderable on production with no stock count and no missing-item flow, which is exactly the overselling the research warns about, so it must stay hidden until the second window lands.
-
-### Option 4, named so it is not asked for twice
-
-A third project as staging, mirroring production. It costs another project, another set of secrets and a seed that drifts from both, and there is no workflow for it in the repo. I would not.
-
-### My recommendation, one line
-
-Option 1: the Mart cannot open until it has stock and a missing-item flow, its data has to be entered on production by hand either way, and one sitting beats three. The only thing it delays that a real customer would notice is chat for the four shops already on production.
+- **Per phase:** the migration goes to `marketak-test` on merge and again nightly (`.github/workflows/ci.yml`, `db-nightly.yml`). The proof is the SQL suite, the dashboards on the test secrets (`web-deploy.yml:71-72`), and the Mart ordered on test by you.
+- **The window, in order:** hand-run `.github/workflows/production-migrate.yml`; redeploy the dashboards to production (`web-deploy-production.yml:38`); upload one `.aab` with `app_env=prod` (`android-aab.yml:17-26`); then set the Mart up on production, because a migration carries no data and its items, cost prices and stock baseline have to be entered or seeded there; then clear the hidden flag.
+- **What it costs:** one long sitting rather than five short ones, and five migrations landing together, so a problem found in production has five suspects. Production's migration ledger sits five files behind main until the window opens.
+- **What it buys:** nothing touches production until all of it is proven, which is your rule, and the Mart never trades on production before it can count stock and handle a missing item.
+- **How far behind production is today cannot be read from the repo.** Each project tracks its own applied files in `public._ci_migrations`, and `.github/workflows/db-state-check.yml` answers it in one run. It decides how big the window is, not whether it works.
+- **The two options not taken, so they are not reopened:** one window per phase, which is five chances to start the wrong workflow and a phase that cannot be pulled back after promotion because a migration is never edited; and two batches, which leaves the Mart orderable on production with no stock count in between.
 
 ---
 
@@ -320,7 +329,7 @@ Option 1: the Mart cannot open until it has stock and a missing-item flow, its d
 ## 8. What I could not verify
 
 - **Anything about the live database.** I read the repo at `0cb7de8` and nothing else. No migration, no project, no data was touched, and every "today" in this document means "at that commit".
-- **How far behind production is.** What has been applied lives in `public._ci_migrations` inside each project, not in the repo, so I cannot tell you whether production is at 0235 or further back. `.github/workflows/db-state-check.yml` answers it in one run, and the answer changes how big Option 1's window is.
+- **How far behind production is.** What has been applied lives in `public._ci_migrations` inside each project, not in the repo, so I cannot tell you whether production is at 0235 or further back. `.github/workflows/db-state-check.yml` answers it in one run, and the answer changes how long the window is.
 - **Whether the Mart needs a food-handling licence.** The sources show no home-kitchen category and a proposal asking for one to be invented (https://egyptforum.gov.eg/proposals/11927), which is evidence of absence, not a ruling, and the Mart's own case depends on what you sell.
 - **Whether NFSA would treat a home kitchen as licensable at all.** A lawyer's answer, and it may differ by governorate. It matters for the held phase, not for the four.
 - **Whether talabat has home cooks in Egypt.** I found its home-cook route only in Ras Al Khaimah, and its own listing says features vary by country.
