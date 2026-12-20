@@ -115,7 +115,7 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.branchCancel': 'Cancel',
   'admin.vendors.branchFailure.notAllowed': 'Only an admin can set a branch location.',
   'admin.vendors.branchFailure.notFound': 'That branch is gone. Reload the screen.',
-  'admin.vendors.branchFailure.invalidPoint': 'Pick a point on the map first.',
+  'admin.vendors.branchFailure.invalidPoint': 'Set a point on the map or type the two numbers first.',
   'admin.vendors.branchFailure.failed': 'The location was not saved. Try again.',
 
   'admin.orders.title': 'Orders',

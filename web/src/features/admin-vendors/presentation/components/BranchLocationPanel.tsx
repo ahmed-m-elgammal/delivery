@@ -10,6 +10,10 @@
 // One branch at a time is open, because the picker is a map and two maps in one
 // sheet is a scrolling contest. Saving reloads the rows from the database, so
 // the pin the screen shows afterwards is the one stored, not the one typed.
+//
+// The point comes from the picker's `draft`, which is the point the map or the
+// two number fields make right now. Save stays shut while the fields do not
+// make one, so an empty or half-typed pair can never be stored as a zero.
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -123,8 +127,8 @@ function BranchPinEditor({
         ) : null}
         <Button
           variant="primary"
-          disabled={saving || picker.pin === null}
-          onClick={() => picker.pin && onSave(picker.pin)}
+          disabled={saving || picker.draft === null}
+          onClick={() => picker.draft && onSave(picker.draft)}
         >
           {saving ? t('admin.vendors.branchSaving') : t('admin.vendors.branchSaveLocation')}
         </Button>

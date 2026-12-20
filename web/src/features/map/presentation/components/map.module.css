@@ -56,11 +56,16 @@
   color: var(--color-text-primary);
 }
 
-.coords {
-  margin: 0;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  unicode-bidi: plaintext;
+.coordFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.coordFieldRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--tap-target) * 4), 1fr));
+  gap: var(--space-sm);
 }
 
 .list {
