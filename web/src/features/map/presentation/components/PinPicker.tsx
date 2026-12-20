@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n';
 import type { MapVendorDot } from '../useMapCanvas';
 import type { PinPickerState } from '../usePinPicker';
 import { MapView } from './MapView';
+import { MapsLinkField } from './MapsLinkField';
 import { PinCoordinateFields } from './PinCoordinateFields';
 import styles from './map.module.css';
 
@@ -15,8 +16,9 @@ export function PinPicker({ state, vendors }: { state: PinPickerState; vendors?:
 
   return (
     <div className={styles.picker}>
+      <MapsLinkField state={state} />
       <MapView vendors={vendors} pin={pin} onPinChange={state.setPin} />
-      <PinCoordinateFields state={state} />
+      {state.exactFromLink ? null : <PinCoordinateFields state={state} />}
       <div className={styles.pickerBar}>
         <Button variant="secondary" disabled={state.locating} onClick={state.useMyLocation}>
           {state.locating ? t('map.pin.locating') : t('map.pin.useMine')}

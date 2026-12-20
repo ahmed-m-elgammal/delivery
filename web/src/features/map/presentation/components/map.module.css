@@ -56,6 +56,23 @@
   color: var(--color-text-primary);
 }
 
+.linkField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+
+.linkRow > *:first-child {
+  flex: 1 1 calc(var(--tap-target) * 6);
+}
+
 .coordFields {
   display: flex;
   flex-direction: column;
