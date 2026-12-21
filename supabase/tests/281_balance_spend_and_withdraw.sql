@@ -30,7 +30,7 @@ insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, status_c
    'delivery_platform', 'accepted', 'delivery', 'platform_riders', 400),
   ('fc281400-0000-4000-8000-000000000002', 'fc281300-0000-4000-8000-000000000002',
    'fc281100-0000-4000-8000-000000000001', 'fc281200-0000-4000-8000-000000000001',
-   'delivery_platform', 'accepted', 'delivery', 'platform_riders');
+   'delivery_platform', 'accepted', 'delivery', 'platform_riders', 100000);
 
 -- a thousand piasters of refund money, as 0282 would have credited it
 select customer_balance_credit('fc281000-0000-4000-8000-000000000002', 1000,
