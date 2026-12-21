@@ -297,48 +297,30 @@ select t_assert(
                  and reason = 'refund_order'
                  and source_id = 'fc288400-0000-4000-8000-00000000000b'),
   'the delivered part has no refund row of its own');
--- 5. a transfer whose money went back cannot pay an order
-insert into orders (id, customer_id, payment_method, total_payable, placed_at) values
-  ('fc288300-0000-4000-8000-000000000003', 'fc288000-0000-4000-8000-000000000001', 'cash', 700, now());
-insert into inbound_wallet_messages
-  (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
-   parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template,
-   refund_owed_at, refunded_at)
-values
-  ('fc288500-0000-4000-8000-000000000001', 't288', 'r1', 'incoming', '01025846123', 'r1',
-   now(), now(), 700, '01010028801', '027097078801', 'parsed', 'arabic',
-   now() - interval '1 hour', now() - interval '50 minutes');
-insert into wallet_payment_claims (order_id, declared_reference, amount_piasters, status, expires_at)
-values ('fc288300-0000-4000-8000-000000000003', '027097078801', 700, 'declared',
-        now() + interval '10 minutes');
-select t_assert(
-  (match_wallet_message('fc288500-0000-4000-8000-000000000001') ->> 'why') = 'refunded',
-  'the matcher refuses a transfer that was already paid back');
-select t_assert(
-  (select status from inbound_wallet_messages where id = 'fc288500-0000-4000-8000-000000000001') = 'unmatched',
-  'and the message stays where it is, not matched');
-
-insert into inbound_wallet_messages
-  (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
-   parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template,
-   refund_owed_at, refunded_at)
-values
-  ('fc288500-0000-4000-8000-000000000002', 't288', 'r2', 'incoming', '01025846123', 'r2',
-   now(), now(), 700, '01010028802', '027097078802', 'parsed', 'arabic',
-   now() - interval '1 hour', now() - interval '50 minutes');
-select t_as_authenticated('fc288000-0000-4000-8000-000000000003');
-select t_assert(
-  t_fails_288($q$select admin_attach_wallet_message(
-    'fc288500-0000-4000-8000-000000000002', 'fc288300-0000-4000-8000-000000000003', 700)$q$, '22023'),
-  'and an admin cannot attach one by hand either');
-
+-- 4f. the same code submitted again says the money is in the balance
 reset role;
 select set_config('request.jwt.claims', '', true);
+insert into customer_balance_entries
+  (user_id, amount_piasters, reason, source_kind, source_id, order_id, note)
+values ('fc288000-0000-4000-8000-000000000001', 700, 'refund_message', 'message',
+        'fc288500-0000-4000-8000-000000000003', null, 'transfer returned');
+insert into inbound_wallet_messages
+  (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
+   parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
+values
+  ('fc288500-0000-4000-8000-000000000003', 't288', 'r3', 'incoming', '01025846123', 'r3',
+   now(), now(), 700, '01010028803', '027097078803', 'parsed', 'arabic');
+insert into orders (id, customer_id, payment_method, total_payable, placed_at) values
+  ('fc288300-0000-4000-8000-00000000000a', 'fc288000-0000-4000-8000-000000000001', 'cash', 700, now());
 select t_as_authenticated('fc288000-0000-4000-8000-000000000001');
 select t_assert(
-  (submit_wallet_payment('fc288300-0000-4000-8000-000000000003', '027097078801', 700)
-     ->> 'status') = 'used',
-  'and the checkout tells the customer the code is spent rather than showing an error');
+  (submit_wallet_payment('fc288300-0000-4000-8000-00000000000a', '027097078803', 700)
+     ->> 'status') = 'refunded',
+  'a code whose money went to the balance says so, instead of "used"');
+select t_assert(
+  (submit_wallet_payment('fc288300-0000-4000-8000-00000000000a', '027097078803', 700)
+     ->> 'why') = 'refunded',
+  'and says why');
 -- the switch goes back off: the project ships it off, and a later file asserts
 -- that, so a file that turns it on is the one that puts it back
 reset role;

@@ -106,7 +106,17 @@ begin
   if v_msg.status <> 'unmatched' then
     return jsonb_build_object('status', 'used', 'orderId', v_order.id);
   end if;
-  -- the money went back to the customer's balance, so this code is spent
+  -- the money for this transfer is in the customer's balance: say so, because
+  -- "used" reads as though the money vanished. The test is the balance entry and
+  -- not a flag, so it answers the same whether the credit came from 0282 or from
+  -- a return after a withdrawal, and a refunded transfer can never be
+  -- un-refunded because nothing clears that row.
+  if exists (select 1 from customer_balance_entries e
+              where e.source_kind = 'message' and e.source_id = v_msg.id) then
+    return jsonb_build_object('status', 'refunded', 'orderId', v_order.id, 'why', 'refunded');
+  end if;
+  -- a transfer stamped as returned but with no balance row of its own is the
+  -- older shape of the same fact: it is still spent, and still not a payment
   if v_msg.refunded_at is not null then
     return jsonb_build_object('status', 'used', 'orderId', v_order.id, 'why', 'refunded');
   end if;
