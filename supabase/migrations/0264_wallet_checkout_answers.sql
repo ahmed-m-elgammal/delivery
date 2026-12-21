@@ -106,6 +106,10 @@ begin
   if v_msg.status <> 'unmatched' then
     return jsonb_build_object('status', 'used', 'orderId', v_order.id);
   end if;
+  -- the money went back to the customer's balance, so this code is spent
+  if v_msg.refunded_at is not null then
+    return jsonb_build_object('status', 'used', 'orderId', v_order.id, 'why', 'refunded');
+  end if;
   -- the newest copy of the code being unmatched does not make a spent code
   -- payable: if this code already paid another order, the answer the contract
   -- promises is used, not a wait on a code that can never pay

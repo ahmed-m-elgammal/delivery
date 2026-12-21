@@ -25,10 +25,9 @@ comment on column inbound_wallet_messages.refunded_at is
 create index if not exists inbound_wallet_messages_refund_owed
   on inbound_wallet_messages (refund_owed_at) where refund_owed_at is not null;
 
--- One place decides that a message is money we are holding for nobody: a message
--- the parser read completely, still unmatched, and only when the caller has
--- already concluded no live order can take it. A message queued for a person is
--- not a refund yet: a person may still attach it.
+-- One place decides a message is money we hold for nobody: read completely, still
+-- unmatched, and only when no live order can take it. A message queued for a
+-- person is not a refund yet.
 create or replace function wallet_message_refund_owed(p_message_id uuid) returns boolean
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare
@@ -88,7 +87,9 @@ grant execute on function wallet_message_refund_owed(uuid) to service_role;
 create or replace function wallet_message_refund_cleared_by_match() returns trigger
 language plpgsql as $$
 begin
-  if new.status = 'matched' then
+  -- a refunded message keeps its flag: the money is back in the customer's
+  -- balance (0282). The match paths refuse such a message outright.
+  if new.status = 'matched' and new.refunded_at is null then
     new.refund_owed_at := null;
   end if;
   return new;
@@ -123,8 +124,7 @@ end $$;
 revoke execute on function match_wallet_messages(uuid[]) from public, anon, authenticated;
 grant execute on function match_wallet_messages(uuid[]) to service_role;
 
--- An admin says: I have sent this one back, the same act as the claim's
--- admin_wallet_refund_done (0260) on a different kind of row.
+-- An admin says: I have sent this one back, like the claim's admin_wallet_refund_done.
 create or replace function admin_wallet_message_refund_done(p_message_id uuid, p_note text default null)
 returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$

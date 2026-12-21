@@ -77,6 +77,17 @@ begin
               where c.order_id = v_order.id and c.status = 'declared') then
     raise exception 'this order is waiting for a wallet payment' using errcode = '22023';
   end if;
+  -- the vendor has accepted, or the rider has it: the method is no longer the
+  -- customer's to change, which is the same window cancel_order (0036) respects
+  if exists (select 1
+               from order_parts p
+               join status_steps ss on ss.flow_code = p.flow_code and ss.code = p.status_code
+              where p.order_id = v_order.id
+                and p.status_code not in ('placed', 'accepted')
+                and not (ss.is_terminal and ss.kind <> 'normal')) then
+    raise exception 'this order has already started: it can no longer be paid from the balance'
+      using errcode = '22023';
+  end if;
   if v_order.payment_method = 'balance' then
     -- the same call twice is the same payment, not a second one
     return jsonb_build_object('ok', true, 'already', true, 'orderId', v_order.id,
@@ -142,20 +153,27 @@ grant execute on function place_order_from_balance(uuid, jsonb, text, text, text
 -- straight back into the balance. This is Ali's case: refused at the door, or
 -- cancelled for any reason, the customer's money returns to where he can see
 -- it, without Ali sending anything by hand.
-create or replace function balance_order_refunds_itself(p_order_id uuid)
+create or replace function balance_order_refunds_itself(
+  p_order_id uuid,
+  p_part_id uuid default null)
 returns boolean
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare
   v_order orders%rowtype;
   v_paid bigint;
+  v_credited bigint;
+  v_remaining bigint;
+  v_share bigint;
+  v_credit bigint;
+  v_key uuid;
 begin
   select * into v_order from orders where id = p_order_id;
   if not found then
     return false;
   end if;
 
-  -- what this order actually took from the balance, not what the order says
-  -- now: a promo or a repair after payment must not change the refund
+  -- what this order actually took from the balance, not what the order says now:
+  -- a promo or a repair after payment must not change the refund
   select coalesce(-sum(e.amount_piasters), 0) into v_paid
     from customer_balance_entries e
    where e.order_id = p_order_id and e.reason = 'order_payment';
@@ -163,20 +181,68 @@ begin
     return false;
   end if;
 
-  return customer_balance_credit(v_order.customer_id, v_paid, 'refund_order',
-                                 'order', p_order_id, p_order_id,
+  select coalesce(sum(e.amount_piasters), 0) into v_credited
+    from customer_balance_entries e
+   where e.order_id = p_order_id and e.reason = 'refund_order';
+  v_remaining := v_paid - v_credited;
+  if v_remaining <= 0 then
+    return false;
+  end if;
+
+  if p_part_id is not null then
+    -- one dead part: its own money, computed the way the ledger computes a
+    -- part's money (0250, 0268), and never more than is left to give back
+    select p.items_total - coalesce(p.vendor_discount, 0) - coalesce(p.promo_discount, 0)
+      into v_share
+      from order_parts p
+     where p.id = p_part_id and p.order_id = p_order_id;
+    v_credit := least(coalesce(v_share, 0), v_remaining);
+    v_key := p_part_id;
+  else
+    -- the whole order is cancelled: what is left to give back, which is every
+    -- dead part's share not yet credited plus the delivery fee the customer bore
+    select coalesce(sum(p.items_total - coalesce(p.vendor_discount, 0)
+                        - coalesce(p.promo_discount, 0)), 0)
+      into v_share
+      from order_parts p
+      join status_steps ss on ss.flow_code = p.flow_code and ss.code = p.status_code
+     where p.order_id = p_order_id
+       -- a cancelled order kills every part of it, whatever the parts still say:
+       -- cancel_order writes the order column and the parts follow
+       and (v_order.cancelled_at is not null
+            or p.status_code in ('rejected', 'refused', 'cancelled')
+            or (ss.is_terminal and ss.kind <> 'normal'));
+    v_share := v_share
+             + case when v_order.cancelled_at is not null
+                    then v_order.delivery_fee_total - coalesce(v_order.delivery_discount, 0)
+                    else 0 end;
+    v_credit := least(greatest(v_share - v_credited, 0), v_remaining);
+    v_key := p_order_id;
+  end if;
+
+  if v_credit <= 0 then
+    return false;
+  end if;
+
+  -- keyed by what died: a part by its own id, a cancellation by the order, so
+  -- each cause credits once and a replay credits nothing
+  return customer_balance_credit(v_order.customer_id, v_credit, 'refund_order',
+                                 'order', v_key, p_order_id,
                                  'order ' || coalesce(order_code(p_order_id), '') || ' returned');
 end $$;
 
-revoke execute on function balance_order_refunds_itself(uuid) from public, anon, authenticated;
-grant execute on function balance_order_refunds_itself(uuid) to service_role;
+revoke execute on function balance_order_refunds_itself(uuid, uuid) from public, anon, authenticated;
+grant execute on function balance_order_refunds_itself(uuid, uuid) to service_role;
+drop function if exists balance_order_refunds_itself(uuid);
 
 -- a refused part: the vendor said no after the money was taken
 create or replace function balance_order_refund_on_event() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if new.status_code in ('rejected', 'cancelled', 'refused') then
-    perform balance_order_refunds_itself(new.order_id);
+    -- the part is the key, so each dead part is credited once and a replay of
+    -- the same event credits nothing
+    perform balance_order_refunds_itself(new.order_id, new.part_id);
   end if;
   return new;
 end $$;
@@ -190,7 +256,7 @@ create or replace function balance_order_refund_on_cancel() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if new.cancelled_at is not null and old.cancelled_at is null then
-    perform balance_order_refunds_itself(new.id);
+    perform balance_order_refunds_itself(new.id, null);
   end if;
   return new;
 end $$;

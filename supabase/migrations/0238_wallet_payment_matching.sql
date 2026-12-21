@@ -195,6 +195,12 @@ begin
   if m.status <> 'unmatched' then
     return jsonb_build_object('result', 'skipped', 'why', 'already_' || m.status);
   end if;
+  -- the money went back to the customer's balance (0282, 0284): the transfer is
+  -- spent, and matching it again would pay an order with money the customer
+  -- already has
+  if m.refunded_at is not null then
+    return jsonb_build_object('result', 'queued', 'why', 'refunded');
+  end if;
   if m.kind <> 'incoming' then
     return jsonb_build_object('result', 'skipped', 'why', 'not_an_incoming_transfer');
   end if;
