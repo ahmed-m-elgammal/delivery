@@ -70,9 +70,29 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.branch }}
-          # the immutability check reads each migration as it landed
+          # main, not the branch: the merge below is what puts the branch's work
+          # on main's first-parent history, which is the shape the immutability
+          # check is written for (and the shape a pull request's merge ref has)
+          ref: main
           fetch-depth: 0
+
+      # Build the same merge commit GitHub builds for a pull request, so
+      # tools/check_migration_immutability.sh reads the branch's migrations as
+      # new files rather than as files edited after they landed. The check is
+      # not bypassed: it still refuses when a file that landed on main is
+      # altered, and this step is where the tree it reads comes from.
+      - name: merge the branch onto main, refusing a conflict
+        run: |
+          set -euo pipefail
+          git config user.name "Instinct Agent"
+          git config user.email "agent@instinct.com"
+          git fetch origin "${BRANCH}"
+          if ! git merge --no-ff --no-edit FETCH_HEAD -m "merge ${BRANCH} for the test-project apply"; then
+            echo "refusing to apply: ${BRANCH} does not merge cleanly onto main"
+            exit 1
+          fi
+          git log --oneline -1
+          git rev-parse HEAD
 
       - name: install psql
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
