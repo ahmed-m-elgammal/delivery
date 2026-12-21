@@ -230,6 +230,55 @@ select t_assert(
     where order_id = 'fc288300-0000-4000-8000-000000000007' and reason = 'refund_order') = 45000,
   'two parts rejected one after the other give back the whole 45000, fee included');
 
+-- 4d. the reviewer's sequence: a part dies before the customer pays, then the
+-- last live part dies, then the order is cancelled - every cause keeps its own
+-- key, so nothing is swallowed and the total is exactly what was taken
+insert into orders (id, customer_id, payment_method, items_total, delivery_fee_total,
+                    total_payable, address_line, address_phone, placed_at)
+values ('fc288300-0000-4000-8000-000000000008', 'fc288000-0000-4000-8000-000000000001',
+        'cash', 180000, 20000, 200000, 'Street 1', '01000028801', now());
+insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, status_code,
+                         fulfilment, delivery_mode, items_total, commission_pct) values
+  ('fc288400-0000-4000-8000-000000000009', 'fc288300-0000-4000-8000-000000000008',
+   'fc288100-0000-4000-8000-000000000001', 'fc288200-0000-4000-8000-000000000001',
+   'delivery_platform', 'accepted', 'delivery', 'platform_riders', 90000, 20),
+  ('fc288400-0000-4000-8000-00000000000a', 'fc288300-0000-4000-8000-000000000008',
+   'fc288100-0000-4000-8000-000000000002', 'fc288200-0000-4000-8000-000000000002',
+   'delivery_platform', 'accepted', 'delivery', 'platform_riders', 90000, 20);
+-- part A dies before the customer pays
+insert into order_events (order_id, part_id, status_code, actor_role) values
+  ('fc288300-0000-4000-8000-000000000008', 'fc288400-0000-4000-8000-000000000009',
+   'rejected', 'vendor_staff');
+select t_assert(
+  not exists (select 1 from customer_balance_entries
+               where order_id = 'fc288300-0000-4000-8000-000000000008' and reason = 'refund_order'),
+  'nothing is refunded before the customer has paid anything');
+insert into customer_balance_entries (user_id, amount_piasters, reason, source_kind)
+values ('fc288000-0000-4000-8000-000000000001', 200000, 'admin_credit', null);
+select t_as_authenticated('fc288000-0000-4000-8000-000000000001');
+select pay_order_from_balance('fc288300-0000-4000-8000-000000000008');
+reset role;
+select set_config('request.jwt.claims', '', true);
+-- the last live part dies: B's share and the fee come back
+insert into order_events (order_id, part_id, status_code, actor_role) values
+  ('fc288300-0000-4000-8000-000000000008', 'fc288400-0000-4000-8000-00000000000a',
+   'rejected', 'vendor_staff');
+select t_assert(
+  (select coalesce(sum(amount_piasters), 0) from customer_balance_entries
+    where order_id = 'fc288300-0000-4000-8000-000000000008' and reason = 'refund_order') = 110000,
+  'the last live part gives back its share and the fee');
+-- and then the order is cancelled: part A's share finally comes back too
+update orders set cancelled_at = now(), cancel_reason = 'test'
+ where id = 'fc288300-0000-4000-8000-000000000008';
+select t_assert(
+  (select coalesce(sum(amount_piasters), 0) from customer_balance_entries
+    where order_id = 'fc288300-0000-4000-8000-000000000008' and reason = 'refund_order') = 200000,
+  'and the cancellation gives back the part that died before payment: exactly what was taken');
+select t_assert(
+  (select count(*) from customer_balance_entries
+    where order_id = 'fc288300-0000-4000-8000-000000000008' and reason = 'refund_order') = 3,
+  'one row per cause: two parts and the fee');
+
 -- 5. a transfer whose money went back cannot pay an order
 insert into orders (id, customer_id, payment_method, total_payable, placed_at) values
   ('fc288300-0000-4000-8000-000000000003', 'fc288000-0000-4000-8000-000000000001', 'cash', 700, now());

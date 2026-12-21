@@ -28,6 +28,18 @@
 alter table customer_balance_entries
   add column if not exists split jsonb;
 
+-- 0286 named this trigger order_events_refund_the_balance, which only runs after
+-- order_events_apply because 'refund' sorts after 'apply'. That is a silent
+-- dependency: the "no live part" test reads order_parts.status_code, which the
+-- apply trigger writes, so a trigger named to sort between them would make the
+-- fee quietly never come back. The zz prefix makes the order the name's job
+-- rather than the alphabet's, and it is the only name this file changes.
+drop trigger if exists order_events_refund_the_balance on order_events;
+drop trigger if exists order_events_zz_refund_the_balance on order_events;
+create trigger order_events_zz_refund_the_balance
+  after insert on order_events
+  for each row execute function balance_order_refund_on_event();
+
 comment on column customer_balance_entries.split is
   'For an order_payment row: the per-part shares recorded when the money left, keyed by part id, plus "fee". Sums to amount_piasters. Null on rows written before 0290, which the refund reads with today''s arithmetic.';
 
@@ -132,6 +144,7 @@ declare
   v_credit bigint;
   v_key uuid;
   v_recorded boolean;
+  v_part record;
 begin
   select * into v_order from orders where id = p_order_id;
   if not found then
@@ -202,36 +215,53 @@ begin
     end if;
     return true;
   else
-    -- the whole order: every dead part's recorded share, plus the fee share once,
-    -- less what has already been given back
-    if v_recorded then
-      select coalesce(sum((x.value)::bigint), 0) into v_share
-        from jsonb_each(v_split) x
-        join order_parts p on p.id::text = x.key
-        join status_steps ss on ss.flow_code = p.flow_code and ss.code = p.status_code
-       where p.order_id = p_order_id
-         and (v_order.cancelled_at is not null
-              or p.status_code in ('rejected', 'refused', 'cancelled')
-              or (ss.is_terminal and ss.kind <> 'normal'));
-      if v_order.cancelled_at is not null then
-        v_share := v_share + coalesce((v_split ->> 'fee')::bigint, 0);
-      end if;
-    else
-      select coalesce(sum(p.items_total - coalesce(p.vendor_discount, 0)
-                          - coalesce(p.promo_discount, 0)), 0)
-        into v_share
+    -- The whole order. One credit per cause, each under its own key: every dead
+    -- part under its part id, then the fee once under the order id. A key
+    -- therefore always means one cause with one amount, so a collision can only
+    -- be the same cause twice - which is what stops a fee already credited at the
+    -- last part's death from swallowing the cancellation's refund.
+    for v_part in
+      select p.id
         from order_parts p
         join status_steps ss on ss.flow_code = p.flow_code and ss.code = p.status_code
        where p.order_id = p_order_id
          and (v_order.cancelled_at is not null
               or p.status_code in ('rejected', 'refused', 'cancelled')
-              or (ss.is_terminal and ss.kind <> 'normal'));
-      if v_order.cancelled_at is not null then
-        v_share := v_share + v_order.delivery_fee_total - coalesce(v_order.delivery_discount, 0);
+              or (ss.is_terminal and ss.kind <> 'normal'))
+       order by p.id
+    loop
+      v_share := case when v_recorded
+                      then coalesce((v_split ->> v_part.id::text)::bigint, 0)
+                      else (select p.items_total - coalesce(p.vendor_discount, 0)
+                                   - coalesce(p.promo_discount, 0)
+                              from order_parts p where p.id = v_part.id)
+                 end;
+      select coalesce(sum(e.amount_piasters), 0) into v_credited
+        from customer_balance_entries e
+       where e.order_id = p_order_id and e.reason = 'refund_order';
+      v_credit := least(greatest(v_share, 0), v_paid - v_credited);
+      if v_credit > 0 then
+        perform customer_balance_credit(v_order.customer_id, v_credit, 'refund_order',
+                                        'order', v_part.id, p_order_id,
+                                        'order ' || coalesce(order_code(p_order_id), '')
+                                        || case when v_recorded then ' returned' else ' returned (no recorded split)' end);
       end if;
+    end loop;
+
+    -- the fee, once, under the order's own key
+    v_share := case when v_recorded then coalesce((v_split ->> 'fee')::bigint, 0)
+                    else v_order.delivery_fee_total - coalesce(v_order.delivery_discount, 0) end;
+    select coalesce(sum(e.amount_piasters), 0) into v_credited
+      from customer_balance_entries e
+     where e.order_id = p_order_id and e.reason = 'refund_order';
+    v_credit := least(greatest(v_share, 0), v_paid - v_credited);
+    if v_credit > 0 then
+      perform customer_balance_credit(v_order.customer_id, v_credit, 'refund_order',
+                                      'order', p_order_id, p_order_id,
+                                      'delivery fee returned for order '
+                                      || coalesce(order_code(p_order_id), ''));
     end if;
-    v_credit := least(greatest(v_share - v_credited, 0), v_remaining);
-    v_key := p_order_id;
+    return true;
   end if;
 
   if v_credit <= 0 then
