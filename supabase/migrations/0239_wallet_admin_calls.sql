@@ -177,6 +177,17 @@ begin
   if not found then
     raise exception 'order not found' using errcode = 'P0002';
   end if;
+  if v_order.cancelled_at is not null then
+    raise exception 'this order was cancelled: this payment is a refund to arrange, not a payment for it'
+      using errcode = '22023';
+  end if;
+  -- a person deciding is still deciding about money: the amount has to be the
+  -- order's, or a 5 pound message could settle a 500 pound order
+  if m.parsed_amount_piasters is not null
+     and m.parsed_amount_piasters <> v_order.total_payable then
+    raise exception 'this message is for % piasters and the order is %',
+      m.parsed_amount_piasters, v_order.total_payable using errcode = '22023';
+  end if;
 
   select * into v_claim from wallet_payment_claims where order_id = p_order_id for update;
   if found and v_claim.status = 'confirmed' then

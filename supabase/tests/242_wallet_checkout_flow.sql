@@ -8,6 +8,10 @@ begin;
 -- left set
 select set_config('request.jwt.claims', '', true);
 
+-- everything the customer sees is behind the flag (0247), and this file tests
+-- the customer-facing flow, so the flag is on for it
+update settings set value = 'true'::jsonb where key = 'wallet_customer_payments_enabled';
+
 insert into auth.users (id) values
   ('fc242000-0000-4000-8000-000000000001'),
   ('fc242000-0000-4000-8000-000000000002');
@@ -142,7 +146,8 @@ select t_assert(
   (submit_wallet_payment('fc242300-0000-4000-8000-000000000003', '027097061351', 900) ->> 'status') = 'expired',
   'and the screen is told it expired rather than left polling');
 
--- one SMS to the customer, queued by the confirmation itself, once
+-- one SMS to the customer, queued by the confirmation itself, once, and only
+-- while the customer-facing flag is on (0247)
 reset role;
 select set_config('request.jwt.claims', '', true);
 select t_assert(

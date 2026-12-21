@@ -97,7 +97,11 @@ begin
          coalesce(sum(m.parsed_amount_piasters), 0)
     into v_day, v_month
     from inbound_wallet_messages m
-   where m.wallet = v_wallet
+   -- a message we could not attribute might have landed in this wallet, so it
+   -- counts against this wallet too. Counting it against the main number only
+   -- would let the overflow be offered past its cap, which is the direction
+   -- where a customer sends money that cannot arrive.
+   where (m.wallet = v_wallet or m.wallet is null)
      and m.kind = 'incoming'
      and m.parsed_amount_piasters is not null
      and coalesce(m.message_at, m.received_at, m.created_at) >= v_month_start;
@@ -137,6 +141,7 @@ declare
   v_wallets jsonb;
   v_pick text;
   v_month_full boolean;
+  v_some_month_full boolean;
 begin
   if (select auth.uid()) is null and not is_admin() then
     raise exception 'sign in to choose a payment method' using errcode = '42501';
@@ -156,7 +161,7 @@ begin
            coalesce(sum(m.parsed_amount_piasters), 0) as month
       from w cross join bounds b
       left join inbound_wallet_messages m
-        on m.wallet = w.wallet
+        on (m.wallet = w.wallet or m.wallet is null)
        and m.kind = 'incoming'
        and m.parsed_amount_piasters is not null
        and coalesce(m.message_at, m.received_at, m.created_at) >= b.month_start
@@ -183,7 +188,9 @@ begin
    order by (x ->> 'priority')::int
    limit 1;
 
-  select coalesce(bool_and((x ->> 'monthFull')::boolean), false) into v_month_full
+  select coalesce(bool_and((x ->> 'monthFull')::boolean), false),
+         coalesce(bool_or((x ->> 'monthFull')::boolean), false)
+    into v_month_full, v_some_month_full
     from jsonb_array_elements(v_wallets) x;
 
   return jsonb_build_object(
@@ -192,8 +199,13 @@ begin
     'reason', case
                 when v_pick is not null then 'ok'
                 when v_month_full then 'both_full_for_month'
+                -- one number is out for the month and the other only for the
+                -- day: the day one comes back at midnight, and saying "both are
+                -- full for the month" would be a lie in the other direction
+                when v_some_month_full then 'one_out_for_month'
                 else 'both_full_for_day'
               end,
+    'enabled', coalesce(setting_bool('wallet_customer_payments_enabled'), false),
     'wallets', v_wallets);
 end $$;
 
@@ -234,7 +246,7 @@ begin
     raise exception 'admin only' using errcode = '42501';
   end if;
   if v_outcome is not null
-     and v_outcome not in ('matched', 'unmatched', 'duplicate', 'waiting', 'outgoing', 'dismissed') then
+     and v_outcome not in ('matched', 'unmatched', 'duplicate', 'waiting', 'outgoing', 'dismissed', 'refund') then
     raise exception 'unknown outcome %', v_outcome using errcode = '22023';
   end if;
   if v_template is not null and v_template not in ('arabic', 'english', 'unknown') then
@@ -284,6 +296,11 @@ begin
         coalesce(m.parse_template, 'unknown') as template,
         coalesce(m.message_at, m.received_at, m.created_at) as at,
         case
+          -- a payment whose order was then cancelled is money in the wallet and
+          -- nobody's order: a refund owed, and the ledger has to say so
+          when m.status = 'matched' and exists (
+            select 1 from orders o where o.id = m.matched_order_id and o.cancelled_at is not null)
+            then 'refund'
           when m.status = 'matched' then 'matched'
           when m.status = 'dismissed' then 'dismissed'
           when m.kind = 'outgoing' then 'outgoing'

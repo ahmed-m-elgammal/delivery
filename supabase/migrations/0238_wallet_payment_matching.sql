@@ -216,13 +216,27 @@ begin
 
   v_at := coalesce(m.message_at, m.received_at, m.created_at);
 
+  -- the deadline is decided here, where the match is decided, and not only by
+  -- the sweep: a claim whose wait has run out is expired now, and its order goes
+  -- back to the sweep to cancel. A message that arrives after that stays
+  -- unmatched and reaches the queue, which is where a late payer is handled.
+  update wallet_payment_claims c
+     set status = 'expired'
+   where c.status = 'declared' and c.expires_at is not null and c.expires_at <= now()
+     and (c.declared_reference = m.parsed_reference
+          or (m.parsed_payer_wallet is not null and c.declared_payer_wallet = m.parsed_payer_wallet));
+
   -- 1. the typed transaction number, exact or nothing
   if m.parsed_reference is not null then
     select count(*), (array_agg(c.id))[1] into v_candidates, v_claim_id
     from wallet_payment_claims c
+    join orders o on o.id = c.order_id
     where c.status = 'declared'
       and c.declared_reference = m.parsed_reference
-      and c.amount_piasters = m.parsed_amount_piasters;
+      and c.amount_piasters = m.parsed_amount_piasters
+      -- an order that was cancelled is not waiting for anything: its money is a
+      -- refund owed, and the message belongs in the queue where a person sees it
+      and o.cancelled_at is null;
     if v_candidates > 1 then
       return jsonb_build_object('result', 'queued', 'why', 'several_orders_claim_this_reference',
                                 'candidates', v_candidates);
@@ -245,6 +259,7 @@ begin
         and c.declared_reference is null
         and c.declared_payer_wallet = m.parsed_payer_wallet
         and c.amount_piasters = m.parsed_amount_piasters
+        and o.cancelled_at is null
         -- the window runs from the order to the message, not to now(): the same
         -- message must decide the same way whenever it is replayed
         and o.placed_at <= v_at

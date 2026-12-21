@@ -22,6 +22,9 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.outcome.duplicate': 'Duplicate',
   'admin.wallet.outcome.outgoing': 'Outgoing',
   'admin.wallet.warn.unconfigured': 'Not one of our wallets',
+  'admin.wallet.outcome.refund': 'Refund owed',
+  'admin.wallet.cap.oneOutForMonth':
+    'One number is out for the month and the other is full for today. Customers pay cash on delivery until midnight, and until the first of next month on the number that is out.',
   'admin.wallet.outcome.dismissed': 'Dismissed',
   'admin.wallet.empty.title': 'No messages yet',
   'admin.wallet.empty.hint': 'Nothing has arrived yet. When the phone receives a wallet message it lands here, one row each.',

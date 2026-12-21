@@ -52,6 +52,8 @@ export function WalletView({ state }: { state: AdminWalletState }) {
             {t(
               cap.reason === 'both_full_for_month'
                 ? 'admin.wallet.cap.fullMonth'
+                : cap.reason === 'one_out_for_month'
+                ? 'admin.wallet.cap.oneOutForMonth'
                 : 'admin.wallet.cap.fullDay',
             )}
           </Callout>

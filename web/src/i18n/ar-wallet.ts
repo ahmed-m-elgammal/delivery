@@ -22,6 +22,9 @@ export const arWallet: Record<string, string> = {
   'admin.wallet.outcome.duplicate': 'مكررة',
   'admin.wallet.outcome.outgoing': 'صادرة',
   'admin.wallet.warn.unconfigured': 'مش من محافظنا',
+  'admin.wallet.outcome.refund': 'مستحق استرداد',
+  'admin.wallet.cap.oneOutForMonth':
+    'رقم خلص الشهر والتاني خلص النهاردة. العملاء هيدفعوا كاش عند الاستلام لحد نص الليل، والرقم اللي خلص الشهر لحد أول الشهر الجاي.',
   'admin.wallet.outcome.dismissed': 'مرفوضة',
   'admin.wallet.empty.title': 'مفيش رسايل لسه',
   'admin.wallet.empty.hint': 'لسه مفيش حاجة وصلت. أول ما الموبايل يستقبل رسالة من المحفظة هتلاقيها هنا، كل رسالة في سطر.',

@@ -19,7 +19,8 @@ export type WalletOutcome =
   | 'duplicate'
   | 'waiting'
   | 'outgoing'
-  | 'dismissed';
+  | 'dismissed'
+  | 'refund';
 
 export const WALLET_OUTCOMES: WalletOutcome[] = [
   'matched',
@@ -27,6 +28,7 @@ export const WALLET_OUTCOMES: WalletOutcome[] = [
   'unmatched',
   'duplicate',
   'outgoing',
+  'refund',
   'dismissed',
 ];
 
@@ -86,7 +88,7 @@ export interface CheckoutCap {
   /** the number checkout should show, or null for cash on delivery */
   wallet: string | null;
   offersWallet: boolean;
-  reason: 'ok' | 'both_full_for_day' | 'both_full_for_month';
+  reason: 'ok' | 'both_full_for_day' | 'both_full_for_month' | 'one_out_for_month';
   wallets: WalletCap[];
 }
 
@@ -110,7 +112,9 @@ export function parseCheckoutCap(data: unknown): CheckoutCap | null {
   if (!d || typeof d.offersWallet !== 'boolean') return null;
   const list = Array.isArray(d.wallets) ? d.wallets : [];
   const reason =
-    d.reason === 'ok' || d.reason === 'both_full_for_month' ? d.reason : 'both_full_for_day';
+    d.reason === 'ok' || d.reason === 'both_full_for_month' || d.reason === 'one_out_for_month'
+      ? d.reason
+      : 'both_full_for_day';
   return {
     wallet: str(d.wallet),
     offersWallet: d.offersWallet,

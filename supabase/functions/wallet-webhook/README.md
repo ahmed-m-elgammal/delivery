@@ -42,6 +42,20 @@ payment route; it is simply the only English message we have to write the reader
 reader read a row is stored on it (`parse_template`), so a message nobody could read is visible as
 such in the queue.
 
+That sample cannot auto-match, and the reason is worth writing down because it is the whole
+mechanism: on the InstaPay receipt the reference the payer sees is `155823804754`, while the
+Vodafone SMS says the transaction number is `027104798260`. In wallet to wallet those two numbers
+are identical - the customer types what their own SMS shows, and the merchant's SMS carries the same
+number. An InstaPay-funded message therefore arrives, matches nothing, and lands in the queue for a
+person, which is the right place for it.
+
+What an auto-matchable English message would need: the same transaction number the payer can read in
+their own confirmation, a labelled field carrying it (the Arabic message's `رقم العملية` has an
+English counterpart), the amount as an integer of piastres, and the receiving wallet named in full
+rather than as the four-digit `Mobile Account Number` this sample shows. Until a real
+Vodafone-to-Vodafone English message is in hand, the reader stays a safety net: it reads what it can
+and the row queues.
+
 Anything matching neither reader is `unparsed`: it keeps its raw text, the sender, the received
 time, the device id and the message id, and it goes to the admin queue. It is never treated as a
 non-payment and never dropped, because an unread English payment silently ignored means the

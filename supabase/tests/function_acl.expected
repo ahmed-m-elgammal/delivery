@@ -64,6 +64,7 @@ admin_vendor_quality(text)|authenticated|EXECUTE
 admin_vendors_list()|authenticated|EXECUTE
 admin_waive_customer(uuid,bigint,text)|authenticated|EXECUTE
 admin_wallet_inbound(text,integer,text)|authenticated|EXECUTE
+admin_wallet_refunds(integer)|authenticated|EXECUTE
 apply_order_event()|public|EXECUTE
 approve_item_edit(uuid)|authenticated|EXECUTE
 ar_count_noun(integer,text,text,text,text)|authenticated|EXECUTE
@@ -204,6 +205,7 @@ vendor_set_promo_active(uuid,boolean)|authenticated|EXECUTE
 wallet_balance_chain(uuid)|service_role|EXECUTE
 wallet_cap_status(text,bigint)|authenticated|EXECUTE
 wallet_checkout_status(bigint)|authenticated|EXECUTE
+wallet_claim_follows_cancel()|public|EXECUTE
 wallet_digits(text)|public|EXECUTE
 wallet_of_message(text,text,smallint)|public|EXECUTE
 wallet_ussd_string(bigint)|authenticated|EXECUTE
