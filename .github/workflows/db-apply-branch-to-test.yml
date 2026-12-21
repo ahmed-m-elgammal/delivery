@@ -131,6 +131,33 @@ jobs:
       - name: run the SQL suite against the project itself
         run: tools/run_db_tests_supabase.sh
 
+      # The answer to "does the project's function surface match a clean build",
+      # written to a file rather than summarised: every admin_wallet_* and
+      # wallet_* function with its argument list, as the project has it after
+      # the apply. Compared against supabase/tests/function_acl.expected, which
+      # is the surface a clean build produces.
+      - name: list the wallet function surface, for the record
+        run: |
+          set -euo pipefail
+          export PGPASSWORD="${SUPABASE_DB_PASSWORD}"
+          CONN="$(source tools/supabase_conn.sh)"
+          psql "$CONN" -v ON_ERROR_STOP=1 -q -t -A -c "
+            select p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')'
+              from pg_proc p
+              join pg_namespace n on n.oid = p.pronamespace
+             where n.nspname = 'public'
+               and (p.proname like 'admin\_wallet\_%' or p.proname like 'wallet\_%')
+             order by 1" | tee /tmp/wallet-functions.txt
+          echo "functions listed: $(wc -l < /tmp/wallet-functions.txt)"
+
+      - name: keep the function list
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-project-wallet-functions
+          path: /tmp/wallet-functions.txt
+          if-no-files-found: error
+          retention-days: 90
+
       - name: dispatch the wallet flow on the same branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
