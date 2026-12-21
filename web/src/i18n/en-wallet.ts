@@ -26,9 +26,10 @@ export const enWallet: Record<string, string> = {
   'admin.withdrawals.none': '—',
   'admin.withdrawals.view.waiting': 'Waiting',
   'admin.withdrawals.view.history': 'Already dealt with',
-  'admin.withdrawals.history.count': 'Dealt with: {count}',
+  'admin.withdrawals.history.countLast': 'The last {shown}',
+  'admin.withdrawals.history.countOf': 'The last {shown} of {total}',
   'admin.withdrawals.history.hint':
-    'What has already been sent, and what could not be: who asked, how much, which number it went to, when, and which admin sent it.',
+    'What has already been sent, and what could not be: who asked, how much, which number it went to, when, and which admin marked it sent.',
   'admin.withdrawals.history.failed':
     'Could not read what has already been dealt with. That is not the same as nothing having been sent: check again before you rely on it.',
   'admin.withdrawals.history.empty.title': 'Nothing dealt with yet',
@@ -37,7 +38,7 @@ export const enWallet: Record<string, string> = {
   'admin.withdrawals.history.notSent': 'Not sent',
   'admin.withdrawals.history.unknownAdmin': 'An admin whose name could not be read',
   'admin.withdrawals.col.sentAt': 'Sent',
-  'admin.withdrawals.col.sentBy': 'Sent by',
+  'admin.withdrawals.col.sentBy': 'Marked sent by',
   'admin.nav.wallet': 'Wallet payments',
   'admin.wallet.title': 'Wallet payments',
   'admin.wallet.subtitle':
@@ -61,12 +62,14 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.outcome.outgoing': 'Outgoing',
   'admin.wallet.warn.unconfigured': 'Not one of our wallets',
   'admin.wallet.outcome.refund': 'Refund owed',
+  'admin.wallet.filter.refund': 'Refunds',
   'admin.wallet.outcome.refunded': 'Refund paid',
-  'admin.wallet.refund.mark': 'Mark paid back',
+  'admin.wallet.refund.mark': 'Mark refund paid',
   'admin.wallet.refund.paid': 'Refunded',
   'admin.wallet.refund.owed': 'Owed back to him',
   'admin.wallet.refund.owedSince': 'Owed since {date}',
   'admin.wallet.refund.doneOn': 'Paid into his balance on {date}',
+  'admin.wallet.refund.doneNoted': 'Paid back on {date}: {note}',
   'admin.wallet.cap.oneOutForMonth':
     'One number is out for the month and the other is full for today. Customers pay cash on delivery until midnight, and until the first of next month on the number that is out.',
   'admin.wallet.outcome.dismissed': 'Dismissed',

@@ -61,6 +61,16 @@ export function WalletView({ state }: { state: AdminWalletState }) {
    */
   const refundLine = (m: InboundMessage) => {
     if (m.refundedAt !== null) {
+      // An admin's own note means a person cleared this and said how - cash over
+      // the counter, a transfer back to his number. The balance sentence is only
+      // true of the automatic credit, so it is only drawn when nothing was
+      // written, and the date is kept either way because it is what he checks.
+      if (m.refundNote) {
+        return t('admin.wallet.refund.doneNoted', {
+          date: formatDayAndClock(m.refundedAt, locale),
+          note: m.refundNote,
+        });
+      }
       return t('admin.wallet.refund.doneOn', { date: formatDayAndClock(m.refundedAt, locale) });
     }
     if (m.refundOwedAt === null) return t('admin.wallet.refund.owed');
@@ -85,7 +95,13 @@ export function WalletView({ state }: { state: AdminWalletState }) {
           variant={state.outcome === outcome ? 'primary' : 'secondary'}
           onClick={() => state.setOutcome(outcome)}
         >
-          {t(`admin.wallet.outcome.${outcome}`)}
+          {/* the refund filter holds both "owed" and "paid" rows, so it is
+              named for the money rather than for one of its two states */}
+          {t(
+            outcome === 'refund'
+              ? 'admin.wallet.filter.refund'
+              : `admin.wallet.outcome.${outcome}`,
+          )}
         </Button>
       ))}
     </div>
@@ -124,6 +140,8 @@ export function WalletView({ state }: { state: AdminWalletState }) {
         onView={state.setWithdrawalsView}
         history={state.withdrawalsHistory}
         historyFailed={state.withdrawalsHistoryFailed}
+        historyLoading={state.withdrawalsHistoryLoading}
+        historyTotal={state.withdrawalsHistoryTotal}
       />
       <WalletCapStrip state={state} />
 

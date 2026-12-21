@@ -89,12 +89,29 @@ export function parseWithdrawal(row: unknown): WithdrawalRequest | null {
 }
 
 /**
- * The list, in the order the server sent it: oldest request first, because the
- * oldest is the one closest to breaking the promise. Re-sorting here would put
- * the screen and the server in different orders on equal values.
+ * The list, in the order the server sent it. Re-sorting here would put the
+ * screen and the server in different orders on equal values.
  */
 export function parseWithdrawals(data: unknown): WithdrawalRequest[] {
   const rows = (data as { rows?: unknown } | null)?.rows;
   if (!Array.isArray(rows)) return [];
   return rows.map(parseWithdrawal).filter((w): w is WithdrawalRequest => w !== null);
+}
+
+/** One page of them, and how many the read matched. */
+export interface WithdrawalPage {
+  rows: WithdrawalRequest[];
+  /**
+   * The server's own count, when it sends one. Null means it did not: the page
+   * on screen is then all this screen can honestly speak for, and the header
+   * says "the last N" rather than implying the list is complete.
+   */
+  total: number | null;
+}
+
+export function parseWithdrawalPage(data: unknown): WithdrawalPage {
+  const rows = parseWithdrawals(data);
+  const raw = (data as { total?: unknown } | null)?.total;
+  const total = typeof raw === 'number' && Number.isFinite(raw) ? Math.max(raw, rows.length) : null;
+  return { rows, total };
 }

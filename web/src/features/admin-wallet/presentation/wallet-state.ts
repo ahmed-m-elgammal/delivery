@@ -63,6 +63,10 @@ export interface AdminWalletState {
   setWithdrawalsView: (view: WithdrawalView) => void;
   withdrawalsHistory: WithdrawalRequest[];
   withdrawalsHistoryFailed: boolean;
+  /** the record's first read is in flight: unknown, not empty */
+  withdrawalsHistoryLoading: boolean;
+  /** how many the record matched, when the server counts them */
+  withdrawalsHistoryTotal: number | null;
   markWithdrawalSent: (id: string) => Promise<boolean>;
   cancelWithdrawal: (id: string, reason: string) => Promise<boolean>;
   /** the confirmation texts that gave up, and the way to try one again */

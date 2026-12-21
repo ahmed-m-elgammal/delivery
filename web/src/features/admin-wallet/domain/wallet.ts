@@ -73,6 +73,12 @@ export interface InboundMessage {
    * message itself, and the row says which call the admin action has to make.
    */
   refundClaimId: string | null;
+  /**
+   * What the admin wrote when he cleared it. Present means a person cleared it
+   * and said how, so the screen repeats his words instead of assuming the money
+   * went to a balance.
+   */
+  refundNote: string | null;
 }
 
 export interface OrderMatch {
@@ -226,6 +232,7 @@ export function parseInbound(row: unknown): InboundMessage | null {
     refundOwedAt: str(r.refundOwedAt),
     refundedAt: str(r.refundedAt),
     refundClaimId: str(r.refundClaimId),
+    refundNote: str(r.refundNote) ?? str(r.refund_note),
   };
 }
 

@@ -28,6 +28,7 @@ export const EXCEPTIONS = new Map([
   ['approvals.matching', '«{shown} من {total}»: the same page position over the approvals queue.'],
   ['admin.wallet.count', '«{shown} من {total}»: a page position over the wallet ledger, two bare numbers.'],
   ['admin.withdrawals.count', '«مستنيين: {count}»: the noun comes first and the number closes the line, so nothing follows the count to agree with it.'],
-  ['admin.withdrawals.history.count', '«اتخلص منهم: {count}»: the same shape as the waiting count - the noun first, the number closing the line.'],
+  ['admin.withdrawals.history.countLast', '«آخر {shown}»: the number closes the line and nothing follows it to agree with.'],
+  ['admin.withdrawals.history.countOf', '«آخر {shown} من {total}»: two bare numbers, the same shape as the ledger page count.'],
   ['admin.withdrawals.hours', '«{hours} ساعة»: a duration with its unit; «ساعة» does not inflect for count.'],
 ]);

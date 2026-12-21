@@ -38,6 +38,13 @@ export interface WithdrawalsState {
   historyFailed: boolean;
   /** the history has been asked for at least once */
   historyLoaded: boolean;
+  /**
+   * The first record read is still in flight. Until it answers the list is
+   * unknown, which is not the same as empty and must not draw as empty.
+   */
+  historyLoading: boolean;
+  /** the server's count of what has been dealt with, when it sends one */
+  historyTotal: number | null;
   busy: boolean;
   markWithdrawalSent: (id: string) => Promise<boolean>;
   cancelWithdrawal: (id: string, reason: string) => Promise<boolean>;
@@ -58,12 +65,15 @@ export function useWithdrawals(
   const [history, setHistory] = useState<WithdrawalRequest[]>([]);
   const [historyFailed, setHistoryFailed] = useState(false);
   const [historyLoaded, setHistoryLoaded] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyTotal, setHistoryTotal] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
   /** The waiting list: read on every load, because it is the one with a clock. */
   const loadWaiting = useCallback(async () => {
     try {
-      setWithdrawals(await createWalletRepository(requireClient()).withdrawals());
+      const page = await createWalletRepository(requireClient()).withdrawals();
+      setWithdrawals(page.rows);
       setWithdrawalsFailed(false);
     } catch {
       // its own catch, so a failed read is a sentence on the screen and not an
@@ -79,9 +89,11 @@ export function useWithdrawals(
    * list with the name unknown rather than losing what the row does say.
    */
   const loadHistory = useCallback(async () => {
+    setHistoryLoading(true);
     try {
       const repository = createWalletRepository(requireClient());
-      const rows = await repository.withdrawals(false);
+      const { rows, total } = await repository.withdrawals(false);
+      setHistoryTotal(total);
       const names = await repository
         .names(rows.map((row) => row.sentBy ?? ''))
         .catch(() => ({}) as Record<string, string>);
@@ -97,6 +109,7 @@ export function useWithdrawals(
       setHistoryFailed(true);
     } finally {
       setHistoryLoaded(true);
+      setHistoryLoading(false);
     }
   }, []);
 
@@ -156,6 +169,8 @@ export function useWithdrawals(
     history,
     historyFailed,
     historyLoaded,
+    historyLoading,
+    historyTotal,
     busy,
     markWithdrawalSent,
     cancelWithdrawal,
