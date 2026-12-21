@@ -57,13 +57,13 @@ select t_assert(
   'a stranger cannot declare a payment on an order that is not theirs');
 
 -- the queue is admin-only
-select t_assert(t_fails_238($q$select admin_wallet_inbound('unmatched', 50)$q$, '42501'),
+select t_assert(t_fails_238($q$select admin_wallet_inbound(null, 50)$q$, '42501'),
   'a customer cannot read the inbound queue');
 
 -- the admin attaches the message to the order the customer declared
 select set_config('request.jwt.claims', '{"sub":"fc239000-0000-4000-8000-000000000001"}', false);
 select t_assert(
-  (admin_wallet_inbound('unmatched', 50) -> 'rows' -> 0) is not null,
+  (admin_wallet_inbound(null, 50) -> 'rows' -> 0) is not null,
   'the admin sees the queue');
 select t_assert(
   (admin_attach_wallet_message('fc239200-0000-4000-8000-000000000001',
@@ -127,10 +127,10 @@ values ('fc239200-0000-4000-8000-0000000000ff', 'dev', 'xx1', 'unknown',
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fc239000-0000-4000-8000-000000000001"}', false);
 select t_assert(
-  jsonb_array_length(admin_wallet_inbound('unmatched', 100, 'english') -> 'rows') = 1,
+  jsonb_array_length(admin_wallet_inbound(null, 100, 'english') -> 'rows') = 1,
   'the queue can be narrowed to the English reader');
 select t_assert(
-  (admin_wallet_inbound('unmatched', 100, 'english') -> 'rows' -> 0 ->> 'template') = 'english',
+  (admin_wallet_inbound(null, 100, 'english') -> 'rows' -> 0 ->> 'template') = 'english',
   'and the row says which reader read it');
 -- the unknown filter is every row nobody could read, including rows written
 -- before the column existed (which are null)
@@ -155,7 +155,7 @@ select t_assert(
 -- every row names a reader, so a blank never reaches the screen
 select t_assert(
   (select bool_and(template = 'unknown' or template in ('arabic', 'english'))
-     from jsonb_to_recordset(admin_wallet_inbound('unmatched', 100) -> 'rows')
+     from jsonb_to_recordset(admin_wallet_inbound(null, 100) -> 'rows')
           as x(template text)),
   'every row in the queue names a reader, and an old one names unknown');
 

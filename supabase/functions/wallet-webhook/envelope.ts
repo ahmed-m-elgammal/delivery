@@ -6,7 +6,7 @@
 // inside one device, and a device swap reuses them. The store below inserts
 // with ignore-duplicates on that pair, which is what makes a retry a no-op.
 
-import { type ParsedTransfer, parseVodafoneCashMessage } from "./vodafone.ts";
+import { canonicalPhone, type ParsedTransfer, parseVodafoneCashMessage } from "./vodafone.ts";
 
 export interface InboundRow {
   device_id: string;
@@ -17,6 +17,14 @@ export interface InboundRow {
   /** which reader read it: arabic, english (the InstaPay route) or unknown */
   parse_template: ParsedTransfer["template"];
   sender_id: string | null;
+  /**
+   * Which SIM took the message, from the payload's simNumber (the slot index).
+   * Two wallets live on one handset, so this and recipient_wallet are how the
+   * money is attributed to one of them. Null when the phone does not say.
+   */
+  sim_number: number | null;
+  /** the handset's own number that received it, normalised, when reported */
+  recipient_wallet: string | null;
   payee_wallet: string | null;
   raw_text: string;
   received_at: string | null;
@@ -34,6 +42,8 @@ interface SmsPayload {
   messageId?: unknown;
   message?: unknown;
   sender?: unknown;
+  recipient?: unknown;
+  simNumber?: unknown;
   receivedAt?: unknown;
 }
 
@@ -47,6 +57,12 @@ interface Envelope {
 
 function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value : null;
+}
+
+/** The SIM slot index. The gateway sends it as a number, but tolerate a string. */
+function simNumber(value: unknown): number | null {
+  const n = typeof value === "number" ? value : Number(text(value) ?? Number.NaN);
+  return Number.isInteger(n) && n >= 0 ? n : null;
 }
 
 /**
@@ -80,6 +96,8 @@ export function toInboundRows(body: unknown, timeZone = "Africa/Cairo"): Inbound
       kind: parsed.kind,
       parse_template: parsed.template,
       sender_id: text(item.sender),
+      sim_number: simNumber(item.simNumber),
+      recipient_wallet: canonicalPhone(text(item.recipient)),
       payee_wallet: parsed.payeeWallet,
       raw_text: message,
       received_at: text(item.receivedAt),

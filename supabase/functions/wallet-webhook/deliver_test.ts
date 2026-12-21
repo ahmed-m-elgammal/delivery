@@ -45,6 +45,36 @@ Deno.test("one sms:received event becomes one row with its parsed fields", () =>
   assertEquals(rows[0].parse_template, "arabic");
 });
 
+Deno.test("the SIM and the receiving number are carried through", () => {
+  const rows = toInboundRows(
+    envelope("sms:received", {
+      messageId: "m9",
+      message: MESSAGE,
+      sender: "VodafoneCash",
+      recipient: "00201025846999",
+      simNumber: 1,
+      receivedAt: "2026-12-21T13:34:10.000+02:00",
+    }),
+  );
+  assertEquals(rows.length, 1);
+  assertEquals(rows[0].sim_number, 1);
+  assertEquals(rows[0].recipient_wallet, "01025846999");
+});
+
+Deno.test("a handset that reports neither SIM nor number still stores the row", () => {
+  const rows = toInboundRows(
+    envelope("sms:received", {
+      messageId: "m10",
+      message: MESSAGE,
+      sender: "VodafoneCash",
+      receivedAt: "2026-12-21T13:34:10.000+02:00",
+    }),
+  );
+  assertEquals(rows.length, 1);
+  assertEquals(rows[0].sim_number, null);
+  assertEquals(rows[0].recipient_wallet, null);
+});
+
 Deno.test("a batch becomes one row per message", () => {
   const rows = toInboundRows(
     envelope("sms:batch:received", {
