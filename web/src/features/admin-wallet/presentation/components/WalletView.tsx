@@ -24,7 +24,7 @@ import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatClock, formatCount, formatMoney } from '@/lib/format';
 import { WALLET_OUTCOMES, type InboundMessage } from '../../domain/wallet';
-import type { AdminWalletState } from '../useAdminWallet';
+import type { AdminWalletState } from '../wallet-state';
 import { WalletAttachSheet } from './WalletAttachSheet';
 import { WalletCapStrip } from './WalletCapStrip';
 import { WalletDismissSheet } from './WalletDismissSheet';

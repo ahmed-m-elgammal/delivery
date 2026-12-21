@@ -22,16 +22,9 @@ import {
 } from '@/components/ui/Table';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
-import { formatClock, formatCount, formatDayInWords, formatMoney } from '@/lib/format';
+import { formatCount, formatDayAndClock, formatMoney } from '@/lib/format';
 import { isLate, type WithdrawalRequest } from '../../domain/withdrawals';
 import styles from './wallet.module.css';
-
-/** The local day of a timestamp, in the shape the day formatter reads. */
-function isoDay(at: Date): string {
-  const month = String(at.getMonth() + 1).padStart(2, '0');
-  const day = String(at.getDate()).padStart(2, '0');
-  return `${at.getFullYear()}-${month}-${day}`;
-}
 
 export function WalletWithdrawalsSection({
   rows,
@@ -49,7 +42,6 @@ export function WalletWithdrawalsSection({
   const { t, locale } = useI18n();
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [reason, setReason] = useState('');
-  const now = new Date();
 
   const money = (piasters: number | null) =>
     piasters === null ? t('admin.withdrawals.none') : formatMoney(piasters, locale, t('common.egp'));
@@ -63,15 +55,8 @@ export function WalletWithdrawalsSection({
     });
   };
 
-  const asked = (row: WithdrawalRequest) => {
-    if (row.requestedAt === null) return t('admin.withdrawals.none');
-    const at = new Date(row.requestedAt);
-    if (Number.isNaN(at.getTime())) return t('admin.withdrawals.none');
-    const clock = formatClock(row.requestedAt, locale);
-    // a bare clock on a request from two days ago reads as if it just arrived
-    if (isoDay(at) === isoDay(now)) return clock;
-    return `${formatDayInWords(isoDay(at), locale)} ${clock}`;
-  };
+  const asked = (row: WithdrawalRequest) =>
+    row.requestedAt === null ? t('admin.withdrawals.none') : formatDayAndClock(row.requestedAt, locale);
 
   const actions = (row: WithdrawalRequest) =>
     cancelling === row.withdrawalId ? (
@@ -130,7 +115,6 @@ export function WalletWithdrawalsSection({
         )}
       </div>
       <p className={styles.withdrawalsHint}>{t('admin.withdrawals.hint')}</p>
-
       {failed ? (
         <Callout tone="danger">{t('admin.withdrawals.failed')}</Callout>
       ) : rows.length === 0 ? (
@@ -162,45 +146,45 @@ export function WalletWithdrawalsSection({
             ))}
           </ul>
 
-            <Table label={t('admin.withdrawals.title')}>
+          <Table label={t('admin.withdrawals.title')}>
             <TableHead>
-            <TableRow>
-              <TableHeaderCell>{t('admin.withdrawals.col.customer')}</TableHeaderCell>
-              <TableHeaderCell>{t('admin.withdrawals.col.amount')}</TableHeaderCell>
-              <TableHeaderCell>{t('admin.withdrawals.col.sendTo')}</TableHeaderCell>
-              <TableHeaderCell>{t('admin.withdrawals.col.asked')}</TableHeaderCell>
-              <TableHeaderCell>{t('admin.withdrawals.col.waiting')}</TableHeaderCell>
-              <TableHeaderCell>{t('admin.withdrawals.col.actions')}</TableHeaderCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow key={row.withdrawalId}>
-                <TableCell>
-                  <span className={styles.payer}>
-                    {row.customerName ?? t('admin.withdrawals.none')}
-                  </span>
-                  {row.customerPhone ? (
-                    <span className={styles.payerName}>{row.customerPhone}</span>
-                  ) : null}
-                </TableCell>
-                <TableCell numeric>{money(row.amountPiasters)}</TableCell>
-                <TableCell>
-                  <span className={styles.payer}>{row.destination ?? t('admin.withdrawals.none')}</span>
-                  {row.method ? <span className={styles.payerName}>{row.method}</span> : null}
-                </TableCell>
-                <TableCell>{asked(row)}</TableCell>
-                <TableCell>
-                  <span className={isLate(row.hoursWaiting) ? styles.late : undefined}>
-                    {waited(row)}
-                  </span>
-                  {isLate(row.hoursWaiting) ? (
-                    <span className={styles.lateWord}>{t('admin.withdrawals.late')}</span>
-                  ) : null}
-                </TableCell>
-                <TableCell>{actions(row)}</TableCell>
+              <TableRow>
+                <TableHeaderCell>{t('admin.withdrawals.col.customer')}</TableHeaderCell>
+                <TableHeaderCell>{t('admin.withdrawals.col.amount')}</TableHeaderCell>
+                <TableHeaderCell>{t('admin.withdrawals.col.sendTo')}</TableHeaderCell>
+                <TableHeaderCell>{t('admin.withdrawals.col.asked')}</TableHeaderCell>
+                <TableHeaderCell>{t('admin.withdrawals.col.waiting')}</TableHeaderCell>
+                <TableHeaderCell>{t('admin.withdrawals.col.actions')}</TableHeaderCell>
               </TableRow>
-            ))}
+            </TableHead>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.withdrawalId}>
+                  <TableCell>
+                    <span className={styles.payer}>
+                      {row.customerName ?? t('admin.withdrawals.none')}
+                    </span>
+                    {row.customerPhone ? (
+                      <span className={styles.payerName}>{row.customerPhone}</span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell numeric>{money(row.amountPiasters)}</TableCell>
+                  <TableCell>
+                    <span className={styles.payer}>{row.destination ?? t('admin.withdrawals.none')}</span>
+                    {row.method ? <span className={styles.payerName}>{row.method}</span> : null}
+                  </TableCell>
+                  <TableCell>{asked(row)}</TableCell>
+                  <TableCell>
+                    <span className={isLate(row.hoursWaiting) ? styles.late : undefined}>
+                      {waited(row)}
+                    </span>
+                    {isLate(row.hoursWaiting) ? (
+                      <span className={styles.lateWord}>{t('admin.withdrawals.late')}</span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell>{actions(row)}</TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </>

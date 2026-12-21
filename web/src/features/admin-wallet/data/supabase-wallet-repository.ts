@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { parseWithdrawals, type WithdrawalRequest } from '../domain/withdrawals.ts';
+import { parseWithdrawalPage, type WithdrawalPage } from '../domain/withdrawals.ts';
 import {
   parseCheckoutCap,
   parseConfirmationTexts,
@@ -77,15 +77,38 @@ export function createWalletRepository(client: SupabaseClient) {
     /**
      * What customers are waiting on: the balance withdrawals still open (0284).
      * The default call is the waiting list - p_open_only true - because that is
-     * the list with a clock running against it.
+     * the list with a clock running against it. `openOnly: false` is the record
+     * of what has already been dealt with, which is the same call and the same
+     * rows: there is no second list on the server to disagree with this one.
      */
-    async withdrawals(): Promise<WithdrawalRequest[]> {
+    async withdrawals(openOnly = true): Promise<WithdrawalPage> {
       const { data, error } = await client.rpc('admin_balance_withdrawals', {
         p_limit: 100,
-        p_open_only: true,
+        p_open_only: openOnly,
       });
-      if (error) throw new Error(walletFailureFor(error));
-      return parseWithdrawals(data);
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
+      return parseWithdrawalPage(data);
+    },
+    /**
+     * The admin's name for a set of ids. The withdrawal record keeps the id of
+     * the admin who sent the money, which is the right record and a useless
+     * thing to print: this is what turns it into the name the screen shows.
+     */
+    async names(ids: string[]): Promise<Record<string, string>> {
+      const unique = [...new Set(ids.filter((id) => id !== ''))];
+      if (unique.length === 0) return {};
+      const { data, error } = await client
+        .from('users')
+        .select('id, display_name')
+        .in('id', unique);
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
+      const out: Record<string, string> = {};
+      for (const row of (data ?? []) as Array<{ id?: unknown; display_name?: unknown }>) {
+        if (typeof row.id === 'string' && typeof row.display_name === 'string' && row.display_name !== '') {
+          out[row.id] = row.display_name;
+        }
+      }
+      return out;
     },
     /** The money has gone out. The server answers "already" on a second click. */
     async markWithdrawalSent(id: string): Promise<void> {
@@ -93,7 +116,7 @@ export function createWalletRepository(client: SupabaseClient) {
         p_id: id,
         p_note: null,
       });
-      if (error) throw new Error(walletFailureFor(error));
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
     },
     /** It cannot be sent: the reason is required, and the money goes back. */
     async cancelWithdrawal(id: string, reason: string): Promise<void> {
@@ -101,7 +124,24 @@ export function createWalletRepository(client: SupabaseClient) {
         p_id: id,
         p_reason: reason,
       });
-      if (error) throw new Error(walletFailureFor(error));
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
+    },
+    /**
+     * The money went back to the customer's balance. Two records can owe a
+     * refund (0260, 0262) and each has its own admin call, so the row says which
+     * one it is: the claim behind a payment whose order died, or the message
+     * itself when the money never had an order. The server refuses a second
+     * hand-back with "nothing is owed", and answers the first one with ok.
+     */
+    async refundPaid(messageId: string, claimId: string | null): Promise<void> {
+      const { error } =
+        claimId === null
+          ? await client.rpc('admin_wallet_message_refund_done', {
+              p_message_id: messageId,
+              p_note: null,
+            })
+          : await client.rpc('admin_wallet_refund_done', { p_claim_id: claimId, p_note: null });
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
     },
     /** The same read checkout uses, with no amount: what is left in each wallet. */
     async cap(): Promise<CapRead> {
