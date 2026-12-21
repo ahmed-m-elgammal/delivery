@@ -283,6 +283,7 @@ class MarketakApp extends StatelessWidget {
         ...LocationLocalizations.localizationsDelegates,
         ...NotificationsLocalizations.localizationsDelegates,
         ...SettingsLocalizations.localizationsDelegates,
+        ...BalanceLocalizations.localizationsDelegates,
         ...ProfileLocalizations.localizationsDelegates,
         ...riderLocalizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
