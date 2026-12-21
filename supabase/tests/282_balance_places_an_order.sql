@@ -43,7 +43,11 @@ select customer_balance_credit('fc282000-0000-4000-8000-000000000001', 20000,
                                'refund_order', 'claim', 'fc282900-0000-4000-8000-000000000001');
 create temp table o1 (id uuid);
 create temp table o2 (id uuid);
-grant all on o1, o2 to authenticated;
+-- where he starts, kept here so section 3 can compare against it: the value is
+-- written before any money moves, and reading it after the payment made that
+-- comparison the opposite of what its name says
+create temp table before (balance bigint);
+grant all on o1, o2, before to authenticated;
 
 create or replace function t_fails_282(p_sql text, p_state text) returns boolean
 language plpgsql as $f$
@@ -57,6 +61,7 @@ grant execute on function t_fails_282(text, text) to authenticated;
 
 -- ===== 1. place and pay in one call =====
 select t_as_authenticated('fc282000-0000-4000-8000-000000000001');
+insert into before select (customer_balance_statement() ->> 'balancePiasters')::bigint;
 insert into o1 select place_order_from_balance(
   'fc282100-0000-4000-8000-000000000001',
   '[{"variant_id": "fc282400-0000-4000-8000-000000000001", "quantity": 1}]'::jsonb,
@@ -92,8 +97,6 @@ select t_assert(
   'and takes no second payment from the balance');
 
 -- ===== 3. the sequence: read, pay, cancel, exactly what he started with =====
-create temp table before as
-  select (customer_balance_statement() ->> 'balancePiasters')::bigint as balance;
 select t_as_authenticated('fc282000-0000-4000-8000-000000000001');
 select cancel_order((select id from o1), 'customer changed his mind');
 select t_as_authenticated('fc282000-0000-4000-8000-000000000001');

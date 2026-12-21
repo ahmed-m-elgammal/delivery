@@ -80,8 +80,24 @@ select t_assert(
   'he is told the moment it lands, with the amount in the message');
 
 -- 2. the same fact twice pays once
-insert into order_events (order_id, part_id, status_code, actor_role) values
-  ('fc280300-0000-4000-8000-000000000001', 'fc280400-0000-4000-8000-000000000001', 'rejected', 'vendor_staff');
+-- The part is already terminal after section 1, and apply_order_event (0162)
+-- refuses any event that would move a terminal part again: the replay cannot
+-- even be recorded. That refusal is half the guarantee, so this asserts it and
+-- then that the money did not move. A replay the schema accepted would be the
+-- bug, not the thing to test for.
+do $$
+declare v_refused boolean := false;
+begin
+  begin
+    insert into order_events (order_id, part_id, status_code, actor_role) values
+      ('fc280300-0000-4000-8000-000000000001', 'fc280400-0000-4000-8000-000000000001', 'rejected', 'vendor_staff');
+  exception when others then
+    v_refused := true;
+  end;
+  if not v_refused then
+    raise exception 'a second refusal event on a terminal part was accepted';
+  end if;
+end $$;
 select t_assert(
   (select coalesce(sum(amount_piasters), 0) from customer_balance_entries
     where user_id = 'fc28a000-0000-4000-8000-000000000002') = 500,

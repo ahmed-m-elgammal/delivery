@@ -21,10 +21,13 @@ insert into vendor_branches (id, vendor_id, name, address, phones) values
 insert into orders (id, customer_id, payment_method, total_payable, placed_at) values
   ('fc281300-0000-4000-8000-000000000001', 'fc281000-0000-4000-8000-000000000002', 'cash', 400, now()),
   ('fc281300-0000-4000-8000-000000000002', 'fc281000-0000-4000-8000-000000000002', 'cash', 100000, now());
-insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, status_code, fulfilment, delivery_mode) values
+-- the first part carries the order's money as items, which is what an order
+-- looks like: without it the whole 400 would be a delivery fee, and 0290 gives
+-- the fee back only once every part is dead
+insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, status_code, fulfilment, delivery_mode, items_total) values
   ('fc281400-0000-4000-8000-000000000001', 'fc281300-0000-4000-8000-000000000001',
    'fc281100-0000-4000-8000-000000000001', 'fc281200-0000-4000-8000-000000000001',
-   'delivery_platform', 'accepted', 'delivery', 'platform_riders'),
+   'delivery_platform', 'accepted', 'delivery', 'platform_riders', 400),
   ('fc281400-0000-4000-8000-000000000002', 'fc281300-0000-4000-8000-000000000002',
    'fc281100-0000-4000-8000-000000000001', 'fc281200-0000-4000-8000-000000000001',
    'delivery_platform', 'accepted', 'delivery', 'platform_riders');
@@ -73,7 +76,16 @@ select t_assert(
   'and the order is left exactly as it was');
 
 -- 3. the order is cancelled: the money returns to the balance, not to a cash list
+-- The cancellation goes the way cancel_order (0036) makes it: the part dies
+-- through its own event and the order then carries cancelled_at. Writing the
+-- column alone leaves a live part behind, and 0290's fee share waits while any
+-- part is alive - by design, because a part still open means the trip may still
+-- happen.
+reset role;
+insert into order_events (order_id, part_id, status_code, actor_role) values
+  ('fc281300-0000-4000-8000-000000000001', 'fc281400-0000-4000-8000-000000000001', 'cancelled', 'admin');
 update orders set cancelled_at = now() where id = 'fc281300-0000-4000-8000-000000000001';
+select t_as_authenticated('fc281000-0000-4000-8000-000000000002');
 select t_assert(
   (customer_balance_statement() ->> 'balancePiasters')::bigint = 1000,
   'a cancelled balance order pays the money back into the balance');
@@ -81,7 +93,9 @@ select t_assert(
   (select count(*) from customer_balance_entries
     where order_id = 'fc281300-0000-4000-8000-000000000001' and reason = 'refund_order') = 1,
   'as one credit row of its own');
+reset role;
 update orders set cancelled_at = now() where id = 'fc281300-0000-4000-8000-000000000001';
+select t_as_authenticated('fc281000-0000-4000-8000-000000000002');
 select t_assert(
   (customer_balance_statement() ->> 'balancePiasters')::bigint = 1000,
   'and cancelling again does not pay it twice');
