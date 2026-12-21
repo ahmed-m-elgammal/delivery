@@ -66,6 +66,7 @@ export const arWallet: Record<string, string> = {
   'admin.wallet.failure.noReason': 'اكتب ليه بترفضها.',
   'admin.wallet.failure.notDismissed': 'الرسالة دي مش مرفوضة، فمفيش حاجة ترجعها.',
   'admin.wallet.failure.noPhone': 'الطلب ده ملهوش رقم تليفون، فالرسالة مش هتتبعت.',
+  'admin.wallet.failure.noAmount': 'الرسالة دي ملهاش مبلغ مقروء. اكتب التحويل كان بمبلغ كام وجرّب تاني.',
   'admin.wallet.failure.unknown': 'مش اشتغل. جرّب تاني.',
   'admin.wallet.cap.failedTitle': 'الحدود مش مقروءة',
   'admin.wallet.cap.failed':
@@ -77,7 +78,10 @@ export const arWallet: Record<string, string> = {
   'admin.wallet.attach.suggestedNone':
     'مفيش طلب مفتوح بالمبلغ {amount}. دوّر بكود الطلب أو اسم العميل أو التليفون تحت.',
   'admin.wallet.attach.suggestedNoAmount':
-    'الرسالة دي ملهاش مبلغ، فمفيش حاجة تتطابق معاها. دوّر بكود الطلب أو اسم العميل أو التليفون تحت.',
+    'الرسالة دي ملهاش مبلغ مقروء، فمفيش حاجة تتطابق معاها. اكتب التحويل كان بمبلغ كام، وبعدين دوّر بكود الطلب أو اسم العميل أو التليفون تحت.',
+  'admin.wallet.attach.amountLabel': 'التحويل كان بمبلغ كام؟',
+  'admin.wallet.attach.amountHint':
+    'بالجنيه، ولازم يساوي إجمالي الطلب: السيرفر بيرفض يقفل الطلب بأي مبلغ تاني.',
   'admin.wallet.dismiss.reversible':
     'العميل مش هيتبلغ. لو دي كانت دفعته، الفلوس في المحفظة ومفيش طلب واخدها.',
   'admin.wallet.sends.title': 'تأكيدات مبعتتش',

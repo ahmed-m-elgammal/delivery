@@ -34,7 +34,7 @@ export interface AdminWalletState {
   loadMore: () => void;
   findOrders: (query: string) => Promise<void>;
   clearMatches: () => void;
-  attach: (messageId: string, orderId: string) => Promise<boolean>;
+  attach: (messageId: string, orderId: string, amountPiasters?: number | null) => Promise<boolean>;
   /** the message whose attach sheet is open, or null */
   attaching: InboundMessage | null;
   openAttach: (message: InboundMessage) => void;
@@ -162,11 +162,11 @@ export function useAdminWallet(): AdminWalletState {
   }, []);
 
   const attach = useCallback(
-    async (messageId: string, orderId: string) => {
+    async (messageId: string, orderId: string, amountPiasters: number | null = null) => {
       setBusy(true);
       setFailure(null);
       try {
-        await createWalletRepository(requireClient()).attach(messageId, orderId);
+        await createWalletRepository(requireClient()).attach(messageId, orderId, amountPiasters);
         setMatches([]);
         setAttaching(null);
         await load(outcome);

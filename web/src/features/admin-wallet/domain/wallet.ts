@@ -183,6 +183,7 @@ export type WalletFailure =
   | 'noReason'
   | 'notDismissed'
   | 'noPhone'
+  | 'noAmount'
   | 'unknown';
 
 function str(value: unknown): string | null {
@@ -265,6 +266,7 @@ export function walletFailureFor(error: { message?: string; code?: string } | nu
   if (message.includes('already paid')) return 'orderPaid';
   if (message.includes('not dismissed')) return 'notDismissed';
   if (message.includes('no phone')) return 'noPhone';
+  if (message.includes('no amount')) return 'noAmount';
   if (message.includes('already')) return 'alreadyDecided';
   if (message.includes('say why')) return 'noReason';
   return 'unknown';

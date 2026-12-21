@@ -39,8 +39,9 @@ values
    750, '01010073990', '027097062001', 'parsed', 'unmatched', null, null, null, null),
   ('fc250920-0000-4000-8000-000000000002', 't251', 'w2', 'incoming', '01025846123', 'raw two', now() - interval '1 hour', now() - interval '1 hour',
    750, '01010073991', '027097062002', 'parsed', 'unmatched', null, null, null, null),
+  -- no amount at all: the parser read nothing out of this one
   ('fc250920-0000-4000-8000-000000000003', 't251', 'w3', 'incoming', '01025846123', 'raw three', now() - interval '2 hours', now() - interval '2 hours',
-   750, '01010073992', '027097062003', 'unparsed', 'unmatched', null, null, null, null),
+   null, '01010073992', '027097062003', 'unparsed', 'unmatched', null, null, null, null),
   ('fc250920-0000-4000-8000-000000000004', 't251', 'w4', 'incoming', '01025846123', 'raw four', now() - interval '3 hours', now() - interval '3 hours',
    750, '01010073993', '027097062004', 'parsed', 'dismissed', null, null,
    'fc250900-0000-4000-8000-000000000001', 'not ours'),
@@ -137,6 +138,10 @@ select t_assert(
      with ordinality as e(row_json, ord)
     where row_json ->> 'id' = 'fc250910-0000-4000-8000-000000000002'),
   'the order placed closest to the message comes first');
+-- a message with no amount has nothing to be a candidate for, because a
+-- candidate is an order of the same amount. 0270 agrees from the other side: a
+-- person may still attach this message, but only by saying what the transfer was
+-- for, so the amount is never taken from the order.
 select t_assert(
   jsonb_array_length(
     admin_wallet_order_candidates('fc250920-0000-4000-8000-000000000003', 20) -> 'rows') = 0,

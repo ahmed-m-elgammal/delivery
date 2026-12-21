@@ -66,6 +66,8 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.failure.noReason': 'Write why it is dismissed.',
   'admin.wallet.failure.notDismissed': 'That message is not dismissed, so there is nothing to put back.',
   'admin.wallet.failure.noPhone': 'That order has no phone number, so the text cannot be sent.',
+  'admin.wallet.failure.noAmount':
+    'That message has no amount we could read. Say what the transfer was for and try again.',
   'admin.wallet.failure.unknown': 'That did not work. Try again.',
   'admin.wallet.cap.failedTitle': 'The limits could not be read',
   'admin.wallet.cap.failed':
@@ -77,7 +79,10 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.attach.suggestedNone':
     'No open order is for {amount}. Search by the order code, the customer name or the phone below.',
   'admin.wallet.attach.suggestedNoAmount':
-    'This message carries no amount, so there is nothing to match it to. Search by the order code, the customer name or the phone below.',
+    'This message carries no amount we could read, so there is nothing to match it to. Say what the transfer was for, then find the order by its code, the customer name or the phone below.',
+  'admin.wallet.attach.amountLabel': 'What was the transfer for?',
+  'admin.wallet.attach.amountHint':
+    'In pounds, and it has to be the order total: the server refuses to settle an order for any other amount.',
   'admin.wallet.dismiss.reversible':
     'The customer is not told. If this was their payment, the money is in the wallet and no order has it.',
   'admin.wallet.sends.title': 'Confirmations that did not send',

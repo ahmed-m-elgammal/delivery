@@ -135,6 +135,16 @@ test('when no order is for the amount, the sheet says which amount', () => {
   assert.match(text, /No open order is for 7\.50 EGP/);
 });
 
+test('a message the parser could not read asks what the transfer was for', () => {
+  const text = view({ attaching: message({ amountPiasters: null, reference: null }), matches: [] });
+  assert.match(text, /What was the transfer for\?/);
+  assert.match(text, /Say what the transfer was for/);
+  assert.match(
+    view({ attaching: message({ amountPiasters: null, reference: null }), matches: [] }, 'ar'),
+    /التحويل كان بمبلغ كام/,
+  );
+});
+
 test('a confirmation that gave up is on the screen with a way to send it again', () => {
   const send = {
     id: 's1',
@@ -180,7 +190,8 @@ test('a send row the server sent badly is dropped, not shown half empty', () => 
 test('the new refusals read as their own sentences, not as a generic failure', () => {
   assert.equal(walletFailureFor({ message: 'this message is not dismissed' }), 'notDismissed');
   assert.equal(walletFailureFor({ message: 'this send has no phone number on the order' }), 'noPhone');
-  for (const failure of ['notDismissed', 'noPhone']) {
+  assert.equal(walletFailureFor({ message: 'this message has no amount the parser could read' }), 'noAmount');
+  for (const failure of ['notDismissed', 'noPhone', 'noAmount']) {
     assert.ok(enWallet[`admin.wallet.failure.${failure}`], `en ${failure}`);
     assert.ok(arWallet[`admin.wallet.failure.${failure}`], `ar ${failure}`);
   }

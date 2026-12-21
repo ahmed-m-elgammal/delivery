@@ -67,10 +67,20 @@ export function createWalletRepository(client: SupabaseClient) {
       if (error) throw new Error(walletFailureFor(error));
       return parseOrderMatches(data);
     },
-    async attach(messageId: string, orderId: string): Promise<void> {
+    /**
+     * `amountPiasters` is what the admin says the transfer was for, and it is
+     * only needed when the parser read no amount: 0270 refuses to settle an
+     * order at its own total from a message nobody could read.
+     */
+    async attach(
+      messageId: string,
+      orderId: string,
+      amountPiasters: number | null = null,
+    ): Promise<void> {
       const { error } = await client.rpc('admin_attach_wallet_message', {
         p_message_id: messageId,
         p_order_id: orderId,
+        p_amount: amountPiasters,
       });
       if (error) throw new Error(walletFailureFor(error));
     },
