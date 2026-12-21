@@ -80,7 +80,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git status --porcelain | awk '{print $2}' > /tmp/changed.txt
+          git status --porcelain -uall | awk '{print $2}' > /tmp/changed.txt
           grep -E '/test/goldens/.*\.png$' /tmp/changed.txt > /tmp/goldens.txt || true
           grep -vE '/test/goldens/.*\.png$' /tmp/changed.txt > /tmp/other.txt || true
           if [ -s /tmp/other.txt ]; then
