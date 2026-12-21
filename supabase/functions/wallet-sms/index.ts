@@ -1,7 +1,7 @@
 // wallet-sms: one "your money arrived, your order is paid" message to the
 // customer, and nothing to the shops.
 //
-// The database queues the row the moment a payment is confirmed (0243) and the
+// The database queues the row the moment a payment is confirmed (0244) and the
 // sweep calls this function with {"sms_id"}. Everything here is guarded the way
 // send-push is: a missing secret answers an error the sweep leaves pending, and
 // a row that is not pending is skipped, so a repeated call never texts twice.

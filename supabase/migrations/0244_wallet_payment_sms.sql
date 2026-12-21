@@ -1,4 +1,4 @@
--- 0243: one SMS to the customer when their money lands, and nothing to the shops.
+-- 0244: one SMS to the customer when their money lands, and nothing to the shops.
 --
 -- Ali's correction, 21 Dec 2026, in his words: the SMS "is just to let the
 -- customer that his money arrived to me and your order you made is paid.
@@ -75,7 +75,7 @@ create trigger wallet_payment_claims_queue_sms
   for each row execute function queue_wallet_payment_sms();
 
 -- Hand the due messages to the function, guarded like every other dispatcher
--- here (0047, 0242): no URL, no pg_net or a failed call leaves the row pending
+-- here (0047, 0243): no URL, no pg_net or a failed call leaves the row pending
 -- and never raises, because a phone that cannot text must not undo a payment.
 create or replace function sweep_wallet_payment_sms()
 returns jsonb

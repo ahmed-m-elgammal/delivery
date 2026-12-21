@@ -8,7 +8,7 @@ settlement file and no callback from the wallet.
 
 This document is the contract for the customer screen. It is written so the
 screen can be built without reading the SQL. Everything below is implemented and
-tested server-side (migrations 0236 to 0243).
+tested server-side (migrations 0237 to 0244).
 
 ## What the screen does, in Ali's order
 
@@ -73,7 +73,7 @@ the `waiting` state with its `expiresAt` on screen.
 The deadline is set by the first call and is never extended by a re-check, so a
 screen that polls for ten minutes cannot hold an order open past the wait Ali
 set (`wallet_payment_wait_min`, default 15 minutes). When it runs out, the sweep
-(0242) cancels the order the same way a customer cancellation is recorded, and
+(0243) cancels the order the same way a customer cancellation is recorded, and
 the next call answers `expired`.
 
 ## What the order does while it waits

@@ -1,4 +1,4 @@
--- 0238: the four calls the wallet work needs from the server - one for the
+-- 0239: the four calls the wallet work needs from the server - one for the
 -- checkout field that does not exist yet, three for the admin screen.
 --
 -- declare_wallet_payment is the field Ali's checkout will show once he opens

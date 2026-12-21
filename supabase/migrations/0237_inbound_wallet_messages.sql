@@ -1,4 +1,4 @@
--- 0236: every message the wallet phone receives, kept verbatim.
+-- 0237: every message the wallet phone receives, kept verbatim.
 --
 -- Why this exists. A customer pays a Vodafone Cash wallet, the wallet texts the
 -- shop's phone, and that text is the only proof the money arrived: there is no

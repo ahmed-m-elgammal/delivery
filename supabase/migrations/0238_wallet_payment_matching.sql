@@ -1,9 +1,9 @@
--- 0237: what a customer says they paid with, and the decision that a message
--- in 0236 is the payment for one order.
+-- 0238: what a customer says they paid with, and the decision that a message
+-- in 0237 is the payment for one order.
 --
 -- Two tables of truth, kept apart on purpose.
 --
--- inbound_wallet_messages (0236) is what the money did: the wallet texted us,
+-- inbound_wallet_messages (0237) is what the money did: the wallet texted us,
 -- and the text says how much, from which number, with which transaction number
 -- and what the balance became. It is evidence.
 --
@@ -86,7 +86,7 @@ alter table wallet_payment_claims enable row level security;
 create policy wallet_payment_claims_read on wallet_payment_claims
   for select using (
     is_admin() or exists (select 1 from orders o where o.id = order_id and o.customer_id = (select auth.uid())));
--- No client writes it: the claim is written by declare_wallet_payment (0238)
+-- No client writes it: the claim is written by declare_wallet_payment (0239)
 -- and confirmed by the matcher above, both of which run with the service role.
 
 grant select on wallet_payment_claims to anon, authenticated, service_role;
@@ -126,7 +126,7 @@ $$;
 
 -- One message in, one decision out. Called by the wallet-webhook function right
 -- after it stores a message, and by the admin screen's attach when a person
--- decides by hand (that path is 0238).
+-- decides by hand (that path is 0239).
 --
 -- Answers with the outcome rather than raising, because the caller is a webhook
 -- that has already accepted the message: a matching problem must leave the row

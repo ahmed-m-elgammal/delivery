@@ -1,4 +1,4 @@
--- 0241: the customer's side of a Vodafone Cash payment, as Ali described it on
+-- 0242: the customer's side of a Vodafone Cash payment, as Ali described it on
 -- 21 Dec 2026, in his order: pick the method, read the USSD string, pay, type
 -- the transaction code from the message, and the order is paid.
 --
@@ -9,7 +9,7 @@
 --   order status for that on purpose - the order status is a part's status, and
 --   changing the flow would rewrite place_order and every screen that reads a
 --   step. The wait is the claim below (status 'declared' until it is proven,
---   with an expiry - the same 'declared' 0237 already uses for a claim that is
+--   with an expiry - the same 'declared' 0238 already uses for a claim that is
 --   not money yet), and
 --   the part cannot move off 'placed' while a claim is awaiting: the vendor
 --   cannot accept, cook or dispatch an order nobody has paid for.
@@ -24,7 +24,7 @@
 --   It is matched against a message we already hold, the amount has to equal
 --   the order total exactly - the 1 EGP service fee is charged to the sender,
 --   so no fee arithmetic belongs anywhere near this - and a message that has
---   already paid an order can never pay a second one (0236's trigger and the
+--   already paid an order can never pay a second one (0237's trigger and the
 --   unique index on wallet_payment_claims.inbound_message_id).
 --
 --   Re-checking is free. submit_wallet_payment is the one call the screen makes:
@@ -43,7 +43,7 @@
 --
 -- The timeout is Ali's to set: how long an unpaid order waits is a business
 -- number, so it is a setting with a default and no opinion attached. The sweep
--- that acts on it is 0242.
+-- that acts on it is 0243.
 
 insert into settings (key, value, description) values
   ('wallet_payment_wait_min', '15', 'Minutes a Vodafone Cash order waits for its payment before it cancels'),
@@ -109,7 +109,7 @@ create trigger order_parts_hold_while_paying
 --   waiting   no message with that code has arrived yet; ask again shortly
 --   used      that code already paid another order, or was dismissed
 --   mismatch  the code is ours but the amount is not this order's total
---   queued    a message arrived and a person has to look at it (0237's locks)
+--   queued    a message arrived and a person has to look at it (0238's locks)
 --   expired   the wait ran out; the order is cancelled
 create or replace function submit_wallet_payment(p_order_id uuid, p_code text, p_price bigint)
 returns jsonb

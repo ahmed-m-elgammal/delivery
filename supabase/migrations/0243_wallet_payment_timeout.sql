@@ -1,7 +1,7 @@
--- 0242: an unpaid wallet order does not wait forever.
+-- 0243: an unpaid wallet order does not wait forever.
 --
 -- Ali's number, not ours: how long an order waits for its Vodafone Cash payment
--- is wallet_payment_wait_min (0241), and this file only acts on it. When the
+-- is wallet_payment_wait_min (0242), and this file only acts on it. When the
 -- wait runs out the claim expires and the order is cancelled the same way a
 -- customer's own cancel is recorded (0036): one 'cancelled' event per part that
 -- is still moving, the lines marked cancelled, and orders.cancelled_at set -
