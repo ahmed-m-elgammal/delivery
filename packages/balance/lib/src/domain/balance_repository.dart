@@ -7,9 +7,11 @@ abstract class BalanceRepository {
   /// The balance and its rows, newest first.
   Future<BalanceStatement> fetch();
 
-  /// Ask for [amountPiasters] to be sent to [number]. Answers the statement
-  /// after the request, so the screen redraws from the answer alone.
-  Future<BalanceStatement> requestWithdrawal({
+  /// Ask for [amountPiasters] to be sent to [number]. Answers what the request
+  /// itself said, never a second read: the money has left the balance by the
+  /// time this returns, and a re-read that fails must not look like a failure
+  /// to send.
+  Future<WithdrawalRequested> requestWithdrawal({
     required int amountPiasters,
     required String number,
   });

@@ -3,6 +3,7 @@
 library;
 
 export 'src/data/supabase_balance_repository.dart';
+export 'src/domain/balance_failure.dart';
 export 'src/domain/balance_repository.dart';
 export 'src/domain/balance_statement.dart';
 export 'src/presentation/balance_screen.dart';

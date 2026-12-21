@@ -905,6 +905,36 @@ abstract class CartLocalizations {
   /// **'That checkout couldn\'t be sent. Place the order again.'**
   String get orderErrorInvalidIdempotencyKey;
 
+  /// No description provided for @orderErrorBalanceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance does not cover this order'**
+  String get orderErrorBalanceShort;
+
+  /// No description provided for @orderErrorBalanceWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'This order is waiting for a wallet payment'**
+  String get orderErrorBalanceWaiting;
+
+  /// No description provided for @orderErrorAlreadySettled.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has already been paid'**
+  String get orderErrorAlreadySettled;
+
+  /// No description provided for @orderErrorAlreadyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was cancelled'**
+  String get orderErrorAlreadyCancelled;
+
+  /// No description provided for @orderErrorBalanceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying from your balance is not available right now'**
+  String get orderErrorBalanceUnavailable;
+
   /// Checkout refusal place_order:pickup_one_vendor.
   ///
   /// In en, this message translates to:

@@ -29,5 +29,6 @@
   "entryAdminCredit": "Added by Marketak",
   "profileRowTitle": "My balance",
   "profileRowSubtitle": "{amount} to spend or take back",
-  "currencyLabel": "EGP"
+  "currencyLabel": "EGP",
+  "balanceStale": "This may be out of date. Pull down to refresh."
 }

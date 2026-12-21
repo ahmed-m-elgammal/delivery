@@ -116,6 +116,12 @@ abstract class NotificationsLocalizations {
   /// **'Money added to your balance'**
   String get pushStatusWalletCredit;
 
+  /// No description provided for @pushStatusWalletReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request could not be sent. The money is back in your balance.'**
+  String get pushStatusWalletReturned;
+
   /// Push body when the order is placed.
   ///
   /// In en, this message translates to:

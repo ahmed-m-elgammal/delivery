@@ -240,7 +240,7 @@ Widget _tracking() => PushPromptHost(
 /// order for the rider home to open, whatever side the app was showing; a
 /// customer push opens the tracking screen, as before.
 void _openFromPush(PushMessage message) {
-  if (message.isWalletCredit) {
+  if (message.isWalletCredit || message.isWalletRefundReturned) {
     // money landed in his balance: the screen opens with the way back out to
     // his Vodafone Cash at the top, which is the whole point of telling him
     _navigatorKey.currentState?.push(

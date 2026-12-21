@@ -112,4 +112,7 @@ class BalanceLocalizationsEn extends BalanceLocalizations {
 
   @override
   String get currencyLabel => 'EGP';
+
+  @override
+  String get balanceStale => 'This may be out of date. Pull down to refresh.';
 }

@@ -1,3 +1,4 @@
+import '../domain/balance_failure.dart';
 import '../domain/balance_repository.dart';
 import '../domain/balance_statement.dart';
 
@@ -19,13 +20,23 @@ class InMemoryBalanceRepository implements BalanceRepository {
   WithdrawalFailure? failNext;
 
   @override
-  Future<BalanceStatement> fetch() async => _statement();
+  Future<BalanceStatement> fetch() async {
+    if (failReads) throw const BalanceFailure(WithdrawalFailure.failed);
+    return _statement();
+  }
+
+  /// The amount and number the last request carried, so a test can assert what
+  /// the sheet actually parsed out of what was typed.
+  int? lastAmountPiasters;
+  String? lastNumber;
 
   @override
-  Future<BalanceStatement> requestWithdrawal({
+  Future<WithdrawalRequested> requestWithdrawal({
     required int amountPiasters,
     required String number,
   }) async {
+    lastAmountPiasters = amountPiasters;
+    lastNumber = number;
     final failure = failNext;
     failNext = null;
     if (failure != null) throw BalanceFailure(failure);
@@ -56,22 +67,28 @@ class InMemoryBalanceRepository implements BalanceRepository {
         amountPiasters: -amountPiasters,
       ),
     );
-    return _statement();
+    return WithdrawalRequested(
+      id: id,
+      amountPiasters: amountPiasters,
+      destination: number,
+      requestedAt: at,
+      balancePiasters: balancePiasters,
+    );
   }
+
+  /// Set to make the next read fail, so a test can prove that a request which
+  /// landed is not reported as a failure because the re-read did not.
+  bool failReads = false;
 
   @override
   Future<int> balance() async => balancePiasters;
 
   @override
-  Future<List<BalanceWithdrawal>> withdrawals() async => [..._withdrawals];
+  Future<List<BalanceWithdrawal>> withdrawals() async {
+    if (failReads) throw const BalanceFailure(WithdrawalFailure.failed);
+    return [..._withdrawals];
+  }
 
   BalanceStatement _statement() =>
       BalanceStatement(balancePiasters: balancePiasters, rows: [..._rows]);
-}
-
-/// A refusal from the balance seam, carrying the code the screen renders.
-class BalanceFailure implements Exception {
-  const BalanceFailure(this.reason);
-
-  final WithdrawalFailure reason;
 }

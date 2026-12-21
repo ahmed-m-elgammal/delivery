@@ -29,6 +29,7 @@ export const BALANCE_TITLE_KEY = "push_title_balance";
  */
 const OTHER_KEYS: Record<string, string> = {
   "wallet.credit_landed": "push_status_wallet_credit",
+  "wallet.refund_returned": "push_status_wallet_returned",
 };
 
 export function titleKey(textKey: string | null): string {

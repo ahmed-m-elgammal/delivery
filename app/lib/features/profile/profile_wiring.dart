@@ -106,7 +106,7 @@ Widget profileTab({
   /// seam and the door: a screen test that does not care about money gets the
   /// profile it had before.
   BalanceRepository? balance,
-  VoidCallback? openBalance,
+  Future<void> Function()? openBalance,
   required Future<bool?> Function() openProfileEditor,
   required VoidCallback openTerms,
   required VoidCallback openPrivacy,

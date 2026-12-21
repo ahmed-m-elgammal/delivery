@@ -14,7 +14,11 @@ class BalanceRow extends StatefulWidget {
   const BalanceRow({required this.repository, required this.onOpen, super.key});
 
   final BalanceRepository repository;
-  final VoidCallback onOpen;
+
+  /// Opens the balance screen. It answers when that screen closes, so the row
+  /// can re-read: money spent or asked for there must not still be on the row
+  /// behind it.
+  final Future<void> Function() onOpen;
 
   @override
   State<BalanceRow> createState() => _BalanceRowState();
@@ -56,7 +60,10 @@ class _BalanceRowState extends State<BalanceRow> {
                   '${AppNumberFormat.egpFromPiasters(statement.balancePiasters, language)} ${l10n.currencyLabel}',
                 ),
           trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: widget.onOpen,
+          onTap: () async {
+            await widget.onOpen();
+            await _viewModel.load();
+          },
         );
       },
     );

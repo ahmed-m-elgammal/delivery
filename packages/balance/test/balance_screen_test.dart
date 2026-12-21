@@ -96,6 +96,72 @@ void main() {
     expect(find.text('That is not a wallet number'), findsWidgets);
   });
 
+  testWidgets('an amount typed in Arabic digits is the number he typed', (
+    tester,
+  ) async {
+    final repository = fixture();
+    await tester.pumpWidget(
+      wrap(BalanceScreen(repository: repository), const Locale('ar')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حوّلها على فودافون كاش'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(AppTextField).first, '٤٥');
+    await tester.enterText(find.byType(AppTextField).last, '01012345678');
+    await tester.tap(find.text('ابعت الطلب'));
+    await tester.pumpAndSettle();
+    expect(repository.lastAmountPiasters, 4500);
+  });
+
+  testWidgets('a pasted 1,000 is a thousand, not one', (tester) async {
+    final repository = fixture();
+    await tester.pumpWidget(
+      wrap(BalanceScreen(repository: repository), const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send it to my Vodafone Cash'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(AppTextField).first, '1,000');
+    await tester.enterText(find.byType(AppTextField).last, '01012345678');
+    await tester.tap(find.text('Send the request'));
+    await tester.pumpAndSettle();
+    expect(repository.lastAmountPiasters, 100000);
+  });
+
+  testWidgets('the refusal names the one thing that is wrong', (tester) async {
+    final repository = fixture()..failNext = WithdrawalFailure.badNumber;
+    await tester.pumpWidget(
+      wrap(BalanceScreen(repository: repository), const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send it to my Vodafone Cash'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(AppTextField).last, '01012345678');
+    await tester.tap(find.text('Send the request'));
+    await tester.pumpAndSettle();
+    expect(find.text('That is not a wallet number'), findsWidgets);
+  });
+
+  testWidgets('a request that landed is not called a failure when the re-read '
+      'fails', (tester) async {
+    final repository = fixture();
+    await tester.pumpWidget(
+      wrap(BalanceScreen(repository: repository), const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send it to my Vodafone Cash'));
+    await tester.pumpAndSettle();
+    repository.failReads = true;
+    await tester.enterText(find.byType(AppTextField).last, '01012345678');
+    await tester.tap(find.text('Send the request'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your request is on its way'), findsOneWidget);
+    expect(
+      find.text('This may be out of date. Pull down to refresh.'),
+      findsOneWidget,
+    );
+  });
+
   for (final locale in const [Locale('en'), Locale('ar')]) {
     testWidgets('frame ${locale.languageCode}', (tester) async {
       tester.view.physicalSize = const Size(430, 932);

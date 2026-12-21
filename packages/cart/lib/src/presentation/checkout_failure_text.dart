@@ -48,6 +48,14 @@ String checkoutFailureText(
     'place_order:note_too_long' => l10n.orderErrorNoteTooLong,
     'place_order:invalid_idempotency_key' => l10n.orderErrorInvalidIdempotencyKey,
     'place_order:pickup_one_vendor' => l10n.orderErrorPickupOneVendor,
+    // paying from the balance (0286): each refusal gets its own line, because
+    // "couldn't place your order" tells him nothing he can act on
+    'place_order:balance_short' => l10n.orderErrorBalanceShort,
+    'place_order:balance_waiting_for_wallet' => l10n.orderErrorBalanceWaiting,
+    'place_order:already_settled' => l10n.orderErrorAlreadySettled,
+    'place_order:already_paid' => l10n.orderErrorAlreadySettled,
+    'place_order:already_cancelled' => l10n.orderErrorAlreadyCancelled,
+    'place_order_from_balance:unavailable' => l10n.orderErrorBalanceUnavailable,
     'place_order:promo_already_used' => l10n.promoErrorAlreadyUsed,
     'place_order:promo_not_found' => l10n.promoErrorNotFound,
     'place_order:promo_exhausted' => l10n.promoErrorExhausted,

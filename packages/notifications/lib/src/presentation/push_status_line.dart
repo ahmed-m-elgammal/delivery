@@ -28,6 +28,7 @@ String pushStatusLine(NotificationsLocalizations l10n, String statusCode) =>
 String pushLine(NotificationsLocalizations l10n, PushMessage message) =>
     switch (message.type) {
       PushMessage.walletCreditType => l10n.pushStatusWalletCredit,
+      PushMessage.walletRefundReturnedType => l10n.pushStatusWalletReturned,
       PushMessage.riderSecondBagType => l10n.pushStatusRiderSecondBag,
       PushMessage.riderAssignedType => l10n.pushStatusRiderAssigned,
       PushMessage.riderReadyType => l10n.pushStatusRiderReady,
