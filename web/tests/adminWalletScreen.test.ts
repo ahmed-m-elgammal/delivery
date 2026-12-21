@@ -12,7 +12,7 @@ const { createElement } = await import('react');
 const { WalletView } = await import(
   '../src/features/admin-wallet/presentation/components/WalletView.tsx'
 );
-const { parseLedgerPage, parseSends, walletFailureFor } = await import(
+const { parseLedgerPage, parseSends, walletFailureFor, walletRefusalFor } = await import(
   '../src/features/admin-wallet/domain/wallet.ts'
 );
 const { arWallet } = await import('../src/i18n/ar-wallet.ts');
@@ -63,6 +63,7 @@ function state(over: Partial<State> = {}): State {
     outcome: null,
     setOutcome: () => {},
     failure: null,
+    failureDetail: null,
     failureFrom: null,
     busy: false,
     reload: () => {},
@@ -187,11 +188,79 @@ test('a send row the server sent badly is dropped, not shown half empty', () => 
   assert.deepEqual(parseSends({ rows: [] }), []);
 });
 
+test('a transfer that was paid back is not reported as an order that is already paid', () => {
+  // the server's sentence, with the date it names
+  const refusal = walletRefusalFor({
+    message:
+      'this transfer was already paid back to the customer on 21 Dec 2026, so it cannot pay an order',
+  });
+  assert.equal(refusal.key, 'paidBack');
+  assert.equal(refusal.detail, '21 Dec 2026');
+  // the general phrase sits inside the specific one: the specific one wins
+  assert.notEqual(
+    walletRefusalFor({ message: 'this transfer was already paid back to the customer' }).key,
+    'orderPaid',
+  );
+  assert.equal(walletFailureFor({ message: 'this order is already paid' }), 'orderPaid');
+});
+
+test('a refusal that names no date still reads as a refund, without a blank', () => {
+  const refusal = walletRefusalFor({ message: 'this transfer was already paid back to the customer' });
+  assert.equal(refusal.key, 'paidBack');
+  assert.equal(refusal.detail, null);
+});
+
+test('the other refusals the attach path can produce have their own arms', () => {
+  assert.equal(walletFailureFor({ message: 'this order has already been settled' }), 'settled');
+  assert.equal(
+    walletFailureFor({
+      message: 'this order was cancelled: this payment is a refund to arrange, not a payment for it',
+    }),
+    'orderCancelled',
+  );
+  assert.equal(
+    walletFailureFor({ message: 'this message is for 750 piasters and the order is 900' }),
+    'amountDiffers',
+  );
+});
+
+test('the screen shows the refusal with the date in it', () => {
+  const text = view({
+    rows: [],
+    failure: 'paidBack',
+    failureDetail: '21 Dec 2026',
+    failureFrom: 'attach',
+  });
+  assert.match(text, /paid back to the customer’s balance on 21 Dec 2026/);
+  assert.match(text, /cannot pay an order/);
+  const arabic = view(
+    { rows: [], failure: 'paidBack', failureDetail: '21 Dec 2026', failureFrom: 'attach' },
+    'ar',
+  );
+  assert.match(arabic, /21 Dec 2026/);
+  assert.match(arabic, /مينفعش يدفع طلب/);
+});
+
+test('a paid-back refusal with no date does not print an empty hole', () => {
+  const text = view({ rows: [], failure: 'paidBack', failureDetail: null, failureFrom: 'attach' });
+  assert.match(text, /paid back to the customer’s balance, so it cannot pay an order/);
+  assert.doesNotMatch(text, /on ,/);
+});
+
 test('the new refusals read as their own sentences, not as a generic failure', () => {
   assert.equal(walletFailureFor({ message: 'this message is not dismissed' }), 'notDismissed');
   assert.equal(walletFailureFor({ message: 'this send has no phone number on the order' }), 'noPhone');
   assert.equal(walletFailureFor({ message: 'this message has no amount the parser could read' }), 'noAmount');
-  for (const failure of ['notDismissed', 'noPhone', 'noAmount']) {
+  for (const failure of [
+    'notDismissed',
+    'noPhone',
+    'noAmount',
+    'paidBack',
+    'paidBackNoDate',
+    'settled',
+    'orderCancelled',
+    'amountDiffers',
+  ]) {
     assert.ok(enWallet[`admin.wallet.failure.${failure}`], `en ${failure}`);
     assert.ok(arWallet[`admin.wallet.failure.${failure}`], `ar ${failure}`);
   }

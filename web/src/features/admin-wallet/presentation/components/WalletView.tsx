@@ -41,6 +41,17 @@ export function WalletView({ state }: { state: AdminWalletState }) {
     return at === null ? t('admin.wallet.none') : formatClock(at, locale);
   };
   const undecided = (m: InboundMessage) => m.outcome === 'waiting' || m.outcome === 'unmatched';
+
+  /**
+   * The refusal, in the words that say what actually happened. "Paid back" is
+   * the one refusal that names a date, and the date is the thing that tells Ali
+   * which transfer it was, so it goes into the sentence; a refusal that names no
+   * date gets the sentence without one rather than a blank.
+   */
+  const refusalLine = (key: string | null, detail: string | null) => {
+    if (key === 'paidBack' && detail === null) return t('admin.wallet.failure.paidBackNoDate');
+    return t(`admin.wallet.failure.${key ?? 'unknown'}`, { date: detail ?? '' });
+  };
   // one source for "is there another page": the page on screen against the
   // count the server sent, not a third field that could disagree with both
   const hasMore = state.rows.length < state.total;
@@ -77,7 +88,7 @@ export function WalletView({ state }: { state: AdminWalletState }) {
   if (state.status === 'error') {
     return (
       <div className={layout.page}>
-        <Callout tone="danger">{t(`admin.wallet.failure.${state.failure ?? 'unknown'}`)}</Callout>
+        <Callout tone="danger">{refusalLine(state.failure, state.failureDetail)}</Callout>
         <Button variant="secondary" onClick={state.reload}>
           {t('common.retry')}
         </Button>
@@ -90,7 +101,7 @@ export function WalletView({ state }: { state: AdminWalletState }) {
       <WalletCapStrip state={state} />
 
       {state.failure && state.failureFrom !== 'load' ? (
-        <Callout tone="danger">{t(`admin.wallet.failure.${state.failure}`)}</Callout>
+        <Callout tone="danger">{refusalLine(state.failure, state.failureDetail)}</Callout>
       ) : null}
 
       {filter}

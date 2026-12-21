@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabaseClient } from '@/lib/supabase';
 import { createWalletRepository, LEDGER_PAGE } from '../data/supabase-wallet-repository';
+import { refusalOf } from '../domain/wallet';
 import type {
   CheckoutCap,
   FailedSend,
@@ -28,6 +29,8 @@ export interface AdminWalletState {
   outcome: WalletOutcome | null;
   setOutcome: (outcome: WalletOutcome | null) => void;
   failure: WalletFailure | null;
+  /** the date the server named in the refusal, when it named one */
+  failureDetail: string | null;
   failureFrom: WalletFailureFrom | null;
   busy: boolean;
   reload: () => void;
@@ -67,6 +70,7 @@ export function useAdminWallet(): AdminWalletState {
   const [sendsFailed, setSendsFailed] = useState(false);
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
   const [failure, setFailure] = useState<WalletFailure | null>(null);
+  const [failureDetail, setFailureDetail] = useState<string | null>(null);
   const [failureFrom, setFailureFrom] = useState<WalletFailureFrom | null>(null);
   const [busy, setBusy] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -78,6 +82,7 @@ export function useAdminWallet(): AdminWalletState {
   const load = useCallback(async (which: WalletOutcome | null) => {
     setStatus('loading');
     setFailure(null);
+    setFailureDetail(null);
     setFailureFrom(null);
     try {
       const repository = createWalletRepository(requireClient());
@@ -94,7 +99,9 @@ export function useAdminWallet(): AdminWalletState {
       setSendsFailed(failed === null);
       setStatus('ready');
     } catch (error) {
-      setFailure((error as Error).message as WalletFailure);
+      const refusal = refusalOf(error);
+    setFailure(refusal.key);
+    setFailureDetail(refusal.detail);
       setFailureFrom('load');
       setStatus('error');
     }
@@ -114,6 +121,7 @@ export function useAdminWallet(): AdminWalletState {
   const loadMore = useCallback(async () => {
     setLoadingMore(true);
     setFailure(null);
+    setFailureDetail(null);
     try {
       const repository = createWalletRepository(requireClient());
       const page = await repository.list(outcome, rows.length);
@@ -123,7 +131,9 @@ export function useAdminWallet(): AdminWalletState {
       });
       setTotal(page.total);
     } catch (error) {
-      setFailure((error as Error).message as WalletFailure);
+      const refusal = refusalOf(error);
+    setFailure(refusal.key);
+    setFailureDetail(refusal.detail);
       setFailureFrom('load');
     } finally {
       setLoadingMore(false);
@@ -133,11 +143,14 @@ export function useAdminWallet(): AdminWalletState {
   const findOrders = useCallback(async (query: string) => {
     setBusy(true);
     setFailure(null);
+    setFailureDetail(null);
     try {
       const repository = createWalletRepository(requireClient());
       setMatches(await repository.findOrders(query));
     } catch (error) {
-      setFailure((error as Error).message as WalletFailure);
+      const refusal = refusalOf(error);
+    setFailure(refusal.key);
+    setFailureDetail(refusal.detail);
       setFailureFrom('search');
     } finally {
       setBusy(false);
@@ -149,12 +162,15 @@ export function useAdminWallet(): AdminWalletState {
     setAttaching(message);
     setMatches([]);
     setFailure(null);
+    setFailureDetail(null);
     setBusy(true);
     try {
       const repository = createWalletRepository(requireClient());
       setMatches(await repository.candidates(message.id));
     } catch (error) {
-      setFailure((error as Error).message as WalletFailure);
+      const refusal = refusalOf(error);
+    setFailure(refusal.key);
+    setFailureDetail(refusal.detail);
       setFailureFrom('search');
     } finally {
       setBusy(false);
@@ -165,6 +181,7 @@ export function useAdminWallet(): AdminWalletState {
     async (messageId: string, orderId: string, amountPiasters: number | null = null) => {
       setBusy(true);
       setFailure(null);
+    setFailureDetail(null);
       try {
         await createWalletRepository(requireClient()).attach(messageId, orderId, amountPiasters);
         setMatches([]);
@@ -172,7 +189,9 @@ export function useAdminWallet(): AdminWalletState {
         await load(outcome);
         return true;
       } catch (error) {
-        setFailure((error as Error).message as WalletFailure);
+        const refusal = refusalOf(error);
+    setFailure(refusal.key);
+    setFailureDetail(refusal.detail);
         setFailureFrom('attach');
         return false;
       } finally {
@@ -187,13 +206,16 @@ export function useAdminWallet(): AdminWalletState {
       if (!dismissing) return false;
       setBusy(true);
       setFailure(null);
+    setFailureDetail(null);
       try {
         await createWalletRepository(requireClient()).dismiss(dismissing.id, reason);
         setDismissing(null);
         await load(outcome);
         return true;
       } catch (error) {
-        setFailure((error as Error).message as WalletFailure);
+        const refusal = refusalOf(error);
+    setFailure(refusal.key);
+    setFailureDetail(refusal.detail);
         setFailureFrom('dismiss');
         return false;
       } finally {
@@ -207,12 +229,15 @@ export function useAdminWallet(): AdminWalletState {
     async (messageId: string) => {
       setBusy(true);
       setFailure(null);
+    setFailureDetail(null);
       try {
         await createWalletRepository(requireClient()).restore(messageId);
         await load(outcome);
         return true;
       } catch (error) {
-        setFailure((error as Error).message as WalletFailure);
+        const refusal = refusalOf(error);
+    setFailure(refusal.key);
+    setFailureDetail(refusal.detail);
         setFailureFrom('restore');
         return false;
       } finally {
@@ -225,6 +250,7 @@ export function useAdminWallet(): AdminWalletState {
   const retrySend = useCallback(async (id: string) => {
     setBusy(true);
     setFailure(null);
+    setFailureDetail(null);
     try {
       const repository = createWalletRepository(requireClient());
       await repository.retrySend(id);
@@ -232,7 +258,9 @@ export function useAdminWallet(): AdminWalletState {
       setSendsFailed(false);
       return true;
     } catch (error) {
-      setFailure((error as Error).message as WalletFailure);
+      const refusal = refusalOf(error);
+    setFailure(refusal.key);
+    setFailureDetail(refusal.detail);
       setFailureFrom('retry');
       return false;
     } finally {
@@ -251,6 +279,7 @@ export function useAdminWallet(): AdminWalletState {
     outcome,
     setOutcome,
     failure,
+    failureDetail,
     failureFrom,
     busy,
     reload,
@@ -267,6 +296,7 @@ export function useAdminWallet(): AdminWalletState {
     dismissing,
     openDismiss: (message) => {
       setFailure(null);
+    setFailureDetail(null);
       setDismissing(message);
     },
     closeDismiss: () => setDismissing(null),

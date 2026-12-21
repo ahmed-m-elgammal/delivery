@@ -68,6 +68,14 @@ export const arWallet: Record<string, string> = {
   'admin.wallet.failure.noPhone': 'الطلب ده ملهوش رقم تليفون، فالرسالة مش هتتبعت.',
   'admin.wallet.failure.noAmount': 'الرسالة دي ملهاش مبلغ مقروء. اكتب التحويل كان بمبلغ كام وجرّب تاني.',
   'admin.wallet.failure.unknown': 'مش اشتغل. جرّب تاني.',
+  'admin.wallet.failure.paidBack':
+    'التحويل ده اترجّع على رصيد العميل يوم {date}، فمينفعش يدفع طلب.',
+  'admin.wallet.failure.paidBackNoDate':
+    'التحويل ده اترجّع على رصيد العميل، فمينفعش يدفع طلب.',
+  'admin.wallet.failure.settled': 'الطلب ده اتسوّى خلاص، فالتحويل مينفعش يدفعه دلوقتي.',
+  'admin.wallet.failure.orderCancelled':
+    'الطلب ده اتلغى، فالتحويل ده استرداد لازم يتظبط، مش دفعة للطلب.',
+  'admin.wallet.failure.amountDiffers': 'التحويل بمبلغ مختلف عن الطلب، فمينفعش يدفعه.',
   'admin.wallet.cap.failedTitle': 'الحدود مش مقروءة',
   'admin.wallet.cap.failed':
     'ده مش معناه إن مفيش حد. الشاشة مش عارفة توصل للسيرفر عشان تجيب الأرقام دي، فاتأكد تاني قبل ما تعتمد عليها.',

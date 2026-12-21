@@ -4,7 +4,8 @@ import {
   parseLedgerPage,
   parseOrderMatches,
   parseSends,
-  walletFailureFor,
+  WalletRefusalError,
+  walletRefusalFor,
   type CheckoutCap,
   type FailedSend,
   type LedgerPage,
@@ -37,7 +38,7 @@ export function createWalletRepository(client: SupabaseClient) {
         p_template: null,
         p_offset: offset,
       });
-      if (error) throw new Error(walletFailureFor(error));
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
       return parseLedgerPage(data);
     },
     /** The same read checkout uses, with no amount: what is left in each wallet. */
@@ -55,7 +56,7 @@ export function createWalletRepository(client: SupabaseClient) {
         p_message_id: messageId,
         p_limit: 8,
       });
-      if (error) throw new Error(walletFailureFor(error));
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
       return parseOrderMatches(data);
     },
     /** A search by order code, customer name or phone, for the rest. */
@@ -64,7 +65,7 @@ export function createWalletRepository(client: SupabaseClient) {
         p_query: query || null,
         p_size: 10,
       });
-      if (error) throw new Error(walletFailureFor(error));
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
       return parseOrderMatches(data);
     },
     /**
@@ -82,21 +83,21 @@ export function createWalletRepository(client: SupabaseClient) {
         p_order_id: orderId,
         p_amount: amountPiasters,
       });
-      if (error) throw new Error(walletFailureFor(error));
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
     },
     async dismiss(messageId: string, reason: string): Promise<void> {
       const { error } = await client.rpc('admin_dismiss_wallet_message', {
         p_message_id: messageId,
         p_reason: reason,
       });
-      if (error) throw new Error(walletFailureFor(error));
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
     },
     /** Puts a message an admin dismissed by mistake back in the queue (0252). */
     async restore(messageId: string): Promise<void> {
       const { error } = await client.rpc('admin_restore_wallet_message', {
         p_message_id: messageId,
       });
-      if (error) throw new Error(walletFailureFor(error));
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
     },
     /**
      * The confirmation messages that gave up (0244). Read straight from the
@@ -110,13 +111,13 @@ export function createWalletRepository(client: SupabaseClient) {
         .eq('state', 'failed')
         .order('created_at', { ascending: false })
         .limit(50);
-      if (error) throw new Error(walletFailureFor(error));
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
       return parseSends(data);
     },
     /** Puts one of them back in the outbox and runs the sweep once (0252). */
     async retrySend(id: string): Promise<void> {
       const { error } = await client.rpc('admin_retry_wallet_sms', { p_id: id });
-      if (error) throw new Error(walletFailureFor(error));
+      if (error) throw new WalletRefusalError(walletRefusalFor(error));
     },
   };
 }

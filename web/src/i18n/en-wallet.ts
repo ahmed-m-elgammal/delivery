@@ -69,6 +69,16 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.failure.noAmount':
     'That message has no amount we could read. Say what the transfer was for and try again.',
   'admin.wallet.failure.unknown': 'That did not work. Try again.',
+  'admin.wallet.failure.paidBack':
+    'This transfer was already paid back to the customer’s balance on {date}, so it cannot pay an order.',
+  'admin.wallet.failure.paidBackNoDate':
+    'This transfer was already paid back to the customer’s balance, so it cannot pay an order.',
+  'admin.wallet.failure.settled':
+    'That order has already been settled, so a transfer cannot pay it now.',
+  'admin.wallet.failure.orderCancelled':
+    'That order was cancelled, so this transfer is a refund to arrange, not a payment for it.',
+  'admin.wallet.failure.amountDiffers':
+    'This transfer is for a different amount than the order, so it cannot pay it.',
   'admin.wallet.cap.failedTitle': 'The limits could not be read',
   'admin.wallet.cap.failed':
     'This is not the same as no limit. The screen could not reach the server for these numbers, so check again before you rely on them.',
