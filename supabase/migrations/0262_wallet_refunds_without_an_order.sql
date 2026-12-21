@@ -171,7 +171,7 @@ begin
   end if;
 
   return jsonb_build_object('rows', coalesce((
-    select jsonb_agg(row_json order by owed_at desc)
+    select jsonb_agg(row_json order by owed_at desc, coalesce(row_json ->> 'claimId', row_json ->> 'messageId') desc)
       from (
         select x.owed_at, x.row_json
           from (
@@ -216,7 +216,7 @@ begin
              where m.refund_owed_at is not null
           ) x
          where not coalesce(p_open_only, true) or x.refunded_at is null
-         order by x.owed_at desc
+         order by x.owed_at desc, coalesce(x.row_json ->> 'claimId', x.row_json ->> 'messageId') desc
          limit v_limit
       ) y), '[]'::jsonb));
 end $$;
@@ -293,7 +293,7 @@ begin
   select
     (select count(*) from filtered),
     coalesce((
-      select jsonb_agg(row_json order by at desc)
+      select jsonb_agg(row_json order by at desc, row_json ->> 'id' desc)
         from (
           select
             r.at,
@@ -331,7 +331,7 @@ begin
               'dismissedReason', r.dismissed_reason,
               'createdAt', r.created_at) as row_json
             from filtered r
-           order by r.at desc
+           order by r.at desc, r.id desc
            offset v_offset
            limit v_limit
         ) page
