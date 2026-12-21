@@ -160,9 +160,16 @@ select t_assert(
   (select status from inbound_wallet_messages
     where id = 'fc259600-0000-4000-8000-000000000002') = 'unmatched',
   'the message is stored and, because the webhook answer was lost, never decided');
+-- how many claims are already past their deadline is not this file's to know:
+-- earlier files leave declared claims behind, and the suite is one transaction.
+-- What this file proves is that the sweep expires those and not this one, which
+-- has ten minutes left.
+create temp table t259_stale on commit drop as
+  select count(*) as n from wallet_payment_claims
+   where status = 'declared' and expires_at <= now();
 select t_as_authenticated('fc259000-0000-4000-8000-000000000001');
-select t_assert((sweep_wallet_payments() ->> 'expired')::int = 0,
-  'the sweep has nothing to expire here');
+select t_assert((sweep_wallet_payments() ->> 'expired')::int = (select n from t259_stale),
+  'the sweep expires the claims already past their deadline, and not this one');
 reset role;
 select set_config('request.jwt.claims', '', true);
 select set_config('request.jwt.claim.sub', '', true);
