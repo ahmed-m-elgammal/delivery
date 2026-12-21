@@ -1,0 +1,117 @@
+name: DB apply a branch to the test project
+
+# Manual only, and the only workflow that applies a branch's migrations to the
+# marketak-test project. It exists for one situation: a branch whose end-to-end
+# proof needs tables and functions that only reach the test project after a
+# merge (the wallet flow, 0237 to 0247).
+#
+# The order is the point. The dump is the first thing that runs and the job stops
+# if it fails or comes back suspiciously small; the artifact is uploaded before a
+# single migration is applied, so a failed apply still leaves a file to restore
+# from. Then the branch's migrations, then the SQL suite against the project
+# itself, then the wallet flow, in one job with no partial states.
+#
+# What 6 Dec taught: an uncontrolled apply from a pull request changed the
+# database every other run depended on. This is the opposite shape - dispatched
+# by hand, one named branch from an allowlist, a dump first, and a concurrency
+# group shared with every other job on the project.
+#
+# The project ref is refused if it equals production's. Nothing here can reach
+# production.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'branch to apply (allowlisted; empty refuses)'
+        required: true
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: marketak-test
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BRANCH: ${{ inputs.branch }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+    steps:
+      - name: refuse an empty branch, an unknown branch, and production
+        run: |
+          set -euo pipefail
+          if [ -z "${BRANCH}" ]; then
+            echo 'no branch named: this job never runs by accident'
+            exit 1
+          fi
+          case "${BRANCH}" in
+            wallet-cash-payments) ;;
+            *) echo "refusing: ${BRANCH} is not on the allowlist (wallet-cash-payments)"; exit 1 ;;
+          esac
+          if [ -z "${SUPABASE_PROJECT_REF}" ] || [ -z "${SUPABASE_DB_PASSWORD}" ]; then
+            echo 'refusing: SUPABASE_PROJECT_REF and SUPABASE_DB_PASSWORD must both be set'
+            exit 1
+          fi
+          if [ -n "${SUPABASE_PROD_PROJECT_REF}" ] && [ "${SUPABASE_PROJECT_REF}" = "${SUPABASE_PROD_PROJECT_REF}" ]; then
+            echo 'refusing: SUPABASE_PROJECT_REF equals the production project ref'
+            exit 1
+          fi
+          echo "applying ${BRANCH} to the test project ${SUPABASE_PROJECT_REF}"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          # the immutability check reads each migration as it landed
+          fetch-depth: 0
+
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      # FIRST thing after the guard, and everything below depends on it.
+      - name: dump the test project before anything is applied
+        run: |
+          set -euo pipefail
+          export PGPASSWORD="${SUPABASE_DB_PASSWORD}"
+          CONN="$(source tools/supabase_conn.sh)"
+          echo "dumping $(printf '%s' "$CONN" | sed -e 's/ password=[^ ]*//')"
+          pg_dump "$CONN" --no-owner --no-privileges --format=custom --file=/tmp/test-before.dump
+          bytes="$(wc -c < /tmp/test-before.dump)"
+          echo "dump bytes: ${bytes}"
+          sha256sum /tmp/test-before.dump
+          # a dump with no tables in it is not a restore point
+          pg_restore --list /tmp/test-before.dump > /tmp/test-before.toc
+          tables="$(grep -c 'TABLE DATA' /tmp/test-before.toc || true)"
+          echo "tables with data in the dump: ${tables}"
+          if [ "${bytes}" -lt 200000 ] || [ "${tables}" -lt 20 ]; then
+            echo 'refusing to apply: the dump is too small to be this project'
+            exit 1
+          fi
+
+      - name: keep the dump
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-project-before-${{ inputs.branch }}
+          path: /tmp/test-before.dump
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: apply the branch's migrations to the test project
+        run: tools/apply_migrations_supabase.sh
+
+      - name: run the SQL suite against the project itself
+        run: tools/run_db_tests_supabase.sh
+
+      - name: dispatch the wallet flow on the same branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run wallet-e2e.yml --ref "${BRANCH}" --repo "${GITHUB_REPOSITORY}"
