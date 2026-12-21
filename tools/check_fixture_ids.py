@@ -26,9 +26,26 @@ The rule, and what it deliberately does not do:
     suite (012 and 013 reference 008's customer), but only 008 *inserts* it, so
     a claim stays one file's.
 
+The second rule, added 21 Dec 2026 for the same reason. Some columns are
+unique or consumed on use, so two files may not share their value either:
+
+  * inbound_wallet_messages (device_id, message_id) is the retry key 0237
+    declares unique. 242 and 260 both inserted ('dev', 'p1'); the project, one
+    transaction, rejected the second insert.
+  * a transfer reference is spent by the first file that declares it. 242 paid
+    an order with 027097061350, and 260's declaration of the same reference came
+    back used instead of paid. A reference is read from parsed_reference in an
+    inbound_wallet_messages insert and from the second argument of
+    submit_wallet_payment.
+
+Both are only a problem across files, so a file reusing its own value stays
+fine, and both are silent on a suite that is clean - the check is meant to fire
+on a new collision, not on the shape of an old file.
+
 Usage: tools/check_fixture_ids.py                check this repo's stream
        tools/check_fixture_ids.py --stream FILE  check a captured stream
-Exit 1 with one line per colliding id, all of them, not just the first.
+Exit 1 with one line per colliding id or shared value, all of them, not just
+the first.
 """
 import os
 import re
@@ -125,6 +142,69 @@ def claims(stream):
     return found
 
 
+PAIR_TABLE = "inbound_wallet_messages"
+SUBMIT = re.compile(r"submit_wallet_payment\s*\(", re.I)
+QUOTED = re.compile(r"'([^']*)'")
+DIGITS = re.compile(r"^\d{6,}$")
+
+
+def literals_of(t):
+    """The first string literal in an element, or None."""
+    hit = QUOTED.search(t)
+    return hit.group(1) if hit else None
+
+
+def shared_keys(stream):
+    """{kind: {value: {file: [line, ...]}}} for values only one file may use."""
+    found = {}
+    marks = [(m.start(), m.group(1)) for m in MARKER.finditer(stream)]
+    for n, (start, name) in enumerate(marks):
+        end = marks[n + 1][0] if n + 1 < len(marks) else len(stream)
+        body = strip_comments(stream[start:end])
+
+        def note(kind, value, line):
+            found.setdefault(kind, {}).setdefault(value, {}) \
+                 .setdefault(name, []).append(line)
+
+        for m in INSERT.finditer(body):
+            if m.group(1).lower() != PAIR_TABLE:
+                continue
+            cols = [c.strip().lower() for c in m.group(2).split(",")]
+            if "device_id" not in cols or "message_id" not in cols:
+                continue
+            stmt_end = body.find(";", m.end())
+            stmt = body[m.start():stmt_end if stmt_end != -1 else len(body)]
+            if re.search(r"\bon\s+conflict\b", stmt, re.I):
+                continue
+            di, mi = cols.index("device_id"), cols.index("message_id")
+            ri = cols.index("parsed_reference") if "parsed_reference" in cols else None
+            for tup in tuples_after(body, m.end()):
+                parts = elements(tup)
+                if max(di, mi) >= len(parts):
+                    continue
+                device, message = literals_of(parts[di]), literals_of(parts[mi])
+                if device is None or message is None:
+                    continue
+                line = body[:m.start()].count("\n") + 1
+                note("retry key", "(%s, %s)" % (device, message), line)
+                if ri is not None and ri < len(parts):
+                    ref = literals_of(parts[ri])
+                    if ref and DIGITS.match(ref):
+                        note("transfer reference", ref, line)
+
+        for m in SUBMIT.finditer(body):
+            close = body.find(")", m.end())
+            args = body[m.end():close if close != -1 else len(body)]
+            parts = elements(args)
+            if len(parts) < 2:
+                continue
+            ref = literals_of(parts[1])
+            if ref and DIGITS.match(ref):
+                note("transfer reference", ref,
+                     body[:m.start()].count("\n") + 1)
+    return found
+
+
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--stream":
         stream = open(sys.argv[2]).read()
@@ -140,7 +220,10 @@ def main():
 
     found = claims(stream)
     bad = {k: v for k, v in found.items() if len(v) > 1}
-    if not bad:
+    shared = {kind: {v: f for v, f in values.items() if len(f) > 1}
+              for kind, values in shared_keys(stream).items()}
+    shared = {k: v for k, v in shared.items() if v}
+    if not bad and not shared:
         print("ok: every fixed row id is claimed by one file (%d ids, %d tables)"
               % (len(found), len({t for t, _ in found})))
         return 0
@@ -149,9 +232,20 @@ def main():
                           for f, ls in sorted(files.items()))
         print("FAIL: %s %s is inserted by more than one test file: %s"
               % (table, ident, where))
-    print("FAIL: %d id(s) claimed by more than one file; the stream is one "
-          "transaction, so the first file's row is still there for the second"
-          % len(bad))
+    for kind, values in sorted(shared.items()):
+        for value, files in sorted(values.items()):
+            where = ", ".join("%s:%s" % (f, ",".join(str(l) for l in sorted(ls)))
+                              for f, ls in sorted(files.items()))
+            print("FAIL: the %s %s is used by more than one test file: %s"
+                  % (kind, value, where))
+    if bad:
+        print("FAIL: %d id(s) claimed by more than one file; the stream is one "
+              "transaction, so the first file's row is still there for the "
+              "second" % len(bad))
+    if shared:
+        print("FAIL: %d value(s) two files may not share; the stream is one "
+              "transaction, so the first file's row or claim is still there for "
+              "the second" % sum(len(v) for v in shared.values()))
     return 1
 
 

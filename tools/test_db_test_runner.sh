@@ -107,4 +107,4 @@ fi
 if [ "$FAILED" = 1 ]; then
   exit 1
 fi
-echo "OK: $(printf '%s\n' "$ALL_TESTS" | wc -l) files in version order, a privilege reset after every file, guard last, fixture IDs unique across files"
+echo "OK: $(printf '%s\n' "$ALL_TESTS" | wc -l) files in version order, a privilege reset after every file, guard last, fixture IDs unique and no retry key or transfer reference shared across files"
