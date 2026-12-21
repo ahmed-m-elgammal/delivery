@@ -35,22 +35,29 @@ insert into inbound_wallet_messages
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, status,
    matched_order_id, match_kind, dismissed_by, dismissed_reason)
 values
-  ('fc250920-0000-4000-8000-000000000001', 'dev', 'p1', 'incoming', '01025846123', 'raw one', now(), now(),
+  ('fc250920-0000-4000-8000-000000000001', 't251', 'w1', 'incoming', '01025846123', 'raw one', now(), now(),
    750, '01010073990', '027097062001', 'parsed', 'unmatched', null, null, null, null),
-  ('fc250920-0000-4000-8000-000000000002', 'dev', 'p2', 'incoming', '01025846123', 'raw two', now() - interval '1 hour', now() - interval '1 hour',
+  ('fc250920-0000-4000-8000-000000000002', 't251', 'w2', 'incoming', '01025846123', 'raw two', now() - interval '1 hour', now() - interval '1 hour',
    750, '01010073991', '027097062002', 'parsed', 'unmatched', null, null, null, null),
-  ('fc250920-0000-4000-8000-000000000003', 'dev', 'p3', 'incoming', '01025846123', 'raw three', now() - interval '2 hours', now() - interval '2 hours',
+  ('fc250920-0000-4000-8000-000000000003', 't251', 'w3', 'incoming', '01025846123', 'raw three', now() - interval '2 hours', now() - interval '2 hours',
    750, '01010073992', '027097062003', 'unparsed', 'unmatched', null, null, null, null),
-  ('fc250920-0000-4000-8000-000000000004', 'dev', 'p4', 'incoming', '01025846123', 'raw four', now() - interval '3 hours', now() - interval '3 hours',
+  ('fc250920-0000-4000-8000-000000000004', 't251', 'w4', 'incoming', '01025846123', 'raw four', now() - interval '3 hours', now() - interval '3 hours',
    750, '01010073993', '027097062004', 'parsed', 'dismissed', null, null,
    'fc250900-0000-4000-8000-000000000001', 'not ours'),
-  ('fc250920-0000-4000-8000-000000000005', 'dev', 'p5', 'incoming', '01025846123', 'raw five', now() - interval '4 hours', now() - interval '4 hours',
+  ('fc250920-0000-4000-8000-000000000005', 't251', 'w5', 'incoming', '01025846123', 'raw five', now() - interval '4 hours', now() - interval '4 hours',
    750, '01010073994', '027097062005', 'parsed', 'matched',
-   'fc250910-0000-4000-8000-000000000007', 'reference', null, null);
+   'fc250910-0000-4000-8000-000000000007', 'reference', null, null),
+  -- the proof behind o6's confirmed claim below: a confirmed claim has to name
+  -- the message it was confirmed by, and this is that message
+  ('fc250920-0000-4000-8000-000000000006', 't251', 'w6', 'incoming', '01025846123', 'raw six', now() - interval '5 hours', now() - interval '5 hours',
+   750, '01010073995', '027097062006', 'parsed', 'matched',
+   'fc250910-0000-4000-8000-000000000006', 'reference', null, null);
 
 -- o6 is already paid, and o7 is already matched: neither may be offered
-insert into wallet_payment_claims (id, order_id, amount_piasters, status, confirmed_at)
-values ('fc250930-0000-4000-8000-000000000001', 'fc250910-0000-4000-8000-000000000006', 750, 'confirmed', now());
+insert into wallet_payment_claims
+  (id, order_id, amount_piasters, status, confirmed_at, inbound_message_id, match_kind)
+values ('fc250930-0000-4000-8000-000000000001', 'fc250910-0000-4000-8000-000000000006', 750,
+        'confirmed', now(), 'fc250920-0000-4000-8000-000000000006', 'reference');
 
 create or replace function t_fails_251(p_sql text, p_state text) returns boolean
 language plpgsql as $f$
@@ -152,9 +159,24 @@ select t_assert(
 -- the claim trigger queued (0244), so this reads the outbox the product writes.
 -- The function address is cleared first: the retry runs the sweep, and a sweep
 -- on a project whose deploy filled the address would post for real from a test.
+-- settings has no client write path (0049), so this one line is the owner's:
+reset role;
 update settings set value = null where key = 'wallet_sms_function_url';
-insert into wallet_payment_claims (id, order_id, amount_piasters, status, confirmed_at)
-values ('fc250930-0000-4000-8000-000000000002', 'fc250910-0000-4000-8000-000000000002', 750, 'confirmed', now());
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fc250900-0000-4000-8000-000000000001"}', false);
+insert into inbound_wallet_messages
+  (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
+   parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, status,
+   matched_order_id, match_kind)
+values ('fc250920-0000-4000-8000-000000000007', 't251', 'w7', 'incoming', '01025846123',
+        'raw seven', now() - interval '5 days', now() - interval '5 days',
+        750, '01010073996', '027097062007', 'parsed', 'matched',
+        'fc250910-0000-4000-8000-000000000002', 'reference');
+
+insert into wallet_payment_claims
+  (id, order_id, amount_piasters, status, confirmed_at, inbound_message_id, match_kind)
+values ('fc250930-0000-4000-8000-000000000002', 'fc250910-0000-4000-8000-000000000002', 750,
+        'confirmed', now(), 'fc250920-0000-4000-8000-000000000007', 'reference');
 
 update wallet_payment_sms
    set state = 'failed', attempts = 3, last_error = 'gave up after three attempts'
