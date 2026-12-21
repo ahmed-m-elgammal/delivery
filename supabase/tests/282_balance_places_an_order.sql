@@ -107,11 +107,13 @@ select t_assert(
 select t_assert(
   (select customer_balance_statement() ->> 'balancePiasters')::bigint = 20000,
   'which is where he started: 200 pounds');
-select cancel_order((select id from o1), 'cancel again');
+select t_assert(
+  t_fails_282($q$select cancel_order((select id from o1), 'cancel again')$q$, 'P0001'),
+  'a second cancel is refused as already cancelled');
 select t_as_authenticated('fc282000-0000-4000-8000-000000000001');
 select t_assert(
   (select customer_balance_statement() ->> 'balancePiasters')::bigint = 20000,
-  'a second cancel does not pay him twice');
+  'and it does not pay him twice');
 
 -- ===== 4. a balance that does not cover the order leaves no order at all =====
 -- 200 pounds against a 125 pound order repeated 4 times would fit; the order
