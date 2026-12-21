@@ -20,16 +20,16 @@ insert into inbound_wallet_messages
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template, status, matched_order_id, matched_at, match_kind)
 values
   ('fc246200-0000-4000-8000-000000000001', 't246', 'c1', 'incoming', '01025846123', 'one', now(), now(),
-   500, '01010073990', '027097061350', 'parsed', 'arabic', 'matched',
+   500, '01010073990', '027097069101', 'parsed', 'arabic', 'matched',
    'fc246100-0000-4000-8000-000000000001', now(), 'reference');
 insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
 values
   ('fc246200-0000-4000-8000-000000000002', 't246', 'c2', 'incoming', '01025846123', 'two', now(), now(),
-   500, '01010073990', '027097061350', 'parsed', 'arabic'),
+   500, '01010073990', '027097069101', 'parsed', 'arabic'),
   ('fc246200-0000-4000-8000-000000000003', 't246', 'c3', 'incoming', '01025846123', 'three', now(), now(),
-   700, '01010073991', '027097061351', 'parsed', 'arabic'),
+   700, '01010073991', '027097069102', 'parsed', 'arabic'),
   ('fc246200-0000-4000-8000-000000000004', 't246', 'c4', 'unknown', null, 'four', now(), now(),
    null, null, null, 'unparsed', 'unknown');
 
@@ -89,9 +89,9 @@ insert into inbound_wallet_messages
    sim_number, recipient_wallet)
 values
   ('t246', 'c11', 'incoming', 'e1', now(), now(),
-   300, '01010073992', '027097061361', 'parsed', 'english', 1, '01025846999'),
+   300, '01010073992', '027097069103', 'parsed', 'english', 1, '01025846999'),
   ('t246', 'c12', 'incoming', 'e2', now(), now(),
-   200, '01010073993', '027097061362', 'parsed', 'english', null, null);
+   200, '01010073993', '027097069104', 'parsed', 'english', null, null);
 set role authenticated;
 
 select t_assert(
@@ -113,7 +113,7 @@ insert into inbound_wallet_messages
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
 values
   ('t246', 'c13', 'incoming', '01025846123', 'big', now(), now(),
-   5998000, '01010073994', '027097061363', 'parsed', 'arabic');
+   5998000, '01010073994', '027097069105', 'parsed', 'arabic');
 set role authenticated;
 
 select t_assert(
@@ -129,7 +129,7 @@ insert into inbound_wallet_messages
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
 values
   ('t246', 'c14', 'incoming', '01025846999', 'big2', now(), now(),
-   5999700, '01010073995', '027097061364', 'parsed', 'arabic');
+   5999700, '01010073995', '027097069106', 'parsed', 'arabic');
 set role authenticated;
 
 select t_assert(
@@ -162,9 +162,9 @@ insert into inbound_wallet_messages
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
 values
   ('t246', 'c21', 'outgoing', null, 'sent', now(), now(),
-   900, '01010073996', '027097061371', 'parsed', 'arabic'),
+   900, '01010073996', '027097069107', 'parsed', 'arabic'),
   ('t246', 'c22', 'incoming', '01099999999', 'elsewhere', now(), now(),
-   400, '01010073997', '027097061372', 'parsed', 'arabic');
+   400, '01010073997', '027097069108', 'parsed', 'arabic');
 set role authenticated;
 
 select t_assert(

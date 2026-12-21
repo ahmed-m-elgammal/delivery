@@ -171,12 +171,6 @@ setting_bool(text)|public|EXECUTE
 setting_num(text)|public|EXECUTE
 setting_text(text)|public|EXECUTE
 setting_value_ok(setting_rules,jsonb)|public|EXECUTE
-st_distance(point,point)|public|EXECUTE
-st_geogfromtext(text)|public|EXECUTE
-st_makepoint(double precision,double precision)|public|EXECUTE
-st_setsrid(point,integer)|public|EXECUTE
-st_x(point)|public|EXECUTE
-st_y(point)|public|EXECUTE
 submit_item_options_edit(uuid,jsonb,jsonb)|authenticated|EXECUTE
 submit_wallet_payment(uuid,text,bigint)|authenticated|EXECUTE
 sweep_vendor_alerts()|authenticated|EXECUTE
