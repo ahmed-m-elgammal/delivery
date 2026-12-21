@@ -194,12 +194,15 @@ begin
     -- (0099), so the cancellation path never runs and the fee would be stranded
     -- with Ali for a delivery that never happened. Keyed by the order, so a
     -- cancellation afterwards finds it already paid and adds nothing.
+    -- the fee comes back only when every part of the order is dead. A part that
+    -- delivered means the trip happened and the fee stays with Ali; a part that is
+    -- held, paused or simply still open is alive, so the fee waits for it.
     if not exists (select 1
                      from order_parts p
                      join status_steps ss on ss.flow_code = p.flow_code and ss.code = p.status_code
                     where p.order_id = p_order_id
-                      and p.status_code not in ('rejected', 'refused', 'cancelled')
-                      and not (ss.is_terminal and ss.kind <> 'normal')) then
+                      and not (p.status_code in ('rejected', 'refused', 'cancelled')
+                               or (ss.is_terminal and ss.kind <> 'normal'))) then
       v_share := case when v_recorded then coalesce((v_split ->> 'fee')::bigint, 0)
                       else v_order.delivery_fee_total - coalesce(v_order.delivery_discount, 0) end;
       select coalesce(sum(e.amount_piasters), 0) into v_credited
@@ -225,9 +228,13 @@ begin
         from order_parts p
         join status_steps ss on ss.flow_code = p.flow_code and ss.code = p.status_code
        where p.order_id = p_order_id
-         and (v_order.cancelled_at is not null
-              or p.status_code in ('rejected', 'refused', 'cancelled')
-              or (ss.is_terminal and ss.kind <> 'normal'))
+         -- a dead part, or any part of a cancelled order that did NOT deliver: a
+         -- delivered part keeps its money with the platform, because Ali still
+         -- pays the vendor for food that arrived
+         and (p.status_code in ('rejected', 'refused', 'cancelled')
+              or (ss.is_terminal and ss.kind <> 'normal')
+              or (v_order.cancelled_at is not null
+                  and not (ss.is_terminal and ss.kind = 'normal')))
        order by p.id
     loop
       v_share := case when v_recorded
@@ -248,8 +255,17 @@ begin
       end if;
     end loop;
 
-    -- the fee, once, under the order's own key
-    v_share := case when v_recorded then coalesce((v_split ->> 'fee')::bigint, 0)
+    -- the fee, once, under the order's own key, and only when every part is dead:
+    -- a delivered part means the trip happened, so the fee stays with Ali even
+    -- though the order was cancelled
+    v_share := case when exists (select 1
+                                   from order_parts p
+                                   join status_steps ss on ss.flow_code = p.flow_code and ss.code = p.status_code
+                                  where p.order_id = p_order_id
+                                    and not (p.status_code in ('rejected', 'refused', 'cancelled')
+                                             or (ss.is_terminal and ss.kind <> 'normal')))
+                    then 0
+                    when v_recorded then coalesce((v_split ->> 'fee')::bigint, 0)
                     else v_order.delivery_fee_total - coalesce(v_order.delivery_discount, 0) end;
     select coalesce(sum(e.amount_piasters), 0) into v_credited
       from customer_balance_entries e
@@ -263,15 +279,6 @@ begin
     end if;
     return true;
   end if;
-
-  if v_credit <= 0 then
-    return false;
-  end if;
-
-  return customer_balance_credit(v_order.customer_id, v_credit, 'refund_order',
-                                 'order', v_key, p_order_id,
-                                 'order ' || coalesce(order_code(p_order_id), '')
-                                 || case when v_recorded then ' returned' else ' returned (no recorded split)' end);
 end $$;
 
 revoke execute on function balance_order_refunds_itself(uuid, uuid) from public, anon, authenticated;
