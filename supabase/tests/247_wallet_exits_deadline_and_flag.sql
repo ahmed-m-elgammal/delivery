@@ -100,12 +100,31 @@ select t_assert(
      where (x.value ->> 'orderId') = 'fc247100-0000-4000-8000-000000000002'),
   'the refund list has the paid-then-cancelled order in it');
 
--- 6. the flag is off by default, so nothing is texted until Ali turns it on
-select t_assert(
-  not (wallet_checkout_status(100) ->> 'enabled')::boolean,
-  'the checkout read reports the flag as off');
+-- 6. with the flag off nothing is texted and nothing is offered. The flag is set
+-- here rather than assumed, because the suite shares one database and a file that
+-- turns it on for its own assertions must not decide what this one proves.
+update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
 select t_assert(
   not coalesce(setting_bool('wallet_customer_payments_enabled'), false),
-  'and the setting itself is off');
+  'the setting itself is off');
+-- 0266 changed the shape of the checkout read, so the flag-off contract is
+-- asserted on the fields that exist now: the switch, the field named for the
+-- customer question, the offer, the number, and the reason. All five, because a
+-- screen may read any of them and the flag being off has to be true of all.
+select t_assert(
+  not (wallet_checkout_status(100) ->> 'enabled')::boolean,
+  'the checkout read reports the switch as off');
+select t_assert(
+  not (wallet_checkout_status(100) ->> 'customersMayPay')::boolean,
+  'and that customers may not pay by wallet');
+select t_assert(
+  not (wallet_checkout_status(100) ->> 'offersWallet')::boolean,
+  'and offers no wallet');
+select t_assert(
+  (wallet_checkout_status(100) ->> 'wallet') is null,
+  'and hands out no wallet number');
+select t_assert(
+  (wallet_checkout_status(100) ->> 'reason') = 'switched_off',
+  'and says the switch is why, not that the cap is full');
 
 rollback;
