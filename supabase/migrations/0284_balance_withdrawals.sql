@@ -68,18 +68,18 @@ begin
     raise exception 'sign in to ask for your money' using errcode = '42501';
   end if;
   if coalesce(p_amount, 0) <= 0 then
-    raise exception 'withdrawal:not_an_amount' using errcode = 'P0001';
+    raise exception 'a withdrawal has to be more than zero' using errcode = '22023';
   end if;
   -- an Egyptian mobile number: 11 digits, 010/011/012/015. The money goes to a
   -- wallet, so a landline or a half-typed number is refused here rather than
   -- discovered by Ali at the transfer screen.
   if v_number is null or v_number !~ '^01[0125][0-9]{8}$' then
-    raise exception 'withdrawal:not_a_wallet' using errcode = 'P0001';
+    raise exception 'that is not a wallet number' using errcode = '22023';
   end if;
 
   v_balance := customer_balance_piasters(v_uid);
   if v_balance < p_amount then
-    raise exception 'withdrawal:over_the_balance' using errcode = 'P0001';
+    raise exception 'the balance does not cover that' using errcode = '22023';
   end if;
 
   insert into customer_balance_withdrawals
@@ -146,36 +146,58 @@ returns jsonb
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare
   v_limit int := least(greatest(coalesce(p_limit, 100), 1), 300);
+  v_open boolean := coalesce(p_open_only, true);
+  v_total bigint;
+  v_rows jsonb;
 begin
   if not is_admin() then
     raise exception 'admin only' using errcode = '42501';
   end if;
 
-  return jsonb_build_object('rows', coalesce((
-    select jsonb_agg(row_json order by requested_at)
-      from (
-        select w.requested_at,
-               jsonb_build_object(
-                 'withdrawalId', w.id,
-                 'userId', w.user_id,
-                 'customerName', u.display_name,
-                 'customerPhone', u.phone,
-                 'amountPiasters', w.amount_piasters,
-                 'destination', w.destination,
-                 'method', w.method,
-                 'status', w.status,
-                 'requestedAt', w.requested_at,
-                 'sentAt', w.sent_at,
-                 'sentBy', w.sent_by,
-                 'note', w.note,
-                 -- hours since he asked: the 24 to 48 hour promise is the only
-                 -- number on this screen that can be broken silently
-                 'hoursWaiting', round(extract(epoch from (now() - w.requested_at)) / 3600.0, 1)) as row_json
-          from customer_balance_withdrawals w
-          join users u on u.id = w.user_id
-         where not coalesce(p_open_only, true) or w.status = 'requested'
-         order by w.requested_at
-         limit v_limit) x), '[]'::jsonb));
+  -- the count is of everything that matches, not of the page: a screen that says
+  -- "dealt with: 100" when there are 340 is a screen that lies at the moment
+  -- somebody is asking where their money went
+  select count(*) into v_total
+    from customer_balance_withdrawals w
+   where not v_open or w.status = 'requested';
+
+  -- Two orders on purpose. The waiting list is a deadline queue, so the oldest
+  -- request is the most urgent. The record of what has been dealt with is read
+  -- newest first, because the question it answers is "what happened to the
+  -- payment I just made", and a limit with no offset would otherwise hide the
+  -- newest rows for ever.
+  with picked as (
+    select w.*,
+           case when v_open then w.requested_at end as k1,
+           case when v_open then null::timestamptz else w.requested_at end as k2
+      from customer_balance_withdrawals w
+     where not v_open or w.status = 'requested'
+     order by k1 asc nulls last, k2 desc nulls last
+     limit v_limit
+  )
+  select coalesce(jsonb_agg(
+           jsonb_build_object(
+             'withdrawalId', p.id,
+             'userId', p.user_id,
+             'customerName', u.display_name,
+             'customerPhone', u.phone,
+             'amountPiasters', p.amount_piasters,
+             'destination', p.destination,
+             'method', p.method,
+             'status', p.status,
+             'requestedAt', p.requested_at,
+             'sentAt', p.sent_at,
+             'sentBy', p.sent_by,
+             'note', p.note,
+             -- hours since he asked: the 24 to 48 hour promise is the only
+             -- number on this screen that can be broken silently
+             'hoursWaiting', round(extract(epoch from (now() - p.requested_at)) / 3600.0, 1))
+           order by p.k1 asc nulls last, p.k2 desc nulls last), '[]'::jsonb)
+    into v_rows
+    from picked p
+    join users u on u.id = p.user_id;
+
+  return jsonb_build_object('total', v_total, 'openOnly', v_open, 'rows', v_rows);
 end $$;
 
 revoke execute on function admin_balance_withdrawals(int, boolean) from public, anon;

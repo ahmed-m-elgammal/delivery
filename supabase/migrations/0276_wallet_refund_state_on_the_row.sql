@@ -1,4 +1,5 @@
--- 0276: the ledger row says whether a refund is still owed or was handed back.
+-- 0276: the ledger row says whether a refund is still owed or was handed back,
+-- and what the admin wrote when he cleared it.
 --
 -- 0260 gave the claim its refund and 0262 gave the message its own, and each has
 -- its own admin function to clear it, but nothing read that state back to the
@@ -48,6 +49,7 @@ begin
       c.id as refund_claim_id,
       c.refund_owed_at as claim_refund_owed_at,
       c.refunded_at as claim_refunded_at,
+      c.refund_note as claim_refund_note,
       coalesce(m.parse_template, 'unknown') as template,
       coalesce(m.message_at, m.received_at, m.created_at) as at,
       case
@@ -117,6 +119,12 @@ begin
               'refundOwedAt', coalesce(r.refund_owed_at, r.claim_refund_owed_at),
               'refundedAt', coalesce(r.refunded_at, r.claim_refunded_at),
               'refundClaimId', r.refund_claim_id,
+              -- what the admin typed when he cleared it. Without this the screen
+              -- says "paid into his balance" for a refund he actually sent as
+              -- cash, which is the screen asserting the wrong channel about
+              -- money that moved. The claim's note and the message's note are the
+              -- same fact recorded on whichever row carried the refund.
+              'refundNote', coalesce(r.refund_note, r.claim_refund_note),
               'status', r.status,
               'matchKind', r.match_kind,
               'matchedOrderId', r.matched_order_id,
