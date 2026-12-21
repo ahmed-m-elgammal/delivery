@@ -81,7 +81,7 @@ audit_order_code(uuid)|authenticated|EXECUTE
 balance_checkout_status(bigint)|authenticated|EXECUTE
 balance_order_refund_on_cancel()|public|EXECUTE
 balance_order_refund_on_event()|public|EXECUTE
-balance_order_refunds_itself(uuid)|service_role|EXECUTE
+balance_order_refunds_itself(uuid,uuid)|service_role|EXECUTE
 balance_refund_goes_to_card(uuid)|service_role|EXECUTE
 block_append_only()|public|EXECUTE
 branding_reserve_upload()|authenticated|EXECUTE
