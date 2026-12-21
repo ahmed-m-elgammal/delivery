@@ -162,4 +162,9 @@ select t_assert(
           as x(template text)),
   'every row in the queue names a reader, and an old one names unknown');
 
+-- the switch goes back off: the project ships it off, and a later file asserts
+-- that, so a file that turns it on is the one that puts it back
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
 rollback;

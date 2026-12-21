@@ -174,4 +174,9 @@ select t_assert(
   (select status from wallet_payment_claims
     where order_id = 'fc259400-0000-4000-8000-000000000005') = 'confirmed',
   'the claim it was waiting for is confirmed');
+-- the switch goes back off: the project ships it off, and a later file asserts
+-- that, so a file that turns it on is the one that puts it back
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
 rollback;

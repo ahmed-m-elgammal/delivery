@@ -159,4 +159,9 @@ select t_assert(
            where (x.value ->> 'orderId') = 'fc257300-0000-4000-8000-000000000002'
              and (x.value ->> 'refundedAt') is not null),
   'and both are still on the record when he asks for everything');
+-- the switch goes back off: the project ships it off, and a later file asserts
+-- that, so a file that turns it on is the one that puts it back
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
 rollback;

@@ -24,6 +24,11 @@ end $f$;
 grant execute on function t_fails_253(text, text) to authenticated;
 
 -- B. the switch is off, which is how the project ships
+-- set here rather than assumed: an earlier file turns the switch on for its own
+-- assertions, and this one is about the state the deploy leaves behind
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
 select t_as_authenticated('fc258000-0000-4000-8000-000000000002');
 select t_assert(
   not (wallet_checkout_status(1000) ->> 'offersWallet')::boolean,
@@ -107,4 +112,9 @@ select t_as_authenticated('fc258000-0000-4000-8000-000000000002');
 select t_assert(
   (submit_wallet_payment('fc258100-0000-4000-8000-000000000003', '027097075810', 600) ->> 'status') = 'used',
   'a code that already paid an order answers used, which is what the doc promises');
+-- the switch goes back off: the project ships it off, and a later file asserts
+-- that, so a file that turns it on is the one that puts it back
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
 rollback;

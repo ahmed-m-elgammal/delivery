@@ -235,4 +235,9 @@ select t_assert(
   not (wallet_cap_status('01025846123', 1) ->> 'acceptsAmount')::boolean,
   'one piastre over the cap is refused');
 
+-- the switch goes back off: the project ships it off, and a later file asserts
+-- that, so a file that turns it on is the one that puts it back
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
 rollback;
