@@ -1,5 +1,28 @@
 // Arabic copy for the wallet queue. Mirrors en-wallet.ts (AGENTS.md rule 2).
 export const arWallet: Record<string, string> = {
+  'admin.withdrawals.title': 'فلوس محتاجة تتبعت',
+  'admin.withdrawals.count': 'مستنيين: {count}',
+  'admin.withdrawals.hint':
+    'عملاء طلبوا يرجعوا رصيدهم كاش. ابعت المبلغ على الرقم اللي مكتوب وبعدها علّم إنه اتبعت. بعد 48 ساعة اللون بيبقى أحمر: ده الوعد اللي اتقالهم.',
+  'admin.withdrawals.failed':
+    'مش قادرين نقرا طلبات التحويل دلوقتي. ده مش معناه إن مفيش حد مستني: اتأكد تاني قبل ما تعتمد على ده.',
+  'admin.withdrawals.col.customer': 'العميل',
+  'admin.withdrawals.col.amount': 'المبلغ',
+  'admin.withdrawals.col.sendTo': 'ابعت على',
+  'admin.withdrawals.col.asked': 'طلب امتى',
+  'admin.withdrawals.col.waiting': 'مستني',
+  'admin.withdrawals.col.actions': 'إجراءات',
+  'admin.withdrawals.markSent': 'اتبعته',
+  'admin.withdrawals.cancel': 'مش قادر أبعت',
+  'admin.withdrawals.empty.title': 'مفيش حاجة تتبعت',
+  'admin.withdrawals.empty.hint': 'أي عميل يطلب يرجع رصيده بيظهر هنا لحد ما تعلّم إنه اتبعت.',
+  'admin.withdrawals.cancelReason': 'ليه مش قادر تبعته',
+  'admin.withdrawals.cancelConfirm': 'رجّعه على رصيده',
+  'admin.withdrawals.hours': '{hours} ساعة',
+  'admin.withdrawals.lessThanAnHour': 'أقل من ساعة',
+  'admin.withdrawals.hoursUnknown': 'مش معروف',
+  'admin.withdrawals.late': 'متأخر',
+  'admin.withdrawals.none': '—',
   'admin.nav.wallet': 'مدفوعات المحفظة',
   'admin.wallet.title': 'مدفوعات المحفظة',
   'admin.wallet.subtitle':

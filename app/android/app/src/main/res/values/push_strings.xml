@@ -2,6 +2,8 @@
 <!-- Sent by name from the send-push function (supabase/functions/send-push). Same words as packages/notifications/lib/l10n, checked by a test there. -->
 <resources>
     <string name="push_title_order">Your order</string>
+    <string name="push_title_balance">Your balance</string>
+    <string name="push_status_wallet_credit">Money added to your balance</string>
     <string name="push_status_placed">Received</string>
     <string name="push_status_accepted">Accepted</string>
     <string name="push_status_preparing">Being prepared</string>

@@ -72,6 +72,13 @@ packages:
       relative: true
     source: path
     version: "0.0.1"
+  balance:
+    dependency: "direct main"
+    description:
+      path: "../packages/balance"
+      relative: true
+    source: path
+    version: "0.0.1"
   boolean_selector:
     dependency: transitive
     description:

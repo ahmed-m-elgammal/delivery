@@ -29,6 +29,11 @@ class PushMessage {
   /// (0149).
   static const riderReadyType = 'rider_ready';
 
+  /// Money landed in the customer's balance (0282): a refund Ali owed him.
+  /// A tap belongs on the balance screen, where the way back out to his
+  /// Vodafone Cash sits at the top.
+  static const walletCreditType = 'wallet_credit';
+
   final String type;
 
   /// The step the order moved to. Set on an order status push only.
@@ -38,6 +43,8 @@ class PushMessage {
   /// The bag the push is about: a rider's card is one part, so this is what
   /// names the card a tap should open.
   final String? partId;
+
+  bool get isWalletCredit => type == walletCreditType;
 
   bool get isRiderSecondBag => type == riderSecondBagType;
   bool get isRiderAssigned => type == riderAssignedType;
@@ -66,6 +73,10 @@ class PushMessage {
           orderId: orderId,
           partId: partId,
         );
+      case walletCreditType:
+        // no order and no step: the push is about money, and the screen it
+        // opens reads the balance itself
+        return const PushMessage(type: walletCreditType);
       case riderSecondBagType:
         // the tap opens the order, so a second bag without one is not usable
         if (orderId == null) return null;

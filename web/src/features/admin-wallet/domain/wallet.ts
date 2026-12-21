@@ -172,7 +172,15 @@ export function parseCheckoutCap(data: unknown): CheckoutCap | null {
 }
 
 /** Which call failed, so one failure string is not shown in three places. */
-export type WalletFailureFrom = 'load' | 'attach' | 'dismiss' | 'search' | 'restore' | 'retry';
+export type WalletFailureFrom =
+  | 'load'
+  | 'attach'
+  | 'dismiss'
+  | 'search'
+  | 'restore'
+  | 'retry'
+  | 'sent'
+  | 'cancel';
 
 export type WalletFailure =
   | 'unavailable'

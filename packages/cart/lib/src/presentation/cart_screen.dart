@@ -49,11 +49,21 @@ class CartScreen extends StatefulWidget {
     this.onTrackOrder,
     this.onOpenLink,
     this.policy = CheckoutPolicy.unknown,
+    this.balancePlacement,
+    this.readBalance,
     super.key,
   });
 
   /// The shared cart seam instance from the composition root.
   final CartRepository cartRepository;
+
+  /// Paying from the customer's balance (0286). Null on a build that cannot:
+  /// the checkout then offers cash alone, which is what it offered before.
+  final BalanceOrderPlacement? balancePlacement;
+
+  /// Reads what his balance holds, so the checkout can offer it when it covers
+  /// the order. Null draws no balance row at all.
+  final Future<int?> Function()? readBalance;
 
   /// The promo validation seam from the composition root.
   final PromoRepository promoRepository;
@@ -131,6 +141,8 @@ class _CartScreenState extends State<CartScreen> {
           quoteSource: widget.quoteSource,
           addressBook: widget.addressBook,
           policy: widget.policy,
+          balance: widget.balancePlacement,
+          readBalance: widget.readBalance,
         );
     _noteController = TextEditingController(text: _viewModel.note)
       ..addListener(() => _viewModel.setNote(_noteController.text));
@@ -321,7 +333,13 @@ class _CartScreenState extends State<CartScreen> {
                   },
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                PaymentMethodSection(pickup: pickup),
+                PaymentMethodSection(
+                  pickup: pickup,
+                  balancePiasters: _viewModel.balancePiasters,
+                  useBalance: _viewModel.useBalance,
+                  balanceCovers: _viewModel.balanceCoversTotal,
+                  onUseBalance: _viewModel.setUseBalance,
+                ),
                 if (summary.cancelWindowMinutes != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   CancelWindowNote(windowMinutes: summary.cancelWindowMinutes!),

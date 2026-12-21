@@ -1,5 +1,29 @@
 // Wallet queue copy (en); merged with the admin strings in index.tsx.
 export const enWallet: Record<string, string> = {
+  'admin.withdrawals.title': 'Money to send back',
+  'admin.withdrawals.count': 'Waiting: {count}',
+  'admin.withdrawals.hint':
+    'Customers who asked for their balance back in cash. Send it to the number shown, then mark it sent. Past 48 hours it turns red: that is the promise they were given.',
+  'admin.withdrawals.failed':
+    'Could not read the withdrawal requests just now. That is not the same as nobody waiting: check again before you rely on it.',
+  'admin.withdrawals.col.customer': 'Customer',
+  'admin.withdrawals.col.amount': 'Amount',
+  'admin.withdrawals.col.sendTo': 'Send to',
+  'admin.withdrawals.col.asked': 'Asked',
+  'admin.withdrawals.col.waiting': 'Waiting',
+  'admin.withdrawals.col.actions': 'Actions',
+  'admin.withdrawals.markSent': 'Mark sent',
+  'admin.withdrawals.cancel': 'Cannot send',
+  'admin.withdrawals.empty.title': 'Nothing to send',
+  'admin.withdrawals.empty.hint':
+    'A customer who asks for his balance back appears here until you mark it sent.',
+  'admin.withdrawals.cancelReason': 'Why it could not be sent',
+  'admin.withdrawals.cancelConfirm': 'Put it back on his balance',
+  'admin.withdrawals.hours': '{hours} h',
+  'admin.withdrawals.lessThanAnHour': 'Under an hour',
+  'admin.withdrawals.hoursUnknown': 'Not known',
+  'admin.withdrawals.late': 'late',
+  'admin.withdrawals.none': '—',
   'admin.nav.wallet': 'Wallet payments',
   'admin.wallet.title': 'Wallet payments',
   'admin.wallet.subtitle':

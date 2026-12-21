@@ -142,6 +142,33 @@ class SupabaseOrdersGateway implements OrdersGateway {
     }
   }
 
+  /// `place_order_from_balance` (0286): place and pay from the customer's
+  /// balance in one transaction. The note is applied after placement, the same
+  /// way it is for a cash order.
+  Future<String> placeOrderFromBalance({
+    required String? addressId,
+    required List<Map<String, dynamic>> lines,
+    String? promoCode,
+    Fulfilment fulfilment = Fulfilment.delivery,
+    String? idempotencyKey,
+  }) async {
+    try {
+      final id = await _client.rpc(
+        'place_order_from_balance',
+        params: {
+          'p_address_id': addressId,
+          'p_lines': lines,
+          'p_promo_code': (promoCode ?? '').trim().isEmpty ? null : promoCode,
+          'p_fulfilment': fulfilment.wire,
+          'p_idempotency_key': idempotencyKey,
+        },
+      );
+      return id as String;
+    } on PostgrestException catch (e) {
+      throw _failure(e.message);
+    }
+  }
+
   @override
   Future<void> cancelOrder({
     required String orderId,

@@ -467,6 +467,14 @@ class CartLocalizationsEn extends CartLocalizations {
   String get specialRequestSave => 'Save note';
 
   @override
+  String get payWithBalance => 'Marketak balance';
+
+  @override
+  String balanceAmountLine(Object amount) {
+    return '$amount available';
+  }
+
+  @override
   String get paymentMethodTitle => 'Payment method';
 
   @override
@@ -511,4 +519,7 @@ class CartLocalizationsEn extends CartLocalizations {
   String cartLineRemoveOne(String item) {
     return 'Remove one $item';
   }
+
+  @override
+  String get currencyLabel => 'EGP';
 }

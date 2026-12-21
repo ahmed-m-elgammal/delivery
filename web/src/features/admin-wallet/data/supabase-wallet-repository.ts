@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { parseWithdrawals, type WithdrawalRequest } from '../domain/withdrawals.ts';
 import {
   parseCheckoutCap,
   parseLedgerPage,
@@ -39,6 +40,35 @@ export function createWalletRepository(client: SupabaseClient) {
       });
       if (error) throw new Error(walletFailureFor(error));
       return parseLedgerPage(data);
+    },
+    /**
+     * What customers are waiting on: the balance withdrawals still open (0284).
+     * The default call is the waiting list - p_open_only true - because that is
+     * the list with a clock running against it.
+     */
+    async withdrawals(): Promise<WithdrawalRequest[]> {
+      const { data, error } = await client.rpc('admin_balance_withdrawals', {
+        p_limit: 100,
+        p_open_only: true,
+      });
+      if (error) throw new Error(walletFailureFor(error));
+      return parseWithdrawals(data);
+    },
+    /** The money has gone out. The server answers "already" on a second click. */
+    async markWithdrawalSent(id: string): Promise<void> {
+      const { error } = await client.rpc('admin_balance_withdrawal_sent', {
+        p_id: id,
+        p_note: null,
+      });
+      if (error) throw new Error(walletFailureFor(error));
+    },
+    /** It cannot be sent: the reason is required, and the money goes back. */
+    async cancelWithdrawal(id: string, reason: string): Promise<void> {
+      const { error } = await client.rpc('admin_balance_withdrawal_cancel', {
+        p_id: id,
+        p_reason: reason,
+      });
+      if (error) throw new Error(walletFailureFor(error));
     },
     /** The same read checkout uses, with no amount: what is left in each wallet. */
     async cap(): Promise<CapRead> {

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabaseClient } from '@/lib/supabase';
 import { createWalletRepository, LEDGER_PAGE } from '../data/supabase-wallet-repository';
+import type { WithdrawalRequest } from '../domain/withdrawals';
 import type {
   CheckoutCap,
   FailedSend,
@@ -45,6 +46,12 @@ export interface AdminWalletState {
   closeDismiss: () => void;
   dismiss: (reason: string) => Promise<boolean>;
   restore: (messageId: string) => Promise<boolean>;
+  /** what customers are waiting on: their balance, sent back in cash */
+  withdrawals: WithdrawalRequest[];
+  /** the withdrawals read failed: a different thing from nobody waiting */
+  withdrawalsFailed: boolean;
+  markWithdrawalSent: (id: string) => Promise<boolean>;
+  cancelWithdrawal: (id: string, reason: string) => Promise<boolean>;
   /** the confirmation texts that gave up, and the way to try one again */
   sends: FailedSend[];
   sendsFailed: boolean;
@@ -64,6 +71,8 @@ export function useAdminWallet(): AdminWalletState {
   const [capFailed, setCapFailed] = useState(false);
   const [matches, setMatches] = useState<OrderMatch[]>([]);
   const [sends, setSends] = useState<FailedSend[]>([]);
+  const [withdrawals, setWithdrawals] = useState<WithdrawalRequest[]>([]);
+  const [withdrawalsFailed, setWithdrawalsFailed] = useState(false);
   const [sendsFailed, setSendsFailed] = useState(false);
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
   const [failure, setFailure] = useState<WalletFailure | null>(null);
@@ -81,10 +90,13 @@ export function useAdminWallet(): AdminWalletState {
     setFailureFrom(null);
     try {
       const repository = createWalletRepository(requireClient());
-      const [page, limits, failed] = await Promise.all([
+      const [page, limits, failed, waiting] = await Promise.all([
         repository.list(which, 0),
         repository.cap(),
         repository.failedSends().catch(() => null),
+        // its own catch, so a failed withdrawals read is a sentence on the
+        // screen and not an empty list that reads as "nobody is waiting"
+        repository.withdrawals().catch(() => null),
       ]);
       setRows(page.rows);
       setTotal(page.total);
@@ -92,6 +104,8 @@ export function useAdminWallet(): AdminWalletState {
       setCapFailed(limits.failed);
       setSends(failed ?? []);
       setSendsFailed(failed === null);
+      setWithdrawals(waiting ?? []);
+      setWithdrawalsFailed(waiting === null);
       setStatus('ready');
     } catch (error) {
       setFailure((error as Error).message as WalletFailure);
@@ -222,6 +236,44 @@ export function useAdminWallet(): AdminWalletState {
     [load, outcome],
   );
 
+  const markWithdrawalSent = useCallback(
+    async (id: string) => {
+      setBusy(true);
+      setFailure(null);
+      try {
+        await createWalletRepository(requireClient()).markWithdrawalSent(id);
+        await load(outcome);
+        return true;
+      } catch (error) {
+        setFailure((error as Error).message as WalletFailure);
+        setFailureFrom('sent');
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [load, outcome],
+  );
+
+  const cancelWithdrawal = useCallback(
+    async (id: string, reason: string) => {
+      setBusy(true);
+      setFailure(null);
+      try {
+        await createWalletRepository(requireClient()).cancelWithdrawal(id, reason);
+        await load(outcome);
+        return true;
+      } catch (error) {
+        setFailure((error as Error).message as WalletFailure);
+        setFailureFrom('cancel');
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [load, outcome],
+  );
+
   const retrySend = useCallback(async (id: string) => {
     setBusy(true);
     setFailure(null);
@@ -272,6 +324,10 @@ export function useAdminWallet(): AdminWalletState {
     closeDismiss: () => setDismissing(null),
     dismiss,
     restore,
+    withdrawals,
+    withdrawalsFailed,
+    markWithdrawalSent,
+    cancelWithdrawal,
     sends,
     sendsFailed,
     retrySend,

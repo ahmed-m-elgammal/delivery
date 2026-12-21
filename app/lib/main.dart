@@ -15,6 +15,7 @@ import 'package:notifications/notifications.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo.dart';
+import 'package:balance/balance.dart';
 import 'package:profile/profile.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
@@ -84,6 +85,7 @@ ItemPricing? _itemPricing;
 
 /// Saved addresses behind one seam (B12 rule): fixtures on a demo build.
 AddressRepository _addressRepository = addressRepository(configured: false);
+BalanceRepository _balanceRepository = balanceRepository(configured: false);
 
 /// Settings and profile behind one seam, created once at startup (B12 rule).
 SettingsRepository _settingsRepository = settingsRepository(
@@ -189,6 +191,7 @@ void main() async {
       );
       _settingsRepository = settingsRepository(configured: true, push: _push);
       _addressRepository = addressRepository(configured: true);
+      _balanceRepository = balanceRepository(configured: true);
       connectRider();
       // the switch that decides whether the Account section offers the
       // become-a-rider row at all (0204); off unless the backend says so
@@ -237,6 +240,16 @@ Widget _tracking() => PushPromptHost(
 /// order for the rider home to open, whatever side the app was showing; a
 /// customer push opens the tracking screen, as before.
 void _openFromPush(PushMessage message) {
+  if (message.isWalletCredit) {
+    // money landed in his balance: the screen opens with the way back out to
+    // his Vodafone Cash at the top, which is the whole point of telling him
+    _navigatorKey.currentState?.push(
+      AppPageRoute<void>(
+        builder: (_) => BalanceScreen(repository: _balanceRepository),
+      ),
+    );
+    return;
+  }
   if (message.opensRiderOrder) {
     takeRiderPush(message);
     return;
@@ -258,6 +271,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(
     itemPricing: _itemPricing,
     settings: _settingsRepository,
     addresses: _addressRepository,
+    balance: _balanceRepository,
     login: _login,
     tracking: _tracking,
     promo: _promoRepository,
