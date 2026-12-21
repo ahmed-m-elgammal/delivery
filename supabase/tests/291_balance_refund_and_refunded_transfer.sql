@@ -166,6 +166,70 @@ select t_assert(
     where order_id = 'fc288300-0000-4000-8000-000000000005' and reason = 'refund_order') = 8000,
   'an order with no recorded split still refunds, by today''s arithmetic');
 
+-- 4c. a one-part order rejected outright: the food AND the fee come back, even
+-- though nothing ever sets cancelled_at
+insert into orders (id, customer_id, payment_method, items_total, delivery_fee_total,
+                    total_payable, address_line, address_phone, placed_at)
+values ('fc288300-0000-4000-8000-000000000006', 'fc288000-0000-4000-8000-000000000001',
+        'cash', 100000, 10000, 110000, 'Street 1', '01000028801', now());
+insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, status_code,
+                         fulfilment, delivery_mode, items_total, commission_pct) values
+  ('fc288400-0000-4000-8000-000000000006', 'fc288300-0000-4000-8000-000000000006',
+   'fc288100-0000-4000-8000-000000000001', 'fc288200-0000-4000-8000-000000000001',
+   'delivery_platform', 'accepted', 'delivery', 'platform_riders', 100000, 20);
+insert into customer_balance_entries (user_id, amount_piasters, reason, source_kind)
+values ('fc288000-0000-4000-8000-000000000001', 110000, 'admin_credit', null);
+select t_as_authenticated('fc288000-0000-4000-8000-000000000001');
+select pay_order_from_balance('fc288300-0000-4000-8000-000000000006');
+reset role;
+select set_config('request.jwt.claims', '', true);
+insert into order_events (order_id, part_id, status_code, actor_role) values
+  ('fc288300-0000-4000-8000-000000000006', 'fc288400-0000-4000-8000-000000000006',
+   'rejected', 'vendor_staff');
+select t_assert(
+  (select cancelled_at from orders where id = 'fc288300-0000-4000-8000-000000000006') is null,
+  'a vendor rejection leaves the order uncancelled, which is why the fee was stranded');
+select t_assert(
+  (select coalesce(sum(amount_piasters), 0) from customer_balance_entries
+    where order_id = 'fc288300-0000-4000-8000-000000000006' and reason = 'refund_order') = 110000,
+  'a single-part rejection gives back the food and the delivery fee');
+-- and a cancellation afterwards adds nothing
+update orders set cancelled_at = now(), cancel_reason = 'test'
+ where id = 'fc288300-0000-4000-8000-000000000006';
+select t_assert(
+  (select coalesce(sum(amount_piasters), 0) from customer_balance_entries
+    where order_id = 'fc288300-0000-4000-8000-000000000006' and reason = 'refund_order') = 110000,
+  'and a cancellation after it pays nothing twice');
+
+-- a two-part order where both parts die by rejection also ends at what was taken
+insert into orders (id, customer_id, payment_method, items_total, delivery_fee_total,
+                    total_payable, address_line, address_phone, placed_at)
+values ('fc288300-0000-4000-8000-000000000007', 'fc288000-0000-4000-8000-000000000001',
+        'cash', 40000, 5000, 45000, 'Street 1', '01000028801', now());
+insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, status_code,
+                         fulfilment, delivery_mode, items_total, commission_pct) values
+  ('fc288400-0000-4000-8000-000000000007', 'fc288300-0000-4000-8000-000000000007',
+   'fc288100-0000-4000-8000-000000000001', 'fc288200-0000-4000-8000-000000000001',
+   'delivery_platform', 'accepted', 'delivery', 'platform_riders', 20000, 20),
+  ('fc288400-0000-4000-8000-000000000008', 'fc288300-0000-4000-8000-000000000007',
+   'fc288100-0000-4000-8000-000000000002', 'fc288200-0000-4000-8000-000000000002',
+   'delivery_platform', 'accepted', 'delivery', 'platform_riders', 20000, 20);
+insert into customer_balance_entries (user_id, amount_piasters, reason, source_kind)
+values ('fc288000-0000-4000-8000-000000000001', 45000, 'admin_credit', null);
+select t_as_authenticated('fc288000-0000-4000-8000-000000000001');
+select pay_order_from_balance('fc288300-0000-4000-8000-000000000007');
+reset role;
+select set_config('request.jwt.claims', '', true);
+insert into order_events (order_id, part_id, status_code, actor_role) values
+  ('fc288300-0000-4000-8000-000000000007', 'fc288400-0000-4000-8000-000000000007',
+   'rejected', 'vendor_staff'),
+  ('fc288300-0000-4000-8000-000000000007', 'fc288400-0000-4000-8000-000000000008',
+   'rejected', 'vendor_staff');
+select t_assert(
+  (select coalesce(sum(amount_piasters), 0) from customer_balance_entries
+    where order_id = 'fc288300-0000-4000-8000-000000000007' and reason = 'refund_order') = 45000,
+  'two parts rejected one after the other give back the whole 45000, fee included');
+
 -- 5. a transfer whose money went back cannot pay an order
 insert into orders (id, customer_id, payment_method, total_payable, placed_at) values
   ('fc288300-0000-4000-8000-000000000003', 'fc288000-0000-4000-8000-000000000001', 'cash', 700, now());

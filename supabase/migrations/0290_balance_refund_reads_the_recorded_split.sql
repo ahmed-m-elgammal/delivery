@@ -18,6 +18,13 @@
 -- what 0286 did, so nothing that already happened changes and nothing pays
 -- nothing. The refund says which case it is in the entry's note.
 
+-- Which record is authoritative, for whoever reconciles: on a refusal 0272 writes
+-- a negative refusal_food_due to the customer's ledger for the same share this
+-- credits to his balance. They are not two payments. The balance credit is what
+-- actually returns to him and what he can spend or withdraw; the ledger row is
+-- the books' record of food he did not pay for. Nothing pays both, and a
+-- reconciliation should read the balance entry as the money and the ledger row
+-- as the accounting.
 alter table customer_balance_entries
   add column if not exists split jsonb;
 
@@ -161,6 +168,39 @@ begin
                end;
     v_credit := least(coalesce(v_share, 0), v_remaining);
     v_key := p_part_id;
+
+    if v_credit > 0 then
+      perform customer_balance_credit(v_order.customer_id, v_credit, 'refund_order',
+                                      'order', v_key, p_order_id,
+                                      'order ' || coalesce(order_code(p_order_id), '')
+                                      || case when v_recorded then ' returned' else ' returned (no recorded split)' end);
+    end if;
+
+    -- the fee share comes back too, once, when this event left no live part on
+    -- the order: a one-part order rejected outright never sets cancelled_at
+    -- (0099), so the cancellation path never runs and the fee would be stranded
+    -- with Ali for a delivery that never happened. Keyed by the order, so a
+    -- cancellation afterwards finds it already paid and adds nothing.
+    if not exists (select 1
+                     from order_parts p
+                     join status_steps ss on ss.flow_code = p.flow_code and ss.code = p.status_code
+                    where p.order_id = p_order_id
+                      and p.status_code not in ('rejected', 'refused', 'cancelled')
+                      and not (ss.is_terminal and ss.kind <> 'normal')) then
+      v_share := case when v_recorded then coalesce((v_split ->> 'fee')::bigint, 0)
+                      else v_order.delivery_fee_total - coalesce(v_order.delivery_discount, 0) end;
+      select coalesce(sum(e.amount_piasters), 0) into v_credited
+        from customer_balance_entries e
+       where e.order_id = p_order_id and e.reason = 'refund_order';
+      v_credit := least(greatest(v_share, 0), v_paid - v_credited);
+      if v_credit > 0 then
+        perform customer_balance_credit(v_order.customer_id, v_credit, 'refund_order',
+                                        'order', p_order_id, p_order_id,
+                                        'delivery fee returned for order '
+                                        || coalesce(order_code(p_order_id), ''));
+      end if;
+    end if;
+    return true;
   else
     -- the whole order: every dead part's recorded share, plus the fee share once,
     -- less what has already been given back
