@@ -1,4 +1,8 @@
 -- 0246: the ledger's outcome, and the thin cap. Rolls back.
+--
+-- The whole suite shares one database, so nothing here asserts an absolute
+-- total from a function that reads the table: the cap is checked by the
+-- difference it moves by, and every row assertion names its own fixture ids.
 reset role;
 begin;
 select set_config('request.jwt.claims', '', true);
@@ -15,6 +19,16 @@ insert into user_roles (user_id, role, status) values
 insert into orders (id, customer_id, payment_method, total_payable, placed_at) values
   ('fc246100-0000-4000-8000-000000000001', 'fc246000-0000-4000-8000-000000000002', 'cash', 500, now());
 
+-- what the cap already holds before this file adds anything: everything below
+-- is measured against these, because the table is shared
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fc246000-0000-4000-8000-000000000001"}', false);
+create temp table t246_base on commit drop as
+  select (wallet_cap_status('01025846123') ->> 'dayReceivedPiasters')::bigint as main_day,
+         (wallet_cap_status('01025846999') ->> 'dayReceivedPiasters')::bigint as over_day;
+
+-- four messages, one per outcome: matched, duplicate, waiting, unreadable
+reset role;
 insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template, status, matched_order_id, matched_at, match_kind)
@@ -32,12 +46,8 @@ values
    700, '01010073991', '027097069102', 'parsed', 'arabic'),
   ('fc246200-0000-4000-8000-000000000004', 't246', 'c4', 'unknown', null, 'four', now(), now(),
    null, null, null, 'unparsed', 'unknown');
-
 set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fc246000-0000-4000-8000-000000000001"}', false);
 
--- the whole suite shares one database, so every assertion below reads its own
--- four rows and never counts the table
 select t_assert(
   (select outcome from jsonb_to_recordset(admin_wallet_inbound('matched', 100) -> 'rows') as x(id uuid, outcome text)
     where x.id = 'fc246200-0000-4000-8000-000000000001') = 'matched',
@@ -65,22 +75,29 @@ select t_assert(
   'no filter is every row of ours');
 select t_assert(
   (select bool_and(wallet = '01025846123') from jsonb_to_recordset(admin_wallet_inbound(null, 100) -> 'rows') as x(id uuid, wallet text)
-    where x.id in ('fc246200-0000-4000-8000-000000000001', 'fc246200-0000-4000-8000-000000000003')) ,
+    where x.id in ('fc246200-0000-4000-8000-000000000001', 'fc246200-0000-4000-8000-000000000003')),
   'every row names the wallet the money reached');
 
+-- the cap, by the difference it moved by: 500 matched, 500 duplicate and 700
+-- waiting all arrived, the unreadable one carries no amount
 select t_assert(
-  (wallet_cap_status() ->> 'dayReceivedPiasters')::bigint = 1700,
+  (wallet_cap_status('01025846123') ->> 'dayReceivedPiasters')::bigint
+    - (select main_day from t246_base) = 1700,
   'every incoming amount counts toward the cap, matched or not');
 select t_assert(
   (wallet_cap_status() ->> 'dayCapPiasters')::bigint = 6000000,
   'the daily cap is the setting, not a constant');
+-- the headroom is a property of the wallet, whatever it already held: exactly
+-- the remaining room is accepted and one piastre more is not
 select t_assert(
-  (wallet_cap_status(null, 1000000) ->> 'acceptsAmount')::boolean,
-  'a small payment is still accepted');
+  (wallet_cap_status(null, (wallet_cap_status() ->> 'dayRemainingPiasters')::bigint) ->> 'acceptsAmount')::boolean,
+  'a payment that fits the remaining room is accepted');
 select t_assert(
-  not (wallet_cap_status(null, 6000000) ->> 'acceptsAmount')::boolean,
-  'a payment that would pass the cap is refused before it is sent');
+  not (wallet_cap_status(null, (wallet_cap_status() ->> 'dayRemainingPiasters')::bigint + 1) ->> 'acceptsAmount')::boolean,
+  'one piastre more than the remaining room is refused');
 
+-- two SIMs, one handset: the overflow number, and the English message that
+-- names no wallet falls to the handset number or the slot
 reset role;
 update settings set value = to_jsonb('01025846999'::text) where key = 'wallet_overflow_number';
 insert into inbound_wallet_messages
@@ -95,18 +112,26 @@ values
 set role authenticated;
 
 select t_assert(
-  (wallet_cap_status('01025846999') ->> 'dayReceivedPiasters')::bigint = 300,
+  (wallet_cap_status('01025846999') ->> 'dayReceivedPiasters')::bigint
+    - (select over_day from t246_base) = 300,
   'the second wallet has its own day total');
 select t_assert(
-  (wallet_cap_status('01025846123') ->> 'dayReceivedPiasters')::bigint = 1900,
+  (wallet_cap_status('01025846123') ->> 'dayReceivedPiasters')::bigint
+    - (select main_day from t246_base) = 1900,
   'and the first is not credited with the second SIM money');
 select t_assert(
   (wallet_cap_status() ->> 'wallet') = '01025846123',
   'a message with neither number nor slot falls to the main wallet');
+
+-- with room in both wallets the first in the overflow order is offered
+reset role;
+update settings set value = to_jsonb(9000000) where key = 'wallet_daily_cap';
+set role authenticated;
 select t_assert(
   (wallet_checkout_status(1000) ->> 'wallet') = '01025846123',
-  'with room in the first wallet, checkout offers the first');
+  'with room in both wallets checkout offers the first');
 
+-- fill the first wallet for the day by putting the cap exactly on its total
 reset role;
 insert into inbound_wallet_messages
   (device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
@@ -115,7 +140,15 @@ values
   ('t246', 'c13', 'incoming', '01025846123', 'big', now(), now(),
    5998000, '01010073994', '027097069105', 'parsed', 'arabic');
 set role authenticated;
+create temp table t246_main_full on commit drop as
+  select (wallet_cap_status('01025846123') ->> 'dayReceivedPiasters')::bigint as total;
+reset role;
+update settings set value = (select to_jsonb(total) from t246_main_full) where key = 'wallet_daily_cap';
+set role authenticated;
 
+select t_assert(
+  not (wallet_cap_status('01025846123', 1) ->> 'acceptsAmount')::boolean,
+  'a wallet exactly at its cap takes nothing more');
 select t_assert(
   (wallet_checkout_status(1000) ->> 'wallet') = '01025846999',
   'when the first wallet is full the second is offered');
@@ -123,15 +156,11 @@ select t_assert(
   (wallet_checkout_status(1000) ->> 'offersWallet')::boolean,
   'and wallet payment is still offered');
 
+-- now the second wallet is full too: the cap is put on the second's total, which
+-- is below the first's, so neither can take anything
 reset role;
-insert into inbound_wallet_messages
-  (device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
-   parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
-values
-  ('t246', 'c14', 'incoming', '01025846999', 'big2', now(), now(),
-   5999700, '01010073995', '027097069106', 'parsed', 'arabic');
+update settings set value = to_jsonb(300) where key = 'wallet_daily_cap';
 set role authenticated;
-
 select t_assert(
   not (wallet_checkout_status(1000) ->> 'offersWallet')::boolean,
   'with both wallets full checkout offers no wallet at all');
@@ -139,6 +168,7 @@ select t_assert(
   (wallet_checkout_status(1000) ->> 'reason') = 'both_full_for_day',
   'and says the day is the limit, so the caller falls back to cash on delivery');
 
+-- the cap follows the setting when Ali changes it
 reset role;
 update settings set value = to_jsonb(2000) where key = 'wallet_daily_cap';
 set role authenticated;
@@ -146,9 +176,21 @@ select t_assert(
   not (wallet_cap_status(null, 400) ->> 'acceptsAmount')::boolean,
   'the cap Ali sets is the cap that is applied');
 
--- the month is the long one: when it is what stopped him, the reason says so
+-- the month is the long one. The main wallet's month is full and the overflow's
+-- is not, which is neither of the two "both" answers and has its own reason.
+-- the day cap is put below the overflow's own total, so neither wallet can take
+-- anything and the month is what is left to report
 reset role;
+update settings set value = to_jsonb(200) where key = 'wallet_daily_cap';
 update settings set value = to_jsonb(2000) where key = 'wallet_monthly_cap';
+set role authenticated;
+select t_assert(
+  (wallet_checkout_status(1000) ->> 'reason') = 'one_out_for_month',
+  'one wallet out for the month and the other out for the day says so');
+
+-- and when the month is full on both, the reason is the month
+reset role;
+update settings set value = to_jsonb(200) where key = 'wallet_monthly_cap';
 set role authenticated;
 select t_assert(
   (wallet_checkout_status(1000) ->> 'reason') = 'both_full_for_month',
