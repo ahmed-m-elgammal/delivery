@@ -1,0 +1,235 @@
+-- 0237: what a customer says they paid with, and the decision that a message
+-- in 0236 is the payment for one order.
+--
+-- Two tables of truth, kept apart on purpose.
+--
+-- inbound_wallet_messages (0236) is what the money did: the wallet texted us,
+-- and the text says how much, from which number, with which transaction number
+-- and what the balance became. It is evidence.
+--
+-- wallet_payment_claims (here) is what a person said they would do: this order
+-- will be paid from this wallet, and/or with this transaction number. It is a
+-- claim, and a claim is not money. Matching is the act of joining the two, and
+-- only a match makes an order paid.
+--
+-- Why not a payment method on orders. orders.payment_method is check
+-- constrained to 'cash' (0006) and AGENTS.md rule 6 says cash on delivery only
+-- with no online payment code in v1. Wallet payments are not switched on for
+-- customers, so nothing here touches that column, the order lifecycle or the
+-- existing payment flags: an order is "still unpaid" in this design when it has
+-- no confirmed claim, which is a fact about this table and nothing else. When
+-- Ali decides to open wallet payments, the checkout field writes a claim and
+-- the order flow reads one; neither exists yet.
+--
+-- The order of the locks, because the order is the design:
+--
+-- 1. The typed transaction number. Ali's two real samples (21 Dec 2026) show
+--    رقم العملية is the same twelve digits on the sender's copy and on ours:
+--    027097061332 both sides, same amount, same minute. So a customer can read
+--    the number out of their own SMS and type it, and the match is exact and
+--    one-to-one. This is the primary path and it needs no window: if the number
+--    matches and the amount matches, it is that transfer.
+-- 2. The declared payer wallet, the amount, and the twenty minute window. This
+--    is for the customer who cannot find the number in their SMS. Weaker by
+--    construction: two orders of the same value from the same wallet inside
+--    twenty minutes are indistinguishable, so two candidates is a queue, never
+--    a guess.
+-- 3. The balance chain, as a veto and never as a match. Every incoming message
+--    states OUR balance after the transfer, so consecutive messages from the
+--    same wallet must differ by exactly the amount that came in. A message that
+--    does not chain is a message whose arithmetic we cannot explain: it stays
+--    in the queue even when 1 or 2 would have picked it. No previous message
+--    means the chain is unknown, not broken - the first message of the day has
+--    nothing behind it - and that is allowed to match on 1 or 2.
+--
+-- The chain is kept on the wallet that received the money, not on the payer.
+-- The balance in the text is the payee's balance, so it moves for every payer
+-- in turn; chaining on the sender would compare our balance to our balance
+-- across different people's transfers and call every one of them broken. The
+-- outgoing sample is excluded for the same reason: its balance is the sender's
+-- own wallet, and the two are not comparable.
+
+create table wallet_payment_claims (
+  id uuid primary key default gen_random_uuid(),
+  -- one claim per order: a second declaration replaces the first, it does not
+  -- sit beside it, because an order can only be paid once
+  order_id uuid not null unique references orders (id) on delete cascade,
+  -- digits only, as typed minus spaces and dashes. The length is a range rather
+  -- than exactly twelve: the twelve is what one wallet printed in one sample,
+  -- and a check that refuses a valid number is worse than one that stores it.
+  declared_reference text check (declared_reference is null or declared_reference ~ '^[0-9]{6,20}$'),
+  declared_payer_wallet text check (declared_payer_wallet is null or declared_payer_wallet ~ '^[0-9]{6,20}$'),
+  -- the order total when the claim was made, in piasters; matching compares
+  -- against this rather than the live total, so an edit after payment cannot
+  -- move the goalposts under a message that already arrived
+  amount_piasters bigint not null check (amount_piasters > 0),
+  status text not null default 'declared' check (status in ('declared', 'confirmed', 'cancelled')),
+  inbound_message_id uuid unique references inbound_wallet_messages (id),
+  match_kind text check (match_kind in ('reference', 'wallet_window', 'manual')),
+  confirmed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint wallet_payment_claims_confirmed_shape check (
+    (status = 'confirmed') = (confirmed_at is not null and inbound_message_id is not null and match_kind is not null))
+);
+create trigger wallet_payment_claims_updated_at before update on wallet_payment_claims
+  for each row execute function set_updated_at();
+
+create index wallet_payment_claims_reference
+  on wallet_payment_claims (declared_reference) where status = 'declared';
+create index wallet_payment_claims_wallet
+  on wallet_payment_claims (declared_payer_wallet) where status = 'declared';
+
+alter table wallet_payment_claims enable row level security;
+
+-- a customer reads their own order's claim; an admin reads every claim
+create policy wallet_payment_claims_read on wallet_payment_claims
+  for select using (
+    is_admin() or exists (select 1 from orders o where o.id = order_id and o.customer_id = (select auth.uid())));
+-- No client writes it: the claim is written by declare_wallet_payment (0238)
+-- and confirmed by the matcher above, both of which run with the service role.
+
+grant select on wallet_payment_claims to anon, authenticated, service_role;
+
+-- The third lock. 'ok' when the previous message from the same wallet plus this
+-- amount equals the balance this message states, 'broken' when it does not,
+-- 'unknown' when there is no previous message or a field is missing.
+create or replace function wallet_balance_chain(p_message_id uuid)
+returns text
+language sql stable security definer set search_path = public, pg_temp as $$
+  with m as (
+    select id, device_id, payee_wallet, parsed_amount_piasters, parsed_balance_piasters,
+           coalesce(message_at, received_at, created_at) as at
+    from inbound_wallet_messages
+    where id = p_message_id and kind = 'incoming'
+  ), prev as (
+    select p.parsed_balance_piasters
+    from inbound_wallet_messages p, m
+    where p.kind = 'incoming'
+      and p.id <> m.id
+      and p.parsed_balance_piasters is not null
+      and coalesce(p.payee_wallet, p.device_id) = coalesce(m.payee_wallet, m.device_id)
+      and coalesce(p.message_at, p.received_at, p.created_at) < m.at
+    order by coalesce(p.message_at, p.received_at, p.created_at) desc
+    limit 1
+  )
+  select case
+    when not exists (select 1 from m) then 'unknown'
+    when (select parsed_balance_piasters from m) is null then 'unknown'
+    when (select parsed_amount_piasters from m) is null then 'unknown'
+    when not exists (select 1 from prev) then 'unknown'
+    when (select parsed_balance_piasters from prev) + (select parsed_amount_piasters from m)
+         = (select parsed_balance_piasters from m) then 'ok'
+    else 'broken'
+  end
+$$;
+
+-- One message in, one decision out. Called by the wallet-webhook function right
+-- after it stores a message, and by the admin screen's attach when a person
+-- decides by hand (that path is 0238).
+--
+-- Answers with the outcome rather than raising, because the caller is a webhook
+-- that has already accepted the message: a matching problem must leave the row
+-- in the queue, never fail the delivery and make the phone retry a message it
+-- already delivered. Locks the message row first, so two calls for one message
+-- cannot both decide.
+create or replace function match_wallet_message(p_message_id uuid)
+returns jsonb
+language plpgsql volatile security definer set search_path = public, pg_temp as $$
+declare
+  m inbound_wallet_messages%rowtype;
+  v_claim_id uuid;
+  v_candidates int;
+  v_kind text;
+  v_chain text;
+  v_order uuid;
+  v_at timestamptz;
+begin
+  select * into m from inbound_wallet_messages where id = p_message_id for update;
+  if not found then
+    return jsonb_build_object('result', 'missing');
+  end if;
+  if m.status <> 'unmatched' then
+    return jsonb_build_object('result', 'skipped', 'why', 'already_' || m.status);
+  end if;
+  if m.kind <> 'incoming' then
+    return jsonb_build_object('result', 'skipped', 'why', 'not_an_incoming_transfer');
+  end if;
+  if m.parsed_amount_piasters is null then
+    return jsonb_build_object('result', 'queued', 'why', 'no_amount');
+  end if;
+
+  v_at := coalesce(m.message_at, m.received_at, m.created_at);
+
+  -- 1. the typed transaction number, exact or nothing
+  if m.parsed_reference is not null then
+    select count(*), (array_agg(c.id))[1] into v_candidates, v_claim_id
+    from wallet_payment_claims c
+    where c.status = 'declared'
+      and c.declared_reference = m.parsed_reference
+      and c.amount_piasters = m.parsed_amount_piasters;
+    if v_candidates > 1 then
+      return jsonb_build_object('result', 'queued', 'why', 'several_orders_claim_this_reference',
+                                'candidates', v_candidates);
+    end if;
+    if v_candidates = 1 then
+      v_kind := 'reference';
+    end if;
+  end if;
+
+  -- 2. the declared wallet, the amount and the twenty minutes, for the customer
+  -- who could not find the number. Only claims with no reference: a claim that
+  -- named a number and did not match it is not the same transfer, it is the
+  -- wrong one.
+  if v_claim_id is null then
+    if m.parsed_payer_wallet is not null then
+      select count(*), (array_agg(c.id))[1] into v_candidates, v_claim_id
+      from wallet_payment_claims c
+      join orders o on o.id = c.order_id
+      where c.status = 'declared'
+        and c.declared_reference is null
+        and c.declared_payer_wallet = m.parsed_payer_wallet
+        and c.amount_piasters = m.parsed_amount_piasters
+        -- the window runs from the order to the message, not to now(): the same
+        -- message must decide the same way whenever it is replayed
+        and o.placed_at <= v_at
+        and o.placed_at > v_at - interval '20 minutes';
+      if v_candidates > 1 then
+        return jsonb_build_object('result', 'queued', 'why', 'several_orders_share_this_wallet_and_amount',
+                                  'candidates', v_candidates);
+      end if;
+      if v_candidates = 1 then
+        v_kind := 'wallet_window';
+      end if;
+    end if;
+  end if;
+
+  if v_claim_id is null then
+    return jsonb_build_object('result', 'queued', 'why', 'no_candidate');
+  end if;
+
+  -- 3. the balance has to have moved by exactly the amount
+  v_chain := wallet_balance_chain(m.id);
+  if v_chain = 'broken' then
+    return jsonb_build_object('result', 'queued', 'why', 'balance_does_not_chain', 'claim', v_claim_id);
+  end if;
+
+  update wallet_payment_claims
+     set status = 'confirmed', inbound_message_id = m.id, match_kind = v_kind, confirmed_at = now()
+   where id = v_claim_id and status = 'declared'
+   returning order_id into v_order;
+  if v_order is null then
+    return jsonb_build_object('result', 'queued', 'why', 'the_claim_was_taken');
+  end if;
+
+  update inbound_wallet_messages
+     set status = 'matched', matched_order_id = v_order, matched_at = now(), match_kind = v_kind
+   where id = m.id;
+
+  return jsonb_build_object('result', 'matched', 'order_id', v_order, 'kind', v_kind, 'chain', v_chain);
+end $$;
+
+revoke execute on function wallet_balance_chain(uuid) from public, anon, authenticated;
+revoke execute on function match_wallet_message(uuid) from public, anon, authenticated;
+grant execute on function wallet_balance_chain(uuid) to service_role;
+grant execute on function match_wallet_message(uuid) to service_role;

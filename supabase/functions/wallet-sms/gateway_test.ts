@@ -1,0 +1,37 @@
+import { assertEquals } from "@std/assert";
+import { egp, gatewayId, sendRequest, smsText } from "./gateway.ts";
+
+Deno.test("the message names the amount and the order, and nothing else", () => {
+  const text = smsText({ order_code: "MK-7F3A2", amount_piasters: 500 });
+  assertEquals(text.includes("MK-7F3A2"), true);
+  assertEquals(text.includes("5 جنيه"), true);
+  // the sentence is the whole message: no fee, no shop, no link
+  assertEquals(text.includes("{"), false);
+});
+
+Deno.test("money reads the way the customer saw it", () => {
+  assertEquals(egp(500), "5");
+  assertEquals(egp(507), "5.07");
+  assertEquals(egp(12725), "127.25");
+  assertEquals(egp(null), "0");
+});
+
+Deno.test("the request carries our own id, the phone and the text", () => {
+  const row = {
+    id: "9d2f0c1e-0000-4000-8000-000000000001",
+    phone: "+20 101 234 5678",
+    order_code: "MK-7F3A2",
+    amount_piasters: 500,
+    attempts: 0,
+  };
+  const request = sendRequest(row);
+  assertEquals(request.phone, "+201012345678");
+  assertEquals(request.id, gatewayId(row.id));
+  assertEquals(request.text.includes("MK-7F3A2"), true);
+});
+
+Deno.test("the gateway id is stable for one row, so a retry is the same message", () => {
+  const id = "9d2f0c1e-0000-4000-8000-000000000001";
+  assertEquals(gatewayId(id), gatewayId(id));
+  assertEquals(gatewayId(id).length <= 36, true);
+});
