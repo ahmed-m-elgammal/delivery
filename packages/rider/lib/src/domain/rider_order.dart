@@ -41,6 +41,7 @@ class RiderOrder {
     required this.vendorNameEn,
     required this.cashPiasters,
     required this.cashToCollectPiasters,
+    this.collectsAtDoor = true,
     required this.deliveryFeePiasters,
     required this.deliveryFeeCollected,
     required this.itemsPiasters,
@@ -96,6 +97,10 @@ class RiderOrder {
     orderStatus: json['order_status'] as String?,
     orderCashPiasters: (json['order_cash_piasters'] as num?)?.toInt(),
     cashToCollectPiasters: (json['cash_to_collect_piasters'] as num?)?.toInt(),
+    // Anything but an explicit false is cash: an older server that does not
+    // send the field, and a payload where it is null, must never make a cash
+    // order look paid. Failing towards "collect" is the safe direction.
+    collectsAtDoor: json['collects_at_door'] != false,
     lines: [
       for (final l in (json['lines'] as List? ?? const []))
         RiderOrderLine.fromJson(l as Map<String, dynamic>),
@@ -193,6 +198,19 @@ class RiderOrder {
   /// total before then. Naming the carrier earlier would need a fee write at
   /// cancel time, which is a money-rules change and is not made.
   final int? cashToCollectPiasters;
+
+  /// Whether the rider takes money at the door for this order (0248's
+  /// `payment_methods.collects_at_door`, sent by 0249). True for cash, false
+  /// for every method paid before the rider arrives: the wallet today, and
+  /// every gateway Ali adds later as a row in that table.
+  ///
+  /// On a prepaid order the server sends `cash_to_collect_piasters` as 0 and
+  /// this as false, and the screen prints no figure at all: a zero is still
+  /// an amount, and the rider is not collecting anything. Defaults to true
+  /// when the field is absent or null, so a server older than 0249, or one
+  /// that cannot classify the method, reads as cash.
+  final bool collectsAtDoor;
+
   final List<RiderOrderLine> lines;
 
   String vendorName(String languageCode) =>

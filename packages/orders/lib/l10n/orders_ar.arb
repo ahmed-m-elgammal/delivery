@@ -70,6 +70,8 @@
   "@orderStatusDelivered": {
     "description": "Order status label"
   },
+  "paymentPrepaid": "مدفوع قبل التوصيل",
+  "activeOrderPaidNote": "الفلوس وصلت خلاص، متدفعش للمندوب.",
   "paymentCashOnDelivery": "الدفع عند الاستلام",
   "@paymentCashOnDelivery": {
     "description": "Payment method label"

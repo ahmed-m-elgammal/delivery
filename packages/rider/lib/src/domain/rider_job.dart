@@ -11,6 +11,11 @@ enum RiderJobCash {
   /// with no fee in it. The server sends no door figure for that bag (0157
   /// nulls the field while another bag of the order is open).
   food,
+
+  /// Money that already arrived: the customer paid before the rider got
+  /// there (0248's collects_at_door is false). There is no figure, because
+  /// there is nothing to collect and a zero would read as an amount.
+  prepaid,
 }
 
 /// One order on the rider home: every open bag of it, on one card.
@@ -51,11 +56,17 @@ class RiderJob {
   /// bag, no amount has the fee in it and the line has to say where it comes
   /// from.
   bool get feeInRow =>
-      parts.any((part) => part.cashToCollectPiasters != null);
+      !prepaid && parts.any((part) => part.cashToCollectPiasters != null);
 
   /// Whether the order's delivery fee is still to be collected. While it is,
   /// the card says where it goes, so the rider is never left guessing.
-  bool get feeToCollect => !parts.first.deliveryFeeCollected;
+  /// Never on a prepaid order: the rider takes nothing at that door, so a line
+  /// about where the fee goes would describe money that never moves.
+  bool get feeToCollect => !prepaid && !parts.first.deliveryFeeCollected;
+
+  /// True when every open bag of the order is paid before the door. Then the
+  /// card shows no figure and no fee note at all.
+  bool get prepaid => parts.every((part) => !part.collectsAtDoor);
 
   /// The earliest ready time among the bags still open, for the line the card
   /// prints under the pickups. The list order is the server's, not this.
@@ -112,11 +123,16 @@ class RiderPartCash {
   /// What the figure is, so the row's label cannot drift from the number.
   final RiderJobCash source;
 
-  /// The amount, from the server, in piasters.
-  final int piasters;
+  /// The amount, from the server, in piasters. Null on a prepaid bag: there is
+  /// no amount to show, and a zero would be a figure the rider could read as
+  /// something to collect.
+  final int? piasters;
 
   /// The bag's own door figure when the server sent one, else its food cash.
   factory RiderPartCash.of(RiderOrder part) {
+    if (!part.collectsAtDoor) {
+      return const RiderPartCash._(RiderJobCash.prepaid, null);
+    }
     final door = part.cashToCollectPiasters;
     return door != null
         ? RiderPartCash._(RiderJobCash.door, door)

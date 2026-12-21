@@ -195,22 +195,30 @@ class _PickupRow extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        cash.source == RiderJobCash.door
-                            ? l10n.riderPoolCash
-                            : l10n.riderFoodCash,
+                        switch (cash.source) {
+                          RiderJobCash.door => l10n.riderPoolCash,
+                          RiderJobCash.food => l10n.riderFoodCash,
+                          RiderJobCash.prepaid => l10n.riderPrepaidPaid,
+                        },
                         style: text.labelMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
-                      Text(
-                        l10n.riderAmountEgp(
-                          AppNumberFormat.egpFromPiasters(cash.piasters, locale),
+                      // A prepaid bag has no figure at all, not a zero: the
+                      // label above already says the money arrived.
+                      if (cash.piasters != null)
+                        Text(
+                          l10n.riderAmountEgp(
+                            AppNumberFormat.egpFromPiasters(
+                              cash.piasters!,
+                              locale,
+                            ),
+                          ),
+                          key: Key('rider_part_cash_${part.partId}'),
+                          style: text.titleSmall?.copyWith(
+                            fontWeight: AppFontWeights.emphasis,
+                          ),
                         ),
-                        key: Key('rider_part_cash_${part.partId}'),
-                        style: text.titleSmall?.copyWith(
-                          fontWeight: AppFontWeights.emphasis,
-                        ),
-                      ),
                     ],
                   ),
                 ],

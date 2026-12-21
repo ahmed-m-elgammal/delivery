@@ -1,7 +1,26 @@
 import 'order_placement.dart';
 
 /// Payment methods the UI renders as localized labels.
-enum PaymentMethod { cashOnDelivery }
+/// How the customer pays. Cash on delivery is the only method where the rider
+/// takes money at the door; everything else (the wallet today, Paymob, Fawry,
+/// InstaPay and cards later) is paid before the rider arrives, which is what
+/// [PaymentMethod.prepaid] says. The database decides which methods exist
+/// (0248's payment_methods rows), so a new gateway is a row there and needs no
+/// new value here.
+enum PaymentMethod { cashOnDelivery, prepaid }
+
+/// The order's payment method from `orders.payment_method` (0248 makes that
+/// column a row in payment_methods, whose collects_at_door is true only for
+/// cash). Cash is the only method the rider collects at the door, so anything
+/// else is money that already arrived. A row that does not say (an older
+/// server, a null) is read as cash, which is the safe direction: it never tells
+/// a customer to keep money the rider is on his way to collect.
+PaymentMethod paymentMethodFromCode(Object? code) {
+  final value = code is String ? code.trim().toLowerCase() : '';
+  return value.isEmpty || value == 'cash'
+      ? PaymentMethod.cashOnDelivery
+      : PaymentMethod.prepaid;
+}
 
 /// What checkout hands to the orders feature when the user places an
 /// order (tasks 5.9). Money is integer piasters, never a float (the

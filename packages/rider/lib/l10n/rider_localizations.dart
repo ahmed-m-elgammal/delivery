@@ -635,6 +635,30 @@ abstract class RiderLocalizations {
   /// **'No map point for this address. Call the customer when you arrive.'**
   String get riderNoPinCall;
 
+  /// Headline where the cash figure sits, and the money label on a job row, when the customer paid before the rider arrives (0248 collects_at_door false). Never followed by an amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid already'**
+  String get riderPrepaidPaid;
+
+  /// Under the prepaid headline on the rider's order screen: no money changes hands at the door.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to collect from the customer.'**
+  String get riderPrepaidNothingToCollect;
+
+  /// Tells the rider where his fee comes from on a prepaid order. Ali, 21 Dec 2026: the rider must get his fee and know he gets it from us.
+  ///
+  /// In en, this message translates to:
+  /// **'Your delivery fee comes from us, not from the customer.'**
+  String get riderPrepaidFeeFromUs;
+
+  /// Delivered confirmation on a prepaid order. A separate key, not a zero passed into the cash wording: the rider is collecting nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirm once you handed over the order. There is nothing to collect, the customer paid already. This can\'t be undone.'**
+  String get riderDeliveredConfirmBodyPrepaid;
+
   /// Label above the food cash when the server cannot name the total yet
   ///
   /// In en, this message translates to:

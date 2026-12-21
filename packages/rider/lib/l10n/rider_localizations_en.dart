@@ -335,6 +335,21 @@ class RiderLocalizationsEn extends RiderLocalizations {
       'No map point for this address. Call the customer when you arrive.';
 
   @override
+  String get riderPrepaidPaid => 'Paid already';
+
+  @override
+  String get riderPrepaidNothingToCollect =>
+      'Nothing to collect from the customer.';
+
+  @override
+  String get riderPrepaidFeeFromUs =>
+      'Your delivery fee comes from us, not from the customer.';
+
+  @override
+  String get riderDeliveredConfirmBodyPrepaid =>
+      'Only confirm once you handed over the order. There is nothing to collect, the customer paid already. This can\'t be undone.';
+
+  @override
   String get riderFoodCash => 'Food cash';
 
   @override

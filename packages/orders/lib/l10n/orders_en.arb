@@ -216,6 +216,14 @@
   "@orderStatusDelivered": {
     "description": "Order status label"
   },
+  "paymentPrepaid": "paid before delivery",
+  "@paymentPrepaid": {
+    "description": "Payment method label for an order paid before the rider arrives (the wallet today, any gateway later). Cash is the only method the rider collects at the door."
+  },
+  "activeOrderPaidNote": "The money already arrived. Don't pay the rider.",
+  "@activeOrderPaidNote": {
+    "description": "Active order card, prepaid orders: tells the customer not to hand cash to the rider at the door."
+  },
   "paymentCashOnDelivery": "cash on delivery",
   "@paymentCashOnDelivery": {
     "description": "Payment method label"

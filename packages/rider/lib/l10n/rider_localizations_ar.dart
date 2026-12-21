@@ -334,6 +334,20 @@ class RiderLocalizationsAr extends RiderLocalizations {
       'العنوان ده من غير نقطة على الخريطة. اتصل بالعميل لما توصل.';
 
   @override
+  String get riderPrepaidPaid => 'مدفوع خلاص';
+
+  @override
+  String get riderPrepaidNothingToCollect => 'مش هتلم حاجة من العميل.';
+
+  @override
+  String get riderPrepaidFeeFromUs =>
+      'رسوم التوصيل بتاعتك علينا إحنا، مش على العميل.';
+
+  @override
+  String get riderDeliveredConfirmBodyPrepaid =>
+      'متأكد إنك سلّمت الطلب؟ مفيش فلوس تتلم، العميل دفع خلاص. مش هينفع ترجع في الخطوة دي.';
+
+  @override
   String get riderFoodCash => 'كاش الأكل';
 
   @override

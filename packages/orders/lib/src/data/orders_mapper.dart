@@ -90,7 +90,7 @@ abstract final class OrdersMapper {
       statusCode: (order['derived_status'] as String?) ?? 'placed',
       vendorCount: parts.length,
       itemCount: _itemCount(parts),
-      payment: PaymentMethod.cashOnDelivery,
+      payment: paymentMethodFromCode(order['payment_method']),
       totalPiasters: _piasters(order['total_payable']),
       partsDelivered: (order['parts_delivered'] as num?)?.toInt() ?? 0,
       bagsArriving: _bagsArriving(parts, steps),
