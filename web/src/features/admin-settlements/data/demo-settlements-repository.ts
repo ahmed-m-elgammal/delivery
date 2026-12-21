@@ -18,10 +18,14 @@ const account = (id: string, ar: string, en: string, balance: number, settledDay
   lastSettledAt: settledDaysAgo === null ? null : ago(settledDaysAgo),
 });
 
+// A rider account's id is that rider's user id, the same key the riders screen
+// holds, so both screens read one row per person. r6 is the case the two lists
+// disagreed about: he holds Marketak's cash but has no row in the rider queue,
+// so the queue alone could never name him.
 const accounts: Record<AccountType, SettlementAccount[]> = {
   rider: [
-    account('r1', 'محمود سالم', 'Mahmoud Salem', 48500, 2),
-    account('r2', 'أحمد فتحي', 'Ahmed Fathy', 21000, 1),
+    account('r2', 'محمود سالم', 'Mahmoud Salem', 48500, 2),
+    account('r6', 'أحمد فتحي', 'Ahmed Fathy', 21000, 1),
     account('r3', 'كريم عادل', 'Karim Adel', 9500, 4),
     // the company owes him: his cut came out higher than the cash he collected
     account('r5', 'مصطفى كامل', 'Mostafa Kamel', -7500, 3),

@@ -19,7 +19,7 @@ export const arRidersPlain: Record<string, string> = {
   'admin.riders.colVendor': 'المتجر',
   'admin.riders.colDecision': 'القرار',
   'admin.riders.tileOwed': 'كاش مع الطيارين',
-  'admin.riders.tileOwedHint': 'بيتسلّم لما تسجّل تسوية',
+  'admin.riders.tileOwedHint': 'نفس رقم شاشة الكاش',
   'admin.riders.add': 'اعمل طيار',
   'admin.riders.cancel': 'إلغاء',
   'admin.riders.create.emailHint': 'لازم يكون سجّل دخول على التطبيق مرة',

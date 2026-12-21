@@ -645,6 +645,14 @@
   flex: none;
 }
 
+/* The admin surface repaints the track above, and two class names beat one: a
+   bare .toggleTrackOn (0,1,0) never reached the switch, so every control on the
+   settings screen drew off and an admin could not see what was on for the whole
+   checkout. The on state is re-asserted here at the same weight, after it. */
+:global([data-surface='admin']) .toggleTrackOn {
+  background: var(--color-primary);
+}
+
 :global([data-surface='admin']) .fieldLabel {
   font-size: var(--text-caption);
   font-weight: var(--weight-medium);

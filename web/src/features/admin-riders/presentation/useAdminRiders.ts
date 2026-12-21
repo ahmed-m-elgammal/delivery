@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { afterFailure } from '@/components/ui/stale-state';
 import { failureFromUnknown, type MoneyFailure } from '../../admin-money/domain/money-error';
+import { settlementsRepository } from '../../admin-settlements/data';
+import { totalOutstanding, type SettlementAccount } from '../../admin-settlements/domain/settlements';
 import { ridersRepository } from '../data';
 import {
   countRiders,
@@ -13,6 +15,7 @@ import {
   type RiderFilter,
   type RiderVendorOption,
 } from '../domain/riders';
+import { applyCashBalances } from './plain-riders';
 
 export interface AdminRidersState {
   status: 'loading' | 'error' | 'ready';
@@ -21,8 +24,13 @@ export interface AdminRidersState {
   visible: AdminRider[];
   vendors: RiderVendorOption[];
   counts: Record<RiderFilter, number>;
-  /** Every rider's cash for Marketak, added up: a total, never the filter's. */
+  /** Every rider's cash for Marketak, added up: a total, never the filter's.
+   *  Read from the settlement accounts, the same rows the cash screen settles,
+   *  so the two screens cannot show two totals for the same money. */
   holding: number;
+  /** Those same accounts, for the ranked list of who owes: the rows the total
+   *  above them is made of, including an account with no rider row. */
+  cashAccounts: SettlementAccount[];
   filter: RiderFilter;
   query: string;
   /** The rider being changed right now; one change at a time. */
@@ -44,6 +52,7 @@ export interface AdminRidersState {
 /** All riders-screen logic. A change shows only after the server accepted it and the list was read again. */
 export function useAdminRiders(): AdminRidersState {
   const [riders, setRiders] = useState<AdminRider[]>([]);
+  const [cashAccounts, setCashAccounts] = useState<SettlementAccount[]>([]);
   const [vendors, setVendors] = useState<RiderVendorOption[]>([]);
   const [status, setStatus] = useState<AdminRidersState['status']>('loading');
   const [filter, setFilter] = useState<RiderFilter>('all');
@@ -61,11 +70,15 @@ export function useAdminRiders(): AdminRidersState {
   useEffect(() => {
     let cancelled = false;
     if (!listShown.current) setStatus('loading');
-    Promise.all([ridersRepository.list(), ridersRepository.vendors()])
-      .then(([list, vendorOptions]) => {
+    // The cash read rides along with the queue: the money on this screen has one
+    // source, and a screen that cannot read it must say so rather than print a
+    // second total of its own.
+    Promise.all([ridersRepository.list(), ridersRepository.vendors(), settlementsRepository.accounts('rider')])
+      .then(([list, vendorOptions, accounts]) => {
         if (cancelled) return;
         setRiders(list);
         setVendors(vendorOptions);
+        setCashAccounts(accounts);
         setStatus('ready');
         setStale(false);
       })
@@ -124,16 +137,18 @@ export function useAdminRiders(): AdminRidersState {
     [busyId, creating, run],
   );
 
+  // Each row's cash is the settlement account's figure, so a row and the total
+  // above it, and this screen and the cash screen, all say the same thing.
+  const withCash = useMemo(() => applyCashBalances(riders, cashAccounts), [riders, cashAccounts]);
+
   return {
     status,
     stale,
-    visible: useMemo(() => filterRiders(riders, filter, query), [riders, filter, query]),
+    visible: useMemo(() => filterRiders(withCash, filter, query), [withCash, filter, query]),
     vendors,
     counts: useMemo(() => countRiders(riders), [riders]),
-    holding: useMemo(
-      () => riders.reduce((total, rider) => total + Math.max(0, rider.owesPiasters), 0),
-      [riders],
-    ),
+    holding: useMemo(() => totalOutstanding(cashAccounts), [cashAccounts]),
+    cashAccounts,
     filter,
     query,
     busyId,
