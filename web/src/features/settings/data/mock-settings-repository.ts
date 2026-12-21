@@ -32,6 +32,7 @@ export const DEMO_SETTINGS: Readonly<Record<string, SettingValue>> = {
   pickup_multi_vendor_enabled: false,
   rider_location_interval_s: 30,
   eta_speed_kmh: 25,
+  eta_max_minutes: 240,
   popular_window_days: 30,
   new_vendor_days: 14,
   max_saved_addresses: 10,

@@ -121,6 +121,8 @@ export const arSettings: Record<string, string> = {
   'admin.settings.s.rider_location_interval_s.hint': 'ثوانٍ بين تحديثات موقع الطيار. والتطبيق بيبعت بس والتطبيق مفتوح والطيار متصل.',
   'admin.settings.s.eta_speed_kmh.label': 'السرعة لتقدير التوصيل',
   'admin.settings.s.eta_speed_kmh.hint': 'كيلومترات في الساعة تُستخدم لتقدير وقت التوصيل.',
+  'admin.settings.s.eta_max_minutes.label': 'أطول تقدير للتوصيل',
+  'admin.settings.s.eta_max_minutes.hint': 'بالدقائق. بعد الرقم ده شاشة تتبع الطلب ما بتعرضش تقدير خالص، بدل رقم محدش يقدر يلتزم بيه.',
   'admin.settings.s.popular_window_days.label': 'مدة قائمة الأكثر طلبًا',
   'admin.settings.s.popular_window_days.hint': 'عدد أيام الطلبات المحسوبة في قائمة الأكثر طلبًا.',
   'admin.settings.s.new_vendor_days.label': 'مدة اعتبار المتجر جديدًا',
