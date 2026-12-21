@@ -87,4 +87,9 @@ select t_assert(calc_commission(2500, 100) = 2500 and calc_rider_earning(2500, 1
 select t_assert(bool_and(calc_commission(f, p) + calc_rider_earning(f, p) = f
                          and calc_commission(f, p) between 0 and f), 'commission + earning = fee for a grid of fees and percents')
   from generate_series(0, 9999, 37) f, generate_series(20, 30) p;
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '2500'::jsonb where key = 'base_delivery_fee';
 rollback;

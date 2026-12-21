@@ -181,4 +181,10 @@ select t_assert((select jsonb_array_length(j -> 'rows') from h_before) = 0,
   'a cursor below the first key returns nothing rather than the same page again');
 reset role;
 
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '25'::jsonb where key = 'commission_pct';
+update settings set value = '3'::jsonb where key = 'max_vendors_per_cart';
 rollback;

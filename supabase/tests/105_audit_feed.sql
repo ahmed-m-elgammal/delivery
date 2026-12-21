@@ -106,4 +106,9 @@ select t_assert((select count(*) from audit_feed) = 0,
   'a customer reads no audit trail through the feed');
 reset role;
 
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '2500'::jsonb where key = 'base_delivery_fee';
 rollback;

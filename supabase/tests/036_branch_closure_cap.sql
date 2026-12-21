@@ -102,4 +102,9 @@ select t_assert((select count(*) from branch_closures where branch_id = 'fa20000
 
 reset role;
 drop trigger branch_hours_boom on branch_hours;
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '200'::jsonb where key = 'max_branch_closures';
 rollback;

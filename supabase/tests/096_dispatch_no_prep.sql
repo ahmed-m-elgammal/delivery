@@ -156,4 +156,9 @@ select t_assert(t_fails_096($q$select rider_order_action((select id from order_p
                                                         'picked_up')$q$) = 'rider_order:wrong_step',
   'a part that needs preparation cannot be collected from accepted');
 reset role;
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'true'::jsonb where key = 'multi_vendor_cart_enabled';
 rollback;

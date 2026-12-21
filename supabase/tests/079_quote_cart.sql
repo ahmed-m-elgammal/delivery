@@ -110,4 +110,9 @@ begin
   end;
 end $$;
 
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '"flat"'::jsonb where key = 'delivery_fee_mode';
 rollback;

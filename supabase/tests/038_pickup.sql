@@ -114,4 +114,9 @@ select t_assert((select value from settings where key = 'pickup_multi_vendor_ena
 set role authenticated;
 select t_assert(t_po_038($q$select place_order(null, '[{"variant_id": "f9d00000-0000-4000-8000-00000000000a", "quantity": 1}, {"variant_id": "f9d00000-0000-4000-8000-00000000000b", "quantity": 1}]', null, 'pickup')$q$) = 'ok',
   'with the setting on, a multi-vendor pickup is allowed');
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '3'::jsonb where key = 'max_vendors_per_cart';
 rollback;

@@ -308,4 +308,10 @@ begin
     'per-distance fee uses the branch-to-address distance');
   perform t_assert(v_expect > 2500, 'the distance actually raised the fee above the base');
 end $po$;
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '"flat"'::jsonb where key = 'delivery_fee_mode';
+update settings set value = '3'::jsonb where key = 'max_vendors_per_cart';
 rollback;
