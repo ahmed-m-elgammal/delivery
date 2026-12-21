@@ -9,6 +9,7 @@ admin_assign_rider(uuid,uuid)|authenticated|EXECUTE
 admin_assign_vendor_staff(uuid,uuid,text)|authenticated|EXECUTE
 admin_assign_vendor_staff_by_email(uuid,text,text)|authenticated|EXECUTE
 admin_assign_vendor_staff_by_phone(uuid,text,text)|authenticated|EXECUTE
+admin_attach_wallet_message(uuid,uuid)|authenticated|EXECUTE
 admin_cancel_order(uuid,text)|authenticated|EXECUTE
 admin_cash_position()|authenticated|EXECUTE
 admin_change_outcome(uuid,text,text,text,text,text)|authenticated|EXECUTE
@@ -21,6 +22,7 @@ admin_create_vendor(text,text,jsonb,text,text)|authenticated|EXECUTE
 admin_customer_trend(text)|authenticated|EXECUTE
 admin_customers(text,boolean,integer,integer)|authenticated|EXECUTE
 admin_decide_rider(uuid,text,uuid)|authenticated|EXECUTE
+admin_dismiss_wallet_message(uuid,text)|authenticated|EXECUTE
 admin_dispatch_gaps(text)|authenticated|EXECUTE
 admin_held_orders(text,integer)|authenticated|EXECUTE
 admin_ledger_statement(text,uuid,integer,bigint,date,date)|authenticated|EXECUTE
@@ -61,6 +63,7 @@ admin_vendor_promos()|authenticated|EXECUTE
 admin_vendor_quality(text)|authenticated|EXECUTE
 admin_vendors_list()|authenticated|EXECUTE
 admin_waive_customer(uuid,bigint,text)|authenticated|EXECUTE
+admin_wallet_inbound(text,integer,text)|authenticated|EXECUTE
 apply_order_event()|public|EXECUTE
 approve_item_edit(uuid)|authenticated|EXECUTE
 ar_count_noun(integer,text,text,text,text)|authenticated|EXECUTE
@@ -79,11 +82,14 @@ catalog_vendor_cards(uuid,double precision,double precision)|anon|EXECUTE
 catalog_vendor_cards(uuid,double precision,double precision)|authenticated|EXECUTE
 catalog_vendor_visible(uuid)|public|EXECUTE
 create_user_shell()|public|EXECUTE
+declare_wallet_payment(uuid,text,text)|authenticated|EXECUTE
 delete_my_account()|authenticated|EXECUTE
 derive_order_status(uuid)|public|EXECUTE
 grant_admin(uuid,uuid)|service_role|EXECUTE
 guard_single_delivery_mode()|public|EXECUTE
 has_role(text)|public|EXECUTE
+inbound_wallet_message_keeps_its_order()|public|EXECUTE
+inbound_wallet_sets_wallet()|public|EXECUTE
 is_admin()|public|EXECUTE
 is_linked_rider_of(uuid)|public|EXECUTE
 is_vendor_member(uuid)|public|EXECUTE
@@ -91,6 +97,8 @@ item_photo_reserve_upload()|authenticated|EXECUTE
 item_shown(timestamp with time zone,boolean)|public|EXECUTE
 list_settings_history(integer,bigint)|authenticated|EXECUTE
 log_settings_change()|public|EXECUTE
+match_wallet_message(uuid)|service_role|EXECUTE
+match_wallet_messages(uuid[])|service_role|EXECUTE
 menu_ai_refine(uuid,date,numeric,numeric)|authenticated|EXECUTE
 menu_ai_refine(uuid,date,numeric,numeric)|public|EXECUTE
 menu_ai_reserve(uuid,date,numeric,numeric)|authenticated|EXECUTE
@@ -104,7 +112,9 @@ order_items_set_variant()|public|EXECUTE
 order_part_outcome(uuid,text,text,text)|authenticated|EXECUTE
 order_parts_busy_guard()|public|EXECUTE
 order_parts_delivered(uuid)|public|EXECUTE
+order_parts_hold_while_paying()|public|EXECUTE
 orders_clear_hold_on_release()|public|EXECUTE
+orders_price_locked_while_paying()|public|EXECUTE
 orders_snapshot_address_details()|public|EXECUTE
 part_awaits_platform_rider(text,text,text,boolean)|authenticated|EXECUTE
 part_waiting_for_rider(text,text,text,uuid,boolean)|authenticated|EXECUTE
@@ -117,6 +127,7 @@ price_item_line(uuid,uuid[],integer)|authenticated|EXECUTE
 profile_status()|authenticated|EXECUTE
 protect_user_account_fields()|public|EXECUTE
 public_settings_keys()|public|EXECUTE
+queue_wallet_payment_sms()|public|EXECUTE
 quote_cart(uuid,jsonb,text)|authenticated|EXECUTE
 redeem_role_code(text)|authenticated|EXECUTE
 refusal_food_piasters(uuid,boolean)|public|EXECUTE
@@ -160,8 +171,19 @@ setting_bool(text)|public|EXECUTE
 setting_num(text)|public|EXECUTE
 setting_text(text)|public|EXECUTE
 setting_value_ok(setting_rules,jsonb)|public|EXECUTE
+st_distance(point,point)|public|EXECUTE
+st_geogfromtext(text)|public|EXECUTE
+st_makepoint(double precision,double precision)|public|EXECUTE
+st_setsrid(point,integer)|public|EXECUTE
+st_x(point)|public|EXECUTE
+st_y(point)|public|EXECUTE
 submit_item_options_edit(uuid,jsonb,jsonb)|authenticated|EXECUTE
+submit_wallet_payment(uuid,text,bigint)|authenticated|EXECUTE
 sweep_vendor_alerts()|authenticated|EXECUTE
+sweep_wallet_payment_sms()|authenticated|EXECUTE
+sweep_wallet_payment_sms()|service_role|EXECUTE
+sweep_wallet_payments()|authenticated|EXECUTE
+sweep_wallet_payments()|service_role|EXECUTE
 sync_part_hold_flags()|public|EXECUTE
 unregister_device_token(text)|authenticated|EXECUTE
 update_refusal_flag()|public|EXECUTE
@@ -185,3 +207,9 @@ vendor_promos_list(uuid)|authenticated|EXECUTE
 vendor_sales_insights(uuid,text)|authenticated|EXECUTE
 vendor_set_busy(uuid,boolean,integer)|authenticated|EXECUTE
 vendor_set_promo_active(uuid,boolean)|authenticated|EXECUTE
+wallet_balance_chain(uuid)|service_role|EXECUTE
+wallet_cap_status(text,bigint)|authenticated|EXECUTE
+wallet_checkout_status(bigint)|authenticated|EXECUTE
+wallet_digits(text)|public|EXECUTE
+wallet_of_message(text,text,smallint)|public|EXECUTE
+wallet_ussd_string(bigint)|authenticated|EXECUTE

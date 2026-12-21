@@ -19,9 +19,9 @@ function fakeStore(inserted: string[]) {
       log.rows.push(...rows);
       return Promise.resolve(inserted);
     },
-    match: (id) => {
-      log.matched.push(id);
-      return Promise.resolve({ result: "matched" });
+    matchMany: (ids) => {
+      log.matched.push(...ids);
+      return Promise.resolve(ids.map(() => ({ result: "matched" })));
     },
   };
   return { store, log };
@@ -131,7 +131,7 @@ Deno.test("a matching failure is reported, not thrown: the message stays stored"
   const rows = toInboundRows(envelope("sms:received", { messageId: "m1", message: MESSAGE }));
   const store: Store = {
     store: () => Promise.resolve(["row-1"]),
-    match: () => Promise.reject(new Error("database 500")),
+    matchMany: () => Promise.reject(new Error("database 500")),
   };
   const outcome = await accept(rows, store);
   assertEquals(outcome.stored, 1);

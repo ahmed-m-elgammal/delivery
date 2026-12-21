@@ -66,6 +66,17 @@ function simNumber(value: unknown): number | null {
 }
 
 /**
+ * A timestamp the database will accept, or null. The phone's clock string is
+ * passed through as it arrives, so it is checked here: one unparseable row must
+ * not make the whole envelope fail to store, which would have the phone retry a
+ * message that can never be stored.
+ */
+function instant(value: unknown): string | null {
+  const s = text(value);
+  return s !== null && !Number.isNaN(Date.parse(s)) ? s : null;
+}
+
+/**
  * Every SMS in the body, from either an individual event or a batch, as rows.
  * Anything that is not an SMS event is ignored: this function only stores what
  * a wallet message could be, and the parse decides the rest.
@@ -88,6 +99,15 @@ export function toInboundRows(body: unknown, timeZone = "Africa/Cairo"): Inbound
     const message = text(item.message);
     if (!messageId || message === null) continue;
     const parsed = parseVodafoneCashMessage(message, timeZone);
+    // the table refuses a zero or negative amount, and a genuine zero is not a
+    // payment: it is stored with no amount and a note saying so, and reaches the
+    // queue instead of failing the insert
+    const amount = parsed.amountPiasters !== null && parsed.amountPiasters > 0
+      ? parsed.amountPiasters
+      : null;
+    const notes = parsed.amountPiasters !== null && amount === null
+      ? [...parsed.notes, "amount_not_positive"]
+      : parsed.notes;
     rows.push({
       device_id: deviceId,
       message_id: messageId,
@@ -100,15 +120,15 @@ export function toInboundRows(body: unknown, timeZone = "Africa/Cairo"): Inbound
       recipient_wallet: canonicalPhone(text(item.recipient)),
       payee_wallet: parsed.payeeWallet,
       raw_text: message,
-      received_at: text(item.receivedAt),
-      parsed_amount_piasters: parsed.amountPiasters,
+      received_at: instant(item.receivedAt),
+      parsed_amount_piasters: amount,
       parsed_payer_wallet: parsed.payerWallet,
       parsed_payer_name: parsed.payerName,
       parsed_balance_piasters: parsed.balancePiasters,
       parsed_reference: parsed.reference,
       message_at: parsed.messageAt,
       parse_status: parsed.status,
-      parse_notes: parsed.notes,
+      parse_notes: notes,
     });
   }
   return rows;

@@ -13,13 +13,20 @@ export type WalletChain = 'ok' | 'broken' | 'unknown';
  * (the queue), or dismissed by an admin. The screen filters on these and never
  * works one out for itself.
  */
-export type WalletOutcome = 'matched' | 'unmatched' | 'duplicate' | 'waiting' | 'dismissed';
+export type WalletOutcome =
+  | 'matched'
+  | 'unmatched'
+  | 'duplicate'
+  | 'waiting'
+  | 'outgoing'
+  | 'dismissed';
 
 export const WALLET_OUTCOMES: WalletOutcome[] = [
   'matched',
   'waiting',
   'unmatched',
   'duplicate',
+  'outgoing',
   'dismissed',
 ];
 
@@ -47,6 +54,8 @@ export interface InboundMessage {
   outcome: WalletOutcome;
   /** the wallet the money reached, and the SIM it arrived on (two per handset) */
   wallet: string | null;
+  /** true when the message names a wallet number that is not one of ours */
+  walletUnconfigured: boolean;
   simNumber: number | null;
   recipientWallet: string | null;
   status: string;
@@ -156,6 +165,7 @@ export function parseInbound(row: unknown): InboundMessage | null {
     chain,
     outcome: outcome(r.outcome),
     wallet: str(r.wallet),
+    walletUnconfigured: r.walletUnconfigured === true,
     simNumber: num(r.simNumber),
     recipientWallet: str(r.recipientWallet),
     status: typeof r.status === 'string' ? r.status : 'unmatched',

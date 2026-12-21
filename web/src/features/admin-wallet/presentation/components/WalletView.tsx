@@ -168,6 +168,9 @@ export function WalletView({ state }: { state: AdminWalletState }) {
               <TableCell>{m.matchedOrderCode ?? t('admin.wallet.none')}</TableCell>
               <TableCell>
                 <span className={styles.payer}>{m.wallet ?? t('admin.wallet.none')}</span>
+                {m.walletUnconfigured ? (
+                  <span className={styles.payerName}>{t('admin.wallet.warn.unconfigured')}</span>
+                ) : null}
                 {m.simNumber === null ? null : (
                   <span className={styles.payerName}>
                     {t('admin.wallet.col.sim')} {m.simNumber}

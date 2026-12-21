@@ -44,6 +44,11 @@ create table inbound_wallet_messages (
   -- money as the text names it
   sender_id text,
   payee_wallet text,
+  -- which of our wallet numbers this message belongs to, written on insert by
+  -- 0246 from the text, the handset number and the SIM slot. A column rather
+  -- than an expression because it depends on settings, and both the balance
+  -- chain and the cap read messages by it.
+  wallet text,
   raw_text text not null,
   -- the device's clock, from the webhook payload
   received_at timestamptz,
@@ -101,15 +106,27 @@ end $$;
 create trigger inbound_wallet_messages_keeps_its_order
   before update on inbound_wallet_messages
   for each row execute function inbound_wallet_message_keeps_its_order();
+-- The transaction code is the identity of the money: one transfer, one payment.
+-- The retry key above stops the same envelope being stored twice, but the same
+-- SMS can arrive again with a fresh messageId (a reinstall, a re-synced inbox),
+-- and without this index a second order for the same amount could claim the
+-- second copy and be settled by money already spent.
+create unique index inbound_wallet_messages_reference_once
+  on inbound_wallet_messages (parsed_reference)
+  where parsed_reference is not null and status = 'matched';
+
 -- the queue reads the unmatched rows, newest first
 create index inbound_wallet_messages_queue
   on inbound_wallet_messages (status, coalesce(message_at, received_at, created_at) desc);
 -- the primary match looks a typed reference up, and the fallback looks a payer up
 create index inbound_wallet_messages_reference on inbound_wallet_messages (parsed_reference);
 create index inbound_wallet_messages_payer on inbound_wallet_messages (parsed_payer_wallet);
--- the balance chain reads the previous message from the same wallet
+-- the balance chain and the cap both read messages by the wallet they belong
+-- to. That wallet is written on insert by 0246, because it is a function of the
+-- message text, the handset number and the SIM slot, and a function of settings
+-- cannot be a generated column.
 create index inbound_wallet_messages_chain
-  on inbound_wallet_messages (coalesce(payee_wallet, device_id), coalesce(message_at, received_at, created_at));
+  on inbound_wallet_messages (wallet, coalesce(message_at, received_at, created_at));
 
 alter table inbound_wallet_messages enable row level security;
 

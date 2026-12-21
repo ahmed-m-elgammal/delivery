@@ -7,8 +7,8 @@ import type { InboundRow } from "./envelope.ts";
 export interface Store {
   /** Insert the rows, ignoring ones we already hold. Returns the ids we now hold. */
   store(rows: InboundRow[]): Promise<string[]>;
-  /** Ask the database to decide whether one stored message pays an order. */
-  match(id: string): Promise<{ result?: string; why?: string }>;
+  /** Ask the database what every newly stored message decides, in one call. */
+  matchMany(ids: string[]): Promise<{ result?: string; why?: string }[]>;
 }
 
 export function restStore(url: string, serviceKey: string): Store {
@@ -25,25 +25,48 @@ export function restStore(url: string, serviceKey: string): Store {
   return {
     async store(rows) {
       if (rows.length === 0) return [];
-      const res = await ok(
-        await fetch(`${url}/rest/v1/inbound_wallet_messages?select=id`, {
+      const post = (batch: InboundRow[]) =>
+        fetch(`${url}/rest/v1/inbound_wallet_messages?select=id`, {
           method: "POST",
           headers: { ...headers, Prefer: "resolution=ignore-duplicates,return=representation" },
-          body: JSON.stringify(rows),
-        }),
-      );
-      const stored = (await res.json()) as { id: string }[];
-      return stored.map((r) => r.id);
+          body: JSON.stringify(batch),
+        });
+
+      const res = await post(rows);
+      if (res.ok) return ((await res.json()) as { id: string }[]).map((r) => r.id);
+
+      // One row the table refuses must not cost us the rest of the batch, and it
+      // must not make the phone retry a message that can never be stored. So a
+      // refused batch is retried one row at a time, and a row that still fails
+      // is logged and dropped: the phone gets its 200, and the message is
+      // reported here rather than by a two-day retry loop.
+      const stored: string[] = [];
+      for (const row of rows) {
+        const one = await post([row]);
+        if (one.ok) {
+          stored.push(...((await one.json()) as { id: string }[]).map((r) => r.id));
+        } else {
+          console.error(
+            "wallet-webhook: row refused by the database",
+            row.message_id,
+            one.status,
+            (await one.text()).slice(0, 300),
+          );
+        }
+      }
+      return stored;
     },
-    async match(id) {
+    async matchMany(ids) {
+      if (ids.length === 0) return [];
       const res = await ok(
-        await fetch(`${url}/rest/v1/rpc/match_wallet_message`, {
+        await fetch(`${url}/rest/v1/rpc/match_wallet_messages`, {
           method: "POST",
           headers,
-          body: JSON.stringify({ p_message_id: id }),
+          body: JSON.stringify({ p_ids: ids }),
         }),
       );
-      return (await res.json()) as { result?: string; why?: string };
+      const body = (await res.json()) as { decisions?: { result?: string; why?: string }[] };
+      return body.decisions ?? [];
     },
   };
 }

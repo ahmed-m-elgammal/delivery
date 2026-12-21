@@ -19,43 +19,53 @@ insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template, status, matched_order_id, matched_at, match_kind)
 values
-  ('fc246200-0000-4000-8000-000000000001', 'dev', 'c1', 'incoming', '01025846123', 'one', now(), now(),
+  ('fc246200-0000-4000-8000-000000000001', 't246', 'c1', 'incoming', '01025846123', 'one', now(), now(),
    500, '01010073990', '027097061350', 'parsed', 'arabic', 'matched',
    'fc246100-0000-4000-8000-000000000001', now(), 'reference');
 insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
 values
-  ('fc246200-0000-4000-8000-000000000002', 'dev', 'c2', 'incoming', '01025846123', 'two', now(), now(),
+  ('fc246200-0000-4000-8000-000000000002', 't246', 'c2', 'incoming', '01025846123', 'two', now(), now(),
    500, '01010073990', '027097061350', 'parsed', 'arabic'),
-  ('fc246200-0000-4000-8000-000000000003', 'dev', 'c3', 'incoming', '01025846123', 'three', now(), now(),
+  ('fc246200-0000-4000-8000-000000000003', 't246', 'c3', 'incoming', '01025846123', 'three', now(), now(),
    700, '01010073991', '027097061351', 'parsed', 'arabic'),
-  ('fc246200-0000-4000-8000-000000000004', 'dev', 'c4', 'unknown', null, 'four', now(), now(),
+  ('fc246200-0000-4000-8000-000000000004', 't246', 'c4', 'unknown', null, 'four', now(), now(),
    null, null, null, 'unparsed', 'unknown');
 
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fc246000-0000-4000-8000-000000000001"}', false);
 
+-- the whole suite shares one database, so every assertion below reads its own
+-- four rows and never counts the table
 select t_assert(
-  (select bool_and(outcome = 'matched') from jsonb_to_recordset(admin_wallet_inbound('matched', 100) -> 'rows') as x(outcome text)),
-  'the matched filter returns only matched rows');
+  (select outcome from jsonb_to_recordset(admin_wallet_inbound('matched', 100) -> 'rows') as x(id uuid, outcome text)
+    where x.id = 'fc246200-0000-4000-8000-000000000001') = 'matched',
+  'the matched filter returns the row that paid an order');
 select t_assert(
-  (select bool_and(outcome = 'duplicate') from jsonb_to_recordset(admin_wallet_inbound('duplicate', 100) -> 'rows') as x(outcome text)),
+  (select outcome from jsonb_to_recordset(admin_wallet_inbound('duplicate', 100) -> 'rows') as x(id uuid, outcome text)
+    where x.id = 'fc246200-0000-4000-8000-000000000002') = 'duplicate',
   'a second message with the same code is a duplicate');
 select t_assert(
-  (select bool_and(outcome = 'waiting') from jsonb_to_recordset(admin_wallet_inbound('waiting', 100) -> 'rows') as x(outcome text)),
+  (select outcome from jsonb_to_recordset(admin_wallet_inbound('waiting', 100) -> 'rows') as x(id uuid, outcome text)
+    where x.id = 'fc246200-0000-4000-8000-000000000003') = 'waiting',
   'a readable payment nobody claimed is waiting');
 select t_assert(
-  (select bool_and(outcome = 'unmatched') from jsonb_to_recordset(admin_wallet_inbound('unmatched', 100) -> 'rows') as x(outcome text)),
+  (select outcome from jsonb_to_recordset(admin_wallet_inbound('unmatched', 100) -> 'rows') as x(id uuid, outcome text, template text)
+    where x.id = 'fc246200-0000-4000-8000-000000000004') = 'unmatched',
   'a message nobody could read is unmatched');
 select t_assert(
-  (select bool_and(template = 'unknown') from jsonb_to_recordset(admin_wallet_inbound('unmatched', 100) -> 'rows') as x(template text)),
+  (select template from jsonb_to_recordset(admin_wallet_inbound('unmatched', 100) -> 'rows') as x(id uuid, outcome text, template text)
+    where x.id = 'fc246200-0000-4000-8000-000000000004') = 'unknown',
   'and it says which reader read it, or that none did');
 select t_assert(
-  (select count(*) from jsonb_to_recordset(admin_wallet_inbound(null, 100) -> 'rows') as x(id uuid)) = 4,
-  'no filter is every row');
+  (select count(*) from jsonb_to_recordset(admin_wallet_inbound(null, 100) -> 'rows') as x(id uuid, wallet text)
+    where x.id in ('fc246200-0000-4000-8000-000000000001', 'fc246200-0000-4000-8000-000000000002',
+                   'fc246200-0000-4000-8000-000000000003', 'fc246200-0000-4000-8000-000000000004')) = 4,
+  'no filter is every row of ours');
 select t_assert(
-  (select bool_and(wallet = '01025846123') from jsonb_to_recordset(admin_wallet_inbound(null, 100) -> 'rows') as x(wallet text)),
+  (select bool_and(wallet = '01025846123') from jsonb_to_recordset(admin_wallet_inbound(null, 100) -> 'rows') as x(id uuid, wallet text)
+    where x.id in ('fc246200-0000-4000-8000-000000000001', 'fc246200-0000-4000-8000-000000000003')) ,
   'every row names the wallet the money reached');
 
 select t_assert(
@@ -78,9 +88,9 @@ insert into inbound_wallet_messages
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template,
    sim_number, recipient_wallet)
 values
-  ('dev', 'c11', 'incoming', 'e1', now(), now(),
+  ('t246', 'c11', 'incoming', 'e1', now(), now(),
    300, '01010073992', '027097061361', 'parsed', 'english', 1, '01025846999'),
-  ('dev', 'c12', 'incoming', 'e2', now(), now(),
+  ('t246', 'c12', 'incoming', 'e2', now(), now(),
    200, '01010073993', '027097061362', 'parsed', 'english', null, null);
 set role authenticated;
 
@@ -102,7 +112,7 @@ insert into inbound_wallet_messages
   (device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
 values
-  ('dev', 'c13', 'incoming', '01025846123', 'big', now(), now(),
+  ('t246', 'c13', 'incoming', '01025846123', 'big', now(), now(),
    5998000, '01010073994', '027097061363', 'parsed', 'arabic');
 set role authenticated;
 
@@ -118,7 +128,7 @@ insert into inbound_wallet_messages
   (device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
 values
-  ('dev', 'c14', 'incoming', '01025846999', 'big2', now(), now(),
+  ('t246', 'c14', 'incoming', '01025846999', 'big2', now(), now(),
    5999700, '01010073995', '027097061364', 'parsed', 'arabic');
 set role authenticated;
 
@@ -143,5 +153,41 @@ set role authenticated;
 select t_assert(
   (wallet_checkout_status(1000) ->> 'reason') = 'both_full_for_month',
   'a full month is reported as the month, not the day');
+
+-- the sender's own copy of a transfer out of their wallet is evidence, not a
+-- payment: it must never sit in the queue waiting for an admin
+reset role;
+insert into inbound_wallet_messages
+  (device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
+   parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
+values
+  ('t246', 'c21', 'outgoing', null, 'sent', now(), now(),
+   900, '01010073996', '027097061371', 'parsed', 'arabic'),
+  ('t246', 'c22', 'incoming', '01099999999', 'elsewhere', now(), now(),
+   400, '01010073997', '027097061372', 'parsed', 'arabic');
+set role authenticated;
+
+select t_assert(
+  (select outcome from jsonb_to_recordset(admin_wallet_inbound(null, 100) -> 'rows') as x(id uuid, outcome text)
+    where x.id = (select id from inbound_wallet_messages where device_id = 't246' and message_id = 'c21')) = 'outgoing',
+  'an outgoing message has its own outcome and is not queued');
+select t_assert(
+  (select (q.value ->> 'walletUnconfigured')::boolean
+     from jsonb_array_elements(admin_wallet_inbound(null, 100) -> 'rows') q
+    where (q.value ->> 'id') = (select id::text from inbound_wallet_messages where device_id = 't246' and message_id = 'c22')),
+  'a message naming a wallet that is not configured is flagged');
+
+-- one call for a batch of stored messages, the way the webhook asks. It is the
+-- service role's function, so this reads it the way the webhook runs.
+reset role;
+select t_assert(
+  jsonb_array_length(match_wallet_messages(array[]::uuid[]) -> 'decisions') = 0,
+  'a batch of no messages decides nothing');
+set role authenticated;
+
+-- and one piastre over the cap is refused even when the amount is tiny
+select t_assert(
+  not (wallet_cap_status('01025846123', 1) ->> 'acceptsAmount')::boolean,
+  'one piastre over the cap is refused');
 
 rollback;

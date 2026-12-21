@@ -20,6 +20,8 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.outcome.waiting': 'Waiting for an order',
   'admin.wallet.outcome.unmatched': 'Unmatched',
   'admin.wallet.outcome.duplicate': 'Duplicate',
+  'admin.wallet.outcome.outgoing': 'Outgoing',
+  'admin.wallet.warn.unconfigured': 'Not one of our wallets',
   'admin.wallet.outcome.dismissed': 'Dismissed',
   'admin.wallet.empty.title': 'No messages yet',
   'admin.wallet.empty.hint': 'Nothing has arrived yet. When the phone receives a wallet message it lands here, one row each.',

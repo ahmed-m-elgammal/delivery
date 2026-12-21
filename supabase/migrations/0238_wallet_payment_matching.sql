@@ -99,21 +99,40 @@ grant select on wallet_payment_claims to anon, authenticated, service_role;
 -- The third lock. 'ok' when the previous message from the same wallet plus this
 -- amount equals the balance this message states, 'broken' when it does not,
 -- 'unknown' when there is no previous message or a field is missing.
+-- Which wallet a message belongs to. Defined here because the chain needs it,
+-- and used by everything downstream: the message text first (the Arabic message
+-- names the receiving wallet in full), then the handset's own number from the
+-- payload, then the SIM slot, then the configured main number. A message that
+-- cannot be attributed still counts against a wallet rather than being dropped:
+-- the money arrived either way.
+create or replace function wallet_of_message(p_payee text, p_recipient text, p_sim smallint)
+returns text language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce(
+    nullif(btrim(p_payee), ''),
+    nullif(btrim(p_recipient), ''),
+    case when p_sim = 1
+         then nullif(btrim(coalesce(setting_text('wallet_overflow_number'), '')), '') end,
+    nullif(btrim(coalesce(setting_text('wallet_payment_number'), '')), ''))
+$$;
+
 create or replace function wallet_balance_chain(p_message_id uuid)
 returns text
 language sql stable security definer set search_path = public, pg_temp as $$
   with m as (
-    select id, device_id, payee_wallet, parsed_amount_piasters, parsed_balance_piasters,
+    select id, wallet, parsed_amount_piasters, parsed_balance_piasters,
            coalesce(message_at, received_at, created_at) as at
     from inbound_wallet_messages
     where id = p_message_id and kind = 'incoming'
   ), prev as (
-    select p.parsed_balance_piasters
+    select p.parsed_balance_piasters, coalesce(p.message_at, p.received_at, p.created_at) as at
     from inbound_wallet_messages p, m
     where p.kind = 'incoming'
       and p.id <> m.id
       and p.parsed_balance_piasters is not null
-      and coalesce(p.payee_wallet, p.device_id) = coalesce(m.payee_wallet, m.device_id)
+      -- the same wallet, decided by wallet_of_message and stored on the row.
+      -- Grouping on the device would chain the two wallets of one handset
+      -- against each other, which is exactly the case 0246 exists for.
+      and p.wallet = m.wallet
       and coalesce(p.message_at, p.received_at, p.created_at) < m.at
       -- only a message close enough behind this one can be its predecessor. A
       -- gap of more than a day means the balance may have moved in messages we
@@ -121,14 +140,27 @@ language sql stable security definer set search_path = public, pg_temp as $$
       -- honest answer to "we cannot see what happened", and broken is reserved
       -- for arithmetic that contradicts itself.
       and coalesce(p.message_at, p.received_at, p.created_at) > m.at - interval '24 hours'
-    order by coalesce(p.message_at, p.received_at, p.created_at) desc
+    order by coalesce(p.message_at, p.received_at, p.created_at) desc, p.id desc
     limit 1
+  ), gap as (
+    -- a message between the predecessor and this one that states no balance. We
+    -- cannot see what moved in it, so the chain is unknown there, never broken.
+    select 1
+    from inbound_wallet_messages g, m, prev
+    where g.kind = 'incoming'
+      and g.id <> m.id
+      and g.wallet = m.wallet
+      and g.parsed_balance_piasters is null
+      and coalesce(g.message_at, g.received_at, g.created_at) > prev.at
+      and coalesce(g.message_at, g.received_at, g.created_at) < m.at
   )
   select case
     when not exists (select 1 from m) then 'unknown'
     when (select parsed_balance_piasters from m) is null then 'unknown'
     when (select parsed_amount_piasters from m) is null then 'unknown'
     when not exists (select 1 from prev) then 'unknown'
+    -- a message in between with no balance means we cannot say what happened
+    when exists (select 1 from gap) then 'unknown'
     when (select parsed_balance_piasters from prev) + (select parsed_amount_piasters from m)
          = (select parsed_balance_piasters from m) then 'ok'
     else 'broken'
@@ -168,6 +200,18 @@ begin
   end if;
   if m.parsed_amount_piasters is null then
     return jsonb_build_object('result', 'queued', 'why', 'no_amount');
+  end if;
+  -- only a message the parser read completely can pay an order on its own. A
+  -- partial row is missing a field, and 0237 says such a row never auto-matches.
+  if m.parse_status <> 'parsed' then
+    return jsonb_build_object('result', 'queued', 'why', 'not_read_completely');
+  end if;
+  -- and a code that already paid something is spent: this is the second copy of
+  -- the same transfer, and it must never settle a second order.
+  if m.parsed_reference is not null and exists (
+       select 1 from inbound_wallet_messages o
+        where o.parsed_reference = m.parsed_reference and o.status = 'matched' and o.id <> m.id) then
+    return jsonb_build_object('result', 'queued', 'why', 'reference_already_paid');
   end if;
 
   v_at := coalesce(m.message_at, m.received_at, m.created_at);
@@ -240,6 +284,24 @@ begin
   return jsonb_build_object('result', 'matched', 'order_id', v_order, 'kind', v_kind, 'chain', v_chain);
 end $$;
 
+-- The webhook stores a whole envelope at once, and asking for one decision per
+-- round trip made a burst of messages a burst of HTTP calls before the phone got
+-- its 200. One call, the same decisions, in the same order.
+create or replace function match_wallet_messages(p_ids uuid[])
+returns jsonb
+language plpgsql volatile security definer set search_path = public, pg_temp as $$
+declare
+  v_id uuid;
+  v_out jsonb := '[]'::jsonb;
+begin
+  foreach v_id in array coalesce(p_ids, array[]::uuid[]) loop
+    v_out := v_out || jsonb_build_array(match_wallet_message(v_id));
+  end loop;
+  return jsonb_build_object('decisions', v_out);
+end $$;
+
+revoke execute on function match_wallet_messages(uuid[]) from public, anon, authenticated;
+grant execute on function match_wallet_messages(uuid[]) to service_role;
 revoke execute on function wallet_balance_chain(uuid) from public, anon, authenticated;
 revoke execute on function match_wallet_message(uuid) from public, anon, authenticated;
 grant execute on function wallet_balance_chain(uuid) to service_role;

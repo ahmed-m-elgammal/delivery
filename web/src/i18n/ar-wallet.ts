@@ -20,6 +20,8 @@ export const arWallet: Record<string, string> = {
   'admin.wallet.outcome.waiting': 'مستنية طلب',
   'admin.wallet.outcome.unmatched': 'مش مفهومة',
   'admin.wallet.outcome.duplicate': 'مكررة',
+  'admin.wallet.outcome.outgoing': 'صادرة',
+  'admin.wallet.warn.unconfigured': 'مش من محافظنا',
   'admin.wallet.outcome.dismissed': 'مرفوضة',
   'admin.wallet.empty.title': 'مفيش رسايل لسه',
   'admin.wallet.empty.hint': 'لسه مفيش حاجة وصلت. أول ما الموبايل يستقبل رسالة من المحفظة هتلاقيها هنا، كل رسالة في سطر.',
