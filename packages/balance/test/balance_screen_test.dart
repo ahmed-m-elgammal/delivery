@@ -5,28 +5,44 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
-/// A balance with a refund, a payment and an open withdrawal, so the frame
-/// shows every shape a row can take.
+/// A balance with a refund, a payment and, when asked for, an open withdrawal:
+/// every shape a row can take, and the figure is the sum of the rows.
+///
+/// The sum is computed, not typed. The first version of this fixture carried a
+/// balance of 45 with a pending request for 20 and no debit row for it, so the
+/// frame showed a number its own statement could not explain - which is exactly
+/// what a customer would be right not to trust. A fixture that can disagree
+/// with its rows is a fixture that will.
 InMemoryBalanceRepository fixture({bool withOpenRequest = false}) {
   final now = DateTime(2026, 12, 21, 18);
-  return InMemoryBalanceRepository(
-    balancePiasters: 4500,
-    rows: [
+  final rows = <BalanceEntry>[
+    BalanceEntry(
+      id: 'e1',
+      at: now,
+      reason: BalanceReason.refundOrder,
+      amountPiasters: 5000,
+      orderCode: 'MK-1042',
+    ),
+    BalanceEntry(
+      id: 'e2',
+      at: now.subtract(const Duration(days: 2)),
+      reason: BalanceReason.orderPayment,
+      amountPiasters: -500,
+      orderCode: 'MK-1051',
+    ),
+    // the request takes the money out of the balance in the same transaction
+    // that records it (0284), so its row is part of the statement, not a note
+    if (withOpenRequest)
       BalanceEntry(
-        id: 'e1',
+        id: 'e3',
         at: now,
-        reason: BalanceReason.refundOrder,
-        amountPiasters: 5000,
-        orderCode: 'MK-1042',
+        reason: BalanceReason.withdrawalRequested,
+        amountPiasters: -2000,
       ),
-      BalanceEntry(
-        id: 'e2',
-        at: now.subtract(const Duration(days: 2)),
-        reason: BalanceReason.orderPayment,
-        amountPiasters: -500,
-        orderCode: 'MK-1051',
-      ),
-    ],
+  ];
+  return InMemoryBalanceRepository(
+    balancePiasters: rows.fold(0, (sum, entry) => sum + entry.amountPiasters),
+    rows: rows,
     withdrawals: withOpenRequest
         ? [
             BalanceWithdrawal(

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
 import 'package:catalog/catalog.dart';
@@ -10,6 +8,7 @@ import 'checkout_note.dart';
 import 'checkout_summary.dart';
 import '../domain/checkout_policy.dart';
 import 'cart_placer.dart';
+import 'checkout_balance.dart';
 import 'cart_promo.dart';
 import 'cart_promo_repricing.dart';
 import 'cart_quote_reader.dart';
@@ -22,7 +21,7 @@ import 'placed_order_for.dart';
 /// logic or navigation lives in the view. All money is integer piasters (the
 /// repo money rule); the view formats with AppNumberFormat.egpFromPiasters,
 /// never ad hoc.
-class CartViewModel extends ChangeNotifier {
+class CartViewModel extends ChangeNotifier with CheckoutBalanceSurface {
   CartViewModel({
     required this._cartRepository,
     required this._promoRepository,
@@ -41,7 +40,6 @@ class CartViewModel extends ChangeNotifier {
       onPlaced: _orderPlaced,
       onRefused: _orderRefused,
       balance: balance,
-      useBalance: false,
     );
     _refresher = CartRefresher(
       cart: _cartRepository,
@@ -62,8 +60,8 @@ class CartViewModel extends ChangeNotifier {
       // against the fee: the cart must show what place_order will charge
       onFeeMoved: _repricePromo,
     );
-    _readBalance = readBalance;
-    unawaited(_loadBalance());
+    initCheckoutBalance(placement: _placement, onChanged: _emit,
+        total: () => summary.totalPiasters, read: readBalance);
     _quoteReader.read(
       _cartRepository.parts.value,
       _fulfilment,
@@ -326,51 +324,6 @@ class CartViewModel extends ChangeNotifier {
     }
   }
 
-  bool _useBalance = false;
-  final ValueNotifier<int?> _balance = ValueNotifier<int?>(null);
-
-  /// What the customer's balance holds, when this build can read it. Null means
-  /// the checkout does not offer the balance at all, or that the read has not
-  /// come back: an option drawn before its number is known would be a guess.
-  int? get balancePiasters => _balance.value;
-
-  /// True when he picked his balance as the way to pay this order.
-  bool get useBalance => _useBalance;
-
-  Future<int?> Function()? _readBalance;
-
-  Future<void> _loadBalance() async {
-    final read = _readBalance;
-    if (read == null) return;
-    try {
-      final value = await read();
-      if (_disposed) return;
-      _balance.value = value;
-      _emit();
-    } on Object {
-      // a balance we could not read is a method we do not offer; the customer
-      // still has cash, so this is not worth an error line
-    }
-  }
-
-  /// The balance can pay this order only when it covers the total the checkout
-  /// is showing: offering it for less would be offering a refusal.
-  bool get balanceCoversTotal {
-    final balance = balancePiasters;
-    final total = summary.totalPiasters;
-    return balance != null && balance > 0 && total != null && balance >= total;
-  }
-
-  /// Picks the way to pay. Choosing the balance when it does not cover the
-  /// order is ignored rather than remembered: the button must never send an
-  /// order the server will refuse.
-  void setUseBalance(bool value) {
-    final next = value && balanceCoversTotal;
-    if (_useBalance == next) return;
-    _useBalance = next;
-    _placement.useBalance = next;
-    _emit();
-  }
 
   /// Place order button callback: the guards and the placement itself live in
   /// [CheckoutPlacement.checkout], so this only hands over what to send.
