@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../domain/address_book.dart';
+import '../domain/balance_order_placement.dart';
 import '../domain/order.dart';
 import '../domain/order_estimate.dart';
 import '../domain/order_live_updates.dart';
@@ -9,12 +11,14 @@ import '../domain/orders_data.dart';
 import '../domain/orders_repository.dart';
 import 'orders_diagnostics.dart';
 import 'orders_gateway.dart';
+import 'supabase_orders_gateway.dart';
 import 'orders_mapper.dart';
 
 /// The orders feature on the backend: the list and the tracking read, placing
 /// and cancelling through [OrderPlacement]. RLS limits every read to the
 /// customer's own orders, so nothing here filters by user id itself.
-class SupabaseOrdersRepository implements OrdersRepository, LiveOrderSource {
+class SupabaseOrdersRepository
+    implements OrdersRepository, LiveOrderSource, BalanceOrderPlacement {
   SupabaseOrdersRepository(this._gateway, this._placement, {this.live});
 
   final OrdersGateway _gateway;
@@ -66,6 +70,46 @@ class SupabaseOrdersRepository implements OrdersRepository, LiveOrderSource {
       vendorCount: order.vendorCount,
       itemCount: order.itemCount,
       payment: PaymentMethod.cashOnDelivery,
+    );
+  }
+
+  @override
+  Future<ActiveOrderSummary> placeOrderFromBalance(PlacedOrder order) async {
+    // The conversion at the boundary: an order carries OrderLine, the gateway
+    // sends JSON rows, and the address a delivery needs is resolved exactly the
+    // way a cash placement resolves it (the one checkout showed, else the
+    // default). Nothing about the ordering rules changes here - the server
+    // still prices the order, this only says who pays.
+    final gateway = _gateway;
+    if (gateway is! SupabaseOrdersGateway) {
+      throw const OrderFailure('place_order_from_balance:unavailable');
+    }
+    final placement = _placement;
+    final delivery = order.fulfilment == Fulfilment.delivery;
+    var addressId = order.addressId;
+    if (delivery && addressId == null && placement is AddressBook) {
+      addressId = (await placement.defaultAddress())?.id;
+    }
+    if (delivery && addressId == null) {
+      throw const OrderFailure(OrderFailure.noAddress);
+    }
+    final id = await gateway.placeOrderFromBalance(
+      addressId: delivery ? addressId : null,
+      lines: [for (final line in order.lines) line.toJson()],
+      promoCode: order.promoCode,
+      fulfilment: order.fulfilment,
+      idempotencyKey: order.idempotencyKey,
+    );
+    _revision.value++;
+    final row = await _gateway.order(id);
+    if (row != null) return OrdersMapper.activeOrder(row);
+    return ActiveOrderSummary(
+      displayId: id.split('-').first,
+      statusCode: 'placed',
+      vendorCount: order.vendorCount,
+      itemCount: order.itemCount,
+      // paid, not collected at the door: the rider takes nothing
+      payment: PaymentMethod.prepaid,
     );
   }
 

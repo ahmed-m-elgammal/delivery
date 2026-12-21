@@ -1,5 +1,7 @@
 /* Sent by name from the send-push function. Same words as packages/notifications/lib/l10n, checked by a test there. */
 "push_title_order" = "Your order";
+"push_title_balance" = "Your balance";
+"push_status_wallet_credit" = "Money added to your balance";
 "push_status_placed" = "Received";
 "push_status_accepted" = "Accepted";
 "push_status_preparing" = "Being prepared";

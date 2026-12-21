@@ -2,57 +2,18 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { supabaseClient } from '@/lib/supabase';
-import { createWalletRepository, LEDGER_PAGE } from '../data/supabase-wallet-repository';
-import { refusalOf } from '../domain/wallet';
+import { createWalletRepository } from '../data/supabase-wallet-repository';
+import { refusalOf, type WalletFailure } from '../domain/wallet';
+import type { AdminWalletState } from './wallet-state';
+import { useWithdrawals } from './useWithdrawals';
 import type {
   CheckoutCap,
   ConfirmationText,
   InboundMessage,
   OrderMatch,
-  WalletFailure,
   WalletFailureFrom,
   WalletOutcome,
 } from '../domain/wallet';
-
-export interface AdminWalletState {
-  status: 'loading' | 'error' | 'ready';
-  rows: InboundMessage[];
-  /** Every message the filter matched, not just the page on screen. */
-  total: number;
-  loadingMore: boolean;
-  /** what is left in each wallet, for the strip above the ledger */
-  cap: CheckoutCap | null;
-  /** the strip could not be read: a different thing from "no limit" */
-  capFailed: boolean;
-  matches: OrderMatch[];
-  /** the outcome the list is narrowed to, or null for all of them */
-  outcome: WalletOutcome | null;
-  setOutcome: (outcome: WalletOutcome | null) => void;
-  failure: WalletFailure | null;
-  /** the date the server named in the refusal, when it named one */
-  failureDetail: string | null;
-  failureFrom: WalletFailureFrom | null;
-  busy: boolean;
-  reload: () => void;
-  loadMore: () => void;
-  findOrders: (query: string) => Promise<void>;
-  clearMatches: () => void;
-  attach: (messageId: string, orderId: string, amountPiasters?: number | null) => Promise<boolean>;
-  /** the message whose attach sheet is open, or null */
-  attaching: InboundMessage | null;
-  openAttach: (message: InboundMessage) => void;
-  closeAttach: () => void;
-  /** the message whose dismissal is being confirmed, or null */
-  dismissing: InboundMessage | null;
-  openDismiss: (message: InboundMessage) => void;
-  closeDismiss: () => void;
-  dismiss: (reason: string) => Promise<boolean>;
-  restore: (messageId: string) => Promise<boolean>;
-  /** every confirmation text and what its delivery report said, newest first */
-  sends: ConfirmationText[];
-  sendsFailed: boolean;
-  retrySend: (id: string) => Promise<boolean>;
-}
 
 function requireClient() {
   if (!supabaseClient) throw new Error('unavailable');
@@ -78,11 +39,15 @@ export function useAdminWallet(): AdminWalletState {
   const [attaching, setAttaching] = useState<InboundMessage | null>(null);
   const [dismissing, setDismissing] = useState<InboundMessage | null>(null);
 
+  const clear = () => {
+    setFailure(null);
+    setFailureDetail(null);
+  };
+
   /** The page, the limits and the outbox, in one read of the screen. */
   const load = useCallback(async (which: WalletOutcome | null) => {
     setStatus('loading');
-    setFailure(null);
-    setFailureDetail(null);
+    clear();
     setFailureFrom(null);
     try {
       const repository = createWalletRepository(requireClient());
@@ -100,8 +65,8 @@ export function useAdminWallet(): AdminWalletState {
       setStatus('ready');
     } catch (error) {
       const refusal = refusalOf(error);
-    setFailure(refusal.key);
-    setFailureDetail(refusal.detail);
+      setFailure(refusal.key);
+      setFailureDetail(refusal.detail);
       setFailureFrom('load');
       setStatus('error');
     }
@@ -113,6 +78,14 @@ export function useAdminWallet(): AdminWalletState {
 
   const reload = useCallback(() => void load(outcome), [load, outcome]);
 
+  // the withdrawals section reports through the same sentence the rest of the
+  // page uses, and reloads the wallets when the money moved
+  const withdrawals = useWithdrawals((key) => {
+    setFailure(key);
+    setFailureDetail(null);
+    setFailureFrom('sent');
+  }, reload);
+
   /**
    * The next page. Rows are ordered by the moment they arrived, so a message
    * that lands between two pages shifts the page under it: the same id can come
@@ -120,8 +93,7 @@ export function useAdminWallet(): AdminWalletState {
    */
   const loadMore = useCallback(async () => {
     setLoadingMore(true);
-    setFailure(null);
-    setFailureDetail(null);
+    clear();
     try {
       const repository = createWalletRepository(requireClient());
       const page = await repository.list(outcome, rows.length);
@@ -132,8 +104,8 @@ export function useAdminWallet(): AdminWalletState {
       setTotal(page.total);
     } catch (error) {
       const refusal = refusalOf(error);
-    setFailure(refusal.key);
-    setFailureDetail(refusal.detail);
+      setFailure(refusal.key);
+      setFailureDetail(refusal.detail);
       setFailureFrom('load');
     } finally {
       setLoadingMore(false);
@@ -142,15 +114,14 @@ export function useAdminWallet(): AdminWalletState {
 
   const findOrders = useCallback(async (query: string) => {
     setBusy(true);
-    setFailure(null);
-    setFailureDetail(null);
+    clear();
     try {
       const repository = createWalletRepository(requireClient());
       setMatches(await repository.findOrders(query));
     } catch (error) {
       const refusal = refusalOf(error);
-    setFailure(refusal.key);
-    setFailureDetail(refusal.detail);
+      setFailure(refusal.key);
+      setFailureDetail(refusal.detail);
       setFailureFrom('search');
     } finally {
       setBusy(false);
@@ -161,16 +132,15 @@ export function useAdminWallet(): AdminWalletState {
   const openAttach = useCallback(async (message: InboundMessage) => {
     setAttaching(message);
     setMatches([]);
-    setFailure(null);
-    setFailureDetail(null);
+    clear();
     setBusy(true);
     try {
       const repository = createWalletRepository(requireClient());
       setMatches(await repository.candidates(message.id));
     } catch (error) {
       const refusal = refusalOf(error);
-    setFailure(refusal.key);
-    setFailureDetail(refusal.detail);
+      setFailure(refusal.key);
+      setFailureDetail(refusal.detail);
       setFailureFrom('search');
     } finally {
       setBusy(false);
@@ -180,8 +150,7 @@ export function useAdminWallet(): AdminWalletState {
   const attach = useCallback(
     async (messageId: string, orderId: string, amountPiasters: number | null = null) => {
       setBusy(true);
-      setFailure(null);
-    setFailureDetail(null);
+      clear();
       try {
         await createWalletRepository(requireClient()).attach(messageId, orderId, amountPiasters);
         setMatches([]);
@@ -190,8 +159,8 @@ export function useAdminWallet(): AdminWalletState {
         return true;
       } catch (error) {
         const refusal = refusalOf(error);
-    setFailure(refusal.key);
-    setFailureDetail(refusal.detail);
+        setFailure(refusal.key);
+        setFailureDetail(refusal.detail);
         setFailureFrom('attach');
         return false;
       } finally {
@@ -205,8 +174,7 @@ export function useAdminWallet(): AdminWalletState {
     async (reason: string) => {
       if (!dismissing) return false;
       setBusy(true);
-      setFailure(null);
-    setFailureDetail(null);
+      clear();
       try {
         await createWalletRepository(requireClient()).dismiss(dismissing.id, reason);
         setDismissing(null);
@@ -214,8 +182,8 @@ export function useAdminWallet(): AdminWalletState {
         return true;
       } catch (error) {
         const refusal = refusalOf(error);
-    setFailure(refusal.key);
-    setFailureDetail(refusal.detail);
+        setFailure(refusal.key);
+        setFailureDetail(refusal.detail);
         setFailureFrom('dismiss');
         return false;
       } finally {
@@ -228,17 +196,42 @@ export function useAdminWallet(): AdminWalletState {
   const restore = useCallback(
     async (messageId: string) => {
       setBusy(true);
-      setFailure(null);
-    setFailureDetail(null);
+      clear();
       try {
         await createWalletRepository(requireClient()).restore(messageId);
         await load(outcome);
         return true;
       } catch (error) {
         const refusal = refusalOf(error);
-    setFailure(refusal.key);
-    setFailureDetail(refusal.detail);
+        setFailure(refusal.key);
+        setFailureDetail(refusal.detail);
         setFailureFrom('restore');
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [load, outcome],
+  );
+
+  /**
+   * Handing a refund back. The row is re-read afterwards rather than patched in
+   * place: the date the server stamped is the record, and the row has to show
+   * the server's date, not the one this screen happened to have.
+   */
+  const refundPaid = useCallback(
+    async (messageId: string, claimId: string | null) => {
+      setBusy(true);
+      clear();
+      try {
+        await createWalletRepository(requireClient()).refundPaid(messageId, claimId);
+        await load(outcome);
+        return true;
+      } catch (error) {
+        const refusal = refusalOf(error);
+        setFailure(refusal.key);
+        setFailureDetail(refusal.detail);
+        setFailureFrom('refundDone');
         return false;
       } finally {
         setBusy(false);
@@ -249,8 +242,7 @@ export function useAdminWallet(): AdminWalletState {
 
   const retrySend = useCallback(async (id: string) => {
     setBusy(true);
-    setFailure(null);
-    setFailureDetail(null);
+    clear();
     try {
       const repository = createWalletRepository(requireClient());
       await repository.retrySend(id);
@@ -259,8 +251,8 @@ export function useAdminWallet(): AdminWalletState {
       return true;
     } catch (error) {
       const refusal = refusalOf(error);
-    setFailure(refusal.key);
-    setFailureDetail(refusal.detail);
+      setFailure(refusal.key);
+      setFailureDetail(refusal.detail);
       setFailureFrom('retry');
       return false;
     } finally {
@@ -281,7 +273,7 @@ export function useAdminWallet(): AdminWalletState {
     failure,
     failureDetail,
     failureFrom,
-    busy,
+    busy: busy || withdrawals.busy,
     reload,
     loadMore: () => void loadMore(),
     findOrders,
@@ -295,13 +287,23 @@ export function useAdminWallet(): AdminWalletState {
     },
     dismissing,
     openDismiss: (message) => {
-      setFailure(null);
-    setFailureDetail(null);
+      clear();
       setDismissing(message);
     },
     closeDismiss: () => setDismissing(null),
     dismiss,
     restore,
+    refundPaid,
+    withdrawals: withdrawals.withdrawals,
+    withdrawalsFailed: withdrawals.withdrawalsFailed,
+    withdrawalsView: withdrawals.view,
+    setWithdrawalsView: withdrawals.setView,
+    withdrawalsHistory: withdrawals.history,
+    withdrawalsHistoryFailed: withdrawals.historyFailed,
+    withdrawalsHistoryLoading: withdrawals.historyLoading && !withdrawals.historyLoaded,
+    withdrawalsHistoryTotal: withdrawals.historyTotal,
+    markWithdrawalSent: withdrawals.markWithdrawalSent,
+    cancelWithdrawal: withdrawals.cancelWithdrawal,
     sends,
     sendsFailed,
     retrySend,

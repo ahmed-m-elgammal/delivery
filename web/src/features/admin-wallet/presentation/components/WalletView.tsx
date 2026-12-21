@@ -29,6 +29,7 @@ import { WalletAttachSheet } from './WalletAttachSheet';
 import { WalletCapStrip } from './WalletCapStrip';
 import { WalletDismissSheet } from './WalletDismissSheet';
 import { WalletSendsSection } from './WalletSendsSection';
+import { WalletWithdrawalsSection } from './WalletWithdrawalsSection';
 import styles from './wallet.module.css';
 
 export function WalletView({ state }: { state: AdminWalletState }) {
@@ -98,6 +99,14 @@ export function WalletView({ state }: { state: AdminWalletState }) {
 
   return (
     <div className={layout.page}>
+      {/* the promise of 24 to 48 hours is only kept if this list is worked */}
+      <WalletWithdrawalsSection
+        rows={state.withdrawals}
+        failed={state.withdrawalsFailed}
+        busy={state.busy}
+        onSent={state.markWithdrawalSent}
+        onCancel={state.cancelWithdrawal}
+      />
       <WalletCapStrip state={state} />
 
       {state.failure && state.failureFrom !== 'load' ? (

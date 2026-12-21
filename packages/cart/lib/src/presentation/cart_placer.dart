@@ -14,10 +14,20 @@ class CheckoutPlacement {
     required this.onChanged,
     required this.onPlaced,
     required this.onRefused,
+    this.balance,
+    this.useBalance = false,
   });
 
   /// The orders seam placement writes through.
   final OrdersRepository orders;
+
+  /// The balance seam, when this build has one: the same orders repository
+  /// seen through [BalanceOrderPlacement]. Null on a build with no backend.
+  final BalanceOrderPlacement? balance;
+
+  /// True when the customer picked his balance at checkout. Ignored when
+  /// [balance] is null, so a build without one simply places a cash order.
+  bool useBalance;
 
   /// Told when the state moved, so the screen redraws.
   final VoidCallback onChanged;
@@ -103,7 +113,12 @@ class CheckoutPlacement {
     _failureCode = null;
     onChanged();
     try {
-      _placed = await orders.placeOrder(order);
+      // paid from the balance: one call that places and pays in the same
+      // transaction, so a balance that does not cover the order leaves no
+      // order behind for someone to cancel by hand
+      _placed = useBalance && balance != null
+          ? await balance!.placeOrderFromBalance(order)
+          : await orders.placeOrder(order);
       _placedQuotedTotal = order.totalPiasters;
       onPlaced();
     } on OrderFailure catch (failure) {

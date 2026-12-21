@@ -35,6 +35,8 @@ dependencies:
     path: ../packages/settings
   legal:
     path: ../packages/legal
+  balance:
+    path: ../packages/balance
   profile:
     path: ../packages/profile
   notifications:

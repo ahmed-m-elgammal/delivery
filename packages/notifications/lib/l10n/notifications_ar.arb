@@ -1,5 +1,7 @@
 {
   "pushTitleOrder": "طلبك",
+  "pushTitleBalance": "رصيدك",
+  "pushStatusWalletCredit": "فلوس اتضافت لرصيدك",
   "pushStatusPlaced": "وصلنا",
   "pushStatusAccepted": "اتقبل",
   "pushStatusPreparing": "بيتحضّر",

@@ -542,6 +542,8 @@
   "@specialRequestSave": {
     "description": "Saves the special request note onto the order."
   },
+  "payWithBalance": "Marketak balance",
+  "balanceAmountLine": "{amount} available",
   "paymentMethodTitle": "Payment method",
   "@paymentMethodTitle": {
     "description": "Section title above the payment method."
@@ -608,5 +610,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "currencyLabel": "EGP"
 }

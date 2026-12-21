@@ -839,6 +839,18 @@ abstract class CartLocalizations {
   /// **'Save note'**
   String get specialRequestSave;
 
+  /// No description provided for @payWithBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketak balance'**
+  String get payWithBalance;
+
+  /// No description provided for @balanceAmountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} available'**
+  String balanceAmountLine(Object amount);
+
   /// Section title above the payment method.
   ///
   /// In en, this message translates to:
@@ -910,6 +922,12 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Remove one {item}'**
   String cartLineRemoveOne(String item);
+
+  /// No description provided for @currencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'EGP'**
+  String get currencyLabel;
 }
 
 class _CartLocalizationsDelegate

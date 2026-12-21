@@ -1,5 +1,7 @@
 /* Sent by name from the send-push function. Same words as packages/notifications/lib/l10n, checked by a test there. */
 "push_title_order" = "طلبك";
+"push_title_balance" = "رصيدك";
+"push_status_wallet_credit" = "فلوس اتضافت لرصيدك";
 "push_status_placed" = "وصلنا";
 "push_status_accepted" = "اتقبل";
 "push_status_preparing" = "بيتحضّر";
