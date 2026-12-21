@@ -103,7 +103,12 @@ select t_assert(
 -- 6. with the flag off nothing is texted and nothing is offered. The flag is set
 -- here rather than assumed, because the suite shares one database and a file that
 -- turns it on for its own assertions must not decide what this one proves.
+-- settings has no client write path, so the write below is the owner's: the file
+-- set role authenticated at 5 to read the refund list, and a write in that role
+-- lands on nothing
+reset role;
 update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
+set role authenticated;
 select t_assert(
   not coalesce(setting_bool('wallet_customer_payments_enabled'), false),
   'the setting itself is off');

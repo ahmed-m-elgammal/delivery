@@ -167,8 +167,9 @@ select t_assert(
 -- settings has no client write path (0049), so this one line is the owner's:
 reset role;
 update settings set value = null where key = 'wallet_sms_function_url';
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fc250900-0000-4000-8000-000000000001"}', false);
+-- the three writes below are fixtures, so they are the owner's: as
+-- authenticated, RLS refuses the insert into the queue and the test then
+-- asserts against rows that were never written
 insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, status,
@@ -190,6 +191,8 @@ update wallet_payment_sms
    set state = 'sent', attempts = 1, sent_at = now()
  where claim_id = 'fc250930-0000-4000-8000-000000000002';
 
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fc250900-0000-4000-8000-000000000001"}', false);
 select t_assert(
   (admin_retry_wallet_sms((select id from wallet_payment_sms
                             where claim_id = 'fc250930-0000-4000-8000-000000000001')) ->> 'state') = 'pending',
