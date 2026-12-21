@@ -6,6 +6,9 @@
 reset role;
 begin;
 select set_config('request.jwt.claims', '', true);
+-- the checkout only offers a wallet while the switch is on (0247, 0254), and
+-- this file is about what the checkout offers, so it is on here
+update settings set value = 'true'::jsonb where key = 'wallet_customer_payments_enabled';
 
 insert into auth.users (id) values
   ('fc246000-0000-4000-8000-000000000001'),
