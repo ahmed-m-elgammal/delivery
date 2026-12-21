@@ -2,7 +2,7 @@
 "push_title_order" = "طلبك";
 "push_title_balance" = "رصيدك";
 "push_status_wallet_credit" = "فلوس اتضافت لرصيدك";
-"push_status_wallet_returned" = "طلبك مش اتبعت. الفلوس رجعت على رصيدك.";
+"push_status_wallet_returned" = "طلب السحب مش اتبعت. الفلوس رجعت على رصيدك.";
 "push_status_placed" = "وصلنا";
 "push_status_accepted" = "اتقبل";
 "push_status_preparing" = "بيتحضّر";
