@@ -151,10 +151,46 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
 
       - name: say so when a secret is missing
-        if: env.WALLET_WEBHOOK_SECRET == '' || env.SUPABASE_ACCESS_TOKEN == '' || env.SUPABASE_PROJECT_REF == ''
         run: |
-          echo 'the wallet flow did not run: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF and WALLET_WEBHOOK_SECRET must all be set as repository secrets.'
-          exit 1
+          missing=''
+          [ -n "${SUPABASE_ACCESS_TOKEN:-}" ] || missing="$missing SUPABASE_ACCESS_TOKEN"
+          [ -n "${SUPABASE_PROJECT_REF:-}" ] || missing="$missing SUPABASE_PROJECT_REF"
+          if [ -n "$missing" ]; then
+            echo "the wallet flow did not run: missing repository secret(s):$missing"
+            exit 1
+          fi
+
+      # WALLET_WEBHOOK_SECRET is not required from the repository: the flow can
+      # sign with the key this project already has, or set one on this project
+      # only when it has none. The repository secret, when it exists, wins and
+      # nothing on the project is touched.
+      - name: the webhook signing key, for the test project only
+        run: |
+          if [ -n "${WALLET_WEBHOOK_SECRET:-}" ]; then
+            echo 'using the repository WALLET_WEBHOOK_SECRET; the project is left alone'
+            exit 0
+          fi
+          current="$(curl -fsS --max-time 30 -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/secrets" \
+            | jq -r '[.[] | select(.name == "WALLET_WEBHOOK_SECRET")][0].value // empty')"
+          if [ -n "$current" ]; then
+            echo 'the test project already has a signing key; signing with it and not rotating it'
+            echo "::add-mask::$current"
+            echo "WALLET_WEBHOOK_SECRET=$current" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          fresh="$(openssl rand -hex 32)"
+          echo "::add-mask::$fresh"
+          curl -fsS --max-time 30 -X POST -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            -H 'Content-Type: application/json' \
+            -d "$(jq -n --arg v "$fresh" '{secrets:[{name:"WALLET_WEBHOOK_SECRET", value:$v}]}')" \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/secrets" > /dev/null
+          echo 'the test project had no signing key: one was set for this project only, not printed.'
+          echo 'later runs read it back and reuse it; deploy-functions.yml overwrites it from the repository secret when that exists.'
+          echo "WALLET_WEBHOOK_SECRET=$fresh" >> "$GITHUB_ENV"
+          # the function picks the new key up on its next cold start, which is not
+          # instant; the flow's first call is what proves it either way
+          sleep 15
 
       # The service role key is not a repository secret and does not need to be
       # one: the seed below reads it from the management API with the same

@@ -162,4 +162,8 @@ select t_assert(
   (select count(*) from wallet_payment_sms where order_id = 'fc242300-0000-4000-8000-000000000001') = 1,
   'a second confirmation does not queue a second message');
 
+-- the flag is global and the whole suite runs in one transaction, so this file
+-- puts it back where it found it: every file after it reads the default
+update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
+
 rollback;
