@@ -55,6 +55,11 @@ select t_assert(
 
 reset role;
 select set_config('request.jwt.claims', '', true);
+-- "room in the wallet" has to be true whatever the project has taken this
+-- month, and this section is about the answers a screen reads, not about the
+-- cap: the caps are lifted for it and put back at the end of the file
+update settings set value = to_jsonb(1000000000) where key = 'wallet_daily_cap';
+update settings set value = to_jsonb(1000000000) where key = 'wallet_monthly_cap';
 update settings set value = 'true'::jsonb where key = 'wallet_customer_payments_enabled';
 select t_as_authenticated('fc258000-0000-4000-8000-000000000002');
 select t_assert(
@@ -117,4 +122,6 @@ select t_assert(
 reset role;
 select set_config('request.jwt.claims', '', true);
 update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
+update settings set value = '6000000'::jsonb where key = 'wallet_daily_cap';
+update settings set value = '20000000'::jsonb where key = 'wallet_monthly_cap';
 rollback;
