@@ -33,6 +33,13 @@ begin
   if m.status <> 'unmatched' then
     raise exception 'this message is already %', m.status using errcode = '22023';
   end if;
+  -- the money was handed back to the customer's balance (0282, 0284), so this
+  -- transfer is spent whatever amount it carries
+  if m.refunded_at is not null then
+    raise exception 'this transfer was already paid back to the customer%s, so it cannot pay an order',
+      ' on ' || to_char(m.refunded_at at time zone 'Africa/Cairo', 'YYYY-MM-DD HH24:MI')
+      using errcode = '22023';
+  end if;
 
   -- the code is the identity of the money: if another message already paid with
   -- this transaction number, this one cannot pay anything
