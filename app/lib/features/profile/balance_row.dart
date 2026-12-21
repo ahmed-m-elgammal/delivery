@@ -33,10 +33,17 @@ class _BalanceRowState extends State<BalanceRow> {
   void initState() {
     super.initState();
     _viewModel.load();
+    // a push opens the balance screen without going through this row, so the
+    // re-read cannot hang off the tap: the screen says it changed on its way
+    // out and every watcher re-reads
+    balanceRevision.addListener(_reload);
   }
+
+  void _reload() => _viewModel.load();
 
   @override
   void dispose() {
+    balanceRevision.removeListener(_reload);
     _viewModel.dispose();
     super.dispose();
   }

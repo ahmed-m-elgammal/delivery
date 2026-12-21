@@ -12,6 +12,8 @@
   "withdrawAmountLabel": "المبلغ",
   "withdrawNumberLabel": "رقم فودافون كاش",
   "withdrawNumberHint": "11 رقم، الرقم اللي الفلوس هتروح عليه",
+  "withdrawBadAmount": "اكتب المبلغ بأرقام، زي 45 أو 45.50",
+  "entryWithdrawalOnItsWay": "في الطريق لمحفظتك",
   "withdrawSubmit": "ابعت الطلب",
   "withdrawCancel": "إلغاء",
   "withdrawWholeBalance": "كل الرصيد ({amount})",

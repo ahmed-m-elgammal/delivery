@@ -85,6 +85,7 @@ class SupabaseBalanceRepository implements BalanceRepository {
           reason: BalanceReason.fromCode(row['reason'] as String?),
           amountPiasters: (row['amountPiasters'] as num).toInt(),
           orderCode: row['orderCode'] as String?,
+          withdrawalId: row['withdrawalId'] as String?,
         );
       }).toList(),
     );

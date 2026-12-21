@@ -905,6 +905,12 @@ abstract class CartLocalizations {
   /// **'That checkout couldn\'t be sent. Place the order again.'**
   String get orderErrorInvalidIdempotencyKey;
 
+  /// No description provided for @orderErrorAlreadyStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has already started'**
+  String get orderErrorAlreadyStarted;
+
   /// No description provided for @orderErrorBalanceShort.
   ///
   /// In en, this message translates to:

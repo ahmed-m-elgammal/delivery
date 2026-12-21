@@ -504,6 +504,9 @@ class CartLocalizationsAr extends CartLocalizations {
       'المحاولة دي ما اتبعتتش. أكّد الطلب تاني.';
 
   @override
+  String get orderErrorAlreadyStarted => 'الأوردر ده بدأ خلاص';
+
+  @override
   String get orderErrorBalanceShort => 'رصيدك مش كفاية للأوردر ده';
 
   @override

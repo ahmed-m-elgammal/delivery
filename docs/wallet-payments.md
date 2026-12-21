@@ -44,14 +44,15 @@ string are changed in one place, by Ali, and not in a release.
 `p_price` is the order total in **piasters**, the number the screen already shows
 as EGP. The server compares it to the order's own total and never trusts it.
 
-Every answer is a JSON object with `status`. The screen renders these six states
-and nothing else:
+Every answer is a JSON object with `status`. The screen renders these seven
+states and nothing else:
 
 | `status` | when | extra fields | what the screen shows |
 | --- | --- | --- | --- |
 | `paid` | the code is this order's payment | `orderId`, `kind` (`reference` or `manual`) | paid: stop asking, the order moves on |
 | `waiting` | no message with that code has arrived yet | `orderId`, `expiresAt`, `ussd` | "still checking", with the deadline and the USSD string to show |
-| `used` | that code already paid another order, or an admin dismissed it | `orderId` | that code is not usable for this order |
+| `used` | that code already paid another order, or an admin dismissed it, and the money is not in a balance | `orderId` | that code is not usable for this order |
+| `refunded` | that code's money was paid back and is now in the customer's balance (a cancelled order, or a transfer no order could take) | `orderId` | "This transfer was paid back to your balance" - the money did not vanish, it is in the balance he can spend or send to his wallet |
 | `mismatch` | the code is ours but its amount is not this order's total, or `p_price` was not the order total | `orderId`, `expectedPiasters` | the amount does not match this order |
 | `queued` | a message arrived and a person has to look at it (the balance did not chain, or two orders claim the same code) | `orderId`, `why` | "we are checking it", do not promise paid |
 | `expired` | the wait ran out and the order was cancelled, or the order was already cancelled | `orderId` | the order is cancelled, pay again means a new order |

@@ -48,6 +48,13 @@ class BalanceLocalizationsEn extends BalanceLocalizations {
   String get withdrawNumberHint => '11 digits, the number the money goes to';
 
   @override
+  String get withdrawBadAmount =>
+      'Type the amount in numbers, like 45 or 45.50';
+
+  @override
+  String get entryWithdrawalOnItsWay => 'On its way to your wallet';
+
+  @override
   String get withdrawSubmit => 'Send the request';
 
   @override

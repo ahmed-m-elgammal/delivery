@@ -7,9 +7,10 @@ import '../balance_labels.dart';
 
 /// One dated movement: what it was, when, and which way the money went.
 class BalanceEntryTile extends StatelessWidget {
-  const BalanceEntryTile({required this.entry, super.key});
+  const BalanceEntryTile({required this.entry, this.sent = false, super.key});
 
   final BalanceEntry entry;
+  final bool sent;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +27,10 @@ class BalanceEntryTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(balanceReasonText(l10n, entry), style: theme.bodyMedium),
+                Text(
+                  balanceReasonText(l10n, entry, sent: sent),
+                  style: theme.bodyMedium,
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   AppDateFormat.dayMonth(entry.at, language),

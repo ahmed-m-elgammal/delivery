@@ -56,6 +56,14 @@ String checkoutFailureText(
     'place_order:already_paid' => l10n.orderErrorAlreadySettled,
     'place_order:already_cancelled' => l10n.orderErrorAlreadyCancelled,
     'place_order_from_balance:unavailable' => l10n.orderErrorBalanceUnavailable,
+    // pay_order_from_balance raises these as sentences, not codes, and the
+    // gateway passes the message through as the code. Both spellings are
+    // mapped here: the admin screens read the same sentences, so the SQL side
+    // keeps them and the app learns them.
+    'the balance does not cover this order' => l10n.orderErrorBalanceShort,
+    'this order is waiting for a wallet payment' => l10n.orderErrorBalanceWaiting,
+    'this order has already been settled' => l10n.orderErrorAlreadySettled,
+    'this order has already started' => l10n.orderErrorAlreadyStarted,
     'place_order:promo_already_used' => l10n.promoErrorAlreadyUsed,
     'place_order:promo_not_found' => l10n.promoErrorNotFound,
     'place_order:promo_exhausted' => l10n.promoErrorExhausted,
