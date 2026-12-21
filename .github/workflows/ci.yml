@@ -214,6 +214,12 @@ jobs:
         run: tools/test_db_test_runner.sh
       - name: apply migrations and run SQL tests
         run: tools/run_db_tests.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
+      # A revoke or a grant changes proacl and no row, so no data assertion
+      # sees it (0134 -> 0231). This diffs the app's function surface against
+      # the end state the repo records, so a grant that moved has to be
+      # recorded - and read - in the same pull request.
+      - name: function ACLs are the ones the repo records
+        run: tools/check_function_acl.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
       - name: privilege reset executes against the migrated schema
         run: tools/test_db_privilege_reset.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
       - name: promo concurrency (skips until redeem_promo exists)

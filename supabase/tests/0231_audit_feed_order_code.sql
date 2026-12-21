@@ -34,8 +34,7 @@ insert into audit_log (actor_id, action, table_name, row_id, diff) values
   ('fe310000-0000-4000-8000-000000000001', 'admin_cancel_order', 'orders', 'fe31-order',
    jsonb_build_object('order_id', 'fe310000-0000-4000-8000-00000000000a'));
 
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fe310000-0000-4000-8000-000000000001"}', false);
+select t_as_authenticated('fe310000-0000-4000-8000-000000000001');
 
 -- the read that used to answer 42501: the view's select list calls the code
 -- function for every row it returns
@@ -58,7 +57,7 @@ select t_assert(not has_function_privilege('anon', 'audit_order_code(uuid)', 'ex
   'anon may not call the door at all');
 
 -- a non-admin: the door answers no code, and the view hands over no rows
-select set_config('request.jwt.claims', '{"sub":"fe310000-0000-4000-8000-000000000002"}', false);
+select t_as_authenticated('fe310000-0000-4000-8000-000000000002');
 select t_assert(audit_order_code('fe310000-0000-4000-8000-00000000000a') is null,
   'a non-admin gets no code for the same order the admin just read');
 select t_assert(not exists (select 1 from audit_feed),

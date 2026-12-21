@@ -147,8 +147,7 @@ select t_assert(not has_function_privilege('anon', 'vendor_is_open(uuid, timesta
 select t_assert((select count(*) from settings where key = 'new_vendor_days') = 1, 'new_vendor_days exists');
 
 -- a customer can call the function, but still cannot read the settings behind it
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"f7111111-1111-4111-8111-111111111111"}', false);
+select t_as_authenticated('f7111111-1111-4111-8111-111111111111');
 select t_assert((select count(*) from catalog_vendor_cards() where vendor_id::text like 'f7000000%') = 5, 'a customer reads the five cards');
 select t_assert((select from_fee from catalog_vendor_cards() where vendor_id = 'f7000000-0000-4000-8000-00000000000a') is not null,
   'the customer still gets the from fee through the function');
@@ -159,7 +158,7 @@ reset role;
 -- anon (guests browse) can call it too, and cannot read the settings either.
 -- The role must exist: this assertion cannot silently skip.
 select t_assert(exists (select 1 from pg_roles where rolname = 'anon'), 'the anon role exists');
-set role anon;
+select t_as_anon();
 select t_assert((select count(*) from catalog_vendor_cards() where vendor_id::text like 'f7000000%') = 5,
   'anon reads the five cards');
 select t_assert((select count(*) from settings where key in ('base_delivery_fee', 'eta_speed_kmh', 'new_vendor_days')) = 0,

@@ -27,8 +27,7 @@ insert into audit_log (actor_id, action, table_name, row_id, diff) values
   ('fe160000-0000-4000-8000-000000000001', 'admin_cancel_order', 'orders', 'fe16-order',
    '{"reason": "test"}'::jsonb);
 
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fe160000-0000-4000-8000-000000000001"}', false);
+select t_as_authenticated('fe160000-0000-4000-8000-000000000001');
 
 -- what the history holds now, and a commission the settings do not already
 -- have: a change to the same number writes no row, and an earlier file may have
@@ -56,7 +55,10 @@ reset role;
 select t_assert((select count(*) from fe16_setting) = 1,
   'update_settings recorded the change, so there is a row to look for');
 
--- the admin sees both, in the page's shape
+-- the admin sees both, in the page's shape. Read as the admin, not as the
+-- owner: audit_feed is security_invoker, so this is the read the page makes,
+-- and the owner's read proves nothing about it (0134 -> 0231).
+select t_as_authenticated('fe160000-0000-4000-8000-000000000001');
 select t_assert(exists (select 1 from audit_feed
   where action = 'admin_cancel_order' and row_id = 'fe16-order'),
   'an audit row is still in the feed');
@@ -99,8 +101,7 @@ select t_assert((select changed_by from settings_history
   'a write that names no actor records the session that made it');
 
 -- a customer reads nothing through the view: both tables are admin-only
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fe160000-0000-4000-8000-000000000002"}', false);
+select t_as_authenticated('fe160000-0000-4000-8000-000000000002');
 select t_assert((select count(*) from audit_feed) = 0,
   'a customer reads no audit trail through the feed');
 reset role;

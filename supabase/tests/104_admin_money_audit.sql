@@ -53,7 +53,10 @@ create temp table fe15_settle as
 create temp table fe15_payout as
   select admin_payout('fe150000-0000-4000-8000-000000000002', 2000, 'wallet', 'his cut') as id;
 grant all on fe15_settle, fe15_payout to authenticated;
-reset role;
+-- the rows are read back as the admin who wrote them, not as the owner:
+-- audit_log is admin-only through row level security, and an owner's read
+-- cannot tell an admin's read from a stranger's.
+select t_as_authenticated('fe150000-0000-4000-8000-000000000001');
 
 -- the hand-in's row: the action, the admin, the settlement, the amount
 select t_assert(exists (select 1 from audit_log
@@ -93,8 +96,6 @@ select t_assert((select count(*) from audit_log
 -- account still owed cannot pay out more than it owes. The first version asked
 -- for exceeds_balance on an account it had just settled, which answers
 -- nothing_owed, so it never reached the check it named.
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fe150000-0000-4000-8000-000000000001"}', false);
 select t_assert(t_ms($q$select admin_payout('fe150000-0000-4000-8000-000000000002', 500, 'cash')$q$)
   = 'admin_money:nothing_owed', 'a payout on an account settled to zero is refused as nothing owed');
 select t_assert(t_ms($q$select admin_payout('fe150000-0000-4000-8000-000000000004', 7000, 'cash')$q$)
