@@ -94,6 +94,7 @@ export const SETTING_DEFINITIONS: ReadonlyArray<SettingDefinition> = [
 
   def('rider_location_interval_s', 'discovery', 'int', 'seconds', { min: 5, max: 300, nullable: true }),
   def('eta_speed_kmh', 'discovery', 'number', 'kmh', { min: 5, max: 100 }),
+  def('eta_max_minutes', 'discovery', 'int', 'minutes', { min: 30, max: 1440 }),
   def('popular_window_days', 'discovery', 'int', 'days', { min: 1, max: 365 }),
   def('new_vendor_days', 'discovery', 'int', 'days', { min: 1, max: 365 }),
 

@@ -121,6 +121,8 @@ export const enSettings: Record<string, string> = {
   'admin.settings.s.rider_location_interval_s.hint': 'Seconds between rider position updates. 30 to start; the app sends only while the rider is online and the app is open.',
   'admin.settings.s.eta_speed_kmh.label': 'Speed for delivery estimates',
   'admin.settings.s.eta_speed_kmh.hint': 'Kilometers per hour used to estimate delivery time.',
+  'admin.settings.s.eta_max_minutes.label': 'Longest estimated delivery',
+  'admin.settings.s.eta_max_minutes.hint': 'Minutes. Past this the tracking screen shows no estimate at all, instead of a number nobody can keep.',
   'admin.settings.s.popular_window_days.label': 'Popular vendors window',
   'admin.settings.s.popular_window_days.hint': 'Days of orders counted for the popular list.',
   'admin.settings.s.new_vendor_days.label': 'How long a vendor counts as new',
