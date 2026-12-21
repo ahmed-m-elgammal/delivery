@@ -1,48 +1,68 @@
-// The one place the Vodafone Cash message format lives.
+// The one place a Vodafone Cash message is read.
 //
-// Ali's two real samples, forwarded 21 Dec 2026, are the only evidence anyone
-// has of what these messages say. Everything here is read off them and nothing
-// is guessed: a field that is not in the text comes back null, and the message
-// is marked partial rather than filled in with a plausible value. A guessed
-// amount is a wrong order marked paid, which is the one outcome this whole
-// feature exists to prevent.
+// There are two templates, not one translated. The Arabic one is a Vodafone to
+// Vodafone transfer (Ali's 21 Dec 2026 sample). The English sample he forwarded
+// (26 May 2026) arrived by InstaPay into his own Vodafone Cash: InstaPay is out
+// of scope as a payment route (Ali, 21 Dec 2026), but it is the only English
+// message anyone has and it is what the English reader is written against.
 //
-// The incoming message, as it arrives (Arabic, right to left):
+// The English reader stays because Vodafone sometimes sends its own messages in
+// English (Ali, at the start), so an English wallet transfer is still possible.
+// We have not seen one for a Vodafone to Vodafone transfer, so that wording is
+// unconfirmed - which is why the reader anchors on the stable tokens only (EGP,
+// Ref, Available Balance, Received) and stays loose around them, and why
+// anything it cannot read lands in the queue rather than being dropped. The
+// queue and the salvage pass are the whole point of keeping it.
 //
-//   تم استلام مبلغ 5 جنيه من رقم 01010073990 المسجل بإسم Abdelrahman W Elgammal
-//   على رقم محفظتك  01025846123. رصيدك الحالي: 5.07 جنيه
-//   تاريخ العملية: 13:34 26-12-21   رقم العملية: 027097061332
+// Every row also stores which reader read it (0245), so a message nobody could
+// read is visible as such rather than looking like an ordinary payment.
 //
-// and the sender's own copy of the same transfer begins تم تحويل, carries the
-// SENDER's balance and the same رقم العملية (027097061332 on both sides - which
-// is why the transaction code can be the match key). That copy is never a
-// payment for us, so it is recognised only to be kept out of matching.
+//   Arabic:  تم استلام مبلغ 5 جنيه من رقم 01010073990 ... رقم العملية: 027097061332
+//   English: May 26, 2026 6:43:39 PM: Received EGP300 from 00201000911654 to
+//            Mobile Account Number 9865. Ref: 020340914991 Available Balance: 301.24
+//            (a different Vodafone account's message, not Ali's wallet's)
 //
-// The date inside the message is yy-mm-dd: 26-12-21 is 21 December 2026, not
-// 26 December 2021.
+// What is shared, because it must not drift:
+//   - normalise()      Arabic-Indic digits and whitespace
+//   - toPiasters()     money, moved by two decimal places, never multiplied
+//   - canonicalPhone() a payer number compares equal whichever template wrote it
+//   - cairoInstant()   the wallet's clock, read in Africa/Cairo for the date
+//
+// What the English template does NOT say: which wallet received the money. "to
+// Mobile Account Number 9865" is a four digit account number, not the wallet, so
+// payeeWallet is null there rather than a guess. Everything that reads it has to
+// tolerate null (the balance chain falls back to the device).
+//
+// A message matching neither reader is `unparsed`, keeps its raw text, and goes
+// to the admin queue. It is never treated as a non-payment and never dropped: an
+// unread English payment silently ignored means the customer's money is with Ali
+// and their order sits unpaid with no record of why.
 
 export type TransferKind = "incoming" | "outgoing" | "unknown";
 export type ParseStatus = "parsed" | "partial" | "unparsed";
+export type TransferTemplate = "arabic" | "english" | "unknown";
 
 export interface ParsedTransfer {
   kind: TransferKind;
   status: ParseStatus;
-  /** money in piasters, like every other amount in the schema */
+  /** which template was recognised, so a person reading the queue knows */
+  template: TransferTemplate;
   amountPiasters: number | null;
   payerWallet: string | null;
   payerName: string | null;
+  /** null in the English template: it names an account number, not the wallet */
   payeeWallet: string | null;
   balancePiasters: number | null;
   reference: string | null;
-  /** the operation time as an instant, read in the wallet's own timezone */
   messageAt: string | null;
   /** which fields were missing, for the admin queue */
   notes: string[];
 }
 
 const ARABIC_INDIC = /[\u0660-\u0669\u06F0-\u06F9]/g;
+const MONEY = "([0-9]+(?:\\.[0-9]+)?)";
+const CURRENCY = "(?:جنيه|ج\\s*\\.\\s*م|EGP|L\\.?E|LE|pounds?|livres?)";
 
-/** Arabic-Indic and Eastern Arabic digits to ASCII, whitespace collapsed. */
 export function normalise(text: string): string {
   return text
     .replace(ARABIC_INDIC, (d) => {
@@ -65,18 +85,31 @@ export function toPiasters(value: string | undefined | null): number | null {
   return whole * 100 + cents;
 }
 
-function digits(value: string | undefined | null): string | null {
-  if (!value) return null;
-  const only = value.replace(/[^0-9]/g, "");
-  return only === "" ? null : only;
+/**
+ * One canonical payer number for both templates: an Egyptian mobile is
+ * 01xxxxxxxxx. "00201000911654" and "+20 100 091 1654" are both "01000911654",
+ * and the declared-wallet comparison depends on that.
+ */
+export function canonicalPhone(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  let digitsOnly = raw.replace(/[^0-9]/g, "");
+  if (digitsOnly === "") return null;
+  if (digitsOnly.startsWith("0020")) digitsOnly = digitsOnly.slice(2);
+  else if (digitsOnly.startsWith("00")) digitsOnly = digitsOnly.slice(2);
+  if (digitsOnly.startsWith("20") && digitsOnly.length >= 12) {
+    digitsOnly = `0${digitsOnly.slice(2)}`;
+  }
+  if (/^1[0125][0-9]{8}$/.test(digitsOnly)) return `0${digitsOnly}`;
+  return digitsOnly;
 }
 
-/**
- * The wallet's clock is Africa/Cairo, which is +02:00 in winter and +03:00
- * while Egypt keeps summer time, so the offset is read for the date in the
- * message rather than assumed. Two passes: the offset at the guessed instant,
- * then the offset at the corrected one.
- */
+/** Every Egyptian mobile in the text, canonical, in order, without repeats. */
+function phonesIn(text: string): string[] {
+  const found = text.match(/(?:\+?20|0020|0)?1[0125][0-9]{8}(?![0-9])/g) ?? [];
+  const canonical = found.map((p) => canonicalPhone(p)).filter((p): p is string => p !== null);
+  return [...new Set(canonical)];
+}
+
 export function cairoInstant(local: string, timeZone = "Africa/Cairo"): string | null {
   const asUtc = Date.parse(`${local}Z`);
   if (Number.isNaN(asUtc)) return null;
@@ -108,15 +141,51 @@ export function cairoInstant(local: string, timeZone = "Africa/Cairo"): string |
   return new Date(instant - (second - first)).toISOString();
 }
 
-/**
- * Read one SMS. This is the only function that knows the format; everything
- * else in this function deals in the parsed shape.
- */
-export function parseVodafoneCashMessage(raw: string, timeZone = "Africa/Cairo"): ParsedTransfer {
-  const text = normalise(raw ?? "");
-  const empty: ParsedTransfer = {
+/** The English template's date: "May 26, 2026 6:43:39 PM". */
+const MONTHS: Record<string, number> = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+
+function englishInstant(text: string, timeZone: string): string | null {
+  const m =
+    /([A-Za-z]{3,9})\s+([0-9]{1,2}),\s*([0-9]{4})\s+([0-9]{1,2}):([0-9]{2}):([0-9]{2})\s*([APap][Mm])/
+      .exec(text);
+  if (!m) return null;
+  const month = MONTHS[m[1].slice(0, 3).toLowerCase()];
+  if (!month) return null;
+  let hour = Number(m[4]) % 12;
+  if (m[7].toLowerCase() === "pm") hour += 12;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return cairoInstant(
+    `${m[3]}-${pad(month)}-${pad(Number(m[2]))}T${pad(hour)}:${m[5]}:${m[6]}`,
+    timeZone,
+  );
+}
+
+export function detectTemplate(text: string): TransferTemplate {
+  // the English template is recognised by its own furniture, not by the script
+  // alone: a month-name date, a "Ref:" label, or "Received ... EGP"
+  if (/\b(?:Received|Ref:|Available Balance|Mobile Account Number)\b/i.test(text)) return "english";
+  if (/استلام\s+مبلغ|رقم\s+العملية|رصيدك\s+الحالي|تم\s+تحويل/.test(text)) return "arabic";
+  return "unknown";
+}
+
+function base(template: TransferTemplate): ParsedTransfer {
+  return {
     kind: "unknown",
     status: "unparsed",
+    template,
     amountPiasters: null,
     payerWallet: null,
     payerName: null,
@@ -126,79 +195,126 @@ export function parseVodafoneCashMessage(raw: string, timeZone = "Africa/Cairo")
     messageAt: null,
     notes: [],
   };
-  if (text === "") return empty;
+}
 
-  const incoming = /استلام\s+مبلغ/.test(text);
-  const outgoing = /تم\s+تحويل/.test(text);
-  if (!incoming && !outgoing) return empty;
+/** The Arabic template: labels, a yy-mm-dd date, and both wallets written out. */
+function readArabic(text: string, timeZone: string): ParsedTransfer {
+  const out = base("arabic");
+  const wallets = phonesIn(text);
+  const amount = new RegExp(`استلام\\s+مبلغ\\s+${MONEY}\\s*${CURRENCY}`).exec(text)?.[1];
+  const payer = /من\s+رقم\s+([0-9][0-9\s-]{5,25})/.exec(text)?.[1];
+  const payee = /محفظتك\s*:?\s*([0-9][0-9\s-]{5,25})/.exec(text)?.[1];
+  const labelledBalance = new RegExp(`رصيدك\\s+الحالي\\s*:?\\s*${MONEY}`).exec(text)?.[1];
+  const ref = /رقم\s+العملية\s*:?\s*([0-9]{6,20})/.exec(text)?.[1];
+  const when = /([0-9]{2}):([0-9]{2})\s+([0-9]{2})-([0-9]{2})-([0-9]{2})/.exec(text);
 
-  const amount = /استلام\s+مبلغ\s+([0-9]+(?:\.[0-9]+)?)\s*جنيه/.exec(text);
-  const payer = /من\s+رقم\s+([0-9][0-9\s-]{5,25})/.exec(text);
-  const payerName = /المسجل\s+ب[إا]سم\s+(.+?)\s+على\s+رقم\s+محفظتك/.exec(text);
-  const payee = /محفظتك\s*:?\s*([0-9][0-9\s-]{5,25})/.exec(text);
-  // the incoming message says "رصيدك الحالي", the sender's copy says
-  // "رصيد حسابك فى فودافون كاش الحالي"; both are that wallet's balance after
-  const balance = /رصيدك\s+الحالي\s*:?\s*([0-9]+(?:\.[0-9]+)?)/.exec(text) ??
-    /رصيد\s+حسابك[^0-9]*([0-9]+(?:\.[0-9]+)?)/.exec(text);
-  const reference = /رقم\s+العملية\s*:?\s*([0-9]{6,20})/.exec(text);
-  const when = /تاريخ\s+العملية\s*:?\s*([0-9]{2}):([0-9]{2})\s+([0-9]{2})-([0-9]{2})-([0-9]{2})/
-    .exec(text);
-
-  const notes: string[] = [];
-  const amountPiasters = toPiasters(amount?.[1]);
-  const payerWallet = digits(payer?.[1]);
-  const payeeWallet = digits(payee?.[1]);
-  const balancePiasters = toPiasters(balance?.[1]);
-  const ref = reference?.[1] ?? null;
-
-  let messageAt: string | null = null;
+  out.amountPiasters = toPiasters(amount);
+  out.payerWallet = canonicalPhone(payer) ?? wallets[0] ?? null;
+  out.payeeWallet = canonicalPhone(payee) ?? (wallets.length >= 2 ? wallets[1] : null);
+  out.payerName = /المسجل\s+ب[إا]سم\s+(.+?)\s+على\s+رقم\s+محفظتك/.exec(text)?.[1]?.trim() ?? null;
+  out.balancePiasters = toPiasters(labelledBalance);
+  out.reference = ref ?? null;
   if (when) {
-    // yy-mm-dd, year first: 26-12-21 is 21 December 2026
     const [, hh, mm, yy, mo, dd] = when;
-    messageAt = cairoInstant(
-      `20${yy}-${mo}-${dd}T${hh}:${mm}:00`,
-      timeZone,
-    );
-    if (messageAt === null) notes.push("message_at");
-  } else {
-    notes.push("message_at");
-  }
-  if (amountPiasters === null) notes.push("amount");
-  if (payerWallet === null) notes.push("payer_wallet");
-  if (payeeWallet === null) notes.push("payee_wallet");
-  if (balancePiasters === null) notes.push("balance");
-  if (ref === null) notes.push("reference");
-
-  // The sender's copy is a different transfer in one direction only: it names
-  // their balance, never ours. It is kept, never matched.
-  if (!incoming && outgoing) {
-    return {
-      ...empty,
-      kind: "outgoing",
-      status: amountPiasters === null ? "unparsed" : "partial",
-      amountPiasters,
-      payeeWallet: digits(/لرقم\s+([0-9][0-9\s-]{5,25})/.exec(text)?.[1]),
-      balancePiasters,
-      reference: ref,
-      messageAt,
-      notes: ["not_an_incoming_transfer"],
-    };
+    out.messageAt = cairoInstant(`20${yy}-${mo}-${dd}T${hh}:${mm}:00`, timeZone);
   }
 
-  const missingAmountOrWallet = amountPiasters === null || payerWallet === null;
-  const missingReference = ref === null;
-  const status: ParseStatus = missingAmountOrWallet || missingReference ? "partial" : "parsed";
+  const outgoing = /تم\s+تحويل/.test(text) && !/استلام\s+مبلغ/.test(text);
+  out.kind = outgoing ? "outgoing" : wallets.length > 0 ? "incoming" : "unknown";
+  if (outgoing) {
+    // the sender's copy names THEIR balance, never ours: kept for the record,
+    // never compared with an incoming message's balance
+    const theirBalance = new RegExp(`رصيد\\s+حسابك[^0-9]*${MONEY}`).exec(text)?.[1];
+    out.balancePiasters = toPiasters(theirBalance);
+  }
 
-  return {
-    kind: "incoming",
-    status,
-    amountPiasters,
-    payerWallet,
-    payerName: payerName?.[1]?.trim() ?? null,
-    payeeWallet,
-    balancePiasters,
-    reference: ref,
-    messageAt,
-    notes,
-  };
+  if (out.amountPiasters === null) out.notes.push("amount");
+  if (out.reference === null) out.notes.push("reference");
+  if (out.messageAt === null) out.notes.push("message_at");
+  if (out.balancePiasters === null) out.notes.push("balance");
+  if (out.kind === "unknown") out.notes.push("no_wallet");
+  if (out.kind === "outgoing") out.notes.push("not_an_incoming_transfer");
+
+  out.status = out.kind === "unknown"
+    ? "unparsed"
+    : out.amountPiasters === null || out.reference === null
+    ? "partial"
+    : "parsed";
+  return out;
+}
+
+/**
+ * The English reader. Its anchors are the tokens that are stable across any
+ * wording we have seen or expect - EGP, Ref, Available Balance, Received - and
+ * everything around them is loose, so a message that is phrased a little
+ * differently still reads instead of falling to the queue.
+ */
+function readEnglish(text: string, timeZone: string): ParsedTransfer {
+  const out = base("english");
+  const amount = new RegExp(`${CURRENCY}\\s*${MONEY}`).exec(text)?.[1];
+  const sender = /from\s+([+0-9][0-9\s-]{6,20})/i.exec(text)?.[1];
+  const ref = /Ref\s*:?\s*([0-9]{6,20})/i.exec(text)?.[1];
+  const balance = new RegExp(`Available Balance\\s*:?\\s*${MONEY}`, "i").exec(text)?.[1];
+  const received = /\bReceived\b/i.test(text);
+
+  out.amountPiasters = toPiasters(amount);
+  out.payerWallet = canonicalPhone(sender) ?? phonesIn(text)[0] ?? null;
+  // "to Mobile Account Number 9865" is not the wallet: leave it null
+  out.payeeWallet = null;
+  out.reference = ref ?? null;
+  out.balancePiasters = toPiasters(balance);
+  out.messageAt = englishInstant(text, timeZone);
+  // tolerant on purpose: the word Received may be phrased differently in the
+  // template Ali's own wallet uses, so an amount, a reference and a sender
+  // number are enough to call it money in
+  out.kind =
+    received || (out.amountPiasters !== null && out.reference !== null && out.payerWallet !== null)
+      ? "incoming"
+      : "unknown";
+
+  if (out.amountPiasters === null) out.notes.push("amount");
+  if (out.reference === null) out.notes.push("reference");
+  if (out.messageAt === null) out.notes.push("message_at");
+  if (out.balancePiasters === null) out.notes.push("balance");
+  out.notes.push("payee_wallet_not_in_template");
+
+  out.status = out.kind === "unknown"
+    ? "unparsed"
+    : out.amountPiasters === null || out.reference === null
+    ? "partial"
+    : "parsed";
+  return out;
+}
+
+/**
+ * Read one SMS. The template is detected first, then its own reader runs.
+ * Anything else is unparsed with its raw text kept by the caller.
+ */
+export function parseVodafoneCashMessage(raw: string, timeZone = "Africa/Cairo"): ParsedTransfer {
+  const text = normalise(raw ?? "");
+  if (text === "") return { ...base("unknown"), notes: ["empty"] };
+
+  const template = detectTemplate(text);
+  if (template === "english") return readEnglish(text, timeZone);
+  if (template === "arabic") return readArabic(text, timeZone);
+
+  // Neither reader recognised it. It is still stored with its raw text and the
+  // envelope's sender, time and ids, and whatever the stable tokens give up is
+  // salvaged so the queue shows the reference a person needs to find the payment
+  // by hand. The kind stays unknown on purpose: an unread message must never
+  // auto-match an order on a guess.
+  const out = base("unknown");
+  out.notes.push("template_not_recognised");
+  out.reference = /Ref\s*:?\s*([0-9]{6,20})/i.exec(text)?.[1] ?? null;
+  out.amountPiasters = toPiasters(new RegExp(`${CURRENCY}\\s*${MONEY}`, "i").exec(text)?.[1]);
+  out.balancePiasters = toPiasters(
+    new RegExp(`(?:Available\\s+Balance|Balance)\\s*:?\\s*${MONEY}`, "i").exec(text)?.[1],
+  );
+  out.messageAt = englishInstant(text, timeZone) ??
+    (() => {
+      const m = /([0-9]{2}):([0-9]{2})\s+([0-9]{2})-([0-9]{2})-([0-9]{2})/.exec(text);
+      return m ? cairoInstant(`20${m[3]}-${m[4]}-${m[5]}T${m[1]}:${m[2]}:00`, timeZone) : null;
+    })();
+  if (out.reference === null) out.notes.push("reference");
+  return out;
 }

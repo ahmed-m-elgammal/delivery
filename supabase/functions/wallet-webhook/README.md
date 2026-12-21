@@ -23,6 +23,30 @@ Supabase cannot reach a phone on a shop network.
 6. Ask `match_wallet_message` for each newly stored row. A matching failure is reported, never
    thrown: the message is already accepted, and the row is in the admin queue either way.
 
+## Two templates, not one translated
+
+The wallet sends Arabic and English messages with the same facts laid out differently. The parser
+detects which template a message is and runs that template's reader; the two share the field helpers
+(digits, piastres, the canonical `01xxxxxxxxx` payer number, the Cairo clock) so a payer number from
+an English message and one from an Arabic message compare equal.
+
+- Arabic (Ali's 21 Dec 2026 sample): `رقم العملية`, a `yy-mm-dd` date, and both wallets written out.
+- English (his 26 May 2026 sample): a month-name date with a 12-hour clock, `EGP300` as a prefix,
+  the sender with a `00` international prefix, a `Ref:` label, and `to Mobile Account Number 9865`,
+  which is an account number and NOT the receiving wallet. That field is stored as null rather than
+  guessed.
+
+The English reader exists because Vodafone sometimes sends its own messages in English (Ali, at the
+start). The sample above arrived by InstaPay into his own wallet, and InstaPay is out of scope as a
+payment route; it is simply the only English message we have to write the reader against. Which
+reader read a row is stored on it (`parse_template`), so a message nobody could read is visible as
+such in the queue.
+
+Anything matching neither reader is `unparsed`: it keeps its raw text, the sender, the received
+time, the device id and the message id, and it goes to the admin queue. It is never treated as a
+non-payment and never dropped, because an unread English payment silently ignored means the
+customer's money arrived and their order sits unpaid with no record of why.
+
 ## Configuration
 
 | Name                                        | Where           | Value                                                           |

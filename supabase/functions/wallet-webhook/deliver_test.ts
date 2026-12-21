@@ -42,6 +42,7 @@ Deno.test("one sms:received event becomes one row with its parsed fields", () =>
   assertEquals(rows[0].parsed_reference, "027097061332");
   assertEquals(rows[0].parsed_amount_piasters, 500);
   assertEquals(rows[0].parse_status, "parsed");
+  assertEquals(rows[0].parse_template, "arabic");
 });
 
 Deno.test("a batch becomes one row per message", () => {
@@ -74,6 +75,26 @@ Deno.test("a stored message is asked for a decision, and a retry is not", async 
   const again = await accept(rows, retry.store);
   assertEquals(again.stored, 0);
   assertEquals(retry.log.matched, []);
+});
+
+Deno.test("a message nobody can read is still stored with what identifies it", () => {
+  const rows = toInboundRows(
+    envelope("sms:received", {
+      messageId: "m9",
+      message: "Your Vodafone Cash account was updated. Thank you.",
+      sender: "VodafoneCash",
+      receivedAt: "2026-12-21T13:34:10.000+02:00",
+    }),
+  );
+  assertEquals(rows.length, 1);
+  assertEquals(rows[0].parse_status, "unparsed");
+  assertEquals(rows[0].kind, "unknown");
+  // the four things a person needs to find the payment by hand
+  assertEquals(rows[0].device_id, "dev-1");
+  assertEquals(rows[0].message_id, "m9");
+  assertEquals(rows[0].sender_id, "VodafoneCash");
+  assertEquals(rows[0].received_at, "2026-12-21T13:34:10.000+02:00");
+  assertEquals(rows[0].raw_text, "Your Vodafone Cash account was updated. Thank you.");
 });
 
 Deno.test("a matching failure is reported, not thrown: the message stays stored", async () => {

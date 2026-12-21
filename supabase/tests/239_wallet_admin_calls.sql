@@ -108,4 +108,55 @@ select t_assert(
   t_fails_238($q$select declare_wallet_payment('fc239100-0000-4000-8000-000000000001', '027097061343')$q$, '22023'),
   'a paid order cannot be declared again');
 
+-- which reader read a row is on the row, and the queue can be narrowed to it
+reset role;
+select set_config('request.jwt.claims', '', true);
+update inbound_wallet_messages set parse_template = 'arabic'
+ where id = 'fc239200-0000-4000-8000-000000000001';
+insert into inbound_wallet_messages
+  (id, device_id, message_id, kind, raw_text, received_at, message_at,
+   parsed_amount_piasters, parsed_reference, parse_status, parse_template)
+values ('fc239200-0000-4000-8000-0000000000ee', 'dev', 'en1', 'incoming',
+        'May 26, 2026 6:43:39 PM: Received EGP300 ... Ref: 020340914991', now(), now(),
+        30000, '020340914991', 'parsed', 'english');
+insert into inbound_wallet_messages
+  (id, device_id, message_id, kind, raw_text, received_at, message_at, parse_status, parse_template)
+values ('fc239200-0000-4000-8000-0000000000ff', 'dev', 'xx1', 'unknown',
+        'something nobody could read', now(), now(), 'unparsed', 'unknown');
+
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fc239000-0000-4000-8000-000000000001"}', false);
+select t_assert(
+  jsonb_array_length(admin_wallet_inbound('unmatched', 100, 'english') -> 'rows') = 1,
+  'the queue can be narrowed to the English reader');
+select t_assert(
+  (admin_wallet_inbound('unmatched', 100, 'english') -> 'rows' -> 0 ->> 'template') = 'english',
+  'and the row says which reader read it');
+-- the unknown filter is every row nobody could read, including rows written
+-- before the column existed (which are null)
+select t_assert(
+  not exists (select 1
+                from jsonb_to_recordset(admin_wallet_inbound('unmatched', 100, 'unknown') -> 'rows')
+                     as x(id uuid, template text)
+               where template is distinct from 'unknown'),
+  'the unknown filter returns only rows that name no reader');
+select t_assert(
+  exists (select 1
+            from jsonb_to_recordset(admin_wallet_inbound('unmatched', 100, 'unknown') -> 'rows')
+                 as x(id uuid)
+           where id = 'fc239200-0000-4000-8000-0000000000ff'),
+  'and it includes the message nobody could read');
+select t_assert(
+  not exists (select 1
+                from jsonb_to_recordset(admin_wallet_inbound('unmatched', 100, 'unknown') -> 'rows')
+                     as x(id uuid)
+               where id = 'fc239200-0000-4000-8000-0000000000ee'),
+  'and never the English one');
+-- every row names a reader, so a blank never reaches the screen
+select t_assert(
+  (select bool_and(template = 'unknown' or template in ('arabic', 'english'))
+     from jsonb_to_recordset(admin_wallet_inbound('unmatched', 100) -> 'rows')
+          as x(template text)),
+  'every row in the queue names a reader, and an old one names unknown');
+
 rollback;

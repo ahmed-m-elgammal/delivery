@@ -14,6 +14,8 @@ export interface InboundRow {
   webhook_event_id: string | null;
   webhook_id: string | null;
   kind: ParsedTransfer["kind"];
+  /** which reader read it: arabic, english (the InstaPay route) or unknown */
+  parse_template: ParsedTransfer["template"];
   sender_id: string | null;
   payee_wallet: string | null;
   raw_text: string;
@@ -76,6 +78,7 @@ export function toInboundRows(body: unknown, timeZone = "Africa/Cairo"): Inbound
       webhook_event_id: text(envelope.id),
       webhook_id: text(envelope.webhookId),
       kind: parsed.kind,
+      parse_template: parsed.template,
       sender_id: text(item.sender),
       payee_wallet: parsed.payeeWallet,
       raw_text: message,
