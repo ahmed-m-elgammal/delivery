@@ -122,11 +122,13 @@ jobs:
     # the guard instead of letting it reach production. It seeds with the same
     # steps as the ui job above and cleans its own rows afterwards.
     #
-    # Two secrets this workflow did not need before: SUPABASE_SERVICE_ROLE_KEY
-    # and WALLET_WEBHOOK_SECRET. Until both exist in this repository the script
-    # stops at its guard and names the one that is missing; it never runs half a
-    # flow. It joins the same project-wide concurrency group as the other jobs
-    # that write to the test project.
+    # The only secret this workflow did not need before is
+    # WALLET_WEBHOOK_SECRET, which deploy-functions.yml already sets on the test
+    # project; if it is not in this repository the job says so by name and stops
+    # rather than running half a flow. The service role key is not a secret: it
+    # is read from the management API at run time, as the seed does. It joins the
+    # same project-wide concurrency group as the other jobs that write to the
+    # test project.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -140,7 +142,6 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       WALLET_WEBHOOK_SECRET: ${{ secrets.WALLET_WEBHOOK_SECRET }}
     steps:
       - uses: actions/checkout@v4
@@ -148,6 +149,25 @@ jobs:
         with:
           node-version: 22
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: say so when a secret is missing
+        if: env.WALLET_WEBHOOK_SECRET == '' || env.SUPABASE_ACCESS_TOKEN == '' || env.SUPABASE_PROJECT_REF == ''
+        run: |
+          echo 'the wallet flow did not run: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF and WALLET_WEBHOOK_SECRET must all be set as repository secrets.'
+          exit 1
+
+      # The service role key is not a repository secret and does not need to be
+      # one: the seed below reads it from the management API with the same
+      # SUPABASE_ACCESS_TOKEN the ui job uses. Resolving it here as well means
+      # the flow still runs if the seed step ever stops exporting it.
+      - name: resolve the test project's service role key
+        run: |
+          key="$(curl -fsS --max-time 30 -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/api-keys?reveal=true" \
+            | jq -r '[.[] | select(.name == "service_role")][0].api_key // empty')"
+          [ -n "$key" ] || { echo 'could not read the service role key for the test project'; exit 1; }
+          echo "::add-mask::$key"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$key" >> "$GITHUB_ENV"
 
       - name: seed the demo vendor, its menu and 24h hours
         run: tools/seed_demo_menus.sh
