@@ -105,6 +105,67 @@ select set_config('request.jwt.claims', '', true);
 select t_assert((select payment_method from orders where id = 'fc288300-0000-4000-8000-000000000002') = 'cash',
   'and its method did not flip under the rider');
 
+-- 4b. the refund reads the split recorded when the customer paid, not today's
+-- prices: a repair after payment cannot short-change him
+insert into orders (id, customer_id, payment_method, items_total, delivery_fee_total,
+                    total_payable, address_line, address_phone, placed_at)
+values ('fc288300-0000-4000-8000-000000000004', 'fc288000-0000-4000-8000-000000000001',
+        'cash', 100000, 0, 100000, 'Street 1', '01000028801', now());
+insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, status_code,
+                         fulfilment, delivery_mode, items_total, commission_pct) values
+  ('fc288400-0000-4000-8000-000000000004', 'fc288300-0000-4000-8000-000000000004',
+   'fc288100-0000-4000-8000-000000000001', 'fc288200-0000-4000-8000-000000000001',
+   'delivery_platform', 'accepted', 'delivery', 'platform_riders', 100000, 20);
+insert into customer_balance_entries (user_id, amount_piasters, reason, source_kind)
+values ('fc288000-0000-4000-8000-000000000001', 100000, 'admin_credit', null);
+select t_as_authenticated('fc288000-0000-4000-8000-000000000001');
+select pay_order_from_balance('fc288300-0000-4000-8000-000000000004');
+reset role;
+select set_config('request.jwt.claims', '', true);
+select t_assert(
+  (select split ->> 'fee' from customer_balance_entries
+    where order_id = 'fc288300-0000-4000-8000-000000000004' and reason = 'order_payment')::bigint = 0,
+  'the payment records a split, and with no fee it is all in the part');
+select t_assert(
+  (select sum((x.value)::bigint) from customer_balance_entries e, jsonb_each(e.split) x
+    where e.order_id = 'fc288300-0000-4000-8000-000000000004' and e.reason = 'order_payment')
+  = (select -amount_piasters from customer_balance_entries
+      where order_id = 'fc288300-0000-4000-8000-000000000004' and reason = 'order_payment'),
+  'and the shares add up to exactly what the balance took');
+
+-- the shop re-prices the part after the customer paid, then rejects it
+update order_parts set items_total = 60000
+ where id = 'fc288400-0000-4000-8000-000000000004';
+insert into order_events (order_id, part_id, status_code, actor_role) values
+  ('fc288300-0000-4000-8000-000000000004', 'fc288400-0000-4000-8000-000000000004',
+   'rejected', 'vendor_staff');
+select t_assert(
+  (select coalesce(sum(amount_piasters), 0) from customer_balance_entries
+    where order_id = 'fc288300-0000-4000-8000-000000000004' and reason = 'refund_order') = 100000,
+  'a part re-priced after payment still refunds the share the customer paid');
+
+-- an order paid before the split existed still refunds, by today's arithmetic
+insert into orders (id, customer_id, payment_method, items_total, delivery_fee_total,
+                    total_payable, address_line, address_phone, placed_at)
+values ('fc288300-0000-4000-8000-000000000005', 'fc288000-0000-4000-8000-000000000001',
+        'balance', 8000, 0, 8000, 'Street 1', '01000028801', now());
+insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, status_code,
+                         fulfilment, delivery_mode, items_total, commission_pct) values
+  ('fc288400-0000-4000-8000-000000000005', 'fc288300-0000-4000-8000-000000000005',
+   'fc288100-0000-4000-8000-000000000001', 'fc288200-0000-4000-8000-000000000001',
+   'delivery_platform', 'accepted', 'delivery', 'platform_riders', 8000, 20);
+insert into customer_balance_entries
+  (user_id, amount_piasters, reason, source_kind, source_id, order_id, note)
+values ('fc288000-0000-4000-8000-000000000001', -8000, 'order_payment', 'order',
+        'fc288300-0000-4000-8000-000000000005', 'fc288300-0000-4000-8000-000000000005', 'old row');
+insert into order_events (order_id, part_id, status_code, actor_role) values
+  ('fc288300-0000-4000-8000-000000000005', 'fc288400-0000-4000-8000-000000000005',
+   'rejected', 'vendor_staff');
+select t_assert(
+  (select coalesce(sum(amount_piasters), 0) from customer_balance_entries
+    where order_id = 'fc288300-0000-4000-8000-000000000005' and reason = 'refund_order') = 8000,
+  'an order with no recorded split still refunds, by today''s arithmetic');
+
 -- 5. a transfer whose money went back cannot pay an order
 insert into orders (id, customer_id, payment_method, total_payable, placed_at) values
   ('fc288300-0000-4000-8000-000000000003', 'fc288000-0000-4000-8000-000000000001', 'cash', 700, now());
@@ -148,7 +209,6 @@ select t_assert(
   (submit_wallet_payment('fc288300-0000-4000-8000-000000000003', '027097078801', 700)
      ->> 'status') = 'used',
   'and the checkout tells the customer the code is spent rather than showing an error');
-
 -- the switch goes back off: the project ships it off, and a later file asserts
 -- that, so a file that turns it on is the one that puts it back
 reset role;
