@@ -4,6 +4,8 @@ Delivery app for one city in North Sinai, Egypt. Cash on delivery, customer
 and rider in one Flutter app, vendor and admin web dashboards, Supabase
 backend.
 
+Download: [App Store](https://apps.apple.com/eg/app/marketak-grocery-delivery/id6787903324?uo=4)
+
 ## Where it stands
 
 Built and running against a real backend: the customer app end to end (guest
