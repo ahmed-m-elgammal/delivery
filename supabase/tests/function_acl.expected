@@ -44,6 +44,8 @@ admin_refusal_cost(text,text)|authenticated|EXECUTE
 admin_refusal_policy()|authenticated|EXECUTE
 admin_refusals_list(date,date,integer,timestamp with time zone)|authenticated|EXECUTE
 admin_reject_vendor_promo(uuid)|authenticated|EXECUTE
+admin_restore_wallet_message(uuid)|authenticated|EXECUTE
+admin_retry_wallet_sms(uuid)|authenticated|EXECUTE
 admin_revenue(text)|authenticated|EXECUTE
 admin_revoke_role_code(uuid)|authenticated|EXECUTE
 admin_rider_economics(text)|authenticated|EXECUTE
@@ -63,7 +65,8 @@ admin_vendor_promos()|authenticated|EXECUTE
 admin_vendor_quality(text)|authenticated|EXECUTE
 admin_vendors_list()|authenticated|EXECUTE
 admin_waive_customer(uuid,bigint,text)|authenticated|EXECUTE
-admin_wallet_inbound(text,integer,text)|authenticated|EXECUTE
+admin_wallet_inbound(text,integer,text,integer)|authenticated|EXECUTE
+admin_wallet_order_candidates(uuid,integer)|authenticated|EXECUTE
 admin_wallet_refunds(integer)|authenticated|EXECUTE
 apply_order_event()|public|EXECUTE
 approve_item_edit(uuid)|authenticated|EXECUTE

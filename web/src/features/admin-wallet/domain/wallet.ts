@@ -72,6 +72,54 @@ export interface OrderMatch {
   status: string;
 }
 
+/** One page of the ledger: its rows, and how many rows the filter matched. */
+export interface LedgerPage {
+  rows: InboundMessage[];
+  /** Every message the filter matched, not just the ones on this page. */
+  total: number;
+}
+
+/**
+ * The page, with its total. A server that answers without a total is read as
+ * "this is everything", which is the safe reading: it shows no "of N" line and
+ * offers no next page rather than inventing a number.
+ */
+export function parseLedgerPage(data: unknown): LedgerPage {
+  const rows = parseInboundList(data);
+  const total = num((data as { total?: unknown } | null)?.total);
+  return { rows, total: total === null ? rows.length : Math.max(total, rows.length) };
+}
+
+/** One confirmation SMS that gave up, from wallet_payment_sms (0244). */
+export interface FailedSend {
+  id: string;
+  orderCode: string | null;
+  phone: string | null;
+  amountPiasters: number | null;
+  attempts: number;
+  lastError: string | null;
+  createdAt: string | null;
+}
+
+export function parseSends(data: unknown): FailedSend[] {
+  const list = Array.isArray(data) ? data : [];
+  const out: FailedSend[] = [];
+  for (const item of list) {
+    const r = item as Record<string, unknown> | null;
+    if (!r || typeof r.id !== 'string') continue;
+    out.push({
+      id: r.id,
+      orderCode: str(r.order_code),
+      phone: str(r.phone),
+      amountPiasters: num(r.amount_piasters),
+      attempts: num(r.attempts) ?? 0,
+      lastError: str(r.last_error),
+      createdAt: str(r.created_at),
+    });
+  }
+  return out;
+}
+
 /** One wallet's running totals, from wallet_cap_status (0246). */
 export interface WalletCap {
   wallet: string | null;
@@ -124,7 +172,7 @@ export function parseCheckoutCap(data: unknown): CheckoutCap | null {
 }
 
 /** Which call failed, so one failure string is not shown in three places. */
-export type WalletFailureFrom = 'load' | 'attach' | 'dismiss' | 'search';
+export type WalletFailureFrom = 'load' | 'attach' | 'dismiss' | 'search' | 'restore' | 'retry';
 
 export type WalletFailure =
   | 'unavailable'
@@ -133,6 +181,8 @@ export type WalletFailure =
   | 'alreadyDecided'
   | 'orderPaid'
   | 'noReason'
+  | 'notDismissed'
+  | 'noPhone'
   | 'unknown';
 
 function str(value: unknown): string | null {
@@ -213,6 +263,8 @@ export function walletFailureFor(error: { message?: string; code?: string } | nu
   if (message.includes('admin only') || message.includes('not your order')) return 'adminOnly';
   if (message.includes('not found')) return 'notFound';
   if (message.includes('already paid')) return 'orderPaid';
+  if (message.includes('not dismissed')) return 'notDismissed';
+  if (message.includes('no phone')) return 'noPhone';
   if (message.includes('already')) return 'alreadyDecided';
   if (message.includes('say why')) return 'noReason';
   return 'unknown';

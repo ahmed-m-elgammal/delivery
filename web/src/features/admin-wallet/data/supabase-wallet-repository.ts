@@ -1,34 +1,64 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   parseCheckoutCap,
-  parseInboundList,
+  parseLedgerPage,
   parseOrderMatches,
+  parseSends,
   walletFailureFor,
   type CheckoutCap,
-  type InboundMessage,
+  type FailedSend,
+  type LedgerPage,
   type OrderMatch,
   type WalletOutcome,
 } from '../domain/wallet.ts';
 
+/** One page of the ledger. The server caps a page at 300; 100 is a screenful. */
+export const LEDGER_PAGE = 100;
+
+/**
+ * What reading the limits produced. `failed` is the whole point of the pair: a
+ * strip that draws nothing because the call failed looks exactly like a strip
+ * that draws nothing because there is no limit, and an admin who cannot tell
+ * those apart cannot tell whether customers can pay (finding 5).
+ */
+export interface CapRead {
+  cap: CheckoutCap | null;
+  failed: boolean;
+}
+
 /** One RPC per action, on the admin's own session. The server decides who may. */
 export function createWalletRepository(client: SupabaseClient) {
   return {
-    /** One page of the transaction list, narrowed to an outcome when asked. */
-    async list(outcome: WalletOutcome | null): Promise<InboundMessage[]> {
+    /** One page of the ledger, narrowed to an outcome when asked. */
+    async list(outcome: WalletOutcome | null, offset = 0): Promise<LedgerPage> {
       const { data, error } = await client.rpc('admin_wallet_inbound', {
         p_outcome: outcome,
-        p_limit: 100,
+        p_limit: LEDGER_PAGE,
         p_template: null,
+        p_offset: offset,
       });
       if (error) throw new Error(walletFailureFor(error));
-      return parseInboundList(data);
+      return parseLedgerPage(data);
     },
     /** The same read checkout uses, with no amount: what is left in each wallet. */
-    async cap(): Promise<CheckoutCap | null> {
+    async cap(): Promise<CapRead> {
       const { data, error } = await client.rpc('wallet_checkout_status', { p_amount: null });
-      if (error) return null;
-      return parseCheckoutCap(data);
+      if (error) return { cap: null, failed: true };
+      const cap = parseCheckoutCap(data);
+      // an answer this screen cannot read is the same problem as no answer: it
+      // must never draw as "no limit"
+      return cap === null ? { cap: null, failed: true } : { cap, failed: false };
     },
+    /** The orders a message could be paying, for the attach sheet (0252). */
+    async candidates(messageId: string): Promise<OrderMatch[]> {
+      const { data, error } = await client.rpc('admin_wallet_order_candidates', {
+        p_message_id: messageId,
+        p_limit: 8,
+      });
+      if (error) throw new Error(walletFailureFor(error));
+      return parseOrderMatches(data);
+    },
+    /** A search by order code, customer name or phone, for the rest. */
     async findOrders(query: string): Promise<OrderMatch[]> {
       const { data, error } = await client.rpc('admin_orders_search', {
         p_query: query || null,
@@ -49,6 +79,33 @@ export function createWalletRepository(client: SupabaseClient) {
         p_message_id: messageId,
         p_reason: reason,
       });
+      if (error) throw new Error(walletFailureFor(error));
+    },
+    /** Puts a message an admin dismissed by mistake back in the queue (0252). */
+    async restore(messageId: string): Promise<void> {
+      const { error } = await client.rpc('admin_restore_wallet_message', {
+        p_message_id: messageId,
+      });
+      if (error) throw new Error(walletFailureFor(error));
+    },
+    /**
+     * The confirmation messages that gave up (0244). Read straight from the
+     * outbox, which the admin read policy already covers: there is nothing to
+     * compute, and a call that only returns rows would be a copy of the table.
+     */
+    async failedSends(): Promise<FailedSend[]> {
+      const { data, error } = await client
+        .from('wallet_payment_sms')
+        .select('id, order_code, phone, amount_piasters, attempts, last_error, created_at')
+        .eq('state', 'failed')
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (error) throw new Error(walletFailureFor(error));
+      return parseSends(data);
+    },
+    /** Puts one of them back in the outbox and runs the sweep once (0252). */
+    async retrySend(id: string): Promise<void> {
+      const { error } = await client.rpc('admin_retry_wallet_sms', { p_id: id });
       if (error) throw new Error(walletFailureFor(error));
     },
   };

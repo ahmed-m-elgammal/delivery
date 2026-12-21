@@ -1,0 +1,191 @@
+// The wallet screen's own level: what an admin reads on it, in both languages.
+// The server decides the facts; this file holds the screen to saying them - a
+// failed limits read that cannot be mistaken for "no limit", a ledger that says
+// how much it is not showing, a dismissal that names the money, and a
+// confirmation that gave up with a way to send it again.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import './harness/register.mjs';
+
+const { renderScreen } = await import('./harness/render.ts');
+const { createElement } = await import('react');
+const { WalletView } = await import(
+  '../src/features/admin-wallet/presentation/components/WalletView.tsx'
+);
+const { parseLedgerPage, parseSends, walletFailureFor } = await import(
+  '../src/features/admin-wallet/domain/wallet.ts'
+);
+const { arWallet } = await import('../src/i18n/ar-wallet.ts');
+const { enWallet } = await import('../src/i18n/en-wallet.ts');
+
+const at = '2026-12-21T13:34:10+02:00';
+
+function message(over: Record<string, unknown> = {}) {
+  return {
+    id: 'm1',
+    kind: 'incoming',
+    senderId: '01010073990',
+    rawText: 'تم استلام مبلغ 7.50 جنيه من 01010073990',
+    receivedAt: at,
+    messageAt: at,
+    parseStatus: 'parsed',
+    parseNotes: [],
+    amountPiasters: 750,
+    payerWallet: '01010073990',
+    payerName: 'Abdelrahman W Elgammal',
+    payeeWallet: '01025846123',
+    balancePiasters: 507,
+    reference: '027097061332',
+    chain: 'ok' as const,
+    outcome: 'waiting' as const,
+    wallet: '01025846123',
+    walletUnconfigured: false,
+    simNumber: 1,
+    recipientWallet: null,
+    status: 'unmatched',
+    matchKind: null,
+    matchedOrderCode: null,
+    ...over,
+  };
+}
+
+type State = Parameters<typeof WalletView>[0]['state'];
+
+function state(over: Partial<State> = {}): State {
+  return {
+    status: 'ready',
+    rows: [],
+    total: 0,
+    loadingMore: false,
+    cap: null,
+    capFailed: false,
+    matches: [],
+    outcome: null,
+    setOutcome: () => {},
+    failure: null,
+    failureFrom: null,
+    busy: false,
+    reload: () => {},
+    loadMore: () => {},
+    findOrders: async () => {},
+    clearMatches: () => {},
+    attach: async () => true,
+    attaching: null,
+    openAttach: () => {},
+    closeAttach: () => {},
+    dismissing: null,
+    openDismiss: () => {},
+    closeDismiss: () => {},
+    dismiss: async () => true,
+    restore: async () => true,
+    sends: [],
+    sendsFailed: false,
+    retrySend: async () => true,
+    ...over,
+  } as State;
+}
+
+const view = (over: Partial<State> = {}, locale: 'en' | 'ar' = 'en') =>
+  renderScreen(createElement(WalletView, { state: state(over) }), locale);
+
+test('a limits read that failed says so, and never reads as "no limit"', () => {
+  const text = view({ capFailed: true });
+  assert.match(text, /not the same as no limit/);
+  assert.match(text, /could not be read/);
+  assert.doesNotMatch(text, /left today/);
+  assert.match(view({ capFailed: true }, 'ar'), /مش معناه إن مفيش حد/);
+});
+
+test('the ledger says how much of it is on screen', () => {
+  const text = view({ rows: [message()], total: 240 });
+  assert.match(text, /1 of 240/);
+  assert.match(view({ rows: [message()], total: 240 }, 'ar'), /1 من 240/);
+});
+
+test('the next page is offered only while there is one', () => {
+  assert.match(view({ rows: [message()], total: 240 }), /Show the next page/);
+  assert.doesNotMatch(view({ rows: [message()], total: 1 }), /Show the next page/);
+});
+
+test('a dismissed message can be put back in the queue', () => {
+  const text = view({ rows: [message({ outcome: 'dismissed' })] });
+  assert.match(text, /Put back in the queue/);
+  assert.match(view({ rows: [message({ outcome: 'dismissed' })] }, 'ar'), /رجّعها للطابور/);
+});
+
+test('the dismissal confirmation names the amount and who sent it', () => {
+  const text = view({ dismissing: message() });
+  assert.match(text, /7\.50 EGP/);
+  assert.match(text, /01010073990/);
+  assert.match(text, /027097061332/);
+  assert.match(text, /no order has it/);
+});
+
+test('the attach sheet offers the orders for the amount, not a search box with nothing in it', () => {
+  const text = view({
+    attaching: message(),
+    matches: [{ id: 'o1', code: 'MK-000123', totalPiasters: 750, status: 'placed' }],
+  });
+  assert.match(text, /MK-000123/);
+  assert.match(text, /nearest in time first/);
+});
+
+test('when no order is for the amount, the sheet says which amount', () => {
+  const text = view({ attaching: message(), matches: [] });
+  assert.match(text, /No open order is for 7\.50 EGP/);
+});
+
+test('a confirmation that gave up is on the screen with a way to send it again', () => {
+  const send = {
+    id: 's1',
+    orderCode: 'MK-000123',
+    phone: '01000025102',
+    amountPiasters: 750,
+    attempts: 3,
+    lastError: 'the gateway answered 500',
+    createdAt: at,
+  };
+  const text = view({ sends: [send] });
+  assert.match(text, /Confirmations that did not send/);
+  assert.match(text, /the gateway answered 500/);
+  assert.match(text, /Send again/);
+  assert.match(view({ sends: [send] }, 'ar'), /ابعت تاني/);
+});
+
+test('nothing that did send is listed', () => {
+  assert.doesNotMatch(view({ sends: [] }), /Confirmations that did not send/);
+});
+
+test('the page carries the total the server counted, and a missing one is not invented', () => {
+  assert.deepEqual(
+    parseLedgerPage({ rows: [], total: 240 }).total,
+    240,
+    'the total the server sent is the one the screen says',
+  );
+  assert.equal(parseLedgerPage({ rows: [{ id: 'm1', rawText: 'x' }] }).total, 1);
+  assert.equal(parseLedgerPage(null).total, 0);
+});
+
+test('a send row the server sent badly is dropped, not shown half empty', () => {
+  const sends = parseSends([
+    { id: 's1', order_code: 'MK-1', phone: '0100', amount_piasters: 750, attempts: 3, last_error: 'x', created_at: at },
+    { order_code: 'MK-2' },
+    null,
+  ]);
+  assert.equal(sends.length, 1);
+  assert.equal(sends[0].attempts, 3);
+  assert.deepEqual(parseSends({ rows: [] }), []);
+});
+
+test('the new refusals read as their own sentences, not as a generic failure', () => {
+  assert.equal(walletFailureFor({ message: 'this message is not dismissed' }), 'notDismissed');
+  assert.equal(walletFailureFor({ message: 'this send has no phone number on the order' }), 'noPhone');
+  for (const failure of ['notDismissed', 'noPhone']) {
+    assert.ok(enWallet[`admin.wallet.failure.${failure}`], `en ${failure}`);
+    assert.ok(arWallet[`admin.wallet.failure.${failure}`], `ar ${failure}`);
+  }
+});
+
+test('the two dictionaries still carry the same keys', () => {
+  assert.deepEqual(Object.keys(enWallet).sort(), Object.keys(arWallet).sort());
+});

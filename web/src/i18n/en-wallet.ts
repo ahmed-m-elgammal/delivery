@@ -48,14 +48,14 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.dismiss': 'Dismiss',
   'admin.wallet.attach.title': 'Which order did this pay?',
   'admin.wallet.attach.hint':
-    'Find the order by its code, the customer name or the phone on it. The message becomes that order’s payment and can never pay another.',
+    'If the right order is not in the list, find it by its code, the customer name or the phone on it. The message becomes that order’s payment and can never pay another.',
   'admin.wallet.attach.searchLabel': 'Order code',
   'admin.wallet.attach.find': 'Find the order',
   'admin.wallet.attach.noMatches': 'No order found yet. Type a code and press find.',
   'admin.wallet.attach.confirm': 'Attach',
   'admin.wallet.dismiss.title': 'Dismiss this message?',
   'admin.wallet.dismiss.hint':
-    'It stays in the record with your reason and is not offered again. A message that is paying an order cannot be dismissed.',
+    'It leaves the queue and stays in the record with your reason. A message that is paying an order cannot be dismissed, and one you dismiss by mistake can be put back.',
   'admin.wallet.dismiss.reasonLabel': 'Why is it not ours?',
   'admin.wallet.dismiss.confirm': 'Dismiss it',
   'admin.wallet.failure.unavailable': 'The screen could not reach the server. Try again.',
@@ -64,5 +64,28 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.failure.alreadyDecided': 'That message has already been decided.',
   'admin.wallet.failure.orderPaid': 'That order is already paid.',
   'admin.wallet.failure.noReason': 'Write why it is dismissed.',
+  'admin.wallet.failure.notDismissed': 'That message is not dismissed, so there is nothing to put back.',
+  'admin.wallet.failure.noPhone': 'That order has no phone number, so the text cannot be sent.',
   'admin.wallet.failure.unknown': 'That did not work. Try again.',
+  'admin.wallet.cap.failedTitle': 'The limits could not be read',
+  'admin.wallet.cap.failed':
+    'This is not the same as no limit. The screen could not reach the server for these numbers, so check again before you rely on them.',
+  'admin.wallet.count': '{shown} of {total}',
+  'admin.wallet.loadMore': 'Show the next page',
+  'admin.wallet.restore': 'Put back in the queue',
+  'admin.wallet.attach.suggested': 'Orders for this amount, nearest in time first',
+  'admin.wallet.attach.suggestedNone':
+    'No open order is for {amount}. Search by the order code, the customer name or the phone below.',
+  'admin.wallet.attach.suggestedNoAmount':
+    'This message carries no amount, so there is nothing to match it to. Search by the order code, the customer name or the phone below.',
+  'admin.wallet.dismiss.reversible':
+    'The customer is not told. If this was their payment, the money is in the wallet and no order has it.',
+  'admin.wallet.sends.title': 'Confirmations that did not send',
+  'admin.wallet.sends.hint':
+    'The customer paid and their confirmation text did not go out. Send it again, or tell them yourself.',
+  'admin.wallet.sends.phone': 'Phone',
+  'admin.wallet.sends.attempts': 'Tries',
+  'admin.wallet.sends.error': 'What happened',
+  'admin.wallet.sends.retry': 'Send again',
+  'admin.wallet.sends.failed': 'The confirmation texts could not be read just now.',
 };

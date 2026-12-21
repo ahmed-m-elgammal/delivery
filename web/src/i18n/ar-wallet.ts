@@ -48,14 +48,14 @@ export const arWallet: Record<string, string> = {
   'admin.wallet.dismiss': 'ارفضها',
   'admin.wallet.attach.title': 'الرسالة دي دفعت أنهي طلب؟',
   'admin.wallet.attach.hint':
-    'دوّر على الطلب بكوده أو باسم العميل أو رقم التليفون اللي عليه. الرسالة تبقى دفعة الطلب ده ومش تدفع غيره.',
+    'لو الطلب الصح مش في اللستة، دوّر عليه بكوده أو باسم العميل أو رقم التليفون اللي عليه. الرسالة تبقى دفعة الطلب ده ومش تدفع غيره.',
   'admin.wallet.attach.searchLabel': 'كود الطلب',
   'admin.wallet.attach.find': 'دوّر على الطلب',
   'admin.wallet.attach.noMatches': 'مفيش طلب ظاهر. اكتب الكود واضغط دوّر.',
   'admin.wallet.attach.confirm': 'اربط',
   'admin.wallet.dismiss.title': 'ترفض الرسالة دي؟',
   'admin.wallet.dismiss.hint':
-    'هتفضل في السجل مع سببك ومش هتتعرض تاني. الرسالة اللي بتدفع طلب مينفعش تترفض.',
+    'هتخرج من الطابور وتفضل في السجل مع سببك. الرسالة اللي بتدفع طلب مينفعش تترفض، واللي تترفض بالغلط ينفع ترجعها.',
   'admin.wallet.dismiss.reasonLabel': 'ليه مش بتاعتنا؟',
   'admin.wallet.dismiss.confirm': 'ارفضها',
   'admin.wallet.failure.unavailable': 'الشاشة مش عارفة توصل للسيرفر. جرّب تاني.',
@@ -64,5 +64,27 @@ export const arWallet: Record<string, string> = {
   'admin.wallet.failure.alreadyDecided': 'الرسالة دي اتقرر فيها خلاص.',
   'admin.wallet.failure.orderPaid': 'الطلب ده متدفوع خلاص.',
   'admin.wallet.failure.noReason': 'اكتب ليه بترفضها.',
+  'admin.wallet.failure.notDismissed': 'الرسالة دي مش مرفوضة، فمفيش حاجة ترجعها.',
+  'admin.wallet.failure.noPhone': 'الطلب ده ملهوش رقم تليفون، فالرسالة مش هتتبعت.',
   'admin.wallet.failure.unknown': 'مش اشتغل. جرّب تاني.',
+  'admin.wallet.cap.failedTitle': 'الحدود مش مقروءة',
+  'admin.wallet.cap.failed':
+    'ده مش معناه إن مفيش حد. الشاشة مش عارفة توصل للسيرفر عشان تجيب الأرقام دي، فاتأكد تاني قبل ما تعتمد عليها.',
+  'admin.wallet.count': '{shown} من {total}',
+  'admin.wallet.loadMore': 'هات الصفحة اللي بعدها',
+  'admin.wallet.restore': 'رجّعها للطابور',
+  'admin.wallet.attach.suggested': 'طلبات بالمبلغ ده، الأقرب في الوقت الأول',
+  'admin.wallet.attach.suggestedNone':
+    'مفيش طلب مفتوح بالمبلغ {amount}. دوّر بكود الطلب أو اسم العميل أو التليفون تحت.',
+  'admin.wallet.attach.suggestedNoAmount':
+    'الرسالة دي ملهاش مبلغ، فمفيش حاجة تتطابق معاها. دوّر بكود الطلب أو اسم العميل أو التليفون تحت.',
+  'admin.wallet.dismiss.reversible':
+    'العميل مش هيتبلغ. لو دي كانت دفعته، الفلوس في المحفظة ومفيش طلب واخدها.',
+  'admin.wallet.sends.title': 'تأكيدات مبعتتش',
+  'admin.wallet.sends.hint': 'العميل دفع ورسالة التأكيد مبعتتش. ابعتاها تاني، أو كلّمه بنفسك.',
+  'admin.wallet.sends.phone': 'التليفون',
+  'admin.wallet.sends.attempts': 'المحاولات',
+  'admin.wallet.sends.error': 'إيه اللي حصل',
+  'admin.wallet.sends.retry': 'ابعت تاني',
+  'admin.wallet.sends.failed': 'رسايل التأكيد مش مقروءة دلوقتي.',
 };
