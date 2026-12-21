@@ -56,8 +56,23 @@ function parseNumeric(def: SettingDefinition, text: string): ParsedDraft {
   return { ok: true, value };
 }
 
+/** A USSD template: both holes or it dials the wrong amount or the wrong wallet. */
+const TEMPLATE_MAX = 120;
+
+function parseTemplate(raw: string): ParsedDraft {
+  const text = raw.trim();
+  if (text === '') return { ok: false, error: 'required' };
+  if (text.length > TEMPLATE_MAX || !text.includes('{price}') || !text.includes('{number}')) {
+    return { ok: false, error: 'invalid' };
+  }
+  return { ok: true, value: text };
+}
+
 export function parseDraft(def: SettingDefinition, draft: SettingDraft): ParsedDraft {
   if (def.kind === 'bool') return { ok: true, value: draft === true };
+  // a template is dialled as typed: no digit folding and no comma stripping,
+  // which would change the string the phone sends
+  if (def.kind === 'template') return parseTemplate(String(draft));
   const text = normalizeTyped(String(draft));
   if (text === '') return def.nullable ? { ok: true, value: null } : { ok: false, error: 'required' };
   if (def.kind === 'choice') {

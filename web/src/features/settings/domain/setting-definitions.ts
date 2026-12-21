@@ -4,7 +4,17 @@
 // the two lists drift. Labels and hints live in the translation files under
 // admin.settings.s.<key>.label and .hint, never here.
 
-export type SettingKind = 'bool' | 'int' | 'number' | 'piasters' | 'choice' | 'phone';
+export type SettingKind =
+  | 'bool'
+  | 'int'
+  | 'number'
+  | 'piasters'
+  | 'choice'
+  | 'phone'
+  /** A USSD string with {price} and {number} in it (0251). */
+  | 'template'
+  /** An endpoint the server posts to: http(s), no spaces (0251). */
+  | 'url';
 
 /** The saved value of one setting. null means "not set". */
 export type SettingValue = boolean | number | string | null;
@@ -123,6 +133,7 @@ export function definitionsFor(group: SettingGroup): SettingDefinition[] {
  */
 export const WALLET_SETTING_DEFINITIONS: ReadonlyArray<SettingDefinition> = [
   { key: 'wallet_payment_number', group: 'wallet', kind: 'phone', unit: 'none' },
+  { key: 'wallet_payment_ussd_template', group: 'wallet', kind: 'template', unit: 'none' },
   { key: 'wallet_overflow_number', group: 'wallet', kind: 'phone', unit: 'none', nullable: true },
   { key: 'wallet_customer_payments_enabled', group: 'wallet', kind: 'bool', unit: 'none' },
   { key: 'wallet_daily_cap', group: 'wallet', kind: 'piasters', unit: 'none' },

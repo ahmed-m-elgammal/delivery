@@ -36,6 +36,7 @@ export interface WalletKey {
 
 export const WALLET_KEYS: ReadonlyArray<WalletKey> = [
   { key: 'wallet_payment_number', card: 'numbers' },
+  { key: 'wallet_payment_ussd_template', card: 'numbers' },
   { key: 'wallet_overflow_number', card: 'numbers' },
   { key: 'wallet_customer_payments_enabled', card: 'numbers' },
   { key: 'wallet_daily_cap', card: 'limits' },

@@ -98,7 +98,12 @@ export function WalletField({
             label={label}
             hideLabel
             value={String(draft)}
-            inputMode={definition.kind === 'phone' ? 'tel' : 'decimal'}
+            inputMode={
+              definition.kind === 'phone' ? 'tel' : definition.kind === 'template' ? 'text' : 'decimal'
+            }
+            // a USSD string is read left to right even on an Arabic screen: the
+            // stars at either end would swap places and it would read backwards
+            dir={definition.kind === 'template' ? 'ltr' : undefined}
             placeholder={definition.nullable ? t('admin.wallets.notSet') : undefined}
             error={message}
             disabled={disabled}

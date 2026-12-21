@@ -18,6 +18,7 @@ import { createMockWalletsRepository } from '../src/features/admin-wallets/data/
 
 const RULES = parseRuleRows([
   { key: 'wallet_payment_number', kind: 'phone', min_value: null, max_value: null, nullable: false },
+  { key: 'wallet_payment_ussd_template', kind: 'template', min_value: null, max_value: null, nullable: false },
   { key: 'wallet_overflow_number', kind: 'phone', min_value: null, max_value: null, nullable: true },
   { key: 'wallet_customer_payments_enabled', kind: 'bool', min_value: null, max_value: null, nullable: false },
   { key: 'wallet_daily_cap', kind: 'piasters', min_value: 0, max_value: 100000000, nullable: false },
@@ -35,6 +36,7 @@ test('the tab edits exactly the keys the migrations seed, and nothing else', () 
     WALLET_KEYS.map((entry) => entry.key),
     [
       'wallet_payment_number',
+      'wallet_payment_ussd_template',
       'wallet_overflow_number',
       'wallet_customer_payments_enabled',
       'wallet_daily_cap',
@@ -83,6 +85,19 @@ test('a value outside the rule is refused before it reaches the server', () => {
   assert.equal(fieldError(item('wallet_daily_cap'), 'abc', RULES), 'invalid');
   assert.equal(fieldError(item('wallet_daily_cap'), '', RULES), 'required');
   assert.equal(fieldError(item('wallet_daily_cap'), '60000', RULES), null);
+});
+
+test('the USSD code is dialled as typed, and refused without both holes', () => {
+  const template = item('wallet_payment_ussd_template');
+  assert.equal(RULES.wallet_payment_ussd_template.kind, 'template');
+  assert.equal(fieldError(template, '*9*7*{price}*{number}#', RULES), null);
+  assert.equal(fieldError(template, '*9*7*{price}#', RULES), 'invalid');
+  assert.equal(fieldError(template, '*9*7*{number}#', RULES), 'invalid');
+  assert.equal(fieldError(template, '', RULES), 'required');
+  assert.equal(fieldError(template, `*9*${'7'.repeat(120)}*{price}*{number}#`, RULES), 'invalid');
+  // no digit folding and no comma stripping: the string is what the phone sends
+  const saved = cardChanges('numbers', { wallet_payment_ussd_template: '*9*7*{price}*{number}#' }, {}, RULES);
+  assert.deepEqual(saved.changes, { wallet_payment_ussd_template: '*9*7*{price}*{number}#' });
 });
 
 test('the second number can be cleared, the first cannot', () => {

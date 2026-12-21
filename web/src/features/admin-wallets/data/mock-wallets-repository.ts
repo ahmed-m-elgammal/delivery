@@ -12,6 +12,7 @@ const OVERFLOW = '01098765432';
 
 const DEMO_VALUES: Record<string, SettingValue> = {
   wallet_payment_number: MAIN,
+  wallet_payment_ussd_template: '*9*7*{price}*{number}#',
   wallet_overflow_number: OVERFLOW,
   // the seeded default (0247): nothing customer-facing is on until Ali turns it on
   wallet_customer_payments_enabled: false,
@@ -21,6 +22,13 @@ const DEMO_VALUES: Record<string, SettingValue> = {
 
 const DEMO_RULES: Record<string, WalletRule> = {
   wallet_payment_number: { key: 'wallet_payment_number', kind: 'phone', min: null, max: null, nullable: false },
+  wallet_payment_ussd_template: {
+    key: 'wallet_payment_ussd_template',
+    kind: 'template',
+    min: null,
+    max: null,
+    nullable: false,
+  },
   wallet_overflow_number: { key: 'wallet_overflow_number', kind: 'phone', min: null, max: null, nullable: true },
   wallet_customer_payments_enabled: {
     key: 'wallet_customer_payments_enabled',

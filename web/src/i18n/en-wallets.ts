@@ -22,6 +22,9 @@ export const enWallets: Record<string, string> = {
   'admin.wallets.f.wallet_payment_number.label': 'The number customers pay',
   'admin.wallets.f.wallet_payment_number.hint':
     'Shown at checkout. The phone watches this number for the transfer messages.',
+  'admin.wallets.f.wallet_payment_ussd_template.label': 'The code the phone dials',
+  'admin.wallets.f.wallet_payment_ussd_template.hint':
+    'The USSD string behind the pay button: the amount and the wallet number are filled in where the code has a hole. It has to contain both, or the phone dials the wrong amount or the wrong wallet.',
   'admin.wallets.f.wallet_overflow_number.label': 'The second number',
   'admin.wallets.f.wallet_overflow_number.hint':
     'Offered when the first number is full for the day. Leave it empty if there is no second SIM.',
@@ -77,6 +80,7 @@ export const enWallets: Record<string, string> = {
   // The change log on the Settings screen names a key through this key, so a
   // wallet change reads there as a name and not as `wallet_daily_cap`.
   'admin.settings.s.wallet_payment_number.label': 'The wallet number customers pay',
+  'admin.settings.s.wallet_payment_ussd_template.label': 'The USSD code the phone dials',
   'admin.settings.s.wallet_overflow_number.label': 'The second wallet number',
   'admin.settings.s.wallet_customer_payments_enabled.label': 'Customers can pay by wallet',
   'admin.settings.s.wallet_daily_cap.label': 'The daily wallet limit',

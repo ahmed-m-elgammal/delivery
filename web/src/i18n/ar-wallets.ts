@@ -20,6 +20,9 @@ export const arWallets: Record<string, string> = {
 
   'admin.wallets.f.wallet_payment_number.label': 'الرقم اللي العملاء بيدفعوا عليه',
   'admin.wallets.f.wallet_payment_number.hint': 'بيظهر في الدفع. الموبايل بيراقب الرقم ده عشان رسايل التحويل.',
+  'admin.wallets.f.wallet_payment_ussd_template.label': 'الكود اللي الموبايل بيطلبه',
+  'admin.wallets.f.wallet_payment_ussd_template.hint':
+    'كود USSD اللي ورا زرار الدفع: المبلغ ورقم المحفظة بيتحطوا مكان الفراغين في الكود. لازم يكون فيه الاتنين، وإلا الموبايل هيطلب مبلغ غلط أو رقم غلط.',
   'admin.wallets.f.wallet_overflow_number.label': 'الرقم التاني',
   'admin.wallets.f.wallet_overflow_number.hint':
     'بيتعرض لما الرقم الأول يخلص لليوم. سيبه فاضي لو مفيش شريحة تانية.',
@@ -74,6 +77,7 @@ export const arWallets: Record<string, string> = {
   // سجل التغييرات في شاشة الإعدادات بيسمّي المفتاح من هنا، فتغيير المحفظة يبان
   // هناك باسمه مش باسم المفتاح.
   'admin.settings.s.wallet_payment_number.label': 'رقم المحفظة اللي العملاء بيدفعوا عليه',
+  'admin.settings.s.wallet_payment_ussd_template.label': 'كود USSD اللي الموبايل بيطلبه',
   'admin.settings.s.wallet_overflow_number.label': 'رقم المحفظة التاني',
   'admin.settings.s.wallet_customer_payments_enabled.label': 'العملاء يقدروا يدفعوا بالمحفظة',
   'admin.settings.s.wallet_daily_cap.label': 'الحد اليومي للمحفظة',
