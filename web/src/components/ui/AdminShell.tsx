@@ -20,6 +20,7 @@ import {
   IconTruck,
   IconUser,
   IconWallet,
+  IconWalletStack,
 } from './icons';
 import { NavShell, type NavEntry } from './NavShell';
 import { adminInviteEnabled } from '@/features/admin-admins/domain/feature-flag';
@@ -39,6 +40,7 @@ const ADMIN_ICONS: Record<string, ReactNode> = {
   offers: <IconPercent />,
   promos: <IconTag />,
   wallet: <IconWallet />,
+  wallets: <IconWalletStack />,
   analytics: <IconChart />,
   ops: <IconClock />,
   dispatch: <IconFlag />,

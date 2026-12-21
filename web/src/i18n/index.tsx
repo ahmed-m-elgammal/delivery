@@ -44,6 +44,7 @@ import { arRefusal } from './ar-refusal';
 import { arBasis } from './ar-basis';
 import { arSettings } from './ar-settings';
 import { arWallet } from './ar-wallet';
+import { arWallets } from './ar-wallets';
 import { en } from './en';
 import { enRefresh } from './en-refresh';
 import { enShell } from './en-shell';
@@ -79,6 +80,7 @@ import { enRefusal } from './en-refusal';
 import { enBasis } from './en-basis';
 import { enSettings } from './en-settings';
 import { enWallet } from './en-wallet';
+import { enWallets } from './en-wallets';
 import { enLists } from './en-lists';
 import { enOptions } from './en-options';
 import { arLists } from './ar-lists';
@@ -103,6 +105,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arAdmins,
     ...arSettings,
     ...arWallet,
+    ...arWallets,
     ...arRefusal,
     ...arBasis,
     ...arAudit,
@@ -142,6 +145,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enAdmins,
     ...enSettings,
     ...enWallet,
+    ...enWallets,
     ...enRefusal,
     ...enBasis,
     ...enAudit,

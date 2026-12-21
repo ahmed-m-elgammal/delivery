@@ -1,0 +1,135 @@
+/* The Wallets tab: two cards of numbers, then the figures the server keeps.
+   Sizes, colors and radii come from tokens only. */
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+/* One row per number: what it is on the start side, its field on the end side,
+   on one height so the column of fields lines up. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+  padding-block: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
+}
+
+.row:first-child {
+  border-block-start: none;
+}
+
+.rowText {
+  display: flex;
+  flex: 1 1 var(--settings-text-min-width);
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.rowLabel {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+}
+
+.rowHint {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+}
+
+/* The bounds are the server's, printed under the field they apply to. */
+.rowBounds {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowWarn {
+  color: var(--color-warning);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+}
+
+.rowValue {
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-chrome-text-muted);
+}
+
+.field {
+  flex: 0 1 var(--settings-field-width);
+  min-width: var(--settings-field-min-width);
+}
+
+.unit {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-body);
+}
+
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
+}
+
+.saved {
+  color: var(--color-success);
+  font-size: var(--text-body);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-inline-start: auto;
+}
+
+/* The read-only lists under the cards: a block per subject, each with its own
+   heading so the two never read as one table. */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
+}
+
+.block:first-of-type {
+  border-block-start: none;
+  padding-block-start: 0;
+}
+
+.blockTitle {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+}
+
+.cellHint {
+  display: block;
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
