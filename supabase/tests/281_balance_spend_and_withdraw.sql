@@ -124,6 +124,9 @@ select t_assert(
 select t_assert(
   (request_balance_withdrawal(1, '01012345678') ->> 'ok')::boolean,
   'one piaster is a withdrawal like any other: there is no minimum');
+select t_assert(
+  (customer_balance_statement() ->> 'balancePiasters')::bigint = 699,
+  'and one piaster leaves the balance the same way three hundred did');
 
 -- 5. the admin sees who, how much, where, and when
 select t_as_authenticated('fc281000-0000-4000-8000-000000000001');
@@ -161,7 +164,7 @@ select t_assert(
   'the admin cancels a request that could not be sent');
 reset role;
 select t_assert(
-  (select customer_balance_piasters('fc281000-0000-4000-8000-000000000002')) = 701,
+  (select customer_balance_piasters('fc281000-0000-4000-8000-000000000002')) = 700,
   'and the money returns to the balance');
 select t_as_authenticated('fc281000-0000-4000-8000-000000000001');
 select t_assert(
