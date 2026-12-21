@@ -101,34 +101,47 @@ class RiderPoolCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           const Divider(height: AppSize.hairline),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.riderPoolCash,
-            style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
-          ),
-          Text(
-            l10n.riderAmountEgp(
-              AppNumberFormat.egpFromPiasters(order.cashPiasters, locale),
-            ),
-            key: Key('rider_pool_cash_${order.orderId}'),
-            style: text.titleLarge?.copyWith(
-              fontWeight: AppFontWeights.emphasis,
-            ),
-          ),
-          // The fee is a note on the figure, not a second figure: one quiet
-          // line under the amount, where it cannot be read as another thing to
-          // collect.
-          if (!order.deliveryFeeCollected)
+          // Paid before the rider gets there: no figure, and no fee note
+          // either, because neither describes money that moves at that door.
+          if (!order.collectsAtDoor) ...[
             Text(
-              l10n.riderPoolFeeIncluded(
-                l10n.riderAmountEgp(
-                  AppNumberFormat.egpFromPiasters(
-                    order.deliveryFeePiasters,
-                    locale,
+              l10n.riderPrepaidPaid,
+              key: Key('rider_pool_paid_${order.orderId}'),
+              style: text.titleLarge?.copyWith(
+                fontWeight: AppFontWeights.emphasis,
+              ),
+            ),
+            Text(l10n.riderPrepaidNothingToCollect, style: muted),
+          ] else ...[
+            Text(
+              l10n.riderPoolCash,
+              style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+            Text(
+              l10n.riderAmountEgp(
+                AppNumberFormat.egpFromPiasters(order.cashPiasters, locale),
+              ),
+              key: Key('rider_pool_cash_${order.orderId}'),
+              style: text.titleLarge?.copyWith(
+                fontWeight: AppFontWeights.emphasis,
+              ),
+            ),
+            // The fee is a note on the figure, not a second figure: one quiet
+            // line under the amount, where it cannot be read as another thing
+            // to collect.
+            if (!order.deliveryFeeCollected)
+              Text(
+                l10n.riderPoolFeeIncluded(
+                  l10n.riderAmountEgp(
+                    AppNumberFormat.egpFromPiasters(
+                      order.deliveryFeePiasters,
+                      locale,
+                    ),
                   ),
                 ),
+                style: muted,
               ),
-              style: muted,
-            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           AppButton(
             key: Key('rider_pool_claim_${order.orderId}'),
