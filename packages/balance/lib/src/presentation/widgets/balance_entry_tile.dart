@@ -43,7 +43,7 @@ class BalanceEntryTile extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           Text(
-            balanceAmountText(entry, language, l10n.currencyLabel),
+            balanceAmountText(l10n, entry, language),
             // the sign and the figure are one number: read left to right in
             // both languages, so a credit never renders as "50+"
             textDirection: TextDirection.ltr,

@@ -32,5 +32,17 @@
   "profileRowTitle": "My balance",
   "profileRowSubtitle": "{amount} to spend or take back",
   "currencyLabel": "EGP",
-  "balanceStale": "This may be out of date. Pull down to refresh."
+  "balanceStale": "This may be out of date. Pull down to refresh.",
+  "moneyAmount": "{amount} {currency}",
+  "@moneyAmount": {
+    "description": "Amount with currency label (same pattern as orders and cart).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
 }

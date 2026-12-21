@@ -32,5 +32,17 @@
   "profileRowTitle": "رصيدي",
   "profileRowSubtitle": "{amount} تصرفها أو ترجعها",
   "currencyLabel": "ج.م",
-  "balanceStale": "يمكن ده مش محدث. اسحب لتحت لتحديثه."
+  "balanceStale": "يمكن ده مش محدث. اسحب لتحت لتحديثه.",
+  "moneyAmount": "{amount} {currency}",
+  "@moneyAmount": {
+    "description": "Amount with currency label (same pattern as orders and cart).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
 }

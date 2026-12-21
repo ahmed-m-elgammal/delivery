@@ -119,7 +119,13 @@ class PaymentMethodSection extends StatelessWidget {
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           l10n.balanceAmountLine(
-                            '${AppNumberFormat.egpFromPiasters(balancePiasters!, language)} ${l10n.currencyLabel}',
+                            l10n.moneyAmount(
+                              AppNumberFormat.egpFromPiasters(
+                                balancePiasters!,
+                                language,
+                              ),
+                              l10n.currencyLabel,
+                            ),
                           ),
                           style: theme.bodySmall?.copyWith(
                             color: useBalance

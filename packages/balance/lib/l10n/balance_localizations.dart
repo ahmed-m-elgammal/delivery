@@ -290,6 +290,12 @@ abstract class BalanceLocalizations {
   /// **'EGP'**
   String get currencyLabel;
 
+  /// Amount with currency label (same pattern as orders and cart).
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {currency}'**
+  String moneyAmount(String amount, String currency);
+
   /// No description provided for @balanceStale.
   ///
   /// In en, this message translates to:

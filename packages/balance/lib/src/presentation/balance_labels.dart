@@ -27,11 +27,12 @@ String balanceReasonText(
 /// The amount as a row reads it: a credit with a plus, a debit with a minus,
 /// both through the one shared money formatter.
 String balanceAmountText(
+  BalanceLocalizations l10n,
   BalanceEntry entry,
   String language,
-  String currency,
 ) {
-  final amount =
+  final formatted =
       AppNumberFormat.egpFromPiasters(entry.amountPiasters.abs(), language);
-  return '${entry.amountPiasters < 0 ? '-' : '+'}$amount $currency';
+  final signed = entry.amountPiasters < 0 ? '-$formatted' : '+$formatted';
+  return l10n.moneyAmount(signed, l10n.currencyLabel);
 }

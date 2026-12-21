@@ -137,7 +137,13 @@ class _BalanceScreenState extends State<BalanceScreen> {
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           l10n.pendingBody(
-                            '${AppNumberFormat.egpFromPiasters(open.amountPiasters, language)} ${l10n.currencyLabel}',
+                            l10n.moneyAmount(
+                              AppNumberFormat.egpFromPiasters(
+                                open.amountPiasters,
+                                language,
+                              ),
+                              l10n.currencyLabel,
+                            ),
                             AppDateFormat.dayMonth(open.requestedAt, language),
                             open.destination,
                           ),

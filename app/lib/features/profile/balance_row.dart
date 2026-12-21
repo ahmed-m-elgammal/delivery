@@ -64,7 +64,13 @@ class _BalanceRowState extends State<BalanceRow> {
           hint: statement == null
               ? null
               : l10n.profileRowSubtitle(
-                  '${AppNumberFormat.egpFromPiasters(statement.balancePiasters, language)} ${l10n.currencyLabel}',
+                  l10n.moneyAmount(
+                    AppNumberFormat.egpFromPiasters(
+                      statement.balancePiasters,
+                      language,
+                    ),
+                    l10n.currencyLabel,
+                  ),
                 ),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () async {

@@ -117,5 +117,10 @@ class BalanceLocalizationsAr extends BalanceLocalizations {
   String get currencyLabel => 'ج.م';
 
   @override
+  String moneyAmount(String amount, String currency) {
+    return '$amount $currency';
+  }
+
+  @override
   String get balanceStale => 'يمكن ده مش محدث. اسحب لتحت لتحديثه.';
 }
