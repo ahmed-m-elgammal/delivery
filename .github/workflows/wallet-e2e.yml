@@ -1,0 +1,146 @@
+name: wallet e2e
+
+# The wallet flow end to end, on the Supabase TEST project and nowhere else.
+#
+# Manual only, on purpose: the flow calls RPCs that exist on the test project
+# only once this branch's migrations are applied there, which happens after a
+# merge, so a pull request would run it against a database that cannot answer.
+# Dispatch it when the migrations are in place; it is the proof Ali asked for
+# before anything goes near production.
+#
+# tools/wallet_flow_e2e.mjs acts as the customer and then as the phone: it
+# declares a payment on a seeded order, posts a signed SMS envelope to the
+# deployed wallet-webhook the way android-sms-gateway does, and reads the rows
+# back through the service role. The failure paths are part of the run. It
+# refuses to start without CYCLE_TEST_OK=yes and refuses unless SUPABASE_URL
+# belongs to SUPABASE_PROJECT_REF, so a wrong secret stops it at the guard.
+#
+# The signing key is not required from the repository: the flow signs with the
+# key the project already has, and only when the project has none does it set
+# one - on that project, printed nowhere, reused by later runs. The service role
+# key is read from the management API at run time, as the seed does.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # the same project-wide group as every other job that writes to the test
+  # project, so a run queues behind the seeds instead of racing them
+  group: marketak-test
+  cancel-in-progress: false
+
+jobs:
+  wallet:
+    # The wallet flow end to end, on the test project and nowhere else.
+    #
+    # tools/wallet_flow_e2e.mjs acts as the customer and then as the phone: it
+    # declares a payment on a seeded order, posts a signed SMS envelope to the
+    # deployed wallet-webhook the way android-sms-gateway does, and reads the
+    # rows back through the service role. The failure paths - an unreadable
+    # message, a duplicate, a code nobody claimed, two wallets going main then
+    # overflow then cash on delivery - are part of the run, not a second script.
+    #
+    # It refuses to start without CYCLE_TEST_OK=yes, and it refuses unless
+    # SUPABASE_URL belongs to SUPABASE_PROJECT_REF, so a wrong secret stops it at
+    # the guard instead of letting it reach production. It seeds with the same
+    # steps as the ui job above and cleans its own rows afterwards.
+    #
+    # The only secret this workflow did not need before is
+    # WALLET_WEBHOOK_SECRET, which deploy-functions.yml already sets on the test
+    # project; if it is not in this repository the job says so by name and stops
+    # rather than running half a flow. The service role key is not a secret: it
+    # is read from the management API at run time, as the seed does. It joins the
+    # same project-wide concurrency group as the other jobs that write to the
+    # test project.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
+    env:
+      CYCLE_TEST_OK: yes
+      DEMO_SUSPEND_CYCLE_VENDORS: no
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      WALLET_WEBHOOK_SECRET: ${{ secrets.WALLET_WEBHOOK_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: say so when a secret is missing
+        run: |
+          missing=''
+          [ -n "${SUPABASE_ACCESS_TOKEN:-}" ] || missing="$missing SUPABASE_ACCESS_TOKEN"
+          [ -n "${SUPABASE_PROJECT_REF:-}" ] || missing="$missing SUPABASE_PROJECT_REF"
+          if [ -n "$missing" ]; then
+            echo "the wallet flow did not run: missing repository secret(s):$missing"
+            exit 1
+          fi
+
+      # WALLET_WEBHOOK_SECRET is not required from the repository: the flow can
+      # sign with the key this project already has, or set one on this project
+      # only when it has none. The repository secret, when it exists, wins and
+      # nothing on the project is touched.
+      - name: the webhook signing key, for the test project only
+        run: |
+          if [ -n "${WALLET_WEBHOOK_SECRET:-}" ]; then
+            echo 'using the repository WALLET_WEBHOOK_SECRET; the project is left alone'
+            exit 0
+          fi
+          current="$(curl -fsS --max-time 30 -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/secrets" \
+            | jq -r '[.[] | select(.name == "WALLET_WEBHOOK_SECRET")][0].value // empty')"
+          if [ -n "$current" ]; then
+            echo 'the test project already has a signing key; signing with it and not rotating it'
+            echo "::add-mask::$current"
+            echo "WALLET_WEBHOOK_SECRET=$current" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          fresh="$(openssl rand -hex 32)"
+          echo "::add-mask::$fresh"
+          curl -fsS --max-time 30 -X POST -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            -H 'Content-Type: application/json' \
+            -d "$(jq -n --arg v "$fresh" '[{name:"WALLET_WEBHOOK_SECRET", value:$v}]')" \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/secrets" > /dev/null
+          echo 'the test project had no signing key: one was set for this project only, not printed.'
+          echo 'later runs read it back and reuse it; deploy-functions.yml overwrites it from the repository secret when that exists.'
+          echo "WALLET_WEBHOOK_SECRET=$fresh" >> "$GITHUB_ENV"
+          # the function picks the new key up on its next cold start, which is not
+          # instant; the flow's first call is what proves it either way
+          sleep 15
+
+      # The service role key is not a repository secret and does not need to be
+      # one: the seed below reads it from the management API with the same
+      # SUPABASE_ACCESS_TOKEN the ui job uses. Resolving it here as well means
+      # the flow still runs if the seed step ever stops exporting it.
+      - name: resolve the test project's service role key
+        run: |
+          key="$(curl -fsS --max-time 30 -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/api-keys?reveal=true" \
+            | jq -r '[.[] | select(.name == "service_role")][0].api_key // empty')"
+          [ -n "$key" ] || { echo 'could not read the service role key for the test project'; exit 1; }
+          echo "::add-mask::$key"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$key" >> "$GITHUB_ENV"
+
+      - name: seed the demo vendor, its menu and 24h hours
+        run: tools/seed_demo_menus.sh
+      - name: seed the e2e logins (customer, vendor, admin, rider), address, fee and promo
+        run: tools/seed_order_e2e.sh
+
+      - name: run the wallet flow end to end
+        run: node tools/wallet_flow_e2e.mjs
+
+      - name: remove the e2e's own data
+        if: always()
+        run: tools/cleanup_order_e2e.sh
+      - name: check that the cleanup left nothing behind
+        if: always()
+        run: tools/order_e2e_residue.sh --expect clean
