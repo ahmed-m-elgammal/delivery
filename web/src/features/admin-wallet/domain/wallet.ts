@@ -63,6 +63,16 @@ export interface InboundMessage {
   status: string;
   matchKind: string | null;
   matchedOrderCode: string | null;
+  /** when the money became owed back, if it is money held for nobody (0276) */
+  refundOwedAt: string | null;
+  /** when it was handed back: this is what clears the row */
+  refundedAt: string | null;
+  /**
+   * The claim the refund belongs to, when the money paid an order that then
+   * died. Null for money that never had an order: that refund is cleared on the
+   * message itself, and the row says which call the admin action has to make.
+   */
+  refundClaimId: string | null;
 }
 
 export interface OrderMatch {
@@ -150,7 +160,8 @@ export type WalletFailureFrom =
   | 'restore'
   | 'retry'
   | 'sent'
-  | 'cancel';
+  | 'cancel'
+  | 'refundDone';
 
 // The confirmation texts and their delivery reports live in wallet-sends.ts and
 // are re-exported here, so every screen keeps importing one module.
@@ -212,6 +223,9 @@ export function parseInbound(row: unknown): InboundMessage | null {
     status: typeof r.status === 'string' ? r.status : 'unmatched',
     matchKind: str(r.matchKind),
     matchedOrderCode: str(r.matchedOrderCode),
+    refundOwedAt: str(r.refundOwedAt),
+    refundedAt: str(r.refundedAt),
+    refundClaimId: str(r.refundClaimId),
   };
 }
 
@@ -237,6 +251,11 @@ export function parseOrderMatches(data: unknown): OrderMatch[] {
     });
   }
   return out;
+}
+
+/** A refund row still waiting for the money to go back. */
+export function refundStillOwed(m: InboundMessage): boolean {
+  return m.outcome === 'refund' && m.refundedAt === null;
 }
 
 /** The parsed fields, in the order the screen lists them. */

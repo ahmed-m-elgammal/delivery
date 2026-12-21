@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/Table';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
-import { formatClock, formatCount, formatMoney } from '@/lib/format';
+import { formatClock, formatCount, formatDayAndClock, formatMoney } from '@/lib/format';
 import { WALLET_OUTCOMES, type InboundMessage } from '../../domain/wallet';
 import type { AdminWalletState } from '../wallet-state';
 import { WalletAttachSheet } from './WalletAttachSheet';
@@ -53,6 +53,20 @@ export function WalletView({ state }: { state: AdminWalletState }) {
     if (key === 'paidBack' && detail === null) return t('admin.wallet.failure.paidBackNoDate');
     return t(`admin.wallet.failure.${key ?? 'unknown'}`, { date: detail ?? '' });
   };
+  /**
+   * What a refund row says about the money: still owed, or already back on the
+   * customer's balance with the date the server stamped. The date is the whole
+   * point - "refunded" with no date cannot be checked against a customer who
+   * says it never arrived.
+   */
+  const refundLine = (m: InboundMessage) => {
+    if (m.refundedAt !== null) {
+      return t('admin.wallet.refund.doneOn', { date: formatDayAndClock(m.refundedAt, locale) });
+    }
+    if (m.refundOwedAt === null) return t('admin.wallet.refund.owed');
+    return t('admin.wallet.refund.owedSince', { date: formatDayAndClock(m.refundOwedAt, locale) });
+  };
+
   // one source for "is there another page": the page on screen against the
   // count the server sent, not a third field that could disagree with both
   const hasMore = state.rows.length < state.total;
@@ -106,6 +120,10 @@ export function WalletView({ state }: { state: AdminWalletState }) {
         busy={state.busy}
         onSent={state.markWithdrawalSent}
         onCancel={state.cancelWithdrawal}
+        view={state.withdrawalsView}
+        onView={state.setWithdrawalsView}
+        history={state.withdrawalsHistory}
+        historyFailed={state.withdrawalsHistoryFailed}
       />
       <WalletCapStrip state={state} />
 
@@ -174,8 +192,16 @@ export function WalletView({ state }: { state: AdminWalletState }) {
                     )}
                   </TableCell>
                   <TableCell>
-                    {t(`admin.wallet.outcome.${m.outcome}`)}
-                    <span className={styles.payerName}>{t(`admin.wallet.parse.${m.parseStatus}`)}</span>
+                    {t(
+                      m.outcome === 'refund' && m.refundedAt !== null
+                        ? 'admin.wallet.outcome.refunded'
+                        : `admin.wallet.outcome.${m.outcome}`,
+                    )}
+                    {m.outcome === 'refund' ? (
+                      <span className={styles.payerName}>{refundLine(m)}</span>
+                    ) : (
+                      <span className={styles.payerName}>{t(`admin.wallet.parse.${m.parseStatus}`)}</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <p className={styles.raw}>{m.rawText}</p>
@@ -190,6 +216,18 @@ export function WalletView({ state }: { state: AdminWalletState }) {
                           {t('admin.wallet.dismiss')}
                         </Button>
                       </div>
+                    ) : m.outcome === 'refund' ? (
+                      m.refundedAt !== null ? (
+                        <span className={styles.payerName}>{t('admin.wallet.refund.paid')}</span>
+                      ) : (
+                        <Button
+                          variant="primary"
+                          disabled={state.busy}
+                          onClick={() => void state.refundPaid(m.id, m.refundClaimId)}
+                        >
+                          {t('admin.wallet.refund.mark')}
+                        </Button>
+                      )
                     ) : m.outcome === 'dismissed' ? (
                       <Button
                         variant="secondary"

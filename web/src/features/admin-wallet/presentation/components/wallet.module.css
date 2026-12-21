@@ -8,11 +8,21 @@
   display: block;
   color: var(--color-text-muted);
   font-size: var(--text-caption);
+  /* the row's secondary lines (a date, a note, the refund sentence) wrap
+     instead of pushing their neighbours out: the ledger's cells are nowrap, so
+     without this the longest sentence in a row decides the whole table */
+  white-space: normal;
 }
 
 .raw {
   margin: 0;
   max-width: 28ch;
+  /* The message is the row's evidence - the only thing that says what the
+     transfer actually was - so the column has a floor. Without one, a long
+     sentence in a neighbouring cell squeezes it to a couple of characters per
+     line, and word-break lets it happen: the cell reports a min-content width
+     of one character. */
+  min-width: 22ch;
   white-space: pre-wrap;
   word-break: break-word;
   font-size: var(--text-caption);
@@ -22,7 +32,11 @@
 .rowActions {
   display: flex;
   gap: var(--space-2);
-  flex-wrap: wrap;
+  /* The ledger's two actions sit side by side. Wrapped, the pair makes the row
+     two buttons tall and the second one hangs past the row's own border, which
+     is the first thing a person sees. The phone breakpoint stacks them instead,
+     where the card has the width for it. */
+  flex-wrap: nowrap;
 }
 
 .note {
@@ -245,6 +259,10 @@
 }
 
 @media (max-width: 719px) {
+  .rowActions {
+    flex-wrap: wrap;
+  }
+
   .withdrawals table {
     display: none;
   }

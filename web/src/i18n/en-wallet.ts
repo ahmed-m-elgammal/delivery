@@ -24,6 +24,20 @@ export const enWallet: Record<string, string> = {
   'admin.withdrawals.hoursUnknown': 'Not known',
   'admin.withdrawals.late': 'late',
   'admin.withdrawals.none': '—',
+  'admin.withdrawals.view.waiting': 'Waiting',
+  'admin.withdrawals.view.history': 'Already dealt with',
+  'admin.withdrawals.history.count': 'Dealt with: {count}',
+  'admin.withdrawals.history.hint':
+    'What has already been sent, and what could not be: who asked, how much, which number it went to, when, and which admin sent it.',
+  'admin.withdrawals.history.failed':
+    'Could not read what has already been dealt with. That is not the same as nothing having been sent: check again before you rely on it.',
+  'admin.withdrawals.history.empty.title': 'Nothing dealt with yet',
+  'admin.withdrawals.history.empty.hint':
+    'A request moves here once you mark it sent, or say it cannot be sent.',
+  'admin.withdrawals.history.notSent': 'Not sent',
+  'admin.withdrawals.history.unknownAdmin': 'An admin whose name could not be read',
+  'admin.withdrawals.col.sentAt': 'Sent',
+  'admin.withdrawals.col.sentBy': 'Sent by',
   'admin.nav.wallet': 'Wallet payments',
   'admin.wallet.title': 'Wallet payments',
   'admin.wallet.subtitle':
@@ -47,6 +61,12 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.outcome.outgoing': 'Outgoing',
   'admin.wallet.warn.unconfigured': 'Not one of our wallets',
   'admin.wallet.outcome.refund': 'Refund owed',
+  'admin.wallet.outcome.refunded': 'Refund paid',
+  'admin.wallet.refund.mark': 'Mark paid back',
+  'admin.wallet.refund.paid': 'Refunded',
+  'admin.wallet.refund.owed': 'Owed back to him',
+  'admin.wallet.refund.owedSince': 'Owed since {date}',
+  'admin.wallet.refund.doneOn': 'Paid into his balance on {date}',
   'admin.wallet.cap.oneOutForMonth':
     'One number is out for the month and the other is full for today. Customers pay cash on delivery until midnight, and until the first of next month on the number that is out.',
   'admin.wallet.outcome.dismissed': 'Dismissed',
@@ -93,6 +113,8 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.failure.noAmount':
     'That message has no amount we could read. Say what the transfer was for and try again.',
   'admin.wallet.failure.unknown': 'That did not work. Try again.',
+  'admin.wallet.failure.nothingOwed':
+    'Nothing is owed on this row any more: it was already handed back, or someone else cleared it. Reload to see where it stands.',
   'admin.wallet.failure.paidBack':
     'This transfer was already paid back to the customer’s balance on {date}, so it cannot pay an order.',
   'admin.wallet.failure.paidBackNoDate':

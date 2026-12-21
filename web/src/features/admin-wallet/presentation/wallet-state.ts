@@ -13,6 +13,7 @@ import type {
   WalletFailureFrom,
   WalletOutcome,
 } from '../domain/wallet';
+import type { WithdrawalView } from './useWithdrawals';
 
 export interface AdminWalletState {
   status: 'loading' | 'error' | 'ready';
@@ -48,10 +49,20 @@ export interface AdminWalletState {
   closeDismiss: () => void;
   dismiss: (reason: string) => Promise<boolean>;
   restore: (messageId: string) => Promise<boolean>;
+  /**
+   * The money went back to the customer's balance. `claimId` says which record
+   * owes it: the claim, or the message itself when the money never had an order.
+   */
+  refundPaid: (messageId: string, claimId: string | null) => Promise<boolean>;
   /** what customers are waiting on: their balance, sent back in cash */
   withdrawals: WithdrawalRequest[];
   /** the withdrawals read failed: a different thing from nobody waiting */
   withdrawalsFailed: boolean;
+  /** the waiting list, or the record of what has already been dealt with */
+  withdrawalsView: WithdrawalView;
+  setWithdrawalsView: (view: WithdrawalView) => void;
+  withdrawalsHistory: WithdrawalRequest[];
+  withdrawalsHistoryFailed: boolean;
   markWithdrawalSent: (id: string) => Promise<boolean>;
   cancelWithdrawal: (id: string, reason: string) => Promise<boolean>;
   /** the confirmation texts that gave up, and the way to try one again */

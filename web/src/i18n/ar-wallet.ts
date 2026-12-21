@@ -23,6 +23,20 @@ export const arWallet: Record<string, string> = {
   'admin.withdrawals.hoursUnknown': 'مش معروف',
   'admin.withdrawals.late': 'متأخر',
   'admin.withdrawals.none': '—',
+  'admin.withdrawals.view.waiting': 'مستنيين',
+  'admin.withdrawals.view.history': 'اتخلص منهم',
+  'admin.withdrawals.history.count': 'اتخلص منهم: {count}',
+  'admin.withdrawals.history.hint':
+    'اللي اتبعت فعلًا واللي مش قادرين نبعته: مين طلب، وكام، وعلى أنهي رقم، وامتى، ومين الأدمن اللي بعته.',
+  'admin.withdrawals.history.failed':
+    'مش قادرين نقرا اللي اتخلص منه. ده مش معناه إن مفيش حاجة اتبعتت: اتأكد تاني قبل ما تعتمد على ده.',
+  'admin.withdrawals.history.empty.title': 'لسه مفيش حاجة اتخلصت',
+  'admin.withdrawals.history.empty.hint':
+    'الطلب بييجي هنا بعد ما تعلّم إنه اتبعت، أو تقول إنك مش قادر تبعته.',
+  'admin.withdrawals.history.notSent': 'ماتبعتش',
+  'admin.withdrawals.history.unknownAdmin': 'أدمن مش قادرين نقرا اسمه',
+  'admin.withdrawals.col.sentAt': 'اتبعت امتى',
+  'admin.withdrawals.col.sentBy': 'بعته مين',
   'admin.nav.wallet': 'مدفوعات المحفظة',
   'admin.wallet.title': 'مدفوعات المحفظة',
   'admin.wallet.subtitle':
@@ -45,6 +59,12 @@ export const arWallet: Record<string, string> = {
   'admin.wallet.outcome.duplicate': 'مكررة',
   'admin.wallet.outcome.outgoing': 'صادرة',
   'admin.wallet.warn.unconfigured': 'مش من محافظنا',
+  'admin.wallet.outcome.refunded': 'اترد',
+  'admin.wallet.refund.mark': 'علّم إنه اترد',
+  'admin.wallet.refund.paid': 'متردود',
+  'admin.wallet.refund.owed': 'مستحق له',
+  'admin.wallet.refund.owedSince': 'مستحق من {date}',
+  'admin.wallet.refund.doneOn': 'رجع على رصيده في {date}',
   'admin.wallet.outcome.refund': 'مستحق استرداد',
   'admin.wallet.cap.oneOutForMonth':
     'رقم خلص الشهر والتاني خلص النهاردة. العملاء هيدفعوا كاش عند الاستلام لحد نص الليل، والرقم اللي خلص الشهر لحد أول الشهر الجاي.',
@@ -91,6 +111,8 @@ export const arWallet: Record<string, string> = {
   'admin.wallet.failure.noPhone': 'الطلب ده ملهوش رقم تليفون، فالرسالة مش هتتبعت.',
   'admin.wallet.failure.noAmount': 'الرسالة دي ملهاش مبلغ مقروء. اكتب التحويل كان بمبلغ كام وجرّب تاني.',
   'admin.wallet.failure.unknown': 'مش اشتغل. جرّب تاني.',
+  'admin.wallet.failure.nothingOwed':
+    'مفيش حاجة مستحقة على السطر ده خلاص: اتردت، أو حد تاني خلّصها. حدّث الصفحة تشوف حالته.',
   'admin.wallet.failure.paidBack':
     'التحويل ده اترجّع على رصيد العميل يوم {date}، فمينفعش يدفع طلب.',
   'admin.wallet.failure.paidBackNoDate':

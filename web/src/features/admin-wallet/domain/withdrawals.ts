@@ -24,6 +24,10 @@ export interface WithdrawalRequest {
   sentAt: string | null;
   /** the server's own count, in hours, to one decimal */
   hoursWaiting: number | null;
+  /** the admin who marked it sent, as the server records him: an id */
+  sentBy: string | null;
+  /** that id turned into a name, filled in by the screen that read the list */
+  sentByName?: string | null;
 }
 
 /** The promise made to the customer on his own screen: 48 hours. */
@@ -80,6 +84,7 @@ export function parseWithdrawal(row: unknown): WithdrawalRequest | null {
     requestedAt: askedAt,
     sentAt: str(r.sentAt) ?? str(r.sent_at),
     hoursWaiting: hoursOf(r, askedAt),
+    sentBy: str(r.sentBy) ?? str(r.sent_by),
   };
 }
 

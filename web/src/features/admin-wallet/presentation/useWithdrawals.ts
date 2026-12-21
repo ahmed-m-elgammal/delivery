@@ -1,17 +1,25 @@
 'use client';
 
-// The withdrawals half of the wallet page: who is waiting for his money back.
+// The withdrawals half of the wallet page: who is waiting for his money back,
+// and what has already been dealt with.
 //
-// The waiting list is the one with a clock running against it, so it is read on
-// every page load and it is the only list this hook holds. Its read fails on its
-// own: a failed call must not draw as an empty list, because an empty list reads
-// as "nobody is waiting" and that is the one thing this screen must never say
-// when it could not ask.
+// Two reads, not one. The waiting list is the one with a clock running against it
+// and it is what the screen opens on. The record of what was sent or refused is
+// asked for only when an admin asks to see it: it grows without bound, nobody
+// works from it, and reading it on every page load would make the one list that
+// matters slower for no one's benefit.
+//
+// Each read fails on its own. A history that could not be read must not draw as
+// an empty history, and must never take the waiting list down with it: the list
+// of people owed money is the reason the screen exists.
 import { useCallback, useEffect, useState } from 'react';
 import { supabaseClient } from '@/lib/supabase';
 import { createWalletRepository } from '../data/supabase-wallet-repository';
 import type { WithdrawalRequest } from '../domain/withdrawals';
 import { refusalOf, type WalletFailure } from '../domain/wallet';
+
+/** Which of the two lists the section is showing. */
+export type WithdrawalView = 'waiting' | 'history';
 
 function requireClient() {
   if (!supabaseClient) throw new Error('unavailable');
@@ -19,10 +27,17 @@ function requireClient() {
 }
 
 export interface WithdrawalsState {
+  view: WithdrawalView;
+  setView: (view: WithdrawalView) => void;
   /** the customers waiting now, oldest first */
   withdrawals: WithdrawalRequest[];
   /** the waiting read failed: a different thing from nobody waiting */
   withdrawalsFailed: boolean;
+  /** what has already been sent or refused */
+  history: WithdrawalRequest[];
+  historyFailed: boolean;
+  /** the history has been asked for at least once */
+  historyLoaded: boolean;
   busy: boolean;
   markWithdrawalSent: (id: string) => Promise<boolean>;
   cancelWithdrawal: (id: string, reason: string) => Promise<boolean>;
@@ -37,8 +52,12 @@ export function useWithdrawals(
   onFailure: (key: WalletFailure) => void,
   onChanged: () => void,
 ): WithdrawalsState {
+  const [view, setView] = useState<WithdrawalView>('waiting');
   const [withdrawals, setWithdrawals] = useState<WithdrawalRequest[]>([]);
   const [withdrawalsFailed, setWithdrawalsFailed] = useState(false);
+  const [history, setHistory] = useState<WithdrawalRequest[]>([]);
+  const [historyFailed, setHistoryFailed] = useState(false);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
 
   /** The waiting list: read on every load, because it is the one with a clock. */
@@ -54,9 +73,42 @@ export function useWithdrawals(
     }
   }, []);
 
+  /**
+   * The record. The server keeps the id of the admin who sent the money; the
+   * name is read from it here, and a name read that fails leaves the row in the
+   * list with the name unknown rather than losing what the row does say.
+   */
+  const loadHistory = useCallback(async () => {
+    try {
+      const repository = createWalletRepository(requireClient());
+      const rows = await repository.withdrawals(false);
+      const names = await repository
+        .names(rows.map((row) => row.sentBy ?? ''))
+        .catch(() => ({}) as Record<string, string>);
+      setHistory(
+        rows.map((row) => ({
+          ...row,
+          sentByName: row.sentBy === null ? null : (names[row.sentBy] ?? null),
+        })),
+      );
+      setHistoryFailed(false);
+    } catch {
+      setHistory([]);
+      setHistoryFailed(true);
+    } finally {
+      setHistoryLoaded(true);
+    }
+  }, []);
+
   useEffect(() => {
     void loadWaiting();
   }, [loadWaiting]);
+
+  // the record is read the first time it is asked for, and again on every visit
+  // after an action that could have moved a row into it
+  useEffect(() => {
+    if (view === 'history') void loadHistory();
+  }, [view, loadHistory]);
 
   const markWithdrawalSent = useCallback(
     async (id: string) => {
@@ -64,6 +116,7 @@ export function useWithdrawals(
       try {
         await createWalletRepository(requireClient()).markWithdrawalSent(id);
         await loadWaiting();
+        if (historyLoaded) await loadHistory();
         onChanged();
         return true;
       } catch (error) {
@@ -73,7 +126,7 @@ export function useWithdrawals(
         setBusy(false);
       }
     },
-    [loadWaiting, onChanged, onFailure],
+    [historyLoaded, loadHistory, loadWaiting, onChanged, onFailure],
   );
 
   const cancelWithdrawal = useCallback(
@@ -82,6 +135,7 @@ export function useWithdrawals(
       try {
         await createWalletRepository(requireClient()).cancelWithdrawal(id, reason);
         await loadWaiting();
+        if (historyLoaded) await loadHistory();
         onChanged();
         return true;
       } catch (error) {
@@ -91,12 +145,17 @@ export function useWithdrawals(
         setBusy(false);
       }
     },
-    [loadWaiting, onChanged, onFailure],
+    [historyLoaded, loadHistory, loadWaiting, onChanged, onFailure],
   );
 
   return {
+    view,
+    setView,
     withdrawals,
     withdrawalsFailed,
+    history,
+    historyFailed,
+    historyLoaded,
     busy,
     markWithdrawalSent,
     cancelWithdrawal,

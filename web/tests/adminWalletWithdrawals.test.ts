@@ -27,6 +27,18 @@ const row = {
   requestedAt: at,
   sentAt: null,
   hoursWaiting: 6.4,
+  sentBy: null,
+};
+
+/** One that has been dealt with: sent by a named admin, or refused. */
+const sent = {
+  ...row,
+  withdrawalId: 'w9',
+  status: 'sent' as const,
+  requestedAt: '2026-12-20T07:10:00+02:00',
+  sentAt: '2026-12-20T09:10:00+02:00',
+  sentBy: 'a1',
+  sentByName: 'Hana Sabry',
 };
 
 function section(over: Partial<Parameters<typeof WalletWithdrawalsSection>[0]> = {}) {
@@ -123,4 +135,46 @@ test('the rows are read as the server sends them, and a row with no id is droppe
 test('a row the server sent without a status is a request, not a record', () => {
   const rows = parseWithdrawals({ rows: [{ ...row, status: undefined }] });
   assert.equal(rows[0].status, 'requested');
+});
+
+test('the section opens on the waiting list, which is the work', () => {
+  const text = view();
+  assert.match(text, /Mark sent/);
+  assert.match(text, /Waiting: 1/);
+  assert.doesNotMatch(text, /Sent by/);
+});
+
+test('the record says who sent it, when, and to which number', () => {
+  const text = view({ view: 'history', history: [sent] });
+  assert.match(text, /Hana Sabry/);
+  assert.match(text, /20 Dec 2026/);
+  assert.match(text, /01010073990/);
+  assert.match(text, /125 EGP/);
+  assert.match(text, /Dealt with: 1/);
+  // and it is a record, not a task
+  assert.doesNotMatch(text, /Mark sent/);
+  assert.match(view({ view: 'history', history: [sent] }, 'ar'), /بعته مين/);
+});
+
+test('a history that could not be read says so, and never reads as an empty record', () => {
+  const text = view({ view: 'history', history: [], historyFailed: true });
+  assert.match(text, /Could not read what has already been dealt with/);
+  assert.match(text, /not the same as nothing having been sent/);
+  assert.doesNotMatch(text, /Nothing dealt with yet/);
+  // and the waiting list is untouched by it
+  assert.match(view({ view: 'waiting', history: [], historyFailed: true }), /Mark sent/);
+});
+
+test('a request that was refused reads as not sent, not as sent at an empty time', () => {
+  const refused = { ...sent, status: 'cancelled' as const, sentAt: null, sentBy: null, sentByName: null };
+  const text = view({ view: 'history', history: [refused] });
+  assert.match(text, /Not sent/);
+  // and nobody sent it, so it does not blame a name it never asked for
+  assert.doesNotMatch(text, /whose name could not be read/);
+});
+
+test('the admin id is kept even when no name could be read for it', () => {
+  const rows = parseWithdrawals({ rows: [{ ...sent, sentByName: undefined }] });
+  assert.equal(rows[0].sentBy, 'a1');
+  assert.equal(rows[0].sentByName, undefined);
 });
