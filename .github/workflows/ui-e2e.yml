@@ -183,7 +183,7 @@ jobs:
           echo "::add-mask::$fresh"
           curl -fsS --max-time 30 -X POST -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
             -H 'Content-Type: application/json' \
-            -d "$(jq -n --arg v "$fresh" '{secrets:[{name:"WALLET_WEBHOOK_SECRET", value:$v}]}')" \
+            -d "$(jq -n --arg v "$fresh" '[{name:"WALLET_WEBHOOK_SECRET", value:$v}]')" \
             "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/secrets" > /dev/null
           echo 'the test project had no signing key: one was set for this project only, not printed.'
           echo 'later runs read it back and reuse it; deploy-functions.yml overwrites it from the repository secret when that exists.'
