@@ -80,8 +80,11 @@ insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, sender_id, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parsed_balance_piasters, parse_status)
 values
-  ('fc242500-0000-4000-8000-000000000001', 'dev', 'p1', 'incoming', '01025846123', 'VodafoneCash',
+  ('fc242500-0000-4000-8000-000000000001', 'dev', 'p1', 'incoming', '01025842424', 'VodafoneCash',
    'raw one', now(), now(), 500, '01010073990', '027097061350', 507, 'parsed');
+select t_assert(
+  wallet_balance_chain('fc242500-0000-4000-8000-000000000001') = 'unknown',
+  'this is the first message on this wallet, so the chain is unknown and not broken');
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fc242000-0000-4000-8000-000000000001"}', false);
 select t_assert(
@@ -102,7 +105,7 @@ insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, sender_id, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parsed_balance_piasters, parse_status)
 values
-  ('fc242500-0000-4000-8000-000000000002', 'dev', 'p2', 'incoming', '01025846123', 'VodafoneCash',
+  ('fc242500-0000-4000-8000-000000000002', 'dev', 'p2', 'incoming', '01025842424', 'VodafoneCash',
    'raw two', now(), now(), 500, '01010073991', '027097061351', 1207, 'parsed');
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fc242000-0000-4000-8000-000000000001"}', false);

@@ -29,10 +29,15 @@ Two settings hold it:
 | `wallet_payment_number` | `01025846123` | the wallet number the customer pays |
 | `wallet_payment_ussd_template` | `*9*7*{price}*{number}#` | `{price}` is the order total in EGP, `{number}` the wallet number |
 
-Substitute both placeholders and show the result as text the customer can read
-and dial. `{price}` is the order total in EGP as the customer sees it: 500
-piasters renders `5`, 507 renders `5.07` (the same rule as `egp()` in
+`{price}` is the order total in EGP as the customer sees it: 500 piasters
+renders `5`, 507 renders `5.07` (the same rule as `egp()` in
 `supabase/functions/wallet-sms/gateway.ts`).
+
+The server does the substitution: `submit_wallet_payment` answers `ussd` in its
+`waiting` reply, built by `wallet_ussd_string()` from the two settings and the
+order's own total. The screen shows that string as text the customer can read
+and dial; it never builds the string itself, so the number and the shape of the
+string are changed in one place, by Ali, and not in a release.
 
 ## The one call: `submit_wallet_payment(p_order_id uuid, p_code text, p_price bigint)`
 
@@ -45,7 +50,7 @@ and nothing else:
 | `status` | when | extra fields | what the screen shows |
 | --- | --- | --- | --- |
 | `paid` | the code is this order's payment | `orderId`, `kind` (`reference` or `manual`) | paid: stop asking, the order moves on |
-| `waiting` | no message with that code has arrived yet | `orderId`, `expiresAt` | "still checking", with the deadline |
+| `waiting` | no message with that code has arrived yet | `orderId`, `expiresAt`, `ussd` | "still checking", with the deadline and the USSD string to show |
 | `used` | that code already paid another order, or an admin dismissed it | `orderId` | that code is not usable for this order |
 | `mismatch` | the code is ours but its amount is not this order's total, or `p_price` was not the order total | `orderId`, `expectedPiasters` | the amount does not match this order |
 | `queued` | a message arrived and a person has to look at it (the balance did not chain, or two orders claim the same code) | `orderId`, `why` | "we are checking it", do not promise paid |

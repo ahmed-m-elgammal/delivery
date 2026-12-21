@@ -42,6 +42,11 @@
 --    means the chain is unknown, not broken - the first message of the day has
 --    nothing behind it - and that is allowed to match on 1 or 2.
 --
+-- The predecessor has to be within a day, or the chain is unknown rather than
+-- broken: a wallet that was quiet for two days has a balance we cannot predict
+-- from the last message we hold, and calling that "broken" would queue every
+-- first payment of the morning for a person to look at.
+--
 -- The chain is kept on the wallet that received the money, not on the payer.
 -- The balance in the text is the payee's balance, so it moves for every payer
 -- in turn; chaining on the sender would compare our balance to our balance
@@ -110,6 +115,12 @@ language sql stable security definer set search_path = public, pg_temp as $$
       and p.parsed_balance_piasters is not null
       and coalesce(p.payee_wallet, p.device_id) = coalesce(m.payee_wallet, m.device_id)
       and coalesce(p.message_at, p.received_at, p.created_at) < m.at
+      -- only a message close enough behind this one can be its predecessor. A
+      -- gap of more than a day means the balance may have moved in messages we
+      -- never saw, so the chain is unknown there, not broken: unknown is the
+      -- honest answer to "we cannot see what happened", and broken is reserved
+      -- for arithmetic that contradicts itself.
+      and coalesce(p.message_at, p.received_at, p.created_at) > m.at - interval '24 hours'
     order by coalesce(p.message_at, p.received_at, p.created_at) desc
     limit 1
   )
