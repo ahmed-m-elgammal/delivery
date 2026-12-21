@@ -55,6 +55,10 @@ values
    'fc250910-0000-4000-8000-000000000006', 'reference', null, null);
 
 -- o6 is already paid, and o7 is already matched: neither may be offered
+-- the queue row a confirmed claim writes exists only while the wallet is on
+-- (0247 gates the trigger on the flag, and it is off by default), so the flag
+-- is on for the fixtures below and put back off after them
+update settings set value = 'true'::jsonb where key = 'wallet_customer_payments_enabled';
 insert into wallet_payment_claims
   (id, order_id, amount_piasters, status, confirmed_at, inbound_message_id, match_kind)
 values ('fc250930-0000-4000-8000-000000000001', 'fc250910-0000-4000-8000-000000000006', 750,
@@ -190,6 +194,8 @@ update wallet_payment_sms
 update wallet_payment_sms
    set state = 'sent', attempts = 1, sent_at = now()
  where claim_id = 'fc250930-0000-4000-8000-000000000002';
+-- back off, so the retry below runs the sweep in the state the deploy leaves it
+update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
 
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fc250900-0000-4000-8000-000000000001"}', false);
