@@ -81,7 +81,8 @@ const state = () => {
 
 test('the statement is read for the whole history until a day is picked', async () => {
   reads.length = 0;
-  await act(async () => state().select('r1'));
+  // r2 is the demo's first rider account; the fixture's ids are the riders' own
+  await act(async () => state().select('r2'));
   await settle();
   assert.equal(reads.length, 1, 'one read for the account');
   assert.deepEqual([reads[0][4], reads[0][5]], [null, null], 'no window on the first read');

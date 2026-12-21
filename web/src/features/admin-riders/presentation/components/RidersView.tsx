@@ -25,8 +25,9 @@ import { TextField } from '@/components/ui/TextField';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatCount, formatMoney } from '@/lib/format';
-import { RIDER_FILTERS, type AdminRider } from '../../domain/riders';
-import { ridersOwing, stoppedRiders } from '../plain-riders';
+import type { SettlementAccount } from '../../../admin-settlements/domain/settlements';
+import { RIDER_FILTERS } from '../../domain/riders';
+import { accountsOwing, stoppedRiders } from '../plain-riders';
 import type { AdminRidersState } from '../useAdminRiders';
 import { useRoleCodes } from '../useRoleCodes';
 import { RiderForm } from './RiderForm';
@@ -73,8 +74,12 @@ export function RidersView({ state }: { state: AdminRidersState }) {
 
   const count = (value: number) => formatCount(value, locale);
   const money = (piasters: number) => formatMoney(piasters, locale, t('common.egp'));
-  const nameOf = (rider: AdminRider) => rider.name || rider.email || rider.userId;
-  const owing = ridersOwing(state.visible, nameOf);
+  // The ranked list comes from the settlement accounts, the same rows the cash
+  // screen settles, so these bars add up to the tile above them and name
+  // everyone who holds Marketak's cash, not only the people in the queue.
+  const nameOf = (account: SettlementAccount) =>
+    (locale === 'ar' ? account.nameAr : account.nameEn) || account.accountId;
+  const owing = accountsOwing(state.cashAccounts, nameOf);
   const empty = state.counts.all === 0;
 
   const addButtonEl = (

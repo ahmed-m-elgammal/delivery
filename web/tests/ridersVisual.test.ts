@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AdminRider } from '../src/features/admin-riders/domain/riders.ts';
 import {
+  accountsOwing,
   riderHintKey,
-  ridersOwing,
   stoppedRiders,
 } from '../src/features/admin-riders/presentation/plain-riders.ts';
 
@@ -42,10 +42,17 @@ test('a rider who was stopped is not called online', () => {
   );
 });
 
-test('the largest debts come first and riders who owe nothing are left out', () => {
-  const rows = ridersOwing(
-    [rider('a', { owesPiasters: 500 }), rider('b', { owesPiasters: 9_000 }), rider('c')],
-    (row) => row.name,
+test('the largest debts come first and accounts that owe nothing are left out', () => {
+  const account = (id: string, balancePiasters: number) => ({
+    accountId: id,
+    nameAr: id,
+    nameEn: `name-${id}`,
+    balancePiasters,
+    lastSettledAt: null,
+  });
+  const rows = accountsOwing(
+    [account('a', 500), account('b', 9_000), account('c', 0), account('d', -7_500)],
+    (row) => row.nameEn,
   );
   assert.deepEqual(rows.map((row) => row.id), ['b', 'a']);
   assert.equal(rows[0]?.value, 9_000);

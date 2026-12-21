@@ -75,14 +75,18 @@ const riders: AdminRider[] = [
   rider('r1', 'هدى مصطفى', 'hoda.rider@example.test', '+201000000031', 'requested', 0, {
     requestedAt: '2026-12-15T09:12:00+00:00',
   }),
-  rider('r2', 'محمود سالم', 'mahmoud@example.test', '+201000000032', 'approved', 48500, {
+  // the platform riders: their cash is the settlement accounts' cash, and the
+  // demo keeps the same ids in both places
+  rider('r2', 'محمود سالم', 'mahmoud@example.test', '+201000000032', 'approved', 48500, { isOnline: true }),
+  rider('r3', 'كريم عادل', 'karim.rider@example.test', '+201000000033', 'approved', 9500),
+  // a rider tied to a vendor takes only that vendor's orders, so he holds none
+  // of Marketak's cash
+  rider('r4', 'يوسف سمير', 'youssef@example.test', '+201000000034', 'approved', 0, {
     isOnline: true,
     vendorId: 'v1',
     vendorNameAr: 'أبو طارق',
     vendorNameEn: 'Abu Tarek',
   }),
-  rider('r3', 'كريم عادل', 'karim.rider@example.test', '+201000000033', 'approved', 9500),
-  rider('r4', 'يوسف سمير', 'youssef@example.test', '+201000000034', 'approved', 0, { isOnline: true }),
   rider('r5', 'مصطفى كامل', 'mostafa.rider@example.test', '+201000000035', 'revoked', 0),
 ];
 

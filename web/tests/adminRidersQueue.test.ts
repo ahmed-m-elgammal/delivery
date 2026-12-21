@@ -41,7 +41,10 @@ function state(riders: AdminRider[]): AdminRidersState {
     visible: riders,
     vendors: [],
     counts,
-    holding: riders.reduce((total, rider) => total + Math.max(0, rider.owesPiasters), 0),
+    // the cash on this screen comes from the settlement accounts, which this
+    // queue test does not model: these riders are here for their decisions
+    holding: 0,
+    cashAccounts: [],
     filter: 'requested',
     query: '',
     busyId: null,

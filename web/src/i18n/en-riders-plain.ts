@@ -20,7 +20,7 @@ export const enRidersPlain: Record<string, string> = {
   'admin.riders.colVendor': 'Vendor',
   'admin.riders.colDecision': 'Decision',
   'admin.riders.tileOwed': 'Cash with riders',
-  'admin.riders.tileOwedHint': 'Handed over as you record a settlement',
+  'admin.riders.tileOwedHint': 'The same figure the cash screen settles against',
   'admin.riders.add': 'Make a rider',
   'admin.riders.cancel': 'Cancel',
   'admin.riders.create.emailHint': 'The person must have signed in to the app once',
