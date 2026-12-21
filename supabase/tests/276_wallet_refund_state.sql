@@ -76,29 +76,65 @@ select t_assert(
   (select x.value ->> 'outcome' from jsonb_array_elements(admin_wallet_inbound(null, 300) -> 'rows') x
     where (x.value ->> 'id') = 'fc276500-0000-4000-8000-000000000001') = 'refund',
   'a refused order leaves a refund owed, and the ledger says refund');
+-- 0282 credits the customer's balance the moment a refund is owed on an order he
+-- paid for, and stamps refunded_at with how it went back. That is Ali's model: a
+-- refund on a paid order returns to his balance without an admin, and an admin
+-- only hands money back by hand when the balance cannot take it - a card, or a
+-- transfer with nobody behind it. So the row is owed AND already returned, and
+-- the assertions say both.
 select t_assert(
   (select (x.value ->> 'refundOwedAt') is not null
-      and (x.value ->> 'refundedAt') is null
+      and (x.value ->> 'refundedAt') is not null
+      and (x.value ->> 'refundNote') = 'credited to the customer balance'
       and (x.value ->> 'refundClaimId') = (select id::text from wallet_payment_claims
                                             where order_id = 'fc276300-0000-4000-8000-000000000001')
      from jsonb_array_elements(admin_wallet_inbound(null, 300) -> 'rows') x
     where (x.value ->> 'id') = 'fc276500-0000-4000-8000-000000000001'),
-  'the row carries when it became owed and the claim that has to be cleared');
+  'the row carries when it became owed, the claim, when it went back and how');
+reset role;
+select set_config('request.jwt.claims', '', true);
+select t_assert(
+  (select coalesce(sum(e.amount_piasters), 0) from customer_balance_entries e
+     join wallet_payment_claims c on c.id = e.source_id
+    where c.order_id = 'fc276300-0000-4000-8000-000000000001'
+      and e.reason = 'refund_order' and e.source_kind = 'claim')
+  = (select amount_piasters from wallet_payment_claims
+      where order_id = 'fc276300-0000-4000-8000-000000000001'),
+  'and the money really is in his balance, for the amount the claim says arrived');
 
--- 2. the money goes back: the row says when, and stays a refund row
+-- 2. an auto-credited refund cannot be paid a second time by hand. This is the
+--    property that stops a double payout: the admin call answers already and
+--    changes nothing, and the balance does not move.
+-- the balance is service_role's to read, so it is read here as the database
+-- itself and the admin call is made as the admin, which is how it arrives.
+create temp table t276_bal_before on commit drop as
+  select customer_balance_piasters((select customer_id from orders
+                                     where id = 'fc276300-0000-4000-8000-000000000001')) as bal;
+select t_as_authenticated('fc276000-0000-4000-8000-000000000001');
 select t_assert(
   (admin_wallet_refund_done((select id from wallet_payment_claims
-                              where order_id = 'fc276300-0000-4000-8000-000000000001')) ->> 'ok')::boolean,
-  'the admin can say the claim refund was handed back');
+                              where order_id = 'fc276300-0000-4000-8000-000000000001')) ->> 'already')::boolean,
+  'the admin call on a refund the balance already took answers already');
+reset role;
+select set_config('request.jwt.claims', '', true);
+select t_assert(
+  customer_balance_piasters((select customer_id from orders
+                              where id = 'fc276300-0000-4000-8000-000000000001'))
+  = (select bal from t276_bal_before),
+  'and it credits nothing: the customer is not paid twice for the same refusal');
+select t_as_authenticated('fc276000-0000-4000-8000-000000000001');
 select t_assert(
   (select (x.value ->> 'refundedAt') is not null
       and (x.value ->> 'outcome') = 'refund'
      from jsonb_array_elements(admin_wallet_inbound('refund', 300) -> 'rows') x
     where (x.value ->> 'id') = 'fc276500-0000-4000-8000-000000000001'),
-  'and the same row now says when it was handed back, under the same outcome');
+  'and the row still says when it went back, under the same outcome');
 
--- 3. the late transfer: money that never had an order. Its refund lives on the
---    message, so the row names no claim and the message call clears it.
+-- 3. the late transfer: money that never had an order, and nobody behind it. It
+--    names no claim, so its refund lives on the message and the message call
+--    clears it. It has to be older than the wait an order gets: money that is
+--    merely early is not a refund yet, because the customer may still declare
+--    it for a live order.
 reset role;
 select set_config('request.jwt.claims', '', true);
 update orders set cancelled_at = now(), cancel_reason = 'wallet payment did not arrive in time'
@@ -108,7 +144,8 @@ insert into inbound_wallet_messages
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
 values
   ('fc276500-0000-4000-8000-000000000002', 't276', 'p2', 'incoming', '01027446123', 'p2',
-   now(), now(), 700, '01010075702', '027097076702', 'parsed', 'arabic');
+   now() - interval '1 hour', now() - interval '1 hour', 700, '01010075702', '027097076702',
+   'parsed', 'arabic');
 select match_wallet_messages(array['fc276500-0000-4000-8000-000000000002'::uuid]);
 
 select t_as_authenticated('fc276000-0000-4000-8000-000000000001');
