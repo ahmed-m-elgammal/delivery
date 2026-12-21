@@ -93,6 +93,7 @@ jobs:
           TEST_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
           PROD_KEY: ${{ secrets.SUPABASE_PROD_PUBLISHABLE_KEY }}
+          PROD_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
         run: |
           # The one switch between a test build and a production one, the
           # same way android-aab.yml does it: app_env decides which pair of
@@ -112,6 +113,22 @@ jobs:
             exit 1
           fi
           HOST="${URL#https://}"
+          # The same pair check android-aab.yml makes: two secrets, and nothing
+          # used to compare them. This lane proved only the map address inside
+          # the IPA, so a production build that compiled the test project's URL
+          # would have been green with the summary saying prod.
+          if [ "$APP_ENV" = 'prod' ]; then
+            if [ -z "$PROD_REF" ]; then
+              echo "::error::app_env=prod but SUPABASE_PROD_PROJECT_REF is empty, so this build cannot be checked against the production project at all. Set that secret: without it the two production secrets can disagree and nothing notices."
+              exit 1
+            fi
+            CHECK_HOST="${HOST%%/*}"
+            if [ "$CHECK_HOST" != "$PROD_REF.supabase.co" ] && [ "$CHECK_HOST" != "$PROD_REF.supabase.in" ]; then
+              echo "::error::app_env=prod and the two production secrets disagree: SUPABASE_PROD_URL points at $CHECK_HOST, SUPABASE_PROD_PROJECT_REF names $PROD_REF. One of them is not the production project, so this build would go to App Store Connect on the wrong backend. Nothing built."
+              exit 1
+            fi
+            echo "production pair agrees: $CHECK_HOST is project $PROD_REF" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           echo "backend: $APP_ENV -> $HOST" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ '${{ inputs.mode }}' = 'patch' ]; then
             echo "a patch must be built with the same app_env as the release it patches; this one is $APP_ENV" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -462,6 +479,45 @@ jobs:
             echo "### map in this iOS build"
             echo ""
             cat app/ios-map-check.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: prove the backend is inside the iOS binary
+        if: inputs.mode == 'release'
+        # The Android lane greps its backend host out of libapp.so for exactly
+        # this reason. This lane proved only the map address, so a production
+        # IPA that compiled the test project's URL passed every check it had:
+        # the input said prod, the secrets resolved, the summary said prod.
+        # This is the check that the backend the run asked for is in the Dart
+        # code that ships.
+        run: |
+          set -o pipefail
+          HOST="${{ steps.backend.outputs.host }}"
+          IPA=$(ls app/build/ios/ipa/*.ipa | head -1)
+          echo "ipa: $IPA"
+          rm -rf "$RUNNER_TEMP/ipa-backend" && mkdir -p "$RUNNER_TEMP/ipa-backend"
+          unzip -q "$IPA" -d "$RUNNER_TEMP/ipa-backend"
+          DART="$RUNNER_TEMP/ipa-backend/Payload/Runner.app/Frameworks/App.framework/App"
+          if [ ! -f "$DART" ]; then
+            # Not the same finding as "the host is missing": say which one it is,
+            # so a moved file is never reported as a wrong backend.
+            echo "::error::no Dart AOT binary at $DART, so this check could not run. The backend is unproven here, not proven missing."
+            find "$RUNNER_TEMP/ipa-backend" -maxdepth 4 | head -30
+            exit 1
+          fi
+          if [ -z "$HOST" ]; then
+            echo "::error::this run resolved no backend host, so nothing can be said about which project this IPA talks to. Refusing to call it a store build."
+            exit 1
+          fi
+          if grep -a -q "$HOST" "$DART"; then
+            echo "backend host in the iOS Dart code: $HOST" | tee app/ios-backend-check.txt
+          else
+            echo "::error::$HOST is not in the iOS Dart code. The define did not reach the build, so this IPA does not talk to the project this run asked for." | tee app/ios-backend-check.txt
+            exit 1
+          fi
+          {
+            echo "### backend in this iOS build"
+            echo ""
+            cat app/ios-backend-check.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: upload the build to App Store Connect

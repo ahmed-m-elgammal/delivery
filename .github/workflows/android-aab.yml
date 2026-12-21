@@ -72,6 +72,7 @@ jobs:
           TEST_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
           PROD_KEY: ${{ secrets.SUPABASE_PROD_PUBLISHABLE_KEY }}
+          PROD_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
         run: |
           case "$APP_ENV" in
             prod) URL="$PROD_URL"; KEY="$PROD_KEY"
@@ -87,6 +88,23 @@ jobs:
             exit 1
           fi
           HOST="${URL#https://}"
+          # The URL and the project reference are two separate secrets, and
+          # nothing compared them. A build labelled prod could compile the test
+          # project's URL and still pass: the artifact check below only proves
+          # that the host came from SUPABASE_PROD_URL, not which project that is.
+          # Refuse a pair that disagree, and name both sides of the disagreement.
+          if [ "$APP_ENV" = 'prod' ]; then
+            if [ -z "$PROD_REF" ]; then
+              echo "::error::app_env=prod but SUPABASE_PROD_PROJECT_REF is empty, so this build cannot be checked against the production project at all. Set that secret: without it the two production secrets can disagree and nothing notices."
+              exit 1
+            fi
+            CHECK_HOST="${HOST%%/*}"
+            if [ "$CHECK_HOST" != "$PROD_REF.supabase.co" ] && [ "$CHECK_HOST" != "$PROD_REF.supabase.in" ]; then
+              echo "::error::app_env=prod and the two production secrets disagree: SUPABASE_PROD_URL points at $CHECK_HOST, SUPABASE_PROD_PROJECT_REF names $PROD_REF. One of them is not the production project, so this build would go to the store on the wrong backend. Nothing built."
+              exit 1
+            fi
+            echo "production pair agrees: $CHECK_HOST is project $PROD_REF" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           echo "backend: $APP_ENV -> $HOST" | tee -a "$GITHUB_STEP_SUMMARY"
           {
             echo "BACKEND_URL=$URL"
