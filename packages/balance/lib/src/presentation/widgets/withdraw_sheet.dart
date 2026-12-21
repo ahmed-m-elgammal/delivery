@@ -42,8 +42,21 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
     super.dispose();
   }
 
+  /// What the customer typed, as piasters.
+  ///
+  /// Three things a phone does that a keyboard model does not: Arabic-Indic
+  /// digits (٤٥ is forty-five, and double.tryParse answers null for it, which
+  /// made the button do nothing at all), a pasted "1,000" where the comma is a
+  /// thousands separator and not a decimal mark, and the Arabic decimal
+  /// separator ٫. The app's one normaliser turns the digits into Western ones;
+  /// the separators are handled here.
   int? _piasters() {
-    final text = _amount.text.trim().replaceAll(',', '.');
+    final language = Localizations.localeOf(context).languageCode;
+    var text = AppNumberFormat.digitsOf(_amount.text.trim(), language);
+    // a comma between digits is a thousands separator in every place this app
+    // is sold, so "1,000" is a thousand. The Arabic decimal separator becomes a
+    // dot before that, so it survives.
+    text = text.replaceAll('\u066B', '.').replaceAll(RegExp(r'[,\s]'), '');
     final value = double.tryParse(text);
     if (value == null || value <= 0) return null;
     return (value * 100).round();

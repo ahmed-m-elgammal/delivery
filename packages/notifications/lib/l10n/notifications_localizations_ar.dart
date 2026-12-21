@@ -19,6 +19,10 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get pushStatusWalletCredit => 'فلوس اتضافت لرصيدك';
 
   @override
+  String get pushStatusWalletReturned =>
+      'طلبك مش اتبعت. الفلوس رجعت على رصيدك.';
+
+  @override
   String get pushStatusPlaced => 'وصلنا';
 
   @override

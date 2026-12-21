@@ -4,6 +4,7 @@
     <string name="push_title_order">Your order</string>
     <string name="push_title_balance">Your balance</string>
     <string name="push_status_wallet_credit">Money added to your balance</string>
+    <string name="push_status_wallet_returned">Your request could not be sent. The money is back in your balance.</string>
     <string name="push_status_placed">Received</string>
     <string name="push_status_accepted">Accepted</string>
     <string name="push_status_preparing">Being prepared</string>

@@ -2,6 +2,7 @@
 "push_title_order" = "Your order";
 "push_title_balance" = "Your balance";
 "push_status_wallet_credit" = "Money added to your balance";
+"push_status_wallet_returned" = "Your request could not be sent. The money is back in your balance.";
 "push_status_placed" = "Received";
 "push_status_accepted" = "Accepted";
 "push_status_preparing" = "Being prepared";

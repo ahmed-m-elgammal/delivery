@@ -106,9 +106,18 @@ class _BalanceScreenState extends State<BalanceScreen> {
           }
           final open = _viewModel.openWithdrawal;
           return AppContentWidth(
-            child: ListView(
+            // a number that changed elsewhere (a refund landing, a checkout
+            // spending it) has to be reachable without leaving the screen
+            child: AppRefreshIndicator(
+              onRefresh: _viewModel.refresh,
+              child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
+                if (_viewModel.stale) ...[
+                  AppStaleBanner(message: l10n.balanceStale),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 BalanceSummaryCard(
                   balancePiasters: statement.balancePiasters,
                   onWithdraw: statement.balancePiasters > 0 ? _openWithdraw : null,
@@ -145,6 +154,7 @@ class _BalanceScreenState extends State<BalanceScreen> {
                     (entry) => BalanceEntryTile(key: ValueKey(entry.id), entry: entry),
                   ),
               ],
+              ),
             ),
           );
         },

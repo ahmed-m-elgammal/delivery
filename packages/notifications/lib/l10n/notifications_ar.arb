@@ -2,6 +2,7 @@
   "pushTitleOrder": "طلبك",
   "pushTitleBalance": "رصيدك",
   "pushStatusWalletCredit": "فلوس اتضافت لرصيدك",
+  "pushStatusWalletReturned": "طلبك مش اتبعت. الفلوس رجعت على رصيدك.",
   "pushStatusPlaced": "وصلنا",
   "pushStatusAccepted": "اتقبل",
   "pushStatusPreparing": "بيتحضّر",

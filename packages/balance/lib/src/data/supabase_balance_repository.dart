@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../domain/balance_failure.dart';
 import '../domain/balance_repository.dart';
 import '../domain/balance_statement.dart';
 
@@ -22,15 +23,30 @@ class SupabaseBalanceRepository implements BalanceRepository {
   }
 
   @override
-  Future<BalanceStatement> requestWithdrawal({
+  Future<WithdrawalRequested> requestWithdrawal({
     required int amountPiasters,
     required String number,
   }) async {
-    await _client.rpc('request_balance_withdrawal', params: {
-      'p_amount': amountPiasters,
-      'p_number': number,
-    });
-    return fetch();
+    try {
+      final answer =
+          await _client.rpc('request_balance_withdrawal', params: {
+                'p_amount': amountPiasters,
+                'p_number': number,
+              })
+              as Map<String, dynamic>;
+      return WithdrawalRequested(
+        id: answer['withdrawalId'] as String,
+        amountPiasters: (answer['amountPiasters'] as num).toInt(),
+        destination: answer['destination'] as String? ?? number,
+        requestedAt: DateTime.parse(answer['requestedAt'] as String).toLocal(),
+        balancePiasters: (answer['balancePiasters'] as num).toInt(),
+      );
+    } on PostgrestException catch (error) {
+      // the server answers a code, so the screen can say the one thing that is
+      // wrong instead of "try again": a wrong number retried is the same wrong
+      // number
+      throw BalanceFailure(withdrawalFailureFor(error.message));
+    }
   }
 
   @override

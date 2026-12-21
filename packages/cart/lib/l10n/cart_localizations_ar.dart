@@ -504,6 +504,21 @@ class CartLocalizationsAr extends CartLocalizations {
       'المحاولة دي ما اتبعتتش. أكّد الطلب تاني.';
 
   @override
+  String get orderErrorBalanceShort => 'رصيدك مش كفاية للأوردر ده';
+
+  @override
+  String get orderErrorBalanceWaiting => 'الأوردر ده مستني دفع من المحفظة';
+
+  @override
+  String get orderErrorAlreadySettled => 'الأوردر ده اتدفع خلاص';
+
+  @override
+  String get orderErrorAlreadyCancelled => 'الأوردر ده اتلغى';
+
+  @override
+  String get orderErrorBalanceUnavailable => 'الدفع من رصيدك مش متاح دلوقتي';
+
+  @override
   String get orderErrorPickupOneVendor =>
       'الاستلام من محل واحد بس. سلتك فيها أكتر من محل.';
 

@@ -75,6 +75,25 @@ class BalanceWithdrawal {
   bool get isOpen => status == 'requested';
 }
 
+/// What the request itself answered: the money has already left the balance at
+/// the moment this comes back, so the screen never has to ask again to know the
+/// request landed.
+class WithdrawalRequested {
+  const WithdrawalRequested({
+    required this.id,
+    required this.amountPiasters,
+    required this.destination,
+    required this.requestedAt,
+    required this.balancePiasters,
+  });
+
+  final String id;
+  final int amountPiasters;
+  final String destination;
+  final DateTime requestedAt;
+  final int balancePiasters;
+}
+
 /// Why a withdrawal request was refused, in the codes the screen turns into a
 /// line. [tooMuch] and [badNumber] are the server's own answers; [failed] is
 /// everything else (no session, no network, a server that did not answer).

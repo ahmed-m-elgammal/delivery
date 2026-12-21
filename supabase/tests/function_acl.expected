@@ -101,6 +101,7 @@ customer_balance_entry_guards()|public|EXECUTE
 customer_balance_my_withdrawals(integer)|authenticated|EXECUTE
 customer_balance_piasters(uuid)|service_role|EXECUTE
 customer_balance_statement(integer)|authenticated|EXECUTE
+customer_balance_withdrawal_cancelled_notice()|public|EXECUTE
 declare_wallet_payment(uuid,text,text)|authenticated|EXECUTE
 delete_my_account()|authenticated|EXECUTE
 derive_order_status(uuid)|public|EXECUTE

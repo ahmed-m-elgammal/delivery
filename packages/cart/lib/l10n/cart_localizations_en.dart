@@ -507,6 +507,23 @@ class CartLocalizationsEn extends CartLocalizations {
       'That checkout couldn\'t be sent. Place the order again.';
 
   @override
+  String get orderErrorBalanceShort => 'Your balance does not cover this order';
+
+  @override
+  String get orderErrorBalanceWaiting =>
+      'This order is waiting for a wallet payment';
+
+  @override
+  String get orderErrorAlreadySettled => 'This order has already been paid';
+
+  @override
+  String get orderErrorAlreadyCancelled => 'This order was cancelled';
+
+  @override
+  String get orderErrorBalanceUnavailable =>
+      'Paying from your balance is not available right now';
+
+  @override
   String get orderErrorPickupOneVendor =>
       'Pickup is one shop at a time. Your cart has more than one vendor.';
 

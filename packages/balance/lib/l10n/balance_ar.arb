@@ -29,5 +29,6 @@
   "entryAdminCredit": "اتضافت من ماركتك",
   "profileRowTitle": "رصيدي",
   "profileRowSubtitle": "{amount} تصرفها أو ترجعها",
-  "currencyLabel": "ج.م"
+  "currencyLabel": "ج.م",
+  "balanceStale": "يمكن ده مش محدث. اسحب لتحت لتحديثه."
 }

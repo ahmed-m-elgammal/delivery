@@ -277,6 +277,12 @@ abstract class BalanceLocalizations {
   /// In en, this message translates to:
   /// **'EGP'**
   String get currencyLabel;
+
+  /// No description provided for @balanceStale.
+  ///
+  /// In en, this message translates to:
+  /// **'This may be out of date. Pull down to refresh.'**
+  String get balanceStale;
 }
 
 class _BalanceLocalizationsDelegate

@@ -68,18 +68,18 @@ begin
     raise exception 'sign in to ask for your money' using errcode = '42501';
   end if;
   if coalesce(p_amount, 0) <= 0 then
-    raise exception 'a withdrawal has to be more than zero' using errcode = '22023';
+    raise exception 'withdrawal:not_an_amount' using errcode = 'P0001';
   end if;
   -- an Egyptian mobile number: 11 digits, 010/011/012/015. The money goes to a
   -- wallet, so a landline or a half-typed number is refused here rather than
   -- discovered by Ali at the transfer screen.
   if v_number is null or v_number !~ '^01[0125][0-9]{8}$' then
-    raise exception 'that is not a wallet number' using errcode = '22023';
+    raise exception 'withdrawal:not_a_wallet' using errcode = 'P0001';
   end if;
 
   v_balance := customer_balance_piasters(v_uid);
   if v_balance < p_amount then
-    raise exception 'the balance does not cover that' using errcode = '22023';
+    raise exception 'withdrawal:over_the_balance' using errcode = 'P0001';
   end if;
 
   insert into customer_balance_withdrawals
