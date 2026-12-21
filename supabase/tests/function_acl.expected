@@ -106,10 +106,13 @@ menu_ai_reserve(uuid,date,numeric,numeric)|authenticated|EXECUTE
 menu_ai_reserve(uuid,date,numeric,numeric)|public|EXECUTE
 menu_photo_key_ok(text)|public|EXECUTE
 menu_search_key(text)|public|EXECUTE
+method_collects_at_door(text)|authenticated|EXECUTE
+method_collects_at_door(text)|service_role|EXECUTE
 order_code_legacy(uuid)|public|EXECUTE
 order_estimate(uuid)|authenticated|EXECUTE
 order_items_find_variant(uuid,jsonb,bigint)|public|EXECUTE
 order_items_set_variant()|public|EXECUTE
+order_method_is_offerable()|public|EXECUTE
 order_part_outcome(uuid,text,text,text)|authenticated|EXECUTE
 order_parts_busy_guard()|public|EXECUTE
 order_parts_delivered(uuid)|public|EXECUTE
