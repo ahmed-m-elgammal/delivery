@@ -77,12 +77,12 @@ values
   ('fc256600-0000-4000-8000-000000000001', 't260', 'p1', 'incoming', '01027446123', 'VodafoneCash',
    'raw one', now(), now(),
    (select total_payable from orders where id = (select id from t251_order)),
-   '01010073990', '027097061350', 507, 'parsed');
+   '01010073990', '027097061360', 507, 'parsed');
 
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fc256000-0000-4000-8000-000000000001"}', false);
 select t_assert(
-  (submit_wallet_payment((select id from t251_order), '027097061350',
+  (submit_wallet_payment((select id from t251_order), '027097061360',
                          (select total_payable from orders where id = (select id from t251_order)))
    ->> 'status') = 'paid',
   'the code pays the order');
@@ -122,7 +122,7 @@ select t_assert(
 -- 2. the same payment tried again is the same payment, not a paid order
 select set_config('request.jwt.claims', '{"sub":"fc256000-0000-4000-8000-000000000001"}', false);
 select t_assert(
-  (submit_wallet_payment((select id from t251_order), '027097061350',
+  (submit_wallet_payment((select id from t251_order), '027097061360',
                          (select total_payable from orders where id = (select id from t251_order)))
    ->> 'status') = 'paid',
   'a second submit on a paid order answers paid, and is not refused as another method');
