@@ -76,6 +76,7 @@ export function WalletUsageSection({ state }: { state: AdminWalletsState }) {
       ) : null}
       {fullCallout}
 
+      <div className={styles.usageTable}>
       <Table plain label={t('admin.wallets.usage.title')}>
         <TableHead>
           <TableRow>
@@ -119,7 +120,52 @@ export function WalletUsageSection({ state }: { state: AdminWalletsState }) {
           ))}
         </TableBody>
       </Table>
+      </div>
 
+      {/* A phone gets one card per number instead of a table it would have to
+          scroll sideways: the state and the two limits are the whole point, and
+          a column off the edge is a figure nobody reads. */}
+      <ul className={styles.usageCards}>
+        {rows.map((row) => (
+          <li key={row.slot} className={styles.card}>
+            <div className={styles.cardTop}>
+              <span className={styles.cardSlot}>{t(`admin.wallets.usage.slot.${row.slot}`)}</span>
+              {row.wallet === null ? (
+                <span className={styles.cardNumber}>{t('admin.wallets.notSet')}</span>
+              ) : (
+                <bdi className={styles.cardNumber}>{row.wallet}</bdi>
+              )}
+              {row.usage === null ? null : (
+                <Pill tone={stateOf(row.usage) === 'accepting' ? 'success' : 'warning'} dot>
+                  {t(`admin.wallets.usage.state.${stateOf(row.usage)}`)}
+                </Pill>
+              )}
+            </div>
+            {row.usage === null ? (
+              <p className={styles.note}>{t('admin.wallets.usage.notSetHint')}</p>
+            ) : (
+              <dl className={styles.facts}>
+                <div>
+                  <dt>{t('admin.wallets.usage.col.today')}</dt>
+                  <dd>{against(row.usage.dayReceived, dayCap)}</dd>
+                </div>
+                <div>
+                  <dt>{t('admin.wallets.usage.col.leftToday')}</dt>
+                  <dd>{money(row.usage.dayRemaining)}</dd>
+                </div>
+                <div>
+                  <dt>{t('admin.wallets.usage.col.month')}</dt>
+                  <dd>{against(row.usage.monthReceived, monthCap)}</dd>
+                </div>
+                <div>
+                  <dt>{t('admin.wallets.usage.col.leftMonth')}</dt>
+                  <dd>{money(row.usage.monthRemaining)}</dd>
+                </div>
+              </dl>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
