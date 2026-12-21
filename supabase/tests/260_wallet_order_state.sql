@@ -74,7 +74,7 @@ insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, sender_id, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parsed_balance_piasters, parse_status)
 values
-  ('fc256600-0000-4000-8000-000000000001', 'dev', 'p1', 'incoming', '01027446123', 'VodafoneCash',
+  ('fc256600-0000-4000-8000-000000000001', 't260', 'p1', 'incoming', '01027446123', 'VodafoneCash',
    'raw one', now(), now(),
    (select total_payable from orders where id = (select id from t251_order)),
    '01010073990', '027097061350', 507, 'parsed');
