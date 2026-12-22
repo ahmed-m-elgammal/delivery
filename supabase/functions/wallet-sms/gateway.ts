@@ -31,6 +31,11 @@ export interface SmsRow {
   attempts: number;
   /** The SIM that took the money: 1 is the main wallet, 2 the overflow. */
   sim_number: number | null;
+  /**
+   * Which send this row is on (0278): 1 for the first, one more each time an
+   * admin tries it again. Null on a row written before the column existed.
+   */
+  send_attempt: number | null;
 }
 
 export interface SendRequest {
@@ -60,9 +65,17 @@ export function smsText(row: Pick<SmsRow, "order_code" | "amount_piasters">): st
     .replace("{code}", row.order_code ?? "");
 }
 
-/** The id we hand the gateway: one per row, stable across retries. */
-export function gatewayId(rowId: string): string {
-  return `wallet-${rowId.replace(/-/g, "").slice(0, 24)}`;
+/**
+ * The id we hand the gateway: one per row and attempt, stable across retries.
+ *
+ * The first send keeps the id it has always had. Every later attempt is its own
+ * message, because a retry that carries the first attempt's id is the same
+ * message to the gateway: it answers 409, nothing is sent, and the admin's "send
+ * again" tells the customer nothing (0278).
+ */
+export function gatewayId(rowId: string, attempt = 1): string {
+  const base = `wallet-${rowId.replace(/-/g, "").slice(0, 24)}`;
+  return attempt >= 2 ? `${base}-r${attempt}` : base;
 }
 
 /**
@@ -82,7 +95,7 @@ export function simSlot(simNumber: number | null): number {
 
 export function sendRequest(row: SmsRow): SendRequest {
   return {
-    id: gatewayId(row.id),
+    id: gatewayId(row.id, row.send_attempt ?? 1),
     phone: (row.phone ?? "").replace(/[^0-9+]/g, ""),
     text: smsText(row),
     simNumber: simSlot(row.sim_number),

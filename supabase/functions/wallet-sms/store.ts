@@ -27,7 +27,7 @@ export function restStore(url: string, serviceKey: string): Store {
     async row(id) {
       const res = await ok(
         await rest(
-          `wallet_payment_sms?id=eq.${id}&select=id,phone,order_code,amount_piasters,attempts,sim_number`,
+          `wallet_payment_sms?id=eq.${id}&select=id,phone,order_code,amount_piasters,attempts,sim_number,send_attempt`,
         ),
       );
       const rows = (await res.json()) as SmsRow[];

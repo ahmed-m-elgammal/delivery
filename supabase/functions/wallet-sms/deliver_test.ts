@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { deliver } from "./deliver.ts";
-import type { SendResult, SmsRow } from "./gateway.ts";
+import { gatewayId, type SendResult, type SmsRow } from "./gateway.ts";
 import type { Store } from "./store.ts";
 
 const row: SmsRow = {
@@ -10,15 +10,17 @@ const row: SmsRow = {
   amount_piasters: 500,
   attempts: 0,
   sim_number: 1,
+  send_attempt: 1,
 };
 
-function fake(claimed: boolean, sent: SendResult) {
-  const log = { finished: [] as string[], sends: 0 };
+function fake(claimed: boolean, sent: SendResult, which: SmsRow = row) {
+  const log = { finished: [] as string[], sends: 0, patch: {} as Record<string, unknown> };
   const store: Store = {
-    row: () => Promise.resolve(row),
+    row: () => Promise.resolve(which),
     claim: () => Promise.resolve(claimed),
-    finish: (_id, state) => {
+    finish: (_id, state, patch) => {
       log.finished.push(state);
+      log.patch = patch;
       return Promise.resolve();
     },
   };
@@ -52,4 +54,13 @@ Deno.test("a 409 is the same id already there, which is a send, not a failure", 
   const f = fake(true, { ok: false, status: 409, body: '{"message":"duplicate id"}' });
   assertEquals((await deliver(row.id, f.store, f.send)).result, "sent");
   assertEquals(f.log.finished, ["sent"]);
+});
+
+Deno.test("a retried text goes out as its own message, and the row keeps that id", async () => {
+  const retried: SmsRow = { ...row, send_attempt: 2 };
+  const f = fake(true, { ok: true, status: 202, body: "{}" }, retried);
+  assertEquals((await deliver(row.id, f.store, f.send)).result, "sent");
+  // the id stored on the row is the one the report will name
+  assertEquals(f.log.patch.gateway_message_id, gatewayId(row.id, 2));
+  assertEquals(f.log.patch.gateway_message_id === gatewayId(row.id, 1), false);
 });
