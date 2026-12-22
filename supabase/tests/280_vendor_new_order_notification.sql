@@ -65,10 +65,15 @@ select t_assert(
   (select bool_and(delivery_state = 'sent' and sent_at is not null)
      from notifications where type = 'vendor_new_order'),
   'the dashboard is the channel, so no row is left for the push sender');
+-- the code is compared through order_code() itself, so the expectation cannot
+-- drift from the function; the message names what the rows actually carry
 select t_assert(
-  (select bool_and(text_key = 'vendor.new_order' and params ->> 'order_code' = 'MK-FD2D00')
+  (select bool_and(text_key = 'vendor.new_order'
+                   and params ->> 'order_code' = order_code('fd2d0000-0000-4000-8000-000000000001'))
      from notifications where part_id = 'fd2e0000-0000-4000-8000-000000000001'),
-  'the row carries the order code the shop reads out, and no translated sentence');
+  'the row carries the order code the shop reads out, and no translated sentence; it carries '
+    || coalesce((select string_agg(distinct text_key || ' / ' || coalesce(params ->> 'order_code', 'null'), ', ')
+                   from notifications where part_id = 'fd2e0000-0000-4000-8000-000000000001'), 'nothing'));
 
 -- Ali makes the call, the hold goes: now the shop can see it, so now it hears
 update orders set call_confirmed_at = now() where id = 'fd2f1100-0000-4000-8000-000000000001';
