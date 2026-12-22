@@ -193,6 +193,17 @@ test('a text with no report says it is not confirmed, rather than delivered or f
   assert.match(view({ sends: [unconfirmed] }, 'ar'), /اتبعتت ومش متأكدين/);
 });
 
+test('a text that was tried again reads queued, not the failure it replaced', () => {
+  // the retry clears the delivery state (0278), so the row is back in the
+  // outbox: queued, with nothing to press until a report says otherwise
+  const retried = { ...send, state: 'pending', deliveryState: 'queued' as const, deliveredAt: null };
+  const text = view({ sends: [retried] });
+  assert.match(text, /Queued/);
+  assert.doesNotMatch(text, /Not delivered/);
+  assert.doesNotMatch(text, /Send again/);
+  assert.match(view({ sends: [retried] }, 'ar'), /في الطابور/);
+});
+
 test('nothing to send draws no section at all', () => {
   assert.doesNotMatch(view({ sends: [] }), /Confirmation texts/);
 });
