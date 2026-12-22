@@ -225,4 +225,5 @@ wallet_order_settled(uuid)|authenticated|EXECUTE
 wallet_order_settled(uuid)|service_role|EXECUTE
 wallet_pending_piasters()|authenticated|EXECUTE
 wallet_pending_piasters()|service_role|EXECUTE
+wallet_sms_event_marks_sms()|public|EXECUTE
 wallet_ussd_string(bigint)|authenticated|EXECUTE
