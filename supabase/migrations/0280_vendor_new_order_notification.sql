@@ -118,7 +118,7 @@ begin
   select coalesce(jsonb_agg(recent.item order by recent.created_at desc, recent.id desc), '[]'::jsonb)
     into v_items
     from (
-      select n.created_at,
+      select n.created_at, n.id,
              jsonb_build_object(
                'id', n.id,
                'part_id', n.part_id,
