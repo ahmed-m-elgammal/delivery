@@ -1,25 +1,19 @@
-// The plain-language layer for the vendor's earnings screen: one sentence for
-// what the vendor is owed and why, and a plain line for each section. Pure
-// functions, so the wording rules are tested without a browser.
+// The one line under the vendor's number. A shopkeeper opens this screen to
+// know one thing, so the line answers it and nothing else: when the money
+// comes. A below-zero account is the one case where the number is not money he
+// is getting, and it says so instead of promising a payout.
 import type { AccountTotals } from '../domain/payouts.ts';
 
 export type Plain = { key: string; vars: Record<string, string | number> };
 
 export type PlainFormat = { money: (piasters: number) => string };
 
-/** What the vendor is owed right now. The parts are named in the breakdown under
- *  it, each with its own signed figure, so this sentence never has to carry a
- *  sum the reader would have to trust. */
-export function payoutsLead(totals: AccountTotals, f: PlainFormat): Plain {
-  // below zero is not "owed to you -50": it is an account that needs a person
+export function heroLine(totals: AccountTotals, f: PlainFormat): Plain {
   if (totals.balancePiasters < 0) {
     return {
-      key: 'vendor.plain.payouts.leadBelowZero',
+      key: 'vendor.plain.payouts.belowZero',
       vars: { amount: f.money(Math.abs(totals.balancePiasters)) },
     };
   }
-  if (totals.balancePiasters === 0 && totals.foodPiasters === 0 && totals.refusalPiasters === 0) {
-    return { key: 'vendor.plain.payouts.leadZero', vars: {} };
-  }
-  return { key: 'vendor.plain.payouts.lead', vars: { balance: f.money(totals.balancePiasters) } };
+  return { key: 'vendor.plain.payouts.payday', vars: {} };
 }
