@@ -43,6 +43,8 @@ export interface SendRequest {
   phone: string;
   text: string;
   simNumber: number;
+  /** Which send of this row it is (0278): the write-back is conditional on it. */
+  attempt: number;
 }
 
 export interface SendResult {
@@ -94,11 +96,13 @@ export function simSlot(simNumber: number | null): number {
 }
 
 export function sendRequest(row: SmsRow): SendRequest {
+  const attempt = row.send_attempt ?? 1;
   return {
-    id: gatewayId(row.id, row.send_attempt ?? 1),
+    id: gatewayId(row.id, attempt),
     phone: (row.phone ?? "").replace(/[^0-9+]/g, ""),
     text: smsText(row),
     simNumber: simSlot(row.sim_number),
+    attempt,
   };
 }
 

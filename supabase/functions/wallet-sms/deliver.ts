@@ -28,20 +28,30 @@ export async function deliver(id: string, store: Store, send: Sender): Promise<O
   const request = sendRequest(row);
   const res = await send(row);
   if (res.ok || res.status === 409) {
-    await store.finish(id, "sent", {
-      sent_at: new Date().toISOString(),
+    await store.finish(
+      id,
+      "sent",
+      {
+        sent_at: new Date().toISOString(),
+        body: request.text,
+        gateway_message_id: request.id,
+        gateway_state: String(res.status),
+        last_error: null,
+      },
+      request.attempt,
+    );
+    return { result: "sent" };
+  }
+  await store.finish(
+    id,
+    "failed",
+    {
       body: request.text,
       gateway_message_id: request.id,
       gateway_state: String(res.status),
-      last_error: null,
-    });
-    return { result: "sent" };
-  }
-  await store.finish(id, "failed", {
-    body: request.text,
-    gateway_message_id: request.id,
-    gateway_state: String(res.status),
-    last_error: res.body.slice(0, 300),
-  });
+      last_error: res.body.slice(0, 300),
+    },
+    request.attempt,
+  );
   return { result: "failed" };
 }

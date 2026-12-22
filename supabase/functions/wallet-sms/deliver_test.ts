@@ -14,13 +14,19 @@ const row: SmsRow = {
 };
 
 function fake(claimed: boolean, sent: SendResult, which: SmsRow = row) {
-  const log = { finished: [] as string[], sends: 0, patch: {} as Record<string, unknown> };
+  const log = {
+    finished: [] as string[],
+    sends: 0,
+    patch: {} as Record<string, unknown>,
+    attempt: 0,
+  };
   const store: Store = {
     row: () => Promise.resolve(which),
     claim: () => Promise.resolve(claimed),
-    finish: (_id, state, patch) => {
+    finish: (_id, state, patch, attempt) => {
       log.finished.push(state);
       log.patch = patch;
+      log.attempt = attempt;
       return Promise.resolve();
     },
   };
@@ -63,4 +69,6 @@ Deno.test("a retried text goes out as its own message, and the row keeps that id
   // the id stored on the row is the one the report will name
   assertEquals(f.log.patch.gateway_message_id, gatewayId(row.id, 2));
   assertEquals(f.log.patch.gateway_message_id === gatewayId(row.id, 1), false);
+  // and the write-back names the attempt it answered, so a late one writes nothing
+  assertEquals(f.log.attempt, 2);
 });
