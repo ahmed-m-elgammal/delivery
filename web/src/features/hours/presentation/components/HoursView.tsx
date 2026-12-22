@@ -35,11 +35,6 @@ export function HoursView() {
 
   return (
     <div className={styles.page}>
-      {/* the screen title lives in the top bar, like the orders board */}
-      <header className={styles.header}>
-        <p className={styles.subtitle}>{t('hours.subtitle')}</p>
-      </header>
-
       {branch.error ? (
         <p className={styles.error} role="alert">
           {t(`hours.error.${branch.error}`)}

@@ -92,7 +92,7 @@ test('an older page is appended, the newest totals stay', () => {
 test('the demo week carries no note, so the Arabic screen has no English in it', async () => {
   // a note is the admin's own words: the demo keeps them empty so the screen
   // shows the translated fallback in both languages
-  const page = await demoPayoutsRepository.read();
+  const page = await demoPayoutsRepository.read('v1', null);
   assert.deepEqual(page.adjustments.map((adjustment) => adjustment.note), ['']);
 });
 

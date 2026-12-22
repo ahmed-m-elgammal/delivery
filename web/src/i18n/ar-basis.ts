@@ -2,6 +2,6 @@
 // part; the admin card shows the whole order, delivery fee included. Same order,
 // two different numbers, so each figure says its basis.
 export const arBasis = {
-  'order.totalBasis': 'حقك في الطلب، من غير التوصيل.',
+  'order.totalBasis': 'حقك في الطلب.',
   'admin.orders.totalBasis': 'الطلب كله، مع التوصيل.',
 };

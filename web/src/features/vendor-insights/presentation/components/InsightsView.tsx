@@ -6,7 +6,6 @@ import { LinkButton } from '@/components/ui/LinkButton';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { formatCount, formatDecimal } from '@/lib/format';
 import { useI18n } from '@/i18n';
-import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { INSIGHTS_PERIODS, barPercent, itemName, type Bucket } from '../../domain/insights';
 import type { InsightsState } from '../useInsights';
 import styles from './insights.module.css';
@@ -51,7 +50,6 @@ export function InsightsView({ state }: { state: InsightsState }) {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.subtitle}>{t('insights.subtitle')}</p>
         <div className={styles.filters} role="group" aria-label={t('insights.periodLabel')}>
           {INSIGHTS_PERIODS.map((period) => (
             <button
@@ -86,14 +84,14 @@ export function InsightsView({ state }: { state: InsightsState }) {
               <PriceLabel piasters={insights.salesPiasters} />
             </Stat>
             <Stat label={t('insights.orders')}>{formatCount(insights.orders, locale)}</Stat>
-            <Stat label={t('insights.basket')} hint={t('insights.basketHint')}>
+            <Stat label={t('insights.basket')}>
               <PriceLabel piasters={insights.avgBasketPiasters} />
             </Stat>
             <Stat
               label={t('insights.rejectRate')}
               hint={t('insights.countOf', {
-                count: countNoun(t, locale, insights.rejected, 'order'),
-                total: countNoun(t, locale, insights.received, 'order'),
+                count: formatCount(insights.rejected, locale),
+                total: formatCount(insights.received, locale),
               })}
             >
               {percent(insights.rejectRate)}
@@ -101,8 +99,8 @@ export function InsightsView({ state }: { state: InsightsState }) {
             <Stat
               label={t('insights.cancelRate')}
               hint={t('insights.countOf', {
-                count: countNoun(t, locale, insights.cancelled, 'order'),
-                total: countNoun(t, locale, insights.received, 'order'),
+                count: formatCount(insights.cancelled, locale),
+                total: formatCount(insights.received, locale),
               })}
             >
               {percent(insights.cancelRate)}

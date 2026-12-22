@@ -1,39 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import { InsightCard, InsightLead } from '@/components/insight/Insight';
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { IconAlert, IconRefresh } from '@/components/ui/icons';
 import { useBranchStatus } from '@/features/hours/presentation/BranchStatusProvider';
 import { useI18n } from '@/i18n';
-import { formatCount } from '@/lib/format';
 import type { OrderStatus } from '../../domain/types';
 import { BoardColumn } from './BoardColumn';
 import { RefusedSection } from './RefusedSection';
 import { StatTiles } from './StatTiles';
-import { vendorBoardLead } from '../plain-vendor-board';
-import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import type { OrdersBoardState } from '../useOrdersBoard';
 import styles from './orders.module.css';
 
-const COLUMNS: Array<{ status: OrderStatus; titleKey: string; emptyKey: string; plainKey: string }> = [
-  { status: 'new', titleKey: 'board.columnNew', emptyKey: 'board.emptyNew', plainKey: 'vendor.plain.board.column.new' },
-  {
-    status: 'preparing',
-    titleKey: 'board.columnPreparing',
-    emptyKey: 'board.emptyPreparing',
-    plainKey: 'vendor.plain.board.column.preparing',
-  },
-  {
-    status: 'ready',
-    titleKey: 'board.columnReady',
-    emptyKey: 'board.emptyReady',
-    plainKey: 'vendor.plain.board.column.ready',
-  },
+const COLUMNS: Array<{ status: OrderStatus; titleKey: string; emptyKey: string }> = [
+  { status: 'new', titleKey: 'board.columnNew', emptyKey: 'board.emptyNew' },
+  { status: 'preparing', titleKey: 'board.columnPreparing', emptyKey: 'board.emptyPreparing' },
+  { status: 'ready', titleKey: 'board.columnReady', emptyKey: 'board.emptyReady' },
   // only a vendor that delivers with its own riders ever fills this one, so it
   // appears when the first part goes out and leaves when the last one lands
-  { status: 'out', titleKey: 'board.columnOut', emptyKey: 'board.emptyOut', plainKey: 'vendor.plain.board.column.out' },
+  { status: 'out', titleKey: 'board.columnOut', emptyKey: 'board.emptyOut' },
 ];
 
 interface OrdersBoardViewProps {
@@ -70,36 +56,20 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
     );
   }
 
-  const bannerLead = vendorBoardLead(
-    { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
-    {
-      count: (value) => formatCount(value, locale),
-      countNoun: (value, noun) => countNoun(t, locale, value, noun),
-    },
-  );
-
   return (
     <div className={styles.page}>
-      <p className={styles.subtitle}>{t('board.subtitle')}</p>
-
       {state.stale ? <AppStaleBanner /> : null}
 
-      <InsightCard title={t('vendor.plain.board.summaryTitle')}>
-        {/* the pause is the most important fact about this queue, so it opens
-            the block that is read first, before the counts it explains */}
-        {paused ? (
-          <p className={styles.pausedHead} role="status">
-            <IconAlert size="sm" />
-            {/* the pill carries the clock, and this block is the more prominent
-                of the two, so it carries it too: an operator reading why nothing
-                is coming in needs to know when orders come back */}
-            <span>
-              {pausedUntilClock ? t('topbar.pauseUntil', { time: pausedUntilClock }) : t('vendor.pausedNotice')}
-            </span>
-          </p>
-        ) : null}
-        <InsightLead lead={t(bannerLead.key, bannerLead.vars)} means={t('vendor.plain.board.means')} />
-      </InsightCard>
+      {/* the pause is the most important fact about this queue: it says why
+          nothing is coming in, and when orders come back */}
+      {paused ? (
+        <p className={styles.pausedHead} role="status">
+          <IconAlert size="sm" />
+          <span>
+            {pausedUntilClock ? t('topbar.pauseUntil', { time: pausedUntilClock }) : t('vendor.pausedNotice')}
+          </span>
+        </p>
+      ) : null}
 
       <StatTiles
         counts={{
@@ -133,7 +103,6 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
             key={column.status}
             titleKey={column.titleKey}
             emptyKey={column.emptyKey}
-            plainKey={column.plainKey}
             orders={byStatus[column.status]}
             pending={pending}
             prepDefaultMinutes={prepDefaultMinutes}
@@ -156,7 +125,6 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
         </p>
       ) : null}
 
-      <p className={styles.footerNote}>{t('footer.note')}</p>
     </div>
   );
 }

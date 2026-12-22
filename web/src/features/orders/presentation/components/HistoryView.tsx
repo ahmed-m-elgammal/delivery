@@ -80,8 +80,6 @@ export function HistoryView({ state }: { state: OrderHistoryState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.subtitle}>{t('history.subtitle')}</p>
-
       {state.stale ? <AppStaleBanner /> : null}
 
       <div className={styles.dayBar}>
@@ -165,9 +163,6 @@ export function HistoryView({ state }: { state: OrderHistoryState }) {
         </>
       ) : null}
 
-      <p className={styles.footNote}>
-        {t('history.dayNote', { day: formatDate(today, locale) })}
-      </p>
     </div>
   );
 }

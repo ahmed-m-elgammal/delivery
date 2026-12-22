@@ -44,7 +44,7 @@ export const en: Record<string, string> = {
   'header.busy': 'Busy',
   'header.soundOff': 'Enable sound',
   'header.soundOn': 'Sound on',
-  'header.soundHintOff': 'Browsers need one tap before the alert can ring',
+  'header.soundHintOff': 'Tap to let the alert ring',
   'header.soundHintOn': 'Rings when a new order arrives',
 
   'stats.new': 'New',
@@ -53,7 +53,6 @@ export const en: Record<string, string> = {
   'stats.todaySales': 'Booked today',
 
   'board.title': 'Live orders',
-  'board.subtitle': 'New orders show up here the second they arrive.',
   'board.columnNew': 'New',
   'board.columnPreparing': 'Preparing',
   'board.columnReady': 'Ready',
@@ -103,8 +102,6 @@ export const en: Record<string, string> = {
   'order.overdueChip': 'Late',
   'order.riderNoPhone': 'No phone number on file for this rider.',
   'order.actionFailed': 'That did not go through. Try again.',
-  'footer.note':
-    'Accept or reject an order, mark it ready, and pause new orders with Busy. Menu changes need Marketak approval.',
   'login.title': 'Vendor sign-in',
   'login.subtitle': 'Sign in with your store account on Marketak.',
   'login.brandTitle': 'Vendor dashboard',

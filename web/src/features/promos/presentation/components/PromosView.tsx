@@ -72,7 +72,6 @@ export function PromosView({ state }: { state: PromosState }) {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.subtitle}>{t('promo.subtitle')}</p>
         <p className={styles.detail}>{t('promo.approvalNote')}</p>
         {state.failure && !state.draft ? (
           <p className={styles.failure} role="status">

@@ -53,7 +53,6 @@ export const ar: Record<string, string> = {
   'stats.todaySales': 'محجوز النهارده',
 
   'board.title': 'الطلبات الحية',
-  'board.subtitle': 'الطلبات الجديدة بتوصل هنا أول ما تيجي.',
   'board.columnNew': 'جديد',
   'board.columnPreparing': 'بيتجهز',
   'board.columnOut': 'في الطريق',
@@ -103,8 +102,6 @@ export const ar: Record<string, string> = {
   'order.overdueChip': 'اتأخر',
   'order.riderNoPhone': 'مفيش رقم تليفون متسجل للطيار ده.',
   'order.actionFailed': 'العملية مامشيتش. جرّب تاني.',
-  'footer.note':
-    'من هنا تقبل الطلب أو ترفضه، وتعلّمه جاهز، وتوقف الطلبات الجديدة بمفتاح مشغول. تعديلات القائمة بتحتاج موافقة ماركتك.',
   'login.title': 'دخول التاجر',
   'login.subtitle': 'ادخل بحساب متجرك في ماركتك.',
   'login.brandTitle': 'لوحة التاجر',
