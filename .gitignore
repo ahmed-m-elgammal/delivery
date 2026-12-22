@@ -35,3 +35,6 @@ __pycache__/
 # local map extract for development (tools/map/extract.sh)
 /web/public/map/*.pmtiles
 /web/public/map/maplibre-gl-worker.mjs
+
+# the local SQL test engine (tools/run_db_tests.sh installs it on first run)
+tools/.db_local/
