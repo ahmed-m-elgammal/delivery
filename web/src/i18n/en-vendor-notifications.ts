@@ -2,7 +2,10 @@
 // pointed: only what the shop has to act on.
 export const enVendorNotifications: Record<string, string> = {
   'notif.bell': 'Orders that came in',
-  'notif.bellUnread': '{count} orders came in. Open the list.',
+  'notif.bellUnread.one': '{count} order came in. Open the list.',
+  'notif.bellUnread.two': '{count} orders came in. Open the list.',
+  'notif.bellUnread.few': '{count} orders came in. Open the list.',
+  'notif.bellUnread.many': '{count} orders came in. Open the list.',
   'notif.title': 'Orders that came in',
   'notif.lead': 'An order stays here until you have seen it, even if nobody was at the screen.',
   'notif.emptyTitle': 'No orders yet',

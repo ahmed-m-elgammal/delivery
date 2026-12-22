@@ -5,7 +5,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { IconButton } from '@/components/ui/IconButton';
 import { IconBell } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
-import { formatCount } from '@/lib/format';
+import { formatCount, formatPlural } from '@/lib/format';
 import type { VendorNotificationsState } from '../useVendorNotifications';
 import { NotificationList } from './NotificationList';
 import styles from './notifications.module.css';
@@ -30,7 +30,16 @@ export function NotificationBell({ state }: { state: VendorNotificationsState })
   }, [open, unseenKey, markSeen]);
 
   const count = formatCount(feed.unread, locale);
-  const label = feed.unread > 0 ? t('notif.bellUnread', { count }) : t('notif.bell');
+  // the count in front of a word needs its Arabic family, not a bare number
+  const label =
+    feed.unread > 0
+      ? formatPlural(feed.unread, locale, t, {
+          one: 'notif.bellUnread.one',
+          two: 'notif.bellUnread.two',
+          few: 'notif.bellUnread.few',
+          many: 'notif.bellUnread.many',
+        })
+      : t('notif.bell');
 
   return (
     <>
