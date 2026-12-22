@@ -13,7 +13,17 @@ do $stub$ begin
   if not exists (
     select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'auth' and p.proname = 'uid') then
-    create function auth.uid() returns uuid language sql stable as 'select null::uuid';
+    create function auth.uid() returns uuid language sql stable as $uid$
+    -- the body the managed project's built-in has: the caller's id from the
+    -- claims the session presents. It used to be null here, which meant a
+    -- scratch database answered "no caller" for every claim a script set -
+    -- invisible while the suite ran each file in its own session and 008's
+    -- replacement of this function survived into the steps after it, and
+    -- fatal the moment the suite rolled back the way the project does.
+    select coalesce(
+      nullif(current_setting('request.jwt.claim.sub', true), ''),
+      nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid
+  $uid$;
   end if;
 end $stub$;
 do $stub$ begin
