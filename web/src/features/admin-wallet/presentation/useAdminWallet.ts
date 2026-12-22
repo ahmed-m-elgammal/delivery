@@ -6,7 +6,7 @@ import { createWalletRepository, LEDGER_PAGE } from '../data/supabase-wallet-rep
 import { refusalOf } from '../domain/wallet';
 import type {
   CheckoutCap,
-  FailedSend,
+  ConfirmationText,
   InboundMessage,
   OrderMatch,
   WalletFailure,
@@ -48,8 +48,8 @@ export interface AdminWalletState {
   closeDismiss: () => void;
   dismiss: (reason: string) => Promise<boolean>;
   restore: (messageId: string) => Promise<boolean>;
-  /** the confirmation texts that gave up, and the way to try one again */
-  sends: FailedSend[];
+  /** every confirmation text and what its delivery report said, newest first */
+  sends: ConfirmationText[];
   sendsFailed: boolean;
   retrySend: (id: string) => Promise<boolean>;
 }
@@ -66,7 +66,7 @@ export function useAdminWallet(): AdminWalletState {
   const [cap, setCap] = useState<CheckoutCap | null>(null);
   const [capFailed, setCapFailed] = useState(false);
   const [matches, setMatches] = useState<OrderMatch[]>([]);
-  const [sends, setSends] = useState<FailedSend[]>([]);
+  const [sends, setSends] = useState<ConfirmationText[]>([]);
   const [sendsFailed, setSendsFailed] = useState(false);
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
   const [failure, setFailure] = useState<WalletFailure | null>(null);
@@ -89,7 +89,7 @@ export function useAdminWallet(): AdminWalletState {
       const [page, limits, failed] = await Promise.all([
         repository.list(which, 0),
         repository.cap(),
-        repository.failedSends().catch(() => null),
+        repository.confirmationTexts().catch(() => null),
       ]);
       setRows(page.rows);
       setTotal(page.total);
@@ -254,7 +254,7 @@ export function useAdminWallet(): AdminWalletState {
     try {
       const repository = createWalletRepository(requireClient());
       await repository.retrySend(id);
-      setSends(await repository.failedSends());
+      setSends(await repository.confirmationTexts());
       setSendsFailed(false);
       return true;
     } catch (error) {

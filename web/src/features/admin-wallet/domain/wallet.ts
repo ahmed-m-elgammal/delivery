@@ -90,36 +90,6 @@ export function parseLedgerPage(data: unknown): LedgerPage {
   return { rows, total: total === null ? rows.length : Math.max(total, rows.length) };
 }
 
-/** One confirmation SMS that gave up, from wallet_payment_sms (0244). */
-export interface FailedSend {
-  id: string;
-  orderCode: string | null;
-  phone: string | null;
-  amountPiasters: number | null;
-  attempts: number;
-  lastError: string | null;
-  createdAt: string | null;
-}
-
-export function parseSends(data: unknown): FailedSend[] {
-  const list = Array.isArray(data) ? data : [];
-  const out: FailedSend[] = [];
-  for (const item of list) {
-    const r = item as Record<string, unknown> | null;
-    if (!r || typeof r.id !== 'string') continue;
-    out.push({
-      id: r.id,
-      orderCode: str(r.order_code),
-      phone: str(r.phone),
-      amountPiasters: num(r.amount_piasters),
-      attempts: num(r.attempts) ?? 0,
-      lastError: str(r.last_error),
-      createdAt: str(r.created_at),
-    });
-  }
-  return out;
-}
-
 /** One wallet's running totals, from wallet_cap_status (0246). */
 export interface WalletCap {
   wallet: string | null;
@@ -181,6 +151,15 @@ export type WalletFailureFrom =
   | 'retry'
   | 'sent'
   | 'cancel';
+
+// The confirmation texts and their delivery reports live in wallet-sends.ts and
+// are re-exported here, so every screen keeps importing one module.
+export {
+  parseConfirmationTexts,
+  type ConfirmationText,
+  type DeliveryReport,
+  type DeliveryState,
+} from './wallet-sends.ts';
 
 // The refusal vocabulary lives in wallet-refusals.ts and is re-exported here, so
 // every screen keeps importing one module.

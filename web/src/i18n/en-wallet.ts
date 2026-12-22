@@ -95,9 +95,16 @@ export const enWallet: Record<string, string> = {
     'In pounds, and it has to be the order total: the server refuses to settle an order for any other amount.',
   'admin.wallet.dismiss.reversible':
     'The customer is not told. If this was their payment, the money is in the wallet and no order has it.',
-  'admin.wallet.sends.title': 'Confirmations that did not send',
+  'admin.wallet.sends.title': 'Confirmation texts',
   'admin.wallet.sends.hint':
-    'The customer paid and their confirmation text did not go out. Send it again, or tell them yourself.',
+    'Every confirmation text the phone was asked to send, and what its delivery report said. A text with no report is not delivered: it is sent and unconfirmed, so send it again or tell the customer yourself.',
+  'admin.wallet.sends.col.delivery': 'Delivery',
+  'admin.wallet.sends.delivery.queued': 'Queued',
+  'admin.wallet.sends.delivery.sent': 'Sent',
+  'admin.wallet.sends.delivery.delivered': 'Delivered',
+  'admin.wallet.sends.delivery.failed': 'Not delivered',
+  'admin.wallet.sends.delivery.cancelled': 'Cancelled',
+  'admin.wallet.sends.delivery.unconfirmed': 'Sent, not confirmed',
   'admin.wallet.sends.phone': 'Phone',
   'admin.wallet.sends.attempts': 'Tries',
   'admin.wallet.sends.error': 'What happened',

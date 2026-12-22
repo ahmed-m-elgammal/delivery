@@ -92,8 +92,16 @@ export const arWallet: Record<string, string> = {
     'بالجنيه، ولازم يساوي إجمالي الطلب: السيرفر بيرفض يقفل الطلب بأي مبلغ تاني.',
   'admin.wallet.dismiss.reversible':
     'العميل مش هيتبلغ. لو دي كانت دفعته، الفلوس في المحفظة ومفيش طلب واخدها.',
-  'admin.wallet.sends.title': 'تأكيدات مبعتتش',
-  'admin.wallet.sends.hint': 'العميل دفع ورسالة التأكيد مبعتتش. ابعتاها تاني، أو كلّمه بنفسك.',
+  'admin.wallet.sends.title': 'رسايل التأكيد',
+  'admin.wallet.sends.hint':
+    'كل رسالة تأكيد اتطلب من الموبايل يبعتها، ووصل عنها إيه. اللي مفيش عنها تقرير مش متسلّمة: اتبعتت ولسه مش متأكدين، فابعتاها تاني أو كلّم العميل بنفسك.',
+  'admin.wallet.sends.col.delivery': 'التسليم',
+  'admin.wallet.sends.delivery.queued': 'في الطابور',
+  'admin.wallet.sends.delivery.sent': 'اتبعتت',
+  'admin.wallet.sends.delivery.delivered': 'وصلت',
+  'admin.wallet.sends.delivery.failed': 'متوصلتش',
+  'admin.wallet.sends.delivery.cancelled': 'اتلغت',
+  'admin.wallet.sends.delivery.unconfirmed': 'اتبعتت ومش متأكدين',
   'admin.wallet.sends.phone': 'التليفون',
   'admin.wallet.sends.attempts': 'المحاولات',
   'admin.wallet.sends.error': 'إيه اللي حصل',

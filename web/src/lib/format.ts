@@ -74,6 +74,21 @@ export function formatClock(isoTimestamp: string, locale: Locale): string {
   return `${toLocaleDigits(`${hours12}:${minutes}`, locale)} ${suffix}`;
 }
 
+/**
+ * A moment as a person reads it: the clock when it was today, and the day before
+ * it when it was not. A bare clock on something from two days ago reads as if it
+ * just happened, which on a delivery report is the one thing the row must not
+ * say.
+ */
+export function formatDayAndClock(iso: string, locale: Locale, now: Date = new Date()): string {
+  const day = localDay(iso);
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate(),
+  ).padStart(2, '0')}`;
+  const clock = formatClock(iso, locale);
+  return day === today ? clock : `${formatDayInWords(day, locale)} ${clock}`;
+}
+
 /** "assigned 3 min ago" style minute gaps. */
 export function minutesSince(isoTimestamp: string, nowMs: number): number {
   return Math.max(0, Math.round((nowMs - new Date(isoTimestamp).getTime()) / 60000));

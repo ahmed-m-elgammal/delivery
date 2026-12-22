@@ -1,14 +1,22 @@
 'use client';
 
-// A confirmation that gave up (0244). The table has no screen, so the first
-// sign of trouble is the customer on WhatsApp asking where their "paid" text
-// is. This lists the ones that gave up after three attempts and lets an admin
-// put one back in the outbox (finding 4).
+// The confirmation texts the phone was asked to send (0244), and what their
+// delivery reports said. The table has no screen of its own, so the first sign
+// of trouble used to be the customer on WhatsApp asking where their "paid" text
+// is - and a text the gateway accepted but the phone never sent looked exactly
+// like one that went out.
+//
+// So each row says where it stands: queued, sent, delivered, failed or
+// cancelled. Delivered stays quiet - it is the ordinary case and it should not
+// compete with anything. A text that did not arrive turns the error colour and
+// says the word, so it is visible without opening it. And a text with no report
+// says so: it is not delivered, it is sent and unconfirmed, which is the truth
+// the data supports.
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@/components/ui/Table';
 import { useI18n } from '@/i18n';
-import { formatClock, formatMoney } from '@/lib/format';
+import { formatClock, formatDayAndClock, formatMoney } from '@/lib/format';
 import type { AdminWalletState } from '../useAdminWallet';
 import styles from './wallet.module.css';
 
@@ -35,6 +43,7 @@ export function WalletSendsSection({ state }: { state: AdminWalletState }) {
             <TableHeaderCell>{t('admin.wallet.col.order')}</TableHeaderCell>
             <TableHeaderCell>{t('admin.wallet.sends.phone')}</TableHeaderCell>
             <TableHeaderCell>{t('admin.wallet.col.amount')}</TableHeaderCell>
+            <TableHeaderCell>{t('admin.wallet.sends.col.delivery')}</TableHeaderCell>
             <TableHeaderCell>{t('admin.wallet.sends.attempts')}</TableHeaderCell>
             <TableHeaderCell>{t('admin.wallet.sends.error')}</TableHeaderCell>
             <TableHeaderCell>{t('admin.wallet.col.received')}</TableHeaderCell>
@@ -51,6 +60,16 @@ export function WalletSendsSection({ state }: { state: AdminWalletState }) {
                   ? t('admin.wallet.none')
                   : formatMoney(send.amountPiasters, locale, t('common.egp'))}
               </TableCell>
+              <TableCell>
+                <span className={send.deliveryState === 'failed' ? styles.late : styles.payerName}>
+                  {t(`admin.wallet.sends.delivery.${send.deliveryState}`)}
+                </span>
+                {send.deliveredAt === null ? null : (
+                  <span className={styles.payerName}>
+                    {formatDayAndClock(send.deliveredAt, locale)}
+                  </span>
+                )}
+              </TableCell>
               <TableCell numeric>{send.attempts}</TableCell>
               <TableCell>
                 <span className={styles.note}>{send.lastError ?? t('admin.wallet.none')}</span>
@@ -59,13 +78,19 @@ export function WalletSendsSection({ state }: { state: AdminWalletState }) {
                 {send.createdAt === null ? t('admin.wallet.none') : formatClock(send.createdAt, locale)}
               </TableCell>
               <TableCell>
-                <Button
-                  variant="secondary"
-                  disabled={state.busy}
-                  onClick={() => void state.retrySend(send.id)}
-                >
-                  {t('admin.wallet.sends.retry')}
-                </Button>
+                {/* only a text that gave up can be put back: a delivered one is
+                    not a task, and neither is one still on its way */}
+                {send.deliveryState === 'failed' ? (
+                  <Button
+                    variant="secondary"
+                    disabled={state.busy}
+                    onClick={() => void state.retrySend(send.id)}
+                  >
+                    {t('admin.wallet.sends.retry')}
+                  </Button>
+                ) : (
+                  <span className={styles.payerName}>{t('admin.wallet.none')}</span>
+                )}
               </TableCell>
             </TableRow>
           ))}

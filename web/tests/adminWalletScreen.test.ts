@@ -12,13 +12,27 @@ const { createElement } = await import('react');
 const { WalletView } = await import(
   '../src/features/admin-wallet/presentation/components/WalletView.tsx'
 );
-const { parseLedgerPage, parseSends, walletFailureFor, walletRefusalFor } = await import(
+const { parseLedgerPage, parseConfirmationTexts, walletFailureFor, walletRefusalFor } = await import(
   '../src/features/admin-wallet/domain/wallet.ts'
 );
 const { arWallet } = await import('../src/i18n/ar-wallet.ts');
 const { enWallet } = await import('../src/i18n/en-wallet.ts');
 
 const at = '2026-12-21T13:34:10+02:00';
+
+/** One confirmation text that gave up, for the section that lists them. */
+const send = {
+  id: 's1',
+  orderCode: 'MK-000123',
+  phone: '01000025102',
+  amountPiasters: 750,
+  attempts: 3,
+  lastError: 'the gateway answered 500',
+  createdAt: at,
+  state: 'failed',
+  deliveryState: 'failed' as const,
+  deliveredAt: null,
+};
 
 function message(over: Record<string, unknown> = {}) {
   return {
@@ -147,24 +161,40 @@ test('a message the parser could not read asks what the transfer was for', () =>
 });
 
 test('a confirmation that gave up is on the screen with a way to send it again', () => {
-  const send = {
-    id: 's1',
-    orderCode: 'MK-000123',
-    phone: '01000025102',
-    amountPiasters: 750,
-    attempts: 3,
-    lastError: 'the gateway answered 500',
-    createdAt: at,
-  };
   const text = view({ sends: [send] });
-  assert.match(text, /Confirmations that did not send/);
+  assert.match(text, /Confirmation texts/);
   assert.match(text, /the gateway answered 500/);
+  assert.match(text, /Not delivered/);
   assert.match(text, /Send again/);
   assert.match(view({ sends: [send] }, 'ar'), /ابعت تاني/);
+  assert.match(view({ sends: [send] }, 'ar'), /متوصلتش/);
 });
 
-test('nothing that did send is listed', () => {
-  assert.doesNotMatch(view({ sends: [] }), /Confirmations that did not send/);
+test('a delivered text is quiet, and offers nothing to do', () => {
+  const delivered = {
+    ...send,
+    state: 'sent',
+    deliveryState: 'delivered' as const,
+    deliveredAt: at,
+  };
+  const text = view({ sends: [delivered] });
+  assert.match(text, /Delivered/);
+  assert.doesNotMatch(text, /Send again/);
+  assert.doesNotMatch(text, /Not delivered/);
+  assert.match(view({ sends: [delivered] }, 'ar'), /وصلت/);
+});
+
+test('a text with no report says it is not confirmed, rather than delivered or failed', () => {
+  const unconfirmed = { ...send, state: 'sent', deliveryState: 'unconfirmed' as const };
+  const text = view({ sends: [unconfirmed] });
+  assert.match(text, /Sent, not confirmed/);
+  assert.doesNotMatch(text, /Delivered/);
+  assert.doesNotMatch(text, /Send again/);
+  assert.match(view({ sends: [unconfirmed] }, 'ar'), /اتبعتت ومش متأكدين/);
+});
+
+test('nothing to send draws no section at all', () => {
+  assert.doesNotMatch(view({ sends: [] }), /Confirmation texts/);
 });
 
 test('the page carries the total the server counted, and a missing one is not invented', () => {
@@ -178,14 +208,35 @@ test('the page carries the total the server counted, and a missing one is not in
 });
 
 test('a send row the server sent badly is dropped, not shown half empty', () => {
-  const sends = parseSends([
-    { id: 's1', order_code: 'MK-1', phone: '0100', amount_piasters: 750, attempts: 3, last_error: 'x', created_at: at },
+  const sends = parseConfirmationTexts([
+    { id: 's1', order_code: 'MK-1', phone: '0100', amount_piasters: 750, attempts: 3, last_error: 'x', created_at: at, state: 'sent' },
     { order_code: 'MK-2' },
     null,
   ]);
   assert.equal(sends.length, 1);
   assert.equal(sends[0].attempts, 3);
-  assert.deepEqual(parseSends({ rows: [] }), []);
+  assert.deepEqual(parseConfirmationTexts({ rows: [] }), []);
+});
+
+test('a text with no delivery report is not delivered: it is sent and unconfirmed', () => {
+  const [row] = parseConfirmationTexts([{ id: 's1', state: 'sent' }]);
+  assert.equal(row.deliveryState, 'unconfirmed');
+  assert.equal(row.deliveredAt, null);
+  // the outbox still holding it is queued, not unconfirmed
+  assert.equal(parseConfirmationTexts([{ id: 's1', state: 'pending' }])[0].deliveryState, 'queued');
+  // and an outbox that gave up is failed, report or no report
+  assert.equal(parseConfirmationTexts([{ id: 's1', state: 'failed' }])[0].deliveryState, 'failed');
+});
+
+test('the delivery report is what can say delivered, and it carries the time', () => {
+  const [row] = parseConfirmationTexts([{ id: 's1', state: 'sent' }], { s1: { state: 'delivered', at } });
+  assert.equal(row.deliveryState, 'delivered');
+  assert.equal(row.deliveredAt, at);
+  // a state the screen does not know is not invented: it falls back to the outbox
+  const [odd] = parseConfirmationTexts([{ id: 's2', state: 'sent' }], {
+    s2: { state: 'teleported', at: null },
+  });
+  assert.equal(odd.deliveryState, 'unconfirmed');
 });
 
 test('a transfer that was paid back is not reported as an order that is already paid', () => {

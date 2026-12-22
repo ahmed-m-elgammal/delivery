@@ -1,17 +1,49 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   parseCheckoutCap,
+  parseConfirmationTexts,
   parseLedgerPage,
   parseOrderMatches,
-  parseSends,
   WalletRefusalError,
   walletRefusalFor,
   type CheckoutCap,
-  type FailedSend,
+  type ConfirmationText,
+  type DeliveryReport,
   type LedgerPage,
   type OrderMatch,
   type WalletOutcome,
 } from '../domain/wallet.ts';
+
+/**
+ * What the phone's delivery reports said about a set of texts.
+ *
+ * Its own read, because the columns arrive with a later migration: a database
+ * that has not got them answers 42703, and that is not a failure - it is no
+ * report, which the screen draws as "sent, not confirmed" rather than delivered.
+ */
+async function deliveryReports(
+  client: SupabaseClient,
+  ids: string[],
+): Promise<Record<string, DeliveryReport>> {
+  if (ids.length === 0) return {};
+  const { data, error } = await client
+    .from('wallet_payment_sms')
+    .select('id, delivery_state, delivered_at')
+    .in('id', ids);
+  if (error) {
+    if ((error as { code?: string }).code === '42703') return {};
+    throw new WalletRefusalError(walletRefusalFor(error));
+  }
+  const out: Record<string, DeliveryReport> = {};
+  for (const row of (data ?? []) as Array<{ id?: unknown; delivery_state?: unknown; delivered_at?: unknown }>) {
+    if (typeof row.id !== 'string') continue;
+    out[row.id] = {
+      state: typeof row.delivery_state === 'string' ? row.delivery_state : null,
+      at: typeof row.delivered_at === 'string' ? row.delivered_at : null,
+    };
+  }
+  return out;
+}
 
 /** One page of the ledger. The server caps a page at 300; 100 is a screenful. */
 export const LEDGER_PAGE = 100;
@@ -104,15 +136,17 @@ export function createWalletRepository(client: SupabaseClient) {
      * outbox, which the admin read policy already covers: there is nothing to
      * compute, and a call that only returns rows would be a copy of the table.
      */
-    async failedSends(): Promise<FailedSend[]> {
+    async confirmationTexts(): Promise<ConfirmationText[]> {
       const { data, error } = await client
         .from('wallet_payment_sms')
-        .select('id, order_code, phone, amount_piasters, attempts, last_error, created_at')
-        .eq('state', 'failed')
+        .select('id, order_code, phone, amount_piasters, attempts, last_error, created_at, state')
         .order('created_at', { ascending: false })
         .limit(50);
       if (error) throw new WalletRefusalError(walletRefusalFor(error));
-      return parseSends(data);
+      const ids = ((data ?? []) as Array<{ id?: unknown }>)
+        .map((row) => row.id)
+        .filter((id): id is string => typeof id === 'string');
+      return parseConfirmationTexts(data, await deliveryReports(client, ids));
     },
     /** Puts one of them back in the outbox and runs the sweep once (0252). */
     async retrySend(id: string): Promise<void> {
