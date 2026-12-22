@@ -1,6 +1,7 @@
 'use client';
 
 import { BidiText } from '@/components/ui/BidiText';
+import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
 import { avatarSeed } from '@/components/ui/person-initials';
@@ -19,6 +20,9 @@ interface VendorTopBarProps {
   title: string;
   session: VendorSessionState;
   onToggleSound: () => void;
+  /** The order bell, drawn by the screen that owns the feed. It sits with the
+   *  other header controls so a shop finds it where it looks for anything. */
+  bell?: ReactNode;
 }
 
 /**
@@ -27,7 +31,7 @@ interface VendorTopBarProps {
  * it, the vendor's manual pause is its own labelled switch, and everything
  * secondary (language, install) lives behind one menu.
  */
-export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProps) {
+export function VendorTopBar({ title, session, onToggleSound, bell }: VendorTopBarProps) {
   const { t, locale, toggleLocale } = useI18n();
   const { vendor, soundEnabled, stores, storeId, chooseStore } = session;
   const branch = useBranchStatus();
@@ -227,6 +231,8 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
             </ul>
           ) : null}
         </div>
+
+        {bell}
 
         <button
           type="button"

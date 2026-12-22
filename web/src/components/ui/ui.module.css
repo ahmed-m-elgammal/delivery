@@ -781,3 +781,33 @@
     border-end-end-radius: 0;
   }
 }
+
+/* Icon button: one icon, one accessible name, a full-size tap target (rule 3). Used by
+   the vendor's order bell; the header's own controls still carry their local
+   class until they are folded onto this one. */
+.iconButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: var(--tap-target);
+  min-width: var(--tap-target);
+  padding-inline: var(--space-sm);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+/* unslop-anything-ignore hover-no-focus: the shared :focus-visible in src/theme/base.css draws the ring for every control in the app */
+.iconButton:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text-primary);
+}
+
+.iconButtonOn {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+  color: var(--color-on-success-soft);
+}
