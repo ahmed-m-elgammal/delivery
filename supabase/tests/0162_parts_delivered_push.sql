@@ -77,7 +77,8 @@ insert into order_events (order_id, part_id, status_code, actor_role) values
   ('fe123000-0000-4000-8000-000000000001', 'fe124000-0000-4000-8000-000000000001', 'picked_up', 'rider'),
   ('fe123000-0000-4000-8000-000000000001', 'fe124000-0000-4000-8000-000000000001', 'on_the_way', 'rider');
 select t_assert((select count(*) from notifications
-                  where order_id = 'fe123000-0000-4000-8000-000000000001') = 5,
+                  where order_id = 'fe123000-0000-4000-8000-000000000001'
+                  and type <> 'vendor_new_order') = 5,
   'five steps, five rows');
 select t_assert((select parts_delivered from orders
                   where id = 'fe123000-0000-4000-8000-000000000001') = 0,
@@ -89,15 +90,18 @@ select t_assert((select parts_delivered from orders
                   where id = 'fe123000-0000-4000-8000-000000000001') = 1,
   'the bag counts as delivered');
 select t_assert((select count(*) from notifications
-                  where order_id = 'fe123000-0000-4000-8000-000000000001') = 6,
+                  where order_id = 'fe123000-0000-4000-8000-000000000001'
+                  and type <> 'vendor_new_order') = 6,
   'the delivery write is one row, not two: the status push speaks for it');
 select t_assert((select count(*) from notifications
                   where order_id = 'fe123000-0000-4000-8000-000000000001'
-                    and status_code = 'delivered') = 1,
+                    and status_code = 'delivered'
+                    and type <> 'vendor_new_order') = 1,
   'and that row is the delivered one');
 select t_assert(not exists (select 1 from notifications
                              where order_id = 'fe123000-0000-4000-8000-000000000001'
-                               and status_code = 'part_delivered'),
+                               and status_code = 'part_delivered'
+                               and type <> 'vendor_new_order'),
   'a one-bag order never says "part of the order has arrived"');
 
 -- ===== two bags: the first bag landing is the new push =====
@@ -114,7 +118,8 @@ select t_assert((select derived_status from orders
                   where id = 'fe123000-0000-4000-8000-000000000002') = 'accepted',
   'the order still reads as the bag that has not started: accepted');
 select t_assert((select count(*) from notifications
-                  where order_id = 'fe123000-0000-4000-8000-000000000002') = 1,
+                  where order_id = 'fe123000-0000-4000-8000-000000000002'
+                  and type <> 'vendor_new_order') = 1,
   'so only the accept was announced: the other steps moved no order status');
 
 insert into order_events (order_id, part_id, status_code, actor_role) values
@@ -126,12 +131,14 @@ select t_assert((select derived_status from orders
                   where id = 'fe123000-0000-4000-8000-000000000002') = 'accepted',
   'and the order status did not move, which is the whole gap');
 select t_assert((select count(*) from notifications
-                  where order_id = 'fe123000-0000-4000-8000-000000000002') = 2,
+                  where order_id = 'fe123000-0000-4000-8000-000000000002'
+                  and type <> 'vendor_new_order') = 2,
   'the customer is told once that a bag arrived');
 select t_assert((select status_code || '|' || text_key || '|' || type || '|' || delivery_state
                    from notifications
                   where order_id = 'fe123000-0000-4000-8000-000000000002'
-                    and status_code = 'part_delivered')
+                    and status_code = 'part_delivered'
+                    and type <> 'vendor_new_order')
                 = 'part_delivered|status.part_delivered|order_status|pending',
   'with the code and the localization key the app and the sender read');
 
@@ -142,7 +149,8 @@ insert into order_events (order_id, part_id, status_code, actor_role) values
   ('fe123000-0000-4000-8000-000000000002', 'fe124000-0000-4000-8000-000000000003', 'picked_up', 'rider'),
   ('fe123000-0000-4000-8000-000000000002', 'fe124000-0000-4000-8000-000000000003', 'on_the_way', 'rider');
 select t_assert((select count(*) from notifications
-                  where order_id = 'fe123000-0000-4000-8000-000000000002') = 6,
+                  where order_id = 'fe123000-0000-4000-8000-000000000002'
+                  and type <> 'vendor_new_order') = 6,
   'the second bag speaks as it moves: four steps, four rows');
 
 insert into order_events (order_id, part_id, status_code, actor_role) values
@@ -154,15 +162,18 @@ select t_assert((select parts_delivered from orders
                   where id = 'fe123000-0000-4000-8000-000000000002') = 2,
   'and both bags are counted');
 select t_assert((select count(*) from notifications
-                  where order_id = 'fe123000-0000-4000-8000-000000000002') = 7,
+                  where order_id = 'fe123000-0000-4000-8000-000000000002'
+                  and type <> 'vendor_new_order') = 7,
   'the write that finishes the order is one row, not two');
 select t_assert((select count(*) from notifications
                   where order_id = 'fe123000-0000-4000-8000-000000000002'
-                    and status_code = 'part_delivered') = 1,
+                    and status_code = 'part_delivered'
+                    and type <> 'vendor_new_order') = 1,
   'the part-delivered row is the first bag only');
 select t_assert((select count(*) from notifications
                   where order_id = 'fe123000-0000-4000-8000-000000000002'
-                    and status_code = 'delivered') = 1,
+                    and status_code = 'delivered'
+                    and type <> 'vendor_new_order') = 1,
   'and the last bag is announced as the delivered order');
 
 -- ===== a cancelled bag does not count, and does not silence the other =====
@@ -178,7 +189,8 @@ select t_assert(order_parts_delivered('fe123000-0000-4000-8000-000000000003')
   'and the helper and the stored column agree');
 select t_assert(not exists (select 1 from notifications
                              where order_id = 'fe123000-0000-4000-8000-000000000003'
-                               and status_code = 'part_delivered'),
+                               and status_code = 'part_delivered'
+                               and type <> 'vendor_new_order'),
   'a write that also finishes the order still sends the status push alone');
 
 rollback;
