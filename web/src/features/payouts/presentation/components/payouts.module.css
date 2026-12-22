@@ -249,3 +249,22 @@
     flex-direction: column;
   }
 }
+
+/* a refused order is money he was paid for food he did not sell: it is named
+   on the row so the statement cannot be read as an order that never happened */
+.rowMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.tag {
+  padding-inline: var(--space-2xs);
+  padding-block: 0;
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}

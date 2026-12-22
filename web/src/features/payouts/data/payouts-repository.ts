@@ -27,19 +27,23 @@ function daysAgo(days: number): string {
 
 /** Demo build, no backend: a week of a branch's ledger, so the screen can be
  *  read and argued about without a database. One order was refused and still
- *  owes the vendor, one correction came back, one payout already went out. */
+ *  owes the vendor, one correction came back, one payout already went out.
+ *  A payout is a negative ledger entry, the way 0059 writes it, so the screen
+ *  shows it to the vendor as money he received. */
 const DEMO_BODY: PayoutsBody = {
-  food: 93_900,
+  food: 87_400,
+  refusals: 6_500,
   adjustments: -2_500,
   settled: 60_000,
   balance: 31_400,
+  last_settlement: { at: daysAgo(4), amount: 60_000 },
   rows: [
     { id: 7, entry_type: 'vendor_food_due', amount: 24_500, note: null, created_at: daysAgo(0), order_code: 'MK-1BE23A' },
     { id: 6, entry_type: 'vendor_food_due', amount: 18_900, note: null, created_at: daysAgo(1), order_code: 'MK-1BE1F4' },
     { id: 5, entry_type: 'refusal_food_due', amount: 6_500, note: null, created_at: daysAgo(1), order_code: 'MK-1BD9C2' },
     { id: 4, entry_type: 'adjustment', amount: -2_500, note: 'Two items missing', created_at: daysAgo(2), order_code: 'MK-1BD4A8' },
     { id: 3, entry_type: 'vendor_food_due', amount: 31_250, note: null, created_at: daysAgo(3), order_code: 'MK-1BC8E1' },
-    { id: 2, entry_type: 'settlement', amount: 60_000, note: null, created_at: daysAgo(4), order_code: null },
+    { id: 2, entry_type: 'settlement', amount: -60_000, note: null, created_at: daysAgo(4), order_code: null },
     { id: 1, entry_type: 'vendor_food_due', amount: 12_750, note: null, created_at: daysAgo(5), order_code: 'MK-1BB2D7' },
   ],
 };

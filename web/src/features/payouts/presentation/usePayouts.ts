@@ -23,6 +23,8 @@ export interface PayoutsState {
   totals: AccountTotals;
   adjustments: Adjustment[];
   settlements: Settlement[];
+  /** The last payout that went out, even when it is not on the page on screen. */
+  lastSettlement: Settlement | null;
   /** The statement rows on screen right now, newest first. */
   visible: StatementRow[];
   hasMore: boolean;
@@ -31,7 +33,13 @@ export interface PayoutsState {
   reload: () => void;
 }
 
-const EMPTY_TOTALS: AccountTotals = { foodPiasters: 0, adjustmentPiasters: 0, settledPiasters: 0, balancePiasters: 0 };
+const EMPTY_TOTALS: AccountTotals = {
+  foodPiasters: 0,
+  refusalPiasters: 0,
+  adjustmentPiasters: 0,
+  settledPiasters: 0,
+  balancePiasters: 0,
+};
 
 /**
  * Payouts screen state, on the signed-in vendor's real ledger. The ledger is read
@@ -95,6 +103,7 @@ export function usePayouts(): PayoutsState {
     totals: page?.totals ?? EMPTY_TOTALS,
     adjustments: page?.adjustments ?? [],
     settlements: page?.settlements ?? [],
+    lastSettlement: page?.lastSettlement ?? null,
     visible: page?.rows ?? [],
     hasMore: (page?.entryCount ?? 0) >= PAYOUTS_PAGE_SIZE,
     loadingMore,

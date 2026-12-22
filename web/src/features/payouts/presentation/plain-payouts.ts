@@ -7,21 +7,19 @@ export type Plain = { key: string; vars: Record<string, string | number> };
 
 export type PlainFormat = { money: (piasters: number) => string };
 
-/** What the vendor is owed right now, and what it is made of. */
+/** What the vendor is owed right now. The parts are named in the breakdown under
+ *  it, each with its own signed figure, so this sentence never has to carry a
+ *  sum the reader would have to trust. */
 export function payoutsLead(totals: AccountTotals, f: PlainFormat): Plain {
-  if (totals.balancePiasters === 0 && totals.foodPiasters === 0) {
-    return { key: 'vendor.plain.payouts.leadZero', vars: {} };
-  }
-  const vars = {
-    balance: f.money(totals.balancePiasters),
-    food: f.money(totals.foodPiasters),
-    settled: f.money(totals.settledPiasters),
-  };
-  if (totals.adjustmentPiasters !== 0) {
+  // below zero is not "owed to you -50": it is an account that needs a person
+  if (totals.balancePiasters < 0) {
     return {
-      key: 'vendor.plain.payouts.leadWithAdjustments',
-      vars: { ...vars, adjustments: f.money(Math.abs(totals.adjustmentPiasters)) },
+      key: 'vendor.plain.payouts.leadBelowZero',
+      vars: { amount: f.money(Math.abs(totals.balancePiasters)) },
     };
   }
-  return { key: 'vendor.plain.payouts.lead', vars };
+  if (totals.balancePiasters === 0 && totals.foodPiasters === 0 && totals.refusalPiasters === 0) {
+    return { key: 'vendor.plain.payouts.leadZero', vars: {} };
+  }
+  return { key: 'vendor.plain.payouts.lead', vars: { balance: f.money(totals.balancePiasters) } };
 }

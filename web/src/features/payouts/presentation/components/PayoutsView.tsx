@@ -17,6 +17,14 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
   const lead = payoutsLead(totals, {
     money: (piasters) => formatMoney(piasters, locale, t('common.egp')),
   });
+  // The page on screen may hold only orders: the server also answers with the
+  // last payout that went out, so a shopkeeper always sees last night's money.
+  const payouts = state.settlements.length > 0
+    ? state.settlements
+    : state.lastSettlement
+      ? [state.lastSettlement]
+      : [];
+  const payoutsFromServerOnly = state.settlements.length === 0 && state.lastSettlement !== null;
 
   if (state.status === 'loading') {
     return (
@@ -50,13 +58,7 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
       {state.stale ? <AppStaleBanner /> : null}
 
       <InsightCard title={t('vendor.plain.payouts.summaryTitle')}>
-        <InsightLead
-          lead={t(
-            lead.key,
-            lead.vars,
-          )}
-          means={t('vendor.plain.payouts.means')}
-        />
+        <InsightLead lead={t(lead.key, lead.vars)} means={t('vendor.plain.payouts.means')} />
       </InsightCard>
 
       <section className={`${styles.card} ${styles.hero}`}>
@@ -65,6 +67,7 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
           <PriceLabel piasters={totals.balancePiasters} />
         </span>
         <span className={styles.detail}>{t('payouts.balanceHint')}</span>
+        <span className={styles.detail}>{t('payouts.paydayLine')}</span>
       </section>
 
       <section className={styles.card}>
@@ -77,6 +80,14 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
               <PriceLabel piasters={totals.foodPiasters} />
             </span>
           </li>
+          {totals.refusalPiasters !== 0 ? (
+            <li className={styles.breakdownRow}>
+              <span className={styles.breakdownLabel}>{t('payouts.refusedLine')}</span>
+              <span className={styles.breakdownValue}>
+                <PriceLabel piasters={totals.refusalPiasters} />
+              </span>
+            </li>
+          ) : null}
           {state.adjustments.map((adjustment) => (
             <li key={adjustment.id} className={styles.breakdownRow}>
               <span className={styles.breakdownLabel}>
@@ -96,12 +107,14 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
               </span>
             </li>
           ))}
-          <li className={styles.breakdownRow}>
-            <span className={styles.breakdownLabel}>{t('payouts.settledLine')}</span>
-            <span className={styles.breakdownValue}>
-              <PriceLabel piasters={-totals.settledPiasters} />
-            </span>
-          </li>
+          {totals.settledPiasters !== 0 ? (
+            <li className={styles.breakdownRow}>
+              <span className={styles.breakdownLabel}>{t('payouts.settledLine')}</span>
+              <span className={styles.breakdownValue}>
+                <PriceLabel piasters={-totals.settledPiasters} />
+              </span>
+            </li>
+          ) : null}
           <li className={`${styles.breakdownRow} ${styles.breakdownTotal}`}>
             <span className={styles.breakdownLabel}>{t('payouts.balanceLabel')}</span>
             <span className={styles.breakdownValue}>
@@ -110,6 +123,9 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
           </li>
         </ul>
         <p className={styles.hint}>{t('payouts.noCommission')}</p>
+        {totals.refusalPiasters !== 0 ? (
+          <p className={styles.hint}>{t('payouts.refusedNote')}</p>
+        ) : null}
         <p className={styles.hint}>{t('payouts.notCounted')}</p>
       </section>
 
@@ -117,28 +133,32 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
         <h2 className={styles.cardTitle}>{t('payouts.settlementsTitle')}</h2>
         <p className={styles.hint}>{t('vendor.plain.payouts.section.settlements')}</p>
         <p className={styles.hint}>{t('payouts.settlementsHint')}</p>
-        {state.settlements.length === 0 ? (
+        {payouts.length === 0 ? (
           <p className={styles.emptyLine}>{t('payouts.settlementsEmpty')}</p>
         ) : (
-          <ul className={styles.settlements}>
-            {state.settlements.map((settlement) => (
-              <li key={settlement.id} className={styles.settlementRow}>
-                <span className={styles.settlementDate}>
-                  {t('payouts.settledOn', { date: formatDate(settlement.settledAt, locale) })}
-                </span>
-                <span className={styles.settlementAmount}>
-                  <PriceLabel piasters={settlement.amountPiasters} />
-                </span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className={styles.settlements}>
+              {payouts.map((settlement) => (
+                <li key={settlement.id} className={styles.settlementRow}>
+                  <span className={styles.settlementDate}>
+                    {t('payouts.settledOn', { date: formatDate(settlement.settledAt, locale) })}
+                  </span>
+                  <span className={styles.settlementAmount}>
+                    <PriceLabel piasters={settlement.amountPiasters} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {payoutsFromServerOnly ? (
+              <p className={styles.hint}>{t('payouts.olderPayouts')}</p>
+            ) : null}
+          </>
         )}
       </section>
 
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>{t('payouts.statementTitle')}</h2>
         <p className={styles.hint}>{t('vendor.plain.payouts.section.statement')}</p>
-        <p className={styles.hint}>{t('payouts.statementHint')}</p>
         <ul className={styles.statement}>
           {state.visible.map((row) => (
             <li key={row.id} className={styles.row}>
@@ -146,7 +166,12 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
                 <span className={styles.orderCode} dir="ltr">
                   {row.orderCode}
                 </span>
-                <span className={styles.detail}>{formatDate(row.at, locale)}</span>
+                <span className={styles.rowMeta}>
+                  <span className={styles.detail}>{formatDate(row.at, locale)}</span>
+                  {row.refused ? (
+                    <span className={styles.tag}>{t('payouts.statementRefused')}</span>
+                  ) : null}
+                </span>
               </span>
               <span className={styles.amount}>
                 <span className={styles.amountLabel}>{t('payouts.columnNet')}</span>
