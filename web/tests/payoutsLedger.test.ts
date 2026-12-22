@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { createSupabasePayoutsRepository } from '../src/features/payouts/data/payouts-repository.ts';
+import { createSupabasePayoutsRepository, demoPayoutsRepository } from '../src/features/payouts/data/payouts-repository.ts';
 import { appendPage, parsePayouts } from '../src/features/payouts/domain/payouts.ts';
 
 const BODY = {
@@ -87,6 +87,13 @@ test('an older page is appended, the newest totals stay', () => {
   assert.equal(joined.totals.balancePiasters, 6150);
   assert.equal(joined.lastSettlement?.amountPiasters, 2000);
   assert.equal(joined.cursor, 3);
+});
+
+test('the demo week carries no note, so the Arabic screen has no English in it', async () => {
+  // a note is the admin's own words: the demo keeps them empty so the screen
+  // shows the translated fallback in both languages
+  const page = await demoPayoutsRepository.read();
+  assert.deepEqual(page.adjustments.map((adjustment) => adjustment.note), ['']);
 });
 
 test('the repository asks for the vendor and the page after a ledger id', async () => {
