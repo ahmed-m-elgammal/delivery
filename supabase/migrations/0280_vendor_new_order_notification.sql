@@ -115,7 +115,7 @@ begin
     raise exception 'vendor_order:not_your_order' using errcode = 'P0001';
   end if;
 
-  select coalesce(jsonb_agg(recent.item order by recent.created_at desc), '[]'::jsonb)
+  select coalesce(jsonb_agg(recent.item order by recent.created_at desc, recent.id desc), '[]'::jsonb)
     into v_items
     from (
       select n.created_at,
@@ -133,7 +133,7 @@ begin
         join order_parts p on p.id = n.part_id
        where n.user_id = v_uid and n.type = 'vendor_new_order'
          and p.branch_id = p_branch_id
-       order by n.created_at desc
+       order by n.created_at desc, n.id desc
        limit greatest(1, least(coalesce(p_limit, 20), 50))
     ) recent;
 

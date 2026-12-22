@@ -98,15 +98,16 @@ select t_assert(
 select t_assert(
   jsonb_array_length(vendor_notifications('fd2c0000-0000-4000-8000-00000000000a') -> 'items') = 2,
   'and the list holds both orders');
+-- both orders are in the list, each read by the code the shop knows and
+-- carrying its own item count. Which one is first is not asserted: the two rows
+-- are written in one transaction, so they share a timestamp and the order
+-- between them is the id tiebreak, not a fact about the shop.
 select t_assert(
-  (vendor_notifications('fd2c0000-0000-4000-8000-00000000000a') -> 'items' -> 0 ->> 'order_code') = 'MK-FD2F11',
-  'the newest row is the order released last, read by the code the shop knows');
-select t_assert(
-  (vendor_notifications('fd2c0000-0000-4000-8000-00000000000a') -> 'items' -> 0 ->> 'item_count')::int = 1,
-  'with its own item count');
-select t_assert(
-  (vendor_notifications('fd2c0000-0000-4000-8000-00000000000a') -> 'items' -> 1 ->> 'order_code') = 'MK-FD2D00',
-  'and the earlier one is still there under its own code');
+  (select string_agg(i ->> 'order_code' || ':' || (i ->> 'item_count'), ',' order by i ->> 'order_code')
+     from jsonb_array_elements(
+            vendor_notifications('fd2c0000-0000-4000-8000-00000000000a') -> 'items') i)
+  = 'MK-FD2D00:3,MK-FD2F11:1',
+  'both orders are in the list, each under its own code with its own item count');
 
 -- another shop, and a customer, are refused
 select t_as_authenticated('fd2a0000-0000-4000-8000-000000000004');
