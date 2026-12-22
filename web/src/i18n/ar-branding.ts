@@ -3,13 +3,10 @@
 export const arBranding: Record<string, string> = {
   'nav.branding': 'اللوجو والغلاف',
   'branding.title': 'اللوجو والغلاف',
-  'branding.subtitle':
-    'الصورتين اللي العميل بيشوفهم: اللوجو في قائمة المتاجر وفي صفحتك، والغلاف فوق صفحتك.',
   'branding.logoTitle': 'اللوجو',
-  'branding.logoHint':
-    'بيظهر في المربع اللي في قائمة المتاجر وجنب اسمك في صفحتك. الصورة المربعة بتطلع أحسن هناك.',
+  'branding.logoHint': 'صورة مربعة بتطلع أحسن.',
   'branding.coverTitle': 'الغلاف',
-  'branding.coverHint': 'الصورة العريضة اللي فوق صفحتك.',
+  'branding.coverHint': 'صورة عريضة.',
   'branding.placeholder': 'مفيش صورة لسه',
   'branding.addPicture': 'ضيف صورة',
   'branding.replacePicture': 'غيّر الصورة',
@@ -18,7 +15,6 @@ export const arBranding: Record<string, string> = {
   'branding.loading': 'بنحمّل صورك…',
   'branding.retry': 'جرّب تاني',
   'branding.saved': 'اتحفظ. العميل بيشوفها دلوقتي.',
-  'branding.shownHint': 'مفيش حاجة هنا مستنية موافقة ماركتك. اللي بتشوفه هو اللي العميل بيشوفه.',
   'branding.error.notSignedIn': 'سجّل الدخول تاني عشان تغيّر صورك.',
   'branding.error.notAllowed': 'المحل ده مش بتاعك.',
   'branding.error.invalidKey': 'الصورة دي مش متسجلة للمحل ده. ارفعها تاني.',

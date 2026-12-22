@@ -70,10 +70,6 @@ export function BranchView({ state }: { state: BranchState }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.subtitle}>{t('branch.subtitle')}</p>
-      </header>
-
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>{t('branch.detailsTitle')}</h2>
         <TextField
@@ -92,7 +88,6 @@ export function BranchView({ state }: { state: BranchState }) {
         <div className={styles.row}>
           <div className={styles.rowText}>
             <span className={styles.rowLabel}>{t('branch.prepTime')}</span>
-            <span className={styles.hint}>{t('branch.prepTimeHint')}</span>
           </div>
           <div className={styles.stepper}>
             <button
