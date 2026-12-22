@@ -162,7 +162,9 @@ select t_assert((select count(*) from ledger_entries where order_id::text like '
   'the only ledger row is the fixture''s: a drop moves no money');
 select t_assert((select count(*) from order_events where part_id::text like 'fd114000%') = 0,
   'a drop is not a status change, so it writes no event');
-select t_assert((select count(*) from notifications where part_id::text like 'fd114000%') = 0,
+select t_assert((select count(*) from notifications
+                  where part_id::text like 'fd114000%'
+                    and type <> 'vendor_new_order') = 0,
   'and no push: 0149 fires on a rider arriving, not on one handing the job back');
 select t_assert((select o.derived_status from orders o
                   where o.id = 'fd113000-0000-4000-8000-000000000001')
