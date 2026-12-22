@@ -95,6 +95,9 @@ select t_assert(
 
 -- the function sends the new attempt under its own id (gateway.ts: wallet-<row>
 -- for the first send, -r2 for the second). A report naming that id moves the row.
+-- The write and the events are done as the owner: both tables are read-only for
+-- the app's roles, and the function writes them with the service role.
+reset role;
 update wallet_payment_sms
    set state = 'sent', gateway_message_id = 'wallet-fc2783000000400080000000-r2'
  where id = 'fc278300-0000-4000-8000-000000000001';
@@ -123,6 +126,10 @@ select t_assert(
   (select delivery_state from wallet_payment_sms where id = 'fc278300-0000-4000-8000-000000000001')
     = 'delivered',
   'and it does not overrule the report of the send that actually went');
+
+-- the refusals are the screen's own calls, so they are made as the admin it uses
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fc278000-0000-4000-8000-000000000001"}', false);
 
 -- a row the phone delivered is not offered again
 select t_assert(
