@@ -64,8 +64,11 @@ values
    null, null, now());
 
 -- a function address and a post that answers, so the sweep's posting path runs
+-- a temp table: the suite runs in one session and its api-role guard refuses a
+-- public table without row level security, which a scratch log has no business
+-- needing
 create schema if not exists net;
-create table t279_posts (body jsonb);
+create temp table t279_posts (body jsonb);
 create or replace function net.http_post(
   url text,
   body jsonb default '{}'::jsonb,
@@ -74,7 +77,7 @@ create or replace function net.http_post(
   timeout_milliseconds integer default 5000
 ) returns bigint language plpgsql as $f$
 begin
-  insert into public.t279_posts (body) values (body);
+  insert into t279_posts (body) values (body);
   return 1;
 end $f$;
 update settings set value = to_jsonb('https://example.test/functions/v1/wallet-sms'::text)
