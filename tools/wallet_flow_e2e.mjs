@@ -145,7 +145,7 @@ async function main() {
   check('the payment is declared and the customer waits', declared?.status === 'waiting', `expires ${declared?.expiresAt}`);
   check('the USSD string comes from the server', typeof declared?.ussd === 'string' && declared.ussd.length > 0);
 
-  // ---- the phone's side: the SMS arrives, signed, on SIM 0
+  // ---- the phone's side: the SMS arrives, signed, on SIM 1 (the main wallet)
   const envelopeId = `e2e-${stamp}`;
   const posted = await postEnvelope({
     id: envelopeId,
@@ -157,7 +157,7 @@ async function main() {
       message: SMS((price / 100).toFixed(2).replace(/\.00$/, ''), reference),
       sender: 'VodafoneCash',
       recipient: '00201025846123',
-      simNumber: 0,
+      simNumber: 1,
       receivedAt: new Date().toISOString(),
     },
   });
@@ -170,7 +170,7 @@ async function main() {
   check('the message is stored and parsed', stored?.parse_status === 'parsed', `reference ${stored?.parsed_reference}`);
   check('the reference is the one the customer typed', stored?.parsed_reference === reference);
   check('the amount is the order total in piasters', stored?.parsed_amount_piasters === price);
-  check('the SIM and the wallet are recorded', stored?.sim_number === 0 && stored?.wallet === '01025846123');
+  check('the SIM and the wallet are recorded', stored?.sim_number === 1 && stored?.wallet === '01025846123');
 
   const [claim] = await rest(`wallet_payment_claims?select=id,status,match_kind&order_id=eq.${order.id}`);
   if (claim) created.claims.push(claim.id);
@@ -194,7 +194,7 @@ async function main() {
       message: SMS((price / 100).toFixed(2).replace(/\.00$/, ''), reference),
       sender: 'VodafoneCash',
       recipient: '00201025846123',
-      simNumber: 0,
+      simNumber: 1,
       receivedAt: new Date().toISOString(),
     },
   });
@@ -221,7 +221,7 @@ async function main() {
       messageId: `m-${stamp}-3`,
       message: 'Your Vodafone Cash account was updated. Thank you.',
       sender: 'VodafoneCash',
-      simNumber: 0,
+      simNumber: 1,
       receivedAt: new Date().toISOString(),
     },
   });
@@ -243,7 +243,7 @@ async function main() {
       message: SMS('12', unknownReference),
       sender: 'VodafoneCash',
       recipient: '00201025846123',
-      simNumber: 0,
+      simNumber: 1,
       receivedAt: new Date().toISOString(),
     },
   });

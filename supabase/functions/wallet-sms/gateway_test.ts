@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { egp, gatewayId, sendRequest, smsText } from "./gateway.ts";
+import { egp, gatewayId, sendRequest, simSlot, smsText } from "./gateway.ts";
 
 Deno.test("the message names the amount and the order, and nothing else", () => {
   const text = smsText({ order_code: "MK-7F3A2", amount_piasters: 500 });
@@ -23,11 +23,28 @@ Deno.test("the request carries our own id, the phone and the text", () => {
     order_code: "MK-7F3A2",
     amount_piasters: 500,
     attempts: 0,
+    sim_number: 2,
   };
   const request = sendRequest(row);
   assertEquals(request.phone, "+201012345678");
   assertEquals(request.id, gatewayId(row.id));
   assertEquals(request.text.includes("MK-7F3A2"), true);
+});
+
+Deno.test("the send names the SIM the money arrived on, and never omits it", () => {
+  const base = {
+    id: "9d2f0c1e-0000-4000-8000-000000000001",
+    phone: "01012345678",
+    order_code: "MK-7F3A2",
+    amount_piasters: 500,
+    attempts: 0,
+  };
+  // the app refuses a send with no simNumber, so the field is always present
+  assertEquals(sendRequest({ ...base, sim_number: 2 }).simNumber, 2);
+  assertEquals(sendRequest({ ...base, sim_number: 1 }).simNumber, 1);
+  assertEquals(sendRequest({ ...base, sim_number: null }).simNumber, 1);
+  assertEquals(sendRequest({ ...base, sim_number: 0 }).simNumber, 1);
+  assertEquals(simSlot(null), 1);
 });
 
 Deno.test("the gateway id is stable for one row, so a retry is the same message", () => {

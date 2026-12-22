@@ -14,7 +14,7 @@
 // on (deviceId, messageId) and a retry is a no-op.
 
 import { accept } from "./deliver.ts";
-import { toInboundRows } from "./envelope.ts";
+import { toDeliveryRows, toInboundRows } from "./envelope.ts";
 import { signatureProblem } from "./signature.ts";
 import { restStore } from "./store.ts";
 
@@ -47,16 +47,17 @@ Deno.serve(async (req) => {
   }
 
   const rows = toInboundRows(parsed);
-  // a ping, a sent/delivered event or a batch of nothing we understand: accept
-  // it and store nothing, so the phone stops retrying
-  if (rows.length === 0) return reply(200, { stored: 0 });
+  const reports = toDeliveryRows(parsed);
+  // a ping, or a batch of nothing we understand: accept it and store nothing,
+  // so the phone stops retrying
+  if (rows.length === 0 && reports.length === 0) return reply(200, { stored: 0 });
 
   try {
     const store = restStore(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
-    return reply(200, await accept(rows, store));
+    return reply(200, await accept(rows, reports, store));
   } catch (e) {
     // nothing was stored: let the phone retry, which it will do for two days
     console.error("wallet-webhook failed:", (e as Error).message);

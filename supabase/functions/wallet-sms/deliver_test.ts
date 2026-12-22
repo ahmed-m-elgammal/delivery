@@ -9,6 +9,7 @@ const row: SmsRow = {
   order_code: "MK-7F3A2",
   amount_piasters: 500,
   attempts: 0,
+  sim_number: 1,
 };
 
 function fake(claimed: boolean, sent: SendResult) {
@@ -45,4 +46,10 @@ Deno.test("a refused send is recorded as failed, never as sent", async () => {
   const f = fake(true, { ok: false, status: 401, body: "unauthorized" });
   assertEquals((await deliver(row.id, f.store, f.send)).result, "failed");
   assertEquals(f.log.finished, ["failed"]);
+});
+
+Deno.test("a 409 is the same id already there, which is a send, not a failure", async () => {
+  const f = fake(true, { ok: false, status: 409, body: '{"message":"duplicate id"}' });
+  assertEquals((await deliver(row.id, f.store, f.send)).result, "sent");
+  assertEquals(f.log.finished, ["sent"]);
 });
