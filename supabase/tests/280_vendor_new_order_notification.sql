@@ -4,8 +4,9 @@
 -- person: one person marking theirs seen never clears the other's badge.
 -- Rolls back. Fixed ids used by no other test; helper dropped at the end.
 --
--- Order codes are the first six hex characters of the order id, upper case
--- (order_code, 0050): fd2d0000-... reads MK-FD2D00 and fd2f1100-... MK-FD2F11.
+-- Order codes come from order_code(), which 0134 turned into the order's own
+-- sequential number (MK-000362), not the id prefix 0050 started with. The test
+-- asks the function for the expected code instead of writing one down.
 reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
@@ -35,6 +36,12 @@ insert into orders (id, customer_id, address_line, address_phone, needs_confirma
   ('fd2d0000-0000-4000-8000-000000000001', 'fd2a0000-0000-4000-8000-000000000003', 'St 80', '01099999980', false),
   ('fd2f1100-0000-4000-8000-000000000001', 'fd2a0000-0000-4000-8000-000000000003', 'St 81', '01099999981', true);
 
+-- the code each order carries, read once while the owner still may call
+-- order_code (0134 revoked it from every app role), then handed to the
+-- assertions that run as the vendor
+create temporary table t280_codes (part_id uuid primary key, code text);
+grant select on t280_codes to authenticated;
+
 create or replace function t_fails_280(p_sql text, p_state text) returns boolean
 language plpgsql as $f$
 begin
@@ -52,6 +59,10 @@ insert into order_items (part_id, item_name, quantity, unit_price, line_total) v
   ('fd2e0000-0000-4000-8000-000000000001', '{"ar": "كشري", "en": "Koshary"}', 2, 2500, 5000),
   ('fd2e0000-0000-4000-8000-000000000001', '{"ar": "سلطة", "en": "Salad"}', 1, 2500, 2500),
   ('fd2e0000-0000-4000-8000-000000000002', '{"ar": "عصير", "en": "Juice"}', 1, 3000, 3000);
+
+insert into t280_codes
+select p.id, order_code(p.order_id) from order_parts p
+ where p.id in ('fd2e0000-0000-4000-8000-000000000001', 'fd2e0000-0000-4000-8000-000000000002');
 
 select t_assert(
   (select count(*) from notifications where type = 'vendor_new_order'
@@ -106,7 +117,10 @@ select t_assert(
 select t_assert(
   exists (select 1 from jsonb_array_elements(
                    vendor_notifications('fd2c0000-0000-4000-8000-00000000000a') -> 'items') i
-           where i ->> 'order_code' = 'MK-FD2D00' and (i ->> 'item_count')::int = 3),
+           where i ->> 'part_id' = 'fd2e0000-0000-4000-8000-000000000001'
+             and i ->> 'order_code' = (select code from t280_codes
+                                        where part_id = 'fd2e0000-0000-4000-8000-000000000001')
+             and (i ->> 'item_count')::int = 3),
   'the first order is in the list under its own code with its three items; the list holds '
     || coalesce((select string_agg(i ->> 'order_code' || ':' || coalesce(i ->> 'item_count', 'null'), ', ')
                    from jsonb_array_elements(
@@ -115,7 +129,10 @@ select t_assert(
 select t_assert(
   exists (select 1 from jsonb_array_elements(
                    vendor_notifications('fd2c0000-0000-4000-8000-00000000000a') -> 'items') i
-           where i ->> 'order_code' = 'MK-FD2F11' and (i ->> 'item_count')::int = 1),
+           where i ->> 'part_id' = 'fd2e0000-0000-4000-8000-000000000002'
+             and i ->> 'order_code' = (select code from t280_codes
+                                        where part_id = 'fd2e0000-0000-4000-8000-000000000002')
+             and (i ->> 'item_count')::int = 1),
   'the second order is in the list under its own code with its one item');
 
 -- another shop, and a customer, are refused
@@ -164,5 +181,6 @@ select t_assert(exists (select 1 from pg_publication_tables
   'notifications is published, or the bell never updates live');
 
 reset role;
+drop table t280_codes;
 drop function t_fails_280(text, text);
 rollback;
