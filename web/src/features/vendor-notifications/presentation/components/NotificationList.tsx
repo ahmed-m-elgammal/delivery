@@ -20,11 +20,7 @@ export function NotificationList({ items }: { items: VendorNotification[] }) {
 
   if (items.length === 0) {
     return (
-      <EmptyState
-        title={t('notif.emptyTitle')}
-        hint={t('notif.emptyHint')}
-        icon={<IconBell />}
-      />
+      <EmptyState title={t('notif.emptyTitle')} icon={<IconBell />} />
     );
   }
 

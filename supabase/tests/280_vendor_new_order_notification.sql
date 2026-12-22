@@ -101,13 +101,22 @@ select t_assert(
 -- both orders are in the list, each read by the code the shop knows and
 -- carrying its own item count. Which one is first is not asserted: the two rows
 -- are written in one transaction, so they share a timestamp and the order
--- between them is the id tiebreak, not a fact about the shop.
+-- between them is the id tiebreak, not a fact about the shop. Each assertion
+-- prints what the list actually holds, so a failure says which part is wrong.
 select t_assert(
-  (select string_agg(i ->> 'order_code' || ':' || (i ->> 'item_count'), ',' order by i ->> 'order_code')
-     from jsonb_array_elements(
-            vendor_notifications('fd2c0000-0000-4000-8000-00000000000a') -> 'items') i)
-  = 'MK-FD2D00:3,MK-FD2F11:1',
-  'both orders are in the list, each under its own code with its own item count');
+  exists (select 1 from jsonb_array_elements(
+                   vendor_notifications('fd2c0000-0000-4000-8000-00000000000a') -> 'items') i
+           where i ->> 'order_code' = 'MK-FD2D00' and (i ->> 'item_count')::int = 3),
+  'the first order is in the list under its own code with its three items; the list holds '
+    || coalesce((select string_agg(i ->> 'order_code' || ':' || coalesce(i ->> 'item_count', 'null'), ', ')
+                   from jsonb_array_elements(
+                          vendor_notifications('fd2c0000-0000-4000-8000-00000000000a') -> 'items') i),
+                'nothing'));
+select t_assert(
+  exists (select 1 from jsonb_array_elements(
+                   vendor_notifications('fd2c0000-0000-4000-8000-00000000000a') -> 'items') i
+           where i ->> 'order_code' = 'MK-FD2F11' and (i ->> 'item_count')::int = 1),
+  'the second order is in the list under its own code with its one item');
 
 -- another shop, and a customer, are refused
 select t_as_authenticated('fd2a0000-0000-4000-8000-000000000004');

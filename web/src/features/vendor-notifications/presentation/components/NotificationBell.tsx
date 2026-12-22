@@ -59,7 +59,7 @@ export function NotificationBell({ state }: { state: VendorNotificationsState })
         ) : null}
       </IconButton>
       {open ? (
-        <Sheet title={t('notif.title')} description={t('notif.lead')} onClose={() => setOpen(false)}>
+        <Sheet title={t('notif.title')} onClose={() => setOpen(false)}>
           <NotificationList items={feed.items} />
         </Sheet>
       ) : null}
