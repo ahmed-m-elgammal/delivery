@@ -8,13 +8,9 @@
 --
 -- Two changes, no change in what is paid:
 --   * the loop carries a running total, advanced only when a credit row is
---     actually written, so the sum is read once and never again;
---   * the index makes the one read that remains an index scan.
+--     actually written, so the sum is read once per call and never again;
+--   * the index makes the reads that remain index scans.
 --
--- The event trigger also asks for the whole order rather than one part: every
--- part of an order shares the order, so one pass settles all the parts that are
--- dead. Each part is still credited under its own key, so a replay of the same
--- event credits nothing.
 create index if not exists customer_balance_entries_order
   on customer_balance_entries (order_id, reason);
 
@@ -169,15 +165,18 @@ end $$;
 revoke execute on function balance_order_refunds_itself(uuid, uuid) from public, anon, authenticated;
 grant execute on function balance_order_refunds_itself(uuid, uuid) to service_role;
 
--- A part that dies asks for the whole order once, not for itself: the parts of
--- one order share the order, so one pass reads the split once and credits every
--- part that is dead. Each part keeps its own key, so the replay of an event that
--- already paid is a no-op, exactly as before.
+-- The part trigger stays per part, and the reason is money, not speed: a part
+-- that was refused before the customer paid must be given back by the
+-- cancellation that follows, not by the next part's refusal. Only the event
+-- knows which part caused the refund, so the event names it (291 asserts both
+-- halves of that: 110000 at the second part's death, 200000 after the
+-- cancellation). What this migration removes is the re-reading, not the
+-- per-part keying.
 create or replace function balance_order_refund_on_event() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if new.status_code in ('rejected', 'cancelled', 'refused') then
-    perform balance_order_refunds_itself(new.order_id, null);
+    perform balance_order_refunds_itself(new.order_id, new.part_id);
   end if;
   return new;
 end $$;
