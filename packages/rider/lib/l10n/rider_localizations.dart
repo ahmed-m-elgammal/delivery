@@ -926,7 +926,7 @@ abstract class RiderLocalizations {
   /// Items in the bag(s).
   ///
   /// In en, this message translates to:
-  /// **'{count} items'**
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
   String riderPoolItems(int count);
 
   /// Pool card line for a bag with nothing to prepare: it has no ready time, so the card says it can be collected now.

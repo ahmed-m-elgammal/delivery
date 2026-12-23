@@ -91,6 +91,11 @@ class RiderSignedOutState extends StatelessWidget {
 }
 
 /// A refresh failed and the list above it is older than it should be.
+///
+/// The shared banner, not a sentence of its own: the money tab, the history tab
+/// and the account screen already draw [AppStaleBanner] for the same fact, and
+/// the home said it in a bare red line with no icon and no live region. One
+/// look for one state, and a reader hears it when it appears.
 class RiderStaleBanner extends StatelessWidget {
   const RiderStaleBanner({super.key});
 
@@ -98,12 +103,13 @@ class RiderStaleBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Text(
-        l10n.riderStaleNotice,
-        style: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(color: AppColors.error),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        0,
       ),
+      child: AppStaleBanner(message: l10n.riderStaleNotice),
     );
   }
 }

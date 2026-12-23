@@ -1044,7 +1044,7 @@
   "riderPoolEmpty": "No orders waiting right now. New ones appear here.",
   "riderPoolFailed": "Couldn't take the order. Try again.",
   "riderPoolFeeIncluded": "Includes {amount} delivery fee to the company",
-  "riderPoolItems": "{count} items",
+  "riderPoolItems": "{count, plural, =1{1 item} other{{count} items}}",
   "riderPoolNoPrep": "Nothing to prepare, collect it now",
   "riderPoolOffline": "Start a shift to see open orders",
   "riderPoolOpen": "{count} open",

@@ -49,7 +49,11 @@ class RiderOrderActionsBar extends StatelessWidget {
             if (problem != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Text(problem!, style: TextStyle(color: scheme.error)),
+                child: Text(
+                  problem!,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: scheme.error),
+                ),
               ),
             if (label != null)
               AppSwipeConfirm(
@@ -65,9 +69,8 @@ class RiderOrderActionsBar extends StatelessWidget {
                 child: Text(
                   supportLine!,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ),
           ],
