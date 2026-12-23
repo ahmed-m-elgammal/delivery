@@ -43,11 +43,16 @@ Deno.test("the domain is the reserved one, and it is the only one this function 
   assertEquals(addressFor("a", 0).endsWith(`@${INTERNAL_DOMAIN}`), true);
 });
 
-Deno.test("a password is judged by its length only", () => {
+Deno.test("a password needs letters and digits, no spaces, and a readable length", () => {
   assertEquals(passwordProblem("Kx7mQp2rTv9wZd4n"), false);
   assertEquals(passwordProblem("short"), true);
-  assertEquals(passwordProblem("x".repeat(12)), false);
   assertEquals(passwordProblem("x".repeat(73)), true);
+  // letters alone or digits alone are refused: the dashboard generates both
+  assertEquals(passwordProblem("abcdefghijklmnop"), true);
+  assertEquals(passwordProblem("1234567890123456"), true);
+  // a space is the character that gets lost when a password is read out loud
+  assertEquals(passwordProblem("Kx7m Qp2rTv9wZd"), true);
+  assertEquals(passwordProblem("Kx7mQp2rTv9wZd4n"), false);
 });
 
 Deno.test("an address is something at something with a dot, and any domain will do", () => {

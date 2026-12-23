@@ -30,6 +30,16 @@ Deno.test("the admin check runs on the caller's token, never the service key", a
   assertEquals(headersOf(0, seen).apikey, "anon");
 });
 
+Deno.test("a role check that could not be read is an error, not a no", async () => {
+  // a hidden row is a no: the policy would answer the same way
+  assertEquals(await httpDeps(project, answering(403)).isAdmin("jwt", "uid"), false);
+  assertEquals(await httpDeps(project, answering(200, [])).isAdmin("jwt", "uid"), false);
+  // a database that is down is neither yes nor no
+  assertEquals(await httpDeps(project, answering(500)).isAdmin("jwt", "uid"), "error");
+  const down = (() => Promise.reject(new Error("offline"))) as typeof fetch;
+  assertEquals(await httpDeps(project, down).isAdmin("jwt", "uid"), "error");
+});
+
 Deno.test("the shop's name and slug are read on the service key, by id", async () => {
   const { send, seen } = recording(200, [{
     name: { ar: "بيتزا", en: "Pizza Corner" },
@@ -90,6 +100,17 @@ Deno.test("an address that already has a login is the caller's cue for the next 
     await httpDeps(project, answering(400, { code: "email_exists" })).createLogin("a@b.co", "x"),
     { state: "exists" },
   );
+  // the same status with another code is a failure, not a taken address: a 422
+  // also covers a weak password and a mailer refusal, and walking past one of
+  // those would try the next number for a reason that has nothing to do with it
+  const weak = await httpDeps(project, answering(422, { code: "weak_password" })).createLogin(
+    "a@b.co",
+    "x",
+  );
+  assertEquals(weak, { state: "failed", cause: "the admin create answered 422 weak_password" });
+  const limited = await httpDeps(project, answering(429, { code: "over_request_rate_limit" }))
+    .createLogin("a@b.co", "x");
+  assertEquals(limited.state, "failed");
   // anything else is a failure with its cause kept for the log
   const failed = await httpDeps(project, answering(500, { code: "unexpected" })).createLogin(
     "a@b.co",

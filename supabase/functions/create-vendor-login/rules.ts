@@ -69,9 +69,16 @@ export const MAX_ATTEMPTS = 10;
  * The password the dashboard generated and the admin is looking at. Only its
  * shape is checked here: the admin reads this one out loud, so it is his to
  * choose, and the auth server has the last word on what it accepts.
+ *
+ * Letters and digits, and no whitespace: a password is handed over by voice or
+ * off a screen, and a space in it is the character that gets lost first. The
+ * dashboard generates one that already meets this (vendor-login.ts), so this is
+ * the line that refuses anything else.
  */
 export function passwordProblem(value: string): boolean {
-  return value.length < 12 || value.length > 72;
+  if (value.length < 12 || value.length > 72) return true;
+  if (/\s/.test(value)) return true;
+  return !/[A-Za-z]/.test(value) || !/[0-9]/.test(value);
 }
 
 /** Something before the @, something after it, and a dot in the domain. */

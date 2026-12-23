@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
 import { useI18n } from '@/i18n';
 import type { VendorLogin } from '../../domain/vendor-login';
+import { CopyValue } from './CopyValue';
 import styles from './vendor-form.module.css';
 
 export function VendorLoginReady({
@@ -39,6 +40,7 @@ export function VendorLoginReady({
         <bdi dir="ltr" className={styles.loginValue}>
           {login.email}
         </bdi>
+        <CopyValue value={login.email} />
       </div>
 
       {login.created ? (
@@ -47,6 +49,7 @@ export function VendorLoginReady({
           <bdi dir="ltr" className={styles.loginValue}>
             {password}
           </bdi>
+          <CopyValue value={password} />
         </div>
       ) : null}
 

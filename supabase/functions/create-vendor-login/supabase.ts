@@ -11,10 +11,14 @@ export interface Project {
   serviceKey: string;
 }
 
-/** The auth server's own words for "that address already has a login". */
-function alreadyRegistered(status: number, code: string): boolean {
-  return status === 422 || status === 409 || code === "email_exists" ||
-    code === "user_already_exists";
+/**
+ * The auth server's own words for "that address already has a login", and only
+ * those two. A 422 covers more than a taken address - a weak password, a rate
+ * limit, a mailer refusal - so the status alone is not the answer, and reading
+ * it as one would walk past a real failure and try the next number for nothing.
+ */
+function alreadyRegistered(code: string): boolean {
+  return code === "email_exists" || code === "user_already_exists";
 }
 
 export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
@@ -34,14 +38,23 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
       const res = await send(`${base}/auth/v1/user`, {
         headers: { apikey: anonKey, Authorization: `Bearer ${jwt}` },
       });
-      if (!res.ok) return null;
+      // Only a refused token is "nobody". Anything else is the auth server not
+      // answering, and it is thrown so the caller answers 502 rather than
+      // telling the admin his session is bad.
+      if (res.status === 401 || res.status === 403) return null;
+      if (!res.ok) throw new Error(`the user read answered ${res.status}`);
       const body = (await res.json()) as { id?: unknown };
       return typeof body.id === "string" && body.id.length > 0 ? body.id : null;
     },
 
     // Asked on the caller's own token, not the service key: row level security
     // answers "your own roles row", and the filter asks the question is_admin()
-    // asks - role admin, status approved. A 403 from the database is a no.
+    // asks - role admin, status approved. A 403 from the database is a no: the
+    // row is not visible, which is the same answer the policy would give.
+    //
+    // Anything else that goes wrong is `error`, not `false`: a database that is
+    // down must not read as "this person is not an admin", and it must not read
+    // as "he is one" either.
     async isAdmin(jwt, uid) {
       const query = new URLSearchParams({
         select: "status",
@@ -53,12 +66,12 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
         const res = await send(`${base}/rest/v1/user_roles?${query}`, {
           headers: { apikey: anonKey, Authorization: `Bearer ${jwt}` },
         });
-        if (!res.ok) return false;
+        if (res.status === 401 || res.status === 403) return false;
+        if (!res.ok) return "error";
         const rows = (await res.json()) as unknown;
         return Array.isArray(rows) && rows.length > 0;
       } catch {
-        // an unreachable database must not read as "this person is an admin"
-        return false;
+        return "error";
       }
     },
 
@@ -127,7 +140,7 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
             ? { state: "failed", cause: "the admin create answered with no id" }
             : { state: "created", userId };
         }
-        if (alreadyRegistered(res.status, code)) return { state: "exists" };
+        if (alreadyRegistered(code)) return { state: "exists" };
         return { state: "failed", cause: `the admin create answered ${res.status} ${code}`.trim() };
       } catch (e) {
         return { state: "failed", cause: `the admin create threw: ${(e as Error).message}` };

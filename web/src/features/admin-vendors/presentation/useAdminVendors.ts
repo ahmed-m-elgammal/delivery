@@ -3,11 +3,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { afterFailure, isNotAllowed } from '@/components/ui/stale-state';
 import { adminVendorsRepository } from '../data';
-import { VendorLoginError, type VendorLogin, type VendorLoginFailure } from '../domain/vendor-login';
+import {
+  createShopAndLogin,
+  linkLogin,
+  type CreateOutcome,
+  type VendorLoginInput,
+} from './create-flow';
 import {
   countByStatus,
   filterVendors,
-  validateNewVendor,
   VendorsError,
   type AdminVendor,
   type NewVendor,
@@ -16,24 +20,7 @@ import {
   type VendorStatus,
 } from '../domain/vendors';
 
-/** What the add-vendor form hands over with the shop: its login. */
-export interface VendorLoginInput {
-  /** Generated in the form and shown to the admin before he confirms. */
-  password: string;
-  /** An address the admin named instead: that login is linked, none is made. */
-  existingEmail?: string;
-}
-
-/**
- * What adding a shop produced, stage by stage. The two steps are not one
- * transaction - the shop is the dashboard's own admin_create_vendor call and
- * the login is the edge function - so the form has to be able to say which half
- * happened: a shop with no login is a shop to try again, not a lost vendor.
- */
-export type CreateOutcome =
-  | { stage: 'done'; vendorId: string; login: VendorLogin }
-  | { stage: 'vendor'; failure: VendorFailure }
-  | { stage: 'login'; vendorId: string; failure: VendorLoginFailure };
+export type { CreateOutcome, VendorLoginInput } from './create-flow';
 
 export interface AdminVendorsState {
   status: 'loading' | 'error' | 'ready';
@@ -54,8 +41,8 @@ export interface AdminVendorsState {
   working: boolean;
   /** Adds the shop and makes its login, in that order. */
   create: (vendor: NewVendor, login: VendorLoginInput) => Promise<CreateOutcome>;
-  /** Tries the login again for a shop that was added without one. */
-  retryLogin: (vendorId: string, login: VendorLoginInput) => Promise<CreateOutcome>;
+  /** Makes the login for a shop that has none: the retry, and the manage sheet. */
+  createLogin: (vendorId: string, login: VendorLoginInput) => Promise<CreateOutcome>;
   setVendorStatus: (vendorId: string, status: VendorStatus) => Promise<void>;
   assignOwner: (vendorId: string, email: string) => Promise<boolean>;
 }
@@ -114,61 +101,43 @@ export function useAdminVendors(): AdminVendorsState {
     }
   }, []);
 
-  /** The login half, on its own: the shop is already there when this runs. */
-  const makeLogin = useCallback(
-    async (vendorId: string, login: VendorLoginInput): Promise<CreateOutcome> => {
-      try {
-        const made = await adminVendorsRepository.createOwnerLogin(vendorId, login);
-        setReloadKey((key) => key + 1);
-        return { stage: 'done', vendorId, login: made };
-      } catch (error) {
-        const code = error instanceof VendorLoginError ? error.code : 'failed';
-        return { stage: 'login', vendorId, failure: code };
-      }
-    },
-    [],
-  );
-
   const create = useCallback(
     async (vendor: NewVendor, login: VendorLoginInput): Promise<CreateOutcome> => {
-      const invalid = validateNewVendor(vendor);
-      if (invalid) return { stage: 'vendor', failure: invalid };
       if (inFlight.current) return { stage: 'vendor', failure: 'failed' };
       inFlight.current = true;
       setWorking(true);
       setFailure(null);
       try {
-        let vendorId: string;
-        try {
-          vendorId = await adminVendorsRepository.create(vendor);
-        } catch (error) {
-          return {
-            stage: 'vendor',
-            failure: error instanceof VendorsError ? error.code : 'failed',
-          };
-        }
-        return await makeLogin(vendorId, login);
+        // The shop is reported to the list the moment it exists, inside the
+        // flow, so the reload does not depend on the login going well.
+        return await createShopAndLogin(adminVendorsRepository, vendor, login, () =>
+          setReloadKey((key) => key + 1));
       } finally {
         inFlight.current = false;
         setWorking(false);
       }
     },
-    [makeLogin],
+    [],
   );
 
-  const retryLogin = useCallback(
+  const createLogin = useCallback(
     async (vendorId: string, login: VendorLoginInput): Promise<CreateOutcome> => {
-      if (inFlight.current) return { stage: 'login', vendorId, failure: 'failed' };
+      if (inFlight.current) {
+        return { stage: 'login', vendorId, failure: 'failed', keptEmail: null };
+      }
       inFlight.current = true;
       setWorking(true);
+      setFailure(null);
       try {
-        return await makeLogin(vendorId, login);
+        const outcome = await linkLogin(adminVendorsRepository, vendorId, login);
+        if (outcome.stage === 'done') setReloadKey((key) => key + 1);
+        return outcome;
       } finally {
         inFlight.current = false;
         setWorking(false);
       }
     },
-    [makeLogin],
+    [],
   );
 
   const setVendorStatus = useCallback(
@@ -189,5 +158,5 @@ export function useAdminVendors(): AdminVendorsState {
   const counts = useMemo(() => countByStatus(vendors), [vendors]);
 
   return { status, stale, vendors, visible, counts, statusFilter, query, setStatusFilter, setQuery, reload,
-    failure, working, create, retryLogin, setVendorStatus, assignOwner };
+    failure, working, create, createLogin, setVendorStatus, assignOwner };
 }

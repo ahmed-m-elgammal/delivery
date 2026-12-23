@@ -6,6 +6,7 @@
 // tests are the record of what the two sides agree on.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { VendorLoginError } from '../src/features/admin-vendors/domain/vendor-login.ts';
 import {
   generatePassword,
   INTERNAL_DOMAIN,
@@ -16,6 +17,11 @@ import {
   passwordProblem,
   vendorLoginFailureFrom,
 } from '../src/features/admin-vendors/domain/vendor-login.ts';
+import {
+  createShopAndLogin,
+  loginForRetry,
+  previewShop,
+} from '../src/features/admin-vendors/presentation/create-flow.ts';
 
 test('the English name becomes the address: lowercase, spaces and punctuation to underscores', () => {
   assert.equal(loginLocalPart('Pizza Corner', 'pizza-corner'), 'pizza_corner');
@@ -49,6 +55,17 @@ test('a generated password is 16 characters of letters and digits, never a look-
   assert.equal(passwordProblem(password), false);
 });
 
+test('a generated password always carries a letter and a digit', () => {
+  // the function refuses a password with no digit, so a generated one that had
+  // none would be refused with a sentence about a shape nobody typed
+  for (let run = 0; run < 200; run += 1) {
+    const password = generatePassword();
+    assert.match(password, /[A-Za-z]/);
+    assert.match(password, /[0-9]/);
+    assert.equal(passwordProblem(password), false);
+  }
+});
+
 test('two passwords are not the same one', () => {
   const first = generatePassword();
   const second = generatePassword();
@@ -56,10 +73,102 @@ test('two passwords are not the same one', () => {
   assert.notEqual(first, second);
 });
 
-test('a password is judged by the same length the function checks', () => {
+test('a password is judged by the same shape the function checks', () => {
   assert.equal(passwordProblem('short'), true);
-  assert.equal(passwordProblem('x'.repeat(12)), false);
   assert.equal(passwordProblem('x'.repeat(73)), true);
+  // letters alone or digits alone are refused: the function refuses them too
+  assert.equal(passwordProblem('abcdefghijklmnop'), true);
+  assert.equal(passwordProblem('1234567890123456'), true);
+  // a space is the character that gets lost when a password is read out loud
+  assert.equal(passwordProblem('Kx7m Qp2rTv9wZd'), true);
+  assert.equal(passwordProblem('Kx7mQp2rTv9wZd4n'), false);
+});
+
+/** A repository that answers what a test needs and records the order of calls. */
+function fakeRepo(options: {
+  createFails?: boolean;
+  loginFails?: { code: string; email?: string };
+}) {
+  const calls: string[] = [];
+  return {
+    calls,
+    repo: {
+      create: (vendor: { nameEn: string }) => {
+        calls.push(`create:${vendor.nameEn}`);
+        return options.createFails
+          ? Promise.reject(new Error('boom'))
+          : Promise.resolve('v-1');
+      },
+      createOwnerLogin: (vendorId: string) => {
+        calls.push(`login:${vendorId}`);
+        if (options.loginFails) {
+          const error = new Error('login') as Error & { code: string; email: string | null };
+          error.code = options.loginFails.code;
+          error.email = options.loginFails.email ?? null;
+          Object.setPrototypeOf(error, VendorLoginError.prototype);
+          return Promise.reject(error);
+        }
+        return Promise.resolve({ email: 'pizza_corner@marketak.internal', created: true });
+      },
+    },
+  };
+}
+
+const VENDOR = {
+  typeCode: 'restaurant' as const,
+  slug: 'pizza-corner',
+  nameAr: 'بيتزا كورنر',
+  nameEn: 'Pizza Corner',
+  deliveryMode: 'platform_riders' as const,
+};
+
+test('the shop is reported to the list before the login is attempted', async () => {
+  const { repo, calls } = fakeRepo({ loginFails: { code: 'failed' } });
+  const made: string[] = [];
+  const outcome = await createShopAndLogin(repo, VENDOR, { password: 'Kx7mQp2rTv9wZd4n' }, (id) =>
+    made.push(id));
+  // the shop was made, and the screen heard about it, even though the login did not go
+  assert.deepEqual(calls, ['create:Pizza Corner', 'login:v-1']);
+  assert.deepEqual(made, ['v-1']);
+  assert.equal(outcome.stage, 'login');
+});
+
+test('a shop that was not made is not reported, and no login is attempted', async () => {
+  const { repo, calls } = fakeRepo({ createFails: true });
+  const made: string[] = [];
+  const outcome = await createShopAndLogin(repo, VENDOR, { password: 'x' }, (id) => made.push(id));
+  assert.deepEqual(calls, ['create:Pizza Corner']);
+  assert.deepEqual(made, []);
+  assert.equal(outcome.stage, 'vendor');
+});
+
+test('the retry links the login the server kept, instead of making a third one', () => {
+  const kept = {
+    stage: 'login' as const,
+    vendorId: 'v-1',
+    failure: 'loginKept' as const,
+    keptEmail: 'pizza_corner_2@marketak.internal',
+  };
+  assert.deepEqual(loginForRetry(kept, { password: 'Kx7mQp2rTv9wZd4n' }), {
+    password: '',
+    existingEmail: 'pizza_corner_2@marketak.internal',
+  });
+  // every other failure is the same request again
+  const other = { stage: 'login' as const, vendorId: 'v-1', failure: 'failed' as const, keptEmail: null };
+  assert.deepEqual(loginForRetry(other, { password: 'Kx7mQp2rTv9wZd4n' }), {
+    password: 'Kx7mQp2rTv9wZd4n',
+  });
+});
+
+test('the preview follows the shop that exists, not the field', () => {
+  const draft = { nameEn: 'Pizza Corner', slug: 'pizza-corner' };
+  const submitted = { nameEn: 'El Nour', slug: 'el-nour' };
+  // nothing made yet: the preview is what is being typed
+  assert.deepEqual(previewShop(draft, submitted, false), draft);
+  assert.deepEqual(previewShop(draft, null, false), draft);
+  // the shop exists: the address on screen is the one the retry will use
+  assert.deepEqual(previewShop(draft, submitted, true), submitted);
+  assert.deepEqual(previewShop(draft, null, true), draft);
 });
 
 test("the function's answers become the sentences the screen shows", () => {

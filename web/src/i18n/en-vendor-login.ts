@@ -24,6 +24,7 @@ export const enVendorLogin: Record<string, string> = {
   'admin.vendors.login.shopAddedBody':
     'The shop is a draft with no owner. Nothing else is lost: try the login again here.',
   'admin.vendors.login.retry': 'Try the login again',
+  'admin.vendors.login.makeAction': 'Make its login',
   'admin.vendors.login.close': 'Close',
   'admin.vendors.login.failure.notAllowed': 'Making a shop login needs an approved admin account.',
   'admin.vendors.login.failure.sessionExpired':

@@ -5,11 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
-import {
-  generatePassword,
-  loginAddress,
-  type VendorLogin,
-} from '../../domain/vendor-login';
+import { generatePassword, loginAddress, type VendorLogin } from '../../domain/vendor-login';
 import {
   VENDOR_TYPES,
   missingVendorFields,
@@ -17,7 +13,9 @@ import {
   type VendorField,
   type VendorType,
 } from '../../domain/vendors';
-import type { AdminVendorsState, CreateOutcome } from '../useAdminVendors';
+import { loginForRetry, previewShop, type CreateOutcome } from '../create-flow';
+import type { AdminVendorsState } from '../useAdminVendors';
+import { CopyValue } from './CopyValue';
 import { VendorLoginReady } from './VendorLoginReady';
 import styles from './vendor-form.module.css';
 
@@ -50,6 +48,10 @@ export function VendorCreateForm({
   const [password, setPassword] = useState(() => generatePassword());
   const [existingEmail, setExistingEmail] = useState('');
   const [outcome, setOutcome] = useState<CreateOutcome | null>(null);
+  // The name the shop was made with. Once the shop exists the fields can still
+  // be typed in, and the preview must not follow them: the address on screen has
+  // to be the one the retry will use.
+  const [submitted, setSubmitted] = useState<{ nameEn: string; slug: string } | null>(null);
   const form = useRef<HTMLFormElement>(null);
 
   const edit = (field: VendorField, value: string) => {
@@ -80,12 +82,13 @@ export function VendorCreateForm({
       form.current?.querySelector<HTMLElement>(`[name="${absent[0]}"]`)?.focus();
       return;
     }
+    setSubmitted({ nameEn: draft.nameEn, slug: draft.slug });
     setOutcome(await state.create(draft, login()));
   };
 
   const retry = async () => {
     if (outcome?.stage !== 'login') return;
-    setOutcome(await state.retryLogin(outcome.vendorId, login()));
+    setOutcome(await state.createLogin(outcome.vendorId, loginForRetry(outcome, login())));
   };
 
   if (outcome?.stage === 'done') {
@@ -102,6 +105,10 @@ export function VendorCreateForm({
   const named = existingEmail.trim() !== '';
   const shopFailure = outcome?.stage === 'vendor' ? outcome.failure : null;
   const loginFailure = outcome?.stage === 'login' ? outcome.failure : null;
+  // Once the shop exists the preview is the shop's own name, never the field.
+  const preview = previewShop(draft, submitted, outcome?.stage === 'login');
+  const previewAddress = loginAddress(preview.nameEn, preview.slug);
+  const keptEmail = outcome?.stage === 'login' ? outcome.keptEmail : null;
 
   return (
     <form
@@ -152,14 +159,16 @@ export function VendorCreateForm({
           <div className={styles.loginRow}>
             <span className={styles.loginLabel}>{t('admin.vendors.login.addressLabel')}</span>
             <bdi dir="ltr" className={styles.loginValue}>
-              {loginAddress(draft.nameEn, draft.slug)}
+              {previewAddress}
             </bdi>
+            <CopyValue value={previewAddress} />
           </div>
           <div className={styles.loginRow}>
             <span className={styles.loginLabel}>{t('admin.vendors.login.passwordLabel')}</span>
             <bdi dir="ltr" className={styles.loginValue}>
               {password}
             </bdi>
+            <CopyValue value={password} />
             <Button type="button" variant="quiet" onClick={() => setPassword(generatePassword())}>
               {t('admin.vendors.login.newPassword')}
             </Button>
@@ -175,7 +184,7 @@ export function VendorCreateForm({
       {loginFailure ? (
         <Callout tone="warning" title={t('admin.vendors.login.shopAddedTitle')}>
           {t('admin.vendors.login.shopAddedBody')}{' '}
-          {t(`admin.vendors.login.failure.${loginFailure}`)}
+          {t(`admin.vendors.login.failure.${loginFailure}`, { email: keptEmail ?? previewAddress })}
         </Callout>
       ) : null}
 

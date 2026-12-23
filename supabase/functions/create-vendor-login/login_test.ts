@@ -46,6 +46,15 @@ Deno.test("someone who is not an approved admin creates nothing and links nothin
   assertEquals(log.calls, ["caller", `isAdmin:${ADMIN}`]);
 });
 
+Deno.test("a role check that could not be read is not a refusal", async () => {
+  const { deps, log } = fakeDeps({ adminError: true });
+  const answer = await createVendorLogin(request(), deps);
+  assertEquals(answer.status, 502);
+  assertEquals(answer.body.error, "role_check_failed");
+  // nothing was created, and the admin was not told he is not one
+  assertEquals(log.calls.filter((call) => call.startsWith("create:")), []);
+});
+
 Deno.test("a body with no shop, or a password too short to read out, is refused", async () => {
   const { deps, log } = fakeDeps({});
   const noShop = await createVendorLogin(request({ body: { password: PASSWORD } }), deps);
@@ -137,6 +146,22 @@ Deno.test("a login that cannot be linked is taken back out again", async () => {
   assertEquals(lines.some((line) => line.includes("removed again")), true);
 });
 
+Deno.test("a link refused for the caller's role answers 403, and the login is still taken back out", async () => {
+  const { deps, log } = fakeDeps({ link: { ok: false, code: "not_admin" } });
+  const answer = await createVendorLogin(request(), deps);
+  assertEquals(answer.status, 403);
+  assertEquals(answer.body.error, "not_admin");
+  assertEquals(log.calls.filter((call) => call.startsWith("delete:")).length, 1);
+});
+
+Deno.test("a link refused because the shop went away answers 409, not a broken link", async () => {
+  const { deps, log } = fakeDeps({ link: { ok: false, code: "no_vendor" } });
+  const answer = await createVendorLogin(request(), deps);
+  assertEquals(answer.status, 409);
+  assertEquals(answer.body.error, "no_vendor");
+  assertEquals(log.calls.filter((call) => call.startsWith("delete:")).length, 1);
+});
+
 Deno.test("a login that cannot be taken back is named, so it can be cleaned up", async () => {
   const { deps } = fakeDeps({ link: { ok: false, code: "no_login" }, deletes: false });
   const answer = await createVendorLogin(request(), deps);
@@ -152,6 +177,19 @@ Deno.test("a login the auth server would not make is a failure, and nothing is l
   const answer = await createVendorLogin(request(), deps);
   assertEquals(answer.status, 502);
   assertEquals(answer.body.error, "create_failed");
+  assertEquals(log.calls.filter((call) => call.startsWith("link:")), []);
+});
+
+Deno.test("a shop with an owner is refused the same way whether an address was named or not", async () => {
+  const { deps, log } = fakeDeps({ owner: { state: "owner", email: "owner@shop.eg" } });
+  const answer = await createVendorLogin(
+    request({ body: { vendor_id: VENDOR, existing_email: "other@shop.eg" } }),
+    deps,
+  );
+  assertEquals(answer.status, 409);
+  assertEquals(answer.body.error, "owner_exists");
+  assertEquals(answer.body.email, "owner@shop.eg");
+  // the named address was not linked on top of the owner the shop already has
   assertEquals(log.calls.filter((call) => call.startsWith("link:")), []);
 });
 

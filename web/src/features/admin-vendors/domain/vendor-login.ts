@@ -40,7 +40,9 @@ export const PASSWORD_LENGTH = 16;
  * No 0/O/1/l/I: this password is read out loud or typed off a screen by someone
  * who did not choose it.
  */
-const PASSWORD_ALPHABET = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const LETTERS = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ';
+const DIGITS = '23456789';
+const PASSWORD_ALPHABET = LETTERS + DIGITS;
 
 function randomBytes(length: number): Uint8Array {
   const bytes = new Uint8Array(length);
@@ -48,25 +50,41 @@ function randomBytes(length: number): Uint8Array {
   return bytes;
 }
 
+/** One character from an alphabet, out of four bytes scaled into it. */
+function pick(raw: Uint8Array, at: number, alphabet: string): string {
+  const value = ((raw[at] << 24) | (raw[at + 1] << 16) | (raw[at + 2] << 8) | raw[at + 3]) >>> 0;
+  return alphabet[Math.floor((value / 4294967296) * alphabet.length)];
+}
+
 /**
- * A password, from the platform's own randomness. Four bytes become one
- * character by scaling, so no character of the alphabet is likelier than
- * another and the result never depends on how the bytes fell.
+ * A password, from the platform's own randomness: sixteen characters of letters
+ * and digits, with at least one of each.
+ *
+ * The two are forced rather than hoped for. Sixteen draws from an alphabet of 56
+ * hold no digit about one time in twelve, and the function refuses a password
+ * with no digit - so a generated one would have been refused with a sentence
+ * about the shape of a password the admin never typed.
  */
 export function generatePassword(bytes: (length: number) => Uint8Array = randomBytes): string {
   const raw = bytes(PASSWORD_LENGTH * 4);
   const out: string[] = [];
   for (let index = 0; index < PASSWORD_LENGTH; index += 1) {
-    const at = index * 4;
-    const value = ((raw[at] << 24) | (raw[at + 1] << 16) | (raw[at + 2] << 8) | raw[at + 3]) >>> 0;
-    out.push(PASSWORD_ALPHABET[Math.floor((value / 4294967296) * PASSWORD_ALPHABET.length)]);
+    out.push(pick(raw, index * 4, PASSWORD_ALPHABET));
   }
+  out[0] = pick(raw, 0, LETTERS);
+  out[1] = pick(raw, 4, DIGITS);
   return out.join('');
 }
 
-/** The function checks the same shape: what an admin reads out has to fit it. */
+/**
+ * The function checks the same shape, so the form can say it before a request
+ * goes out: letters and digits, no whitespace, and a length a person can read
+ * out. The generated password already meets it; this is what refuses a typed one.
+ */
 export function passwordProblem(value: string): boolean {
-  return value.length < 12 || value.length > 72;
+  if (value.length < 12 || value.length > 72) return true;
+  if (/\s/.test(value)) return true;
+  return !/[A-Za-z]/.test(value) || !/[0-9]/.test(value);
 }
 
 /** A login that now runs the shop, and whether this action made it. */

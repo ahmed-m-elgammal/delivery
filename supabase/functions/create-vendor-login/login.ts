@@ -30,6 +30,9 @@ import {
   passwordProblem,
 } from "./rules.ts";
 
+/** The role check's three answers: yes, no, and "the question could not be asked". */
+export type AdminAnswer = true | false | "error";
+
 /** What the address is built from: the shop's own row, read on the service key. */
 export interface VendorFacts {
   nameEn: string;
@@ -60,8 +63,11 @@ export type LinkAnswer =
 export interface Deps {
   /** The uid the auth server itself confirms for this token, or null. */
   caller(jwt: string): Promise<string | null>;
-  /** Whether user_roles says this uid holds an approved admin role. */
-  isAdmin(jwt: string, uid: string): Promise<boolean>;
+  /**
+   * Whether user_roles says this uid holds an approved admin role. `error` is the
+   * read itself failing, which must not be answered as "not an admin".
+   */
+  isAdmin(jwt: string, uid: string): Promise<AdminAnswer>;
   /** The shop's English name and slug, read on the service key. */
   vendor(vendorId: string): Promise<VendorFacts | null>;
   /** Whether the shop already has an owner login. */
@@ -82,8 +88,12 @@ export interface Answer {
   body: Record<string, unknown>;
 }
 
-/** The link's answer, turned into the reply the screen words. */
-function linkReply(linked: LinkAnswer, log: Log): Answer {
+/**
+ * The link's refusal, as the reply the screen words. `no_login` is what the
+ * database answers when the address it was given has no login, and on the
+ * create path that cannot happen: the login was just made.
+ */
+function linkRefusal(linked: LinkAnswer, log: Log): Answer {
   if (linked.ok) return { status: 200, body: {} };
   if (linked.cause) log(`create-vendor-login: the link call failed: ${linked.cause}`);
   if (linked.code === "not_admin") return { status: 403, body: { error: "not_admin" } };
@@ -103,7 +113,7 @@ async function linkExisting(
   if (!linked.ok && linked.code === "failed") {
     return { status: 502, body: { error: "link_failed" } };
   }
-  const answer = linkReply(linked, log);
+  const answer = linkRefusal(linked, log);
   if (answer.status !== 200) return answer;
   log(`create-vendor-login: linked the existing login ${email} to ${vendorId}`);
   return { status: 200, body: { status: "linked", email } };
@@ -136,8 +146,10 @@ async function createAndLink(
       return { status: 200, body: { status: "created", email } };
     }
     // The shop exists and the login does not point at it. Take the login back
-    // out: an account nobody can use is worse than no account, because the
-    // address it holds is then taken too.
+    // out first: an account nobody can use is worse than no account, because
+    // the address it holds is then taken too. The answer is the refusal's own
+    // where it has one - a caller who lost the admin role, or a shop that went
+    // away, is not the same sentence as a link that broke.
     const removed = await deps.deleteLogin(made.userId);
     if (linked.cause) log(`create-vendor-login: the link call failed: ${linked.cause}`);
     if (!removed) {
@@ -145,6 +157,8 @@ async function createAndLink(
       return { status: 502, body: { error: "link_failed_login_kept", email } };
     }
     log(`create-vendor-login: the link failed and ${email} was removed again`);
+    if (linked.code === "not_admin") return { status: 403, body: { error: "not_admin" } };
+    if (linked.code === "no_vendor") return { status: 409, body: { error: "no_vendor" } };
     return { status: 502, body: { error: "link_failed" } };
   }
   return { status: 409, body: { error: "no_address" } };
@@ -174,9 +188,14 @@ export async function createVendorLogin(
   if (!caller) return { status: 401, body: { error: "bad_session" } };
 
   // The one gate. Not an admin means nothing else happens: no login, no link.
-  if (!(await deps.isAdmin(jwt, caller))) {
-    return { status: 403, body: { error: "not_admin" } };
+  // A check that could not be asked is not a refusal: telling an admin he is not
+  // one sends him to the wrong place, and hides a database that is down.
+  const admin = await deps.isAdmin(jwt, caller);
+  if (admin === "error") {
+    log(`create-vendor-login: the role check could not be read for ${caller}`);
+    return { status: 502, body: { error: "role_check_failed" } };
   }
+  if (!admin) return { status: 403, body: { error: "not_admin" } };
 
   let body: { vendor_id?: unknown; password?: unknown; existing_email?: unknown };
   try {
@@ -190,6 +209,21 @@ export async function createVendorLogin(
     ? body.existing_email.trim().toLowerCase()
     : "";
 
+  const facts = await deps.vendor(vendorId);
+  if (!facts) return { status: 404, body: { error: "vendor_not_found" } };
+
+  // A shop that already has an owner is not given a second one, and that answer
+  // is the same whether the admin named an address or not: a shop with two
+  // owners is the state this whole function exists to keep out, and the second
+  // link would be refused by the database anyway. The check fails closed: an
+  // unreadable answer creates nothing.
+  const owner = await deps.ownerOf(vendorId);
+  if (owner.state === "error") return { status: 502, body: { error: "owner_check_failed" } };
+  if (owner.state === "owner") {
+    log(`create-vendor-login: ${vendorId} already has an owner, asked by ${caller}`);
+    return { status: 409, body: { error: "owner_exists", email: owner.email } };
+  }
+
   // The admin named a login that already exists: link that one. No second login
   // is made and no password is needed.
   if (existingEmail !== "") {
@@ -199,18 +233,6 @@ export async function createVendorLogin(
 
   const password = typeof body.password === "string" ? body.password : "";
   if (passwordProblem(password)) return { status: 400, body: { error: "bad_password" } };
-
-  const facts = await deps.vendor(vendorId);
-  if (!facts) return { status: 404, body: { error: "vendor_not_found" } };
-
-  // A shop that already has an owner is not given a second one. The check fails
-  // closed: an unreadable answer creates nothing.
-  const owner = await deps.ownerOf(vendorId);
-  if (owner.state === "error") return { status: 502, body: { error: "owner_check_failed" } };
-  if (owner.state === "owner") {
-    log(`create-vendor-login: ${vendorId} already has an owner, asked by ${caller}`);
-    return { status: 409, body: { error: "owner_exists", email: owner.email } };
-  }
 
   return createAndLink(jwt, vendorId, facts, password, deps, log);
 }

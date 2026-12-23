@@ -15,6 +15,8 @@ export interface Log {
 export function fakeDeps(options: {
   caller?: string | null;
   admin?: boolean;
+  /** The role check itself could not be read. */
+  adminError?: boolean;
   vendor?: VendorFacts | null;
   owner?: OwnerAnswer;
   /** The addresses that already have a login, in the order they are asked about. */
@@ -34,7 +36,7 @@ export function fakeDeps(options: {
     },
     isAdmin: (_jwt, uid) => {
       log.calls.push(`isAdmin:${uid}`);
-      return Promise.resolve(options.admin ?? true);
+      return Promise.resolve(options.adminError ? "error" : (options.admin ?? true));
     },
     vendor: (vendorId) => {
       log.calls.push(`vendor:${vendorId}`);
