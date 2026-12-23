@@ -17,7 +17,9 @@
 -- out is expired and the order it held is cancelled with it), not this branch's
 -- older text: this branch forked before that fix, and its copy would have
 -- quietly undone it. The refusal it adds is the refunded check, which now reads
--- 'already_refunded', the word 0280 gives it.
+-- 'already_refunded', the word 0280 gives it. The admin attach body below is
+-- 0281's for the same reason: the base already refuses a refunded transfer
+-- there, and its sentence carries the date in ISO so the screen can read it.
 
 create or replace function match_wallet_message(p_message_id uuid)
 returns jsonb
@@ -193,11 +195,12 @@ begin
   if m.status <> 'unmatched' then
     raise exception 'this message is already %', m.status using errcode = '22023';
   end if;
-  -- the money was handed back to the customer's balance (0282, 0284), so this
-  -- transfer is spent whatever amount it carries
+
+  -- the money is back with the customer: this row is not a payment any more,
+  -- and the sentence carries the date the screen shows beside it
   if m.refunded_at is not null then
-    raise exception 'this transfer was already paid back to the customer%s, so it cannot pay an order',
-      ' on ' || to_char(m.refunded_at at time zone 'Africa/Cairo', 'YYYY-MM-DD HH24:MI')
+    raise exception 'this transfer was already paid back to the customer on %, so it cannot pay an order',
+      to_char(m.refunded_at at time zone 'Africa/Cairo', 'YYYY-MM-DD')
       using errcode = '22023';
   end if;
 
@@ -216,6 +219,11 @@ begin
   if v_order.cancelled_at is not null then
     raise exception 'this order was cancelled: this payment is a refund to arrange, not a payment for it'
       using errcode = '22023';
+  end if;
+  -- delivered, or its cash already in the ledger: the money for this order is
+  -- settled, and a wallet payment on it would count the same money twice
+  if wallet_order_settled(p_order_id) then
+    raise exception 'this order has already been settled' using errcode = '22023';
   end if;
   -- a person deciding is still deciding about money, so the amount has to be
   -- known and it has to be the order's, or a 5 pound message could settle a 500
