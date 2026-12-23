@@ -231,6 +231,7 @@ wallet_cap_status(text,bigint)|authenticated|EXECUTE
 wallet_checkout_status(bigint)|authenticated|EXECUTE
 wallet_claim_follows_cancel()|public|EXECUTE
 wallet_claim_follows_refusal()|public|EXECUTE
+wallet_claim_is_held(uuid)|service_role|EXECUTE
 wallet_claim_refund_credits_balance()|public|EXECUTE
 wallet_claim_requires_a_payable_order()|public|EXECUTE
 wallet_digits(text)|public|EXECUTE
