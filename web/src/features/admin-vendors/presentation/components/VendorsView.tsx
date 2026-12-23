@@ -23,7 +23,12 @@ import { TextField } from '@/components/ui/TextField';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
-import { STATUS_FILTERS, type AdminVendor, type VendorStatus } from '../../domain/vendors';
+import {
+  STATUS_FILTERS,
+  typeLabel,
+  type AdminVendor,
+  type VendorStatus,
+} from '../../domain/vendors';
 import { createPanelStartsOpen } from '../create-panel';
 import { busiestVendors, vendorStatusHint } from '../plain-vendors';
 import type { AdminVendorsState } from '../useAdminVendors';
@@ -218,7 +223,11 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
                   <TableCell wrap>
                     <div className={styles.identity}>
                       <span className={styles.name}>{nameOf(vendor)}</span>
-                      <span className={styles.meta}>{t(`admin.vendors.type.${vendor.typeCode}`)}</span>
+                      <span className={styles.meta}>
+                        {state.types.length > 0
+                          ? typeLabel(state.types, vendor.typeCode, locale)
+                          : t(`admin.vendors.type.${vendor.typeCode}`)}
+                      </span>
                       <span className={styles.rowHint}>{t(vendorStatusHint(vendor))}</span>
                     </div>
                   </TableCell>

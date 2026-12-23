@@ -6,6 +6,9 @@ import { test } from 'node:test';
 import { createElement } from 'react';
 import type { AdminVendorsState } from '../src/features/admin-vendors/presentation/useAdminVendors.ts';
 import type { AdminVendor } from '../src/features/admin-vendors/domain/vendors.ts';
+import { editFailureKey } from '../src/features/admin-vendors/domain/vendors.ts';
+import { enAdmin } from '../src/i18n/en-admin.ts';
+import { arAdmin } from '../src/i18n/ar-admin.ts';
 import './harness/register.mjs';
 
 const { renderScreen } = await import('./harness/render.ts');
@@ -93,6 +96,19 @@ test('the edit sheet reads in Arabic, with its own buttons', () => {
   assert.match(text, /التوصيل/);
   assert.match(text, /احفظ التعديل/);
   assert.match(text, /إلغاء/);
+});
+
+test('every refusal the sheet can show has its own sentence, in both languages', () => {
+  // the sheet words the failure the call answered with, so this is the list of
+  // sentences it can reach: none of them is the generic one by accident
+  for (const failure of ['notFound', 'invalid', 'notAllowed', 'failed'] as const) {
+    const key = editFailureKey(failure);
+    assert.equal(key, `admin.vendors.failure.${failure}`);
+    assert.ok((enAdmin[key] ?? '').trim() !== '', `en is missing ${key}`);
+    assert.ok((arAdmin[key] ?? '').trim() !== '', `ar is missing ${key}`);
+  }
+  assert.match(enAdmin[editFailureKey('notFound')] ?? '', /gone/);
+  assert.match(arAdmin[editFailureKey('notFound')] ?? '', /مش موجود/);
 });
 
 test('a shop whose type the picker does not list keeps its own type as a choice', () => {

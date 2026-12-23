@@ -15,6 +15,7 @@ import { Callout } from '@/components/ui/Callout';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import {
+  editFailureKey,
   editOf,
   typeLabel,
   validateVendorEdit,
@@ -59,7 +60,7 @@ export function VendorEditForm({
     // the failure the call answered with, not the one the screen held before it
     const refused = await state.editVendor(vendor.id, draft);
     if (refused === null) onClose();
-    else setFailure(t(`admin.vendors.failure.${refused}`));
+    else setFailure(t(editFailureKey(refused)));
   };
 
   return (

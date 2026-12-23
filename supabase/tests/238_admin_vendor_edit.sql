@@ -51,12 +51,15 @@ insert into item_edits (vendor_id, item_id, proposed) values
 insert into vendor_settings (vendor_id, key, value) values
   ('fb238100-0000-4000-8000-00000000000a', 'accepts_orders', 'true'::jsonb);
 
--- an order against a third shop, so the file can show an edit never moves one
+-- an order against shop B, so the file can show an edit never moves one
 insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
   ('fb238600-0000-4000-8000-00000000000c', 'fb238000-0000-4000-8000-000000000002', 2500, 1500, 4000);
-insert into order_parts (id, order_id, vendor_id, flow_code) values
+-- the part carries the shop's OLD delivery mode on purpose: the edit below
+-- changes the shop to the other one, so the assertion on this row can only pass
+-- if the edit left it alone
+insert into order_parts (id, order_id, vendor_id, flow_code, delivery_mode) values
   ('fb238700-0000-4000-8000-00000000000c', 'fb238600-0000-4000-8000-00000000000c',
-   'fb238100-0000-4000-8000-00000000000b', 'delivery_platform');
+   'fb238100-0000-4000-8000-00000000000b', 'delivery_platform', 'own_riders');
 insert into order_items (part_id, item_name, quantity, unit_price, line_total) values
   ('fb238700-0000-4000-8000-00000000000c', '{"ar": "بسبوسة", "en": "Basbousa"}', 1, 2500, 2500);
 
@@ -126,6 +129,9 @@ select t_assert((select diff ->> 'old_name_ar' from audit_log
 select t_assert((select diff ->> 'old_name_en' from audit_log
                   where action = 'admin_edit_vendor' and row_id = 'fb238100-0000-4000-8000-00000000000a') = 'T238 Wrong',
   'the edit writes the English name it replaced');
+select t_assert((select diff ->> 'name_en' from audit_log
+                  where action = 'admin_edit_vendor' and row_id = 'fb238100-0000-4000-8000-00000000000a') = 'El Nour Supermarket',
+  'the edit writes the English name the shop now has');
 
 -- a live shop changes type and stays live, and its order is not touched
 select admin_edit_vendor(
@@ -139,8 +145,8 @@ select t_assert((select delivery_mode from vendors where id = 'fb238100-0000-400
   'a live shop takes the delivery mode the admin picks');
 select t_assert((select status from vendors where id = 'fb238100-0000-4000-8000-00000000000b') = 'active',
   'a live shop stays live through a type change');
-select t_assert((select delivery_mode from order_parts where id = 'fb238700-0000-4000-8000-00000000000c') = 'platform_riders',
-  'the order part keeps the delivery mode it was placed with');
+select t_assert((select delivery_mode from order_parts where id = 'fb238700-0000-4000-8000-00000000000c') = 'own_riders',
+  'the order part keeps the delivery mode it was placed with, not the one the shop moved to');
 select t_assert((select count(*) from order_parts where vendor_id = 'fb238100-0000-4000-8000-00000000000b') = 1,
   'the order is still there');
 select t_assert((select count(*) from audit_log
@@ -189,6 +195,15 @@ select admin_edit_vendor(
   'pharmacy_like', 'own_riders');
 select t_assert((select type_code from vendors where id = 'fb238100-0000-4000-8000-00000000000a') = 'pharmacy_like',
   'a type added to vendor_types can be chosen without a code change');
+-- the other half of that rule: a shop already sitting on a retired type can still
+-- be saved with it, because the check only fires when the type is being changed
+select admin_edit_vendor(
+  'fb238100-0000-4000-8000-00000000000a',
+  '{"ar": "سوبر ماركت النور", "en": "El Nour Supermarket"}',
+  'pharmacy_like', 'own_riders');
+select t_assert((select type_code from vendors where id = 'fb238100-0000-4000-8000-00000000000a') = 'pharmacy_like',
+  'a shop on a retired type can still be saved with that type');
+
 -- and one retired there is refused when it is the change being made
 reset role;
 update vendor_types set is_active = false where code = 'pharmacy_like';

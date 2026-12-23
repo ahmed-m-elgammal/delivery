@@ -9,9 +9,11 @@ import { generatePassword, loginAddress, type VendorLogin } from '../../domain/v
 import {
   VENDOR_TYPES,
   missingVendorFields,
+  typeLabel,
   type NewVendor,
   type VendorField,
   type VendorType,
+  type VendorTypeOption,
 } from '../../domain/vendors';
 import { loginForRetry, previewShop, type CreateOutcome } from '../create-flow';
 import type { AdminVendorsState } from '../useAdminVendors';
@@ -40,7 +42,14 @@ export function VendorCreateForm({
   /** The admin just opened it; a sheet that opens by itself on an empty list leaves focus alone. */
   focusFirst?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  // The picker is the database's list, the same one the edit sheet offers, so a
+  // type added to vendor_types can be chosen when a shop is created too. The
+  // constant is only the fallback for a demo build or a type read that failed.
+  const typeOptions: VendorTypeOption[] =
+    state.types.length > 0
+      ? state.types
+      : VENDOR_TYPES.map((code) => ({ code, nameAr: code, nameEn: code }));
   const [draft, setDraft] = useState<NewVendor>(EMPTY);
   // Which fields the last submit found missing, so each one carries its own
   // message instead of the screen saying "check the fields" at nobody.
@@ -131,8 +140,12 @@ export function VendorCreateForm({
         <label className={styles.select}>
           <span>{t('admin.vendors.typeLabel')}</span>
           <select value={draft.typeCode} onChange={(e) => setDraft({ ...draft, typeCode: e.target.value as VendorType })}>
-            {VENDOR_TYPES.map((type) => (
-              <option key={type} value={type}>{t(`admin.vendors.type.${type}`)}</option>
+            {typeOptions.map((type) => (
+              <option key={type.code} value={type.code}>
+                {state.types.length > 0
+                  ? typeLabel(state.types, type.code, locale)
+                  : t(`admin.vendors.type.${type.code}`)}
+              </option>
             ))}
           </select>
         </label>

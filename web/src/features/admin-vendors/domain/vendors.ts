@@ -141,6 +141,11 @@ export function vendorFailureFor(error: { code?: string; message?: string }): Ve
   return 'failed';
 }
 
+/** The sentence the edit sheet shows for a refusal: one key per failure. */
+export function editFailureKey(failure: VendorFailure): string {
+  return `admin.vendors.failure.${failure}`;
+}
+
 export type StatusFilter = VendorStatus | 'all';
 
 export interface VendorFilter {
