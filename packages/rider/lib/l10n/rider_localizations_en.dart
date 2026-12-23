@@ -727,8 +727,18 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderShiftOpenMoney => 'Open my money';
 
   @override
+  String riderShiftPaidOut(String cash) {
+    return 'Settled. Marketak paid you $cash';
+  }
+
+  @override
   String riderShiftRange(String start, String duration) {
     return '$start to now, $duration';
+  }
+
+  @override
+  String riderShiftSettled(String cash) {
+    return 'Settled. You handed in $cash';
   }
 
   @override

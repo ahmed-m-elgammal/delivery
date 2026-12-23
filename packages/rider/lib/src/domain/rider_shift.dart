@@ -24,6 +24,9 @@ class RiderShift {
     this.shiftId,
     this.startedAt,
     this.endedAt,
+    this.settlementId,
+    this.settledAt,
+    this.settledPiasters,
   });
 
   /// Throws when the payload carries no `balance`: a shift that did not arrive
@@ -41,6 +44,9 @@ class RiderShift {
     earnedPiasters: _int(json['earned']),
     netPiasters: _int(json['net']),
     balancePiasters: _required(json['balance']),
+    settlementId: _text(json['settlement_id']),
+    settledAt: AppInstant.parse(json['settled_at']),
+    settledPiasters: json['settled_amount'] == null ? null : _int(json['settled_amount']),
   );
 
   /// The shift's id, or null when the rider has never had one.
@@ -83,7 +89,26 @@ class RiderShift {
   /// The whole account, every shift: what a settlement walks back to zero.
   final int balancePiasters;
 
+  /// The settlement that closed this shift (0237), or null while it is still
+  /// open, or closed and not yet settled at the counter. One shift takes one
+  /// settlement, so this is that settlement or nothing.
+  final String? settlementId;
+
+  /// When the counter settled it.
+  final DateTime? settledAt;
+
+  /// What that settlement recorded: positive is cash he handed in, negative is
+  /// money paid out to him. The server's sign, not a direction worked out here.
+  final int? settledPiasters;
+
   bool get hasShift => shiftId != null;
+
+  /// True once the shift has been settled at the counter.
+  bool get isSettled => settlementId != null;
+
+  /// True when the settlement paid him instead of taking cash: his cut came out
+  /// higher than the cash he collected.
+  bool get settledAsPayout => (settledPiasters ?? 0) < 0;
 
   /// How long he has been (or was) on shift as of [now]. Null with no shift.
   Duration? durationAsOf(DateTime now) {

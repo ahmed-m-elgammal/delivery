@@ -718,8 +718,18 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderShiftOpenMoney => 'افتح فلوسي';
 
   @override
+  String riderShiftPaidOut(String cash) {
+    return 'اتسوّى. ماركتك دفعتلك $cash';
+  }
+
+  @override
   String riderShiftRange(String start, String duration) {
     return '$start لحد دلوقتي، $duration';
+  }
+
+  @override
+  String riderShiftSettled(String cash) {
+    return 'اتسوّى. سلّمت $cash';
   }
 
   @override

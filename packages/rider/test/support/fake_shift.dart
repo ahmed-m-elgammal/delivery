@@ -79,7 +79,10 @@ class FakeShifts implements RiderShiftRepository {
         balancePiasters: balance,
       );
 
-  /// A closed shift, as `rider_end_shift` answers with it.
+  /// A closed shift, as `rider_end_shift` answers with it, and as the read
+  /// answers once the counter has settled it (0237): [settled] is the amount
+  /// the settlement recorded, positive for cash handed in and negative for a
+  /// payout, and null while the period is still unsettled.
   static RiderShift closed({
     int orders = 0,
     int collected = 0,
@@ -87,6 +90,7 @@ class FakeShifts implements RiderShiftRepository {
     int balance = 0,
     DateTime? startedAt,
     DateTime? endedAt,
+    int? settled,
   }) => RiderShift(
     shiftId: 'shift-1',
     startedAt: startedAt ?? DateTime.utc(2026, 12, 15, 7, 12),
@@ -99,5 +103,8 @@ class FakeShifts implements RiderShiftRepository {
     earnedPiasters: earned,
     netPiasters: collected - earned,
     balancePiasters: balance,
+    settlementId: settled == null ? null : 'settle-1',
+    settledAt: settled == null ? null : DateTime.utc(2026, 12, 15, 17, 5),
+    settledPiasters: settled,
   );
 }

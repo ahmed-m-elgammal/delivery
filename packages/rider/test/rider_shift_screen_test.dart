@@ -116,6 +116,24 @@ void main() {
     );
   });
 
+  testWidgets('a settled shift says so, at the amount the counter recorded', (
+    t,
+  ) async {
+    // 0237: the hand-in used to be a row in the ledger he had to find. The
+    // shift now carries its settlement, so the closed period reads settled at
+    // the amount recorded, not at what it collected.
+    final shifts = FakeShifts(
+      shift: FakeShifts.closed(collected: 12400, settled: 9900),
+    );
+    await pumpRider(t, RiderShiftScreen(shifts: shifts));
+    final line = t
+        .widget<Text>(find.byKey(const Key('rider_shift_settled')))
+        .data!;
+    expect(line, contains('Settled'));
+    expect(line, contains('99'));
+    expect(find.byKey(const Key('rider_shift_closing')), findsNothing);
+  });
+
   testWidgets('a refusal from the server is shown in its own words', (t) async {
     final shifts = FakeShifts()
       ..nextWrite = const RiderRefusal(RiderRefusalCode.activePart);

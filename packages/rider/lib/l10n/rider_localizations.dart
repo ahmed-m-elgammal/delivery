@@ -1295,11 +1295,23 @@ abstract class RiderLocalizations {
   /// **'Open my money'**
   String get riderShiftOpenMoney;
 
+  /// Shift screen: the settlement paid him instead of taking cash
+  ///
+  /// In en, this message translates to:
+  /// **'Settled. Marketak paid you {cash}'**
+  String riderShiftPaidOut(String cash);
+
   /// Shift screen: when the period started, and how long it has run
   ///
   /// In en, this message translates to:
   /// **'{start} to now, {duration}'**
   String riderShiftRange(String start, String duration);
+
+  /// Shift screen: the settlement that closed the period, cash handed in
+  ///
+  /// In en, this message translates to:
+  /// **'Settled. You handed in {cash}'**
+  String riderShiftSettled(String cash);
 
   /// Presence caption: when the running shift started
   ///
