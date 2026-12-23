@@ -54,7 +54,7 @@ insert into wallet_payment_claims (order_id, declared_reference, amount_piasters
 values ('fc292300-0000-4000-8000-000000000003', '027097078801', 700, 'declared',
         now() + interval '10 minutes');
 select t_assert(
-  (match_wallet_message('fc292500-0000-4000-8000-000000000001') ->> 'why') = 'refunded',
+  (match_wallet_message('fc292500-0000-4000-8000-000000000001') ->> 'why') = 'already_refunded',
   'the matcher refuses a transfer that was already paid back');
 select t_assert(
   (select status from inbound_wallet_messages where id = 'fc292500-0000-4000-8000-000000000001') = 'unmatched',
