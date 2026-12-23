@@ -1,4 +1,5 @@
-import type { AdminVendor } from '../domain/vendors';
+import { INTERNAL_DOMAIN, loginAddress } from '../domain/vendor-login';
+import type { AdminVendor, NewVendor } from '../domain/vendors';
 import type { AdminBranch } from '../domain/branch-location';
 import type { AdminVendorsRepository } from '../domain/vendors-repository';
 
@@ -51,11 +52,31 @@ function demoBranches(vendorId: string): AdminBranch[] {
   return BRANCHES[vendorId];
 }
 
+// What a demo build remembers about the shops added in it, so the login it
+// reports is built the way the function builds one: from the shop's English
+// name. Without this the demo shows an address no shop has.
+const CREATED: Record<string, NewVendor> = {};
+
 export const adminVendorsRepository: AdminVendorsRepository = {
   list: () => Promise.resolve(demoState(VENDORS)),
-  create: () => Promise.resolve('demo'),
+  create: (vendor) => {
+    const id = `demo-${Object.keys(CREATED).length + 1}`;
+    CREATED[id] = vendor;
+    return Promise.resolve(id);
+  },
   setStatus: () => Promise.resolve(),
   assignOwner: () => Promise.resolve(),
+  // A demo build has no function to call: the login it reports is the address
+  // the form showed, so the panel after the action can still be read.
+  createOwnerLogin: (vendorId, login) => {
+    const existing = (login.existingEmail ?? '').trim();
+    if (existing !== '') return Promise.resolve({ email: existing, created: false });
+    const vendor = CREATED[vendorId];
+    return Promise.resolve({
+      email: vendor ? loginAddress(vendor.nameEn, vendor.slug) : `demo_shop@${INTERNAL_DOMAIN}`,
+      created: true,
+    });
+  },
   branches: (vendorId) => Promise.resolve(demoBranches(vendorId)),
   setBranchLocation: (branchId, point) => {
     for (const rows of Object.values(BRANCHES)) {

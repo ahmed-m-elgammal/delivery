@@ -81,7 +81,7 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.error': 'مقدرناش نحمّل المحلات',
   'admin.vendors.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
   'admin.vendors.add': 'إضافة تاجر',
-  'admin.vendors.addAction': 'إضافة كمسودة',
+  'admin.vendors.addAction': 'إضافة المحل وحسابه',
   'admin.vendors.nameAr': 'الاسم بالعربي',
   'admin.vendors.nameEn': 'الاسم بالإنجليزي',
   'admin.vendors.slug': 'اسم قصير للرابط (حروف إنجليزي وأرقام وشرطات)',

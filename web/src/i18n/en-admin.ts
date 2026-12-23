@@ -83,7 +83,7 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.error': 'Could not load the vendors',
   'admin.vendors.errorHint': 'Check the connection and try again.',
   'admin.vendors.add': 'Add a vendor',
-  'admin.vendors.addAction': 'Add as draft',
+  'admin.vendors.addAction': 'Add the shop and its login',
   'admin.vendors.nameAr': 'Name in Arabic',
   'admin.vendors.nameEn': 'Name in English',
   'admin.vendors.slug': 'Short name for the link (letters, digits, dashes)',

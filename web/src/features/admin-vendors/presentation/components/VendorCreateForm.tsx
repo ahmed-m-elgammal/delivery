@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
+import { Callout } from '@/components/ui/Callout';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
+import { generatePassword, loginAddress, type VendorLogin } from '../../domain/vendor-login';
 import {
   VENDOR_TYPES,
   missingVendorFields,
@@ -11,15 +13,22 @@ import {
   type VendorField,
   type VendorType,
 } from '../../domain/vendors';
+import { loginForRetry, previewShop, type CreateOutcome } from '../create-flow';
 import type { AdminVendorsState } from '../useAdminVendors';
+import { CopyValue } from './CopyValue';
+import { VendorLoginReady } from './VendorLoginReady';
 import styles from './vendor-form.module.css';
 
 const EMPTY: NewVendor = { typeCode: 'restaurant', slug: '', nameAr: '', nameEn: '', deliveryMode: 'platform_riders' };
 
 /**
- * Adds a vendor as a draft. It goes live from the list once it has an owner.
- * Sits in a panel behind the "add a vendor" button and closes itself once the
- * draft is in; `onClose` is left out when there is nothing to close back to.
+ * Adds a vendor and makes its login in one action, so the shop is ready to sign
+ * in the moment it exists. Sits in a sheet behind the "add a vendor" button.
+ *
+ * The address and the password are on screen before the admin confirms: he
+ * reads them out or hands them over, and no mail is sent to anybody. When the
+ * sheet stays open after the action it is showing the pair the server made,
+ * which is the one that works.
  */
 export function VendorCreateForm({
   state,
@@ -28,7 +37,7 @@ export function VendorCreateForm({
 }: {
   state: AdminVendorsState;
   onClose?: () => void;
-  /** The admin just opened it; a panel that opens by itself on an empty list leaves focus alone. */
+  /** The admin just opened it; a sheet that opens by itself on an empty list leaves focus alone. */
   focusFirst?: boolean;
 }) {
   const { t } = useI18n();
@@ -36,6 +45,13 @@ export function VendorCreateForm({
   // Which fields the last submit found missing, so each one carries its own
   // message instead of the screen saying "check the fields" at nobody.
   const [missing, setMissing] = useState<VendorField[]>([]);
+  const [password, setPassword] = useState(() => generatePassword());
+  const [existingEmail, setExistingEmail] = useState('');
+  const [outcome, setOutcome] = useState<CreateOutcome | null>(null);
+  // The name the shop was made with. Once the shop exists the fields can still
+  // be typed in, and the preview must not follow them: the address on screen has
+  // to be the one the retry will use.
+  const [submitted, setSubmitted] = useState<{ nameEn: string; slug: string } | null>(null);
   const form = useRef<HTMLFormElement>(null);
 
   const edit = (field: VendorField, value: string) => {
@@ -48,13 +64,15 @@ export function VendorCreateForm({
     return field === 'slug' ? t('admin.vendors.fieldSlug') : t('admin.vendors.fieldRequired');
   };
 
-  // The panel opens right under the button, so for a keyboard user it may as
+  // The sheet opens right under the button, so for a keyboard user it may as
   // well not exist until the cursor moves into it. VendorsView hands focus back
-  // to the button when the panel closes.
+  // to the button when the sheet closes.
   useEffect(() => {
     if (!focusFirst) return;
     form.current?.querySelector<HTMLElement>('input, select, textarea')?.focus({ preventScroll: true });
   }, [focusFirst]);
+
+  const login = () => ({ password, existingEmail: existingEmail.trim() });
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -62,13 +80,35 @@ export function VendorCreateForm({
     setMissing(absent);
     if (absent.length > 0) {
       form.current?.querySelector<HTMLElement>(`[name="${absent[0]}"]`)?.focus();
+      return;
     }
-    if (await state.create(draft)) {
-      setDraft(EMPTY);
-      setMissing([]);
-      onClose?.();
-    }
+    setSubmitted({ nameEn: draft.nameEn, slug: draft.slug });
+    setOutcome(await state.create(draft, login()));
   };
+
+  const retry = async () => {
+    if (outcome?.stage !== 'login') return;
+    setOutcome(await state.createLogin(outcome.vendorId, loginForRetry(outcome, login())));
+  };
+
+  if (outcome?.stage === 'done') {
+    const made: VendorLogin = outcome.login;
+    return (
+      <VendorLoginReady
+        login={made}
+        password={made.created ? password : ''}
+        onClose={onClose ?? (() => setOutcome(null))}
+      />
+    );
+  }
+
+  const named = existingEmail.trim() !== '';
+  const shopFailure = outcome?.stage === 'vendor' ? outcome.failure : null;
+  const loginFailure = outcome?.stage === 'login' ? outcome.failure : null;
+  // Once the shop exists the preview is the shop's own name, never the field.
+  const preview = previewShop(draft, submitted, outcome?.stage === 'login');
+  const previewAddress = loginAddress(preview.nameEn, preview.slug);
+  const keptEmail = outcome?.stage === 'login' ? outcome.keptEmail : null;
 
   return (
     <form
@@ -104,11 +144,62 @@ export function VendorCreateForm({
             <option value="own_riders">{t('admin.vendors.mode.own_riders')}</option>
           </select>
         </label>
+        <TextField label={t('admin.vendors.login.existingLabel')} name="existingEmail" value={existingEmail}
+          dir="ltr" inputMode="email" autoComplete="off"
+          placeholder={t('admin.vendors.login.existingHint')}
+          onChange={(e) => setExistingEmail(e.target.value)} />
       </div>
+
+      <p className={styles.loginHint}>{t('admin.vendors.login.hint')}</p>
+
+      {named ? (
+        <p className={styles.loginNote}>{t('admin.vendors.login.existingNote')}</p>
+      ) : (
+        <div className={styles.loginPreview}>
+          <div className={styles.loginRow}>
+            <span className={styles.loginLabel}>{t('admin.vendors.login.addressLabel')}</span>
+            <bdi dir="ltr" className={styles.loginValue}>
+              {previewAddress}
+            </bdi>
+            <CopyValue value={previewAddress} />
+          </div>
+          <div className={styles.loginRow}>
+            <span className={styles.loginLabel}>{t('admin.vendors.login.passwordLabel')}</span>
+            <bdi dir="ltr" className={styles.loginValue}>
+              {password}
+            </bdi>
+            <CopyValue value={password} />
+            <Button type="button" variant="quiet" onClick={() => setPassword(generatePassword())}>
+              {t('admin.vendors.login.newPassword')}
+            </Button>
+          </div>
+          <p className={styles.loginNote}>{t('admin.vendors.login.takenNote')}</p>
+        </div>
+      )}
+
+      {shopFailure ? (
+        <Callout tone="danger">{t(`admin.vendors.failure.${shopFailure}`)}</Callout>
+      ) : null}
+
+      {loginFailure ? (
+        <Callout tone="warning" title={t('admin.vendors.login.shopAddedTitle')}>
+          {t('admin.vendors.login.shopAddedBody')}{' '}
+          {t(`admin.vendors.login.failure.${loginFailure}`, { email: keptEmail ?? previewAddress })}
+        </Callout>
+      ) : null}
+
       <div className={styles.actions}>
-        <Button type="submit" disabled={state.working}>{t('admin.vendors.addAction')}</Button>
+        {loginFailure ? (
+          <Button type="button" variant="tonal" disabled={state.working} onClick={retry}>
+            {t('admin.vendors.login.retry')}
+          </Button>
+        ) : (
+          <Button type="submit" disabled={state.working}>
+            {t('admin.vendors.addAction')}
+          </Button>
+        )}
         {onClose ? (
-          <Button variant="secondary" onClick={onClose}>{t('admin.vendors.cancel')}</Button>
+          <Button type="button" variant="secondary" onClick={onClose}>{t('admin.vendors.cancel')}</Button>
         ) : null}
       </div>
     </form>

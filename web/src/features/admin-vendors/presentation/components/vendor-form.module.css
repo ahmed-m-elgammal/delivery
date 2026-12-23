@@ -35,3 +35,50 @@
   color: var(--color-error);
   font-size: var(--text-body);
 }
+
+/* The login the shop gets: what the form shows before the admin confirms, and
+   the pair it shows after. Tokens only. */
+.loginHint,
+.loginNote {
+  margin: 0;
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
+
+.loginPreview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: var(--hairline) solid var(--color-chrome-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.loginRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.loginLabel {
+  min-width: var(--settings-field-min-width);
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
+
+/* An address and a password are read left to right in both languages, and a
+   password is read off the screen character by character. */
+.loginValue {
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.ready {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-md);
+}

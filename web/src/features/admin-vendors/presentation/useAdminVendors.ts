@@ -4,9 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { afterFailure, isNotAllowed } from '@/components/ui/stale-state';
 import { adminVendorsRepository } from '../data';
 import {
+  createShopAndLogin,
+  linkLogin,
+  type CreateOutcome,
+  type VendorLoginInput,
+} from './create-flow';
+import {
   countByStatus,
   filterVendors,
-  validateNewVendor,
   VendorsError,
   type AdminVendor,
   type NewVendor,
@@ -14,6 +19,8 @@ import {
   type VendorFailure,
   type VendorStatus,
 } from '../domain/vendors';
+
+export type { CreateOutcome, VendorLoginInput } from './create-flow';
 
 export interface AdminVendorsState {
   status: 'loading' | 'error' | 'ready';
@@ -29,10 +36,13 @@ export interface AdminVendorsState {
   setStatusFilter: (status: StatusFilter) => void;
   setQuery: (query: string) => void;
   reload: () => void;
-  /** The last action's failure, or null. */
+  /** The last action's failure, or null. The add form reports its own. */
   failure: VendorFailure | null;
   working: boolean;
-  create: (vendor: NewVendor) => Promise<boolean>;
+  /** Adds the shop and makes its login, in that order. */
+  create: (vendor: NewVendor, login: VendorLoginInput) => Promise<CreateOutcome>;
+  /** Makes the login for a shop that has none: the retry, and the manage sheet. */
+  createLogin: (vendorId: string, login: VendorLoginInput) => Promise<CreateOutcome>;
   setVendorStatus: (vendorId: string, status: VendorStatus) => Promise<void>;
   assignOwner: (vendorId: string, email: string) => Promise<boolean>;
 }
@@ -49,6 +59,8 @@ export function useAdminVendors(): AdminVendorsState {
   const listShown = useRef(false);
   listShown.current = vendors.length > 0;
   const [working, setWorking] = useState(false);
+  // one call at a time: a double tap on Add must not add the shop twice
+  const inFlight = useRef(false);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
@@ -90,16 +102,44 @@ export function useAdminVendors(): AdminVendorsState {
   }, []);
 
   const create = useCallback(
-    async (vendor: NewVendor) => {
-      const invalid = validateNewVendor(vendor);
-      if (invalid) {
-        setFailure(invalid);
-        return false;
+    async (vendor: NewVendor, login: VendorLoginInput): Promise<CreateOutcome> => {
+      if (inFlight.current) return { stage: 'vendor', failure: 'failed' };
+      inFlight.current = true;
+      setWorking(true);
+      setFailure(null);
+      try {
+        // The shop is reported to the list the moment it exists, inside the
+        // flow, so the reload does not depend on the login going well.
+        return await createShopAndLogin(adminVendorsRepository, vendor, login, () =>
+          setReloadKey((key) => key + 1));
+      } finally {
+        inFlight.current = false;
+        setWorking(false);
       }
-      return run(() => adminVendorsRepository.create(vendor));
     },
-    [run],
+    [],
   );
+
+  const createLogin = useCallback(
+    async (vendorId: string, login: VendorLoginInput): Promise<CreateOutcome> => {
+      if (inFlight.current) {
+        return { stage: 'login', vendorId, failure: 'failed', keptEmail: null };
+      }
+      inFlight.current = true;
+      setWorking(true);
+      setFailure(null);
+      try {
+        const outcome = await linkLogin(adminVendorsRepository, vendorId, login);
+        if (outcome.stage === 'done') setReloadKey((key) => key + 1);
+        return outcome;
+      } finally {
+        inFlight.current = false;
+        setWorking(false);
+      }
+    },
+    [],
+  );
+
   const setVendorStatus = useCallback(
     async (vendorId: string, next: VendorStatus) => {
       await run(() => adminVendorsRepository.setStatus(vendorId, next));
@@ -118,5 +158,5 @@ export function useAdminVendors(): AdminVendorsState {
   const counts = useMemo(() => countByStatus(vendors), [vendors]);
 
   return { status, stale, vendors, visible, counts, statusFilter, query, setStatusFilter, setQuery, reload,
-    failure, working, create, setVendorStatus, assignOwner };
+    failure, working, create, createLogin, setVendorStatus, assignOwner };
 }
