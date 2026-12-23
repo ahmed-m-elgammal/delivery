@@ -56,6 +56,15 @@ export const adminVendorsRepository: AdminVendorsRepository = {
   create: () => Promise.resolve('demo'),
   setStatus: () => Promise.resolve(),
   assignOwner: () => Promise.resolve(),
+  // A demo build has no function to call: the login it reports is the address
+  // the form showed, so the panel after the action can still be read.
+  createOwnerLogin: (_vendorId, login) => {
+    const existing = (login.existingEmail ?? '').trim();
+    return Promise.resolve({
+      email: existing !== '' ? existing : 'demo_shop@marketak.internal',
+      created: existing === '',
+    });
+  },
   branches: (vendorId) => Promise.resolve(demoBranches(vendorId)),
   setBranchLocation: (branchId, point) => {
     for (const rows of Object.values(BRANCHES)) {

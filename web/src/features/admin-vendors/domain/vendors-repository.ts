@@ -3,6 +3,7 @@
 import type { GeoPoint } from '../../map/domain/geo.ts';
 import type { AdminBranch } from './branch-location.ts';
 import type { AdminVendor, NewVendor, VendorStatus } from './vendors';
+import type { VendorLogin } from './vendor-login';
 
 export interface AdminVendorsRepository {
   list(): Promise<AdminVendor[]>;
@@ -14,6 +15,15 @@ export interface AdminVendorsRepository {
    * phone, and no dashboard screen sets one (migration 0077).
    */
   assignOwner(vendorId: string, email: string): Promise<void>;
+  /**
+   * The shop's login, made and linked in one call: the create-vendor-login edge
+   * function, because creating a login needs a key a browser must not hold.
+   * `existingEmail` links a login that is already there instead of making one.
+   */
+  createOwnerLogin(
+    vendorId: string,
+    login: { password: string; existingEmail?: string },
+  ): Promise<VendorLogin>;
   /**
    * One row per branch, with its point read out for the map (0235). The point
    * is what the customer home map pins the shop with.

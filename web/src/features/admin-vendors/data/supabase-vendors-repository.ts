@@ -7,6 +7,12 @@ import {
   type BranchRow,
 } from '../domain/branch-location.ts';
 import {
+  parseVendorLogin,
+  VendorLoginError,
+  vendorLoginFailureFrom,
+  type VendorLogin,
+} from '../domain/vendor-login.ts';
+import {
   VendorsError,
   vendorFailureFor,
   type AdminVendor,
@@ -46,6 +52,26 @@ export function parseVendorRow(row: VendorRow): AdminVendor {
   };
 }
 
+interface LoginWire {
+  error?: unknown;
+  email?: unknown;
+}
+
+/**
+ * The answer when supabase-js reports the call as an error: the Response is on
+ * `context`. A request that never reached the function has none, and that is a
+ * plain failure - except a 404, which is the gateway saying the function is not
+ * deployed on this project.
+ */
+async function loginErrorAnswer(
+  error: unknown,
+): Promise<{ status: number; body: LoginWire }> {
+  const response = (error as { context?: Response } | null)?.context;
+  if (!response) return { status: 0, body: {} };
+  const body = (await response.json().catch(() => ({}))) as LoginWire;
+  return { status: response.status, body };
+}
+
 /** Runs on the signed-in admin's session; a non-admin gets 42501 back. */
 export function createSupabaseVendorsRepository(client: SupabaseClient): AdminVendorsRepository {
   const fail = (error: { code?: string; message?: string }): never => {
@@ -83,6 +109,22 @@ export function createSupabaseVendorsRepository(client: SupabaseClient): AdminVe
         p_staff_role: 'owner',
       });
       if (error) fail(error);
+    },
+    async createOwnerLogin(vendorId, login): Promise<VendorLogin> {
+      // One of the two, never both: a named address is linked as it is, and a
+      // new login is made with the password the admin is looking at.
+      const body: Record<string, string> = { vendor_id: vendorId };
+      const existing = (login.existingEmail ?? '').trim();
+      if (existing !== '') body.existing_email = existing;
+      else body.password = login.password;
+      const { data, error } = await client.functions.invoke('create-vendor-login', { body });
+      if (error) {
+        const answer = await loginErrorAnswer(error);
+        const code = vendorLoginFailureFrom(answer.status, String(answer.body.error ?? ''));
+        const email = typeof answer.body.email === 'string' ? answer.body.email : null;
+        throw new VendorLoginError(code, email);
+      }
+      return parseVendorLogin(data, existing);
     },
     async branches(vendorId) {
       const { data, error } = await client.rpc('admin_vendor_branches', { p_vendor_id: vendorId });
