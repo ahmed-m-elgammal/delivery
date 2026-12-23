@@ -25,7 +25,7 @@ export const enSettlements: Record<string, string> = {
   'admin.settlements.shift.title': 'Shift',
   'admin.settlements.shift.row': 'Shift ended {time}',
   'admin.settlements.shift.ended': 'Ended {time}',
-  'admin.settlements.shift.deliveries': '{count} deliveries',
+  'admin.settlements.shift.deliveries': '{deliveries}',
   'admin.settlements.shift.collected': 'Cash he took',
   'admin.settlements.shift.earned': 'His cut',
   'admin.settlements.shift.toHandIn': 'To hand in',

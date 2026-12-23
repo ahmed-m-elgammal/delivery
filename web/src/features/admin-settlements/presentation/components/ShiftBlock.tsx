@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { formatClock } from '@/lib/format';
+import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { shiftDirection } from '../../domain/settlements';
 import type { SettlementsState } from '../useSettlements';
 import styles from './settlements.module.css';
@@ -33,7 +34,9 @@ export function ShiftBlock({ state }: { state: SettlementsState }) {
       <p className={styles.meta}>
         {t('admin.settlements.shift.ended', { time: formatClock(endedAt, locale) })}
         {' · '}
-        {t('admin.settlements.shift.deliveries', { count: shift.orders })}
+        {t('admin.settlements.shift.deliveries', {
+          deliveries: countNoun(t, locale, shift.orders, 'delivery'),
+        })}
       </p>
       <dl className={styles.shiftFigures}>
         {figures.map(([label, piasters]) => (

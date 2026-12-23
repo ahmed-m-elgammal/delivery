@@ -26,7 +26,7 @@ export const arSettlements: Record<string, string> = {
   'admin.settlements.shift.title': 'الشيفت',
   'admin.settlements.shift.row': 'الشيفت خلص {time}',
   'admin.settlements.shift.ended': 'خلص {time}',
-  'admin.settlements.shift.deliveries': '{count} أوردر',
+  'admin.settlements.shift.deliveries': '{deliveries}',
   'admin.settlements.shift.collected': 'كاش خده',
   'admin.settlements.shift.earned': 'أجره',
   'admin.settlements.shift.toHandIn': 'هيسلّم',
