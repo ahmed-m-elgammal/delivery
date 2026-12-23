@@ -22,6 +22,7 @@ import {
   type AdminVendor,
   type VendorDeliveryMode,
   type VendorEdit,
+  type VendorFailure,
   type VendorTypeOption,
 } from '../../domain/vendors';
 import type { AdminVendorsState } from '../useAdminVendors';
@@ -31,14 +32,23 @@ export function VendorEditForm({
   vendor,
   state,
   onClose,
+  initialFailure = null,
 }: {
   vendor: AdminVendor;
   state: AdminVendorsState;
   onClose: () => void;
+  /**
+   * A refusal to show before anything is typed. Only a test passes one: it is how
+   * the refused state of this sheet is rendered and read, instead of only
+   * reasoned about.
+   */
+  initialFailure?: VendorFailure | null;
 }) {
   const { t, locale } = useI18n();
   const [draft, setDraft] = useState<VendorEdit>(() => editOf(vendor));
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<string | null>(
+    initialFailure === null ? null : t(editFailureKey(initialFailure)),
+  );
   // The picker is the database's list. A shop whose type is not in it - retired
   // since the shop was created - keeps its own code as one more option, so
   // opening the sheet never silently changes what the shop is.

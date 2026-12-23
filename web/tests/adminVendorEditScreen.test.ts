@@ -1,6 +1,8 @@
 // The edit sheet, rendered with the real dictionaries in both languages: what a
-// reader sees, not what a function returns. The fields, the slug it says is
-// fixed, and the sentences the sheet uses when the database refuses the save.
+// reader sees, not what a function returns. The fields, the type names the
+// database holds, the slug it says is fixed, a shop whose type the picker does
+// not list, and the sheet in a refused state - the last one rendered from a
+// refusal rather than only read in the dictionary.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement } from 'react';
@@ -55,9 +57,14 @@ const VENDOR: AdminVendor = {
   ordersTodayCancelled: 0,
 };
 
-const render = (locale: 'en' | 'ar', vendor: AdminVendor = VENDOR, state = STATE) =>
+const render = (
+  locale: 'en' | 'ar',
+  vendor: AdminVendor = VENDOR,
+  state = STATE,
+  initialFailure: 'notFound' | 'invalid' | null = null,
+) =>
   renderScreen(
-    createElement(VendorEditForm, { vendor, state, onClose: () => {} }),
+    createElement(VendorEditForm, { vendor, state, onClose: () => {}, initialFailure }),
     locale,
   );
 
@@ -96,6 +103,22 @@ test('the edit sheet reads in Arabic, with its own buttons', () => {
   assert.match(text, /التوصيل/);
   assert.match(text, /احفظ التعديل/);
   assert.match(text, /إلغاء/);
+});
+
+test('the sheet renders the refusal the database answered, in English', () => {
+  const text = render('en', VENDOR, STATE, 'notFound');
+  assert.match(text, /That shop is gone\. Reload the screen\./);
+  assert.doesNotMatch(text, /The change did not save/);
+});
+
+test('the sheet renders the refusal the database answered, in Arabic', () => {
+  const text = render('ar', VENDOR, STATE, 'notFound');
+  assert.match(text, /المحل ده مش موجود/);
+});
+
+test('an invalid save is worded as its own sentence, not as the generic one', () => {
+  const text = render('en', VENDOR, STATE, 'invalid');
+  assert.match(text, /Check the names and the short name/);
 });
 
 test('every refusal the sheet can show has its own sentence, in both languages', () => {

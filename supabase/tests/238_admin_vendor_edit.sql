@@ -195,19 +195,26 @@ select admin_edit_vendor(
   'pharmacy_like', 'own_riders');
 select t_assert((select type_code from vendors where id = 'fb238100-0000-4000-8000-00000000000a') = 'pharmacy_like',
   'a type added to vendor_types can be chosen without a code change');
--- the other half of that rule: a shop already sitting on a retired type can still
--- be saved with it, because the check only fires when the type is being changed
-select admin_edit_vendor(
-  'fb238100-0000-4000-8000-00000000000a',
-  '{"ar": "سوبر ماركت النور", "en": "El Nour Supermarket"}',
-  'pharmacy_like', 'own_riders');
-select t_assert((select type_code from vendors where id = 'fb238100-0000-4000-8000-00000000000a') = 'pharmacy_like',
-  'a shop on a retired type can still be saved with that type');
-
--- and one retired there is refused when it is the change being made
+-- the type is retired in the table now, and both halves of the rule are proved
+-- from here on
 reset role;
 update vendor_types set is_active = false where code = 'pharmacy_like';
 select t_as_authenticated('fb238000-0000-4000-8000-000000000001');
+
+-- one half: a shop already sitting on the retired type can still be saved with
+-- it, because the check only fires when the type is being changed. The save
+-- carries a real change (the Arabic name), so it is not a no-op that could pass
+-- whatever the function did with the type.
+select admin_edit_vendor(
+  'fb238100-0000-4000-8000-00000000000a',
+  '{"ar": "النور سوبر ماركت", "en": "El Nour Supermarket"}',
+  'pharmacy_like', 'own_riders');
+select t_assert((select type_code from vendors where id = 'fb238100-0000-4000-8000-00000000000a') = 'pharmacy_like',
+  'a shop on a retired type keeps that type through a save');
+select t_assert((select name ->> 'ar' from vendors where id = 'fb238100-0000-4000-8000-00000000000a') = 'النور سوبر ماركت',
+  'the save on a retired type still writes what it was asked to write');
+
+-- the other half: a retired type cannot be newly chosen
 select t_assert(t_ms($q$select admin_edit_vendor(
     'fb238100-0000-4000-8000-00000000000b', '{"ar": "المحل الشغال", "en": "T238 Live"}',
     'pharmacy_like', 'platform_riders')$q$)
