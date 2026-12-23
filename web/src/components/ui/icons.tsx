@@ -90,6 +90,17 @@ export function IconWallet(props: IconProps) {
   );
 }
 
+export function IconWalletStack(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <rect x="3" y="4" width="15" height="10" rx="2.2" />
+      <path d="M6 17h13a2 2 0 0 0 2-2V9" />
+      <path d="M6 7.5h9" />
+      <circle cx="14.2" cy="11.5" r="1" fill="currentColor" stroke="none" />
+    </Glyph>
+  );
+}
+
 export function IconPin(props: IconProps) {
   return (
     <Glyph {...props}>

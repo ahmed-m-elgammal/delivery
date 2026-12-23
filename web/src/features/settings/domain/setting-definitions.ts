@@ -4,7 +4,17 @@
 // the two lists drift. Labels and hints live in the translation files under
 // admin.settings.s.<key>.label and .hint, never here.
 
-export type SettingKind = 'bool' | 'int' | 'number' | 'piasters' | 'choice' | 'phone';
+export type SettingKind =
+  | 'bool'
+  | 'int'
+  | 'number'
+  | 'piasters'
+  | 'choice'
+  | 'phone'
+  /** A USSD string with {price} and {number} in it (0251). */
+  | 'template'
+  /** An endpoint the server posts to: http(s), no spaces (0251). */
+  | 'url';
 
 /** The saved value of one setting. null means "not set". */
 export type SettingValue = boolean | number | string | null;
@@ -16,7 +26,9 @@ export type SettingGroup =
   | 'orders'
   | 'scheduled'
   | 'discovery'
-  | 'limits';
+  | 'limits'
+  /** Owned by the Wallets tab, never rendered by this screen. */
+  | 'wallet';
 
 export type SettingUnit = 'percent' | 'minutes' | 'days' | 'km' | 'seconds' | 'kmh' | 'factor' | 'none';
 
@@ -108,6 +120,29 @@ export function definitionsFor(group: SettingGroup): SettingDefinition[] {
   return SETTING_DEFINITIONS.filter((item) => item.group === group);
 }
 
+/**
+ * The settings the Wallets tab owns (features/admin-wallets). They are not in
+ * SETTING_DEFINITIONS, because this screen does not render them: their own tab
+ * does. They are defined here all the same, because the change log reads a key's
+ * label and its kind through definitionFor, and a change made on the Wallets tab
+ * has to read there as a name and a value rather than as a raw key.
+ *
+ * Bounds are deliberately absent. The Wallets tab reads each key's bounds from
+ * setting_rules when it loads, so there is one source for them instead of a copy
+ * here that could drift from what the server enforces.
+ */
+export const WALLET_SETTING_DEFINITIONS: ReadonlyArray<SettingDefinition> = [
+  { key: 'wallet_payment_number', group: 'wallet', kind: 'phone', unit: 'none' },
+  { key: 'wallet_payment_ussd_template', group: 'wallet', kind: 'template', unit: 'none' },
+  { key: 'wallet_overflow_number', group: 'wallet', kind: 'phone', unit: 'none', nullable: true },
+  { key: 'wallet_customer_payments_enabled', group: 'wallet', kind: 'bool', unit: 'none' },
+  { key: 'wallet_daily_cap', group: 'wallet', kind: 'piasters', unit: 'none' },
+  { key: 'wallet_monthly_cap', group: 'wallet', kind: 'piasters', unit: 'none' },
+];
+
 export function definitionFor(key: string): SettingDefinition | undefined {
-  return SETTING_DEFINITIONS.find((item) => item.key === key);
+  return (
+    SETTING_DEFINITIONS.find((item) => item.key === key) ??
+    WALLET_SETTING_DEFINITIONS.find((item) => item.key === key)
+  );
 }
