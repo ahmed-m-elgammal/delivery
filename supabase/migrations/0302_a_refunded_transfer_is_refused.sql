@@ -1,4 +1,4 @@
--- 0292: a transfer whose money went back is refused by the matcher and by the
+-- 0302: a transfer whose money went back is refused by the matcher and by the
 -- admin attach.
 --
 -- QA, 22 Dec 2026. These two bodies were edited in place in 0238 and 0270 first,

@@ -1,4 +1,4 @@
--- 0297: asking for the money back, and the promise of 24 to 48 hours.
+-- 0298: asking for the money back, and the promise of 24 to 48 hours.
 --
 -- Ali, 21 Dec 2026: "in that screen he asks for a refund, and he gets it within
 -- 24 to 48 hours". The law allows seven days (consumer law 181/2018 art. 43),

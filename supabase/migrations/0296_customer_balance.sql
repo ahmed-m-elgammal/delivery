@@ -1,4 +1,4 @@
--- 0298: the customer's refund balance - rows, never a stored total.
+-- 0296: the customer's refund balance - rows, never a stored total.
 --
 -- Ali, 21 Dec 2026, in his words: "the user gets the money into his wallet,
 -- that wallet in his profile screen, and in that screen he asks for a refund,
@@ -105,8 +105,8 @@ grant execute on function customer_balance_piasters(uuid) to service_role;
 alter table customer_balance_entries enable row level security;
 
 -- a customer reads his own rows; an admin reads every row. Nobody writes it
--- from a client: the credit comes from the refund paths (0296) and the debit
--- from the checkout (0286) and the withdrawal (0297), all of them functions.
+-- from a client: the credit comes from the refund paths (0297) and the debit
+-- from the checkout (0299) and the withdrawal (0298), all of them functions.
 drop policy if exists customer_balance_entries_read on customer_balance_entries;
 create policy customer_balance_entries_read on customer_balance_entries
   for select using (user_id = (select auth.uid()) or is_admin());

@@ -1,4 +1,4 @@
--- 0290: the balance refunds the share it recorded when it took the money.
+-- 0301: the balance refunds the share it recorded when it took the money.
 --
 -- QA, 22 Dec 2026, found in the fix for the over-refund. 0286's refund read the
 -- part's price as it stood when the part died, so a part re-priced or repaired
@@ -41,7 +41,7 @@ create trigger order_events_zz_refund_the_balance
   for each row execute function balance_order_refund_on_event();
 
 comment on column customer_balance_entries.split is
-  'For an order_payment row: the per-part shares recorded when the money left, keyed by part id, plus "fee". Sums to amount_piasters. Null on rows written before 0290, which the refund reads with today''s arithmetic.';
+  'For an order_payment row: the per-part shares recorded when the money left, keyed by part id, plus "fee". Sums to amount_piasters. Null on rows written before 0301, which the refund reads with today''s arithmetic.';
 
 -- Pay one order from the balance, recording the split at the same moment.
 -- Everything else is 0286's function, including the state guard.

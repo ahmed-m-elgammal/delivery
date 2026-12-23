@@ -1,4 +1,4 @@
--- 0288: a withdrawal that could not be sent says so.
+-- 0300: a withdrawal that could not be sent says so.
 --
 -- 0284 puts the money back in the balance when an admin cancels a request, and
 -- nothing told the customer. He asked for cash, was promised 24 to 48 hours,
@@ -30,6 +30,7 @@ comment on function customer_balance_withdrawal_cancelled_notice() is
 
 revoke execute on function customer_balance_withdrawal_cancelled_notice() from public, anon, authenticated;
 
+drop trigger if exists customer_balance_withdrawals_tell_the_customer on customer_balance_withdrawals;
 create trigger customer_balance_withdrawals_tell_the_customer
   after update of status on customer_balance_withdrawals
   for each row execute function customer_balance_withdrawal_cancelled_notice();

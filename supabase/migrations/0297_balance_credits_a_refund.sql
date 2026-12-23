@@ -1,4 +1,4 @@
--- 0296: money Ali owes a customer lands in the customer's balance.
+-- 0297: money Ali owes a customer lands in the customer's balance.
 --
 -- 0260 and 0262 already decide when a refund is owed, on two kinds of row: a
 -- wallet claim whose order was cancelled or refused after the money arrived,
@@ -162,4 +162,4 @@ create trigger inbound_wallet_messages_credit_the_balance
 -- row. This file only records the rule's home so the reader is not left
 -- wondering why a balance-paid order is not handled here.
 comment on table customer_balance_entries is
-  'The customer refund balance as an append-only list of movements. The balance is sum(amount_piasters) for one user and is never stored anywhere. Credits come from 0296 (money Ali owes) and 0286 (a balance-paid order that was cancelled or refused); debits from 0297 (a withdrawal) and 0286 (paying an order).';
+  'The customer refund balance as an append-only list of movements. The balance is sum(amount_piasters) for one user and is never stored anywhere. Credits come from 0297 (money Ali owes) and 0299 (a balance-paid order that was cancelled or refused); debits from 0298 (a withdrawal) and 0299 (paying an order).';

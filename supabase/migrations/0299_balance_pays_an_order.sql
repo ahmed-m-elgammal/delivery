@@ -1,4 +1,4 @@
--- 0286: the balance is a way to pay, and a cancelled balance order pays back.
+-- 0299: the balance is a way to pay, and a cancelled balance order pays back.
 --
 -- The balance is one more payment method, not a second checkout. 0248 made a
 -- method a row with a flag rather than a name the code tests for, so adding it

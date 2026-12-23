@@ -1,4 +1,4 @@
--- 0294: the customer's call and the flag, from the same correction.
+-- 0303: the customer's call and the flag, from the same correction.
 --
 -- 0264's submit answered 'used' for a refunded transfer, which reads as though the
 -- money vanished, and 0262 cleared the refund flag on a match. Both bodies were
