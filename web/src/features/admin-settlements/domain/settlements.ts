@@ -29,14 +29,14 @@ export interface SettlementAccount {
   nameEn: string;
   balancePiasters: number;
   lastSettledAt: string | null;
-  /** The rider's running shift, when he is on one (0237): the figures the
+  /** The rider's running shift, when he is on one (0248): the figures the
    *  admin settles instead of the all-time balance behind them. Absent on a
    *  vendor row and on a rider who is not on a shift. */
   shift?: OpenShift | null;
 }
 
 /** A rider's open shift and what it has come to so far, as the server sums it
- *  (shift_money, 0237). Every figure is the ledger's, none derived here. */
+ *  (shift_money, 0248). Every figure is the ledger's, none derived here. */
 export interface OpenShift {
   id: string;
   startedAt: string;

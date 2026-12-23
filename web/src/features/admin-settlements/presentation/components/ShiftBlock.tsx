@@ -1,6 +1,6 @@
 'use client';
 
-// The rider's running shift, at the top of the settle sheet (0237). The admin
+// The rider's running shift, at the top of the settle sheet (0248). The admin
 // settles the shift he is looking at: these are that shift's figures, summed by
 // the server from the shift's own ledger rows, and the button settles exactly
 // them - no amount is typed here.

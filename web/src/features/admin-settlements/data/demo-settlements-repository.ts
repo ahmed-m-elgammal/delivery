@@ -28,7 +28,7 @@ const account = (
 
 /** A shift that has ended and is waiting to be settled, with the figures the
  *  server would sum from its own rows: collected cash, his cut, and the net he
- *  hands in (0237). */
+ *  hands in (0248). */
 const endedShift = (id: string, collected: number, earned: number, hours: number): OpenShift => ({
   id,
   startedAt: new Date(Date.now() - hours * 3_600_000).toISOString(),
@@ -126,7 +126,7 @@ export const demoSettlementsRepository: SettlementsRepository = {
     };
     entries.set(accountId, [entry, ...(entries.get(accountId) ?? [])]);
   },
-  // 0237: the shift is settled at its own net, and the row stops carrying it:
+  // 0248: the shift is settled at its own net, and the row stops carrying it:
   // the period is closed, so the screen has nothing left to settle on it.
   async settleShift(shiftId, _method, note) {
     const row = accounts.rider.find((candidate) => candidate.shift?.id === shiftId);
