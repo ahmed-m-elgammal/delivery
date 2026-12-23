@@ -1,7 +1,7 @@
 // Wallet queue copy (en); merged with the admin strings in index.tsx.
 export const enWallet: Record<string, string> = {
-  'admin.nav.wallet': 'Wallet payments',
-  'admin.wallet.title': 'Wallet payments',
+  'admin.nav.wallet': 'Wallet messages',
+  'admin.wallet.title': 'Wallet messages',
   'admin.wallet.subtitle':
     'Every message the phone received, one row each: the amount, who sent it, the transaction code, the order it paid and what happened to it.',
   'admin.wallet.cap.dayLeft': 'left today',

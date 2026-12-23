@@ -1,7 +1,7 @@
 // Arabic copy for the wallet queue. Mirrors en-wallet.ts (AGENTS.md rule 2).
 export const arWallet: Record<string, string> = {
-  'admin.nav.wallet': 'مدفوعات المحفظة',
-  'admin.wallet.title': 'مدفوعات المحفظة',
+  'admin.nav.wallet': 'رسائل المحفظة',
+  'admin.wallet.title': 'رسائل المحفظة',
   'admin.wallet.subtitle':
     'كل رسالة وصلت على الموبايل، كل واحدة في سطر: المبلغ، مين بعتها، رقم العملية، الطلب اللي دفعته، وإيه اللي حصلها.',
   'admin.wallet.cap.dayLeft': 'فاضل النهاردة',
