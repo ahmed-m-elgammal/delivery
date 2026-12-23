@@ -12,7 +12,7 @@ export const arInsights: Record<string, string> = {
   'insights.basket': 'متوسط الطلب',
   'insights.rejectRate': 'المرفوض',
   'insights.cancelRate': 'الملغي',
-  'insights.countOf': '{count} من أصل {total}',
+  'insights.countOf': '{count} من أصل {orders}',
   'insights.percent': '{value}%',
   'insights.none': '-',
   'insights.topItems': 'الأكتر مبيعًا',

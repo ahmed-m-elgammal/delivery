@@ -12,7 +12,7 @@ export const enInsights: Record<string, string> = {
   'insights.basket': 'Average basket',
   'insights.rejectRate': 'Rejected',
   'insights.cancelRate': 'Cancelled',
-  'insights.countOf': '{count} of {total} orders',
+  'insights.countOf': '{count} of {orders}',
   'insights.percent': '{value}%',
   'insights.none': '-',
   'insights.topItems': 'Top items',
