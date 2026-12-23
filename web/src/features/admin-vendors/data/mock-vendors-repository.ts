@@ -98,6 +98,31 @@ export const adminVendorsRepository: AdminVendorsRepository = {
       created: true,
     });
   },
+  // A demo build has no function to call, and nothing to change: the answer is
+  // the address the shop's own login was made with, so the panel after the
+  // action can still be read on a screen with no backend.
+  resetOwnerPassword: (vendorId) => {
+    const made = CREATED[vendorId];
+    if (made) {
+      return Promise.resolve({ status: 'reset' as const, email: loginAddress(made.nameEn, made.slug) });
+    }
+    const vendor = VENDORS.find((row) => row.id === vendorId);
+    return Promise.resolve({
+      status: 'reset' as const,
+      email: vendor ? loginAddress(vendor.nameEn, vendor.slug) : `demo_shop@${INTERNAL_DOMAIN}`,
+    });
+  },
+  ownerLogin: (vendorId) => {
+    const made = CREATED[vendorId];
+    if (made) {
+      return Promise.resolve({ status: 'owner' as const, email: loginAddress(made.nameEn, made.slug) });
+    }
+    const vendor = VENDORS.find((row) => row.id === vendorId);
+    return Promise.resolve({
+      status: 'owner' as const,
+      email: vendor ? loginAddress(vendor.nameEn, vendor.slug) : `demo_shop@${INTERNAL_DOMAIN}`,
+    });
+  },
   branches: (vendorId) => Promise.resolve(demoBranches(vendorId)),
   setBranchLocation: (branchId, point) => {
     for (const rows of Object.values(BRANCHES)) {

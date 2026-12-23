@@ -10,6 +10,7 @@ import type {
   VendorTypeOption,
 } from './vendors';
 import type { VendorLogin } from './vendor-login';
+import type { VendorReset } from './vendor-reset';
 
 export interface AdminVendorsRepository {
   list(): Promise<AdminVendor[]>;
@@ -41,6 +42,17 @@ export interface AdminVendorsRepository {
     vendorId: string,
     login: { password: string; existingEmail?: string },
   ): Promise<VendorLogin>;
+  /**
+   * Sets a new password on the shop's owner login: the reset-vendor-password edge
+   * function, for the shops whose addresses cannot receive a reset mail. The
+   * shop itself is not part of the call, so nothing else about it can move.
+   */
+  resetOwnerPassword(vendorId: string, password: string): Promise<VendorReset>;
+  /**
+   * The login the reset would change, read before it is changed: its address, so
+   * the sheet names it before the admin presses the button. Nothing is written.
+   */
+  ownerLogin(vendorId: string): Promise<VendorReset>;
   /**
    * One row per branch, with its point read out for the map (0235). The point
    * is what the customer home map pins the shop with.

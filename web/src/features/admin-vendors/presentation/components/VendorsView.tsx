@@ -35,6 +35,7 @@ import type { AdminVendorsState } from '../useAdminVendors';
 import { VendorCreateForm } from './VendorCreateForm';
 import { VendorEditForm } from './VendorEditForm';
 import { VendorManage } from './VendorManage';
+import { VendorResetPanel } from './VendorResetPanel';
 import formStyles from './vendor-form.module.css';
 import styles from './vendors.module.css';
 
@@ -61,6 +62,10 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   // single job, and not a mode of the manage sheet.
   const [editId, setEditId] = useState<string | null>(null);
   const editing = editId === null ? null : (state.vendors.find((row) => row.id === editId) ?? null);
+  // The reset sheet, for the same reason: a password is set in one job, and the
+  // sheet that shows it once should not be a mode of the manage sheet.
+  const [resetId, setResetId] = useState<string | null>(null);
+  const resetting = resetId === null ? null : (state.vendors.find((row) => row.id === resetId) ?? null);
 
   /** Closing the sheet puts the cursor back on the button that opened it. */
   const closePanel = () => {
@@ -283,12 +288,29 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
             setEditId(managing.id);
             setManageId(null);
           }}
+          onReset={() => {
+            setResetId(managing.id);
+            setManageId(null);
+          }}
         />
       ) : null}
 
       {editing ? (
         <Sheet title={t('admin.vendors.edit.title')} onClose={() => setEditId(null)}>
           <VendorEditForm vendor={editing} state={state} onClose={() => setEditId(null)} />
+        </Sheet>
+      ) : null}
+
+      {resetting ? (
+        <Sheet
+          title={locale === 'ar' ? resetting.nameAr : resetting.nameEn}
+          onClose={() => setResetId(null)}
+        >
+          <VendorResetPanel
+            vendor={resetting}
+            state={state}
+            onClose={() => setResetId(null)}
+          />
         </Sheet>
       ) : null}
 

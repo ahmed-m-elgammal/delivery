@@ -80,6 +80,8 @@ import { enSettings } from './en-settings';
 import { enLists } from './en-lists';
 import { enVendorLogin } from './en-vendor-login';
 import { arVendorLogin } from './ar-vendor-login';
+import { enVendorReset } from './en-vendor-reset';
+import { arVendorReset } from './ar-vendor-reset';
 import { enOptions } from './en-options';
 import { arLists } from './ar-lists';
 import { arOptions } from './ar-options';
@@ -134,6 +136,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arLists,
     ...arOptions,
     ...arVendorLogin,
+    ...arVendorReset,
   },
   en: {
     ...en,
@@ -173,6 +176,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enLists,
     ...enOptions,
     ...enVendorLogin,
+    ...enVendorReset,
   },
 };
 interface I18nValue {

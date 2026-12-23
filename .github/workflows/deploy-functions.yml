@@ -163,6 +163,31 @@ jobs:
         if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
         run: supabase functions deploy create-vendor-login --remote="$SUPABASE_PROJECT_REF" --yes --use-api
 
+  reset-vendor-password:
+    needs: guard
+    # The caller's own token decides who is asking, and the audit row is written
+    # on that same token, so this one keeps the gateway's JWT check on too (no
+    # --no-verify-jwt). The service key it needs to change a password is one of
+    # the two Supabase puts into every function's environment, so nothing new
+    # has to be set as a secret.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: say so when a secret is missing
+        if: env.SUPABASE_ACCESS_TOKEN == '' || env.SUPABASE_PROJECT_REF == ''
+        run: "echo 'reset-vendor-password not deployed: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF must both be set as repository secrets.'"
+      - uses: supabase/setup-cli@v1
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        with:
+          version: 3.5.0
+      - name: deploy reset-vendor-password with the JWT check on
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        run: supabase functions deploy reset-vendor-password --remote="$SUPABASE_PROJECT_REF" --yes --use-api
+
   reverse-geocode:
     needs: guard
     # The app calls this with the customer's own token, so the gateway's JWT

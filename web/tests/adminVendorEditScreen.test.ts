@@ -34,6 +34,8 @@ const STATE: AdminVendorsState = {
   create: async () => ({ stage: 'vendor', failure: 'failed' }),
   createLogin: async () => ({ stage: 'login', vendorId: 'v1', failure: 'failed', keptEmail: null }),
   setVendorStatus: async () => {},
+  resetOwnerPassword: async () => ({ stage: 'failed', failure: 'failed' }),
+  ownerLogin: async () => ({ stage: 'done', email: 'el_nour@marketak.internal' }),
   editVendor: async () => null,
   types: [
     { code: 'restaurant', nameAr: 'مطعم', nameEn: 'Restaurant' },
