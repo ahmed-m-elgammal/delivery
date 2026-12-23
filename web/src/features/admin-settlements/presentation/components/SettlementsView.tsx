@@ -204,6 +204,12 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
             <PriceLabel piasters={state.selected.balancePiasters} />
           </p>
           <ShiftBlock state={state} />
+          {state.shiftSettled ? (
+            <p className={styles.done} role="status">
+              {t('admin.settlements.shift.done')}{' '}
+              <PriceLabel piasters={state.shiftSettled.amountPiasters} />
+            </p>
+          ) : null}
           <SettleForm state={state} />
           <h3 className={styles.statementTitle}>{t('admin.settlements.statementTitle')}</h3>
           <AccountStatementList state={state} />

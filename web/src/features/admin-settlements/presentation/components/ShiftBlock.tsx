@@ -16,7 +16,10 @@ import styles from './settlements.module.css';
 export function ShiftBlock({ state }: { state: SettlementsState }) {
   const { t, locale } = useI18n();
   const shift = state.selected?.shift;
-  // a vendor row, or a rider who is not on a shift, has nothing to settle here
+  // a vendor row, or a rider who is not on a shift, has nothing to settle here.
+  // The settled confirmation is NOT drawn here: settling drops the shift from
+  // the row, so this block returns null on the very answer it would confirm.
+  // SettlementsView owns it, from useSettlements.shiftSettled.
   if (!shift) return null;
   const direction = shiftDirection(shift);
   // the shift offered here has ended: a running one still moves, so the server
@@ -58,11 +61,6 @@ export function ShiftBlock({ state }: { state: SettlementsState }) {
           : t(paying ? 'admin.settlements.shift.pay' : 'admin.settlements.shift.settle')}
       </Button>
       {direction === null ? <p className={styles.meta}>{t('admin.settlements.shift.empty')}</p> : null}
-      {state.shiftSettled !== null ? (
-        <p className={styles.done} role="status">
-          {t('admin.settlements.shift.done')} <PriceLabel piasters={state.shiftSettled.amountPiasters} />
-        </p>
-      ) : null}
     </section>
   );
 }

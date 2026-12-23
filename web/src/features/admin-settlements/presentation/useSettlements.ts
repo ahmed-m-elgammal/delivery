@@ -17,6 +17,7 @@ import {
  * no sentence for.
  */
 export type SettlementsFailure = MoneyFailure | 'statement';
+import { useSettledLine } from './useSettledLine';
 import { settlementsRepository } from '../data';
 import {
   STATEMENT_PAGE_SIZE,
@@ -35,6 +36,11 @@ export interface StatementWindow {
   from: string | null;
   to: string | null;
 }
+
+/** How long "Shift settled" stays on screen on its own. The shift has already
+ *  left the row by then, so the line is the only thing that says what happened:
+ *  long enough to read, short enough not to sit over the next settlement. */
+export const SHIFT_SETTLED_VISIBLE_MS = 8_000;
 
 /** '' is the account's whole history; any other value is that one Cairo day. */
 export function windowFor(day: string): StatementWindow {
@@ -98,7 +104,9 @@ export function useSettlements(): SettlementsState {
   const [error, setError] = useState<SettlementsFailure | null>(null);
   const [loadFailure, setLoadFailure] = useState<SettlementsState['loadFailure']>(null);
   const [justSettled, setJustSettled] = useState<number | null>(null);
-  const [shiftSettled, setShiftSettled] = useState<ShiftSettleResult | null>(null);
+  const [shiftSettled, showShiftSettled] = useSettledLine<ShiftSettleResult>(
+    SHIFT_SETTLED_VISIBLE_MS,
+  );
   const [stale, setStale] = useState(false);
   const [loadOlderFailed, setLoadOlderFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -188,7 +196,7 @@ export function useSettlements(): SettlementsState {
       setMethodState('cash');
       setError(null);
       setJustSettled(null);
-      setShiftSettled(null);
+      showShiftSettled(null);
       setLoadOlderFailed(false);
       // a day belongs to the account it was picked on: moving from one rider to
       // the next should not carry a stale window onto the next ledger
@@ -197,7 +205,7 @@ export function useSettlements(): SettlementsState {
       readGeneration.current += 1;
       if (accountId) void readFirstPage(accountId, windowFor(''));
     },
-    [readFirstPage],
+    [readFirstPage, showShiftSettled],
   );
 
   const setType = useCallback((next: AccountType) => {
@@ -207,8 +215,8 @@ export function useSettlements(): SettlementsState {
     setStatement(null);
     setError(null);
     setJustSettled(null);
-    setShiftSettled(null);
-  }, []);
+    showShiftSettled(null);
+  }, [showShiftSettled]);
 
   const piasters = parsePoundsToPiasters(amount);
   const amountError = amount.trim() === '' || !selected ? null : amountProblem(piasters, selected.balancePiasters);
@@ -252,7 +260,7 @@ export function useSettlements(): SettlementsState {
     try {
       const done = await settlementsRepository.settleShift(shift.id, method, note.trim());
       setNote('');
-      setShiftSettled(done);
+      showShiftSettled(done);
       setAccounts(sortAccounts(await settlementsRepository.accounts(type)));
       await readFirstPage(selected.accountId, window);
     } catch (caught) {
@@ -262,7 +270,7 @@ export function useSettlements(): SettlementsState {
     } finally {
       setSaving(false);
     }
-  }, [saving, selected, type, note, method, readFirstPage, window]);
+  }, [saving, selected, type, note, method, readFirstPage, window, showShiftSettled]);
 
   const loadOlder = useCallback(async () => {
     const last = statement?.rows[statement.rows.length - 1];
@@ -327,7 +335,7 @@ export function useSettlements(): SettlementsState {
     setAmount: (value) => {
       setAmountState(value);
       setJustSettled(null);
-      setShiftSettled(null);
+      showShiftSettled(null);
     },
     setNote,
     setMethod: (value) => {
