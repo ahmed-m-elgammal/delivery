@@ -37,8 +37,8 @@ test('the vendor menu keeps all nine destinations and unique keys', () => {
   }
 });
 
-test('the admin menu keeps all nineteen destinations and unique keys', () => {
-  assert.equal(ADMIN_NAV.length, 19);
+test('the admin menu keeps all twenty destinations and unique keys', () => {
+  assert.equal(ADMIN_NAV.length, 20);
   const keys = ADMIN_NAV.map((item) => item.key);
   assert.equal(new Set(keys).size, keys.length, 'duplicate nav key');
 });

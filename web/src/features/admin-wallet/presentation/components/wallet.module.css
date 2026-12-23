@@ -1,0 +1,130 @@
+/* Wallet queue: the raw message is the evidence, so it gets the room. */
+.payer {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.payerName {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.raw {
+  margin: 0;
+  max-width: 28ch;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.rowActions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.matches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.match {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+/* the commit on a suggested order keeps its words on one line: on a phone the
+   row has room for the code and the amount, not for a squeezed button too */
+.match > :last-child {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* the outcome filters above the ledger */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-block-end: var(--space-md);
+}
+
+/* what is left in each wallet, above the ledger */
+.cap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-block-end: var(--space-md);
+}
+
+.capList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.capRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+/* the suggested orders at the top of the attach sheet */
+.sheetBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-block-end: var(--space-md);
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+/* what is about to be dismissed, named before the reason is typed */
+.summary {
+  list-style: none;
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.summaryLabel {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* the confirmation texts that gave up */
+.sends {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-block-start: var(--space-lg);
+}
+
+/* the next page of the ledger */
+.more {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--space-md);
+}

@@ -97,4 +97,9 @@ select t_assert(
   = 'place_order:too_many_vendors',
   'with the flag on, the vendor limit still refuses a cart over it');
 
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '3'::jsonb where key = 'max_vendors_per_cart';
 rollback;

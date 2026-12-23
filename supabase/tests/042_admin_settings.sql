@@ -30,10 +30,15 @@ grant execute on function t_fails_042(text, text, text) to authenticated;
 -- and this tree cannot give a rule: service_area_* labels (0054) are set by
 -- migration or SQL and are not screen values; branch_prep_time_min and
 -- branch_prep_time_max (0051) and push_function_url (0047) get their rules from
--- a later migration (0061), not from here.
+-- a later migration (0061), not from here. wallet_sms_function_url (0244) is a
+-- deployment address like push_function_url: set by the deploy workflow, never
+-- by an admin, so it has no rule on purpose. wallet_payment_ussd_template (0242)
+-- has no rule because setting_rules has no text kind (0061's note): the string
+-- is built from wallet_payment_number, which does carry a phone rule.
 select t_assert(not exists (select 1 from settings s
   where s.key not like 'service\_area\_%'
-    and s.key not in ('branch_prep_time_min', 'branch_prep_time_max', 'push_function_url')
+    and s.key not in ('branch_prep_time_min', 'branch_prep_time_max', 'push_function_url',
+                      'wallet_sms_function_url', 'wallet_payment_ussd_template')
     and not exists (select 1 from setting_rules r where r.key = s.key)),
   'every seeded setting has a rule');
 

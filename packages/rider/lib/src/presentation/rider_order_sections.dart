@@ -277,6 +277,26 @@ class CashSection extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     String egp(int p) =>
         l10n.riderAmountEgp(AppNumberFormat.egpFromPiasters(p, locale));
+    // Paid before the rider arrives: no figure at all. Not a zero, and not the
+    // food cash either, because both read as money to ask for at the door.
+    if (!order.collectsAtDoor) {
+      return OrderSection(
+        children: [
+          Text(
+            l10n.riderPrepaidPaid,
+            key: const Key('rider_prepaid_headline'),
+            style: text.headlineSmall,
+          ),
+          Text(l10n.riderPrepaidNothingToCollect, style: text.bodyMedium),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.riderPrepaidFeeFromUs,
+            key: const Key('rider_prepaid_fee_note'),
+            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      );
+    }
     return OrderSection(
       // No heading: the first line already says what the cash is.
       children: [

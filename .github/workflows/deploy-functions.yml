@@ -112,6 +112,75 @@ jobs:
             | psql "$CONN" -v ON_ERROR_STOP=1 -q \
                 -v url="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/send-push"
 
+  wallet-webhook:
+    needs: guard
+    # The gateway has no Supabase token, so the JWT check is off; the HMAC over
+    # the raw body is what authenticates the request (see the function's README).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+      WALLET_WEBHOOK_SECRET: ${{ secrets.WALLET_WEBHOOK_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: say so when a secret is missing
+        if: env.SUPABASE_ACCESS_TOKEN == '' || env.SUPABASE_PROJECT_REF == '' || env.WALLET_WEBHOOK_SECRET == ''
+        run: "echo 'wallet-webhook not deployed: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF and WALLET_WEBHOOK_SECRET must all be set as repository secrets.'"
+      - uses: supabase/setup-cli@v1
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.WALLET_WEBHOOK_SECRET != ''
+        with:
+          version: 3.5.0
+      - name: deploy wallet-webhook without a JWT check, since the gateway has no user token
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.WALLET_WEBHOOK_SECRET != ''
+        run: supabase functions deploy wallet-webhook --remote="$SUPABASE_PROJECT_REF" --yes --no-verify-jwt --use-api
+      - name: set the webhook signing key as a function secret
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.WALLET_WEBHOOK_SECRET != ''
+        run: supabase secrets set "WALLET_WEBHOOK_SECRET=$WALLET_WEBHOOK_SECRET" --remote="$SUPABASE_PROJECT_REF" --yes
+
+  wallet-sms:
+    needs: guard
+    # Called by the database sweep through pg_net, which carries no user token,
+    # so the JWT check is off here too.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ (inputs.target || 'test') == 'prod' && vars.SUPABASE_PROD_DB_HOST || vars.SUPABASE_DB_HOST }}
+      SMS_GATEWAY_URL: ${{ secrets.SMS_GATEWAY_URL }}
+      SMS_GATEWAY_USERNAME: ${{ secrets.SMS_GATEWAY_USERNAME }}
+      SMS_GATEWAY_PASSWORD: ${{ secrets.SMS_GATEWAY_PASSWORD }}
+      SMS_GATEWAY_DEVICE_ID: ${{ secrets.SMS_GATEWAY_DEVICE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: say so when a secret is missing
+        if: env.SUPABASE_ACCESS_TOKEN == '' || env.SUPABASE_PROJECT_REF == '' || env.SMS_GATEWAY_PASSWORD == ''
+        run: "echo 'wallet-sms not deployed: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SMS_GATEWAY_URL, SMS_GATEWAY_USERNAME and SMS_GATEWAY_PASSWORD must all be set as repository secrets.'"
+      - uses: supabase/setup-cli@v1
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.SMS_GATEWAY_PASSWORD != ''
+        with:
+          version: 3.5.0
+      - name: deploy wallet-sms without a JWT check, since the database caller has no user token
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.SMS_GATEWAY_PASSWORD != ''
+        run: supabase functions deploy wallet-sms --remote="$SUPABASE_PROJECT_REF" --yes --no-verify-jwt --use-api
+      - name: set the gateway credentials as function secrets
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.SMS_GATEWAY_PASSWORD != ''
+        run: |
+          supabase secrets set "SMS_GATEWAY_URL=$SMS_GATEWAY_URL" "SMS_GATEWAY_USERNAME=$SMS_GATEWAY_USERNAME"             "SMS_GATEWAY_PASSWORD=$SMS_GATEWAY_PASSWORD" "SMS_GATEWAY_DEVICE_ID=$SMS_GATEWAY_DEVICE_ID"             --remote="$SUPABASE_PROJECT_REF" --yes
+      - name: install psql
+        if: env.SUPABASE_DB_PASSWORD != '' && env.SUPABASE_PROJECT_REF != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: point wallet_sms_function_url at the deployed function
+        if: env.SUPABASE_DB_PASSWORD != '' && env.SUPABASE_PROJECT_REF != '' && env.SMS_GATEWAY_PASSWORD != ''
+        run: |
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          CONN="$(source tools/supabase_conn.sh)"
+          echo "update public.settings set value = to_jsonb(:'url'::text) where key = 'wallet_sms_function_url'" \
+            | psql "$CONN" -v ON_ERROR_STOP=1 -q \
+                -v url="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/wallet-sms"
+
   invite-admin:
     needs: guard
     # The caller's own token decides who is asking, so this one keeps the

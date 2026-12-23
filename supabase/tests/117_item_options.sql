@@ -251,4 +251,9 @@ select t_assert((select image_key from items where name ->> 'ar' = 'بيبسي �
   'an approved item keeps the photo the vendor sent');
 select t_assert(not menu_photo_key_ok('../../etc/passwd'), 'a key that is not a stored photo is refused');
 
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '3'::jsonb where key = 'max_vendors_per_cart';
 rollback;

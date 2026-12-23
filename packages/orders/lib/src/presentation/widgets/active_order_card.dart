@@ -89,6 +89,17 @@ class ActiveOrderCard extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ),
+                // The customer paid before the rider left. Without this line
+                // the only thing on the card about money is the total, and the
+                // rider is still coming to a door where nothing is owed.
+                if (order.payment == PaymentMethod.prepaid)
+                  Text(
+                    l10n.activeOrderPaidNote,
+                    key: const Key('active_order_prepaid_note'),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 // The status is the earliest step among the bags still
                 // running, so on a multi-vendor order it says nothing about a
                 // bag that has already landed. This is the line that does.

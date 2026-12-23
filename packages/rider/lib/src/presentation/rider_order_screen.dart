@@ -72,6 +72,9 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
     final locale = Localizations.localeOf(context).languageCode;
     String egp(int p) =>
         l10n.riderAmountEgp(AppNumberFormat.egpFromPiasters(p, locale));
+    // A prepaid order has nothing to confirm collecting, so it gets its own
+    // body: passing a zero into the cash wording would print "collect 0 EGP".
+    if (!order.collectsAtDoor) return l10n.riderDeliveredConfirmBodyPrepaid;
     final total = order.cashToCollectPiasters;
     return total != null
         ? l10n.riderDeliveredConfirmBody(egp(total))

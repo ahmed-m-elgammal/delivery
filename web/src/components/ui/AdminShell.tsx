@@ -38,6 +38,7 @@ const ADMIN_ICONS: Record<string, ReactNode> = {
   approvals: <IconCheck />,
   offers: <IconPercent />,
   promos: <IconTag />,
+  wallet: <IconWallet />,
   analytics: <IconChart />,
   ops: <IconClock />,
   dispatch: <IconFlag />,

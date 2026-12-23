@@ -191,4 +191,11 @@ select t_assert((select delivery_fee_total from orders where id = (select id fro
 
 -- the single-session runner: leave the role as this file found it
 reset role;
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '2500'::jsonb where key = 'base_delivery_fee';
+update settings set value = '25'::jsonb where key = 'commission_pct';
+update settings set value = '25'::jsonb where key = 'extra_vendor_fee_pct';
 rollback;

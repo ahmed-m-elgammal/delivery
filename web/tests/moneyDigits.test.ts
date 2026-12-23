@@ -7,6 +7,7 @@ import {
   formatCountdown,
   formatDate,
   formatDay,
+  formatDayAndClock,
   toLocaleDigits,
   westernDigits,
 } from '../src/lib/format.ts';
@@ -35,4 +36,15 @@ test('typed prices accept Arabic-Indic digits and the Arabic decimal mark', () =
   assert.equal(piastersFrom('١٢٥'), 12500);
   assert.equal(piastersFrom('١٢٥٫٥'), 12550);
   assert.equal(piastersFrom('125'), 12500);
+});
+
+test('a moment reads as a clock today and keeps its day after that', () => {
+  const at = '2026-12-04T12:00:00';
+  assert.equal(formatDayAndClock(at, 'en', new Date(2026, 11, 4, 18, 0)), '12:00 PM');
+  assert.equal(
+    formatDayAndClock(at, 'en', new Date(2026, 11, 21, 10, 0)),
+    '4 Dec 2026 12:00 PM',
+  );
+  // a delivered text from two days ago must not read as if it just arrived
+  assert.match(formatDayAndClock(at, 'ar', new Date(2026, 11, 21, 10, 0)), /ديسمبر/);
 });
