@@ -17,7 +17,9 @@ import {
   vendorFailureFor,
   type AdminVendor,
   type VendorDeliveryMode,
+  type VendorEdit,
   type VendorStatus,
+  type VendorTypeOption,
 } from '../domain/vendors.ts';
 
 interface VendorRow {
@@ -101,6 +103,33 @@ export function createSupabaseVendorsRepository(client: SupabaseClient): AdminVe
     async setStatus(vendorId, status) {
       const { error } = await client.rpc('admin_set_vendor_status', { p_vendor_id: vendorId, p_status: status });
       if (error) fail(error);
+    },
+    async edit(vendorId, edit: VendorEdit) {
+      const { error } = await client.rpc('admin_edit_vendor', {
+        p_vendor_id: vendorId,
+        p_name: { ar: edit.nameAr.trim(), en: edit.nameEn.trim() },
+        p_type_code: edit.typeCode,
+        p_delivery_mode: edit.deliveryMode,
+      });
+      if (error) fail(error);
+    },
+    async types(): Promise<VendorTypeOption[]> {
+      // the table the database validates against, so the picker and the function
+      // agree by construction: a type added to vendor_types is offered here with
+      // no code change, and one retired there stops being offered
+      const { data, error } = await client
+        .from('vendor_types')
+        .select('code,name,sort_order')
+        .eq('is_active', true)
+        .order('sort_order');
+      if (error) fail(error);
+      return ((data ?? []) as { code: string; name?: { ar?: string; en?: string } }[]).map(
+        (row) => ({
+          code: row.code,
+          nameAr: row.name?.ar ?? row.code,
+          nameEn: row.name?.en ?? row.code,
+        }),
+      );
     },
     async assignOwner(vendorId, email) {
       const { error } = await client.rpc('admin_assign_vendor_staff_by_email', {

@@ -1,4 +1,4 @@
-import { INTERNAL_DOMAIN, loginAddress } from '../domain/vendor-login';
+import { INTERNAL_DOMAIN, loginAddress } from '../domain/vendor-login.ts';
 import type { AdminVendor, NewVendor } from '../domain/vendors';
 import type { AdminBranch } from '../domain/branch-location';
 import type { AdminVendorsRepository } from '../domain/vendors-repository';
@@ -65,6 +65,27 @@ export const adminVendorsRepository: AdminVendorsRepository = {
     return Promise.resolve(id);
   },
   setStatus: () => Promise.resolve(),
+  // A demo build keeps the change in its own list, so the row the admin edited
+  // is the row he reads back.
+  edit: (vendorId, edit) => {
+    const row = VENDORS.find((vendor) => vendor.id === vendorId);
+    if (row) {
+      row.nameAr = edit.nameAr.trim();
+      row.nameEn = edit.nameEn.trim();
+      row.typeCode = edit.typeCode;
+      row.deliveryMode = edit.deliveryMode;
+    }
+    return Promise.resolve();
+  },
+  // The types a real build reads from vendor_types, with the names that table
+  // holds (0003).
+  types: () =>
+    Promise.resolve([
+      { code: 'restaurant', nameAr: 'مطعم', nameEn: 'Restaurant' },
+      { code: 'market', nameAr: 'ماركت', nameEn: 'Market' },
+      { code: 'supermarket', nameAr: 'سوبر ماركت', nameEn: 'Supermarket' },
+      { code: 'store', nameAr: 'محل', nameEn: 'Store' },
+    ]),
   assignOwner: () => Promise.resolve(),
   // A demo build has no function to call: the login it reports is the address
   // the form showed, so the panel after the action can still be read.

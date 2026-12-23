@@ -16,9 +16,12 @@ import {
   type AdminVendor,
   type NewVendor,
   type StatusFilter,
+  type VendorEdit,
   type VendorFailure,
   type VendorStatus,
+  type VendorTypeOption,
 } from '../domain/vendors';
+
 
 export type { CreateOutcome, VendorLoginInput } from './create-flow';
 
@@ -44,6 +47,14 @@ export interface AdminVendorsState {
   /** Makes the login for a shop that has none: the retry, and the manage sheet. */
   createLogin: (vendorId: string, login: VendorLoginInput) => Promise<CreateOutcome>;
   setVendorStatus: (vendorId: string, status: VendorStatus) => Promise<void>;
+  /**
+   * The edit screen's save. null when it saved; the failure the database
+   * answered otherwise, so the sheet shows the real sentence rather than the
+   * generic one.
+   */
+  editVendor: (vendorId: string, edit: VendorEdit) => Promise<VendorFailure | null>;
+  /** The types the picker offers, read from vendor_types with the list. */
+  types: VendorTypeOption[];
   assignOwner: (vendorId: string, email: string) => Promise<boolean>;
 }
 
@@ -55,6 +66,7 @@ export function useAdminVendors(): AdminVendorsState {
   const [query, setQuery] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const [failure, setFailure] = useState<VendorFailure | null>(null);
+  const [types, setTypes] = useState<VendorTypeOption[]>([]);
   const [stale, setStale] = useState(false);
   const listShown = useRef(false);
   listShown.current = vendors.length > 0;
@@ -66,6 +78,17 @@ export function useAdminVendors(): AdminVendorsState {
   useEffect(() => {
     let cancelled = false;
     if (!listShown.current) setStatus('loading');
+    // the types come with the list, so the edit sheet can open on a filled
+    // picker instead of fetching its own list while the admin waits
+    adminVendorsRepository
+      .types()
+      .then((rows) => {
+        if (!cancelled) setTypes(rows);
+      })
+      .catch(() => {
+        // a failed type read is not a failed vendor list: the picker falls back
+        // to the shop's own code and the database still checks the choice
+      });
     adminVendorsRepository
       .list()
       .then((rows) => {
@@ -146,6 +169,26 @@ export function useAdminVendors(): AdminVendorsState {
     },
     [run],
   );
+  /**
+   * The edit, answering with its own failure rather than leaving it on the
+   * state: the sheet that asked is the thing that has to word it, and reading
+   * `failure` from the closure it captured would show the previous action's.
+   */
+  const editVendor = useCallback(async (vendorId: string, edit: VendorEdit) => {
+    setWorking(true);
+    setFailure(null);
+    try {
+      await adminVendorsRepository.edit(vendorId, edit);
+      setReloadKey((key) => key + 1);
+      return null;
+    } catch (error) {
+      const code = error instanceof VendorsError ? error.code : 'failed';
+      setFailure(code);
+      return code;
+    } finally {
+      setWorking(false);
+    }
+  }, []);
   const assignOwner = useCallback(
     (vendorId: string, email: string) => run(() => adminVendorsRepository.assignOwner(vendorId, email)),
     [run],
@@ -158,5 +201,5 @@ export function useAdminVendors(): AdminVendorsState {
   const counts = useMemo(() => countByStatus(vendors), [vendors]);
 
   return { status, stale, vendors, visible, counts, statusFilter, query, setStatusFilter, setQuery, reload,
-    failure, working, create, createLogin, setVendorStatus, assignOwner };
+    failure, working, create, createLogin, setVendorStatus, editVendor, types, assignOwner };
 }

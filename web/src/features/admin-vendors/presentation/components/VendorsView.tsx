@@ -23,11 +23,17 @@ import { TextField } from '@/components/ui/TextField';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
-import { STATUS_FILTERS, type AdminVendor, type VendorStatus } from '../../domain/vendors';
+import {
+  STATUS_FILTERS,
+  typeLabel,
+  type AdminVendor,
+  type VendorStatus,
+} from '../../domain/vendors';
 import { createPanelStartsOpen } from '../create-panel';
 import { busiestVendors, vendorStatusHint } from '../plain-vendors';
 import type { AdminVendorsState } from '../useAdminVendors';
 import { VendorCreateForm } from './VendorCreateForm';
+import { VendorEditForm } from './VendorEditForm';
 import { VendorManage } from './VendorManage';
 import formStyles from './vendor-form.module.css';
 import styles from './vendors.module.css';
@@ -51,6 +57,10 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   // on every reload, and the sheet must follow the fresh one
   const [manageId, setManageId] = useState<string | null>(null);
   const managing = manageId === null ? null : (state.vendors.find((row) => row.id === manageId) ?? null);
+  // The edit sheet is its own sheet, opened from the row or from Manage: it is a
+  // single job, and not a mode of the manage sheet.
+  const [editId, setEditId] = useState<string | null>(null);
+  const editing = editId === null ? null : (state.vendors.find((row) => row.id === editId) ?? null);
 
   /** Closing the sheet puts the cursor back on the button that opened it. */
   const closePanel = () => {
@@ -213,7 +223,11 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
                   <TableCell wrap>
                     <div className={styles.identity}>
                       <span className={styles.name}>{nameOf(vendor)}</span>
-                      <span className={styles.meta}>{t(`admin.vendors.type.${vendor.typeCode}`)}</span>
+                      <span className={styles.meta}>
+                        {state.types.length > 0
+                          ? typeLabel(state.types, vendor.typeCode, locale)
+                          : t(`admin.vendors.type.${vendor.typeCode}`)}
+                      </span>
                       <span className={styles.rowHint}>{t(vendorStatusHint(vendor))}</span>
                     </div>
                   </TableCell>
@@ -239,6 +253,9 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
                   </TableCell>
                   <TableCell>
                     <div className={styles.actions}>
+                      <Button variant="ghost" onClick={() => setEditId(vendor.id)}>
+                        {t('admin.vendors.edit.action')}
+                      </Button>
                       <Button variant="ghost" onClick={() => setManageId(vendor.id)}>
                         {t('admin.vendors.manage')}
                       </Button>
@@ -258,8 +275,23 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
       ) : null}
 
       {managing ? (
-        <VendorManage vendor={managing} state={state} onClose={() => setManageId(null)} />
+        <VendorManage
+          vendor={managing}
+          state={state}
+          onClose={() => setManageId(null)}
+          onEdit={() => {
+            setEditId(managing.id);
+            setManageId(null);
+          }}
+        />
       ) : null}
+
+      {editing ? (
+        <Sheet title={t('admin.vendors.edit.title')} onClose={() => setEditId(null)}>
+          <VendorEditForm vendor={editing} state={state} onClose={() => setEditId(null)} />
+        </Sheet>
+      ) : null}
+
     </div>
   );
 }

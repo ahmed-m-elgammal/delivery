@@ -100,6 +100,14 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.failure.noUser': 'مفيش حساب بالإيميل ده.',
   'admin.vendors.failure.failed':
     'التغيير ما اتحفظش. السيرفر رجّع خطأ وقايمة المحلات زي ما هي، فجرّب تاني.',
+  'admin.vendors.edit.action': 'تعديل',
+  'admin.vendors.edit.title': 'تعديل المحل',
+  'admin.vendors.edit.hint':
+    'الاسمين والنوع وطريقة التوصيل. حساب الدخول والمنيو والفروع والطلبات تفضل زي ما هي.',
+  'admin.vendors.edit.slugFixed': 'الاسم القصير ثابت: المحل معروف بيه في كل لينك.',
+  'admin.vendors.edit.save': 'احفظ التعديل',
+  'admin.vendors.edit.invalid': 'الاسمين مطلوبين.',
+  'admin.vendors.failure.notFound': 'المحل ده مش موجود. حمّل الشاشة تاني.',
   'admin.vendors.branchLocation': 'مكان الفرع على الخريطة',
   'admin.vendors.branchLocationHint': 'حدّد مكان الفرع على الخريطة. العميل بيشوف الدبوس ده على خريطة المتاجر.',
   'admin.vendors.branchNoBranches': 'المتجر ده لسه مفيش له فرع.',

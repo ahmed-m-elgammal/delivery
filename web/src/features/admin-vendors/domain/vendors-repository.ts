@@ -2,13 +2,30 @@
 // from migration 0055; every one is admin only.
 import type { GeoPoint } from '../../map/domain/geo.ts';
 import type { AdminBranch } from './branch-location.ts';
-import type { AdminVendor, NewVendor, VendorStatus } from './vendors';
+import type {
+  AdminVendor,
+  NewVendor,
+  VendorEdit,
+  VendorStatus,
+  VendorTypeOption,
+} from './vendors';
 import type { VendorLogin } from './vendor-login';
 
 export interface AdminVendorsRepository {
   list(): Promise<AdminVendor[]>;
   create(vendor: NewVendor): Promise<string>;
   setStatus(vendorId: string, status: VendorStatus): Promise<void>;
+  /**
+   * The edit screen: the two names, the type and the delivery mode, and nothing
+   * else. The slug stays as it is, and the login, the menu and the orders are
+   * not touched (0238).
+   */
+  edit(vendorId: string, edit: VendorEdit): Promise<void>;
+  /**
+   * The types the picker offers, read from vendor_types so a type added there
+   * later can be chosen with no code change (0003).
+   */
+  types(): Promise<VendorTypeOption[]>;
   /**
    * Link a login, found by its email, as the vendor's owner. The address is the
    * one the login was created with: a login made in the Auth dashboard has no

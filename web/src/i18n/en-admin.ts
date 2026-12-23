@@ -102,6 +102,14 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.failure.noUser': 'No login found with that email.',
   'admin.vendors.failure.failed':
     'The change did not save. The server sent back an error and the vendor list is as it was, so try again.',
+  'admin.vendors.edit.action': 'Edit',
+  'admin.vendors.edit.title': 'Edit the shop',
+  'admin.vendors.edit.hint':
+    'The two names, the type and the delivery mode. The login, the menu, the branches and the orders stay as they are.',
+  'admin.vendors.edit.slugFixed': 'The short name is fixed: the shop is known by it in every link.',
+  'admin.vendors.edit.save': 'Save the changes',
+  'admin.vendors.edit.invalid': 'Both names are needed.',
+  'admin.vendors.failure.notFound': 'That shop is gone. Reload the screen.',
   'admin.vendors.branchLocation': 'Branch location',
   'admin.vendors.branchLocationHint': 'Set where this branch is on the map. Customers see this pin on the shop map.',
   'admin.vendors.branchNoBranches': 'This vendor has no branch yet.',

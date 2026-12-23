@@ -10,7 +10,9 @@ export interface AdminVendor {
   slug: string;
   nameAr: string;
   nameEn: string;
-  typeCode: 'restaurant' | 'market' | 'supermarket' | 'store';
+  /** A vendor_types code. Read as a string, not a union: the table is the list
+   *  (0003), and a type added there later has to be able to reach a screen. */
+  typeCode: string;
   status: VendorStatus;
   deliveryMode: VendorDeliveryMode;
   isBusy: boolean;
@@ -33,7 +35,14 @@ export interface NewVendor {
   deliveryMode: VendorDeliveryMode;
 }
 
-export type VendorFailure = 'notAllowed' | 'slugTaken' | 'invalid' | 'needsStaff' | 'noUser' | 'failed';
+export type VendorFailure =
+  | 'notAllowed'
+  | 'slugTaken'
+  | 'invalid'
+  | 'needsStaff'
+  | 'noUser'
+  | 'notFound'
+  | 'failed';
 
 export class VendorsError extends Error {
   readonly code: VendorFailure;
@@ -63,6 +72,57 @@ export function validateNewVendor(vendor: NewVendor): VendorFailure | null {
   return null;
 }
 
+/** One type the picker offers, as vendor_types holds it (0003). */
+export interface VendorTypeOption {
+  code: string;
+  nameAr: string;
+  nameEn: string;
+}
+
+/**
+ * What the edit screen changes: the two names, the type and the delivery mode.
+ * The slug is not here on purpose: it is the address the shop is known by, and
+ * an edit must not move it. The type is a code, not a union: the list comes from
+ * vendor_types at run time, so a type added there is offered and accepted with no
+ * code change here, and the database is the one that says what exists.
+ */
+export interface VendorEdit {
+  nameAr: string;
+  nameEn: string;
+  typeCode: string;
+  deliveryMode: VendorDeliveryMode;
+}
+
+/** The edit screen's own check, before the database is asked. */
+export function validateVendorEdit(edit: VendorEdit): VendorFailure | null {
+  if (edit.nameAr.trim() === '' || edit.nameEn.trim() === '') return 'invalid';
+  if (edit.typeCode.trim() === '') return 'invalid';
+  if (edit.deliveryMode !== 'platform_riders' && edit.deliveryMode !== 'own_riders') {
+    return 'invalid';
+  }
+  return null;
+}
+
+/** The type's name in the console's language, or its code when the table has no
+ *  name for it: a type retired since the shop was created still has to read. */
+export function typeLabel(types: VendorTypeOption[], code: string, locale: string): string {
+  const found = types.find((type) => type.code === code);
+  if (!found) return code;
+  return locale === 'ar'
+    ? found.nameAr || found.nameEn || code
+    : found.nameEn || found.nameAr || code;
+}
+
+/** The edit the form starts from, so a save with nothing touched is not a change. */
+export function editOf(vendor: AdminVendor): VendorEdit {
+  return {
+    nameAr: vendor.nameAr,
+    nameEn: vendor.nameEn,
+    typeCode: vendor.typeCode,
+    deliveryMode: vendor.deliveryMode,
+  };
+}
+
 /** Map a database error to the failure the screen words. */
 export function vendorFailureFor(error: { code?: string; message?: string }): VendorFailure {
   if (error.code === '42501') return 'notAllowed';
@@ -70,8 +130,20 @@ export function vendorFailureFor(error: { code?: string; message?: string }): Ve
   if (message.includes('vendor:slug_taken')) return 'slugTaken';
   if (message.includes('vendor:needs_staff_and_branch')) return 'needsStaff';
   if (message.includes('vendor:user_not_found')) return 'noUser';
-  if (/vendor:(bad_slug|name_needs_ar_and_en|bad_status|bad_commission)/.test(message)) return 'invalid';
+  if (message.includes('vendor:not_found')) return 'notFound';
+  if (
+    /vendor:(bad_slug|name_needs_ar_and_en|bad_status|bad_commission|bad_type|bad_delivery_mode)/.test(
+      message,
+    )
+  ) {
+    return 'invalid';
+  }
   return 'failed';
+}
+
+/** The sentence the edit sheet shows for a refusal: one key per failure. */
+export function editFailureKey(failure: VendorFailure): string {
+  return `admin.vendors.failure.${failure}`;
 }
 
 export type StatusFilter = VendorStatus | 'all';

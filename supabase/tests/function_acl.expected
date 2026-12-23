@@ -22,6 +22,7 @@ admin_customer_trend(text)|authenticated|EXECUTE
 admin_customers(text,boolean,integer,integer)|authenticated|EXECUTE
 admin_decide_rider(uuid,text,uuid)|authenticated|EXECUTE
 admin_dispatch_gaps(text)|authenticated|EXECUTE
+admin_edit_vendor(uuid,jsonb,text,text)|authenticated|EXECUTE
 admin_held_orders(text,integer)|authenticated|EXECUTE
 admin_ledger_statement(text,uuid,integer,bigint,date,date)|authenticated|EXECUTE
 admin_link_rider(uuid,uuid)|authenticated|EXECUTE
