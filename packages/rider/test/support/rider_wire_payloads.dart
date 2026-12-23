@@ -76,4 +76,4 @@ const String riderRefusalNotYourOrder = 'rider_order:not_your_order';
 /// the keys the last definition of the function builds, so a renamed field
 /// fails there before it reaches a phone.
 const String riderShiftPayload =
-    r'''{"shift_id": "9a0e0000-0000-4000-8000-000000000001", "started_at": "2026-12-15T05:12:00+00:00", "ended_at": null, "is_open": true, "is_online": true, "has_rider_row": true, "orders": 3, "collected": 12400, "earned": 2500, "net": 9900, "balance": 9900}''';
+    r'''{"shift_id": "9a0e0000-0000-4000-8000-000000000001", "started_at": "2026-12-15T05:12:00+00:00", "ended_at": null, "is_open": true, "is_online": true, "has_rider_row": true, "orders": 3, "collected": 12400, "earned": 2500, "net": 9900, "settlement_id": null, "settled_at": null, "settled_amount": null, "balance": 9900}''';
