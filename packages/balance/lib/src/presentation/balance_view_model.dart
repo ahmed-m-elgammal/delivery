@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/balance_repository.dart';
 import '../domain/balance_statement.dart';
 import '../domain/balance_failure.dart';
+import '../domain/wallet_number.dart';
 
 /// The balance screen's state. The view renders this and forwards taps; every
 /// rule about money lives on the server, so this holds answers, not arithmetic.
@@ -76,7 +77,10 @@ class BalanceViewModel extends ChangeNotifier {
     _statement = await _repository.fetch();
     final withdrawals = await _repository.withdrawals();
     _open = withdrawals.where((w) => w.isOpen).firstOrNull;
-    _sent = {for (final w in withdrawals) if (w.status == 'sent') w.id};
+    _sent = {
+      for (final w in withdrawals)
+        if (w.status == 'sent') w.id,
+    };
   }
 
   /// A re-read that does not throw: the screen keeps what it has and says it may
@@ -95,6 +99,15 @@ class BalanceViewModel extends ChangeNotifier {
   /// request landed, so the sheet can close and the screen can say so.
   Future<bool> request(int amountPiasters, String number) async {
     if (_requesting) return false;
+    // the shape is checked here, before the request leaves the phone: the
+    // server refuses the same shape with the same code (0305), and a customer
+    // who typed ten digits should not wait for a round trip to hear it
+    final wallet = walletNumberOf(number);
+    if (wallet == null) {
+      _requestFailure = WithdrawalFailure.badNumber;
+      _emit();
+      return false;
+    }
     _requesting = true;
     _requestFailure = null;
     _emit();
@@ -103,7 +116,7 @@ class BalanceViewModel extends ChangeNotifier {
       // the balance, and a re-read that failed would say the opposite
       final done = await _repository.requestWithdrawal(
         amountPiasters: amountPiasters,
-        number: number,
+        number: wallet,
       );
       _statement = BalanceStatement(
         balancePiasters: done.balancePiasters,
