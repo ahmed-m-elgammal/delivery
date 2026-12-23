@@ -4,9 +4,9 @@
 // and not the logic: a component that only renders should not pull in the client,
 // the repository and every action, and the hook has a line budget to keep.
 import type { WithdrawalRequest } from '../domain/withdrawals';
+import type { ConfirmationText } from '../domain/wallet-sends';
 import type {
   CheckoutCap,
-  FailedSend,
   InboundMessage,
   OrderMatch,
   WalletFailure,
@@ -70,7 +70,7 @@ export interface AdminWalletState {
   markWithdrawalSent: (id: string) => Promise<boolean>;
   cancelWithdrawal: (id: string, reason: string) => Promise<boolean>;
   /** the confirmation texts that gave up, and the way to try one again */
-  sends: FailedSend[];
+  sends: ConfirmationText[];
   sendsFailed: boolean;
   retrySend: (id: string) => Promise<boolean>;
 }
