@@ -280,7 +280,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 48px;
+  min-height: var(--tap-target);
   padding-inline: var(--space-lg);
   padding-block: var(--space-sm);
   background: var(--color-surface);
