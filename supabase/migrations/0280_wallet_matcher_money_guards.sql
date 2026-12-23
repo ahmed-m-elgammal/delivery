@@ -27,6 +27,17 @@
 -- 'declared' claim, and wallet_pending_piasters stops counting an expired one,
 -- so nothing is left holding a cancelled order open.
 --
+-- Three things this must not do, because the fix would then cost more than the
+-- bug it closes. It does not cancel an order that is already over and paid
+-- (wallet_order_settled, 0260), which is what the first sweep after a deploy
+-- meets on a project with no scheduler. It does not cancel a claim the sweep
+-- deliberately held because the money arrived before the deadline and is
+-- sitting in the queue for a person (0243): the matcher runs again inside that
+-- same sweep, so it skips that claim rather than undoing the hold. And it does
+-- not write 'expired' over a claim another matcher confirmed between its select
+-- and its update: the update carries the status guard and only a row that came
+-- back closes an order.
+--
 -- The second guard, in the same function because it is the same decision.
 -- inbound_wallet_messages.refunded_at has been written since 0262 - it is what
 -- admin_wallet_message_refund_done records when the money was handed back - and
@@ -34,7 +45,6 @@
 -- matched to a claim and settle an order: the customer has the money back and
 -- the order is paid with it. A refunded message is spent here, and the admin's
 -- attach and restore say the same (0281).
-
 create or replace function wallet_cancel_unpaid_order(p_order_id uuid)
 returns boolean
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
@@ -44,6 +54,15 @@ begin
   -- already cancelled by the customer or by an admin: nothing to close, and the
   -- caller counts it as not cancelled
   if not exists (select 1 from orders o where o.id = p_order_id and o.cancelled_at is null) then
+    return false;
+  end if;
+
+  -- delivered, or its cash already in the ledger: the order is over and paid,
+  -- and cancelling it now would put a settled order on the refund list and on
+  -- every admin screen. The project has no pg_cron, so the first run after this
+  -- ships meets a backlog of claims past their deadline: a settled one among
+  -- them is left alone (the query in the pull request lists what it will close).
+  if wallet_order_settled(p_order_id) then
     return false;
   end if;
 
@@ -89,6 +108,7 @@ declare
   v_order uuid;
   v_at timestamptz;
   v_stale record;
+  v_closed_order uuid;
 begin
   select * into m from inbound_wallet_messages where id = p_message_id for update;
   if not found then
@@ -128,15 +148,42 @@ begin
   -- was holding is closed with it (0280). Leaving the order live here is what
   -- let an unpaid wallet order reach the vendor and the rider, who are paid for
   -- a prepaid delivery whether the money arrived or not.
+  --
+  -- Money that arrived before the deadline is not a cancellation, and this runs
+  -- again inside the sweep that decided to hold it (0243): a message already in
+  -- the queue for that claim, at or before its deadline, keeps the claim
+  -- declared so a person can still attach it, exactly as the sweep's own hold
+  -- intends. The current message is skipped by the same rule when it is that
+  -- message, which is the late-payer case 0247 item 3 refuses to settle.
   for v_stale in
-    select c.id, c.order_id
+    select c.id
       from wallet_payment_claims c
      where c.status = 'declared' and c.expires_at is not null and c.expires_at <= now()
        and (c.declared_reference = m.parsed_reference
             or (m.parsed_payer_wallet is not null and c.declared_payer_wallet = m.parsed_payer_wallet))
+       and not exists (
+             select 1 from inbound_wallet_messages q
+              where q.kind = 'incoming'
+                and q.status = 'unmatched'
+                and q.parsed_amount_piasters = c.amount_piasters
+                and coalesce(q.message_at, q.received_at, q.created_at) <= c.expires_at
+                and ((c.declared_reference is not null
+                      and q.parsed_reference = c.declared_reference)
+                     or (c.declared_reference is null
+                         and c.declared_payer_wallet is not null
+                         and q.parsed_payer_wallet = c.declared_payer_wallet)))
   loop
-    update wallet_payment_claims set status = 'expired' where id = v_stale.id;
-    perform wallet_cancel_unpaid_order(v_stale.order_id);
+    -- the status guard is the lock: a claim another matcher confirmed between
+    -- the select and here is a payment, not a deadline, so nothing comes back
+    -- and nothing is expired or closed
+    v_closed_order := null;
+    update wallet_payment_claims
+       set status = 'expired'
+     where id = v_stale.id and status = 'declared'
+    returning order_id into v_closed_order;
+    if v_closed_order is not null then
+      perform wallet_cancel_unpaid_order(v_closed_order);
+    end if;
   end loop;
 
   -- 1. the typed transaction number, exact or nothing

@@ -9,6 +9,33 @@ begin;
 select set_config('request.jwt.claims', '', true);
 update settings set value = 'true'::jsonb where key = 'wallet_customer_payments_enabled';
 
+-- The admin calls below read is_admin(), which reads auth.uid(). On a managed
+-- project that function is the built-in one and reads the claims the suite sets;
+-- on the scratch Postgres the stub returns null until 046 replaces it, and this
+-- file has to pass on its own. Same block as 046's, for the same reason.
+do $wrap$
+begin
+  execute $fn$
+    create or replace function auth.uid() returns uuid language sql stable as $body$
+      select coalesce(
+        nullif(current_setting('request.jwt.claim.sub', true), ''),
+        nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid
+    $body$
+  $fn$;
+exception when insufficient_privilege then
+  raise notice 'auth.uid replacement skipped (read-only auth schema)';
+end $wrap$;
+grant usage on schema public to authenticated;
+do $wrap$
+begin
+  execute 'grant usage on schema auth to authenticated';
+  execute 'grant execute on function auth.uid() to authenticated';
+exception when insufficient_privilege then
+  raise notice 'auth schema grants skipped (managed Supabase)';
+end $wrap$;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage on all sequences in schema public to authenticated;
+
 insert into auth.users (id) values
   ('fc281000-0000-4000-8000-000000000001'),
   ('fc281000-0000-4000-8000-000000000002');
@@ -42,6 +69,16 @@ begin
   insert into order_items (part_id, item_id, item_name, quantity, unit_price, line_total)
   values (p_part, 'fc281300-0000-4000-8000-000000000001', '{"en": "Dish"}', 1, p_total, p_total);
 end $f$;
+
+create or replace function t_error_281(p_sql text) returns text
+language plpgsql as $f$
+begin
+  execute p_sql;
+  return null;
+exception when others then
+  return sqlerrm;
+end $f$;
+grant execute on function t_error_281(text) to authenticated;
 
 create or replace function t_fails_281(p_sql text, p_state text) returns boolean
 language plpgsql as $f$
@@ -80,9 +117,14 @@ select t_assert(
     'fc281600-0000-4000-8000-000000000001', 'fc281400-0000-4000-8000-000000000001')$q$, '22023'),
   'attaching a transfer that was already sent back is refused');
 select t_assert(
+  (t_error_281($q$select admin_attach_wallet_message(
+    'fc281600-0000-4000-8000-000000000001', 'fc281400-0000-4000-8000-000000000001')$q$)
+   ~ 'paid back to the customer on [0-9]{2} [A-Za-z]{3} [0-9]{4}, so it cannot pay an order'),
+  'and the refusal is the sentence the admin screen reads its date out of');
+select t_assert(
   (select status from inbound_wallet_messages
     where id = 'fc281600-0000-4000-8000-000000000001') = 'unmatched',
-  'and the row is left as it was');
+  'the row is left as it was');
 select t_assert(
   not exists (select 1 from wallet_payment_claims
                where order_id = 'fc281400-0000-4000-8000-000000000001'),
@@ -96,6 +138,36 @@ select t_assert(
   (select status from wallet_payment_claims
     where order_id = 'fc281400-0000-4000-8000-000000000002') = 'confirmed',
   'and settles the order');
+
+-- an order whose claim expired is no longer held, so it can be delivered and
+-- settled while its claim sits there: attaching a transfer to it afterwards
+-- would count the same money twice
+reset role;
+select set_config('request.jwt.claims', '', true);
+select t_order_281('fc281400-0000-4000-8000-000000000003',
+                   'fc281500-0000-4000-8000-000000000003', 700);
+insert into wallet_payment_claims (order_id, declared_reference, amount_piasters, status, expires_at)
+values ('fc281400-0000-4000-8000-000000000003', '027097081003', 700, 'expired',
+        now() - interval '10 minutes');
+insert into ledger_entries (account_type, account_id, order_id, entry_type, amount)
+values ('rider', 'fc281000-0000-4000-8000-000000000002',
+        'fc281400-0000-4000-8000-000000000003', 'cash_collected', 700);
+insert into inbound_wallet_messages
+  (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
+   parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
+values
+  ('fc281600-0000-4000-8000-000000000003', 't281', 'r3', 'incoming', '01027446123', 'r3',
+   now(), now(), 700, '01010028103', '027097081003', 'parsed', 'arabic');
+select t_as_authenticated('fc281000-0000-4000-8000-000000000001');
+select t_assert(
+  t_fails_281($q$select admin_attach_wallet_message(
+    'fc281600-0000-4000-8000-000000000003', 'fc281400-0000-4000-8000-000000000003')$q$, '22023'),
+  'attaching a transfer to an order that is already settled is refused');
+select t_assert(
+  (t_error_281($q$select admin_attach_wallet_message(
+    'fc281600-0000-4000-8000-000000000003', 'fc281400-0000-4000-8000-000000000003')$q$)
+   like '%already been settled%'),
+  'with the settled sentence the screen already draws');
 
 -- a dismissed row that was also refunded: restoring it would put money the
 -- customer has back into the queue as if it were available

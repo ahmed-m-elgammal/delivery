@@ -12,11 +12,11 @@ select set_config('request.jwt.claims', '', true);
 update settings set value = 'true'::jsonb where key = 'wallet_customer_payments_enabled';
 
 insert into auth.users (id) values
-  ('fc280000-0000-4000-8000-000000000001'),
-  ('fc280000-0000-4000-8000-000000000002');
+  ('fc280000-0000-4000-8000-000000000008'),
+  ('fc280000-0000-4000-8000-000000000009');
 insert into users (id, auth_provider, profile_complete, display_name, phone) values
-  ('fc280000-0000-4000-8000-000000000001', 'google', true, 'T280 Customer', '01000028001'),
-  ('fc280000-0000-4000-8000-000000000002', 'google', true, 'T280 Other', '01000028002');
+  ('fc280000-0000-4000-8000-000000000008', 'google', true, 'T280 Customer', '01000028008'),
+  ('fc280000-0000-4000-8000-000000000009', 'google', true, 'T280 Other', '01000028009');
 insert into vendors (id, type_code, slug, name, status) values
   ('fc280100-0000-4000-8000-000000000001', 'restaurant', 't280-shop',
    '{"ar": "مطبخ", "en": "T280 Kitchen"}', 'active');
@@ -33,8 +33,8 @@ returns void language plpgsql as $f$
 begin
   insert into orders (id, settings_snapshot, customer_id, payment_method, items_total,
                       delivery_fee_total, total_payable, address_line, address_phone, placed_at)
-  values (p_order, '{"commission_pct":20}', 'fc280000-0000-4000-8000-000000000001', 'cash',
-          p_total, 0, p_total, 'Street 1', '01000028001', now());
+  values (p_order, '{"commission_pct":20}', 'fc280000-0000-4000-8000-000000000008', 'cash',
+          p_total, 0, p_total, 'Street 1', '01000028008', now());
   insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, items_total,
                            commission_pct, status_code, fulfilment, delivery_mode)
   values (p_part, p_order, 'fc280100-0000-4000-8000-000000000001',
@@ -155,6 +155,61 @@ select t_assert(
   (select status from wallet_payment_claims
     where order_id = 'fc280400-0000-4000-8000-000000000004') = 'confirmed',
   'the claim is confirmed, as before');
+
+-- D. money that arrived before the deadline is held, not cancelled: the sweep
+-- holds that claim, and the matcher it runs straight afterwards must not undo it
+select t_order_280('fc280400-0000-4000-8000-000000000005',
+                   'fc280500-0000-4000-8000-000000000005', 400);
+insert into wallet_payment_claims (order_id, declared_reference, amount_piasters, status, expires_at)
+values ('fc280400-0000-4000-8000-000000000005', '027097080005', 400, 'declared',
+        now() + interval '10 minutes');
+-- a predecessor from the same wallet, then the transfer itself: 1000 + 400 is
+-- not the 2000 it says, so the balance does not chain and the row is a person's
+insert into inbound_wallet_messages
+  (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
+   parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parsed_balance_piasters,
+   parse_status, parse_template)
+values
+  ('fc280600-0000-4000-8000-000000000004', 't280', 'a4', 'incoming', '01027446123', 'a4',
+   now() - interval '30 minutes', now() - interval '30 minutes', 100, '01010028005',
+   '027097080090', 1000, 'parsed', 'arabic'),
+  ('fc280600-0000-4000-8000-000000000005', 't280', 'a5', 'incoming', '01027446123', 'a5',
+   now() - interval '20 minutes', now() - interval '20 minutes', 400, '01010028005',
+   '027097080005', 2000, 'parsed', 'arabic');
+select t_assert(
+  (match_wallet_message('fc280600-0000-4000-8000-000000000005') ->> 'why') = 'balance_does_not_chain',
+  'a transfer whose balance does not add up is a person''s problem, not a payment');
+-- the deadline passes with that transfer still in the queue
+update wallet_payment_claims set expires_at = now() - interval '1 minute'
+ where order_id = 'fc280400-0000-4000-8000-000000000005';
+select t_assert((sweep_wallet_payments() ->> 'held')::int >= 1,
+  'the sweep holds the claim: the money arrived before the deadline');
+select t_assert(
+  (select status from wallet_payment_claims
+    where order_id = 'fc280400-0000-4000-8000-000000000005') = 'declared',
+  'and the rematch in the same sweep leaves it declared instead of expiring it');
+select t_assert(
+  (select cancelled_at from orders where id = 'fc280400-0000-4000-8000-000000000005') is null,
+  'so the order a customer paid for on time is not cancelled under them');
+
+-- E. an order that is already over and paid is not cancelled by the first run
+select t_order_280('fc280400-0000-4000-8000-000000000006',
+                   'fc280500-0000-4000-8000-000000000006', 300);
+insert into wallet_payment_claims (order_id, declared_reference, amount_piasters, status, expires_at)
+values ('fc280400-0000-4000-8000-000000000006', '027097080006', 300, 'declared',
+        now() - interval '1 minute');
+insert into ledger_entries (account_type, account_id, order_id, entry_type, amount)
+values ('rider', 'fc280000-0000-4000-8000-000000000008',
+        'fc280400-0000-4000-8000-000000000006', 'cash_collected', 300);
+select t_assert((sweep_wallet_payments() ->> 'expired')::int >= 1,
+  'the sweep still expires the claim that ran out');
+select t_assert(
+  (select status from wallet_payment_claims
+    where order_id = 'fc280400-0000-4000-8000-000000000006') = 'expired',
+  'and says so on the claim');
+select t_assert(
+  (select cancelled_at from orders where id = 'fc280400-0000-4000-8000-000000000006') is null,
+  'but an order whose cash is already in the ledger is not cancelled: it is over and paid');
 
 -- the switch goes back off: the project ships it off, and a later file asserts
 -- that, so a file that turns it on is the one that puts it back
