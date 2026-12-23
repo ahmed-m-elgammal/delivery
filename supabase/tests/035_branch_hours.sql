@@ -179,4 +179,9 @@ select t_assert(not has_function_privilege('anon', 'add_branch_closure(uuid, tim
 select t_assert(has_function_privilege('authenticated', 'set_branch_hours(uuid, jsonb)', 'execute'),
   'a signed-in session can');
 reset role;
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '3'::jsonb where key = 'max_vendors_per_cart';
 rollback;

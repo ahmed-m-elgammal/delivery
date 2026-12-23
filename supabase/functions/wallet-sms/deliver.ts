@@ -14,6 +14,11 @@ export interface Outcome {
  * text the customer twice: the claim is a conditional update, and only the
  * caller that wins it sends. A failed send is recorded and left for the sweep,
  * which retries it while attempts remain.
+ *
+ * A 409 is a success, not a failure. The gateway answers 409 when the id we
+ * supplied already exists, which is exactly what a retry of our own message
+ * looks like: the message is there, and calling it failed would send nothing
+ * and retry nothing.
  */
 export async function deliver(id: string, store: Store, send: Sender): Promise<Outcome> {
   const row = await store.row(id);
@@ -22,21 +27,31 @@ export async function deliver(id: string, store: Store, send: Sender): Promise<O
 
   const request = sendRequest(row);
   const res = await send(row);
-  if (res.ok) {
-    await store.finish(id, "sent", {
-      sent_at: new Date().toISOString(),
+  if (res.ok || res.status === 409) {
+    await store.finish(
+      id,
+      "sent",
+      {
+        sent_at: new Date().toISOString(),
+        body: request.text,
+        gateway_message_id: request.id,
+        gateway_state: String(res.status),
+        last_error: null,
+      },
+      request.attempt,
+    );
+    return { result: "sent" };
+  }
+  await store.finish(
+    id,
+    "failed",
+    {
       body: request.text,
       gateway_message_id: request.id,
       gateway_state: String(res.status),
-      last_error: null,
-    });
-    return { result: "sent" };
-  }
-  await store.finish(id, "failed", {
-    body: request.text,
-    gateway_message_id: request.id,
-    gateway_state: String(res.status),
-    last_error: res.body.slice(0, 300),
-  });
+      last_error: res.body.slice(0, 300),
+    },
+    request.attempt,
+  );
   return { result: "failed" };
 }

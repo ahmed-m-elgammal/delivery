@@ -72,6 +72,24 @@ export interface OrderMatch {
   status: string;
 }
 
+/** One page of the ledger: its rows, and how many rows the filter matched. */
+export interface LedgerPage {
+  rows: InboundMessage[];
+  /** Every message the filter matched, not just the ones on this page. */
+  total: number;
+}
+
+/**
+ * The page, with its total. A server that answers without a total is read as
+ * "this is everything", which is the safe reading: it shows no "of N" line and
+ * offers no next page rather than inventing a number.
+ */
+export function parseLedgerPage(data: unknown): LedgerPage {
+  const rows = parseInboundList(data);
+  const total = num((data as { total?: unknown } | null)?.total);
+  return { rows, total: total === null ? rows.length : Math.max(total, rows.length) };
+}
+
 /** One wallet's running totals, from wallet_cap_status (0246). */
 export interface WalletCap {
   wallet: string | null;
@@ -124,16 +142,35 @@ export function parseCheckoutCap(data: unknown): CheckoutCap | null {
 }
 
 /** Which call failed, so one failure string is not shown in three places. */
-export type WalletFailureFrom = 'load' | 'attach' | 'dismiss' | 'search';
+export type WalletFailureFrom =
+  | 'load'
+  | 'attach'
+  | 'dismiss'
+  | 'search'
+  | 'restore'
+  | 'retry'
+  | 'sent'
+  | 'cancel';
 
-export type WalletFailure =
-  | 'unavailable'
-  | 'adminOnly'
-  | 'notFound'
-  | 'alreadyDecided'
-  | 'orderPaid'
-  | 'noReason'
-  | 'unknown';
+// The confirmation texts and their delivery reports live in wallet-sends.ts and
+// are re-exported here, so every screen keeps importing one module.
+export {
+  parseConfirmationTexts,
+  type ConfirmationText,
+  type DeliveryReport,
+  type DeliveryState,
+} from './wallet-sends.ts';
+
+// The refusal vocabulary lives in wallet-refusals.ts and is re-exported here, so
+// every screen keeps importing one module.
+export {
+  WalletRefusalError,
+  refusalOf,
+  walletFailureFor,
+  walletRefusalFor,
+  type WalletFailure,
+  type WalletRefusal,
+} from './wallet-refusals.ts';
 
 function str(value: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null;
@@ -200,22 +237,6 @@ export function parseOrderMatches(data: unknown): OrderMatch[] {
     });
   }
   return out;
-}
-
-/**
- * A refused call, as a key the dictionaries own. The server answers with a
- * PostgREST error whose message carries the rule that stopped it (0238), so the
- * mapping is on the message, not on a guessed HTTP shape.
- */
-export function walletFailureFor(error: { message?: string; code?: string } | null): WalletFailure {
-  const message = (error?.message ?? '').toLowerCase();
-  if (message === '' || message === 'unavailable') return 'unavailable';
-  if (message.includes('admin only') || message.includes('not your order')) return 'adminOnly';
-  if (message.includes('not found')) return 'notFound';
-  if (message.includes('already paid')) return 'orderPaid';
-  if (message.includes('already')) return 'alreadyDecided';
-  if (message.includes('say why')) return 'noReason';
-  return 'unknown';
 }
 
 /** The parsed fields, in the order the screen lists them. */

@@ -26,4 +26,5 @@ export const EXCEPTIONS = new Map([
   ['hours.splitWarning', '«{days}»: a list of day names, not a count.'],
   ['list.capped.of', '«{shown} من {total}»: a page position, two bare numbers.'],
   ['approvals.matching', '«{shown} من {total}»: the same page position over the approvals queue.'],
+  ['admin.wallet.count', '«{shown} من {total}»: a page position over the wallet ledger, two bare numbers.'],
 ]);

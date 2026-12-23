@@ -1,7 +1,7 @@
 import { assertEquals } from "@std/assert";
 import { accept } from "./deliver.ts";
-import { toInboundRows } from "./envelope.ts";
-import type { InboundRow } from "./envelope.ts";
+import { toDeliveryRows, toInboundRows } from "./envelope.ts";
+import type { DeliveryRow, InboundRow } from "./envelope.ts";
 import type { Store } from "./store.ts";
 
 const MESSAGE =
@@ -13,11 +13,15 @@ function envelope(event: string, payload: unknown) {
 }
 
 function fakeStore(inserted: string[]) {
-  const log = { rows: [] as InboundRow[], matched: [] as string[] };
+  const log = { rows: [] as InboundRow[], reports: [] as DeliveryRow[], matched: [] as string[] };
   const store: Store = {
     store: (rows) => {
       log.rows.push(...rows);
       return Promise.resolve(inserted);
+    },
+    report: (rows) => {
+      log.reports.push(...rows);
+      return Promise.resolve(rows.length);
     },
     matchMany: (ids) => {
       log.matched.push(...ids);
@@ -96,13 +100,13 @@ Deno.test("anything that is not an incoming SMS is ignored", () => {
 Deno.test("a stored message is asked for a decision, and a retry is not", async () => {
   const rows = toInboundRows(envelope("sms:received", { messageId: "m1", message: MESSAGE }));
   const first = fakeStore(["row-1"]);
-  const outcome = await accept(rows, first.store);
+  const outcome = await accept(rows, [], first.store);
   assertEquals(outcome.stored, 1);
   assertEquals(first.log.matched, ["row-1"]);
 
   // the same envelope again: the store holds it, so nothing new is decided
   const retry = fakeStore([]);
-  const again = await accept(rows, retry.store);
+  const again = await accept(rows, [], retry.store);
   assertEquals(again.stored, 0);
   assertEquals(retry.log.matched, []);
 });
@@ -131,9 +135,68 @@ Deno.test("a matching failure is reported, not thrown: the message stays stored"
   const rows = toInboundRows(envelope("sms:received", { messageId: "m1", message: MESSAGE }));
   const store: Store = {
     store: () => Promise.resolve(["row-1"]),
+    report: () => Promise.resolve(0),
     matchMany: () => Promise.reject(new Error("database 500")),
   };
-  const outcome = await accept(rows, store);
+  const outcome = await accept(rows, [], store);
   assertEquals(outcome.stored, 1);
   assertEquals(outcome.decisions[0].result, "error");
+});
+
+Deno.test("the phone's delivery reports are stored, not dropped", () => {
+  const sent = toDeliveryRows(
+    envelope("sms:sent", {
+      messageId: "wallet-9d2f0c1e",
+      sender: "+201025846123",
+      recipient: "+201012345678",
+      simNumber: 1,
+      partsCount: 1,
+      sentAt: "2026-12-21T13:34:10.000+02:00",
+    }),
+  );
+  assertEquals(sent.length, 1);
+  assertEquals(sent[0].event, "sms:sent");
+  assertEquals(sent[0].message_id, "wallet-9d2f0c1e");
+  assertEquals(sent[0].sim_number, 1);
+  assertEquals(sent[0].occurred_at, "2026-12-21T13:34:10.000+02:00");
+
+  const delivered = toDeliveryRows(
+    envelope("sms:delivered", {
+      messageId: "wallet-9d2f0c1e",
+      simNumber: 2,
+      deliveredAt: "2026-12-21T13:34:12.000+02:00",
+    }),
+  );
+  assertEquals(delivered[0].event, "sms:delivered");
+  assertEquals(delivered[0].sim_number, 2);
+
+  const failed = toDeliveryRows(
+    envelope("sms:failed", {
+      messageId: "wallet-9d2f0c1e",
+      reason: "RESULT_ERROR_LIMIT_EXCEEDED",
+      failedAt: "2026-12-21T13:34:12.000+02:00",
+    }),
+  );
+  assertEquals(failed[0].event, "sms:failed");
+  assertEquals(failed[0].reason, "RESULT_ERROR_LIMIT_EXCEEDED");
+});
+
+Deno.test("a report is stored even though it decides nothing, and a ping still stores nothing", async () => {
+  const reports = toDeliveryRows(
+    envelope("sms:delivered", {
+      messageId: "wallet-9d2f0c1e",
+      deliveredAt: "2026-12-21T13:34:12Z",
+    }),
+  );
+  const f = fakeStore([]);
+  const outcome = await accept([], reports, f.store);
+  assertEquals(outcome.reported, 1);
+  assertEquals(outcome.stored, 0);
+  assertEquals(outcome.decisions, []);
+  assertEquals(f.log.reports.length, 1);
+
+  // nothing the phone sends that we do not read becomes a row
+  assertEquals(toDeliveryRows(envelope("system:ping", { health: {} })).length, 0);
+  assertEquals(toDeliveryRows(envelope("sms:received", { messageId: "m1" })).length, 0);
+  assertEquals(toDeliveryRows({}).length, 0);
 });

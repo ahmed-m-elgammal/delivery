@@ -5,6 +5,9 @@ begin;
 -- the single-session runner can hand this file the claims the previous test
 -- left set; nothing below is meant to run as a signed-in user yet
 select set_config('request.jwt.claims', '', true);
+-- declaring a payment is the customer-facing field, and everything a customer
+-- sees is behind the switch (0247, 0253), so it is on for this file
+update settings set value = 'true'::jsonb where key = 'wallet_customer_payments_enabled';
 
 insert into auth.users (id) values
   ('fc239000-0000-4000-8000-000000000001'),
@@ -159,4 +162,9 @@ select t_assert(
           as x(template text)),
   'every row in the queue names a reader, and an old one names unknown');
 
+-- the switch goes back off: the project ships it off, and a later file asserts
+-- that, so a file that turns it on is the one that puts it back
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
 rollback;

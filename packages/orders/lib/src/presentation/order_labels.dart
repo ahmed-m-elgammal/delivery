@@ -27,6 +27,7 @@ String orderStatusLabel(OrdersLocalizations l10n, String statusCode) =>
 String paymentMethodLabel(OrdersLocalizations l10n, PaymentMethod method) =>
     switch (method) {
       PaymentMethod.cashOnDelivery => l10n.paymentCashOnDelivery,
+      PaymentMethod.prepaid => l10n.paymentPrepaid,
     };
 
 /// Localized label for a tracking step, looked up by its config text

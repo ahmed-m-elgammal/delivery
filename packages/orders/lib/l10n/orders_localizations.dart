@@ -315,22 +315,34 @@ abstract class OrdersLocalizations {
   /// **'Delivered'**
   String get orderStatusDelivered;
 
+  /// Payment method label for an order paid before the rider arrives (the wallet today, any gateway later). Cash is the only method the rider collects at the door.
+  ///
+  /// In en, this message translates to:
+  /// **'paid before delivery'**
+  String get paymentPrepaid;
+
+  /// Active order card, prepaid orders: tells the customer not to hand cash to the rider at the door.
+  ///
+  /// In en, this message translates to:
+  /// **'The money already arrived. Don\'t pay the rider.'**
+  String get activeOrderPaidNote;
+
   /// Payment method label
   ///
   /// In en, this message translates to:
   /// **'cash on delivery'**
   String get paymentCashOnDelivery;
 
-  /// Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).
-  ///
-  /// In en, this message translates to:
-  /// **'Order #{orderId}'**
   /// Label over the note the customer wrote on their order, shown back on the tracking screen
   ///
   /// In en, this message translates to:
   /// **'Your note'**
   String get orderNoteLabel;
 
+  /// Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{orderId}'**
   String trackingTitle(String orderId);
 
   /// Help pill on the tracking app bar (tasks 5.13).

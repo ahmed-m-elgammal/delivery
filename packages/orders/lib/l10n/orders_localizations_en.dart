@@ -147,11 +147,19 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get orderStatusDelivered => 'Delivered';
 
   @override
+  String get paymentPrepaid => 'paid before delivery';
+
+  @override
+  String get activeOrderPaidNote =>
+      'The money already arrived. Don\'t pay the rider.';
+
+  @override
   String get paymentCashOnDelivery => 'cash on delivery';
 
   @override
   String get orderNoteLabel => 'Your note';
 
+  @override
   String trackingTitle(String orderId) {
     return 'Order #$orderId';
   }

@@ -150,4 +150,9 @@ select t_assert((select status_code from order_parts where order_id = (select id
   'the own-rider part is with the vendor''s rider');
 select t_assert(t_po_106($q$select vendor_order_action((select p.id from order_parts p where p.order_id = (select id from o106 where label = 'own')), 'reject')$q$)
   = 'vendor_order:not_new', 'a bag already with the rider cannot be rejected');
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'true'::jsonb where key = 'multi_vendor_cart_enabled';
 rollback;

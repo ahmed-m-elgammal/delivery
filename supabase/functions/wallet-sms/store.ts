@@ -7,7 +7,18 @@ export interface Store {
   row(id: string): Promise<SmsRow | null>;
   /** Take the row for sending. False when somebody else already has it. */
   claim(id: string): Promise<boolean>;
-  finish(id: string, state: "sent" | "failed", patch: Record<string, unknown>): Promise<void>;
+  /**
+   * Record what the send did, on the attempt that did it: the row must still be
+   * 'sending' and still be this attempt (0279). An attempt that finishes late -
+   * after the sweep took the claim back, or after an admin's retry - writes
+   * nothing, instead of putting its id over the send that replaced it.
+   */
+  finish(
+    id: string,
+    state: "sent" | "failed",
+    patch: Record<string, unknown>,
+    attempt: number,
+  ): Promise<void>;
 }
 
 export function restStore(url: string, serviceKey: string): Store {
@@ -27,7 +38,7 @@ export function restStore(url: string, serviceKey: string): Store {
     async row(id) {
       const res = await ok(
         await rest(
-          `wallet_payment_sms?id=eq.${id}&select=id,phone,order_code,amount_piasters,attempts`,
+          `wallet_payment_sms?id=eq.${id}&select=id,phone,order_code,amount_piasters,attempts,sim_number,send_attempt`,
         ),
       );
       const rows = (await res.json()) as SmsRow[];
@@ -45,9 +56,9 @@ export function restStore(url: string, serviceKey: string): Store {
       const rows = (await res.json()) as { id: string }[];
       return rows.length > 0;
     },
-    async finish(id, state, patch) {
+    async finish(id, state, patch, attempt) {
       await ok(
-        await rest(`wallet_payment_sms?id=eq.${id}`, {
+        await rest(`wallet_payment_sms?id=eq.${id}&state=eq.sending&send_attempt=eq.${attempt}`, {
           method: "PATCH",
           body: JSON.stringify({ state, ...patch }),
         }),

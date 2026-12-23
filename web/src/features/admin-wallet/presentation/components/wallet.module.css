@@ -42,7 +42,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+/* the commit on a suggested order keeps its words on one line: on a phone the
+   row has room for the code and the amount, not for a squeezed button too */
+.match > :last-child {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 /* the outcome filters above the ledger */
@@ -74,4 +82,49 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
+}
+
+/* the suggested orders at the top of the attach sheet */
+.sheetBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-block-end: var(--space-md);
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+/* what is about to be dismissed, named before the reason is typed */
+.summary {
+  list-style: none;
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.summaryLabel {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* the confirmation texts that gave up */
+.sends {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-block-start: var(--space-lg);
+}
+
+/* the next page of the ledger */
+.more {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--space-md);
 }

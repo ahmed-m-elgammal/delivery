@@ -148,4 +148,9 @@ select t_assert((select 'system' = any (set_by_roles) from status_steps
 select t_assert(not (select 'system' = any (set_by_roles) from status_steps
                       where flow_code = 'delivery_platform' and code = 'delivered'),
   'and nothing else moved: a rider step still names only riders');
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'true'::jsonb where key = 'multi_vendor_cart_enabled';
 rollback;

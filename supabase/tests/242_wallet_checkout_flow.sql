@@ -128,7 +128,14 @@ reset role;
 select set_config('request.jwt.claims', '', true);
 update wallet_payment_claims set expires_at = now() - interval '1 minute'
  where order_id = 'fc242300-0000-4000-8000-000000000003';
-select t_assert((sweep_wallet_payments() ->> 'expired')::int = 1, 'the sweep expires the claim');
+-- the count is taken here rather than assumed to be one: the suite is one
+-- transaction on the project, and a claim an earlier file left past its
+-- deadline is expired by the same sweep
+create temp table t242_stale on commit drop as
+  select count(*) as n from wallet_payment_claims
+   where status = 'declared' and expires_at <= now();
+select t_assert((sweep_wallet_payments() ->> 'expired')::int = (select n from t242_stale),
+  'the sweep expires the claim that ran out');
 select t_assert(
   (select status from wallet_payment_claims where order_id = 'fc242300-0000-4000-8000-000000000003') = 'expired',
   'and says so on the claim');

@@ -147,11 +147,18 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get orderStatusDelivered => 'اتسلمت';
 
   @override
+  String get paymentPrepaid => 'مدفوع قبل التوصيل';
+
+  @override
+  String get activeOrderPaidNote => 'الفلوس وصلت خلاص، متدفعش للمندوب.';
+
+  @override
   String get paymentCashOnDelivery => 'الدفع عند الاستلام';
 
   @override
   String get orderNoteLabel => 'ملاحظتك';
 
+  @override
   String trackingTitle(String orderId) {
     return 'طلب رقم $orderId';
   }

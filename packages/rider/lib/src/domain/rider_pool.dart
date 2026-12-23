@@ -51,6 +51,7 @@ class RiderPoolOrder {
     required this.cashPiasters,
     required this.deliveryFeePiasters,
     required this.deliveryFeeCollected,
+    this.collectsAtDoor = true,
     this.readyAt,
     this.distanceM,
     this.needsPreparation = true,
@@ -67,6 +68,12 @@ class RiderPoolOrder {
     cashPiasters: (json['cash_piasters'] as num?)?.toInt() ?? 0,
     deliveryFeePiasters: (json['delivery_fee_piasters'] as num?)?.toInt() ?? 0,
     deliveryFeeCollected: json['delivery_fee_collected'] == true,
+    // Whether the rider takes money at the door for this order, the same flag
+    // the card he already owns carries (0248's collects_at_door, on
+    // rider_pool_json). Anything but an explicit false is cash: an older
+    // server, or a payload with the field null, must never make a cash order
+    // look paid before a rider has even taken it.
+    collectsAtDoor: json['collects_at_door'] != false,
     vendors: [
       for (final v in (json['vendors'] as List? ?? const []))
         RiderPoolVendor.fromJson(v as Map<String, dynamic>),
@@ -95,6 +102,12 @@ class RiderPoolOrder {
   /// The order's one delivery fee, after discounts.
   final int deliveryFeePiasters;
   final bool deliveryFeeCollected;
+
+  /// Whether the rider takes money at the door for this order. False when the
+  /// customer already paid, and then the card shows no figure at all: the
+  /// server sends `cash_piasters` as 0 for those, and a zero is still an amount
+  /// on a card whose whole purpose is to tell a rider what he earns.
+  final bool collectsAtDoor;
 }
 
 /// The pool as the server answered it, with the rider's own cap so the screen

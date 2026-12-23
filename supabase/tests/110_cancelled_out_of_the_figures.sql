@@ -120,4 +120,9 @@ select t_assert((select (v->>'orders_today')::int from jsonb_array_elements(admi
              and (select (v->>'orders_today_cancelled')::int from jsonb_array_elements(admin_vendors_list()) v
                    where v->>'id' = 'fd9db000-0000-4000-8000-00000000000a') = 2,
   'and the vendor list counts it as cancelled rather than served');
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'true'::jsonb where key = 'multi_vendor_cart_enabled';
 rollback;

@@ -45,6 +45,38 @@ interface SmsPayload {
   recipient?: unknown;
   simNumber?: unknown;
   receivedAt?: unknown;
+  // the outbound events (sms:sent, sms:delivered, sms:failed, sms:cancelled)
+  reason?: unknown;
+  sentAt?: unknown;
+  deliveredAt?: unknown;
+  failedAt?: unknown;
+  cancelledAt?: unknown;
+}
+
+/**
+ * What the phone reports about a message it was asked to send. These are the
+ * three answers a send gets - sent, delivered, failed - plus cancelled for a
+ * message aborted while it was still pending.
+ */
+export type DeliveryEvent = "sms:sent" | "sms:delivered" | "sms:failed" | "sms:cancelled";
+
+const DELIVERY_EVENTS: DeliveryEvent[] = [
+  "sms:sent",
+  "sms:delivered",
+  "sms:failed",
+  "sms:cancelled",
+];
+
+export interface DeliveryRow {
+  device_id: string;
+  message_id: string;
+  event: DeliveryEvent;
+  sim_number: number | null;
+  recipient: string | null;
+  /** why it failed, when the phone says (e.g. RESULT_ERROR_LIMIT_EXCEEDED) */
+  reason: string | null;
+  occurred_at: string | null;
+  webhook_event_id: string | null;
 }
 
 interface Envelope {
@@ -59,10 +91,15 @@ function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value : null;
 }
 
-/** The SIM slot index. The gateway sends it as a number, but tolerate a string. */
+/**
+ * The SIM number, in the gateway's own numbering: 1 is the main SIM, 2 the
+ * second, up to 3 (its published send API documents simNumber as 1-3, and the
+ * phone sends slotIndex + 1). A 0 is not a SIM under that numbering, so it is
+ * treated as "the phone did not say" rather than as a fourth slot.
+ */
 function simNumber(value: unknown): number | null {
   const n = typeof value === "number" ? value : Number(text(value) ?? Number.NaN);
-  return Number.isInteger(n) && n >= 0 ? n : null;
+  return Number.isInteger(n) && n >= 1 ? n : null;
 }
 
 /**
@@ -132,4 +169,40 @@ export function toInboundRows(body: unknown, timeZone = "Africa/Cairo"): Inbound
     });
   }
   return rows;
+}
+
+/**
+ * The phone's report on a message it sent, or nothing.
+ *
+ * A delivery report is not a payment and is never parsed as one. It is stored
+ * because without it "sent" in our ledger only means the cloud accepted the
+ * job: a message the app refused to send (no simNumber, a dead SIM, no credit)
+ * looked exactly like one that arrived. One event, one row, keyed by
+ * (deviceId, messageId, event) so the gateway's retries are the same row.
+ */
+export function toDeliveryRows(body: unknown): DeliveryRow[] {
+  const envelope = (body ?? {}) as Envelope;
+  const deviceId = text(envelope.deviceId);
+  const event = text(envelope.event);
+  if (!deviceId || event === null) return [];
+  if (!DELIVERY_EVENTS.includes(event as DeliveryEvent)) return [];
+
+  const payload = (envelope.payload ?? {}) as SmsPayload;
+  const messageId = text(payload.messageId);
+  if (!messageId) return [];
+
+  return [{
+    device_id: deviceId,
+    message_id: messageId,
+    event: event as DeliveryEvent,
+    sim_number: simNumber(payload.simNumber),
+    recipient: text(payload.recipient),
+    reason: text(payload.reason),
+    // each event carries its own time and none carries another's: a delivered
+    // event has deliveredAt, a failed one failedAt and a reason
+    occurred_at: instant(
+      payload.sentAt ?? payload.deliveredAt ?? payload.failedAt ?? payload.cancelledAt,
+    ),
+    webhook_event_id: text(envelope.id),
+  }];
 }

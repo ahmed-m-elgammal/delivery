@@ -6,6 +6,9 @@
 reset role;
 begin;
 select set_config('request.jwt.claims', '', true);
+-- the checkout only offers a wallet while the switch is on (0247, 0254), and
+-- this file is about what the checkout offers, so it is on here
+update settings set value = 'true'::jsonb where key = 'wallet_customer_payments_enabled';
 
 insert into auth.users (id) values
   ('fc246000-0000-4000-8000-000000000001'),
@@ -232,4 +235,16 @@ select t_assert(
   not (wallet_cap_status('01025846123', 1) ->> 'acceptsAmount')::boolean,
   'one piastre over the cap is refused');
 
+-- the switch goes back off: the project ships it off, and a later file asserts
+-- that, so a file that turns it on is the one that puts it back
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = 'false'::jsonb where key = 'wallet_customer_payments_enabled';
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '6000000'::jsonb where key = 'wallet_daily_cap';
+update settings set value = '20000000'::jsonb where key = 'wallet_monthly_cap';
+update settings set value = 'null'::jsonb where key = 'wallet_overflow_number';
 rollback;

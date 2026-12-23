@@ -51,4 +51,10 @@ select t_assert(t_fails_055($q$select update_settings('{"push_function_url": "ht
 reset role;
 select t_assert((select updated_by from settings where key = 'push_function_url') is null,
   'push_function_url was not written by the admin');
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '120'::jsonb where key = 'branch_prep_time_max';
+update settings set value = '5'::jsonb where key = 'branch_prep_time_min';
 rollback;

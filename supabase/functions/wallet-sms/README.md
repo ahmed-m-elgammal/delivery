@@ -3,10 +3,19 @@
 Sends the one message a customer gets when their Vodafone Cash payment lands: their money arrived
 and their order is paid. Nothing is sent to the shops in this flow.
 
-The database queues the row (migration 0244) the moment a payment is confirmed, with the claim id
-unique in the table, and `sweep_wallet_payment_sms()` calls this function every minute with
-`{"sms_id": "<uuid>"}`. The recipient is the order's own phone (`orders.address_phone`, falling back
-to the account phone).
+The database queues the row (migrations 0244 and 0276) the moment a payment is confirmed, with the
+claim id unique in the table, and `queue_wallet_payment_sms()` posts it to this function inside the
+same transaction, so the message leaves at once instead of on the next tick. The sweep
+(`sweep_wallet_payment_sms()`, every minute) is the retry: a post that fired before the transaction
+committed, a call that never came back, and a gateway failure all end up there. The recipient is the
+order's own phone (`orders.address_phone`, falling back to the account phone), and the SIM is the
+one the money arrived on (`wallet_payment_sms.sim_number`, 1 when the row has none) because the app
+refuses a send without one. The bounds are in `docs/latency.md`.
+
+The phone's `sms:sent`, `sms:delivered` and `sms:failed` events are stored by `wallet-webhook`
+(migration 0277) and move `delivery_state` on the row, so "sent" here - the gateway accepted the job
+
+- is no longer the only thing we know.
 
 ## Why a retry cannot text twice
 

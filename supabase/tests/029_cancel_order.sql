@@ -183,4 +183,9 @@ reset role;
 -- grants: a guest cannot cancel, a signed-in customer can
 select t_assert(not has_function_privilege('anon', 'cancel_order(uuid, text)', 'execute'), 'anon cannot cancel');
 select t_assert(has_function_privilege('authenticated', 'cancel_order(uuid, text)', 'execute'), 'signed-in users can');
+-- the settings this file changes go back to the shipped values: the suite
+-- is one transaction, so a value left behind is a value the next file reads
+reset role;
+select set_config('request.jwt.claims', '', true);
+update settings set value = '3'::jsonb where key = 'max_vendors_per_cart';
 rollback;
