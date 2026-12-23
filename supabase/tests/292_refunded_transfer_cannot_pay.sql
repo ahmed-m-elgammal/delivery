@@ -10,16 +10,16 @@ insert into auth.users (id) values
   ('fc292000-0000-4000-8000-000000000002'),
   ('fc292000-0000-4000-8000-000000000003');
 insert into users (id, auth_provider, profile_complete, display_name, phone) values
-  ('fc292000-0000-4000-8000-000000000001', 'google', true, 'T288 Customer', '01000028801'),
-  ('fc292000-0000-4000-8000-000000000002', 'google', true, 'T288 Rider', '01000028802'),
-  ('fc292000-0000-4000-8000-000000000003', 'google', true, 'T288 Admin', '01000028803');
+  ('fc292000-0000-4000-8000-000000000001', 'google', true, 'T292 Customer', '01000029201'),
+  ('fc292000-0000-4000-8000-000000000002', 'google', true, 'T292 Rider', '01000029202'),
+  ('fc292000-0000-4000-8000-000000000003', 'google', true, 'T292 Admin', '01000029203');
 insert into user_roles (user_id, role, status) values
   ('fc292000-0000-4000-8000-000000000002', 'rider', 'approved'),
   ('fc292000-0000-4000-8000-000000000003', 'admin', 'approved');
 insert into riders (user_id) values ('fc292000-0000-4000-8000-000000000002');
 insert into vendors (id, type_code, slug, name, status) values
-  ('fc292100-0000-4000-8000-000000000001', 'restaurant', 't288-a', '{"en": "A"}', 'active'),
-  ('fc292100-0000-4000-8000-000000000002', 'restaurant', 't288-b', '{"en": "B"}', 'active');
+  ('fc292100-0000-4000-8000-000000000001', 'restaurant', 't292-a', '{"en": "A"}', 'active'),
+  ('fc292100-0000-4000-8000-000000000002', 'restaurant', 't292-b', '{"en": "B"}', 'active');
 insert into vendor_branches (id, vendor_id, name, address, prep_time_min, phones) values
   ('fc292200-0000-4000-8000-000000000001', 'fc292100-0000-4000-8000-000000000001',
    'A', 'Street', 20, array['01111111111']),
@@ -47,7 +47,7 @@ insert into inbound_wallet_messages
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template,
    refund_owed_at, refunded_at)
 values
-  ('fc292500-0000-4000-8000-000000000001', 't288', 'r1', 'incoming', '01025846123', 'r1',
+  ('fc292500-0000-4000-8000-000000000001', 't292', 'r1', 'incoming', '01025846123', 'r1',
    now(), now(), 700, '01010028801', '027097078801', 'parsed', 'arabic',
    now() - interval '1 hour', now() - interval '50 minutes');
 insert into wallet_payment_claims (order_id, declared_reference, amount_piasters, status, expires_at)
@@ -65,7 +65,7 @@ insert into inbound_wallet_messages
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template,
    refund_owed_at, refunded_at)
 values
-  ('fc292500-0000-4000-8000-000000000002', 't288', 'r2', 'incoming', '01025846123', 'r2',
+  ('fc292500-0000-4000-8000-000000000002', 't292', 'r2', 'incoming', '01025846123', 'r2',
    now(), now(), 700, '01010028802', '027097078802', 'parsed', 'arabic',
    now() - interval '1 hour', now() - interval '50 minutes');
 select t_as_authenticated('fc292000-0000-4000-8000-000000000003');

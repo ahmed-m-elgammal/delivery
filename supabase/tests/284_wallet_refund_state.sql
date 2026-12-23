@@ -15,11 +15,11 @@ insert into auth.users (id) values
   ('fc284000-0000-4000-8000-000000000002');
 insert into users (id, auth_provider, profile_complete, display_name, phone) values
   ('fc284000-0000-4000-8000-000000000001', 'google', true, 'T276 Admin', '01000027601'),
-  ('fc284000-0000-4000-8000-000000000002', 'google', true, 'T276 Customer', '01000027602');
+  ('fc284000-0000-4000-8000-000000000002', 'google', true, 'T284 Customer', '01000028402');
 insert into user_roles (user_id, role, status) values
   ('fc284000-0000-4000-8000-000000000001', 'admin', 'approved');
 insert into vendors (id, type_code, slug, name, status) values
-  ('fc284100-0000-4000-8000-000000000001', 'restaurant', 't276-shop',
+  ('fc284100-0000-4000-8000-000000000001', 'restaurant', 't284-shop',
    '{"ar": "مطبخ", "en": "T276 Kitchen"}', 'active');
 insert into vendor_branches (id, vendor_id, name, address, prep_time_min, phones) values
   ('fc284200-0000-4000-8000-000000000001', 'fc284100-0000-4000-8000-000000000001',
@@ -43,7 +43,7 @@ insert into inbound_wallet_messages
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template,
    status, matched_order_id, match_kind)
 values
-  ('fc284500-0000-4000-8000-000000000001', 't276', 'p1', 'incoming', '01027446123', 'p1',
+  ('fc284500-0000-4000-8000-000000000001', 't284', 'p1', 'incoming', '01027446123', 'p1',
    now(), now(), 500, '01010075701', '027097076701', 'parsed', 'arabic',
    'matched', 'fc284300-0000-4000-8000-000000000001', 'reference');
 insert into wallet_payment_claims
@@ -143,7 +143,7 @@ insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
 values
-  ('fc284500-0000-4000-8000-000000000002', 't276', 'p2', 'incoming', '01027446123', 'p2',
+  ('fc284500-0000-4000-8000-000000000002', 't284', 'p2', 'incoming', '01027446123', 'p2',
    now() - interval '1 hour', now() - interval '1 hour', 700, '01010075702', '027097076702',
    'parsed', 'arabic');
 select match_wallet_messages(array['fc284500-0000-4000-8000-000000000002'::uuid]);

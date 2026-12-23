@@ -9,14 +9,14 @@ insert into auth.users (id) values
   ('fc28a000-0000-4000-8000-000000000002'),
   ('fc28a000-0000-4000-8000-000000000003');
 insert into users (id, auth_provider, profile_complete, display_name, phone) values
-  ('fc287000-0000-4000-8000-000000000001', 'google', true, 'T280 Admin', '01000028001'),
-  ('fc28a000-0000-4000-8000-000000000002', 'google', true, 'T280 Customer', '01000028002'),
-  ('fc28a000-0000-4000-8000-000000000003', 'google', true, 'T280 Other', '01000028003');
+  ('fc287000-0000-4000-8000-000000000001', 'google', true, 'T287 Admin', '01000028001'),
+  ('fc28a000-0000-4000-8000-000000000002', 'google', true, 'T287 Customer', '01000028702'),
+  ('fc28a000-0000-4000-8000-000000000003', 'google', true, 'T287 Other', '01000028703');
 insert into user_roles (user_id, role, status) values
   ('fc287000-0000-4000-8000-000000000001', 'admin', 'approved');
 insert into vendors (id, type_code, slug, name, status) values
-  ('fc287100-0000-4000-8000-000000000001', 'restaurant', 't280-shop',
-   '{"ar": "مطبخ", "en": "T280 Kitchen"}', 'active');
+  ('fc287100-0000-4000-8000-000000000001', 'restaurant', 't287-shop',
+   '{"ar": "مطبخ", "en": "T287 Kitchen"}', 'active');
 insert into vendor_branches (id, vendor_id, name, address, phones) values
   ('fc287200-0000-4000-8000-000000000001', 'fc287100-0000-4000-8000-000000000001',
    'Arish', 'El Arish', array['01111111111']);
@@ -42,7 +42,7 @@ insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status)
 values
-  ('fc287500-0000-4000-8000-000000000001', 't280', 'p1', 'incoming', '01027446123', 'p1',
+  ('fc287500-0000-4000-8000-000000000001', 't287', 'p1', 'incoming', '01027446123', 'p1',
    now(), now(), 500, '01010075801', '027097080801', 'parsed');
 insert into wallet_payment_claims
   (order_id, declared_reference, amount_piasters, status, expires_at, confirmed_at,
@@ -109,7 +109,7 @@ insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status)
 values
-  ('fc287500-0000-4000-8000-000000000002', 't280', 'p2', 'incoming', '01027446123', 'p2',
+  ('fc287500-0000-4000-8000-000000000002', 't287', 'p2', 'incoming', '01027446123', 'p2',
    now(), now(), 700, '01010075802', '027097080802', 'parsed');
 insert into wallet_payment_claims
   (order_id, declared_reference, amount_piasters, status, expires_at, confirmed_at,
@@ -135,7 +135,7 @@ insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status)
 values
-  ('fc287500-0000-4000-8000-000000000003', 't280', 'p3', 'incoming', '01027446123', 'p3',
+  ('fc287500-0000-4000-8000-000000000003', 't287', 'p3', 'incoming', '01027446123', 'p3',
    now() - interval '1 hour', now() - interval '1 hour', 900, '01010075803', '027097080803', 'parsed');
 update inbound_wallet_messages
    set refund_owed_at = now(), refund_order_id = 'fc287300-0000-4000-8000-000000000003'
@@ -154,7 +154,7 @@ insert into inbound_wallet_messages
   (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
    parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status)
 values
-  ('fc287500-0000-4000-8000-000000000004', 't280', 'p4', 'incoming', '01027446123', 'p4',
+  ('fc287500-0000-4000-8000-000000000004', 't287', 'p4', 'incoming', '01027446123', 'p4',
    now() - interval '1 hour', now() - interval '1 hour', 300, '01010075804', '027097080804', 'parsed');
 update inbound_wallet_messages set refund_owed_at = now()
  where id = 'fc287500-0000-4000-8000-000000000004';

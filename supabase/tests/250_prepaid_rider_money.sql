@@ -8,8 +8,8 @@ insert into auth.users (id) values
   ('fc250700-0000-4000-8000-000000000001'),
   ('fc250700-0000-4000-8000-000000000002');
 insert into users (id, auth_provider, profile_complete, display_name, phone) values
-  ('fc250700-0000-4000-8000-000000000001', 'google', true, 'T250 Customer', '01000025001'),
-  ('fc250700-0000-4000-8000-000000000002', 'google', true, 'T250 Rider', '01000025002');
+  ('fc250700-0000-4000-8000-000000000001', 'google', true, 'T250 Customer', '01000025011'),
+  ('fc250700-0000-4000-8000-000000000002', 'google', true, 'T250 Rider', '01000025012');
 insert into user_roles (user_id, role, status) values
   ('fc250700-0000-4000-8000-000000000002', 'rider', 'approved');
 insert into riders (user_id) values ('fc250700-0000-4000-8000-000000000002');

@@ -8,13 +8,13 @@ insert into auth.users (id) values
   ('fc285000-0000-4000-8000-000000000001'),
   ('fc285000-0000-4000-8000-000000000002');
 insert into users (id, auth_provider, profile_complete, display_name, phone) values
-  ('fc285000-0000-4000-8000-000000000001', 'google', true, 'T281 Admin', '01000028101'),
-  ('fc285000-0000-4000-8000-000000000002', 'google', true, 'T281 Customer', '01000028102');
+  ('fc285000-0000-4000-8000-000000000001', 'google', true, 'T285 Admin', '01000028501'),
+  ('fc285000-0000-4000-8000-000000000002', 'google', true, 'T285 Customer', '01000028502');
 insert into user_roles (user_id, role, status) values
   ('fc285000-0000-4000-8000-000000000001', 'admin', 'approved');
 insert into vendors (id, type_code, slug, name, status) values
-  ('fc285100-0000-4000-8000-000000000001', 'restaurant', 't281-shop',
-   '{"ar": "مطبخ", "en": "T281 Kitchen"}', 'active');
+  ('fc285100-0000-4000-8000-000000000001', 'restaurant', 't285-shop',
+   '{"ar": "مطبخ", "en": "T285 Kitchen"}', 'active');
 insert into vendor_branches (id, vendor_id, name, address, phones) values
   ('fc285200-0000-4000-8000-000000000001', 'fc285100-0000-4000-8000-000000000001',
    'Arish', 'El Arish', array['01111111111']);
@@ -137,7 +137,7 @@ select t_assert(
   exists (select 1 from jsonb_array_elements(admin_balance_withdrawals() -> 'rows') x
            where (x.value ->> 'amountPiasters')::bigint = 300
              and (x.value ->> 'destination') = '01012345678'
-             and (x.value ->> 'customerName') = 'T281 Customer'
+             and (x.value ->> 'customerName') = 'T285 Customer'
              and (x.value ->> 'hoursWaiting') is not null),
   'with the customer, the amount, the number and how long he has waited');
 select t_assert(
