@@ -20,7 +20,6 @@ declare
   v_part record;
   v_expired int := 0;
   v_cancelled int := 0;
-  v_held int := 0;
 begin
   -- a signed-in caller must be an admin; with no session it is the scheduler
   if (select auth.uid()) is not null and not is_admin() then
@@ -28,31 +27,12 @@ begin
   end if;
 
   for v_claim in
-    select c.id, c.order_id, c.declared_reference, c.declared_payer_wallet, c.amount_piasters
-      from wallet_payment_claims c
+    select c.id, c.order_id from wallet_payment_claims c
      where c.status = 'declared' and c.expires_at is not null and c.expires_at <= now()
      order by c.expires_at
      limit 200
      for update skip locked
   loop
-    -- the money may already have arrived and be sitting in the queue: a message
-    -- that came in before the deadline but could not be matched on its own (a
-    -- missing balance line, two claims for the same code) is a person's problem,
-    -- not a cancellation. The claim stays declared and a human decides.
-    if exists (
-      select 1 from inbound_wallet_messages m
-       where m.kind = 'incoming'
-         and m.status = 'unmatched'
-         and m.parsed_amount_piasters = v_claim.amount_piasters
-         and ((v_claim.declared_reference is not null
-               and m.parsed_reference = v_claim.declared_reference)
-              or (v_claim.declared_reference is null
-                  and v_claim.declared_payer_wallet is not null
-                  and m.parsed_payer_wallet = v_claim.declared_payer_wallet))) then
-      v_held := v_held + 1;
-      continue;
-    end if;
-
     update wallet_payment_claims set status = 'expired' where id = v_claim.id;
     v_expired := v_expired + 1;
 
@@ -80,7 +60,7 @@ begin
     end if;
   end loop;
 
-  return jsonb_build_object('expired', v_expired, 'cancelled', v_cancelled, 'held', v_held);
+  return jsonb_build_object('expired', v_expired, 'cancelled', v_cancelled);
 end $$;
 
 revoke execute on function sweep_wallet_payments() from public, anon;

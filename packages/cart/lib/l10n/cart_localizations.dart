@@ -839,6 +839,18 @@ abstract class CartLocalizations {
   /// **'Save note'**
   String get specialRequestSave;
 
+  /// No description provided for @payWithBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketak balance'**
+  String get payWithBalance;
+
+  /// No description provided for @balanceAmountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} available'**
+  String balanceAmountLine(Object amount);
+
   /// Section title above the payment method.
   ///
   /// In en, this message translates to:
@@ -893,6 +905,42 @@ abstract class CartLocalizations {
   /// **'That checkout couldn\'t be sent. Place the order again.'**
   String get orderErrorInvalidIdempotencyKey;
 
+  /// No description provided for @orderErrorAlreadyStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has already started'**
+  String get orderErrorAlreadyStarted;
+
+  /// No description provided for @orderErrorBalanceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance does not cover this order'**
+  String get orderErrorBalanceShort;
+
+  /// No description provided for @orderErrorBalanceWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'This order is waiting for a wallet payment'**
+  String get orderErrorBalanceWaiting;
+
+  /// No description provided for @orderErrorAlreadySettled.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has already been paid'**
+  String get orderErrorAlreadySettled;
+
+  /// No description provided for @orderErrorAlreadyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was cancelled'**
+  String get orderErrorAlreadyCancelled;
+
+  /// No description provided for @orderErrorBalanceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying from your balance is not available right now'**
+  String get orderErrorBalanceUnavailable;
+
   /// Checkout refusal place_order:pickup_one_vendor.
   ///
   /// In en, this message translates to:
@@ -910,6 +958,12 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Remove one {item}'**
   String cartLineRemoveOne(String item);
+
+  /// No description provided for @currencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'EGP'**
+  String get currencyLabel;
 }
 
 class _CartLocalizationsDelegate

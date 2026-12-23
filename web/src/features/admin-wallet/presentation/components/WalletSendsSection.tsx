@@ -17,7 +17,7 @@ import { Callout } from '@/components/ui/Callout';
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@/components/ui/Table';
 import { useI18n } from '@/i18n';
 import { formatClock, formatDayAndClock, formatMoney } from '@/lib/format';
-import type { AdminWalletState } from '../useAdminWallet';
+import type { AdminWalletState } from '../wallet-state';
 import styles from './wallet.module.css';
 
 export function WalletSendsSection({ state }: { state: AdminWalletState }) {

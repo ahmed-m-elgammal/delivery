@@ -1,3 +1,5 @@
+import 'package:balance/balance.dart';
+import 'package:balance/balance_testing.dart';
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
@@ -11,6 +13,7 @@ import '../rider/rider_mode_row.dart';
 import '../rider/rider_request_row.dart';
 import '../rider/rider_wiring.dart';
 import 'app_version.dart';
+import 'balance_row.dart';
 
 /// The app language the customer picked. Null follows the device. The app
 /// root listens, so a change in Settings switches every screen at once.
@@ -44,6 +47,13 @@ SettingsRepository settingsRepository({
         afterSignOut: () async => push?.signOut(),
       )
     : InMemorySettingsRepository();
+
+/// The customer's refund balance behind one seam, created once at startup
+/// (same rule as the addresses): the backend on a configured build, fixtures on
+/// a demo one.
+BalanceRepository balanceRepository({required bool configured}) => configured
+    ? SupabaseBalanceRepository.initialized()
+    : InMemoryBalanceRepository();
 
 /// Saved addresses behind one seam, created once at startup (same rule).
 AddressRepository addressRepository({required bool configured}) => configured
@@ -92,6 +102,11 @@ Widget profileTab({
   required VoidCallback openOrders,
   LastOrderInfo? lastOrder,
   required VoidCallback openAddresses,
+  /// The balance row is drawn only when the composition root supplies both the
+  /// seam and the door: a screen test that does not care about money gets the
+  /// profile it had before.
+  BalanceRepository? balance,
+  Future<void> Function()? openBalance,
   required Future<bool?> Function() openProfileEditor,
   required VoidCallback openTerms,
   required VoidCallback openPrivacy,
@@ -116,6 +131,8 @@ Widget profileTab({
     onSignedOut: onSignedOut,
     onAccountDeleted: onSignedOut,
     extraAccountRows: [
+      if (balance != null && openBalance != null)
+        BalanceRow(repository: balance, onOpen: openBalance),
       if (approved)
         const RiderModeRow()
       else if (riderRequests != null && riderSelfSignup)

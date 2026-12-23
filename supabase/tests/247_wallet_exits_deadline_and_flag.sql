@@ -96,9 +96,9 @@ select set_config('request.jwt.claims', '{"sub":"fc247000-0000-4000-8000-0000000
 -- counting the list
 select t_assert(
   exists (
-    select 1 from jsonb_array_elements(admin_wallet_refunds(100) -> 'rows') x
+    select 1 from jsonb_array_elements(admin_wallet_refunds(100, false) -> 'rows') x
      where (x.value ->> 'orderId') = 'fc247100-0000-4000-8000-000000000002'),
-  'the refund list has the paid-then-cancelled order in it');
+  'the refund record has the paid-then-cancelled order in it');
 
 -- 6. with the flag off nothing is texted and nothing is offered. The flag is set
 -- here rather than assumed, because the suite shares one database and a file that

@@ -319,7 +319,8 @@ class CartLocalizationsAr extends CartLocalizations {
       'العنوان ده من غير نقطة على الخريطة. الطيار مش هيقدر يحدد بابك وهيتصل بيك لما يوصل.';
 
   @override
-  String get addressCityOnlyHint => 'لقينا المدينة بس في المكان ده. اكتب اسم الشارع.';
+  String get addressCityOnlyHint =>
+      'لقينا المدينة بس في المكان ده. اكتب اسم الشارع.';
 
   @override
   String get profileNeedsName => 'اكتب اسمك عشان تكمّل.';
@@ -464,6 +465,14 @@ class CartLocalizationsAr extends CartLocalizations {
   String get specialRequestSave => 'احفظ الملاحظة';
 
   @override
+  String get payWithBalance => 'رصيد ماركتك';
+
+  @override
+  String balanceAmountLine(Object amount) {
+    return 'المتاح $amount';
+  }
+
+  @override
   String get paymentMethodTitle => 'طريقة الدفع';
 
   @override
@@ -495,6 +504,24 @@ class CartLocalizationsAr extends CartLocalizations {
       'المحاولة دي ما اتبعتتش. أكّد الطلب تاني.';
 
   @override
+  String get orderErrorAlreadyStarted => 'الأوردر ده بدأ خلاص';
+
+  @override
+  String get orderErrorBalanceShort => 'رصيدك مش كفاية للأوردر ده';
+
+  @override
+  String get orderErrorBalanceWaiting => 'الأوردر ده مستني دفع من المحفظة';
+
+  @override
+  String get orderErrorAlreadySettled => 'الأوردر ده اتدفع خلاص';
+
+  @override
+  String get orderErrorAlreadyCancelled => 'الأوردر ده اتلغى';
+
+  @override
+  String get orderErrorBalanceUnavailable => 'الدفع من رصيدك مش متاح دلوقتي';
+
+  @override
   String get orderErrorPickupOneVendor =>
       'الاستلام من محل واحد بس. سلتك فيها أكتر من محل.';
 
@@ -507,4 +534,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String cartLineRemoveOne(String item) {
     return 'احذف واحداً من $item';
   }
+
+  @override
+  String get currencyLabel => 'ج.م';
 }

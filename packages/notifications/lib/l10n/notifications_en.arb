@@ -3,6 +3,9 @@
   "@pushTitleOrder": {
     "description": "Title of every order status push."
   },
+  "pushTitleBalance": "Your balance",
+  "pushStatusWalletCredit": "Money added to your balance",
+  "pushStatusWalletReturned": "Your request could not be sent. The money is back in your balance.",
   "pushStatusPlaced": "Received",
   "@pushStatusPlaced": {
     "description": "Push body when the order is placed."

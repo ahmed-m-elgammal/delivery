@@ -10,6 +10,9 @@ admin_assign_vendor_staff(uuid,uuid,text)|authenticated|EXECUTE
 admin_assign_vendor_staff_by_email(uuid,text,text)|authenticated|EXECUTE
 admin_assign_vendor_staff_by_phone(uuid,text,text)|authenticated|EXECUTE
 admin_attach_wallet_message(uuid,uuid,bigint)|authenticated|EXECUTE
+admin_balance_withdrawal_cancel(uuid,text)|authenticated|EXECUTE
+admin_balance_withdrawal_sent(uuid,text)|authenticated|EXECUTE
+admin_balance_withdrawals(integer,boolean)|authenticated|EXECUTE
 admin_cancel_order(uuid,text)|authenticated|EXECUTE
 admin_cash_position()|authenticated|EXECUTE
 admin_change_outcome(uuid,text,text,text,text,text)|authenticated|EXECUTE
@@ -75,6 +78,11 @@ approve_item_edit(uuid)|authenticated|EXECUTE
 ar_count_noun(integer,text,text,text,text)|authenticated|EXECUTE
 ar_count_noun(integer,text,text,text,text)|public|EXECUTE
 audit_order_code(uuid)|authenticated|EXECUTE
+balance_checkout_status(bigint)|authenticated|EXECUTE
+balance_order_refund_on_cancel()|public|EXECUTE
+balance_order_refund_on_event()|public|EXECUTE
+balance_order_refunds_itself(uuid,uuid)|service_role|EXECUTE
+balance_refund_goes_to_card(uuid)|service_role|EXECUTE
 block_append_only()|public|EXECUTE
 branding_reserve_upload()|authenticated|EXECUTE
 calc_rider_earning(bigint,numeric)|public|EXECUTE
@@ -88,6 +96,11 @@ catalog_vendor_cards(uuid,double precision,double precision)|anon|EXECUTE
 catalog_vendor_cards(uuid,double precision,double precision)|authenticated|EXECUTE
 catalog_vendor_visible(uuid)|public|EXECUTE
 create_user_shell()|public|EXECUTE
+customer_balance_credit(uuid,bigint,text,text,uuid,uuid,text)|service_role|EXECUTE
+customer_balance_entry_guards()|public|EXECUTE
+customer_balance_my_withdrawals(integer)|authenticated|EXECUTE
+customer_balance_piasters(uuid)|service_role|EXECUTE
+customer_balance_statement(integer)|authenticated|EXECUTE
 declare_wallet_payment(uuid,text,text)|authenticated|EXECUTE
 delete_my_account()|authenticated|EXECUTE
 derive_order_status(uuid)|public|EXECUTE
@@ -128,7 +141,9 @@ orders_snapshot_address_details()|public|EXECUTE
 part_awaits_platform_rider(text,text,text,boolean)|authenticated|EXECUTE
 part_waiting_for_rider(text,text,text,uuid,boolean)|authenticated|EXECUTE
 part_waiting_for_rider(text,text,text,uuid,boolean,boolean)|authenticated|EXECUTE
+pay_order_from_balance(uuid)|authenticated|EXECUTE
 place_order(uuid,jsonb,text,text,text,text)|authenticated|EXECUTE
+place_order_from_balance(uuid,jsonb,text,text,text)|authenticated|EXECUTE
 platform_account_id()|public|EXECUTE
 price_cart_promo(text,jsonb,bigint,bigint)|authenticated|EXECUTE
 price_item_line(uuid,uuid[],integer)|anon|EXECUTE
@@ -145,6 +160,7 @@ register_device_token(text,text)|authenticated|EXECUTE
 reject_item_edit(uuid,text)|authenticated|EXECUTE
 release_promo_on_cancel()|public|EXECUTE
 remove_branch_closure(uuid)|authenticated|EXECUTE
+request_balance_withdrawal(bigint,text)|authenticated|EXECUTE
 request_my_account_deletion()|authenticated|EXECUTE
 request_rider_role()|authenticated|EXECUTE
 rider_card_json(uuid)|authenticated|EXECUTE
@@ -215,9 +231,12 @@ wallet_cap_status(text,bigint)|authenticated|EXECUTE
 wallet_checkout_status(bigint)|authenticated|EXECUTE
 wallet_claim_follows_cancel()|public|EXECUTE
 wallet_claim_follows_refusal()|public|EXECUTE
+wallet_claim_is_held(uuid)|service_role|EXECUTE
+wallet_claim_refund_credits_balance()|public|EXECUTE
 wallet_claim_requires_a_payable_order()|public|EXECUTE
 wallet_digits(text)|public|EXECUTE
 wallet_message_refund_cleared_by_match()|public|EXECUTE
+wallet_message_refund_credits_balance()|public|EXECUTE
 wallet_message_refund_owed(uuid)|service_role|EXECUTE
 wallet_of_message(text,text,smallint)|authenticated|EXECUTE
 wallet_of_message(text,text,smallint)|service_role|EXECUTE

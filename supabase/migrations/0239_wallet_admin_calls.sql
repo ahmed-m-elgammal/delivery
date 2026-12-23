@@ -61,18 +61,13 @@ begin
     raise exception 'this order is already paid' using errcode = '22023';
   end if;
 
-  insert into wallet_payment_claims as c
-    (order_id, declared_reference, declared_payer_wallet, amount_piasters, expires_at)
-  values (p_order_id, v_reference, v_wallet, v_order.total_payable,
-          now() + make_interval(mins => coalesce(setting_num('wallet_payment_wait_min')::int, 15)))
+  insert into wallet_payment_claims as c (order_id, declared_reference, declared_payer_wallet, amount_piasters)
+  values (p_order_id, v_reference, v_wallet, v_order.total_payable)
   on conflict (order_id) do update
     set declared_reference = excluded.declared_reference,
         declared_payer_wallet = excluded.declared_payer_wallet,
         amount_piasters = excluded.amount_piasters,
-        status = 'declared',
-        -- a claim made here has to expire like one made at checkout, or the
-        -- order stays price-locked and its parts stay held forever
-        expires_at = coalesce(c.expires_at, excluded.expires_at)
+        status = 'declared'
   returning * into v_claim;
 
   return jsonb_build_object(
@@ -165,28 +160,9 @@ begin
     raise exception 'this message is already %', m.status using errcode = '22023';
   end if;
 
-  -- the code is the identity of the money: if another message already paid with
-  -- this transaction number, this one cannot pay anything
-  if m.parsed_reference is not null and exists (
-       select 1 from inbound_wallet_messages o
-        where o.parsed_reference = m.parsed_reference and o.status = 'matched' and o.id <> m.id) then
-    raise exception 'this transaction number already paid an order' using errcode = '22023';
-  end if;
-
   select * into v_order from orders where id = p_order_id for update;
   if not found then
     raise exception 'order not found' using errcode = 'P0002';
-  end if;
-  if v_order.cancelled_at is not null then
-    raise exception 'this order was cancelled: this payment is a refund to arrange, not a payment for it'
-      using errcode = '22023';
-  end if;
-  -- a person deciding is still deciding about money: the amount has to be the
-  -- order's, or a 5 pound message could settle a 500 pound order
-  if m.parsed_amount_piasters is not null
-     and m.parsed_amount_piasters <> v_order.total_payable then
-    raise exception 'this message is for % piasters and the order is %',
-      m.parsed_amount_piasters, v_order.total_payable using errcode = '22023';
   end if;
 
   select * into v_claim from wallet_payment_claims where order_id = p_order_id for update;

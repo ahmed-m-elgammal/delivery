@@ -21,11 +21,8 @@ alter table inbound_wallet_messages
   add column if not exists parse_template text
   check (parse_template is null or parse_template in ('arabic', 'english', 'unknown'));
 
--- the filter reads coalesce(parse_template,'unknown'), because a row written
--- before this column existed must answer an 'unknown' filter. An index on the
--- bare column would never be used by that predicate, so index the expression.
 create index if not exists inbound_wallet_messages_route
-  on inbound_wallet_messages ((coalesce(parse_template, 'unknown')), status);
+  on inbound_wallet_messages (parse_template, status);
 
 comment on column inbound_wallet_messages.parse_template is
   'Which reader read it: arabic, english, or unknown when nobody could read it.';

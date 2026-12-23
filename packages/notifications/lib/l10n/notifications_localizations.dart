@@ -104,6 +104,24 @@ abstract class NotificationsLocalizations {
   /// **'Your order'**
   String get pushTitleOrder;
 
+  /// No description provided for @pushTitleBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance'**
+  String get pushTitleBalance;
+
+  /// No description provided for @pushStatusWalletCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Money added to your balance'**
+  String get pushStatusWalletCredit;
+
+  /// No description provided for @pushStatusWalletReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request could not be sent. The money is back in your balance.'**
+  String get pushStatusWalletReturned;
+
   /// Push body when the order is placed.
   ///
   /// In en, this message translates to:

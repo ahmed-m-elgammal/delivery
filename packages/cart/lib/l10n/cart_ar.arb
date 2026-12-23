@@ -282,6 +282,8 @@
   "specialRequestTitle": "طلب خاص",
   "specialRequestSubtitle": "اكتب ملاحظة للمحل أو للطيار",
   "specialRequestSave": "احفظ الملاحظة",
+  "payWithBalance": "رصيد ماركتك",
+  "balanceAmountLine": "المتاح {amount}",
   "paymentMethodTitle": "طريقة الدفع",
   "freeCancelNote": "{minutes, plural, =1{إلغاء مجاني خلال دقيقة، أو لحد ما المحل يقبل.} =2{إلغاء مجاني خلال دقيقتين، أو لحد ما المحل يقبل.} few{إلغاء مجاني خلال {minutes} دقايق، أو لحد ما المحل يقبل.} many{إلغاء مجاني خلال {minutes} دقيقة، أو لحد ما المحل يقبل.} other{إلغاء مجاني خلال {minutes} دقيقة، أو لحد ما المحل يقبل.}}",
   "placeOrderPlain": "أكّد الطلب",
@@ -292,7 +294,14 @@
   "orderErrorInvalidLines": "في حاجة في سلتك مقدرناش نقراها. راجع الأصناف وأكّد الطلب تاني.",
   "orderErrorNoteTooLong": "الطلب الخاص طويل أوي. قصّره وجرب تاني.",
   "orderErrorInvalidIdempotencyKey": "المحاولة دي ما اتبعتتش. أكّد الطلب تاني.",
+  "orderErrorAlreadyStarted": "الأوردر ده بدأ خلاص",
+  "orderErrorBalanceShort": "رصيدك مش كفاية للأوردر ده",
+  "orderErrorBalanceWaiting": "الأوردر ده مستني دفع من المحفظة",
+  "orderErrorAlreadySettled": "الأوردر ده اتدفع خلاص",
+  "orderErrorAlreadyCancelled": "الأوردر ده اتلغى",
+  "orderErrorBalanceUnavailable": "الدفع من رصيدك مش متاح دلوقتي",
   "orderErrorPickupOneVendor": "الاستلام من محل واحد بس. سلتك فيها أكتر من محل.",
   "cartLineAddAnother": "أضف {item} آخر",
-  "cartLineRemoveOne": "احذف واحداً من {item}"
+  "cartLineRemoveOne": "احذف واحداً من {item}",
+  "currencyLabel": "ج.م"
 }

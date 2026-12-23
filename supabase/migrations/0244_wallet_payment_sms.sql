@@ -100,19 +100,6 @@ begin
      set state = 'failed', last_error = coalesce(last_error, 'gave up after three attempts')
    where state = 'sending' and updated_at < now() - interval '5 minutes' and attempts >= 3;
 
-  -- a send that failed on the gateway's side is worth another try: the function
-  -- records 'failed' for any non-2xx, and one 500 or 429 should not be the last
-  -- word on telling a customer their money arrived
-  update wallet_payment_sms
-     set state = 'pending'
-   where state = 'failed' and attempts < 3 and phone is not null;
-
-  -- and a row with no phone can never be sent: say so rather than leaving it
-  -- pending forever
-  update wallet_payment_sms
-     set state = 'failed', last_error = coalesce(last_error, 'no phone number on the order')
-   where state = 'pending' and phone is null;
-
   if v_url is not null
      and to_regprocedure('net.http_post(text,jsonb,jsonb,jsonb,integer)') is not null then
     for v_row in

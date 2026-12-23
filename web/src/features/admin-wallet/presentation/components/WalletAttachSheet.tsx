@@ -22,7 +22,7 @@ import { useI18n } from '@/i18n';
 // and on every other screen that asks for pounds
 import { parsePoundsToPiasters } from '@/features/admin-money/domain/amount';
 import { formatMoney } from '@/lib/format';
-import type { AdminWalletState } from '../useAdminWallet';
+import type { AdminWalletState } from '../wallet-state';
 import styles from './wallet.module.css';
 
 export function WalletAttachSheet({ state }: { state: AdminWalletState }) {

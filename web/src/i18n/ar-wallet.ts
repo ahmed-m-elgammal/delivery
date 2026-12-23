@@ -1,5 +1,43 @@
 // Arabic copy for the wallet queue. Mirrors en-wallet.ts (AGENTS.md rule 2).
 export const arWallet: Record<string, string> = {
+  'admin.withdrawals.title': 'فلوس محتاجة تتبعت',
+  'admin.withdrawals.count': 'مستنيين: {count}',
+  'admin.withdrawals.hint':
+    'عملاء طلبوا يرجعوا رصيدهم كاش. ابعت المبلغ على الرقم اللي مكتوب وبعدها علّم إنه اتبعت. بعد 48 ساعة اللون بيبقى أحمر: ده الوعد اللي اتقالهم.',
+  'admin.withdrawals.failed':
+    'مش قادرين نقرا طلبات التحويل دلوقتي. ده مش معناه إن مفيش حد مستني: اتأكد تاني قبل ما تعتمد على ده.',
+  'admin.withdrawals.col.customer': 'العميل',
+  'admin.withdrawals.col.amount': 'المبلغ',
+  'admin.withdrawals.col.sendTo': 'ابعت على',
+  'admin.withdrawals.col.asked': 'طلب امتى',
+  'admin.withdrawals.col.waiting': 'مستني',
+  'admin.withdrawals.col.actions': 'إجراءات',
+  'admin.withdrawals.markSent': 'اتبعته',
+  'admin.withdrawals.cancel': 'مش قادر أبعت',
+  'admin.withdrawals.empty.title': 'مفيش حاجة تتبعت',
+  'admin.withdrawals.empty.hint': 'أي عميل يطلب يرجع رصيده بيظهر هنا لحد ما تعلّم إنه اتبعت.',
+  'admin.withdrawals.cancelReason': 'ليه مش قادر تبعته',
+  'admin.withdrawals.cancelConfirm': 'رجّعه على رصيده',
+  'admin.withdrawals.hours': '{hours} ساعة',
+  'admin.withdrawals.lessThanAnHour': 'أقل من ساعة',
+  'admin.withdrawals.hoursUnknown': 'مش معروف',
+  'admin.withdrawals.late': 'متأخر',
+  'admin.withdrawals.none': '—',
+  'admin.withdrawals.view.waiting': 'مستنيين',
+  'admin.withdrawals.view.history': 'اتخلص منهم',
+  'admin.withdrawals.history.countLast': 'آخر {shown}',
+  'admin.withdrawals.history.countOf': 'آخر {shown} من {total}',
+  'admin.withdrawals.history.hint':
+    'اللي اتبعت فعلًا واللي مش قادرين نبعته: مين طلب، وكام، وعلى أنهي رقم، وامتى، ومين الأدمن اللي علّم إنه اتبعت.',
+  'admin.withdrawals.history.failed':
+    'مش قادرين نقرا اللي اتخلص منه. ده مش معناه إن مفيش حاجة اتبعتت: اتأكد تاني قبل ما تعتمد على ده.',
+  'admin.withdrawals.history.empty.title': 'لسه مفيش حاجة اتخلصت',
+  'admin.withdrawals.history.empty.hint':
+    'الطلب بييجي هنا بعد ما تعلّم إنه اتبعت، أو تقول إنك مش قادر تبعته.',
+  'admin.withdrawals.history.notSent': 'ماتبعتش',
+  'admin.withdrawals.history.unknownAdmin': 'أدمن مش قادرين نقرا اسمه',
+  'admin.withdrawals.col.sentAt': 'اتبعت امتى',
+  'admin.withdrawals.col.sentBy': 'مين علّم إنه اتبعت',
   'admin.nav.wallet': 'مدفوعات المحفظة',
   'admin.wallet.title': 'مدفوعات المحفظة',
   'admin.wallet.subtitle':
@@ -22,6 +60,14 @@ export const arWallet: Record<string, string> = {
   'admin.wallet.outcome.duplicate': 'مكررة',
   'admin.wallet.outcome.outgoing': 'صادرة',
   'admin.wallet.warn.unconfigured': 'مش من محافظنا',
+  'admin.wallet.outcome.refunded': 'اترد',
+  'admin.wallet.refund.mark': 'علّم إن المبلغ اترد',
+  'admin.wallet.refund.paid': 'متردود',
+  'admin.wallet.refund.owed': 'مستحق له',
+  'admin.wallet.refund.owedSince': 'مستحق من {date}',
+  'admin.wallet.refund.doneOn': 'رجع على رصيده في {date}',
+  'admin.wallet.refund.doneNoted': 'اترد في {date}: {note}',
+  'admin.wallet.filter.refund': 'استردادات',
   'admin.wallet.outcome.refund': 'مستحق استرداد',
   'admin.wallet.cap.oneOutForMonth':
     'رقم خلص الشهر والتاني خلص النهاردة. العملاء هيدفعوا كاش عند الاستلام لحد نص الليل، والرقم اللي خلص الشهر لحد أول الشهر الجاي.',
@@ -68,6 +114,8 @@ export const arWallet: Record<string, string> = {
   'admin.wallet.failure.noPhone': 'الطلب ده ملهوش رقم تليفون، فالرسالة مش هتتبعت.',
   'admin.wallet.failure.noAmount': 'الرسالة دي ملهاش مبلغ مقروء. اكتب التحويل كان بمبلغ كام وجرّب تاني.',
   'admin.wallet.failure.unknown': 'مش اشتغل. جرّب تاني.',
+  'admin.wallet.failure.nothingOwed':
+    'مفيش حاجة مستحقة على السطر ده خلاص: اتردت، أو حد تاني خلّصها. حدّث الصفحة تشوف حالته.',
   'admin.wallet.failure.paidBack':
     'التحويل ده اترجّع على رصيد العميل يوم {date}، فمينفعش يدفع طلب.',
   'admin.wallet.failure.paidBackNoDate':

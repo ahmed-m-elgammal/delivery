@@ -19,6 +19,23 @@ export interface PendingNotification {
 /** The title key every order push shares. */
 export const TITLE_KEY = "push_title_order";
 
+/** The title a balance push carries: it is about money, not an order. */
+export const BALANCE_TITLE_KEY = "push_title_balance";
+
+/**
+ * The keys that are not a status. A credit is not a step an order moved to,
+ * so it cannot be spelled `status.<code>`; the name it maps to is the one the
+ * phone has in its own strings (packages/notifications/lib/l10n).
+ */
+const OTHER_KEYS: Record<string, string> = {
+  "wallet.credit_landed": "push_status_wallet_credit",
+  "wallet.refund_returned": "push_status_wallet_returned",
+};
+
+export function titleKey(textKey: string | null): string {
+  return textKey !== null && textKey in OTHER_KEYS ? BALANCE_TITLE_KEY : TITLE_KEY;
+}
+
 /**
  * The native string name for a status text key. `status.on_the_way` becomes
  * `push_status_on_the_way`: native string names cannot hold a dot. A key that
@@ -26,6 +43,7 @@ export const TITLE_KEY = "push_title_order";
  * a status Ali adds later still goes out with a sensible line.
  */
 export function bodyKey(textKey: string | null): string {
+  if (textKey !== null && textKey in OTHER_KEYS) return OTHER_KEYS[textKey];
   const name = (textKey ?? "").replace(/^status\./, "");
   return /^[a-z][a-z0-9_]*$/.test(name) ? `push_status_${name}` : "push_status_updated";
 }
@@ -52,6 +70,7 @@ export const CHANNEL_ID = "order_updates";
 /** One FCM HTTP v1 message for one device token. */
 export function buildMessage(token: string, n: PendingNotification) {
   const body = bodyKey(n.text_key);
+  const title = titleKey(n.text_key);
   return {
     message: {
       token,
@@ -59,7 +78,7 @@ export function buildMessage(token: string, n: PendingNotification) {
       android: {
         priority: "HIGH",
         notification: {
-          title_loc_key: TITLE_KEY,
+          title_loc_key: title,
           body_loc_key: body,
           channel_id: CHANNEL_ID,
         },
@@ -68,7 +87,7 @@ export function buildMessage(token: string, n: PendingNotification) {
         headers: { "apns-priority": "10", "apns-push-type": "alert" },
         payload: {
           aps: {
-            alert: { "title-loc-key": TITLE_KEY, "loc-key": body },
+            alert: { "title-loc-key": title, "loc-key": body },
             sound: "default",
           },
         },

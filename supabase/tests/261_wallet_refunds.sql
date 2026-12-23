@@ -128,12 +128,12 @@ select t_assert(
 
 -- 4. the list Ali clears: both kinds of money, and the done state
 select t_assert(
-  exists (select 1 from jsonb_array_elements(admin_wallet_refunds(300) -> 'rows') x
+  exists (select 1 from jsonb_array_elements(admin_wallet_refunds(300, false) -> 'rows') x
            where (x.value ->> 'orderId') = 'fc257300-0000-4000-8000-000000000001'
              and (x.value ->> 'source') = 'claim'),
   'the refused order is in the refund list as a claim');
 select t_assert(
-  exists (select 1 from jsonb_array_elements(admin_wallet_refunds(300) -> 'rows') x
+  exists (select 1 from jsonb_array_elements(admin_wallet_refunds(300, false) -> 'rows') x
            where (x.value ->> 'orderId') = 'fc257300-0000-4000-8000-000000000002'
              and (x.value ->> 'source') = 'message'),
   'and the late transfer is in it as a message, traced to its order');

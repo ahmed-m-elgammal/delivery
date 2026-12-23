@@ -77,8 +77,8 @@ export function formatClock(isoTimestamp: string, locale: Locale): string {
 /**
  * A moment as a person reads it: the clock when it was today, and the day before
  * it when it was not. A bare clock on something from two days ago reads as if it
- * just happened, which on a delivery report is the one thing the row must not
- * say.
+ * just happened, which on a delivery report, a refund or a withdrawal is the one
+ * thing the row must not say.
  */
 export function formatDayAndClock(iso: string, locale: Locale, now: Date = new Date()): string {
   const day = localDay(iso);

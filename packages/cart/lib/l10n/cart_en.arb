@@ -542,6 +542,8 @@
   "@specialRequestSave": {
     "description": "Saves the special request note onto the order."
   },
+  "payWithBalance": "Marketak balance",
+  "balanceAmountLine": "{amount} available",
   "paymentMethodTitle": "Payment method",
   "@paymentMethodTitle": {
     "description": "Section title above the payment method."
@@ -587,6 +589,12 @@
   "@orderErrorInvalidIdempotencyKey": {
     "description": "Checkout refusal place_order:invalid_idempotency_key."
   },
+  "orderErrorAlreadyStarted": "This order has already started",
+  "orderErrorBalanceShort": "Your balance does not cover this order",
+  "orderErrorBalanceWaiting": "This order is waiting for a wallet payment",
+  "orderErrorAlreadySettled": "This order has already been paid",
+  "orderErrorAlreadyCancelled": "This order was cancelled",
+  "orderErrorBalanceUnavailable": "Paying from your balance is not available right now",
   "orderErrorPickupOneVendor": "Pickup is one shop at a time. Your cart has more than one vendor.",
   "@orderErrorPickupOneVendor": {
     "description": "Checkout refusal place_order:pickup_one_vendor."
@@ -608,5 +616,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "currencyLabel": "EGP"
 }

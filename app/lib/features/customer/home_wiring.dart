@@ -1,4 +1,5 @@
 import 'package:catalog/catalog.dart';
+import 'package:balance/balance.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
 import 'package:help/help.dart';
@@ -141,6 +142,16 @@ Widget customerHome(
             cartRepository: w.cart,
             promoRepository: w.promo,
             ordersRepository: w.orders,
+            // paying from the balance: the orders seam when it can, and the
+            // balance seam for the figure the checkout offers
+            // both or neither: a row the customer can pick and the server
+            // cannot honour would place a cash order he did not choose
+            balance: w.balance != null && w.orders is BalanceOrderPlacement
+                ? (
+                    placement: w.orders as BalanceOrderPlacement,
+                    read: () => w.balance!.balance(),
+                  )
+                : null,
             catalog: w.catalog,
             quoteSource: w.orderPlacement is CartQuoteSource
                 ? w.orderPlacement as CartQuoteSource
@@ -236,6 +247,14 @@ Widget customerHome(
         repository: w.settings,
         openOrders: openOrders,
         lastOrder: lastOrder,
+        balance: w.balance,
+        openBalance: w.balance == null
+            ? null
+            : () => Navigator.of(homeContext).push(
+                AppPageRoute<void>(
+                  builder: (_) => BalanceScreen(repository: w.balance!),
+                ),
+              ),
         openAddresses: () => Navigator.of(homeContext).push(
           AppPageRoute<void>(
             builder: (_) => SavedAddressesScreen(repository: w.addresses),
@@ -290,6 +309,7 @@ class CustomerHomeWiring {
     required this.itemPricing,
     required this.settings,
     required this.addresses,
+    this.balance,
     required this.login,
     required this.tracking,
     required this.promo,
@@ -314,6 +334,10 @@ class CustomerHomeWiring {
   final ItemPricing? itemPricing;
   final SettingsRepository settings;
   final AddressRepository addresses;
+
+  /// The customer's refund balance: the row on the profile tab, and the screen
+  /// it opens.
+  final BalanceRepository? balance;
   final PromoRepository promo;
 
   /// How many vendors Order again may restore, read from the dashboard

@@ -1,5 +1,44 @@
 // Wallet queue copy (en); merged with the admin strings in index.tsx.
 export const enWallet: Record<string, string> = {
+  'admin.withdrawals.title': 'Money to send back',
+  'admin.withdrawals.count': 'Waiting: {count}',
+  'admin.withdrawals.hint':
+    'Customers who asked for their balance back in cash. Send it to the number shown, then mark it sent. Past 48 hours it turns red: that is the promise they were given.',
+  'admin.withdrawals.failed':
+    'Could not read the withdrawal requests just now. That is not the same as nobody waiting: check again before you rely on it.',
+  'admin.withdrawals.col.customer': 'Customer',
+  'admin.withdrawals.col.amount': 'Amount',
+  'admin.withdrawals.col.sendTo': 'Send to',
+  'admin.withdrawals.col.asked': 'Asked',
+  'admin.withdrawals.col.waiting': 'Waiting',
+  'admin.withdrawals.col.actions': 'Actions',
+  'admin.withdrawals.markSent': 'Mark sent',
+  'admin.withdrawals.cancel': 'Cannot send',
+  'admin.withdrawals.empty.title': 'Nothing to send',
+  'admin.withdrawals.empty.hint':
+    'A customer who asks for his balance back appears here until you mark it sent.',
+  'admin.withdrawals.cancelReason': 'Why it could not be sent',
+  'admin.withdrawals.cancelConfirm': 'Put it back on his balance',
+  'admin.withdrawals.hours': '{hours} h',
+  'admin.withdrawals.lessThanAnHour': 'Under an hour',
+  'admin.withdrawals.hoursUnknown': 'Not known',
+  'admin.withdrawals.late': 'late',
+  'admin.withdrawals.none': '—',
+  'admin.withdrawals.view.waiting': 'Waiting',
+  'admin.withdrawals.view.history': 'Already dealt with',
+  'admin.withdrawals.history.countLast': 'The last {shown}',
+  'admin.withdrawals.history.countOf': 'The last {shown} of {total}',
+  'admin.withdrawals.history.hint':
+    'What has already been sent, and what could not be: who asked, how much, which number it went to, when, and which admin marked it sent.',
+  'admin.withdrawals.history.failed':
+    'Could not read what has already been dealt with. That is not the same as nothing having been sent: check again before you rely on it.',
+  'admin.withdrawals.history.empty.title': 'Nothing dealt with yet',
+  'admin.withdrawals.history.empty.hint':
+    'A request moves here once you mark it sent, or say it cannot be sent.',
+  'admin.withdrawals.history.notSent': 'Not sent',
+  'admin.withdrawals.history.unknownAdmin': 'An admin whose name could not be read',
+  'admin.withdrawals.col.sentAt': 'Sent',
+  'admin.withdrawals.col.sentBy': 'Marked sent by',
   'admin.nav.wallet': 'Wallet payments',
   'admin.wallet.title': 'Wallet payments',
   'admin.wallet.subtitle':
@@ -23,6 +62,14 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.outcome.outgoing': 'Outgoing',
   'admin.wallet.warn.unconfigured': 'Not one of our wallets',
   'admin.wallet.outcome.refund': 'Refund owed',
+  'admin.wallet.filter.refund': 'Refunds',
+  'admin.wallet.outcome.refunded': 'Refund paid',
+  'admin.wallet.refund.mark': 'Mark refund paid',
+  'admin.wallet.refund.paid': 'Refunded',
+  'admin.wallet.refund.owed': 'Owed back to him',
+  'admin.wallet.refund.owedSince': 'Owed since {date}',
+  'admin.wallet.refund.doneOn': 'Paid into his balance on {date}',
+  'admin.wallet.refund.doneNoted': 'Paid back on {date}: {note}',
   'admin.wallet.cap.oneOutForMonth':
     'One number is out for the month and the other is full for today. Customers pay cash on delivery until midnight, and until the first of next month on the number that is out.',
   'admin.wallet.outcome.dismissed': 'Dismissed',
@@ -69,6 +116,8 @@ export const enWallet: Record<string, string> = {
   'admin.wallet.failure.noAmount':
     'That message has no amount we could read. Say what the transfer was for and try again.',
   'admin.wallet.failure.unknown': 'That did not work. Try again.',
+  'admin.wallet.failure.nothingOwed':
+    'Nothing is owed on this row any more: it was already handed back, or someone else cleared it. Reload to see where it stands.',
   'admin.wallet.failure.paidBack':
     'This transfer was already paid back to the customer’s balance on {date}, so it cannot pay an order.',
   'admin.wallet.failure.paidBackNoDate':

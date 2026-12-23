@@ -1,0 +1,48 @@
+{
+  "@@locale": "en",
+  "balanceTitle": "My balance",
+  "balanceSubtitle": "Money refunded to you from orders you paid for",
+  "balanceEmptyTitle": "Nothing in your balance yet",
+  "balanceEmptyBody": "When an order you paid for is cancelled or refused, the money comes here.",
+  "balanceLoadError": "Could not read your balance",
+  "balanceRetry": "Try again",
+  "withdrawButton": "Send it to my Vodafone Cash",
+  "withdrawPromise": "Arrives in 24 to 48 hours",
+  "withdrawTitle": "Send it to your Vodafone Cash",
+  "withdrawAmountLabel": "Amount",
+  "withdrawNumberLabel": "Vodafone Cash number",
+  "withdrawNumberHint": "11 digits, the number the money goes to",
+  "withdrawBadAmount": "Type the amount in numbers, like 45 or 45.50",
+  "entryWithdrawalOnItsWay": "On its way to your wallet",
+  "withdrawSubmit": "Send the request",
+  "withdrawCancel": "Cancel",
+  "withdrawWholeBalance": "All of it ({amount})",
+  "withdrawDone": "Request sent. The money arrives in 24 to 48 hours.",
+  "withdrawFailed": "Could not send the request",
+  "withdrawTooMuch": "That is more than your balance",
+  "withdrawBadNumber": "That is not a wallet number",
+  "pendingTitle": "Your request is on its way",
+  "pendingBody": "{amount} to {number}, asked {date}",
+  "entryRefundOrder": "Refund for order {code}",
+  "entryRefundMessage": "Refund of a transfer",
+  "entryOrderPayment": "Paid for order {code}",
+  "entryWithdrawalRequested": "Sent back to your wallet",
+  "entryWithdrawalCancelled": "A request that could not be sent came back",
+  "entryAdminCredit": "Added by Marketak",
+  "profileRowTitle": "My balance",
+  "profileRowSubtitle": "{amount} to spend or take back",
+  "currencyLabel": "EGP",
+  "balanceStale": "This may be out of date. Pull down to refresh.",
+  "moneyAmount": "{amount} {currency}",
+  "@moneyAmount": {
+    "description": "Amount with currency label (same pattern as orders and cart).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
+}

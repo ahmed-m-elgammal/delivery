@@ -49,6 +49,16 @@ insert into promo_uses (promo_id, user_id, order_id, amount)
 insert into refusals (part_id, customer_id, at)
   select ('c4000000-0000-0000-0000-' || lpad(g::text, 12, '0'))::uuid,
          ('c1000000-0000-0000-0000-' || lpad((1 + g % 300)::text, 12, '0'))::uuid, now() - (g || ' hours')::interval from generate_series(1, 20000) g;
+-- the customer balance: two rows per order, which is what a refund has to read
+-- to know what was paid and what has come back (0306)
+insert into customer_balance_entries (user_id, amount_piasters, reason, source_kind, source_id, order_id)
+  select ('c1000000-0000-0000-0000-' || lpad((1 + g % 300)::text, 12, '0'))::uuid,
+         -100,
+         case when g % 2 = 0 then 'order_payment' else 'refund_order' end,
+         'order',
+         ('c6000000-0000-0000-0000-' || lpad(g::text, 12, '0'))::uuid,
+         ('c3000000-0000-0000-0000-' || lpad((1 + g % 40000)::text, 12, '0'))::uuid
+    from generate_series(1, 80000) g;
 insert into alerts (kind, part_id, due_at, fired_at)
   select 'vendor_not_accepted', ('c4000000-0000-0000-0000-' || lpad(g::text, 12, '0'))::uuid, now() + (g || ' seconds')::interval,
          case when g % 50 = 0 then null else now() end from generate_series(1, 40000) g;
@@ -97,6 +107,8 @@ select pg_temp.check_plan('refusals in window', $q$select count(*) from refusals
 select pg_temp.check_plan('refusal by part', $q$select 1 from refusals where part_id = 'c4000000-0000-0000-0000-000000000123'$q$);
 select pg_temp.check_plan('due alerts', $q$select * from alerts where fired_at is null and due_at <= now() + interval '1 hour'$q$);
 select pg_temp.check_plan('alerts of a part', $q$select * from alerts where part_id = 'c4000000-0000-0000-0000-000000000123'$q$);
+select pg_temp.check_plan('what an order paid from the balance', $q$select sum(amount_piasters) from customer_balance_entries where order_id = 'c3000000-0000-0000-0000-000000000123' and reason = 'order_payment'$q$);
+select pg_temp.check_plan('what a refund has given back on an order', $q$select sum(amount_piasters) from customer_balance_entries where order_id = 'c3000000-0000-0000-0000-000000000123' and reason = 'refund_order'$q$);
 select pg_temp.check_plan('scheduled orders', $q$select * from orders where scheduled_for is not null and scheduled_for < now() + interval '3 hours'$q$);
 
 do $$

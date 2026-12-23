@@ -2,6 +2,9 @@
 <!-- Sent by name from the send-push function (supabase/functions/send-push). Same words as packages/notifications/lib/l10n, checked by a test there. -->
 <resources>
     <string name="push_title_order">طلبك</string>
+    <string name="push_title_balance">رصيدك</string>
+    <string name="push_status_wallet_credit">فلوس اتضافت لرصيدك</string>
+    <string name="push_status_wallet_returned">طلب السحب مش اتبعت. الفلوس رجعت على رصيدك.</string>
     <string name="push_status_placed">وصلنا</string>
     <string name="push_status_accepted">اتقبل</string>
     <string name="push_status_preparing">بيتحضّر</string>

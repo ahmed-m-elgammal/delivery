@@ -24,6 +24,8 @@ export type WalletFailure =
   | 'orderCancelled'
   /** the transfer is for another amount than the order */
   | 'amountDiffers'
+  /** nothing is owed any more: the refund was handed back, or the row is stale */
+  | 'nothingOwed'
   | 'unknown';
 
 /** A refusal, and the one fact the server sometimes puts in it: a date. */
@@ -75,6 +77,9 @@ export function walletRefusalFor(error: { message?: string; code?: string } | nu
   if (message.includes('not dismissed')) return { key: 'notDismissed', detail: null };
   if (message.includes('no phone')) return { key: 'noPhone', detail: null };
   if (message.includes('no amount')) return { key: 'noAmount', detail: null };
+  // a refund somebody already cleared: the row on screen is behind the server,
+  // and saying "unknown" would leave the admin clicking the same button
+  if (message.includes('nothing is owed')) return { key: 'nothingOwed', detail: null };
   if (message.includes('already')) return { key: 'alreadyDecided', detail: null };
   if (message.includes('say why')) return { key: 'noReason', detail: null };
   return { key: 'unknown', detail: null };

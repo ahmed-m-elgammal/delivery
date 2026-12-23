@@ -8,6 +8,7 @@ import 'checkout_note.dart';
 import 'checkout_summary.dart';
 import '../domain/checkout_policy.dart';
 import 'cart_placer.dart';
+import 'checkout_balance.dart';
 import 'cart_promo.dart';
 import 'cart_promo_repricing.dart';
 import 'cart_quote_reader.dart';
@@ -20,7 +21,7 @@ import 'placed_order_for.dart';
 /// logic or navigation lives in the view. All money is integer piasters (the
 /// repo money rule); the view formats with AppNumberFormat.egpFromPiasters,
 /// never ad hoc.
-class CartViewModel extends ChangeNotifier {
+class CartViewModel extends ChangeNotifier with CheckoutBalanceSurface {
   CartViewModel({
     required this._cartRepository,
     required this._promoRepository,
@@ -29,6 +30,8 @@ class CartViewModel extends ChangeNotifier {
     CartQuoteSource? quoteSource,
     AddressBook? addressBook,
     this.policy = CheckoutPolicy.unknown,
+    BalanceOrderPlacement? balance,
+    Future<int?> Function()? readBalance,
   }) {
     _cartRepository.parts.addListener(_onCartChanged);
     _placement = CheckoutPlacement(
@@ -36,6 +39,7 @@ class CartViewModel extends ChangeNotifier {
       onChanged: _emit,
       onPlaced: _orderPlaced,
       onRefused: _orderRefused,
+      balance: balance,
     );
     _refresher = CartRefresher(
       cart: _cartRepository,
@@ -56,6 +60,8 @@ class CartViewModel extends ChangeNotifier {
       // against the fee: the cart must show what place_order will charge
       onFeeMoved: _repricePromo,
     );
+    initCheckoutBalance(placement: _placement, onChanged: _emit,
+        total: () => summary.totalPiasters, read: readBalance);
     _quoteReader.read(
       _cartRepository.parts.value,
       _fulfilment,
@@ -317,6 +323,7 @@ class CartViewModel extends ChangeNotifier {
       _promo.reject();
     }
   }
+
 
   /// Place order button callback: the guards and the placement itself live in
   /// [CheckoutPlacement.checkout], so this only hands over what to send.

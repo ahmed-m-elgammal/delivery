@@ -13,6 +13,16 @@ class NotificationsLocalizationsEn extends NotificationsLocalizations {
   String get pushTitleOrder => 'Your order';
 
   @override
+  String get pushTitleBalance => 'Your balance';
+
+  @override
+  String get pushStatusWalletCredit => 'Money added to your balance';
+
+  @override
+  String get pushStatusWalletReturned =>
+      'Your request could not be sent. The money is back in your balance.';
+
+  @override
   String get pushStatusPlaced => 'Received';
 
   @override

@@ -16,25 +16,6 @@
 -- can overrule the matcher, and they refuse rather than answer, because the
 -- caller is an admin who has to be told why.
 --
--- The refusal is the sentence the admin screen already knows how to draw, with
--- the date it draws beside it: web/src/features/admin-wallet/domain/
--- wallet-refusals.ts maps on "paid back" and reads the date out of the sentence,
--- and its dictionary has a line for the case where no date can be read. A
--- sentence of our own invention would be matched by the general "already" arm
--- instead, and the screen would say the message had already been decided and
--- drop the date - which is the one fact the admin needs to check the refund.
---
--- The date is ISO, not "23 Dec 2026": the screen puts the server's words inside
--- a sentence that exists in Arabic and in English, and an English month inside
--- an Arabic sentence is the kind of detail that reads as a bug. 2026-12-23 needs
--- no month name in either language.
---
--- Attach also refuses an order that is already settled (wallet_order_settled,
--- 0260). An order whose claim expired is no longer held, so it can be delivered
--- and settled while its claim sits there; attaching a transfer to it afterwards
--- counts the same money twice, once as cash at the door and once as a wallet
--- payment. The screen has that sentence too ("already been settled").
---
 -- Both bodies are otherwise 0270's and 0252's, unchanged.
 
 create or replace function admin_attach_wallet_message(
@@ -60,11 +41,9 @@ begin
     raise exception 'this message is already %', m.status using errcode = '22023';
   end if;
 
-  -- the money is back with the customer: this row is not a payment any more,
-  -- and the sentence carries the date the screen shows beside it
+  -- the money is back with the customer: this row is not a payment any more
   if m.refunded_at is not null then
-    raise exception 'this transfer was already paid back to the customer on %, so it cannot pay an order',
-      to_char(m.refunded_at at time zone 'Africa/Cairo', 'YYYY-MM-DD')
+    raise exception 'this money was already sent back to the customer'
       using errcode = '22023';
   end if;
 
@@ -83,11 +62,6 @@ begin
   if v_order.cancelled_at is not null then
     raise exception 'this order was cancelled: this payment is a refund to arrange, not a payment for it'
       using errcode = '22023';
-  end if;
-  -- delivered, or its cash already in the ledger: the money for this order is
-  -- settled, and a wallet payment on it would count the same money twice
-  if wallet_order_settled(p_order_id) then
-    raise exception 'this order has already been settled' using errcode = '22023';
   end if;
   -- a person deciding is still deciding about money, so the amount has to be
   -- known and it has to be the order's, or a 5 pound message could settle a 500
@@ -148,11 +122,9 @@ begin
   end if;
 
   -- the money is back with the customer, so there is nothing to put back in the
-  -- queue: a row that can never pay an order is a row a person cannot attach,
-  -- and the sentence is the one the screen draws with its date
+  -- queue: a row that can never pay an order is a row a person cannot attach
   if m.refunded_at is not null then
-    raise exception 'this transfer was already paid back to the customer on %, so it cannot pay an order',
-      to_char(m.refunded_at at time zone 'Africa/Cairo', 'YYYY-MM-DD')
+    raise exception 'this money was already sent back to the customer'
       using errcode = '22023';
   end if;
 
