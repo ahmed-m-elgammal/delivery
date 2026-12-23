@@ -166,7 +166,7 @@ begin
         'account_id', r.user_id, 'name', jsonb_build_object('en', u.display_name, 'ar', u.display_name),
         'balance', coalesce(b.bal, 0), 'last_settled_at', s.at,
         'shift', case when sh.id is null then null else jsonb_build_object(
-          'id', sh.id, 'started_at', sh.started_at,
+          'id', sh.id, 'started_at', sh.started_at, 'ended_at', sh.ended_at,
           'orders', coalesce(f.orders, 0), 'collected', coalesce(f.collected, 0),
           'earned', coalesce(f.earned, 0), 'net', coalesce(f.net, 0)) end)
         order by coalesce(b.bal, 0) desc, u.display_name)
@@ -176,9 +176,13 @@ begin
                   where account_type = 'rider' group by account_id) b on b.account_id = r.user_id
       left join (select account_id, max(settled_at) at from settlements
                   where account_type = 'rider' group by account_id) s on s.account_id = r.user_id
-      left join lateral (select s2.id, s2.started_at from shifts s2
-                          where s2.rider_id = r.user_id and s2.ended_at is null
-                          order by s2.started_at desc limit 1) sh on true
+      -- the shift waiting to be settled: the newest one that has closed and
+      -- has no settlement yet. A running period is not offered, because its
+      -- figures still move and admin_settle_shift refuses it (shift_open).
+      left join lateral (select s2.id, s2.started_at, s2.ended_at from shifts s2
+                          where s2.rider_id = r.user_id and s2.ended_at is not null
+                            and not exists (select 1 from settlements st2 where st2.shift_id = s2.id)
+                          order by s2.ended_at desc limit 1) sh on true
       left join lateral shift_money(sh.id) f on sh.id is not null
       where r.vendor_id is null), '[]'::jsonb);
   elsif p_type = 'vendor' then
@@ -198,8 +202,9 @@ end $$;
 
 comment on function admin_settlement_accounts(text) is
   'Every rider (no vendor) or vendor with its balance and last settlement; a '
-  'rider row also carries his open shift and that shift''s figures (0237), so '
-  'the screen settles the shift it is showing.';
+  'rider row also carries the shift waiting to be settled - the newest closed '
+  'one with no settlement - and that shift''s figures (0237), so the screen '
+  'settles the shift it is showing.';
 
 -- The rider's own card: the same figures as before, plus the settlement that
 -- closed the period, so "settled" is read on the shift and not looked for in

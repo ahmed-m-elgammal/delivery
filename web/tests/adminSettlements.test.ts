@@ -89,11 +89,20 @@ test('a rider row carries his open shift, and a row without one is null', () => 
     name: { en: 'Mahmoud' },
     balance: 18000,
     last_settled_at: null,
-    shift: { id: 's1', started_at: '2026-12-23T07:00:00Z', orders: '4', collected: '20000', earned: '5000', net: '15000' },
+    shift: {
+      id: 's1',
+      started_at: '2026-12-23T07:00:00Z',
+      ended_at: '2026-12-23T15:40:00Z',
+      orders: '4',
+      collected: '20000',
+      earned: '5000',
+      net: '15000',
+    },
   });
   assert.deepEqual(withShift.shift, {
     id: 's1',
     startedAt: '2026-12-23T07:00:00Z',
+    endedAt: '2026-12-23T15:40:00Z',
     orders: 4,
     collectedPiasters: 20000,
     earnedPiasters: 5000,
@@ -105,7 +114,7 @@ test('a rider row carries his open shift, and a row without one is null', () => 
 });
 
 test('a shift settles whichever way its own net points', () => {
-  const shift = (net: number) => ({ id: 's', startedAt: 't', orders: 1, collectedPiasters: 0, earnedPiasters: 0, netPiasters: net });
+  const shift = (net: number) => ({ id: 's', startedAt: 't', endedAt: 'u', orders: 1, collectedPiasters: 0, earnedPiasters: 0, netPiasters: net });
   assert.equal(shiftDirection(shift(15000)), 'in');
   assert.equal(shiftDirection(shift(-5000)), 'out');
   // a period that came to nothing has nothing to record

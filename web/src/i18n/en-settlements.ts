@@ -23,8 +23,8 @@ export const enSettlements: Record<string, string> = {
   'admin.settlements.balanceLabel': 'Balance now',
   // 0237: the rider's running shift, the thing the settle action settles
   'admin.settlements.shift.title': 'Shift',
-  'admin.settlements.shift.row': 'On shift since {time}',
-  'admin.settlements.shift.since': 'Started {time}',
+  'admin.settlements.shift.row': 'Shift ended {time}',
+  'admin.settlements.shift.ended': 'Ended {time}',
   'admin.settlements.shift.deliveries': '{count} deliveries',
   'admin.settlements.shift.collected': 'Cash he took',
   'admin.settlements.shift.earned': 'His cut',

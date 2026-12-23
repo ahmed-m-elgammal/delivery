@@ -40,6 +40,7 @@ export interface SettlementAccount {
 export interface OpenShift {
   id: string;
   startedAt: string;
+  endedAt: string | null;
   orders: number;
   collectedPiasters: number;
   earnedPiasters: number;
@@ -85,6 +86,7 @@ export interface AccountRow {
 export interface ShiftRow {
   id: string;
   started_at: string;
+  ended_at?: string | null;
   orders: number | string | null;
   collected: number | string | null;
   earned: number | string | null;
@@ -124,6 +126,7 @@ export function parseShift(row: ShiftRow | null | undefined): OpenShift | null {
   return {
     id: row.id,
     startedAt: row.started_at,
+    endedAt: row.ended_at ?? null,
     orders: whole(row.orders),
     collectedPiasters: whole(row.collected),
     earnedPiasters: whole(row.earned),

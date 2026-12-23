@@ -131,20 +131,24 @@ select t_assert((rider_shift_summary('fe237400-0000-4000-8000-000000000001') ->>
 select t_assert((rider_shift_summary('fe237400-0000-4000-8000-000000000004') ->> 'settlement_id') is null,
   'a running shift has no settlement to show');
 
--- 5: the admin's list carries the open shift and its figures
+-- 5: the admin's list carries the shift waiting to be settled
 select set_config('request.jwt.claims', '{"sub":"fe237000-0000-4000-8000-000000000001"}', false);
 select t_assert((select (e -> 'shift' ->> 'id')
                    from jsonb_array_elements(admin_settlement_accounts('rider')) e
-                  where e ->> 'account_id' = 'fe237000-0000-4000-8000-000000000002')
-  = 'fe237400-0000-4000-8000-000000000004', 'the open shift rides on the rider row');
-select t_assert((select (e -> 'shift' ->> 'started_at') is not null
+                  where e ->> 'account_id' = 'fe237000-0000-4000-8000-000000000003')
+  = 'fe237400-0000-4000-8000-000000000002', 'the closed, unsettled shift rides on the rider row');
+select t_assert((select (e -> 'shift' ->> 'ended_at') is not null
                    from jsonb_array_elements(admin_settlement_accounts('rider')) e
-                  where e ->> 'account_id' = 'fe237000-0000-4000-8000-000000000002'),
-  'with the time it started');
+                  where e ->> 'account_id' = 'fe237000-0000-4000-8000-000000000003'),
+  'with the time it ended');
+select t_assert((select (e -> 'shift' ->> 'net')::bigint
+                   from jsonb_array_elements(admin_settlement_accounts('rider')) e
+                  where e ->> 'account_id' = 'fe237000-0000-4000-8000-000000000003') = -5000,
+  'and the figures the settle will record');
 select t_assert((select (e -> 'shift')
                    from jsonb_array_elements(admin_settlement_accounts('rider')) e
-                  where e ->> 'account_id' = 'fe237000-0000-4000-8000-000000000003') = 'null'::jsonb,
-  'a rider with nothing open has no shift on the row');
+                  where e ->> 'account_id' = 'fe237000-0000-4000-8000-000000000002') = 'null'::jsonb,
+  'a rider whose closed shift is settled offers nothing: the running one is not it');
 select t_assert((select (e ->> 'balance')::bigint
                    from jsonb_array_elements(admin_settlement_accounts('rider')) e
                   where e ->> 'account_id' = 'fe237000-0000-4000-8000-000000000002') = 3000,

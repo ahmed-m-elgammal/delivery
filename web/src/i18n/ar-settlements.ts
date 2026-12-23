@@ -24,8 +24,8 @@ export const arSettlements: Record<string, string> = {
   'admin.settlements.balanceLabel': 'الرصيد دلوقتي',
   // 0237: شيفت الطيار اللي التسوية بتخصه
   'admin.settlements.shift.title': 'الشيفت',
-  'admin.settlements.shift.row': 'في شيفت من {time}',
-  'admin.settlements.shift.since': 'بدأ {time}',
+  'admin.settlements.shift.row': 'الشيفت خلص {time}',
+  'admin.settlements.shift.ended': 'خلص {time}',
   'admin.settlements.shift.deliveries': '{count} أوردر',
   'admin.settlements.shift.collected': 'كاش خده',
   'admin.settlements.shift.earned': 'أجره',

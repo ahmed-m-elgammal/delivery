@@ -26,11 +26,13 @@ const account = (
   shift,
 });
 
-/** A running shift, with the figures the server would sum from its own rows:
- *  collected cash, his cut, and the net he hands in (0237). */
-const openShift = (id: string, collected: number, earned: number, hours: number): OpenShift => ({
+/** A shift that has ended and is waiting to be settled, with the figures the
+ *  server would sum from its own rows: collected cash, his cut, and the net he
+ *  hands in (0237). */
+const endedShift = (id: string, collected: number, earned: number, hours: number): OpenShift => ({
   id,
   startedAt: new Date(Date.now() - hours * 3_600_000).toISOString(),
+  endedAt: new Date(Date.now() - (hours - 2) * 3_600_000).toISOString(),
   orders: 4,
   collectedPiasters: collected,
   earnedPiasters: earned,
@@ -43,8 +45,8 @@ const openShift = (id: string, collected: number, earned: number, hours: number)
 // so the queue alone could never name him.
 const accounts: Record<AccountType, SettlementAccount[]> = {
   rider: [
-    account('r2', 'محمود سالم', 'Mahmoud Salem', 48500, 2, openShift('s2', 32000, 6500, 5)),
-    account('r6', 'أحمد فتحي', 'Ahmed Fathy', 21000, 1, openShift('s6', 14000, 3000, 3)),
+    account('r2', 'محمود سالم', 'Mahmoud Salem', 48500, 2, endedShift('s2', 32000, 6500, 5)),
+    account('r6', 'أحمد فتحي', 'Ahmed Fathy', 21000, 1, endedShift('s6', 14000, 3000, 3)),
     account('r3', 'كريم عادل', 'Karim Adel', 9500, 4),
     // the company owes him: his cut came out higher than the cash he collected
     account('r5', 'مصطفى كامل', 'Mostafa Kamel', -7500, 3),

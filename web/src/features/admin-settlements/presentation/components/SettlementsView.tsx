@@ -129,7 +129,7 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
                           {account.shift ? (
                             <span className={styles.meta}>
                               {t('admin.settlements.shift.row', {
-                                time: formatClock(account.shift.startedAt, locale),
+                                time: formatClock(account.shift.endedAt ?? account.shift.startedAt, locale),
                               })}
                             </span>
                           ) : null}

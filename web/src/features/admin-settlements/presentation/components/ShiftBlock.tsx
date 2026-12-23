@@ -18,6 +18,9 @@ export function ShiftBlock({ state }: { state: SettlementsState }) {
   // a vendor row, or a rider who is not on a shift, has nothing to settle here
   if (!shift) return null;
   const direction = shiftDirection(shift);
+  // the shift offered here has ended: a running one still moves, so the server
+  // refuses to settle it and the list does not offer it
+  const endedAt = shift.endedAt ?? shift.startedAt;
   const paying = direction === 'out';
   const figures: [string, number][] = [
     [t('admin.settlements.shift.collected'), shift.collectedPiasters],
@@ -28,7 +31,7 @@ export function ShiftBlock({ state }: { state: SettlementsState }) {
     <section className={styles.shiftBlock}>
       <h3 className={styles.statementTitle}>{t('admin.settlements.shift.title')}</h3>
       <p className={styles.meta}>
-        {t('admin.settlements.shift.since', { time: formatClock(shift.startedAt, locale) })}
+        {t('admin.settlements.shift.ended', { time: formatClock(endedAt, locale) })}
         {' · '}
         {t('admin.settlements.shift.deliveries', { count: shift.orders })}
       </p>
