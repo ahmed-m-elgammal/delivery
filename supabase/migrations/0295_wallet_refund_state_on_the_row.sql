@@ -1,4 +1,4 @@
--- 0276: the ledger row says whether a refund is still owed or was handed back,
+-- 0295: the ledger row says whether a refund is still owed or was handed back,
 -- and what the admin wrote when he cleared it.
 --
 -- 0260 gave the claim its refund and 0262 gave the message its own, and each has

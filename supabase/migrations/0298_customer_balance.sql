@@ -1,4 +1,4 @@
--- 0280: the customer's refund balance - rows, never a stored total.
+-- 0298: the customer's refund balance - rows, never a stored total.
 --
 -- Ali, 21 Dec 2026, in his words: "the user gets the money into his wallet,
 -- that wallet in his profile screen, and in that screen he asks for a refund,
@@ -21,7 +21,7 @@
 -- The sign is the direction. A credit is positive, a debit negative, and a row
 -- of zero is refused: a row that moves nothing is a row that hides something.
 
-create table customer_balance_entries (
+create table if not exists customer_balance_entries (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users (id) on delete cascade,
   -- signed piasters: positive credits the balance, negative spends it
@@ -53,14 +53,15 @@ comment on table customer_balance_entries is
 comment on column customer_balance_entries.reason is
   'Why the row exists, as a code. The app owns the wording in both languages.';
 
-create unique index customer_balance_entries_once
+create unique index if not exists customer_balance_entries_once
   on customer_balance_entries (source_kind, source_id, reason)
   where source_id is not null;
 
-create index customer_balance_entries_statement
+create index if not exists customer_balance_entries_statement
   on customer_balance_entries (user_id, created_at desc);
 
 -- append-only, like every other money table here: a correction is a new row
+drop trigger if exists customer_balance_entries_append_only on customer_balance_entries;
 create trigger customer_balance_entries_append_only
   before update or delete on customer_balance_entries
   for each row execute function block_append_only();
@@ -83,6 +84,7 @@ begin
   return new;
 end $$;
 
+drop trigger if exists customer_balance_entries_guard on customer_balance_entries;
 create trigger customer_balance_entries_guard
   before insert on customer_balance_entries
   for each row execute function customer_balance_entry_guards();
@@ -103,8 +105,9 @@ grant execute on function customer_balance_piasters(uuid) to service_role;
 alter table customer_balance_entries enable row level security;
 
 -- a customer reads his own rows; an admin reads every row. Nobody writes it
--- from a client: the credit comes from the refund paths (0282) and the debit
--- from the checkout (0286) and the withdrawal (0284), all of them functions.
+-- from a client: the credit comes from the refund paths (0296) and the debit
+-- from the checkout (0286) and the withdrawal (0297), all of them functions.
+drop policy if exists customer_balance_entries_read on customer_balance_entries;
 create policy customer_balance_entries_read on customer_balance_entries
   for select using (user_id = (select auth.uid()) or is_admin());
 

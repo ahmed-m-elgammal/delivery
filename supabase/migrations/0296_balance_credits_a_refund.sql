@@ -1,4 +1,4 @@
--- 0282: money Ali owes a customer lands in the customer's balance.
+-- 0296: money Ali owes a customer lands in the customer's balance.
 --
 -- 0260 and 0262 already decide when a refund is owed, on two kinds of row: a
 -- wallet claim whose order was cancelled or refused after the money arrived,
@@ -115,6 +115,7 @@ begin
   return new;
 end $$;
 
+drop trigger if exists wallet_payment_claims_credit_the_balance on wallet_payment_claims;
 create trigger wallet_payment_claims_credit_the_balance
   after update of refund_owed_at on wallet_payment_claims
   for each row execute function wallet_claim_refund_credits_balance();
@@ -151,6 +152,7 @@ begin
   return new;
 end $$;
 
+drop trigger if exists inbound_wallet_messages_credit_the_balance on inbound_wallet_messages;
 create trigger inbound_wallet_messages_credit_the_balance
   after update of refund_owed_at on inbound_wallet_messages
   for each row execute function wallet_message_refund_credits_balance();
@@ -160,4 +162,4 @@ create trigger inbound_wallet_messages_credit_the_balance
 -- row. This file only records the rule's home so the reader is not left
 -- wondering why a balance-paid order is not handled here.
 comment on table customer_balance_entries is
-  'The customer refund balance as an append-only list of movements. The balance is sum(amount_piasters) for one user and is never stored anywhere. Credits come from 0282 (money Ali owes) and 0286 (a balance-paid order that was cancelled or refused); debits from 0284 (a withdrawal) and 0286 (paying an order).';
+  'The customer refund balance as an append-only list of movements. The balance is sum(amount_piasters) for one user and is never stored anywhere. Credits come from 0296 (money Ali owes) and 0286 (a balance-paid order that was cancelled or refused); debits from 0297 (a withdrawal) and 0286 (paying an order).';

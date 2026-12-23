@@ -1,4 +1,4 @@
--- 0284: asking for the money back, and the promise of 24 to 48 hours.
+-- 0297: asking for the money back, and the promise of 24 to 48 hours.
 --
 -- Ali, 21 Dec 2026: "in that screen he asks for a refund, and he gets it within
 -- 24 to 48 hours". The law allows seven days (consumer law 181/2018 art. 43),
@@ -14,7 +14,7 @@
 -- No minimum. Refusing a small withdrawal is a legal risk, and Ali ruled the
 -- amount is the customer's to ask for.
 
-create table customer_balance_withdrawals (
+create table if not exists customer_balance_withdrawals (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users (id) on delete cascade,
   amount_piasters bigint not null check (amount_piasters > 0),
@@ -40,13 +40,14 @@ create table customer_balance_withdrawals (
 comment on table customer_balance_withdrawals is
   'A customer asking for his balance back in cash. Tracked from the request until an admin marks it sent, so it cannot be forgotten or paid twice.';
 
-create index customer_balance_withdrawals_open
+create index if not exists customer_balance_withdrawals_open
   on customer_balance_withdrawals (requested_at) where status = 'requested';
-create index customer_balance_withdrawals_mine
+create index if not exists customer_balance_withdrawals_mine
   on customer_balance_withdrawals (user_id, requested_at desc);
 
 alter table customer_balance_withdrawals enable row level security;
 
+drop policy if exists customer_balance_withdrawals_read on customer_balance_withdrawals;
 create policy customer_balance_withdrawals_read on customer_balance_withdrawals
   for select using (user_id = (select auth.uid()) or is_admin());
 
