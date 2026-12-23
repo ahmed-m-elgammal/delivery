@@ -101,21 +101,6 @@ create trigger order_parts_hold_while_paying
   before update of status_code on order_parts
   for each row execute function order_parts_hold_while_paying();
 
--- The string the customer dials, built from the two settings and the order's
--- own total. Kept here rather than in the app so the number and the shape of
--- the string are changed in one place, by Ali, and not in a release.
-create or replace function wallet_ussd_string(p_price_piasters bigint)
-returns text
-language sql stable security definer set search_path = public, pg_temp as $$
-  select replace(
-           replace(coalesce(setting_text('wallet_payment_ussd_template'), '*9*7*{price}*{number}#'),
-                   '{price}', trim(trailing '.' from trim(trailing '0' from to_char(p_price_piasters / 100.0, 'FM999999990.00')))),
-           '{number}', coalesce(setting_text('wallet_payment_number'), ''))
-$$;
-
-revoke execute on function wallet_ussd_string(bigint) from public, anon;
-grant execute on function wallet_ussd_string(bigint) to authenticated;
-
 -- The one call the checkout screen makes, on entry and then on its own until
 -- the order is paid or the wait runs out. Answers a status the screen draws,
 -- never a sentence: the app owns the words (AGENTS.md rule 2).
@@ -185,12 +170,8 @@ begin
    limit 1;
 
   if not found then
-    -- the screen shows the USSD string to dial, so the server composes it: the
-    -- number and the template are settings Ali edits, and the price is the
-    -- order's own total. The app never builds the string itself.
     return jsonb_build_object('status', 'waiting', 'orderId', v_order.id,
-                              'expiresAt', v_claim.expires_at,
-                              'ussd', wallet_ussd_string(v_order.total_payable));
+                              'expiresAt', v_claim.expires_at);
   end if;
   if v_msg.status <> 'unmatched' then
     return jsonb_build_object('status', 'used', 'orderId', v_order.id);

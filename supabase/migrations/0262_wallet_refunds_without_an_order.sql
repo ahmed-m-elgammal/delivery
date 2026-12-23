@@ -1,13 +1,19 @@
 -- 0262: money that arrived for no live order is a refund owed, not a queue row.
 --
--- QA, 21 Dec 2026, the third and fourth money bugs. A transfer can land when
--- nothing is waiting for it: the customer cancelled, the wait expired and the
--- sweep cancelled the order, they sent the wrong amount, or the SMS arrived after
--- the deadline. The matcher answers no_candidate and the ledger calls the row
--- 'waiting', which reads as nobody claimed it - the opposite of the truth.
+-- QA, 21 Dec 2026, the third and fourth of the money bugs.
 --
--- So the message carries the refund itself: owed, then returned, and traced to the
--- order its code names. A list Ali cannot clear is a list he stops reading.
+-- A transfer can land when nothing is waiting for it: the customer cancelled
+-- during the wait, the wait expired and the sweep cancelled the order, they sent
+-- twice, or they sent the wrong amount. Every one of those arrives with no
+-- declared claim on a live order, the matcher answers no_candidate, and the row
+-- sits in the queue. 0246 calls that outcome 'waiting', which reads as nobody
+-- has claimed this yet - the opposite of the truth: the wallet is holding
+-- somebody's money and Ali owes it back.
+--
+-- So the message itself now carries the refund: owed, then returned. The
+-- refunded side exists because a list that cannot be cleared is a list Ali stops
+-- reading, and he asked for the opposite: he wants to know what he still owes.
+
 alter table inbound_wallet_messages
   add column if not exists refund_owed_at timestamptz,
   add column if not exists refunded_at timestamptz,
@@ -25,10 +31,11 @@ comment on column inbound_wallet_messages.refunded_at is
 create index if not exists inbound_wallet_messages_refund_owed
   on inbound_wallet_messages (refund_owed_at) where refund_owed_at is not null;
 
--- One place decides that a message is money we are holding for nobody: a message
--- the parser read completely, still unmatched, and only when the caller has
--- already concluded no live order can take it. A message queued for a person is
--- not a refund yet: a person may still attach it.
+-- One place decides that a message is money we are holding for nobody. It is
+-- deliberately narrow: only a message the parser read completely, that is still
+-- unmatched, and only when the caller has already concluded that no live order
+-- can take it. A message queued for a person (the balance did not chain, two
+-- orders claim the code) is not a refund yet: a person may still attach it.
 create or replace function wallet_message_refund_owed(p_message_id uuid) returns boolean
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare
@@ -123,8 +130,9 @@ end $$;
 revoke execute on function match_wallet_messages(uuid[]) from public, anon, authenticated;
 grant execute on function match_wallet_messages(uuid[]) to service_role;
 
--- An admin says: I have sent this one back, the same act as the claim's
--- admin_wallet_refund_done (0260) on a different kind of row.
+-- An admin says: I have sent this one back. Same shape as the claim's
+-- admin_wallet_refund_done (0260), because it is the same act on a different
+-- kind of row.
 create or replace function admin_wallet_message_refund_done(p_message_id uuid, p_note text default null)
 returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
@@ -171,7 +179,7 @@ begin
   end if;
 
   return jsonb_build_object('rows', coalesce((
-    select jsonb_agg(row_json order by owed_at desc, coalesce(row_json ->> 'claimId', row_json ->> 'messageId') desc)
+    select jsonb_agg(row_json order by owed_at desc)
       from (
         select x.owed_at, x.row_json
           from (
@@ -216,7 +224,7 @@ begin
              where m.refund_owed_at is not null
           ) x
          where not coalesce(p_open_only, true) or x.refunded_at is null
-         order by x.owed_at desc, coalesce(x.row_json ->> 'claimId', x.row_json ->> 'messageId') desc
+         order by x.owed_at desc
          limit v_limit
       ) y), '[]'::jsonb));
 end $$;
@@ -227,23 +235,19 @@ grant execute on function admin_wallet_refunds(int, boolean) to authenticated;
 -- The ledger's outcome, from 0246, with one branch added: a message that is
 -- money owed back says so, instead of 'waiting', which reads as nobody claimed
 -- it. The rest of the function is 0246's, unchanged.
--- The ledger's outcome, from the branch's 0252: the same four-argument signature
--- the admin screen calls, so it is replaced, never added beside.
+drop function if exists admin_wallet_inbound(text, int, text);
 create or replace function admin_wallet_inbound(
   p_outcome text default null,
   p_limit int default 100,
-  p_template text default null,
-  p_offset int default 0)
+  p_template text default null)
 returns jsonb
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare
   v_outcome text := nullif(p_outcome, '');
   v_limit int := least(greatest(coalesce(p_limit, 100), 1), 300);
   v_template text := nullif(p_template, '');
-  v_offset int := greatest(coalesce(p_offset, 0), 0);
   v_main text := nullif(btrim(coalesce(setting_text('wallet_payment_number'), '')), '');
   v_overflow text := nullif(btrim(coalesce(setting_text('wallet_overflow_number'), '')), '');
-  v_total bigint := 0;
   v_rows jsonb;
 begin
   if not is_admin() then
@@ -257,94 +261,77 @@ begin
     raise exception 'unknown template %', v_template using errcode = '22023';
   end if;
 
-  -- The outcome is decided once, in `derived`, so the count and the page are
-  -- counting and showing the same rows. The count is over everything the filter
-  -- matched, not over the page: "100 of 240" is the sentence the screen needs.
-  with derived as (
+  select coalesce(jsonb_agg(row_json order by at desc), '[]'::jsonb) into v_rows
+  from (
     select
-      m.*,
-      coalesce(m.parse_template, 'unknown') as template,
-      coalesce(m.message_at, m.received_at, m.created_at) as at,
-      case
-        -- a payment whose order was then cancelled is money in the wallet and
-        -- nobody's order: a refund owed, and the ledger has to say so
-        when m.status = 'matched' and exists (
-          select 1 from orders o where o.id = m.matched_order_id and o.cancelled_at is not null)
-          then 'refund'
-        when m.status = 'matched' then 'matched'
-        when m.status = 'dismissed' then 'dismissed'
-        when m.kind = 'outgoing' then 'outgoing'
-        when m.parsed_reference is not null and exists (
-          select 1 from inbound_wallet_messages d
-           where d.parsed_reference = m.parsed_reference and d.status = 'matched' and d.id <> m.id)
-          then 'duplicate'
+      r.at,
+      jsonb_build_object(
+        'id', r.id,
+        'deviceId', r.device_id,
+        'messageId', r.message_id,
+        'kind', r.kind,
+        'template', r.template,
+        'senderId', r.sender_id,
+        'rawText', r.raw_text,
+        'receivedAt', r.received_at,
+        'messageAt', r.message_at,
+        'parseStatus', r.parse_status,
+        'parseNotes', r.parse_notes,
+        'amountPiasters', r.parsed_amount_piasters,
+        'payerWallet', r.parsed_payer_wallet,
+        'payerName', r.parsed_payer_name,
+        'payeeWallet', r.payee_wallet,
+        'wallet', r.wallet,
+        'walletUnconfigured', r.wallet is not null
+                               and r.wallet is distinct from v_main
+                               and r.wallet is distinct from v_overflow,
+        'simNumber', r.sim_number,
+        'recipientWallet', r.recipient_wallet,
+        'balancePiasters', r.parsed_balance_piasters,
+        'reference', r.parsed_reference,
+        'outcome', r.outcome,
+        'status', r.status,
+        'matchKind', r.match_kind,
+        'matchedOrderId', r.matched_order_id,
+        'matchedOrderCode', case when r.matched_order_id is null then null
+                                 else order_code(r.matched_order_id) end,
+        'matchedAt', r.matched_at,
+        'dismissedReason', r.dismissed_reason,
+        'createdAt', r.created_at) as row_json
+    from (
+      select
+        m.*,
+        coalesce(m.parse_template, 'unknown') as template,
+        coalesce(m.message_at, m.received_at, m.created_at) as at,
+        case
+          -- a payment whose order was then cancelled is money in the wallet and
+          -- nobody's order: a refund owed, and the ledger has to say so
+          when m.status = 'matched' and exists (
+            select 1 from orders o where o.id = m.matched_order_id and o.cancelled_at is not null)
+            then 'refund'
+          when m.status = 'matched' then 'matched'
+          when m.status = 'dismissed' then 'dismissed'
+          when m.kind = 'outgoing' then 'outgoing'
+          when m.parsed_reference is not null and exists (
+            select 1 from inbound_wallet_messages d
+             where d.parsed_reference = m.parsed_reference and d.status = 'matched' and d.id <> m.id)
+            then 'duplicate'
           -- money we are holding for nobody: Ali owes it back, which is not the
           -- same as a row nobody has looked at yet
           when m.refund_owed_at is not null then 'refund'
-        when m.parse_status = 'parsed' then 'waiting'
-        else 'unmatched'
-      end as outcome
-    from inbound_wallet_messages m
-  ), filtered as (
-    select * from derived r
-     where (v_outcome is null or r.outcome = v_outcome)
-       and (v_template is null or r.template = v_template)
-  )
-  select
-    (select count(*) from filtered),
-    coalesce((
-      select jsonb_agg(row_json order by at desc, row_json ->> 'id' desc)
-        from (
-          select
-            r.at,
-            jsonb_build_object(
-              'id', r.id,
-              'deviceId', r.device_id,
-              'messageId', r.message_id,
-              'kind', r.kind,
-              'template', r.template,
-              'senderId', r.sender_id,
-              'rawText', r.raw_text,
-              'receivedAt', r.received_at,
-              'messageAt', r.message_at,
-              'parseStatus', r.parse_status,
-              'parseNotes', r.parse_notes,
-              'amountPiasters', r.parsed_amount_piasters,
-              'payerWallet', r.parsed_payer_wallet,
-              'payerName', r.parsed_payer_name,
-              'payeeWallet', r.payee_wallet,
-              'wallet', r.wallet,
-              'walletUnconfigured', r.wallet is not null
-                                     and r.wallet is distinct from v_main
-                                     and r.wallet is distinct from v_overflow,
-              'simNumber', r.sim_number,
-              'recipientWallet', r.recipient_wallet,
-              'balancePiasters', r.parsed_balance_piasters,
-              'reference', r.parsed_reference,
-              'outcome', r.outcome,
-              'status', r.status,
-              'matchKind', r.match_kind,
-              'matchedOrderId', r.matched_order_id,
-              'matchedOrderCode', case when r.matched_order_id is null then null
-                                       else order_code(r.matched_order_id) end,
-              'matchedAt', r.matched_at,
-              'dismissedReason', r.dismissed_reason,
-              'createdAt', r.created_at) as row_json
-            from filtered r
-           order by r.at desc, r.id desc
-           offset v_offset
-           limit v_limit
-        ) page
-    ), '[]'::jsonb)
-  into v_total, v_rows;
+          when m.parse_status = 'parsed' then 'waiting'
+          else 'unmatched'
+        end as outcome
+      from inbound_wallet_messages m
+    ) r
+    where (v_outcome is null or r.outcome = v_outcome)
+      and (v_template is null or r.template = v_template)
+    order by r.at desc
+    limit v_limit
+  ) rows;
 
-  return jsonb_build_object(
-    'outcome', v_outcome,
-    'template', v_template,
-    'offset', v_offset,
-    'total', v_total,
-    'rows', v_rows);
+  return jsonb_build_object('outcome', v_outcome, 'template', v_template, 'rows', v_rows);
 end $$;
-revoke execute on function admin_wallet_inbound(text, int, text, int) from public, anon;
-grant execute on function admin_wallet_inbound(text, int, text, int) to authenticated;
 
+revoke execute on function admin_wallet_inbound(text, int, text) from public, anon;
+grant execute on function admin_wallet_inbound(text, int, text) to authenticated;
