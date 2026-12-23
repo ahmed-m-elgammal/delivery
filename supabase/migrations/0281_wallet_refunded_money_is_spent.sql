@@ -24,6 +24,11 @@
 -- instead, and the screen would say the message had already been decided and
 -- drop the date - which is the one fact the admin needs to check the refund.
 --
+-- The date is ISO, not "23 Dec 2026": the screen puts the server's words inside
+-- a sentence that exists in Arabic and in English, and an English month inside
+-- an Arabic sentence is the kind of detail that reads as a bug. 2026-12-23 needs
+-- no month name in either language.
+--
 -- Attach also refuses an order that is already settled (wallet_order_settled,
 -- 0260). An order whose claim expired is no longer held, so it can be delivered
 -- and settled while its claim sits there; attaching a transfer to it afterwards
@@ -59,7 +64,7 @@ begin
   -- and the sentence carries the date the screen shows beside it
   if m.refunded_at is not null then
     raise exception 'this transfer was already paid back to the customer on %, so it cannot pay an order',
-      to_char(m.refunded_at at time zone 'Africa/Cairo', 'DD Mon YYYY')
+      to_char(m.refunded_at at time zone 'Africa/Cairo', 'YYYY-MM-DD')
       using errcode = '22023';
   end if;
 
@@ -147,7 +152,7 @@ begin
   -- and the sentence is the one the screen draws with its date
   if m.refunded_at is not null then
     raise exception 'this transfer was already paid back to the customer on %, so it cannot pay an order',
-      to_char(m.refunded_at at time zone 'Africa/Cairo', 'DD Mon YYYY')
+      to_char(m.refunded_at at time zone 'Africa/Cairo', 'YYYY-MM-DD')
       using errcode = '22023';
   end if;
 

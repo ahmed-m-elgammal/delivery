@@ -211,6 +211,72 @@ select t_assert(
   (select cancelled_at from orders where id = 'fc280400-0000-4000-8000-000000000006') is null,
   'but an order whose cash is already in the ledger is not cancelled: it is over and paid');
 
+-- F. the hold has an exit: a day past the deadline the claim is over, and the
+-- order closes, so nothing waits on a person forever
+select t_order_280('fc280400-0000-4000-8000-000000000007',
+                   'fc280500-0000-4000-8000-000000000007', 450);
+insert into wallet_payment_claims (order_id, declared_reference, amount_piasters, status, expires_at)
+values ('fc280400-0000-4000-8000-000000000007', '027097080007', 450, 'declared',
+        now() - interval '25 hours');
+insert into inbound_wallet_messages
+  (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
+   parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
+values
+  ('fc280600-0000-4000-8000-000000000006', 't280', 'a6', 'incoming', '01027446123', 'a6',
+   now() - interval '26 hours', now() - interval '26 hours', 450, '01010028007',
+   '027097080007', 'parsed', 'arabic');
+select t_assert(
+  not wallet_claim_is_held((select id from wallet_payment_claims
+                             where order_id = 'fc280400-0000-4000-8000-000000000007')),
+  'a transfer that arrived before the deadline stops holding the claim a day later');
+select t_assert((sweep_wallet_payments() ->> 'expired')::int >= 1,
+  'so the sweep expires it');
+select t_assert(
+  (select cancelled_at from orders where id = 'fc280400-0000-4000-8000-000000000007') is not null,
+  'and closes the order it was holding, instead of leaving it waiting for a person forever');
+
+-- G. a second copy of a code that already paid cannot hold a claim open either
+select t_order_280('fc280400-0000-4000-8000-000000000008',
+                   'fc280500-0000-4000-8000-000000000008', 480);
+select t_order_280('fc280400-0000-4000-8000-000000000009',
+                   'fc280500-0000-4000-8000-000000000009', 480);
+insert into inbound_wallet_messages
+  (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
+   parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template,
+   status, matched_order_id, match_kind, matched_at)
+values
+  ('fc280600-0000-4000-8000-000000000007', 't280', 'a7', 'incoming', '01027446123', 'a7',
+   now() - interval '1 hour', now() - interval '1 hour', 480, '01010028008',
+   '027097080008', 'parsed', 'arabic', 'matched',
+   'fc280400-0000-4000-8000-000000000008', 'reference', now() - interval '59 minutes');
+insert into wallet_payment_claims
+  (order_id, declared_reference, amount_piasters, status, expires_at, confirmed_at,
+   inbound_message_id, match_kind)
+values
+  ('fc280400-0000-4000-8000-000000000008', '027097080008', 480, 'confirmed',
+   now() + interval '10 minutes', now() - interval '59 minutes',
+   'fc280600-0000-4000-8000-000000000007', 'reference');
+-- the same SMS again, and a claim on it that has run out
+insert into wallet_payment_claims (order_id, declared_reference, amount_piasters, status, expires_at)
+values ('fc280400-0000-4000-8000-000000000009', '027097080008', 480, 'declared',
+        now() - interval '1 minute');
+insert into inbound_wallet_messages
+  (id, device_id, message_id, kind, payee_wallet, raw_text, received_at, message_at,
+   parsed_amount_piasters, parsed_payer_wallet, parsed_reference, parse_status, parse_template)
+values
+  ('fc280600-0000-4000-8000-000000000008', 't280', 'a8', 'incoming', '01027446123', 'a8',
+   now() - interval '2 minutes', now() - interval '2 minutes', 480, '01010028008',
+   '027097080008', 'parsed', 'arabic');
+select t_assert(
+  not wallet_claim_is_held((select id from wallet_payment_claims
+                             where order_id = 'fc280400-0000-4000-8000-000000000009')),
+  'a copy of a code that already paid another order is not a reason to hold the claim');
+select t_assert((sweep_wallet_payments() ->> 'expired')::int >= 1,
+  'the sweep expires it');
+select t_assert(
+  (select cancelled_at from orders where id = 'fc280400-0000-4000-8000-000000000009') is not null,
+  'and closes the order, so a duplicate SMS cannot keep an unpaid order alive');
+
 -- the switch goes back off: the project ships it off, and a later file asserts
 -- that, so a file that turns it on is the one that puts it back
 reset role;

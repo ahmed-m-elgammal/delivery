@@ -119,8 +119,8 @@ select t_assert(
 select t_assert(
   (t_error_281($q$select admin_attach_wallet_message(
     'fc281600-0000-4000-8000-000000000001', 'fc281400-0000-4000-8000-000000000001')$q$)
-   ~ 'paid back to the customer on [0-9]{2} [A-Za-z]{3} [0-9]{4}, so it cannot pay an order'),
-  'and the refusal is the sentence the admin screen reads its date out of');
+   ~ 'paid back to the customer on [0-9]{4}-[0-9]{2}-[0-9]{2}, so it cannot pay an order'),
+  'and the refusal is the sentence the admin screen reads its date out of, in ISO so it reads in Arabic too');
 select t_assert(
   (select status from inbound_wallet_messages
     where id = 'fc281600-0000-4000-8000-000000000001') = 'unmatched',
