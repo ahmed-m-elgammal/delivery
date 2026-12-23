@@ -1,6 +1,6 @@
 import 'package:catalog/src/presentation/widgets/vendor_contact_buttons.dart';
 import 'package:catalog/catalog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(WidgetTester tester, String phone, List<Uri> opened) {
