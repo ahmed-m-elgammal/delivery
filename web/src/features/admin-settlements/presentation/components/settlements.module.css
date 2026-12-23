@@ -181,3 +181,37 @@
     display: none;
   }
 }
+
+/* ---- the shift the settle action is about (0237) --------------------- */
+
+.shiftBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+}
+
+.shiftFigures {
+  display: flex;
+  gap: var(--space-md);
+  margin: 0;
+}
+
+.shiftFigure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.shiftFigure dt {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
+
+.shiftFigure dd {
+  margin: 0;
+  font-size: var(--text-title);
+}

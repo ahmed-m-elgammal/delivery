@@ -29,6 +29,28 @@ export interface SettlementAccount {
   nameEn: string;
   balancePiasters: number;
   lastSettledAt: string | null;
+  /** The rider's running shift, when he is on one (0237): the figures the
+   *  admin settles instead of the all-time balance behind them. Absent on a
+   *  vendor row and on a rider who is not on a shift. */
+  shift?: OpenShift | null;
+}
+
+/** A rider's open shift and what it has come to so far, as the server sums it
+ *  (shift_money, 0237). Every figure is the ledger's, none derived here. */
+export interface OpenShift {
+  id: string;
+  startedAt: string;
+  orders: number;
+  collectedPiasters: number;
+  earnedPiasters: number;
+  netPiasters: number;
+}
+
+/** What settling a shift answered: which way the money went, and how much. */
+export interface ShiftSettleResult {
+  settlementId: string;
+  direction: SettleDirection;
+  amountPiasters: number;
 }
 
 export interface StatementEntry {
@@ -57,6 +79,16 @@ export interface AccountRow {
   name: { ar?: unknown; en?: unknown } | null;
   balance: number | string | null;
   last_settled_at: string | null;
+  shift?: ShiftRow | null;
+}
+
+export interface ShiftRow {
+  id: string;
+  started_at: string;
+  orders: number | string | null;
+  collected: number | string | null;
+  earned: number | string | null;
+  net: number | string | null;
 }
 
 export interface EntryRow {
@@ -81,7 +113,31 @@ export function parseAccount(row: AccountRow): SettlementAccount {
     nameEn: str(row.name?.en) || str(row.name?.ar),
     balancePiasters: whole(row.balance),
     lastSettledAt: row.last_settled_at,
+    shift: parseShift(row.shift),
   };
+}
+
+/** A row with no shift (every vendor row, and a rider who is not on one) is
+ *  null, not zeroes: "not on shift" is an answer the screen draws. */
+export function parseShift(row: ShiftRow | null | undefined): OpenShift | null {
+  if (!row || !row.id) return null;
+  return {
+    id: row.id,
+    startedAt: row.started_at,
+    orders: whole(row.orders),
+    collectedPiasters: whole(row.collected),
+    earnedPiasters: whole(row.earned),
+    netPiasters: whole(row.net),
+  };
+}
+
+/** Which way settling this shift moves money: its own net's sign, the same rule
+ *  the balance follows. Null when the period came to nothing, which the server
+ *  refuses rather than records. */
+export function shiftDirection(shift: OpenShift): SettleDirection | null {
+  if (shift.netPiasters > 0) return 'in';
+  if (shift.netPiasters < 0) return 'out';
+  return null;
 }
 
 export function parseEntry(row: EntryRow): StatementEntry {

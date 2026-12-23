@@ -22,13 +22,14 @@ import {
 import { Tabs, panelId, tabId } from '@/components/ui/Tabs';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
-import { formatDate, formatMoney, localDay } from '@/lib/format';
+import { formatClock, formatDate, formatMoney, localDay } from '@/lib/format';
 import { ACCOUNT_TYPES, settleDirectionFor } from '../../domain/settlements';
 import type { SettlementsState } from '../useSettlements';
 import { rowActionLabelKey, rowActionVariant, rowShowsAction } from '../row-action';
 import { AccountStatementList } from './AccountStatementList';
 import { SettleForm } from './SettleForm';
 import { SettlementsInsight } from './SettlementsInsight';
+import { ShiftBlock } from './ShiftBlock';
 import styles from './settlements.module.css';
 
 export function SettlementsView({ state }: { state: SettlementsState }) {
@@ -125,6 +126,13 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
                       <TableCell wrap>
                         <div className={styles.identity}>
                           <span className={styles.name}>{name(account)}</span>
+                          {account.shift ? (
+                            <span className={styles.meta}>
+                              {t('admin.settlements.shift.row', {
+                                time: formatClock(account.shift.startedAt, locale),
+                              })}
+                            </span>
+                          ) : null}
                         </div>
                       </TableCell>
                       <TableCell numeric>
@@ -195,6 +203,7 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
             <span className={styles.balanceLabel}>{t('admin.settlements.balanceLabel')}</span>
             <PriceLabel piasters={state.selected.balancePiasters} />
           </p>
+          <ShiftBlock state={state} />
           <SettleForm state={state} />
           <h3 className={styles.statementTitle}>{t('admin.settlements.statementTitle')}</h3>
           <AccountStatementList state={state} />
