@@ -31,10 +31,16 @@ export function VendorManage({
   vendor,
   state,
   onClose,
+  onEdit,
+  onRemove,
 }: {
   vendor: AdminVendor;
   state: AdminVendorsState;
   onClose: () => void;
+  /** Opens the edit sheet: the two names, the type and the delivery mode. */
+  onEdit: () => void;
+  /** Opens the removal sheet, where the name has to be typed. */
+  onRemove: () => void;
 }) {
   const { t, locale } = useI18n();
   const [email, setEmail] = useState('');
@@ -161,6 +167,15 @@ export function VendorManage({
         {state.failure ? (
           <Callout tone="danger">{t(`admin.vendors.failure.${state.failure}`)}</Callout>
         ) : null}
+
+        <div className={styles.manageActions}>
+          <Button variant="secondary" onClick={onEdit}>
+            {t('admin.vendors.edit.action')}
+          </Button>
+          <Button variant="danger" onClick={onRemove}>
+            {t('admin.vendors.remove.action')}
+          </Button>
+        </div>
 
         <BranchLocationPanel state={branchLocation} />
       </div>

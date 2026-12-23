@@ -33,7 +33,17 @@ export interface NewVendor {
   deliveryMode: VendorDeliveryMode;
 }
 
-export type VendorFailure = 'notAllowed' | 'slugTaken' | 'invalid' | 'needsStaff' | 'noUser' | 'failed';
+export type VendorFailure =
+  | 'notAllowed'
+  | 'slugTaken'
+  | 'invalid'
+  | 'needsStaff'
+  | 'noUser'
+  | 'notFound'
+  | 'hasOrders'
+  | 'hasPromos'
+  | 'hasRiders'
+  | 'failed';
 
 export class VendorsError extends Error {
   readonly code: VendorFailure;
@@ -63,6 +73,36 @@ export function validateNewVendor(vendor: NewVendor): VendorFailure | null {
   return null;
 }
 
+/** What the edit screen changes: the two names, the type and the delivery mode.
+ *  The slug is not here on purpose: it is the address the shop is known by, and
+ *  an edit must not move it. */
+export interface VendorEdit {
+  nameAr: string;
+  nameEn: string;
+  typeCode: VendorType;
+  deliveryMode: VendorDeliveryMode;
+}
+
+/** The edit screen's own check, before the database is asked. */
+export function validateVendorEdit(edit: VendorEdit): VendorFailure | null {
+  if (edit.nameAr.trim() === '' || edit.nameEn.trim() === '') return 'invalid';
+  if (!VENDOR_TYPES.includes(edit.typeCode)) return 'invalid';
+  if (edit.deliveryMode !== 'platform_riders' && edit.deliveryMode !== 'own_riders') {
+    return 'invalid';
+  }
+  return null;
+}
+
+/** The edit the form starts from, so a save with nothing touched is not a change. */
+export function editOf(vendor: AdminVendor): VendorEdit {
+  return {
+    nameAr: vendor.nameAr,
+    nameEn: vendor.nameEn,
+    typeCode: vendor.typeCode,
+    deliveryMode: vendor.deliveryMode,
+  };
+}
+
 /** Map a database error to the failure the screen words. */
 export function vendorFailureFor(error: { code?: string; message?: string }): VendorFailure {
   if (error.code === '42501') return 'notAllowed';
@@ -70,7 +110,17 @@ export function vendorFailureFor(error: { code?: string; message?: string }): Ve
   if (message.includes('vendor:slug_taken')) return 'slugTaken';
   if (message.includes('vendor:needs_staff_and_branch')) return 'needsStaff';
   if (message.includes('vendor:user_not_found')) return 'noUser';
-  if (/vendor:(bad_slug|name_needs_ar_and_en|bad_status|bad_commission)/.test(message)) return 'invalid';
+  if (message.includes('vendor:not_found')) return 'notFound';
+  if (message.includes('vendor:has_orders')) return 'hasOrders';
+  if (message.includes('vendor:has_promos')) return 'hasPromos';
+  if (message.includes('vendor:has_riders')) return 'hasRiders';
+  if (
+    /vendor:(bad_slug|name_needs_ar_and_en|bad_status|bad_commission|bad_type|bad_delivery_mode)/.test(
+      message,
+    )
+  ) {
+    return 'invalid';
+  }
   return 'failed';
 }
 

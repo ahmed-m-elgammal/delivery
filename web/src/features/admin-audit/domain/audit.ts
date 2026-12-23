@@ -82,6 +82,7 @@ export const AUDIT_ACTIONS = [
   'admin_update_vendor',
   'admin_set_vendor_status',
   'admin_assign_vendor_staff',
+  'admin_edit_vendor', 'admin_remove_vendor',
   // 0210: the last two admin writes that left no row
   'admin_link_rider',
   'admin_clear_account_deletion',
@@ -118,10 +119,9 @@ export const AUDIT_FAMILIES: ReadonlyArray<{
   {
     family: 'vendors',
     actions: [
-      'admin_set_vendor_status',
-      'admin_assign_vendor_staff',
-      'admin_create_vendor',
-      'admin_update_vendor',
+      'admin_set_vendor_status', 'admin_assign_vendor_staff',
+      'admin_create_vendor', 'admin_update_vendor',
+      'admin_edit_vendor', 'admin_remove_vendor',
     ],
   },
   { family: 'money', actions: ['admin_settle', 'admin_payout'] },

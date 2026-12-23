@@ -102,6 +102,39 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.failure.noUser': 'No login found with that email.',
   'admin.vendors.failure.failed':
     'The change did not save. The server sent back an error and the vendor list is as it was, so try again.',
+  'admin.vendors.edit.action': 'Edit',
+  'admin.vendors.edit.title': 'Edit the shop',
+  'admin.vendors.edit.hint':
+    'The two names, the type and the delivery mode. The login, the menu, the branches and the orders stay as they are.',
+  'admin.vendors.edit.slugFixed': 'The short name is fixed: the shop is known by it in every link.',
+  'admin.vendors.edit.save': 'Save the changes',
+  'admin.vendors.edit.invalid': 'Both names are needed.',
+  'admin.vendors.failure.notFound': 'That shop is gone. Reload the screen.',
+  'admin.vendors.failure.hasOrders': 'That shop has orders, so it cannot be removed. Suspend it instead.',
+  'admin.vendors.failure.hasPromos': 'That shop has a promo code, so it cannot be removed. Suspend it instead.',
+  'admin.vendors.failure.hasRiders': 'A rider is linked to that shop, so it cannot be removed.',
+  'admin.vendors.remove.action': 'Remove the shop',
+  'admin.vendors.remove.title': 'Remove {name}?',
+  'admin.vendors.remove.body':
+    'This removes {name}, its branches, its menu and its owner link. It cannot be undone.',
+  'admin.vendors.remove.ordersNote':
+    'A shop that has any order cannot be removed: order history is kept. Suspend it instead.',
+  'admin.vendors.remove.typeName': 'Type {name} to confirm',
+  'admin.vendors.remove.doneTitle': 'The shop is gone',
+  'admin.vendors.remove.doneBody': '{name} and everything in it were removed.',
+  'admin.vendors.remove.loginGone': 'Its login {email} was removed too.',
+  'admin.vendors.remove.loginKept':
+    'Its login {email} is still there. Remove it in Supabase Authentication.',
+  'admin.vendors.remove.close': 'Done',
+  'admin.vendors.remove.failure.hasOrders':
+    'This shop has orders, so it cannot be removed. Order history is kept. Suspend it instead.',
+  'admin.vendors.remove.failure.hasPromos':
+    'This shop has a promo code, so it cannot be removed. Suspend it instead.',
+  'admin.vendors.remove.failure.hasRiders':
+    'A rider is linked to this shop, so it cannot be removed. Unlink the rider first, or suspend the shop.',
+  'admin.vendors.remove.failure.notAllowed': 'Only an admin can remove a shop.',
+  'admin.vendors.remove.failure.notFound': 'This shop is already gone. Reload the screen.',
+  'admin.vendors.remove.failure.failed': 'The shop was not removed. Try again.',
   'admin.vendors.branchLocation': 'Branch location',
   'admin.vendors.branchLocationHint': 'Set where this branch is on the map. Customers see this pin on the shop map.',
   'admin.vendors.branchNoBranches': 'This vendor has no branch yet.',

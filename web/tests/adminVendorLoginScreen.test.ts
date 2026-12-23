@@ -33,6 +33,8 @@ const STATE: AdminVendorsState = {
   create: async () => ({ stage: 'vendor', failure: 'failed' }),
   createLogin: async () => ({ stage: 'login', vendorId: 'v1', failure: 'failed', keptEmail: null }),
   setVendorStatus: async () => {},
+  editVendor: async () => false,
+  removeVendor: async () => ({ failure: 'failed' }),
   assignOwner: async () => false,
 };
 
@@ -69,14 +71,26 @@ test('and the same in Arabic', () => {
 });
 
 test('a shop with no owner is offered its login in the manage sheet', () => {
-  const text = renderScreen(createElement(VendorManage, { vendor: VENDOR, state: STATE, onClose: () => {} }), 'en');
+  const text = renderScreen(createElement(VendorManage, {
+    vendor: VENDOR,
+    state: STATE,
+    onClose: () => {},
+    onEdit: () => {},
+    onRemove: () => {},
+  }), 'en');
   assert.match(text, /pizza_corner@marketak\.internal/);
   assert.match(text, /Make its login/);
   assert.match(text, /Copy/);
 });
 
 test('and the same in Arabic', () => {
-  const text = renderScreen(createElement(VendorManage, { vendor: VENDOR, state: STATE, onClose: () => {} }), 'ar');
+  const text = renderScreen(createElement(VendorManage, {
+    vendor: VENDOR,
+    state: STATE,
+    onClose: () => {},
+    onEdit: () => {},
+    onRemove: () => {},
+  }), 'ar');
   assert.match(text, /pizza_corner@marketak\.internal/);
   assert.match(text, /اعمل حسابه/);
   assert.match(text, /نسخ/);
@@ -88,6 +102,8 @@ test('a shop that already has an owner is not offered a second login', () => {
       vendor: { ...VENDOR, staffCount: 1 },
       state: STATE,
       onClose: () => {},
+      onEdit: () => {},
+      onRemove: () => {},
     }),
     'en',
   );

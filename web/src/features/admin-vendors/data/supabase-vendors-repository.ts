@@ -17,8 +17,14 @@ import {
   vendorFailureFor,
   type AdminVendor,
   type VendorDeliveryMode,
+  type VendorEdit,
   type VendorStatus,
 } from '../domain/vendors.ts';
+import {
+  RemovalError,
+  removalFailureFor,
+  type RemovalOutcome,
+} from '../domain/vendor-removal.ts';
 
 interface VendorRow {
   id: string;
@@ -101,6 +107,36 @@ export function createSupabaseVendorsRepository(client: SupabaseClient): AdminVe
     async setStatus(vendorId, status) {
       const { error } = await client.rpc('admin_set_vendor_status', { p_vendor_id: vendorId, p_status: status });
       if (error) fail(error);
+    },
+    async edit(vendorId, edit: VendorEdit) {
+      const { error } = await client.rpc('admin_edit_vendor', {
+        p_vendor_id: vendorId,
+        p_name: { ar: edit.nameAr.trim(), en: edit.nameEn.trim() },
+        p_type_code: edit.typeCode,
+        p_delivery_mode: edit.deliveryMode,
+      });
+      if (error) fail(error);
+    },
+    async remove(vendorId): Promise<RemovalOutcome> {
+      // One call: the shop, then the login the shop was run on. The function
+      // answers which half happened, so the screen can say it.
+      const { data, error } = await client.functions.invoke('remove-vendor', {
+        body: { vendor_id: vendorId },
+      });
+      if (error) {
+        const answer = await loginErrorAnswer(error);
+        const body = answer.body as { error?: unknown };
+        throw new RemovalError(removalFailureFor(String(body.error ?? '')));
+      }
+      const wire = (data ?? {}) as { logins_removed?: unknown; logins_kept?: unknown };
+      return {
+        loginsRemoved: Array.isArray(wire.logins_removed)
+          ? wire.logins_removed.filter((email): email is string => typeof email === 'string')
+          : [],
+        loginsKept: Array.isArray(wire.logins_kept)
+          ? wire.logins_kept.filter((email): email is string => typeof email === 'string')
+          : [],
+      };
     },
     async assignOwner(vendorId, email) {
       const { error } = await client.rpc('admin_assign_vendor_staff_by_email', {

@@ -100,6 +100,38 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.failure.noUser': 'مفيش حساب بالإيميل ده.',
   'admin.vendors.failure.failed':
     'التغيير ما اتحفظش. السيرفر رجّع خطأ وقايمة المحلات زي ما هي، فجرّب تاني.',
+  'admin.vendors.edit.action': 'تعديل',
+  'admin.vendors.edit.title': 'تعديل المحل',
+  'admin.vendors.edit.hint':
+    'الاسمين والنوع وطريقة التوصيل. حساب الدخول والمنيو والفروع والطلبات تفضل زي ما هي.',
+  'admin.vendors.edit.slugFixed': 'الاسم القصير ثابت: المحل معروف بيه في كل لينك.',
+  'admin.vendors.edit.save': 'احفظ التعديل',
+  'admin.vendors.edit.invalid': 'الاسمين مطلوبين.',
+  'admin.vendors.failure.notFound': 'المحل ده مش موجود. حمّل الشاشة تاني.',
+  'admin.vendors.failure.hasOrders': 'المحل ده عليه طلبات، فمينفعش يتشال. أوقفه بدل كده.',
+  'admin.vendors.failure.hasPromos': 'المحل ده عليه كود عرض، فمينفعش يتشال. أوقفه بدل كده.',
+  'admin.vendors.failure.hasRiders': 'في طيار مربوط بالمحل ده، فمينفعش يتشال.',
+  'admin.vendors.remove.action': 'شيل المحل',
+  'admin.vendors.remove.title': 'تشيل {name}؟',
+  'admin.vendors.remove.body':
+    'ده بيشيل {name} وفروعه والمنيو وحساب المالك. مش ممكن ترجع فيه.',
+  'admin.vendors.remove.ordersNote':
+    'محل عليه أي طلب مينفعش يتشال: سجل الطلبات بيتحفظ. أوقفه بدل كده.',
+  'admin.vendors.remove.typeName': 'اكتب {name} للتأكيد',
+  'admin.vendors.remove.doneTitle': 'المحل اتشال',
+  'admin.vendors.remove.doneBody': '{name} وكل اللي فيه اتشالوا.',
+  'admin.vendors.remove.loginGone': 'حساب الدخول {email} اتشال كمان.',
+  'admin.vendors.remove.loginKept':
+    'حساب الدخول {email} لسه موجود. اشيله من Supabase Authentication.',
+  'admin.vendors.remove.close': 'تم',
+  'admin.vendors.remove.failure.hasOrders':
+    'المحل ده عليه طلبات، فمينفعش يتشال. سجل الطلبات بيتحفظ. أوقفه بدل كده.',
+  'admin.vendors.remove.failure.hasPromos': 'المحل ده عليه كود عرض، فمينفعش يتشال. أوقفه بدل كده.',
+  'admin.vendors.remove.failure.hasRiders':
+    'في طيار مربوط بالمحل ده، فمينفعش يتشال. افصل الطيار الأول أو أوقف المحل.',
+  'admin.vendors.remove.failure.notAllowed': 'الأدمن بس يقدر يشيل محل.',
+  'admin.vendors.remove.failure.notFound': 'المحل ده اتشال بالفعل. حمّل الشاشة تاني.',
+  'admin.vendors.remove.failure.failed': 'المحل ما اتشالش. جرّب تاني.',
   'admin.vendors.branchLocation': 'مكان الفرع على الخريطة',
   'admin.vendors.branchLocationHint': 'حدّد مكان الفرع على الخريطة. العميل بيشوف الدبوس ده على خريطة المتاجر.',
   'admin.vendors.branchNoBranches': 'المتجر ده لسه مفيش له فرع.',

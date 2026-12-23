@@ -28,7 +28,9 @@ import { createPanelStartsOpen } from '../create-panel';
 import { busiestVendors, vendorStatusHint } from '../plain-vendors';
 import type { AdminVendorsState } from '../useAdminVendors';
 import { VendorCreateForm } from './VendorCreateForm';
+import { VendorEditForm } from './VendorEditForm';
 import { VendorManage } from './VendorManage';
+import { VendorRemoveSheet } from './VendorRemoveSheet';
 import formStyles from './vendor-form.module.css';
 import styles from './vendors.module.css';
 
@@ -51,6 +53,13 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   // on every reload, and the sheet must follow the fresh one
   const [manageId, setManageId] = useState<string | null>(null);
   const managing = manageId === null ? null : (state.vendors.find((row) => row.id === manageId) ?? null);
+  // The edit sheet and the removal sheet are their own sheets, opened from the
+  // row or from Manage: each one is a single job, and neither is a mode of the
+  // other.
+  const [editId, setEditId] = useState<string | null>(null);
+  const editing = editId === null ? null : (state.vendors.find((row) => row.id === editId) ?? null);
+  const [removeId, setRemoveId] = useState<string | null>(null);
+  const removing = removeId === null ? null : (state.vendors.find((row) => row.id === removeId) ?? null);
 
   /** Closing the sheet puts the cursor back on the button that opened it. */
   const closePanel = () => {
@@ -239,6 +248,9 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
                   </TableCell>
                   <TableCell>
                     <div className={styles.actions}>
+                      <Button variant="ghost" onClick={() => setEditId(vendor.id)}>
+                        {t('admin.vendors.edit.action')}
+                      </Button>
                       <Button variant="ghost" onClick={() => setManageId(vendor.id)}>
                         {t('admin.vendors.manage')}
                       </Button>
@@ -258,7 +270,29 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
       ) : null}
 
       {managing ? (
-        <VendorManage vendor={managing} state={state} onClose={() => setManageId(null)} />
+        <VendorManage
+          vendor={managing}
+          state={state}
+          onClose={() => setManageId(null)}
+          onEdit={() => {
+            setEditId(managing.id);
+            setManageId(null);
+          }}
+          onRemove={() => {
+            setRemoveId(managing.id);
+            setManageId(null);
+          }}
+        />
+      ) : null}
+
+      {editing ? (
+        <Sheet title={t('admin.vendors.edit.title')} onClose={() => setEditId(null)}>
+          <VendorEditForm vendor={editing} state={state} onClose={() => setEditId(null)} />
+        </Sheet>
+      ) : null}
+
+      {removing ? (
+        <VendorRemoveSheet vendor={removing} state={state} onClose={() => setRemoveId(null)} />
       ) : null}
     </div>
   );

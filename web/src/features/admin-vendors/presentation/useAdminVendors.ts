@@ -16,11 +16,18 @@ import {
   type AdminVendor,
   type NewVendor,
   type StatusFilter,
+  type VendorEdit,
   type VendorFailure,
   type VendorStatus,
 } from '../domain/vendors';
+import { RemovalError, type RemovalFailure, type RemovalOutcome } from '../domain/vendor-removal';
 
 export type { CreateOutcome, VendorLoginInput } from './create-flow';
+
+/** What the removal sheet shows: the shop is gone, or why it is not. */
+export type RemovalResult =
+  | { outcome: RemovalOutcome }
+  | { failure: RemovalFailure };
 
 export interface AdminVendorsState {
   status: 'loading' | 'error' | 'ready';
@@ -44,6 +51,13 @@ export interface AdminVendorsState {
   /** Makes the login for a shop that has none: the retry, and the manage sheet. */
   createLogin: (vendorId: string, login: VendorLoginInput) => Promise<CreateOutcome>;
   setVendorStatus: (vendorId: string, status: VendorStatus) => Promise<void>;
+  /** The edit screen's save. false when the database refused it. */
+  editVendor: (vendorId: string, edit: VendorEdit) => Promise<boolean>;
+  /**
+   * The removal, as the sheet reports it: the outcome when the shop is gone, or
+   * the refusal the sheet words.
+   */
+  removeVendor: (vendorId: string) => Promise<RemovalResult>;
   assignOwner: (vendorId: string, email: string) => Promise<boolean>;
 }
 
@@ -146,6 +160,23 @@ export function useAdminVendors(): AdminVendorsState {
     },
     [run],
   );
+  const editVendor = useCallback(
+    (vendorId: string, edit: VendorEdit) => run(() => adminVendorsRepository.edit(vendorId, edit)),
+    [run],
+  );
+  const removeVendor = useCallback(async (vendorId: string): Promise<RemovalResult> => {
+    setWorking(true);
+    setFailure(null);
+    try {
+      const outcome = await adminVendorsRepository.remove(vendorId);
+      setReloadKey((key) => key + 1);
+      return { outcome };
+    } catch (error) {
+      return { failure: error instanceof RemovalError ? error.code : 'failed' };
+    } finally {
+      setWorking(false);
+    }
+  }, []);
   const assignOwner = useCallback(
     (vendorId: string, email: string) => run(() => adminVendorsRepository.assignOwner(vendorId, email)),
     [run],
@@ -158,5 +189,5 @@ export function useAdminVendors(): AdminVendorsState {
   const counts = useMemo(() => countByStatus(vendors), [vendors]);
 
   return { status, stale, vendors, visible, counts, statusFilter, query, setStatusFilter, setQuery, reload,
-    failure, working, create, createLogin, setVendorStatus, assignOwner };
+    failure, working, create, createLogin, setVendorStatus, editVendor, removeVendor, assignOwner };
 }

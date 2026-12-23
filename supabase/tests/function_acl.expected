@@ -22,6 +22,7 @@ admin_customer_trend(text)|authenticated|EXECUTE
 admin_customers(text,boolean,integer,integer)|authenticated|EXECUTE
 admin_decide_rider(uuid,text,uuid)|authenticated|EXECUTE
 admin_dispatch_gaps(text)|authenticated|EXECUTE
+admin_edit_vendor(uuid,jsonb,text,text)|authenticated|EXECUTE
 admin_held_orders(text,integer)|authenticated|EXECUTE
 admin_ledger_statement(text,uuid,integer,bigint,date,date)|authenticated|EXECUTE
 admin_link_rider(uuid,uuid)|authenticated|EXECUTE
@@ -42,6 +43,7 @@ admin_refusal_cost(text,text)|authenticated|EXECUTE
 admin_refusal_policy()|authenticated|EXECUTE
 admin_refusals_list(date,date,integer,timestamp with time zone)|authenticated|EXECUTE
 admin_reject_vendor_promo(uuid)|authenticated|EXECUTE
+admin_remove_vendor(uuid)|authenticated|EXECUTE
 admin_revenue(text)|authenticated|EXECUTE
 admin_revoke_role_code(uuid)|authenticated|EXECUTE
 admin_rider_economics(text)|authenticated|EXECUTE

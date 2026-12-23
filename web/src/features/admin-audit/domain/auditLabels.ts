@@ -35,6 +35,13 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
   commission_pct: 'admin.audit.key.commission_pct',
   name_changed: 'admin.audit.key.name_changed',
   supports_pickup: 'admin.audit.key.supports_pickup',
+  // 0238: an edit says what the type and the delivery mode were; a removal says
+  // what went with the shop
+  old_type_code: 'admin.audit.key.old_type_code',
+  old_delivery_mode: 'admin.audit.key.old_delivery_mode',
+  branches: 'admin.audit.key.branches',
+  items: 'admin.audit.key.items',
+  logins: 'admin.audit.key.logins',
   requested_at: 'admin.audit.key.requested_at',
   // 0212-0218: a refusal decision, the policy, the override and the waiver
   outcome: 'admin.audit.key.outcome',
