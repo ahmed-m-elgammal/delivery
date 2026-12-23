@@ -32,15 +32,12 @@ export function VendorManage({
   state,
   onClose,
   onEdit,
-  onRemove,
 }: {
   vendor: AdminVendor;
   state: AdminVendorsState;
   onClose: () => void;
   /** Opens the edit sheet: the two names, the type and the delivery mode. */
   onEdit: () => void;
-  /** Opens the removal sheet, where the name has to be typed. */
-  onRemove: () => void;
 }) {
   const { t, locale } = useI18n();
   const [email, setEmail] = useState('');
@@ -171,9 +168,6 @@ export function VendorManage({
         <div className={styles.manageActions}>
           <Button variant="secondary" onClick={onEdit}>
             {t('admin.vendors.edit.action')}
-          </Button>
-          <Button variant="danger" onClick={onRemove}>
-            {t('admin.vendors.remove.action')}
           </Button>
         </div>
 

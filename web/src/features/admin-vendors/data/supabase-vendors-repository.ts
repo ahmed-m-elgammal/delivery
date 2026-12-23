@@ -19,12 +19,8 @@ import {
   type VendorDeliveryMode,
   type VendorEdit,
   type VendorStatus,
+  type VendorTypeOption,
 } from '../domain/vendors.ts';
-import {
-  RemovalError,
-  removalFailureFor,
-  type RemovalOutcome,
-} from '../domain/vendor-removal.ts';
 
 interface VendorRow {
   id: string;
@@ -117,26 +113,23 @@ export function createSupabaseVendorsRepository(client: SupabaseClient): AdminVe
       });
       if (error) fail(error);
     },
-    async remove(vendorId): Promise<RemovalOutcome> {
-      // One call: the shop, then the login the shop was run on. The function
-      // answers which half happened, so the screen can say it.
-      const { data, error } = await client.functions.invoke('remove-vendor', {
-        body: { vendor_id: vendorId },
-      });
-      if (error) {
-        const answer = await loginErrorAnswer(error);
-        const body = answer.body as { error?: unknown };
-        throw new RemovalError(removalFailureFor(String(body.error ?? '')));
-      }
-      const wire = (data ?? {}) as { logins_removed?: unknown; logins_kept?: unknown };
-      return {
-        loginsRemoved: Array.isArray(wire.logins_removed)
-          ? wire.logins_removed.filter((email): email is string => typeof email === 'string')
-          : [],
-        loginsKept: Array.isArray(wire.logins_kept)
-          ? wire.logins_kept.filter((email): email is string => typeof email === 'string')
-          : [],
-      };
+    async types(): Promise<VendorTypeOption[]> {
+      // the table the database validates against, so the picker and the function
+      // agree by construction: a type added to vendor_types is offered here with
+      // no code change, and one retired there stops being offered
+      const { data, error } = await client
+        .from('vendor_types')
+        .select('code,name,sort_order')
+        .eq('is_active', true)
+        .order('sort_order');
+      if (error) fail(error);
+      return ((data ?? []) as { code: string; name?: { ar?: string; en?: string } }[]).map(
+        (row) => ({
+          code: row.code,
+          nameAr: row.name?.ar ?? row.code,
+          nameEn: row.name?.en ?? row.code,
+        }),
+      );
     },
     async assignOwner(vendorId, email) {
       const { error } = await client.rpc('admin_assign_vendor_staff_by_email', {

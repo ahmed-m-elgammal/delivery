@@ -16,12 +16,12 @@ import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import {
   editOf,
-  VENDOR_TYPES,
+  typeLabel,
   validateVendorEdit,
   type AdminVendor,
   type VendorDeliveryMode,
   type VendorEdit,
-  type VendorType,
+  type VendorTypeOption,
 } from '../../domain/vendors';
 import type { AdminVendorsState } from '../useAdminVendors';
 import styles from './vendor-form.module.css';
@@ -35,9 +35,18 @@ export function VendorEditForm({
   state: AdminVendorsState;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [draft, setDraft] = useState<VendorEdit>(() => editOf(vendor));
   const [failure, setFailure] = useState<string | null>(null);
+  // The picker is the database's list. A shop whose type is not in it - retired
+  // since the shop was created - keeps its own code as one more option, so
+  // opening the sheet never silently changes what the shop is.
+  const options: VendorTypeOption[] =
+    state.types.length === 0
+      ? [{ code: vendor.typeCode, nameAr: vendor.typeCode, nameEn: vendor.typeCode }]
+      : state.types.some((type) => type.code === vendor.typeCode)
+        ? state.types
+        : [...state.types, { code: vendor.typeCode, nameAr: vendor.typeCode, nameEn: vendor.typeCode }];
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -47,8 +56,10 @@ export function VendorEditForm({
       return;
     }
     setFailure(null);
-    if (await state.editVendor(vendor.id, draft)) onClose();
-    else setFailure(t(`admin.vendors.failure.${state.failure ?? 'failed'}`));
+    // the failure the call answered with, not the one the screen held before it
+    const refused = await state.editVendor(vendor.id, draft);
+    if (refused === null) onClose();
+    else setFailure(t(`admin.vendors.failure.${refused}`));
   };
 
   return (
@@ -71,11 +82,11 @@ export function VendorEditForm({
           <span>{t('admin.vendors.typeLabel')}</span>
           <select
             value={draft.typeCode}
-            onChange={(event) => setDraft({ ...draft, typeCode: event.target.value as VendorType })}
+            onChange={(event) => setDraft({ ...draft, typeCode: event.target.value })}
           >
-            {VENDOR_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`admin.vendors.type.${type}`)}
+            {options.map((type: VendorTypeOption) => (
+              <option key={type.code} value={type.code}>
+                {typeLabel([type], type.code, locale)}
               </option>
             ))}
           </select>

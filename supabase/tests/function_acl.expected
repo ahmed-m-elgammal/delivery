@@ -43,7 +43,6 @@ admin_refusal_cost(text,text)|authenticated|EXECUTE
 admin_refusal_policy()|authenticated|EXECUTE
 admin_refusals_list(date,date,integer,timestamp with time zone)|authenticated|EXECUTE
 admin_reject_vendor_promo(uuid)|authenticated|EXECUTE
-admin_remove_vendor(uuid)|authenticated|EXECUTE
 admin_revenue(text)|authenticated|EXECUTE
 admin_revoke_role_code(uuid)|authenticated|EXECUTE
 admin_rider_economics(text)|authenticated|EXECUTE

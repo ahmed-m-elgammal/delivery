@@ -2,8 +2,13 @@
 // from migration 0055; every one is admin only.
 import type { GeoPoint } from '../../map/domain/geo.ts';
 import type { AdminBranch } from './branch-location.ts';
-import type { AdminVendor, NewVendor, VendorEdit, VendorStatus } from './vendors';
-import type { RemovalOutcome } from './vendor-removal';
+import type {
+  AdminVendor,
+  NewVendor,
+  VendorEdit,
+  VendorStatus,
+  VendorTypeOption,
+} from './vendors';
 import type { VendorLogin } from './vendor-login';
 
 export interface AdminVendorsRepository {
@@ -17,12 +22,10 @@ export interface AdminVendorsRepository {
    */
   edit(vendorId: string, edit: VendorEdit): Promise<void>;
   /**
-   * Removes a shop that has no order, with its branches, its menu and its owner
-   * link. Refuses - it does not cascade - when the shop has an order, a promo
-   * code or a linked rider. The remove-vendor function removes the login the
-   * shop was run on when that login runs nothing else.
+   * The types the picker offers, read from vendor_types so a type added there
+   * later can be chosen with no code change (0003).
    */
-  remove(vendorId: string): Promise<RemovalOutcome>;
+  types(): Promise<VendorTypeOption[]>;
   /**
    * Link a login, found by its email, as the vendor's owner. The address is the
    * one the login was created with: a login made in the Auth dashboard has no

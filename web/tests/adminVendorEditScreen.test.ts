@@ -1,0 +1,103 @@
+// The edit sheet, rendered with the real dictionaries in both languages: what a
+// reader sees, not what a function returns. The fields, the slug it says is
+// fixed, and the sentences the sheet uses when the database refuses the save.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createElement } from 'react';
+import type { AdminVendorsState } from '../src/features/admin-vendors/presentation/useAdminVendors.ts';
+import type { AdminVendor } from '../src/features/admin-vendors/domain/vendors.ts';
+import './harness/register.mjs';
+
+const { renderScreen } = await import('./harness/render.ts');
+const { VendorEditForm } = await import(
+  '../src/features/admin-vendors/presentation/components/VendorEditForm.tsx'
+);
+
+const STATE: AdminVendorsState = {
+  status: 'ready',
+  stale: false,
+  vendors: [],
+  visible: [],
+  counts: { all: 0, active: 0, draft: 0, suspended: 0 },
+  statusFilter: 'all',
+  query: '',
+  setStatusFilter: () => {},
+  setQuery: () => {},
+  reload: () => {},
+  failure: null,
+  working: false,
+  create: async () => ({ stage: 'vendor', failure: 'failed' }),
+  createLogin: async () => ({ stage: 'login', vendorId: 'v1', failure: 'failed', keptEmail: null }),
+  setVendorStatus: async () => {},
+  editVendor: async () => null,
+  types: [
+    { code: 'restaurant', nameAr: 'مطعم', nameEn: 'Restaurant' },
+    { code: 'supermarket', nameAr: 'سوبر ماركت', nameEn: 'Supermarket' },
+  ],
+  assignOwner: async () => false,
+};
+
+const VENDOR: AdminVendor = {
+  id: 'v1',
+  slug: 'el-nour',
+  nameAr: 'سوبر ماركت النور',
+  nameEn: 'El Nour Supermarket',
+  typeCode: 'supermarket',
+  status: 'active',
+  deliveryMode: 'platform_riders',
+  isBusy: false,
+  branchCount: 1,
+  staffCount: 1,
+  ordersToday: 0,
+  ordersTodayCancelled: 0,
+};
+
+const render = (locale: 'en' | 'ar', vendor: AdminVendor = VENDOR, state = STATE) =>
+  renderScreen(
+    createElement(VendorEditForm, { vendor, state, onClose: () => {} }),
+    locale,
+  );
+
+test('the edit sheet shows the four fields, in English', () => {
+  const text = render('en');
+  assert.match(text, /Name in Arabic/);
+  assert.match(text, /Name in English/);
+  assert.match(text, /Type/);
+  assert.match(text, /Delivery/);
+  assert.match(text, /Save the changes/);
+  assert.match(text, /Cancel/);
+});
+
+test('the edit sheet says the short name is fixed, and shows it', () => {
+  const en = render('en');
+  assert.match(en, /el-nour/);
+  assert.match(en, /The short name is fixed/);
+  const ar = render('ar');
+  assert.match(ar, /el-nour/);
+  assert.match(ar, /الاسم القصير ثابت/);
+});
+
+test('the edit sheet shows the type names the database holds, not codes', () => {
+  const en = render('en');
+  assert.match(en, /Supermarket/);
+  assert.doesNotMatch(en, /platform_riders/);
+  const ar = render('ar');
+  assert.match(ar, /سوبر ماركت/);
+});
+
+test('the edit sheet reads in Arabic, with its own buttons', () => {
+  const text = render('ar');
+  assert.match(text, /الاسم بالعربي/);
+  assert.match(text, /الاسم بالإنجليزي/);
+  assert.match(text, /النوع/);
+  assert.match(text, /التوصيل/);
+  assert.match(text, /احفظ التعديل/);
+  assert.match(text, /إلغاء/);
+});
+
+test('a shop whose type the picker does not list keeps its own type as a choice', () => {
+  // a type retired since the shop was created: opening the sheet must not
+  // silently change what the shop is
+  const text = render('en', { ...VENDOR, typeCode: 'pharmacy_like' });
+  assert.match(text, /pharmacy_like/);
+});

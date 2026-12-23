@@ -86,7 +86,16 @@ const DECLARED_DIFFS: Record<string, string[]> = {
   role_code_revoked: [],
   // 0238: an edit builds its diff into a variable first, because the same object
   // is tested for being empty before it is written
-  admin_edit_vendor: ['type_code', 'old_type_code', 'delivery_mode', 'old_delivery_mode', 'name_changed'],
+  admin_edit_vendor: [
+    'type_code',
+    'old_type_code',
+    'delivery_mode',
+    'old_delivery_mode',
+    'name_ar',
+    'old_name_ar',
+    'name_en',
+    'old_name_en',
+  ],
 };
 
 interface AuditWrite {

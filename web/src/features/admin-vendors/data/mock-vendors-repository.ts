@@ -77,15 +77,15 @@ export const adminVendorsRepository: AdminVendorsRepository = {
     }
     return Promise.resolve();
   },
-  // The demo list has no orders, so every shop in it can be removed. The branch
-  // rows go with it, the same way the database takes them.
-  remove: (vendorId) => {
-    const at = VENDORS.findIndex((vendor) => vendor.id === vendorId);
-    if (at >= 0) VENDORS.splice(at, 1);
-    delete BRANCHES[vendorId];
-    // a demo build has no login to delete, so nothing is reported as removed
-    return Promise.resolve({ loginsRemoved: [], loginsKept: [] });
-  },
+  // The types a real build reads from vendor_types, with the names that table
+  // holds (0003).
+  types: () =>
+    Promise.resolve([
+      { code: 'restaurant', nameAr: 'مطعم', nameEn: 'Restaurant' },
+      { code: 'market', nameAr: 'ماركت', nameEn: 'Market' },
+      { code: 'supermarket', nameAr: 'سوبر ماركت', nameEn: 'Supermarket' },
+      { code: 'store', nameAr: 'محل', nameEn: 'Store' },
+    ]),
   assignOwner: () => Promise.resolve(),
   // A demo build has no function to call: the login it reports is the address
   // the form showed, so the panel after the action can still be read.

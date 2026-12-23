@@ -30,7 +30,6 @@ import type { AdminVendorsState } from '../useAdminVendors';
 import { VendorCreateForm } from './VendorCreateForm';
 import { VendorEditForm } from './VendorEditForm';
 import { VendorManage } from './VendorManage';
-import { VendorRemoveSheet } from './VendorRemoveSheet';
 import formStyles from './vendor-form.module.css';
 import styles from './vendors.module.css';
 
@@ -53,13 +52,10 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   // on every reload, and the sheet must follow the fresh one
   const [manageId, setManageId] = useState<string | null>(null);
   const managing = manageId === null ? null : (state.vendors.find((row) => row.id === manageId) ?? null);
-  // The edit sheet and the removal sheet are their own sheets, opened from the
-  // row or from Manage: each one is a single job, and neither is a mode of the
-  // other.
+  // The edit sheet is its own sheet, opened from the row or from Manage: it is a
+  // single job, and not a mode of the manage sheet.
   const [editId, setEditId] = useState<string | null>(null);
   const editing = editId === null ? null : (state.vendors.find((row) => row.id === editId) ?? null);
-  const [removeId, setRemoveId] = useState<string | null>(null);
-  const removing = removeId === null ? null : (state.vendors.find((row) => row.id === removeId) ?? null);
 
   /** Closing the sheet puts the cursor back on the button that opened it. */
   const closePanel = () => {
@@ -278,10 +274,6 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
             setEditId(managing.id);
             setManageId(null);
           }}
-          onRemove={() => {
-            setRemoveId(managing.id);
-            setManageId(null);
-          }}
         />
       ) : null}
 
@@ -291,9 +283,6 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
         </Sheet>
       ) : null}
 
-      {removing ? (
-        <VendorRemoveSheet vendor={removing} state={state} onClose={() => setRemoveId(null)} />
-      ) : null}
     </div>
   );
 }
