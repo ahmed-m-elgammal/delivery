@@ -567,6 +567,7 @@ jobs:
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=ADDRESS_AUTOFILL=false \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+            --dart-define=APP_VERSION="$V" \
             --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
             | tee ios-patch-out.txt
 
