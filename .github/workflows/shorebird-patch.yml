@@ -300,6 +300,7 @@ jobs:
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
             --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
+            --dart-define=APP_VERSION="$V" \
             $EXTRA \
             | tee patch-out.txt
 
