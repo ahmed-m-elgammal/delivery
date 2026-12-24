@@ -610,3 +610,200 @@
   width: var(--hairline);
   height: var(--hairline);
 }
+
+/* ---- the grid: one column per catalog, the items of that catalog as its rows.
+   The vendor asked for this on 24 Dec 2026: items in rows, catalogs as columns,
+   add item and add column at the end of the columns, and a click on a column
+   opens it alone. Nothing here is new data: a column is a category the shop
+   already has, and a row is an item that already belongs to it. ---- */
+.grid {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  overflow-x: auto;
+  padding-block-end: var(--space-md);
+  scroll-snap-type: x proximity;
+  /* The track scrolls inside itself and nowhere else. Without this the columns
+     widened the page in Arabic: the document grew to the track's full width and
+     a phone opened scrolled to the empty end, a blank screen with the menu off
+     to the side. Paint containment keeps the overflow in the scrollport. */
+  contain: paint;
+  /* and the track may shrink below its content: a flex or grid parent with the
+     default min-width auto would otherwise grow to the track's full width */
+  min-inline-size: 0;
+}
+
+.column {
+  flex: 0 0 var(--menu-grid-column-width);
+  inline-size: var(--menu-grid-column-width);
+  scroll-snap-align: start;
+}
+
+/* a column the shop added that no catalog stands behind yet */
+.columnWaiting {
+  border-style: dashed;
+}
+
+.columnHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  flex-wrap: wrap;
+}
+
+/* the column's name is the way into it: the whole head is one button */
+.columnOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-block-size: var(--tap-target);
+  min-inline-size: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.columnOpenName {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  max-inline-size: 100%;
+}
+
+.columnCount {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  margin-inline-start: auto;
+}
+
+.columnRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* one row band per item, so the items of two columns line up as rows */
+.columnRows > * {
+  min-block-size: var(--menu-grid-row-min-height);
+}
+
+.columnAdd {
+  justify-content: center;
+}
+
+/* the two buttons at the end of the columns */
+.gridEnd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  flex: 0 0 auto;
+  padding-block-start: var(--space-2xs);
+}
+
+/* one catalog opened on its own, full width */
+.column.focused {
+  flex: 1 1 100%;
+  inline-size: 100%;
+  scroll-snap-align: none;
+}
+
+.focusedBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+/* a new item queued for approval, shown in the column it will land in */
+.rowWaiting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  border: var(--hairline) dashed var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm);
+  color: var(--color-text-secondary);
+}
+
+.rowWaitingBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.rowWaitingName {
+  font-size: var(--text-body-lg);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.rowWaitingMeta {
+  font-size: var(--text-caption);
+}
+
+/* the add-item and add-column forms, inside the board's sheet */
+.formGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.formRow {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.formField {
+  flex: 1 1 var(--form-max-width);
+  min-inline-size: 0;
+}
+
+.selectField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.select {
+  min-block-size: var(--tap-target);
+  padding-inline: var(--space-sm);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-body);
+  font-family: inherit;
+  max-inline-size: 100%;
+}
+
+.formHint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.formActions {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 719px) {
+  /* one column fills a phone, with the next one peeking: the grid still
+     scrolls sideways, and a row stays wide enough to read and to tap */
+  .column {
+    flex-basis: var(--menu-grid-column-width-phone);
+    inline-size: var(--menu-grid-column-width-phone);
+  }
+}

@@ -7,7 +7,7 @@ import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
 import { useI18n } from '@/i18n';
 import { hasSizes, itemName, variantLabel } from '@/features/menu/domain/menu';
-import type { SheetState } from '../useMenuBoard';
+import type { SheetState } from '../useBoardEditing';
 import type { SheetDraft } from '../../domain/itemSheet';
 import { ItemPhotoField } from './ItemPhotoField';
 import { OptionsSection } from './OptionsSection';

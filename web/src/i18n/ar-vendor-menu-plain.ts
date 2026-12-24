@@ -2,6 +2,7 @@
 export const arVendorMenuPlain: Record<string, string> = {
   'vendor.plain.menu.summaryTitle': 'منيوك دلوقتي',
   'vendor.plain.menu.lead': 'في الصفحة دي: {shown}، منهم {soldOut} خلصان.',
+  'vendor.plain.menu.leadCount': 'في الصفحة دي: {shown}.',
   'vendor.plain.menu.leadAllOn': 'في الصفحة دي: {shown}، ومفيش حاجة خلصانة.',
   'vendor.plain.menu.leadEmpty': 'مفيش حاجة في الصفحة دي مطابقة للي بتدور عليه.',
   'vendor.plain.menu.means':

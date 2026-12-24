@@ -1,350 +1,258 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { MenuError, menuRepository } from '@/features/menu/data';
+import { useCallback, useMemo, useState } from 'react';
+import { menuImportRepository } from '@/features/menu-import/data';
+import {
+  ImportWriteError,
+  type ImportWriteFailure,
+} from '@/features/menu-import/data/menu-import-repository';
 import { parsePricePiasters } from '@/features/menu-import/domain/importRows';
-import { foldMenuText, type ItemEdit, type MenuCategory, type MenuItem } from '@/features/menu/domain/menu';
-import { layoutMenuBoard, type MenuBoardLayout } from '../domain/board';
-import { draftFor, sheetEdit, type SheetDraft, type SheetProblem } from '../domain/itemSheet';
-import { useBoardDrag, type DragState, type DropDecision } from './useBoardDrag';
-import { useBulkPrices } from './useBulkPrices';
+import { foldMenuText, type MenuCategory } from '@/features/menu/domain/menu';
+import { columnByKey, columnExists, planGrid, type MenuGrid } from '../domain/grid';
+import { withDraftColumn, type DraftColumn, type DraftProblem } from '../domain/draftColumns';
+import {
+  checkNewItem,
+  emptyNewItem,
+  sectionName,
+  type NewItemForm,
+  type NewItemProblem,
+} from '../domain/newItem';
+import { useBoardData, type BoardStatus } from './useBoardData';
+import { useBoardEditing, type BoardEditing } from './useBoardEditing';
 
-/** The server caps one read at 50 rows; a section that has more offers "show more". */
-export const BOARD_SECTION_LIMIT = 50;
-export type BoardStatus = 'loading' | 'ready' | 'error';
+/** What the last add came to, said back to the vendor. Names stay unlocalized so the screen reads them in its language. */
+export type AddNotice =
+  | { kind: 'itemQueued'; nameAr: string; nameEn: string; columnAr: string; columnEn: string; alreadyThere: number }
+  | { kind: 'columnAdded'; nameAr: string; nameEn: string }
+  | { kind: 'failed'; code: ImportWriteFailure };
 
-export type BoardOutcome =
-  | { kind: 'nothing' }
-  | { kind: 'queuedMove'; item: MenuItem; to: MenuCategory }
-  | { kind: 'queuedChange'; item: MenuItem }
-  | { kind: 'failed'; item: MenuItem; from: MenuCategory | null }
-  | { kind: 'notAllowed' }
-  | { kind: 'alreadyPending' }
-  | { kind: 'queuedPrices'; count: number; failed: boolean };
-
-export interface SheetState {
-  item: MenuItem;
-  draft: SheetDraft;
-  problem: SheetProblem | null;
+export interface AddItemState {
+  open: boolean;
+  /** The column the form is pointed at, so a click on a column's own button needs no second choice. */
+  columnKey: string | null;
 }
 
-export type { DragState };
-export interface MoveDialogState {
-  item: MenuItem;
-  choice: string | null;
-}
-
-export interface BoardConfirm {
-  /** What the confirmation is about to send, so the sheet can name both ends. */
-  decision: { kind: 'move'; item: MenuItem; to: MenuCategory } | { kind: 'archive'; item: MenuItem };
-}
-
-export interface MenuBoardState {
+export interface MenuBoardState extends BoardEditing {
   status: BoardStatus;
-  layout: MenuBoardLayout;
+  grid: MenuGrid;
   categories: MenuCategory[];
   query: string;
-  drag: DragState | null;
-  confirm: BoardConfirm | null;
-  sheet: SheetState | null;
-  moveDialog: MoveDialogState | null;
-  outcome: BoardOutcome | null;
-  busy: boolean;
-  /** Open bulk price list, or null when it is closed. */
-  priceDrafts: Record<string, string> | null;
-  priceProblem: 'badPrice' | 'noChange' | null;
-  /** How many prices in the open list actually changed. */
-  priceCount: number;
-  /** Items a section has beyond the rows already read, by section id. */
-  more: Record<string, number>;
+  /** The column opened on its own, by key, or null while the whole grid is shown. */
+  focused: string | null;
+  addItem: AddItemState;
+  newItem: NewItemForm;
+  newItemProblem: NewItemProblem | null;
+  addBusy: boolean;
+  addColumnOpen: boolean;
+  newColumn: { nameAr: string; nameEn: string };
+  newColumnProblem: DraftProblem | null;
+  addNotice: AddNotice | null;
   setQuery: (value: string) => void;
   reload: () => void;
-  startPress: (item: MenuItem, event: React.PointerEvent) => void;
-  pressMove: (event: React.PointerEvent) => void;
-  pressEnd: (event: React.PointerEvent) => void;
-  cancelDrag: () => void;
-  askMove: (item: MenuItem, to: MenuCategory) => void;
-  askArchive: (item: MenuItem) => void;
-  confirmSend: () => void;
-  dismissConfirm: () => void;
-  openSheet: (item: MenuItem) => void;
-  closeSheet: () => void;
-  editSheet: (change: (draft: SheetDraft) => SheetDraft) => void;
-  submitSheet: () => void;
-  openMoveDialog: (item: MenuItem) => void;
-  chooseMove: (categoryId: string) => void;
-  closeMoveDialog: () => void;
-  showMore: (categoryId: string) => void;
-  dismissOutcome: () => void;
-  openPrices: () => void;
-  closePrices: () => void;
-  setPrice: (itemId: string, text: string) => void;
-  sendPrices: () => void;
+  focusColumn: (key: string) => void;
+  showGrid: () => void;
+  openAddItem: (columnKey: string | null) => void;
+  closeAddItem: () => void;
+  editNewItem: (change: (form: NewItemForm) => NewItemForm) => void;
+  chooseItemColumn: (columnKey: string) => void;
+  submitNewItem: () => void;
+  openAddColumn: () => void;
+  closeAddColumn: () => void;
+  editNewColumn: (change: (form: { nameAr: string; nameEn: string }) => { nameAr: string; nameEn: string }) => void;
+  submitNewColumn: () => void;
+  dismissAddNotice: () => void;
+  showMore: (columnKey: string) => void;
 }
 
-const emptyLayout: MenuBoardLayout = { columns: [], loose: [] };
+const NO_COLUMN = { nameAr: '', nameEn: '' };
 
 /**
- * The menu board's state: every section read on its own so a section knows how
- * many items it has, the press that becomes a drag, the confirmation, and the
- * one insert that follows it. Nothing here writes a live row: a move, a rename
- * and a removal are all pending item_edits rows that an admin approves.
+ * The grid's state: the reads, the editing the board already did, and the two
+ * things this screen adds - a column opened on its own, and the add-item and
+ * add-column forms. Both adds queue for admin approval; neither writes a live
+ * row, and a column that has no catalog yet lives in this browser until the
+ * first item queued in it is approved.
  */
 export function useMenuBoard(vendorId: string | null): MenuBoardState {
-  const [status, setStatus] = useState<BoardStatus>('loading');
-  const [categories, setCategories] = useState<MenuCategory[]>([]);
-  const [items, setItems] = useState<MenuItem[]>([]);
-  const [more, setMore] = useState<Record<string, number>>({});
+  const data = useBoardData(vendorId);
   const [query, setQuery] = useState('');
-  const [confirm, setConfirm] = useState<BoardConfirm | null>(null);
-  const [sheet, setSheet] = useState<SheetState | null>(null);
-  const [moveDialog, setMoveDialog] = useState<MoveDialogState | null>(null);
-  const [outcome, setOutcome] = useState<BoardOutcome | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
+  const [focused, setFocused] = useState<string | null>(null);
+  const [addItem, setAddItem] = useState<AddItemState>({ open: false, columnKey: null });
+  const [newItem, setNewItem] = useState<NewItemForm>(emptyNewItem);
+  const [newItemProblem, setNewItemProblem] = useState<NewItemProblem | null>(null);
+  const [addBusy, setAddBusy] = useState(false);
+  const [addColumnOpen, setAddColumnOpen] = useState(false);
+  const [newColumn, setNewColumn] = useState(NO_COLUMN);
+  const [newColumnProblem, setNewColumnProblem] = useState<DraftProblem | null>(null);
+  const [addNotice, setAddNotice] = useState<AddNotice | null>(null);
 
-  const load = useCallback(async () => {
-    if (!vendorId) return;
-    setStatus('loading');
-    try {
-      const sections = await menuRepository.categories(vendorId);
-      const [all, ...perSection] = await Promise.all([
-        menuRepository.page({ vendorId, categoryId: null, query: '', cursor: null, limit: BOARD_SECTION_LIMIT }),
-        ...sections.map((category) =>
-          menuRepository.page({
-            vendorId,
-            categoryId: category.id,
-            query: '',
-            cursor: null,
-            limit: BOARD_SECTION_LIMIT,
-          }),
-        ),
-      ]);
-      const byId = new Map<string, MenuItem>();
-      for (const item of [...all.items, ...perSection.flatMap((page) => page.items)]) byId.set(item.id, item);
-      setCategories(sections);
-      setItems([...byId.values()]);
-      setMore(
-        Object.fromEntries(
-          sections.map((category, index) => [
-            category.id,
-            Math.max(0, (perSection[index]?.total ?? 0) - (perSection[index]?.items.length ?? 0)),
-          ]),
-        ),
-      );
-      setStatus('ready');
-    } catch {
-      setStatus('error');
-    }
-  }, [vendorId]);
+  const editing = useBoardEditing({
+    vendorId,
+    categories: data.categories,
+    items: data.items,
+    reload: data.reload,
+    blocked: query.trim() !== '',
+  });
 
-  useEffect(() => {
-    void load();
-  }, [load, reloadKey]);
-
-  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
-
-  const layout = useMemo(() => {
+  const grid = useMemo(() => {
     // folded the way the database folds it, so a bare alef finds أ
     const word = foldMenuText(query);
     const shown =
       word === ''
-        ? items
-        : items.filter(
+        ? data.items
+        : data.items.filter(
             (item) => foldMenuText(item.nameAr).includes(word) || foldMenuText(item.nameEn).includes(word),
           );
-    return layoutMenuBoard(categories, shown);
-  }, [categories, items, query]);
+    return planGrid({
+      categories: data.categories,
+      items: shown,
+      pending: data.pending,
+      drafts: data.drafts,
+      more: data.more,
+    });
+  }, [data.categories, data.items, data.pending, data.drafts, data.more, query]);
 
-  // --- the press that becomes a drag -------------------------------------
-  const handleDecision = useCallback((decision: DropDecision) => {
-    if (decision.kind === 'move') setConfirm({ decision: { kind: 'move', item: decision.item, to: decision.to } });
-    else if (decision.kind === 'alreadyPending') setOutcome({ kind: 'alreadyPending' });
-    else setOutcome({ kind: 'nothing' });
+  const focusColumn = useCallback((key: string) => {
+    setFocused(key);
+    setAddNotice(null);
   }, []);
 
-  const { drag, startPress, pressMove, pressEnd, cancelDrag } = useBoardDrag({
-    categories,
-    blocked: query.trim() !== '',
-    onPickUp: () => setOutcome(null),
-    onTap: () => setOutcome(null),
-    onDecision: handleDecision,
-  });
+  const showGrid = useCallback(() => setFocused(null), []);
 
-  // --- the one insert ----------------------------------------------------
-  const submit = useCallback(
-    (edit: ItemEdit, item: MenuItem, to?: MenuCategory) => {
-      if (!vendorId || busy) return;
-      const from = categories.find((category) => category.id === item.categoryId) ?? null;
-      setBusy(true);
-      void (async () => {
-        try {
-          await menuRepository.submitItemEdit(vendorId, edit);
-          setOutcome(to ? { kind: 'queuedMove', item, to } : { kind: 'queuedChange', item });
-        } catch (error) {
-          const code = error instanceof MenuError ? error.code : 'failed';
-          setOutcome(
-            code === 'alreadyPending'
-              ? { kind: 'alreadyPending' }
-              : code === 'notAllowed'
-                ? { kind: 'notAllowed' }
-                : { kind: 'failed', item, from },
-          );
-        }
-        setBusy(false);
-        await load();
-      })();
+  const openAddItem = useCallback(
+    (columnKey: string | null) => {
+      setNewItem(emptyNewItem);
+      setNewItemProblem(null);
+      setAddNotice(null);
+      setAddItem({ open: true, columnKey: columnKey ?? grid.columns[0]?.key ?? null });
     },
-    [busy, categories, load, vendorId],
+    [grid.columns],
   );
 
-  const askMove = useCallback((item: MenuItem, to: MenuCategory) => {
-    setMoveDialog(null);
-    setConfirm({ decision: { kind: 'move', item, to } });
+  const closeAddItem = useCallback(() => setAddItem({ open: false, columnKey: null }), []);
+
+  const editNewItem = useCallback((change: (form: NewItemForm) => NewItemForm) => {
+    setNewItem((current) => change(current));
+    setNewItemProblem(null);
   }, []);
 
-  const askArchive = useCallback((item: MenuItem) => {
-    setSheet(null);
-    setMoveDialog(null);
-    setConfirm({ decision: { kind: 'archive', item } });
+  const chooseItemColumn = useCallback((columnKey: string) => {
+    setAddItem((current) => ({ ...current, columnKey }));
   }, []);
 
-  const confirmSend = useCallback(() => {
-    const current = confirm;
-    if (!current) return;
-    if (current.decision.kind === 'move') {
-      const { item, to } = current.decision;
-      submit({ kind: 'move', itemId: item.id, categoryId: to.id }, item, to);
-    } else {
-      submit({ kind: 'archive', itemId: current.decision.item.id }, current.decision.item);
-    }
-    setConfirm(null);
-  }, [confirm, submit]);
-
-  // --- the bulk price path -----------------------------------------------
-  const {
-    priceDrafts,
-    priceProblem,
-    priceCount,
-    openPrices,
-    closePrices,
-    setPrice,
-    sendPrices,
-  } = useBulkPrices({
-    vendorId,
-    items,
-    busy,
-    setBusy,
-    onOpen: () => setOutcome(null),
-    onDone: async (count, failed) => {
-      setOutcome({ kind: 'queuedPrices', count, failed });
-      await load();
-    },
-  });
-
-  const openSheet = useCallback((item: MenuItem) => {
-    setOutcome(null);
-    setSheet({ item, draft: draftFor(item), problem: null });
-  }, []);
-
-  const closeSheet = useCallback(() => setSheet(null), []);
-
-
-  const editSheet = useCallback((change: (draft: SheetDraft) => SheetDraft) => {
-    setSheet((current) => (current ? { ...current, draft: change(current.draft), problem: null } : current));
-  }, []);
-
-  const submitSheet = useCallback(() => {
-    const current = sheet;
-    if (!current) return;
-    const result = sheetEdit(current.item, current.draft, parsePricePiasters);
-    if (!result.edit) {
-      setSheet({ ...current, problem: result.problem });
+  const submitNewItem = useCallback(() => {
+    if (!vendorId || addBusy) return;
+    const column = columnByKey(grid, addItem.columnKey);
+    if (!column) return;
+    const check = checkNewItem(newItem, sectionName(column.nameAr, column.nameEn), parsePricePiasters);
+    if (!check.ok) {
+      setNewItemProblem(check.problem);
       return;
     }
-    submit(result.edit, current.item);
-    setSheet(null);
-  }, [sheet, submit]);
+    setAddBusy(true);
+    menuImportRepository
+      .submit([check.product])
+      .then((result) => {
+        setAddNotice({
+          kind: 'itemQueued',
+          nameAr: newItem.nameAr,
+          nameEn: newItem.nameEn,
+          columnAr: column.nameAr,
+          columnEn: column.nameEn,
+          alreadyThere: result.alreadyThere,
+        });
+        setAddItem({ open: false, columnKey: null });
+        setNewItem(emptyNewItem);
+        data.reload();
+      })
+      .catch((error) => {
+        setAddNotice({ kind: 'failed', code: error instanceof ImportWriteError ? error.code : 'failed' });
+      })
+      .finally(() => setAddBusy(false));
+  }, [addBusy, addItem.columnKey, data, grid, newItem, vendorId]);
 
-  const openMoveDialog = useCallback((item: MenuItem) => {
-    setSheet(null);
-    setMoveDialog({ item, choice: null });
+  const openAddColumn = useCallback(() => {
+    setNewColumn(NO_COLUMN);
+    setNewColumnProblem(null);
+    setAddNotice(null);
+    setAddColumnOpen(true);
   }, []);
 
-  const chooseMove = useCallback((categoryId: string) => {
-    setMoveDialog((current) => (current ? { ...current, choice: categoryId } : current));
-  }, []);
+  const closeAddColumn = useCallback(() => setAddColumnOpen(false), []);
 
-  const closeMoveDialog = useCallback(() => setMoveDialog(null), []);
-
-  const showMore = useCallback(
-    async (categoryId: string) => {
-      if (!vendorId) return;
-      const section = layout.columns.find((column) => column.category.id === categoryId);
-      const last = section?.items[section.items.length - 1];
-      try {
-        const page = await menuRepository.page({
-          vendorId,
-          categoryId,
-          query: '',
-          cursor: last ? { sort: last.sortOrder, id: last.id } : null,
-          limit: BOARD_SECTION_LIMIT,
-        });
-        setItems((current) => {
-          const byId = new Map(current.map((item) => [item.id, item]));
-          for (const item of page.items) byId.set(item.id, item);
-          return [...byId.values()];
-        });
-        setMore((current) => ({
-          ...current,
-          [categoryId]: Math.max(0, page.total - ((section?.items.length ?? 0) + page.items.length)),
-        }));
-      } catch {
-        setStatus('error');
-      }
+  const editNewColumn = useCallback(
+    (change: (form: { nameAr: string; nameEn: string }) => { nameAr: string; nameEn: string }) => {
+      setNewColumn((current) => change(current));
+      setNewColumnProblem(null);
     },
-    [layout.columns, vendorId],
+    [],
   );
 
-  const dismissOutcome = useCallback(() => setOutcome(null), []);
+  const submitNewColumn = useCallback(() => {
+    if (newColumn.nameAr.trim() === '' && newColumn.nameEn.trim() === '') {
+      setNewColumnProblem('nameMissing');
+      return;
+    }
+    // a live catalog or a queued column already carries this name: accepting it
+    // would open a column the grid then folds away, so it is refused here
+    if (columnExists(grid.columns, newColumn.nameAr, newColumn.nameEn)) {
+      setNewColumnProblem('duplicate');
+      return;
+    }
+    const result = withDraftColumn(data.drafts, newColumn.nameAr, newColumn.nameEn);
+    if (result.problem !== null || result.added === null) {
+      setNewColumnProblem(result.problem);
+      return;
+    }
+    data.addDraft(result.added);
+    setAddColumnOpen(false);
+    setNewColumn(NO_COLUMN);
+    // the new column opens on its own, so the vendor can add its first item
+    setFocused(result.added.key);
+    setAddNotice({ kind: 'columnAdded', nameAr: result.added.nameAr, nameEn: result.added.nameEn });
+  }, [data, grid.columns, newColumn]);
+
+  const dismissAddNotice = useCallback(() => setAddNotice(null), []);
+
+  const showMore = useCallback(
+    (columnKey: string) => {
+      const column = columnByKey(grid, columnKey);
+      if (column?.categoryId) void data.showMore(column.categoryId);
+    },
+    [data, grid],
+  );
 
   return {
-    status,
-    layout: status === 'ready' ? layout : emptyLayout,
-    categories,
+    ...editing,
+    status: data.status,
+    grid,
+    categories: data.categories,
     query,
-    drag,
-    confirm,
-    sheet,
-    moveDialog,
-    outcome,
-    busy,
-    priceDrafts,
-    priceProblem,
-    priceCount,
-    more,
+    focused,
+    addItem,
+    newItem,
+    newItemProblem,
+    addBusy,
+    addColumnOpen,
+    newColumn,
+    newColumnProblem,
+    addNotice,
     setQuery,
-    reload,
-    startPress,
-    pressMove,
-    pressEnd,
-    cancelDrag,
-    askMove,
-    askArchive,
-    confirmSend,
-    dismissConfirm: () => setConfirm(null),
-    openSheet,
-    closeSheet,
-    editSheet,
-    submitSheet,
-    openMoveDialog,
-    chooseMove,
-    closeMoveDialog,
+    reload: data.reload,
+    focusColumn,
+    showGrid,
+    openAddItem,
+    closeAddItem,
+    editNewItem,
+    chooseItemColumn,
+    submitNewItem,
+    openAddColumn,
+    closeAddColumn,
+    editNewColumn,
+    submitNewColumn,
+    dismissAddNotice,
     showMore,
-    dismissOutcome,
-    openPrices,
-    closePrices,
-    setPrice,
-    sendPrices,
   };
 }
+
+export type { DraftColumn };

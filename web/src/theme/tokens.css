@@ -49,6 +49,12 @@
   --alert-copy-min-width: 320px;
   --order-card-min-width: 440px;
   --board-column-min-width: 200px;
+  /* the vendor menu grid: one column per catalog. A column keeps the same
+     width on every shop, so two catalogs do not stretch and twenty scroll
+     sideways. On a phone one column fills the screen with the next peeking. */
+  --menu-grid-column-width: 280px;
+  --menu-grid-column-width-phone: 84vw;
+  --menu-grid-row-min-height: 64px;
   /* charts (dashboard only) */
   --chart-height: 180px;
   --chart-height-main: 320px;

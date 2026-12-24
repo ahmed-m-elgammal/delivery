@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { LinkButton } from '@/components/ui/LinkButton';
 import { useFocusReturn } from '@/components/ui/use-focus-return';
 import { IconMore } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
@@ -12,11 +11,11 @@ import { menuActions } from '../../domain/menu-actions';
 import styles from './menu.module.css';
 
 /**
- * The menu screen's actions: the price edit stands alone as the one primary,
- * and the two imports sit behind a menu, because a vendor edits prices mid
- * shift and imports a spreadsheet once.
+ * The menu screen's actions: the price list opens over the grid as the one
+ * primary, and the two imports sit behind a menu, because a vendor edits prices
+ * mid shift and imports a spreadsheet once.
  */
-export function MenuActionsBar() {
+export function MenuActionsBar({ onPrices }: { onPrices: () => void }) {
   const { t } = useI18n();
   const actions = menuActions({ photoImport: menuPhotoImport });
   const [open, setOpen] = useState(false);
@@ -43,9 +42,9 @@ export function MenuActionsBar() {
 
   return (
     <div className={styles.actions}>
-      <LinkButton variant="primary" href={actions.primary.href}>
-        {t(actions.primary.key)}
-      </LinkButton>
+      <Button variant="primary" onClick={onPrices}>
+        {t('menuBoard.openPrices')}
+      </Button>
       <div className={styles.actionMenuRoot} ref={root}>
         <Button
           variant="secondary"

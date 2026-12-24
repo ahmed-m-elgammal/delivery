@@ -136,6 +136,10 @@ export function createFixtureMenuRepository(): MenuRepository {
     async itemOptions(itemId) {
       return options[itemId] ?? [];
     },
+    async pendingNewItems() {
+      // the demo writes nothing, so nothing is ever waiting for an approval
+      return [];
+    },
     async optionsEditState(itemId) {
       return items.some((item) => item.id === itemId && item.pendingEdit) ? 'pending' : 'none';
     },
