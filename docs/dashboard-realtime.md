@@ -56,8 +56,11 @@ session before it renders anything.
 ## Not built yet
 
 - The push notification channel next to the sound alert (tasks.md 4.10). The
-  chime and the card's deadline are the vendor's only signal that an order is
-  waiting; nothing reaches the tablet when the tab is closed.
+  chime and the card's deadline are still the vendor's only signal while the tab
+  is closed: the dashboard's own notification list (0280) survives a refresh and
+  says what came in while nobody was at the screen, but nothing wakes a browser
+  that is shut. That is the SMS half of Ali's 21 Dec design, waiting on real
+  branch phone numbers.
 - Optimistic updates, as in rule 5 above: every action waits for the server.
 - A branch switcher: every vendor screen reads the store's oldest active
   branch. A login that covers more than one store can switch store, and that

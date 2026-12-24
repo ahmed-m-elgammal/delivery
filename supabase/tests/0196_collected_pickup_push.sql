@@ -50,14 +50,17 @@ select t_assert((select derived_status from orders
 select t_assert(exists (select 1 from notifications
                          where order_id = 'fe193000-0000-4000-8000-000000000001'
                            and status_code = 'collected'
-                           and text_key = 'status.collected'),
+                           and text_key = 'status.collected'
+                           and type <> 'vendor_new_order'),
   'a collected pickup is pushed as collected, with the pickup step''s own key');
 select t_assert(not exists (select 1 from notifications
                              where order_id = 'fe193000-0000-4000-8000-000000000001'
-                               and status_code = 'delivered'),
+                               and status_code = 'delivered'
+                               and type <> 'vendor_new_order'),
   'and nothing says delivered');
 select t_assert((select count(*) from notifications
-                  where order_id = 'fe193000-0000-4000-8000-000000000001') = 1,
+                  where order_id = 'fe193000-0000-4000-8000-000000000001'
+                  and type <> 'vendor_new_order') = 1,
   'one push for the one write that finished the order');
 
 -- two bags, one cancelled by the shop and one collected: the order still reads
@@ -82,7 +85,8 @@ select t_assert((select derived_status from orders
   'a bag collected beside a bag cancelled still reads delivered at the order level');
 select t_assert(exists (select 1 from notifications
                          where order_id = 'fe193000-0000-4000-8000-000000000002'
-                           and status_code = 'collected'),
+                           and status_code = 'collected'
+                           and type <> 'vendor_new_order'),
   'and the words say collected, not cancelled and not delivered');
 
 -- the switch is still the switch: a collected step Ali turns off stays silent
@@ -98,7 +102,8 @@ insert into order_events (order_id, part_id, status_code, actor_role) values
   ('fe193000-0000-4000-8000-000000000003', 'fe194000-0000-4000-8000-000000000004',
    'collected', 'vendor_staff');
 select t_assert(not exists (select 1 from notifications
-                             where order_id = 'fe193000-0000-4000-8000-000000000003'),
+                             where order_id = 'fe193000-0000-4000-8000-000000000003'
+                             and type <> 'vendor_new_order'),
   'a step switched off in status_steps writes nothing');
 
 rollback;

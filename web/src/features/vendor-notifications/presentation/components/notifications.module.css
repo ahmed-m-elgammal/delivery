@@ -1,0 +1,77 @@
+/* The vendor's bell and the list behind it. Sizes and colours come from the
+   theme (AGENTS.md rule 2); nothing here is a literal. */
+
+.bell {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  inset-block-start: calc(var(--space-2xs) * -1);
+  inset-inline-end: calc(var(--space-2xs) * -1);
+  min-width: var(--space-lg);
+  padding-inline: var(--space-2xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-error);
+  color: var(--color-on-error);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* An order this person has not seen is drawn as waiting for them, and stays
+   drawn that way until they open the list: nothing disappears on a timer. */
+.rowUnread {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.code {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.time {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.empty {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  margin: 0;
+}

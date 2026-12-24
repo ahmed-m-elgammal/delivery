@@ -8,6 +8,13 @@ interface AlertChimeOptions {
   /** Sound only plays after the vendor enables it with a tap (browser rule). */
   enabled: boolean;
   repeatMs: number;
+  /**
+   * The id of a notification that just arrived (0280). One chime for it, even
+   * when nothing is waiting for an accept: a part with nothing to prepare is
+   * accepted at placement, so `active` alone would stay silent for a market
+   * order that the shop still has to pack.
+   */
+  arrival?: string | null;
 }
 
 /**
@@ -15,7 +22,7 @@ interface AlertChimeOptions {
  * gesture, so `unlock` runs inside the toggle's click. Repeats on the
  * vendor_alert_repeat_min setting until the order is accepted.
  */
-export function useAlertChime({ active, enabled, repeatMs }: AlertChimeOptions) {
+export function useAlertChime({ active, enabled, repeatMs, arrival = null }: AlertChimeOptions) {
   const contextRef = useRef<AudioContext | null>(null);
 
   const play = useCallback(() => {
@@ -51,6 +58,17 @@ export function useAlertChime({ active, enabled, repeatMs }: AlertChimeOptions) 
     const id = window.setInterval(play, repeatMs);
     return () => window.clearInterval(id);
   }, [active, enabled, play, repeatMs]);
+
+  // One chime per arrival. The first value is the state the screen opened in, so
+  // a refresh does not ring for orders that came in before the shop looked.
+  const lastArrival = useRef<string | null>(arrival);
+  useEffect(() => {
+    if (!arrival || arrival === lastArrival.current) return;
+    lastArrival.current = arrival;
+    // a waiting order already rings through the loop above; this is for the
+    // arrivals that never make it into that state
+    if (enabled && !active) play();
+  }, [arrival, active, enabled, play]);
 
   return { unlock };
 }

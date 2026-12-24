@@ -93,6 +93,7 @@ item_photo_reserve_upload()|authenticated|EXECUTE
 item_shown(timestamp with time zone,boolean)|public|EXECUTE
 list_settings_history(integer,bigint)|authenticated|EXECUTE
 log_settings_change()|public|EXECUTE
+mark_vendor_notifications_read(uuid[])|authenticated|EXECUTE
 menu_ai_refine(uuid,date,numeric,numeric)|authenticated|EXECUTE
 menu_ai_refine(uuid,date,numeric,numeric)|public|EXECUTE
 menu_ai_reserve(uuid,date,numeric,numeric)|authenticated|EXECUTE
@@ -178,6 +179,7 @@ vendor_branches_sync_i18n()|public|EXECUTE
 vendor_busy(uuid)|authenticated|EXECUTE
 vendor_create_promo(uuid,text,text,text,numeric,timestamp with time zone,timestamp with time zone)|authenticated|EXECUTE
 vendor_menu_page(uuid,uuid,text,integer,uuid,integer)|authenticated|EXECUTE
+vendor_notifications(uuid,integer)|authenticated|EXECUTE
 vendor_order_action(uuid,text,integer)|authenticated|EXECUTE
 vendor_order_history(uuid,date)|authenticated|EXECUTE
 vendor_page_hours(uuid)|anon|EXECUTE

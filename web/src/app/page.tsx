@@ -9,6 +9,8 @@ import { OrdersBoardView } from '@/features/orders/presentation/components/Order
 import { VendorTopBar } from '@/features/session/presentation/components/VendorTopBar';
 import { useVendorSession } from '@/features/session/presentation/useVendorSession';
 import { useVendorSettings } from '@/features/settings/presentation/useVendorSettings';
+import { NotificationBell } from '@/features/vendor-notifications/presentation/components/NotificationBell';
+import { useVendorNotifications } from '@/features/vendor-notifications/presentation/useVendorNotifications';
 import { useWakeLock } from '@/features/pwa/presentation/useWakeLock';
 import { useI18n } from '@/i18n';
 
@@ -25,10 +27,15 @@ export default function LiveOrdersPage() {
   useWakeLock(true);
   // The alert window comes from the settings table (rule 5), not from a constant.
   const settings = useVendorSettings();
+  // What came in, and what this shop has not seen yet (0280). The bell keeps the
+  // count across a refresh; the chime rings on a new row even when nothing is
+  // waiting for an accept.
+  const notifications = useVendorNotifications(session.vendor?.branchId ?? '');
   const chime = useAlertChime({
     active: state.unaccepted.length > 0,
     enabled: session.soundEnabled,
     repeatMs: settings.vendorAlertRepeatMinutes * 60_000,
+    arrival: notifications.arrivalId,
   });
 
   return (
@@ -37,6 +44,7 @@ export default function LiveOrdersPage() {
         title={t('board.title')}
         session={session}
         onToggleSound={() => session.toggleSound(chime.unlock)}
+        bell={<NotificationBell state={notifications} />}
       />
       <OrdersBoardView
         state={state}

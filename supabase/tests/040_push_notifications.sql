@@ -104,14 +104,16 @@ select t_assert((select count(*) from device_tokens where fcm_token = 'tok-3') =
 insert into order_events (order_id, part_id, status_code, actor_role) values
   ('fb473000-0000-4000-8000-000000000020', 'fb473000-0000-4000-8000-000000000021', 'accepted', 'vendor_staff');
 select t_assert((select count(*) from notifications
-                  where order_id = 'fb473000-0000-4000-8000-000000000020') = 1,
+                  where order_id = 'fb473000-0000-4000-8000-000000000020'
+                    and type <> 'vendor_new_order') = 1,
   'accepted writes one notification');
 select t_assert((select user_id from notifications
                   where order_id = 'fb473000-0000-4000-8000-000000000020')
                 = 'fb470000-0000-4000-8000-000000000001',
   'it is addressed to the customer');
 select t_assert((select status_code || '|' || text_key || '|' || delivery_state || '|' || type
-                   from notifications where order_id = 'fb473000-0000-4000-8000-000000000020')
+                   from notifications where order_id = 'fb473000-0000-4000-8000-000000000020'
+                     and type <> 'vendor_new_order')
                 = 'accepted|status.accepted|pending|order_status',
   'it carries the code and the localization key, no text');
 
@@ -119,7 +121,8 @@ select t_assert((select status_code || '|' || text_key || '|' || delivery_state 
 update orders set derived_status = derived_status
  where id = 'fb473000-0000-4000-8000-000000000020';
 select t_assert((select count(*) from notifications
-                  where order_id = 'fb473000-0000-4000-8000-000000000020') = 1,
+                  where order_id = 'fb473000-0000-4000-8000-000000000020'
+                    and type <> 'vendor_new_order') = 1,
   'an update that changes no status writes nothing');
 
 -- no URL set: nothing is sent and the order still moved
