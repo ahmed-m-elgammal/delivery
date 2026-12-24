@@ -79,6 +79,7 @@ export const enAudit: Record<string, string> = {
   'admin.audit.action.rider_restored': 'Restored driver mode',
   'admin.audit.action.rider_added_by_admin': 'Added a rider by email',
   'admin.audit.action.rider_account_deleted': 'Deleted an account with rider access',
+  'admin.audit.action.migration_0240_seed_branch_hours': 'Gave the branches of a live shop the default week',
   'admin.audit.from': 'From',
   'admin.audit.to': 'To',
   'admin.audit.clearFilters': 'Clear filters',

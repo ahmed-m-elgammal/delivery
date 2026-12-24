@@ -122,6 +122,12 @@ abstract class CatalogLocalizations {
   /// **'Open now near you'**
   String get openNowTitle;
 
+  /// Vendor section title for the shops a customer cannot order from right now
+  ///
+  /// In en, this message translates to:
+  /// **'Closed now'**
+  String get closedNowTitle;
+
   /// Vendor status pill
   ///
   /// In en, this message translates to:

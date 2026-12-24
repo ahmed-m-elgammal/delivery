@@ -79,6 +79,7 @@ export const arAudit: Record<string, string> = {
   'admin.audit.action.rider_restored': 'رجّع وضع السواقة',
   'admin.audit.action.rider_added_by_admin': 'ضاف طيار بالإيميل',
   'admin.audit.action.rider_account_deleted': 'حذف حساب كان ليه وصول طيار',
+  'admin.audit.action.migration_0240_seed_branch_hours': 'كتب أسبوع الفتح الافتراضي لفروع محل شغال',
   'admin.audit.from': 'من',
   'admin.audit.to': 'إلى',
   'admin.audit.clearFilters': 'مسح الفلاتر',

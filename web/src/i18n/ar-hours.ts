@@ -61,5 +61,6 @@ export const arHours: Record<string, string> = {
   'hours.error.invalidReason': 'السبب لازم يكون كلام.',
   'hours.error.tooManyClosures': 'الفرع ده عنده 200 إغلاق خلاص.',
   'hours.error.closureNotFound': 'الإغلاق ده اتشال خلاص.',
+  'hours.error.emptyWeek': 'المحل لازم يفتح يوم واحد على الأقل. افتح يوم، أو ضيف إغلاق ليوم أجازة.',
   'hours.error.failed': 'مش قادرين نحفظ. اتأكد من النت وجرّب تاني.',
 };

@@ -75,6 +75,7 @@ export type HoursFailure =
   | 'invalidReason'
   | 'tooManyClosures'
   | 'closureNotFound'
+  | 'emptyWeek'
   | 'failed';
 
 /** The codes the functions in 0042 raise, as the screen names them. */
@@ -127,6 +128,20 @@ export function weekToRows(days: DayHours[]): { weekday: number; opens: string; 
       opens: day.opensAt,
       closes: day.closesAt,
     }));
+}
+
+/**
+ * Why this week cannot be saved, or null when it can.
+ *
+ * A week with every day switched off saves nothing: the save sends one row per
+ * open day, so it sends an empty list, and the branch is then closed every
+ * minute of every day while the screen says the week was saved. A shop that
+ * never opens is not a week, it is a holiday (a closure, which ends by itself)
+ * or a suspension (the vendor's status), so the screen refuses it here and says
+ * which of the two to use instead.
+ */
+export function weekSaveBlocker(days: DayHours[]): HoursFailure | null {
+  return weekToRows(days).length === 0 ? 'emptyWeek' : null;
 }
 
 /** A calendar day in Cairo as 'YYYY-MM-DD'. */

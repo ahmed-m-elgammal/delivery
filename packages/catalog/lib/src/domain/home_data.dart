@@ -88,6 +88,17 @@ class HomeData {
   /// open catalog (busy counts as open, Ali 52401086). Not capped.
   List<Vendor> get openNowVendors => vendors.where((v) => !v.isClosed).toList();
 
+  /// Closed now: every closed vendor, in the order the backend sends them.
+  ///
+  /// Its own section, and not a filter inside the open one, because a closed
+  /// shop that is neither popular nor new used to appear nowhere at all: a
+  /// customer could not find the shop, and the shop had no way to say it opens
+  /// at seven. Popular and New still put closed shops last rather than drop
+  /// them (Ali 84150019, point 4), so a shop can sit in two sections; Open now
+  /// already lists a shop that Popular also holds.
+  List<Vendor> get closedNowVendors =>
+      vendors.where((v) => v.isClosed).toList();
+
   /// Address in the active locale.
   String address(String languageCode) =>
       languageCode == 'ar' ? addressAr : addressEn;

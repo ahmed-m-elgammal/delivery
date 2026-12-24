@@ -4,6 +4,7 @@
   "chooseAddress": "اختار عنوانك",
   "searchHint": "ابحث عن أسوق أو منتجات",
   "openNowTitle": "مفتوح دلوقتي قريب منك",
+  "closedNowTitle": "مقفول دلوقتي",
   "statusOpen": "مفتوح",
   "statusBusy": "مشغول",
   "statusClosed": "مقفل",

@@ -13,6 +13,7 @@ import {
   hhmm,
   isOpenAt,
   rowsToWeek,
+  weekSaveBlocker,
   weekToRows,
   type ClosureRow,
 } from '../src/features/hours/domain/hours.ts';
@@ -74,6 +75,21 @@ test('weekToRows drops closed days and numbers the days the table expects', () =
   const rows = weekToRows(week('sun', '10:00', '22:00'));
   assert.deepEqual(rows, [{ weekday: 0, opens: '10:00', closes: '22:00' }]);
   assert.equal(hhmm('07:30:00'), '07:30');
+});
+
+test('a week with every day off cannot be saved, and says why', () => {
+  // the save sends one row per open day, so this week sends nothing at all:
+  // the branch would be closed every minute while the screen said "saved"
+  const allOff = WEEK_DAYS.map((day) => ({ ...day, closed: true }));
+  assert.equal(weekToRows(allOff).length, 0);
+  assert.equal(weekSaveBlocker(allOff), 'emptyWeek');
+
+  // one day on is a week, and a full one is too
+  assert.equal(weekSaveBlocker(week('mon', '09:00', '23:00')), null);
+  assert.equal(
+    weekSaveBlocker(WEEK_DAYS.map((day) => ({ ...day, closed: false, opensAt: '00:00', closesAt: '00:00' }))),
+    null,
+  );
 });
 
 test('isOpenAt follows the window, including one that runs past midnight', () => {

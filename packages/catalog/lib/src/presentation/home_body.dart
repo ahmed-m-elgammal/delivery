@@ -247,8 +247,10 @@ class HomeBody extends StatelessWidget {
                 AppSpacing.md,
                 AppSpacing.md,
               ),
-              // each section holds at most homeSectionSize cards, so a plain
-              // column is cheap (the old lazy list held every vendor)
+              // Popular and New hold at most homeSectionSize cards each, so a
+              // plain column is cheap (the old lazy list held every vendor).
+              // Open now and Closed now list every vendor they match, which is
+              // what the phone already did for Open now.
               sliver: SliverToBoxAdapter(
                 child: Column(
                   children: [
@@ -256,6 +258,9 @@ class HomeBody extends StatelessWidget {
                       (l10n.popularTitle, data.popularVendors),
                       (l10n.newVendorsTitle, data.newVendors),
                       (l10n.openNowTitle, data.openNowVendors),
+                      // a closed shop keeps its place on home and says it is
+                      // closed, instead of vanishing until it opens again
+                      (l10n.closedNowTitle, data.closedNowVendors),
                     ])
                       VendorSection(
                         title: title,

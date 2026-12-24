@@ -16,6 +16,10 @@
   "@openNowTitle": {
     "description": "Vendor section title"
   },
+  "closedNowTitle": "Closed now",
+  "@closedNowTitle": {
+    "description": "Vendor section title for the shops a customer cannot order from right now"
+  },
   "statusOpen": "Open",
   "@statusOpen": {
     "description": "Vendor status pill"
