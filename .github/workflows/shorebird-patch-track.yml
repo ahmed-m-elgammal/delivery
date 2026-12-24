@@ -28,7 +28,7 @@ on:
         options: [stable, staging]
         default: stable
       platforms:
-        description: 'Optional: which platforms to move, comma separated (android, ios). Leave empty to move every platform. Needed once a patch's platforms sit on different tracks, because shorebird then refuses to guess'
+        description: 'Optional: which platforms to move, comma separated (android, ios). Leave empty to move every platform. Needed once the platforms of one patch sit on different tracks, because shorebird then refuses to guess'
         required: false
 
 # One change at a time: two runs moving the same patch would race, and the
