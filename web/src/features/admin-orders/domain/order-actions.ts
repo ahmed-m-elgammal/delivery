@@ -41,6 +41,10 @@ export type ActionFailure =
   // so it must not be told it is closed (0202)
   | 'alreadyReleased'
   | 'alreadyPickedUp'
+  // 0242: the bag is in a rider's hands, so a cancel would write no money at
+  // all - the rider's fee would not exist and the cash he holds would be off
+  // the books. The refusal panel is the door for that state.
+  | 'pastPickup'
   | 'riderUnavailable'
   | 'unavailable';
 
@@ -85,8 +89,19 @@ export function canAssign(row: AdminOrderRow, steps: OrderStatusStep[]): boolean
   );
 }
 
+/**
+ * A bag a rider has picked up cannot be cancelled, by anyone (0242). A cancel
+ * ends the part with a status event and writes no ledger row, so the rider's fee
+ * is never written and the customer's cash in his hand has no entry - the books
+ * balance while the money is in his pocket. The server refuses it with
+ * past_pickup, and the refusal panel is open on exactly these parts
+ * ([canRefuse] uses the same set), which is the door that pays everyone.
+ *
+ * A bag at ready is still cancellable with a rider on it: no money has been
+ * written, and the rider can hand it back himself (0155).
+ */
 export function canCancel(row: AdminOrderRow, steps: OrderStatusStep[]): boolean {
-  return !isFinal(row, steps);
+  return !isFinal(row, steps) && !WITH_RIDER.has(row.statusCode);
 }
 
 /**

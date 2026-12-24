@@ -204,6 +204,7 @@ export const arAdmin: Record<string, string> = {
   'admin.orders.failure.alreadyFinal': 'الطلب ده اتقفل خلاص.',
   'admin.orders.failure.alreadyReleased': 'الحجز ده اتحل خلاص، والطلب شغال عادي.',
   'admin.orders.failure.alreadyPickedUp': 'الطيار استلم الطلب ده خلاص. مينفعش تنقله لطيار تاني من هنا.',
+  'admin.orders.failure.pastPickup': 'الطلب ده مع الطيار دلوقتي، فمينفعش يتلغي. سجّل رفض على الطلب بدل كده: الرفض بيدفع للطيار وبيسوّي حساب العميل والمحل.',
   'admin.orders.failure.riderUnavailable': 'الطيار ده مش متاح. اختار حد تاني.',
   'admin.orders.failure.unavailable': 'العملية ماتمتش. جرّب تاني.',
 
