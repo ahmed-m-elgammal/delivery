@@ -1,4 +1,4 @@
--- 0237: the vendor's payouts read names refused food apart from the orders, and
+-- 0321: the vendor's payouts read names refused food apart from the orders, and
 -- always carries the last payout that went out. Runs as the authenticated role;
 -- rows are inserted directly, ids use the fe22 prefix. Rolls back.
 reset role;

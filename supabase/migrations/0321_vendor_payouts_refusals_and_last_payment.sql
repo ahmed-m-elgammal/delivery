@@ -1,4 +1,4 @@
--- 0237: the vendor's payouts screen names refused food apart, and always carries
+-- 0321: the vendor's payouts screen names refused food apart, and always carries
 -- the last payout that went out.
 --
 -- Ali, 22 Dec 2026: the vendor "gets his money at the end of the day and he
