@@ -22,7 +22,6 @@ import { arPlain } from './ar-plain';
 import { arAnalyticsPlain } from './ar-analytics-plain';
 import { arVendorPayoutsPlain } from './ar-vendor-payouts-plain';
 import { arVendorMenuPlain } from './ar-vendor-menu-plain';
-import { arVendorBoardPlain } from './ar-vendor-board-plain';
 import { arVendorTopBar } from './ar-vendor-topbar';
 import { arVendorNotifications } from './ar-vendor-notifications';
 import { arBoardPlain } from './ar-board-plain';
@@ -57,7 +56,6 @@ import { enPlain } from './en-plain';
 import { enAnalyticsPlain } from './en-analytics-plain';
 import { enVendorPayoutsPlain } from './en-vendor-payouts-plain';
 import { enVendorMenuPlain } from './en-vendor-menu-plain';
-import { enVendorBoardPlain } from './en-vendor-board-plain';
 import { enVendorTopBar } from './en-vendor-topbar';
 import { enVendorNotifications } from './en-vendor-notifications';
 import { enBoardPlain } from './en-board-plain';
@@ -121,7 +119,6 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arAnalyticsPlain,
     ...arVendorPayoutsPlain,
     ...arVendorMenuPlain,
-    ...arVendorBoardPlain,
     ...arVendorTopBar,
     ...arVendorNotifications,
     ...arBoardPlain,
@@ -162,7 +159,6 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enAnalyticsPlain,
     ...enVendorPayoutsPlain,
     ...enVendorMenuPlain,
-    ...enVendorBoardPlain,
     ...enVendorTopBar,
     ...enVendorNotifications,
     ...enBoardPlain,

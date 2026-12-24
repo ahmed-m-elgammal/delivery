@@ -17,7 +17,6 @@ import {
   settleLead,
   stuckLead,
 } from '../src/features/admin-ops/domain/counts-copy.ts';
-import { vendorBoardLead } from '../src/features/orders/presentation/plain-vendor-board.ts';
 
 type Vars = Record<string, string | number>;
 const reader = (dict: Record<string, string>) => (key: string, vars?: Vars) =>
@@ -288,53 +287,4 @@ test('every plural key the five widened sentences use exists in both languages',
     assert.ok(key in arCountsPlural || key in arBoardPlain, `missing Arabic copy for ${key}`);
     assert.ok(key in enCountsPlural || key in enBoardPlain, `missing English copy for ${key}`);
   }
-});
-
-test('the vendor board banner agrees on all three counts in both languages', () => {
-  // Composed exactly the way OrdersBoardView composes it: the pipeline picks the
-  // key and the vars, and countNoun is the formatter that makes the nouns agree.
-  const banner = (
-    t: (key: string, vars?: Vars) => string,
-    locale: 'ar' | 'en',
-    counts: { toAccept: number; preparing: number; ready: number },
-  ) => {
-    const lead = vendorBoardLead(counts, {
-      count: (value) => String(value),
-      countNoun: (value, noun) => countNoun(t, locale, value, noun),
-    });
-    return t(lead.key, lead.vars);
-  };
-  const expectedAr: Record<number, string> = {
-    0: 'عندك 0 مستني قبول، و0 بيتطبخ، و0 جاهز للطيار.',
-    1: 'عندك 1 مستني قبول، و1 بيتطبخ، و1 جاهز للطيار.',
-    2: 'عندك 2 مستنيين قبول، و2 بيتطبخوا، و2 جاهزين للطيار.',
-    3: 'عندك 3 مستنيين قبول، و3 بيتطبخوا، و3 جاهزين للطيار.',
-    11: 'عندك 11 مستني قبول، و11 بيتطبخ، و11 جاهز للطيار.',
-  };
-  for (const count of BOUNDARIES.filter((value) => value > 0)) {
-    const got = banner(ar, 'ar', { toAccept: count, preparing: count, ready: count });
-    assert.equal(got, expectedAr[count], `vendor banner ar at ${count}`);
-  }
-  // nothing waiting is its own sentence, chosen by the pipeline, not a zero count
-  const quiet = vendorBoardLead(
-    { toAccept: 0, preparing: 0, ready: 0 },
-    { count: (value) => String(value), countNoun: (value) => String(value) },
-  );
-  assert.equal(quiet.key, 'vendor.plain.board.leadQuiet');
-  assert.equal(
-    banner(ar, 'ar', { toAccept: 0, preparing: 1, ready: 3 }),
-    'عندك 0 مستني قبول، و1 بيتطبخ، و3 جاهزين للطيار.',
-  );
-  assert.equal(
-    banner(en, 'en', { toAccept: 0, preparing: 1, ready: 3 }),
-    'You have 0 orders to accept, 1 order being cooked, and 3 orders ready for the rider.',
-  );
-  assert.equal(
-    banner(en, 'en', { toAccept: 1, preparing: 1, ready: 1 }),
-    'You have 1 order to accept, 1 order being cooked, and 1 order ready for the rider.',
-  );
-  assert.equal(
-    banner(en, 'en', { toAccept: 11, preparing: 2, ready: 3 }),
-    'You have 11 orders to accept, 2 orders being cooked, and 3 orders ready for the rider.',
-  );
 });

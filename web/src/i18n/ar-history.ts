@@ -2,7 +2,6 @@
 export const arHistory: Record<string, string> = {
   'nav.history': 'سجل الطلبات',
   'history.title': 'سجل الطلبات',
-  'history.subtitle': 'كل طلب في اليوم، وفلوس النهارده: اللي المحل خده واللي الطيار خده.',
   'history.previousDay': 'اليوم اللي فات',
   'history.nextDay': 'اليوم اللي بعده',
   'history.backToToday': 'النهارده',
@@ -12,7 +11,7 @@ export const arHistory: Record<string, string> = {
   'history.orders': 'طلبات',
   'history.sold': 'مبيعات',
   'history.cashAtBranch': 'كاش اتقبض',
-  'history.cashHint': 'اتسلّم من المحل + طيارين المحل، بعد ما الطلب يخلص.',
+  'history.cashHint': 'استلام من الفرع وطيارينك، بعد ما الطلب يخلص.',
   'history.open': 'لسه شغال',
   'history.lost': 'ملغي أو مرفوض',
   'history.column.order': 'الطلب',
@@ -29,5 +28,4 @@ export const arHistory: Record<string, string> = {
   'history.state.done': 'تم',
   'history.state.lost': 'ملغي',
   'history.state.refused': 'مرفوض من العميل',
-  'history.dayNote': 'يوم بالقاهرة: {day}.',
 };

@@ -2,8 +2,6 @@
 export const enHistory: Record<string, string> = {
   'nav.history': 'Order history',
   'history.title': 'Order history',
-  'history.subtitle':
-    "Every order in the day and the day's money: what the branch took and what a rider carried.",
   'history.previousDay': 'Previous day',
   'history.nextDay': 'Next day',
   'history.backToToday': 'Today',
@@ -13,7 +11,7 @@ export const enHistory: Record<string, string> = {
   'history.orders': 'Orders',
   'history.sold': 'Sold',
   'history.cashAtBranch': 'Cash collected',
-  'history.cashHint': 'Pickup plus the branch own riders, once the order is finished.',
+  'history.cashHint': 'Pickup and your own riders, once the order is done.',
   'history.open': 'Still open',
   'history.lost': 'Cancelled or rejected',
   'history.column.order': 'Order',
@@ -30,5 +28,4 @@ export const enHistory: Record<string, string> = {
   'history.state.done': 'Done',
   'history.state.lost': 'Cancelled',
   'history.state.refused': 'Refused',
-  'history.dayNote': 'Cairo day: {day}.',
 };

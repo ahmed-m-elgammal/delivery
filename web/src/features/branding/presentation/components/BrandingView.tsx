@@ -54,16 +54,11 @@ export function BrandingView({ state }: { state: BrandingState }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.subtitle}>{t('branding.subtitle')}</p>
-      </header>
-
       <PictureSlot kind="logo" state={state} />
       <PictureSlot kind="cover" state={state} />
 
       <div className={styles.footer}>
         {note()}
-        <p className={styles.hint}>{t('branding.shownHint')}</p>
       </div>
     </div>
   );

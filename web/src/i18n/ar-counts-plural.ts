@@ -121,7 +121,6 @@ export const arCountsPlural: Record<string, string> = {
   'admin.counts.noun.orderReady.two': '{count} جاهزين للطيار',
   'admin.counts.noun.orderReady.few': '{count} جاهزين للطيار',
   'admin.counts.noun.orderReady.many': '{count} جاهز للطيار',
-  'vendor.plain.board.lead': 'عندك {toAccept}، و{preparing}، و{ready}.',
   'admin.counts.noun.flaggedGroup.one': 'واحد منهم رفض',
   'admin.counts.noun.flaggedGroup.two': 'اتنين منهم رفضوا',
   'admin.counts.noun.flaggedGroup.few': '{count} منهم رفضوا',

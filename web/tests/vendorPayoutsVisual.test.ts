@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AccountTotals } from '../src/features/payouts/domain/payouts.ts';
-import { payoutsLead } from '../src/features/payouts/presentation/plain-payouts.ts';
+import { heroLine } from '../src/features/payouts/presentation/plain-payouts.ts';
 
 const f = { money: (piasters: number) => `${Math.round(piasters / 100)} EGP` };
 
 function totals(over: Partial<AccountTotals> = {}): AccountTotals {
   return {
     foodPiasters: 0,
+    refusalPiasters: 0,
     adjustmentPiasters: 0,
     settledPiasters: 0,
     balancePiasters: 0,
@@ -15,26 +16,18 @@ function totals(over: Partial<AccountTotals> = {}): AccountTotals {
   };
 }
 
-test('the lead says what is owed and how it was worked out', () => {
-  const lead = payoutsLead(
-    totals({ foodPiasters: 240_000, settledPiasters: 100_000, balancePiasters: 140_000 }),
-    f,
-  );
-  assert.equal(lead.key, 'vendor.plain.payouts.lead');
-  assert.equal(lead.vars.balance, '1400 EGP');
-  assert.equal(lead.vars.food, '2400 EGP');
-  assert.equal(lead.vars.settled, '1000 EGP');
+test('the line under the number says when the money comes', () => {
+  const line = heroLine(totals({ foodPiasters: 240_000, balancePiasters: 140_000 }), f);
+  assert.equal(line.key, 'vendor.plain.payouts.payday');
+  assert.deepEqual(line.vars, {});
 });
 
-test('a correction is named as its own line', () => {
-  const lead = payoutsLead(
-    totals({ foodPiasters: 100_000, adjustmentPiasters: -20_000, balancePiasters: 80_000 }),
-    f,
-  );
-  assert.equal(lead.key, 'vendor.plain.payouts.leadWithAdjustments');
-  assert.equal(lead.vars.adjustments, '200 EGP');
+test('nothing owed still promises nothing: the line is the same one', () => {
+  assert.equal(heroLine(totals(), f).key, 'vendor.plain.payouts.payday');
 });
 
-test('an empty account says nothing is owed yet', () => {
-  assert.equal(payoutsLead(totals(), f).key, 'vendor.plain.payouts.leadZero');
+test('an account below zero says so instead of promising a payout', () => {
+  const line = heroLine(totals({ adjustmentPiasters: -5_000, balancePiasters: -5_000 }), f);
+  assert.equal(line.key, 'vendor.plain.payouts.belowZero');
+  assert.equal(line.vars.amount, '50 EGP');
 });

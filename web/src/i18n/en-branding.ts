@@ -4,13 +4,10 @@
 export const enBranding: Record<string, string> = {
   'nav.branding': 'Logo and cover',
   'branding.title': 'Logo and cover',
-  'branding.subtitle':
-    'The two pictures customers see: your logo on the home list and on your page, and your cover at the top of your page.',
   'branding.logoTitle': 'Logo',
-  'branding.logoHint':
-    'Shown in the square block on the home list and beside your name on your page. A square picture reads best there.',
+  'branding.logoHint': 'Square picture works best.',
   'branding.coverTitle': 'Cover',
-  'branding.coverHint': 'The wide picture across the top of your page.',
+  'branding.coverHint': 'Wide picture.',
   'branding.placeholder': 'No picture yet',
   'branding.addPicture': 'Add a picture',
   'branding.replacePicture': 'Replace picture',
@@ -19,7 +16,6 @@ export const enBranding: Record<string, string> = {
   'branding.loading': 'Loading your pictures…',
   'branding.retry': 'Try again',
   'branding.saved': 'Saved. Customers see it now.',
-  'branding.shownHint': 'Nothing here waits for Marketak approval. What you see is what customers see.',
   'branding.error.notSignedIn': 'Sign in again to change your pictures.',
   'branding.error.notAllowed': 'This store is not yours to change.',
   'branding.error.invalidKey': 'That picture was not stored for this store. Upload it again.',

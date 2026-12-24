@@ -119,7 +119,6 @@ export const enCountsPlural: Record<string, string> = {
   'admin.counts.noun.orderReady.two': '{count} orders ready for the rider',
   'admin.counts.noun.orderReady.few': '{count} orders ready for the rider',
   'admin.counts.noun.orderReady.many': '{count} orders ready for the rider',
-  'vendor.plain.board.lead': 'You have {toAccept}, {preparing}, and {ready}.',
   'admin.counts.noun.flaggedGroup.one': '{count} of them',
   'admin.counts.noun.flaggedGroup.two': '{count} of them',
   'admin.counts.noun.flaggedGroup.few': '{count} of them',
