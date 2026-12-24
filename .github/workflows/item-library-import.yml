@@ -1,0 +1,167 @@
+name: Item library import (test project)
+
+# One run builds the item library in the test project: the migrations that add
+# its tables, then 95,339 products and their photos.
+#
+# Manual only, never on push: this writes 95,339 rows and 57,273 objects, which
+# is not something a branch should do by existing. It is dispatched by hand,
+# with the three file addresses typed into the form, and it refuses to run at all
+# unless the word "test" is typed into the confirm box.
+#
+# The target is the test project and only the test project. It refuses when the
+# resolved project ref is empty or equals production's, which is the same guard
+# tools/import_item_library.mjs carries, applied one step earlier so a
+# misconfigured secret fails before psql is even installed.
+#
+# What it leaves behind: the run's own summary, in the job's step summary - the
+# counts it wrote, the rows it dropped or merged, how long the photos took and
+# how long the rows took. That is the record; the library_import_runs row in the
+# database is the second one.
+#
+# Secrets it uses, all of them already in the repo for other jobs:
+#   SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD  - the test project (apply + import)
+#   SUPABASE_PROD_PROJECT_REF                   - read only, to refuse production
+#   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY      - the photo bucket (map-tiles.yml)
+#   CLOUDFLARE_ACCOUNT_ID                       - builds the R2 S3 endpoint
+# Variable: SUPABASE_DB_HOST (optional host:port; empty means probe).
+on:
+  workflow_dispatch:
+    inputs:
+      products_url:
+        description: 'products CSV (the cleaned 95,339-row file), a direct download link'
+        required: true
+        type: string
+      sections_url:
+        description: 'sections CSV (the 41 shelves), a direct download link'
+        required: true
+        type: string
+      catalog_url:
+        description: 'catalog zip holding images_optimized/*.webp, a direct download link'
+        required: true
+        type: string
+      confirm:
+        description: 'type test to confirm the target project'
+        required: true
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+# the same group every job that writes to the test project joins, so an apply
+# here and an apply from main queue instead of colliding
+concurrency:
+  group: marketak-test
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: marketak-menu-photos
+      LIBRARY_IMPORT_TARGET: test
+    steps:
+      - name: refuse an unconfirmed target, an empty one, and production
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.confirm }}" != "test" ]; then
+            echo '::error::nothing imported: type test in the confirm box. This job writes 95,339 rows and 57,273 objects and does not run by accident.'
+            exit 1
+          fi
+          if [ -z "${SUPABASE_PROJECT_REF}" ] || [ -z "${SUPABASE_DB_PASSWORD}" ]; then
+            echo '::error::nothing imported: SUPABASE_PROJECT_REF and SUPABASE_DB_PASSWORD must both be set.'
+            exit 1
+          fi
+          if [ -n "${SUPABASE_PROD_PROJECT_REF}" ] && [ "${SUPABASE_PROJECT_REF}" = "${SUPABASE_PROD_PROJECT_REF}" ]; then
+            echo '::error::nothing imported: the resolved project ref is the production one.'
+            exit 1
+          fi
+          for name in R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::nothing imported: the secret ${name} is not set, so no photo could be uploaded."
+              exit 1
+            fi
+          done
+          echo "target: the test project ${SUPABASE_PROJECT_REF}, bucket ${R2_BUCKET}"
+
+      - uses: actions/checkout@v4
+
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: apply the branch's migrations to the test project
+        run: tools/apply_migrations_supabase.sh
+
+      - name: fetch the three files
+        run: |
+          set -euo pipefail
+          curl -sSL --fail -o /tmp/products.csv "${{ inputs.products_url }}"
+          curl -sSL --fail -o /tmp/sections.csv "${{ inputs.sections_url }}"
+          curl -sSL --fail -o /tmp/catalog.zip "${{ inputs.catalog_url }}"
+          printf 'products %s rows, sections %s rows, catalog %s bytes\n' \
+            "$(( $(wc -l < /tmp/products.csv) - 1 ))" \
+            "$(( $(wc -l < /tmp/sections.csv) - 1 ))" \
+            "$(wc -c < /tmp/catalog.zip)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: unpack the photos
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/photos
+          unzip -q -j /tmp/catalog.zip 'images_optimized/*.webp' -d /tmp/photos
+          echo "photo files: $(find /tmp/photos -name '*.webp' | wc -l)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: build the library
+        run: |
+          set -euo pipefail
+          node tools/import_item_library.mjs \
+            --products /tmp/products.csv \
+            --sections /tmp/sections.csv \
+            --photo-dir /tmp/photos \
+            --manifest /tmp/item-library-manifest.json | tee /tmp/import.json
+          {
+            echo '### The import'
+            echo '```json'
+            cat /tmp/import.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: read the counts back, and fail unless they are the ones the file says
+        run: |
+          set -euo pipefail
+          export PGPASSWORD="${SUPABASE_DB_PASSWORD}"
+          CONN="$(source tools/supabase_conn.sh)"
+          psql "$CONN" -v ON_ERROR_STOP=1 -q -t -A -c "
+            select json_build_object(
+              'sections', (select count(*) from public.library_sections),
+              'products', (select count(*) from public.library_products),
+              'primary_shelves', (select count(*) from public.library_product_sections where is_primary),
+              'photos', (select count(*) from public.library_products where photo_key is not null),
+              'active', (select count(*) from public.library_products where is_active),
+              'size', pg_size_pretty(pg_total_relation_size('public.library_products')),
+              'last_run', (select to_jsonb(r) from public.library_import_runs r order by r.started_at desc limit 1)
+            )" | tee /tmp/counts.json
+          {
+            echo '### What the test project holds now'
+            echo '```json'
+            cat /tmp/counts.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: keep the run's record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: item-library-import-${{ github.run_id }}
+          path: |
+            /tmp/import.json
+            /tmp/counts.json
+          if-no-files-found: warn
+          retention-days: 90

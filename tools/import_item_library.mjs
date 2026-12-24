@@ -24,8 +24,7 @@
 //
 // Usage:
 //   LIBRARY_IMPORT_TARGET=test SUPABASE_DB_URL='postgres://…' \
-//   CLOUDFLARE_R2_ACCESS_KEY_ID=… CLOUDFLARE_R2_SECRET_ACCESS_KEY=… \
-//   R2_ENDPOINT='https://<account>.r2.cloudflarestorage.com' R2_BUCKET=marketak-menu-photos \
+//   R2_ACCESS_KEY_ID=… R2_SECRET_ACCESS_KEY=… CLOUDFLARE_ACCOUNT_ID=… \
 //   node tools/import_item_library.mjs --products products.csv --sections sections.csv
 //
 //   node tools/import_item_library.mjs --products … --sections … --dry-run
@@ -172,12 +171,16 @@ function photoBytes(photoFile) {
 }
 
 async function uploadPhoto(key, bytes) {
+  // the names the repo's own workflows already use (map-tiles.yml): the two R2
+  // secrets and the account id, which is what builds the S3 endpoint
   const endpoint = process.env.R2_ENDPOINT
-  const bucket = process.env.R2_BUCKET
-  const id = process.env.CLOUDFLARE_R2_ACCESS_KEY_ID
-  const secret = process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY
-  if (!endpoint || !bucket || !id || !secret) {
-    throw new Error('R2 is not configured: CLOUDFLARE_R2_ACCESS_KEY_ID, CLOUDFLARE_R2_SECRET_ACCESS_KEY, R2_ENDPOINT and R2_BUCKET are all required')
+    || (process.env.CLOUDFLARE_ACCOUNT_ID
+      ? `https://${process.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com` : '')
+  const bucket = process.env.R2_BUCKET || 'marketak-menu-photos'
+  const id = process.env.R2_ACCESS_KEY_ID
+  const secret = process.env.R2_SECRET_ACCESS_KEY
+  if (!endpoint || !id || !secret) {
+    throw new Error('R2 is not configured: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and CLOUDFLARE_ACCOUNT_ID (or R2_ENDPOINT) are all required')
   }
   // the key is in the URL path, never in a header or a log line we print
   const url = `${endpoint.replace(/\/+$/, '')}/${bucket}/${key}`
