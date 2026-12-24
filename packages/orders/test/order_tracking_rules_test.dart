@@ -94,6 +94,39 @@ void main() {
       );
     });
 
+    test('multi-vendor: a bag a rider is carrying closes the window even while '
+        'the other shop has not answered', () {
+      // 0242: the server refuses a whole-order cancel with
+      // cancel_order:past_pickup once any open bag is picked up or on the way,
+      // because a cancel writes no ledger row at all - the rider's fee would
+      // never be written and the customer's cash would be off the books. The
+      // other shop still being at placed is exactly what used to keep this
+      // window open, so the check is on the bag, not on the acceptances.
+      final detail = trackingDetail([
+        partTracking(['placed', 'accepted', 'picked_up', 'on_the_way']),
+        partTracking(['placed']),
+      ]);
+      expect(
+        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
+        isFalse,
+      );
+    });
+
+    test('multi-vendor: a bag on the counter with a rider on it keeps the '
+        'window open', () {
+      // The guard is the pickup line, not the assignment: at ready no money has
+      // been written and the rider can hand the bag back himself (0155), so a
+      // cancel costs him nothing and the customer keeps their window.
+      final detail = trackingDetail([
+        partTracking(['placed', 'accepted', 'preparing', 'ready']),
+        partTracking(['placed']),
+      ]);
+      expect(
+        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
+        isTrue,
+      );
+    });
+
     test('a system-accepted part a rider has picked up closes the window', () {
       // The server's rule is both halves (0120:63-69): unaccepted only while
       // accepted_at is null OR the part is still at 'accepted' on a system

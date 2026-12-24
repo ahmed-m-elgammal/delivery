@@ -4,6 +4,7 @@ import {
   canAssign,
   canCancel,
   canConfirm,
+  canRefuse,
   releaseNoteProblem,
   directionsUrl,
   hiddenItemCount,
@@ -55,12 +56,22 @@ test('own-rider and pickup orders take no rider from the admin', () => {
   assert.equal(canAssign(row({ fulfilment: 'pickup' }), steps), false);
 });
 
-test('an order every bag of which is with its rider offers no assign, but still cancel', () => {
+test('an order every bag of which is with its rider offers neither assign nor cancel', () => {
+  // 0313: a cancel writes no ledger row, so cancelling here would leave the
+  // rider's fee unwritten and the customer's cash off the books. The refusal
+  // panel is open on exactly these statuses, and that is the door that pays.
   for (const statusCode of ['picked_up', 'on_the_way']) {
     assert.equal(canAssign(row({ statusCode }), steps), false);
-    assert.equal(canCancel(row({ statusCode }), steps), true);
+    assert.equal(canCancel(row({ statusCode }), steps), false);
+    assert.equal(canRefuse(row({ statusCode }), steps), true);
   }
   assert.equal(canAssign(row({ statusCode: 'ready' }), steps), true);
+});
+
+test('a bag on the counter with a rider on it is still cancellable', () => {
+  // no money has been written at ready, and the rider can hand the bag back
+  // himself (0155), so the cancel costs him nothing
+  assert.equal(canCancel(row({ statusCode: 'ready' }), steps), true);
 });
 
 test('a closed order offers neither action', () => {

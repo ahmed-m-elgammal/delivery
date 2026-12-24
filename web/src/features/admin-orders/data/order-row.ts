@@ -153,6 +153,8 @@ const FAILURES: Record<string, ActionFailure> = {
   // that the order is closed - it is open and moving (0198, 0202)
   already_confirmed: 'alreadyReleased',
   already_picked_up: 'alreadyPickedUp',
+  // 0242: a cancel cannot take a bag a rider is carrying
+  past_pickup: 'pastPickup',
   rider_unavailable: 'riderUnavailable',
 };
 

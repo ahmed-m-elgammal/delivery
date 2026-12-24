@@ -25,6 +25,14 @@ abstract final class OrderStepCodes {
 
   /// The vendor accepted: customer cancel closes (rules-v1 6.1).
   static const accepted = 'accepted';
+
+  /// The rider has the food in his bag (0242). From here a cancel writes no
+  /// money at all, so the server refuses a whole-order cancel.
+  static const pickedUp = 'picked_up';
+
+  /// The rider is on his way to the door (0242), the other half of the same
+  /// line: the bag and the cash are his from pickup on.
+  static const onTheWay = 'on_the_way';
 }
 
 /// A step's kind (`status_steps.kind`).
@@ -205,6 +213,14 @@ class OrderPartTracking {
     if (currentStep.code != OrderStepCodes.accepted) return true;
     return !accepted.any((e) => e.actorRole == OrderActorRoles.system);
   }
+
+  /// The rider has the food: the bag is picked up or on the way to the door.
+  /// This is the line 0155 draws for handing a bag back and 0242 draws for
+  /// cancelling the order, and it is the same line for the same reason - from
+  /// here the food is out of the shop and the cash is his to collect.
+  bool get isWithRider =>
+      currentStep.code == OrderStepCodes.pickedUp ||
+      currentStep.code == OrderStepCodes.onTheWay;
 
   /// A cancel or reject step was reached; the part is finished.
   bool get isStopped => currentStep.kind != OrderStepKind.normal;
@@ -394,10 +410,19 @@ class OrderTrackingDetail {
   /// Customer cancel (rules-v1 6.1, 6.4/Q20): whole order only,
   /// within the cancel window, and while at least one vendor has not
   /// accepted (single-vendor orders: until the vendor accepts).
+  ///
+  /// A bag a rider is already carrying closes it too (0242). The server refuses
+  /// that cancel with `cancel_order:past_pickup`, because a cancel writes no
+  /// ledger row: the rider's fee would not exist and the customer's cash in his
+  /// hand would be off the books. The single-vendor case is already closed by
+  /// hasAccepted; the multi-vendor one is not - one shop has taken its order and
+  /// a rider has the bag while the other has not answered - so it is checked
+  /// here.
   bool cancelAvailable(DateTime now) {
     final deadline = cancelDeadline;
     if (deadline == null || !now.isBefore(deadline)) return false;
     final open = parts.where((p) => !p.isStopped);
+    if (open.any((p) => p.isWithRider)) return false;
     return open.any((p) => !p.hasAccepted);
   }
 
