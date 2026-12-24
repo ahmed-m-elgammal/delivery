@@ -372,7 +372,7 @@
   "riderPoolEmpty": "مفيش طلبات متاحة دلوقتي. الطلبات الجديدة هتظهر هنا.",
   "riderPoolFailed": "مقدرناش ناخد الطلب. جرّب تاني.",
   "riderPoolFeeIncluded": "منها {amount} رسوم توصيل للشركة",
-  "riderPoolItems": "{count} صنف",
+  "riderPoolItems": "{count, plural, =1{صنف واحد} =2{صنفين} few{{count} أصناف} many{{count} صنفًا} other{{count} صنف}}",
   "riderPoolNoPrep": "مفيش حاجة تتحضّر، استلم على طول",
   "riderPoolOffline": "ابدأ وردية عشان تشوف الطلبات المتاحة",
   "riderPoolOpen": "{count} طلب متاح",

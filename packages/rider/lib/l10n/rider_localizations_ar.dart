@@ -508,7 +508,16 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String riderPoolItems(int count) {
-    return '$count صنف';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      many: '$count صنفًا',
+      few: '$count أصناف',
+      two: 'صنفين',
+      one: 'صنف واحد',
+    );
+    return '$_temp0';
   }
 
   @override

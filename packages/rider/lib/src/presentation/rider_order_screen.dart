@@ -253,7 +253,7 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
             body: ListView(
               // Extra room at the bottom so the last line can be scrolled
               // clear of the pinned swipe instead of ending under it.
-              padding: const EdgeInsets.fromLTRB(
+              padding: const EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.md,
                 AppSpacing.md,
                 AppSpacing.md,
