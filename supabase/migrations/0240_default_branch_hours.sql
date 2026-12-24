@@ -1,4 +1,4 @@
--- 0239: a shop that is created, or switched live, always has opening hours.
+-- 0240: a shop that is created, or switched live, always has opening hours.
 --
 -- Why: eleven live shops were missing from the customer app on 24 Dec. A shop
 -- made in the admin console gets its branch from admin_create_vendor (0209),
@@ -49,7 +49,7 @@ begin
 end $$;
 
 comment on function seed_branch_hours(uuid) is
-  'The week a branch trades before its vendor writes one: seven always-open days, written only into a branch with no rows (0239).';
+  'The week a branch trades before its vendor writes one: seven always-open days, written only into a branch with no rows (0240).';
 
 -- Internal: called by the admin functions below, never by a client.
 revoke execute on function seed_branch_hours(uuid) from public, anon, authenticated;
@@ -90,7 +90,7 @@ begin
     values (v_id, coalesce(nullif(p_branch_name, ''), 'main'))
     returning id into v_branch;
   -- the branch trades from the start instead of waiting for a week that a
-  -- vendor may never write: a shop with no hours cannot be ordered from (0239)
+  -- vendor may never write: a shop with no hours cannot be ordered from (0240)
   perform seed_branch_hours(v_branch);
   insert into audit_log (actor_id, action, table_name, row_id, diff)
   values (v_uid, 'admin_create_vendor', 'vendors', v_id::text,
@@ -138,4 +138,4 @@ begin
 end $$;
 
 comment on function admin_set_vendor_status(uuid, text) is
-  'Approve, suspend or park a vendor. Writes an audit_log row, and gives an empty branch the default week before it goes live (0209, 0239).';
+  'Approve, suspend or park a vendor. Writes an audit_log row, and gives an empty branch the default week before it goes live (0209, 0240).';
