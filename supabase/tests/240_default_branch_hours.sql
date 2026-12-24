@@ -80,6 +80,8 @@ insert into vendors (id, type_code, slug, name, status, delivery_mode) values
    '{"ar": "مطعم بساعات", "en": "T240 Kept"}', 'draft', 'platform_riders');
 insert into vendor_branches (id, vendor_id, name) values
   ('f2402000-0000-4000-8000-00000000000b', 'f2401000-0000-4000-8000-00000000000b', 'Arish');
+insert into vendor_staff (vendor_id, user_id, staff_role) values
+  ('f2401000-0000-4000-8000-00000000000b', 'f2400000-0000-4000-8000-000000000002', 'owner');
 insert into branch_hours (branch_id, weekday, opens, closes) values
   ('f2402000-0000-4000-8000-00000000000b', 1, time '09:00', time '23:00');
 
