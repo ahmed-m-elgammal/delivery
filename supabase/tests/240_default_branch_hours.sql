@@ -107,11 +107,15 @@ select admin_set_vendor_status('f2401000-0000-4000-8000-00000000000b', 'active')
 select t_assert((select count(*) from branch_hours where branch_id = 'f2402000-0000-4000-8000-00000000000b') = 1,
   'going live twice writes nothing the second time');
 
--- the helper itself never doubles a branch up
+-- the helper itself never doubles a branch up. Read as the owner: execute is
+-- revoked from authenticated, which the grants section below pins, so the call
+-- that measures it cannot be made as the signed-in session.
+reset role;
 select t_assert(seed_branch_hours('f2402000-0000-4000-8000-00000000000b') = 0,
   'the seed helper writes nothing into a branch that has hours');
 select t_assert((select count(*) from branch_hours where branch_id = 'f2402000-0000-4000-8000-00000000000b') = 1,
   'and leaves the one row it found');
+select t_as_authenticated('f2400000-0000-4000-8000-000000000001');
 
 -- ---------------------------------------------------------------------------
 -- grants: the helper is nobody's to call

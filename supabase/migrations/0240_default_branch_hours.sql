@@ -43,7 +43,11 @@ begin
   end if;
   insert into branch_hours (branch_id, weekday, opens, closes)
     select p_branch_id, w, time '00:00', time '00:00'
-      from generate_series(0, 6) w;
+      from generate_series(0, 6) w
+    -- two admins pressing Activate at the same moment both pass the empty check
+    -- above; the primary key on (branch_id, weekday, opens) then turns the
+    -- second week into a 23505 the console would show as a raw failure
+    on conflict do nothing;
   get diagnostics v_written = row_count;
   return v_written;
 end $$;
@@ -54,12 +58,30 @@ comment on function seed_branch_hours(uuid) is
 -- Internal: called by the admin functions below, never by a client.
 revoke execute on function seed_branch_hours(uuid) from public, anon, authenticated;
 
--- The eleven shops that are already live and invisible: every branch with no
--- hours gets the default week. A branch that has hours is skipped by the
--- helper itself, so nothing a shop set is overwritten.
-select seed_branch_hours(b.id)
-  from vendor_branches b
- where not exists (select 1 from branch_hours h where h.branch_id = b.id);
+-- The shops that are already live and invisible: every branch of a live shop
+-- with no hours gets the default week. A branch that has hours is skipped by the
+-- helper itself, so nothing a shop set is overwritten. A branch of a shop that is
+-- not live is left alone - it is seeded when the shop is switched live - so this
+-- touches exactly the branches whose emptiness a customer could be seeing.
+--
+-- The trail says which shops it changed. "Never set" cannot be told from
+-- "emptied on purpose" after the fact, and a week written into an unknown number
+-- of branches is a change Ali has to be able to read back, so each shop it fills
+-- gets one row naming its slug and how many of its branches were given a week.
+insert into audit_log (actor_id, action, table_name, row_id, diff)
+select null,
+       'migration_0240_seed_branch_hours',
+       'vendors',
+       s.vendor_id::text,
+       jsonb_build_object(
+         'slug', s.slug,
+         'reason', format('the default week was written into %s branch(es) with no opening hours', s.branches))
+  from (select b.vendor_id, v.slug, count(*) as branches
+          from vendor_branches b
+          join vendors v on v.id = b.vendor_id
+         where v.status = 'active'
+           and seed_branch_hours(b.id) = 7
+         group by b.vendor_id, v.slug) s;
 
 create or replace function admin_create_vendor(
   p_type_code text, p_slug text, p_name jsonb,
