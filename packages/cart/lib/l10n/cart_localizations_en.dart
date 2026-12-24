@@ -507,6 +507,9 @@ class CartLocalizationsEn extends CartLocalizations {
       'That checkout couldn\'t be sent. Place the order again.';
 
   @override
+  String get orderErrorAlreadyStarted => 'This order has already started';
+
+  @override
   String get orderErrorBalanceShort => 'Your balance does not cover this order';
 
   @override

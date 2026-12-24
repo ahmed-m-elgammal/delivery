@@ -34,6 +34,7 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
   );
   final _number = TextEditingController();
   bool _sending = false;
+  bool _amountInvalid = false;
 
   @override
   void dispose() {
@@ -70,8 +71,15 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
   };
 
   Future<void> _submit() async {
+    if (_sending) return;
     final amount = _piasters();
-    if (amount == null || _sending) return;
+    if (amount == null) {
+      // an empty field, letters or punctuation is not a silent no-op: the
+      // button answers, and says what it needs
+      setState(() => _amountInvalid = true);
+      return;
+    }
+    setState(() => _amountInvalid = false);
     setState(() => _sending = true);
     final ok = await widget.onSubmit(amount, _number.text.trim());
     if (!mounted) return;
@@ -115,6 +123,13 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
             l10n.withdrawPromise,
             style: theme.bodySmall?.copyWith(color: AppColors.textSecondary),
           ),
+          if (_amountInvalid) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.withdrawBadAmount,
+              style: theme.bodySmall?.copyWith(color: AppColors.error),
+            ),
+          ],
           if (failure != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(failure, style: theme.bodySmall?.copyWith(color: AppColors.error)),

@@ -47,6 +47,12 @@ class BalanceLocalizationsAr extends BalanceLocalizations {
   String get withdrawNumberHint => '11 رقم، الرقم اللي الفلوس هتروح عليه';
 
   @override
+  String get withdrawBadAmount => 'اكتب المبلغ بأرقام، زي 45 أو 45.50';
+
+  @override
+  String get entryWithdrawalOnItsWay => 'في الطريق لمحفظتك';
+
+  @override
   String get withdrawSubmit => 'ابعت الطلب';
 
   @override

@@ -589,6 +589,7 @@
   "@orderErrorInvalidIdempotencyKey": {
     "description": "Checkout refusal place_order:invalid_idempotency_key."
   },
+  "orderErrorAlreadyStarted": "This order has already started",
   "orderErrorBalanceShort": "Your balance does not cover this order",
   "orderErrorBalanceWaiting": "This order is waiting for a wallet payment",
   "orderErrorAlreadySettled": "This order has already been paid",

@@ -5,35 +5,55 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
-/// A balance with a refund, a payment and an open withdrawal, so the frame
-/// shows every shape a row can take.
-InMemoryBalanceRepository fixture({bool withOpenRequest = false}) {
+/// A balance with a refund, a payment and, when asked for, an open withdrawal:
+/// every shape a row can take, and the figure is the sum of the rows.
+///
+/// The sum is computed, not typed. The first version of this fixture carried a
+/// balance of 45 with a pending request for 20 and no debit row for it, so the
+/// frame showed a number its own statement could not explain - which is exactly
+/// what a customer would be right not to trust. A fixture that can disagree
+/// with its rows is a fixture that will.
+InMemoryBalanceRepository fixture({
+  bool withOpenRequest = false,
+  bool requestSent = false,
+}) {
   final now = DateTime(2026, 12, 21, 18);
-  return InMemoryBalanceRepository(
-    balancePiasters: 4500,
-    rows: [
+  final rows = <BalanceEntry>[
+    BalanceEntry(
+      id: 'e1',
+      at: now,
+      reason: BalanceReason.refundOrder,
+      amountPiasters: 5000,
+      orderCode: 'MK-1042',
+    ),
+    BalanceEntry(
+      id: 'e2',
+      at: now.subtract(const Duration(days: 2)),
+      reason: BalanceReason.orderPayment,
+      amountPiasters: -500,
+      orderCode: 'MK-1051',
+    ),
+    // the request takes the money out of the balance in the same transaction
+    // that records it (0284), so its row is part of the statement, not a note
+    if (withOpenRequest)
       BalanceEntry(
-        id: 'e1',
+        id: 'e3',
         at: now,
-        reason: BalanceReason.refundOrder,
-        amountPiasters: 5000,
-        orderCode: 'MK-1042',
+        reason: BalanceReason.withdrawalRequested,
+        amountPiasters: -2000,
+        withdrawalId: 'w1',
       ),
-      BalanceEntry(
-        id: 'e2',
-        at: now.subtract(const Duration(days: 2)),
-        reason: BalanceReason.orderPayment,
-        amountPiasters: -500,
-        orderCode: 'MK-1051',
-      ),
-    ],
+  ];
+  return InMemoryBalanceRepository(
+    balancePiasters: rows.fold(0, (sum, entry) => sum + entry.amountPiasters),
+    rows: rows,
     withdrawals: withOpenRequest
         ? [
             BalanceWithdrawal(
               id: 'w1',
               amountPiasters: 2000,
               destination: '01012345678',
-              status: 'requested',
+              status: requestSent ? 'sent' : 'requested',
               requestedAt: now,
             ),
           ]
@@ -62,6 +82,54 @@ void main() {
     expect(find.text('Paid for order MK-1051'), findsOneWidget);
     expect(find.text('Send it to my Vodafone Cash'), findsOneWidget);
     expect(find.text('Arrives in 24 to 48 hours'), findsOneWidget);
+  });
+
+  testWidgets('a request says on its way, and says sent only once it is sent', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        BalanceScreen(repository: fixture(withOpenRequest: true)),
+        const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('On its way to your wallet'), findsOneWidget);
+    expect(find.text('Sent back to your wallet'), findsNothing);
+
+    await tester.pumpWidget(
+      wrap(
+        BalanceScreen(
+          // a new tree, so the screen reads this repository instead of keeping
+          // the first one's answer
+          key: UniqueKey(),
+          repository: fixture(withOpenRequest: true, requestSent: true),
+        ),
+        const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Sent back to your wallet'), findsOneWidget);
+    expect(find.text('On its way to your wallet'), findsNothing);
+  });
+
+  testWidgets('an amount it cannot read is answered, not ignored', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(BalanceScreen(repository: fixture()), const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send it to my Vodafone Cash'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(AppTextField).first, 'abc');
+    await tester.enterText(find.byType(AppTextField).last, '01012345678');
+    await tester.tap(find.text('Send the request'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Type the amount in numbers, like 45 or 45.50'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('asking for the money back is tracked from the request', (

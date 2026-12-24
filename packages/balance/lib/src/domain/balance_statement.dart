@@ -28,6 +28,7 @@ class BalanceEntry {
     required this.reason,
     required this.amountPiasters,
     this.orderCode,
+    this.withdrawalId,
   });
 
   final String id;
@@ -38,6 +39,10 @@ class BalanceEntry {
   /// The order this row belongs to, when it has one: a refund or a payment
   /// says which order, a withdrawal does not.
   final String? orderCode;
+
+  /// The withdrawal this row is, when it is one: a request and its return both
+  /// point at it, so the row can say where the money is without a second list.
+  final String? withdrawalId;
 }
 
 /// The balance and what it is made of. The balance is the server's sum of the

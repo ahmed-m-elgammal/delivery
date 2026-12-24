@@ -1,6 +1,5 @@
 import 'package:auth/auth.dart';
 import 'package:catalog/catalog.dart';
-import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -13,11 +12,9 @@ import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
 import 'package:orders/orders.dart';
-import 'package:orders/orders_testing.dart';
 import 'package:promo/promo.dart';
 import 'package:balance/balance.dart';
 import 'package:profile/profile.dart';
-import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
 
 import 'features/legal/legal_wiring.dart';
@@ -27,79 +24,12 @@ import 'features/rider/rider_wiring.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
 import 'features/customer/home_wiring.dart';
+import 'features/wiring/app_state.dart';
 import 'features/customer/checkout_policy.dart';
 import 'features/customer/reorder_limits.dart';
 import 'features/checkout/service_area.dart';
 import 'features/support_wiring.dart';
 import 'l10n/app_localizations.dart';
-
-/// Pre-backend fixture cart, created once at startup (B12: route
-/// builders re-run on MediaQuery/locale/theme changes, so creating the
-/// instance inside the builder would silently reset the cart and split
-/// view models onto different instances).
-CartRepository _cartRepository = InMemoryCartRepository.fixture();
-
-/// Promo pricing, created once at startup (same B12 composition-root rule
-/// as the cart): the backend on a configured build, fixtures on a demo one.
-PromoRepository _promoRepository = const FakePromoRepository();
-
-/// The newest live offer for the home popup, shown once per offer on this
-/// device (same
-/// B12 rule). Null on a demo build, which has no backend to read offers from.
-OfferPopupViewModel? _offerPopup;
-
-/// Vendors and menus behind one seam, created once at startup (same B12
-/// rule): fixtures on a demo build, the live catalog on a configured one.
-CatalogRepository _catalogRepository = const FakeCatalogRepository();
-
-/// Dish search, same rule: fixtures on a demo build, search_dishes (0078) on a
-/// configured one.
-DishSearchRepository _dishSearch = const FakeDishSearchRepository();
-
-/// Orders behind one seam, created once at startup (same B12 rule):
-/// fixtures on a demo build, the live orders on a configured one (set once
-/// the client is up). Placing an order replaces the fixture in-flight order.
-OrdersRepository _ordersRepository = InMemoryOrdersRepository();
-
-/// How an address is saved and where the device is, for the address screen.
-/// Both stay null on a demo build, which has no backend to save an address to.
-OrderPlacement? _orderPlacement;
-
-/// Public client values passed at build time (`--dart-define`). The
-/// publishable key is safe in an app; the service-role key is never
-/// used here. Both empty means a demo build.
-const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const _supabasePublishableKey = String.fromEnvironment(
-  'SUPABASE_PUBLISHABLE_KEY',
-);
-
-/// Order status push: this phone's token and the taps. Null on a demo build
-/// and when push cannot start, and every screen then works without it.
-PushService? _push;
-
-final _navigatorKey = GlobalKey<NavigatorState>();
-
-/// The server's price for a configured line (flow 1.4). Null on a demo build,
-/// where the item page shows the menu's own price.
-ItemPricing? _itemPricing;
-
-/// Saved addresses behind one seam (B12 rule): fixtures on a demo build.
-AddressRepository _addressRepository = addressRepository(configured: false);
-BalanceRepository _balanceRepository = balanceRepository(configured: false);
-
-/// Settings and profile behind one seam, created once at startup (B12 rule).
-SettingsRepository _settingsRepository = settingsRepository(
-  configured: false,
-  push: null,
-);
-
-/// Real sign-in on a configured build; null keeps the demo gateway.
-/// Set once at startup (same B12 composition-root rule).
-AuthGateway? _authGateway;
-
-/// A session stored from an earlier launch; null when signed out. The
-/// app opens on home with it instead of the login screen.
-RestoredSession? _restoredSession;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -113,7 +43,7 @@ void main() async {
   if (kReleaseMode) {
     FirebaseCrashlytics.instance.setCustomKey(
       'backend',
-      _supabaseUrl.isEmpty ? 'demo' : 'live',
+      appSupabaseUrl.isEmpty ? 'demo' : 'live',
     );
     FlutterError.onError = (details) {
       FlutterError.presentError(details);
@@ -136,39 +66,39 @@ void main() async {
       );
     };
   }
-  if (_supabaseUrl.isNotEmpty && _supabasePublishableKey.isNotEmpty) {
+  if (appSupabaseUrl.isNotEmpty && appSupabasePublishableKey.isNotEmpty) {
     try {
       final gateway = await SupabaseAuthBackend.connect(
-        url: _supabaseUrl,
-        publishableKey: _supabasePublishableKey,
+        url: appSupabaseUrl,
+        publishableKey: appSupabasePublishableKey,
       );
-      _authGateway = gateway;
-      _restoredSession = gateway.restoredSession;
+      appAuthGateway = gateway;
+      appRestoredSession = gateway.restoredSession;
       // the client is up: orders read and place on the backend, behind the
       // same seams the demo build fills with fixtures
       final ordersGateway = SupabaseOrdersGateway.initialized();
       final placement = SupabaseOrderPlacement(ordersGateway);
-      _ordersRepository = SupabaseOrdersRepository(
+      appOrdersRepository = SupabaseOrdersRepository(
         ordersGateway,
         placement,
         // the tracking screen watches the customer's own order (0038)
         live: SupabaseOrderLiveUpdates.initialized(),
       );
-      _orderPlacement = placement;
+      appOrderPlacement = placement;
       // vendors and menus come from the backend, not fixtures
-      _catalogRepository = SupabaseCatalogRepository(
+      appCatalogRepository = SupabaseCatalogRepository(
         SupabaseCatalogGateway.initialized(),
       );
       // an item's choices are priced by the server, never by the app
-      _itemPricing = SupabaseItemPricing.initialized();
-      _dishSearch = SupabaseDishSearchRepository.initialized();
+      appItemPricing = SupabaseItemPricing.initialized();
+      appDishSearch = SupabaseDishSearchRepository.initialized();
       // the cart starts empty and is kept on the device; prices come from
       // the live menu each launch
       final cart = PersistentCartRepository(store: PrefsCartStore());
-      await cart.restore(_catalogRepository);
-      _cartRepository = cart;
+      await cart.restore(appCatalogRepository);
+      appCartRepository = cart;
       // a promo code is priced by the backend, never on the device
-      _promoRepository = SupabasePromoRepository.initialized();
+      appPromoRepository = SupabasePromoRepository.initialized();
       // the area the app serves is a setting (0054), not app copy
       _serviceArea = await readServiceArea(ordersGateway);
       // the number behind the order screens' Call and WhatsApp controls
@@ -177,21 +107,21 @@ void main() async {
       _reorderLimits = await readReorderLimits(ordersGateway);
       // the free-cancel window checkout promises (setting, never a constant)
       _checkoutPolicy = await readCheckoutPolicy(ordersGateway);
-      _offerPopup = OfferPopupViewModel(
+      appOfferPopup = OfferPopupViewModel(
         SupabaseOfferRepository.initialized(),
         seen: PrefsSeenOffers(),
       );
       // the rider home is hosted in the same PushHost (0130, 0133)
-      _push = riderPush = PushService(
+      appPush = riderPush = PushService(
         gateway: FirebasePushGateway(),
         registry: SupabaseDeviceTokenRegistry.initialized(),
         platform: defaultTargetPlatform == TargetPlatform.iOS
             ? 'ios'
             : 'android',
       );
-      _settingsRepository = settingsRepository(configured: true, push: _push);
-      _addressRepository = addressRepository(configured: true);
-      _balanceRepository = balanceRepository(configured: true);
+      appSettingsRepository = settingsRepository(configured: true, push: appPush);
+      appAddressRepository = addressRepository(configured: true);
+      appBalanceRepository = balanceRepository(configured: true);
       connectRider();
       // the switch that decides whether the Account section offers the
       // become-a-rider row at all (0204); off unless the backend says so
@@ -200,7 +130,7 @@ void main() async {
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
-      _authGateway = const UnavailableAuthGateway();
+      appAuthGateway = const UnavailableAuthGateway();
     }
   }
   await loadSavedLanguage();
@@ -228,9 +158,9 @@ SupportContacts _supportContacts = const SupportContacts.none();
 /// Its two Help controls open `help_whatsapp_number` through the app's one
 /// external-link launcher, `riderOpenLink` (order-screen review F1).
 Widget _tracking() => PushPromptHost(
-  service: _push,
+  service: appPush,
   child: OrderTrackingScreen(
-    repository: _ordersRepository,
+    repository: appOrdersRepository,
     onOpenLink: riderOpenLink,
   ),
 );
@@ -243,9 +173,9 @@ void _openFromPush(PushMessage message) {
   if (message.isWalletCredit || message.isWalletRefundReturned) {
     // money landed in his balance: the screen opens with the way back out to
     // his Vodafone Cash at the top, which is the whole point of telling him
-    _navigatorKey.currentState?.push(
+    appNavigatorKey.currentState?.push(
       AppPageRoute<void>(
-        builder: (_) => BalanceScreen(repository: _balanceRepository),
+        builder: (_) => BalanceScreen(repository: appBalanceRepository),
       ),
     );
     return;
@@ -254,7 +184,7 @@ void _openFromPush(PushMessage message) {
     takeRiderPush(message);
     return;
   }
-  _navigatorKey.currentState?.push(
+  appNavigatorKey.currentState?.push(
     AppPageRoute<void>(builder: (_) => _tracking()),
   );
 }
@@ -264,22 +194,22 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(
   homeContext,
   isGuest: isGuest,
   w: CustomerHomeWiring(
-    catalog: _catalogRepository,
-    dishSearch: _dishSearch,
-    orders: _ordersRepository,
-    cart: _cartRepository,
-    itemPricing: _itemPricing,
-    settings: _settingsRepository,
-    addresses: _addressRepository,
-    balance: _balanceRepository,
+    catalog: appCatalogRepository,
+    dishSearch: appDishSearch,
+    orders: appOrdersRepository,
+    cart: appCartRepository,
+    itemPricing: appItemPricing,
+    settings: appSettingsRepository,
+    addresses: appAddressRepository,
+    balance: appBalanceRepository,
     login: _login,
     tracking: _tracking,
-    promo: _promoRepository,
+    promo: appPromoRepository,
     reorderLimits: _reorderLimits,
     onOpenOrder: _openFromPush,
-    push: _push,
-    offerPopup: _offerPopup,
-    orderPlacement: _orderPlacement,
+    push: appPush,
+    offerPopup: appOfferPopup,
+    orderPlacement: appOrderPlacement,
     serviceArea: _serviceArea,
     support: _supportContacts,
     checkoutPolicy: _checkoutPolicy,
@@ -291,7 +221,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(
 /// Login/signup; both outcomes go through the role gate.
 Widget _login() {
   return LoginScreen(
-    viewModel: LoginViewModel(gateway: _authGateway),
+    viewModel: LoginViewModel(gateway: appAuthGateway),
     onOpenTerms: (context) => openLegal(context, LegalDocument.terms),
     onOpenPrivacy: (context) => openLegal(context, LegalDocument.privacy),
     onContinue: (context, outcome) {
@@ -312,10 +242,10 @@ Widget _login() {
 /// Home for a stored session, login otherwise.
 /// After sign-in the role gate picks the rider or the customer home.
 Widget _afterSignIn({required bool isGuest, bool fresh = false}) =>
-    afterSignIn(isGuest, fresh, _home, _settingsRepository, _login);
+    afterSignIn(isGuest, fresh, _home, appSettingsRepository, _login);
 
 Widget _start() {
-  final restored = _restoredSession;
+  final restored = appRestoredSession;
   if (restored == null) return _login();
   return _afterSignIn(isGuest: restored.isGuest);
 }
@@ -341,7 +271,7 @@ class MarketakApp extends StatelessWidget {
   Widget _app(Locale? activeLocale) {
     return MaterialApp(
       locale: activeLocale,
-      navigatorKey: _navigatorKey,
+      navigatorKey: appNavigatorKey,
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       theme: theme ?? AppTheme.light(),
       localizationsDelegates: const [

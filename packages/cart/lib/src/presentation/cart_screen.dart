@@ -21,7 +21,8 @@ import 'widgets/deliver_to_card.dart';
 import 'widgets/fulfilment_choice.dart';
 import 'widgets/order_summary_card.dart';
 import 'widgets/order_summary_sheet.dart';
-import 'widgets/payment_method_section.dart';
+import 'cart_view_model_factory.dart';
+import 'checkout_payment_section.dart';
 import 'widgets/pickup_point_card.dart';
 import 'widgets/promo_code_card.dart';
 import 'widgets/special_request_row.dart';
@@ -49,21 +50,16 @@ class CartScreen extends StatefulWidget {
     this.onTrackOrder,
     this.onOpenLink,
     this.policy = CheckoutPolicy.unknown,
-    this.balancePlacement,
-    this.readBalance,
+    this.balance,
     super.key,
   });
 
   /// The shared cart seam instance from the composition root.
   final CartRepository cartRepository;
 
-  /// Paying from the customer's balance (0286). Null on a build that cannot:
-  /// the checkout then offers cash alone, which is what it offered before.
-  final BalanceOrderPlacement? balancePlacement;
-
-  /// Reads what his balance holds, so the checkout can offer it when it covers
-  /// the order. Null draws no balance row at all.
-  final Future<int?> Function()? readBalance;
+  /// Paying from the customer's balance (0286): the seam that pays and the read
+  /// the row is offered from. Null draws no balance row at all.
+  final ({BalanceOrderPlacement? placement, Future<int?> Function()? read})? balance;
 
   /// The promo validation seam from the composition root.
   final PromoRepository promoRepository;
@@ -133,16 +129,11 @@ class _CartScreenState extends State<CartScreen> {
     _ownsViewModel = widget.viewModel == null;
     _viewModel =
         widget.viewModel ??
-        CartViewModel(
-          cartRepository: widget.cartRepository,
-          promoRepository: widget.promoRepository,
-          ordersRepository: widget.ordersRepository,
-          catalog: widget.catalog,
-          quoteSource: widget.quoteSource,
-          addressBook: widget.addressBook,
-          policy: widget.policy,
-          balance: widget.balancePlacement,
-          readBalance: widget.readBalance,
+        createCartViewModel(
+          cartRepository: widget.cartRepository, promoRepository: widget.promoRepository,
+          ordersRepository: widget.ordersRepository, catalog: widget.catalog,
+          quoteSource: widget.quoteSource, addressBook: widget.addressBook,
+          policy: widget.policy, balance: widget.balance,
         );
     _noteController = TextEditingController(text: _viewModel.note)
       ..addListener(() => _viewModel.setNote(_noteController.text));
@@ -333,13 +324,7 @@ class _CartScreenState extends State<CartScreen> {
                   },
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                PaymentMethodSection(
-                  pickup: pickup,
-                  balancePiasters: _viewModel.balancePiasters,
-                  useBalance: _viewModel.useBalance,
-                  balanceCovers: _viewModel.balanceCoversTotal,
-                  onUseBalance: _viewModel.setUseBalance,
-                ),
+                CheckoutPaymentSection(viewModel: _viewModel, pickup: pickup),
                 if (summary.cancelWindowMinutes != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   CancelWindowNote(windowMinutes: summary.cancelWindowMinutes!),

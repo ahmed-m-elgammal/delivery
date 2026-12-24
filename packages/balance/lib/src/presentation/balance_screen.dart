@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/balance_localizations.dart';
 import '../domain/balance_repository.dart';
+import '../domain/balance_revision.dart';
 import '../domain/balance_statement.dart';
 import 'balance_view_model.dart';
 import 'widgets/balance_entry_tile.dart';
@@ -44,6 +45,9 @@ class _BalanceScreenState extends State<BalanceScreen> {
   void dispose() {
     _viewModel.removeListener(_onChanged);
     if (_ownsViewModel) _viewModel.dispose();
+    // whatever happened here - a request, a re-read - the row behind this
+    // screen shows a number that may have moved
+    balanceChanged();
     super.dispose();
   }
 
@@ -151,7 +155,11 @@ class _BalanceScreenState extends State<BalanceScreen> {
                   )
                 else
                   ...statement.rows.map(
-                    (entry) => BalanceEntryTile(key: ValueKey(entry.id), entry: entry),
+                    (entry) => BalanceEntryTile(
+                      key: ValueKey(entry.id),
+                      entry: entry,
+                      sent: _viewModel.withdrawalSent(entry.withdrawalId),
+                    ),
                   ),
               ],
               ),

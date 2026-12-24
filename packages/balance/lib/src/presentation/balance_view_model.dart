@@ -14,6 +14,7 @@ class BalanceViewModel extends ChangeNotifier {
 
   BalanceStatement? _statement;
   BalanceWithdrawal? _open;
+  Set<String> _sent = const {};
   bool _loading = true;
   bool _failed = false;
   bool _requesting = false;
@@ -26,6 +27,10 @@ class BalanceViewModel extends ChangeNotifier {
   /// The request he is waiting on, if any: the screen draws it above the rows,
   /// because "where is my money" is the question he opened the screen to ask.
   BalanceWithdrawal? get openWithdrawal => _open;
+
+  /// True when the admin has marked this withdrawal sent: the same row then
+  /// stops saying "on its way" and says where the money got to.
+  bool withdrawalSent(String? id) => id != null && _sent.contains(id);
 
   bool get loading => _loading;
   bool get failed => _failed;
@@ -71,6 +76,7 @@ class BalanceViewModel extends ChangeNotifier {
     _statement = await _repository.fetch();
     final withdrawals = await _repository.withdrawals();
     _open = withdrawals.where((w) => w.isOpen).firstOrNull;
+    _sent = {for (final w in withdrawals) if (w.status == 'sent') w.id};
   }
 
   /// A re-read that does not throw: the screen keeps what it has and says it may

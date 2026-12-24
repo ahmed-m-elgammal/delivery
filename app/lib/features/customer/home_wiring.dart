@@ -144,14 +144,14 @@ Widget customerHome(
             ordersRepository: w.orders,
             // paying from the balance: the orders seam when it can, and the
             // balance seam for the figure the checkout offers
-            balancePlacement: w.orders is BalanceOrderPlacement
-                ? w.orders as BalanceOrderPlacement
-                : null,
             // both or neither: a row the customer can pick and the server
             // cannot honour would place a cash order he did not choose
-            readBalance: w.balance == null || w.orders is! BalanceOrderPlacement
-                ? null
-                : () => w.balance!.balance(),
+            balance: w.balance != null && w.orders is BalanceOrderPlacement
+                ? (
+                    placement: w.orders as BalanceOrderPlacement,
+                    read: () => w.balance!.balance(),
+                  )
+                : null,
             catalog: w.catalog,
             quoteSource: w.orderPlacement is CartQuoteSource
                 ? w.orderPlacement as CartQuoteSource

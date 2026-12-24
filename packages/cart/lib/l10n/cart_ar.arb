@@ -294,6 +294,7 @@
   "orderErrorInvalidLines": "في حاجة في سلتك مقدرناش نقراها. راجع الأصناف وأكّد الطلب تاني.",
   "orderErrorNoteTooLong": "الطلب الخاص طويل أوي. قصّره وجرب تاني.",
   "orderErrorInvalidIdempotencyKey": "المحاولة دي ما اتبعتتش. أكّد الطلب تاني.",
+  "orderErrorAlreadyStarted": "الأوردر ده بدأ خلاص",
   "orderErrorBalanceShort": "رصيدك مش كفاية للأوردر ده",
   "orderErrorBalanceWaiting": "الأوردر ده مستني دفع من المحفظة",
   "orderErrorAlreadySettled": "الأوردر ده اتدفع خلاص",

@@ -12,6 +12,8 @@
   "withdrawAmountLabel": "Amount",
   "withdrawNumberLabel": "Vodafone Cash number",
   "withdrawNumberHint": "11 digits, the number the money goes to",
+  "withdrawBadAmount": "Type the amount in numbers, like 45 or 45.50",
+  "entryWithdrawalOnItsWay": "On its way to your wallet",
   "withdrawSubmit": "Send the request",
   "withdrawCancel": "Cancel",
   "withdrawWholeBalance": "All of it ({amount})",

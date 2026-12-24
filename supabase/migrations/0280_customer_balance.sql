@@ -133,6 +133,7 @@ begin
                'amountPiasters', e.amount_piasters,
                'orderId', e.order_id,
                'orderCode', case when e.order_id is null then null else order_code(e.order_id) end,
+               'withdrawalId', case when e.source_kind = 'withdrawal' then e.source_id end,
                'note', e.note) order by e.created_at desc, e.id desc)
         from (
           select * from customer_balance_entries

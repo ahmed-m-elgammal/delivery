@@ -170,6 +170,18 @@ abstract class BalanceLocalizations {
   /// **'11 digits, the number the money goes to'**
   String get withdrawNumberHint;
 
+  /// No description provided for @withdrawBadAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the amount in numbers, like 45 or 45.50'**
+  String get withdrawBadAmount;
+
+  /// No description provided for @entryWithdrawalOnItsWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On its way to your wallet'**
+  String get entryWithdrawalOnItsWay;
+
   /// No description provided for @withdrawSubmit.
   ///
   /// In en, this message translates to:
