@@ -67,6 +67,10 @@
   "@pushStatusRiderReady": {
     "description": "Push body telling the rider the bag he carries is packed and waiting (0149)."
   },
+  "pushStatusRiderHeld": "On hold for now, do not ride to the shop yet",
+  "@pushStatusRiderHeld": {
+    "description": "Push body telling the rider the bag on his name is on hold, so he does not ride to a shop that will not hand it over (0314)."
+  },
   "riderPushPromptTitle": "Order updates",
   "@riderPushPromptTitle": {
     "description": "Sheet title on the rider side. It names what the permission is for and promises nothing (5.1.1(iv))."

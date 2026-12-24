@@ -57,6 +57,7 @@ const VENDOR: AdminVendor = {
   typeCode: 'supermarket',
   status: 'active',
   deliveryMode: 'platform_riders',
+  autoConfirm: false,
   isBusy: false,
   phones: [],
   branchCount: 1,

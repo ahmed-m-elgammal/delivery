@@ -95,6 +95,9 @@ const DECLARED_DIFFS: Record<string, string[]> = {
     'old_name_ar',
     'name_en',
     'old_name_en',
+    // 0316: the auto-confirm flag
+    'auto_confirm',
+    'old_auto_confirm',
   ],
 };
 

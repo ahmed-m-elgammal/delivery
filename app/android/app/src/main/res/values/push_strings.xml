@@ -18,4 +18,5 @@
     <string name="push_status_rider_second_bag">Another bag is ready on the same order</string>
     <string name="push_status_rider_assigned">A new order is yours</string>
     <string name="push_status_rider_ready">The food is ready for pickup</string>
+    <string name="push_status_rider_held">On hold for now, do not ride to the shop yet</string>
 </resources>

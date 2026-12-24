@@ -103,8 +103,12 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.edit.action': 'تعديل',
   'admin.vendors.edit.title': 'تعديل المحل',
   'admin.vendors.edit.hint':
-    'الاسمين والنوع وطريقة التوصيل. حساب الدخول والمنيو والفروع والطلبات تفضل زي ما هي.',
+    'الاسمين والنوع وطريقة التوصيل وهل المحل بيأكّد طلباته بنفسه. حساب الدخول والمنيو والفروع والطلبات تفضل زي ما هي.',
   'admin.vendors.edit.slugFixed': 'الاسم القصير ثابت: المحل معروف بيه في كل لينك.',
+  'admin.vendors.edit.autoConfirm': 'أكّد الطلبات أوتوماتيك',
+  'admin.vendors.edit.autoConfirmHint':
+    'لما تكون شغالة، الطلب بيتقبل وبيتحوّل لجاهز أول ما ينزل، فالطيار يروح على طول. للمحل اللي لسه ما يقدرش يشتغل على الداشبورد.',
+  'admin.vendors.autoConfirm': 'بيأكّد طلباته بنفسه',
   'admin.vendors.edit.save': 'احفظ التعديل',
   'admin.vendors.edit.invalid': 'الاسمين مطلوبين.',
   'admin.vendors.failure.notFound': 'المحل ده مش موجود. حمّل الشاشة تاني.',

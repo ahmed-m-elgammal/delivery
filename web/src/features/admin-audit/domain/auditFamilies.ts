@@ -14,7 +14,10 @@ export const AUDIT_FAMILIES: ReadonlyArray<{
   family: AuditFamily;
   actions: ReadonlyArray<string>;
 }> = [
-  { family: 'orders', actions: ['admin_cancel_order', 'admin_record_refusal'] },
+  {
+    family: 'orders',
+    actions: ['admin_cancel_order', 'admin_record_refusal', 'auto_confirm_failed'],
+  },
   {
     family: 'riders',
     actions: [
@@ -29,6 +32,7 @@ export const AUDIT_FAMILIES: ReadonlyArray<{
       'rider_account_deleted',
       'admin_link_rider',
       'admin_clear_account_deletion',
+      'rider_released_from_hold',
     ],
   },
   {

@@ -16,3 +16,4 @@
 "push_status_rider_second_bag" = "Another bag is ready on the same order";
 "push_status_rider_assigned" = "A new order is yours";
 "push_status_rider_ready" = "The food is ready for pickup";
+"push_status_rider_held" = "On hold for now, do not ride to the shop yet";

@@ -2,11 +2,15 @@
 -- unfinished".
 --
 -- The case that matters is the one the list cannot show. Rider A's only
--- unfinished part is held, so rider_orders returns no card for them, while
--- set_rider_online and request_my_account_deletion both refuse with
--- rider:active_part. Before this the payload said nothing about it, so the
--- client had no way to tell "nothing to do" from "something the list hides",
--- and the sentence that explains the refusal could never appear.
+-- unfinished part is held, so rider_orders returns no card for them. Before this
+-- the payload said nothing about it, so the client had no way to tell "nothing
+-- to do" from "something the list hides".
+--
+-- 0314 changed the answer for rider A, and this file follows it: a held part is
+-- no longer counted as unfinished work, because it is hidden from him and cannot
+-- move until an admin releases it. So the payload says false and he can go
+-- offline - the trap 0314 removes. Riders B and C are unchanged: finished is
+-- false, an ordinary ready part is true.
 --
 -- The hold is a property of the order, not of the part: 0025's trigger
 -- order_parts_set_hold writes is_held from
@@ -111,15 +115,15 @@ select t_assert((select j -> 'has_active_part' is not null from ra_0100),
   'the payload carries has_active_part at all');
 select t_assert((select jsonb_array_length(j -> 'orders') from ra_0100) = 0,
   'a held part is not on the list');
-select t_assert((select (j ->> 'has_active_part')::boolean from ra_0100) = true,
-  'the server still counts the held part as unfinished, so the client can explain rider:active_part');
+select t_assert((select (j ->> 'has_active_part')::boolean from ra_0100) = false,
+  'a held part is not unfinished work he can do, so the answer is false (0314)');
 select t_assert(not (select j::text from ra_0100) like '%5 Held St%',
   'the held order still leaks nothing into the list');
 
--- the refusal that needs that answer, from the same seat: the rider has a
--- riders row, so the only thing standing in the way is the held part
-select t_assert(t_act_0100($q$select set_rider_online(false)$q$) = 'rider:active_part',
-  'going offline with a held part is refused, which is the refusal the sentence explains');
+-- the same seat: the rider has a riders row, and the held part is the only
+-- thing that could stand in his way. It does not (0314).
+select t_assert(t_act_0100($q$select set_rider_online(false)$q$) = 'ok',
+  'a held part no longer refuses going offline, which is the trap 0314 removes');
 
 -- ===== rider B: the only part is finished, so the answer is false =====
 select set_config('request.jwt.claims', '{"sub":"fa100000-0000-4000-8000-000000000003"}', false);

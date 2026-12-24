@@ -105,8 +105,12 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.edit.action': 'Edit',
   'admin.vendors.edit.title': 'Edit the shop',
   'admin.vendors.edit.hint':
-    'The two names, the type and the delivery mode. The login, the menu, the branches and the orders stay as they are.',
+    'The two names, the type, the delivery mode and whether the shop confirms its own orders. The login, the menu, the branches and the orders stay as they are.',
   'admin.vendors.edit.slugFixed': 'The short name is fixed: the shop is known by it in every link.',
+  'admin.vendors.edit.autoConfirm': 'Confirm orders automatically',
+  'admin.vendors.edit.autoConfirmHint':
+    'On, the order is accepted and marked ready the moment it comes in, so a rider is sent at once. For a shop that cannot work this dashboard yet.',
+  'admin.vendors.autoConfirm': 'Confirms its own orders',
   'admin.vendors.edit.save': 'Save the changes',
   'admin.vendors.edit.invalid': 'Both names are needed.',
   'admin.vendors.failure.notFound': 'That shop is gone. Reload the screen.',

@@ -200,6 +200,12 @@ abstract class NotificationsLocalizations {
   /// **'The food is ready for pickup'**
   String get pushStatusRiderReady;
 
+  /// Push body telling the rider the bag on his name is on hold, so he does not ride to a shop that will not hand it over (0314).
+  ///
+  /// In en, this message translates to:
+  /// **'On hold for now, do not ride to the shop yet'**
+  String get pushStatusRiderHeld;
+
   /// Sheet title on the rider side. It names what the permission is for and promises nothing (5.1.1(iv)).
   ///
   /// In en, this message translates to:

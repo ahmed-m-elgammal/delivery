@@ -7,11 +7,11 @@ import type { AdminVendorsRepository } from '../domain/vendors-repository';
 // branches and two numbers, one with a single number, and one with none at all,
 // so the three states of the row can be read on a build with no backend.
 const VENDORS: AdminVendor[] = [
-  { id: 'v1', slug: 'v1', nameAr: 'أبو طارق', nameEn: 'Abu Tarek', typeCode: 'restaurant', status: 'active', deliveryMode: 'platform_riders', isBusy: false, staffCount: 1, branchCount: 2, ordersToday: 4, ordersTodayCancelled: 1, phones: [{ branch: 'Arish', number: '+20643720001' }, { branch: 'El Rawda', number: '+201000000001' }] },
-  { id: 'v2', slug: 'v2', nameAr: 'بيتزا كورنر', nameEn: 'Pizza Corner', typeCode: 'restaurant', status: 'active', deliveryMode: 'own_riders', isBusy: true, staffCount: 1, branchCount: 1, ordersToday: 2, ordersTodayCancelled: 0, phones: [{ branch: 'Arish', number: '+201234567890' }] },
-  { id: 'v3', slug: 'v3', nameAr: 'ماركت السلام', nameEn: 'El Salam Market', typeCode: 'market', status: 'active', deliveryMode: 'platform_riders', isBusy: false, staffCount: 1, branchCount: 1, ordersToday: 0, ordersTodayCancelled: 0, phones: [{ branch: 'main', number: '+201001234567' }] },
-  { id: 'v4', slug: 'v4', nameAr: 'سوبر ماركت النور', nameEn: 'El Nour Supermarket', typeCode: 'supermarket', status: 'draft', deliveryMode: 'platform_riders', isBusy: false, staffCount: 1, branchCount: 1, ordersToday: 0, ordersTodayCancelled: 0, phones: [] },
-  { id: 'v5', slug: 'v5', nameAr: 'محل الأمل للهدايا', nameEn: 'El Amal Gifts', typeCode: 'store', status: 'suspended', deliveryMode: 'platform_riders', isBusy: false, staffCount: 1, branchCount: 1, ordersToday: 0, ordersTodayCancelled: 0, phones: [{ branch: 'main', number: '+201112223334' }] },
+{ id: 'v1', slug: 'v1', nameAr: 'أبو طارق', nameEn: 'Abu Tarek', typeCode: 'restaurant', status: 'active', deliveryMode: 'platform_riders', autoConfirm: true, isBusy: false, staffCount: 1, branchCount: 2, ordersToday: 4, ordersTodayCancelled: 1, phones: [{ branch: 'Arish', number: '+20643720001' }, { branch: 'El Rawda', number: '+201000000001' }] },
+  { id: 'v2', slug: 'v2', nameAr: 'بيتزا كورنر', nameEn: 'Pizza Corner', typeCode: 'restaurant', status: 'active', deliveryMode: 'own_riders', autoConfirm: false, isBusy: true, staffCount: 1, branchCount: 1, ordersToday: 2, ordersTodayCancelled: 0, phones: [{ branch: 'Arish', number: '+201234567890' }] },
+  { id: 'v3', slug: 'v3', nameAr: 'ماركت السلام', nameEn: 'El Salam Market', typeCode: 'market', status: 'active', deliveryMode: 'platform_riders', autoConfirm: false, isBusy: false, staffCount: 1, branchCount: 1, ordersToday: 0, ordersTodayCancelled: 0, phones: [{ branch: 'main', number: '+201001234567' }] },
+  { id: 'v4', slug: 'v4', nameAr: 'سوبر ماركت النور', nameEn: 'El Nour Supermarket', typeCode: 'supermarket', status: 'draft', deliveryMode: 'platform_riders', autoConfirm: false, isBusy: false, staffCount: 1, branchCount: 1, ordersToday: 0, ordersTodayCancelled: 0, phones: [] },
+  { id: 'v5', slug: 'v5', nameAr: 'محل الأمل للهدايا', nameEn: 'El Amal Gifts', typeCode: 'store', status: 'suspended', deliveryMode: 'platform_riders', autoConfirm: false, isBusy: false, staffCount: 1, branchCount: 1, ordersToday: 0, ordersTodayCancelled: 0, phones: [{ branch: 'main', number: '+201112223334' }] },
 ];
 
 // `?demoVendorState=active|draft|suspended` puts every demo vendor in that one
@@ -77,6 +77,7 @@ export const adminVendorsRepository: AdminVendorsRepository = {
       row.nameEn = edit.nameEn.trim();
       row.typeCode = edit.typeCode;
       row.deliveryMode = edit.deliveryMode;
+      row.autoConfirm = edit.autoConfirm;
     }
     return Promise.resolve();
   },

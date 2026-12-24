@@ -48,6 +48,7 @@ const VENDOR: AdminVendor = {
   typeCode: 'restaurant',
   status: 'draft',
   deliveryMode: 'platform_riders',
+  autoConfirm: false,
   isBusy: false,
   phones: [],
   branchCount: 1,

@@ -29,6 +29,10 @@ class PushMessage {
   /// (0149).
   static const riderReadyType = 'rider_ready';
 
+  /// The bag on his name is on hold: it is hidden from him and cannot move until
+  /// an admin releases it, so he is told not to ride for it (0314).
+  static const riderHeldType = 'rider_held';
+
   final String type;
 
   /// The step the order moved to. Set on an order status push only.
@@ -42,10 +46,12 @@ class PushMessage {
   bool get isRiderSecondBag => type == riderSecondBagType;
   bool get isRiderAssigned => type == riderAssignedType;
   bool get isRiderReady => type == riderReadyType;
+  bool get isRiderHeld => type == riderHeldType;
 
   /// The three pushes about a rider's own order (0133, 0149). A tap on one
   /// belongs on the rider side and on that order, whatever side the app was
-  /// showing when it arrived.
+  /// showing when it arrived. A held bag is not one of them: the rider side
+  /// hides a held part, so a tap would open nothing (0314).
   bool get opensRiderOrder =>
       isRiderSecondBag || isRiderAssigned || isRiderReady;
 
@@ -87,6 +93,13 @@ class PushMessage {
         if (orderId == null) return null;
         return PushMessage(
           type: riderReadyType,
+          orderId: orderId,
+          partId: partId,
+        );
+      case riderHeldType:
+        if (orderId == null) return null;
+        return PushMessage(
+          type: riderHeldType,
           orderId: orderId,
           partId: partId,
         );

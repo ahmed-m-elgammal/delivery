@@ -241,9 +241,9 @@ void _openFromPush(PushMessage message) {
     takeRiderPush(message);
     return;
   }
-  _navigatorKey.currentState?.push(
-    AppPageRoute<void>(builder: (_) => _tracking()),
-  );
+  // a held bag opens nothing: the rider side hides it, tracking is not its place (0314)
+  if (message.isRiderHeld) return;
+  _navigatorKey.currentState?.push(AppPageRoute<void>(builder: (_) => _tracking()));
 }
 
 /// The customer home, shared by the sign-in path and a restored session.

@@ -37,6 +37,8 @@ interface VendorRow {
   status: VendorStatus;
   delivery_mode: VendorDeliveryMode;
   is_busy: boolean;
+  /** 0316: absent on an older payload, so it is read as off. */
+  auto_confirm?: boolean;
   branch_count: number;
   staff_count: number;
   orders_today: number;
@@ -56,6 +58,7 @@ export function parseVendorRow(row: VendorRow): AdminVendor {
     isBusy: row.is_busy,
     // the numbers come from the branches, in their own read below
     phones: [],
+    autoConfirm: row.auto_confirm === true,
     branchCount: Number(row.branch_count),
     staffCount: Number(row.staff_count),
     ordersToday: Number(row.orders_today),
@@ -172,6 +175,7 @@ export function createSupabaseVendorsRepository(client: SupabaseClient): AdminVe
         p_name: { ar: edit.nameAr.trim(), en: edit.nameEn.trim() },
         p_type_code: edit.typeCode,
         p_delivery_mode: edit.deliveryMode,
+        p_auto_confirm: edit.autoConfirm,
       });
       if (error) fail(error);
     },
