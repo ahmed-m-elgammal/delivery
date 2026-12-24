@@ -17,6 +17,9 @@ const { GridAddColumn, GridAddItem } = await import(
 const { BoardNotices } = await import(
   '../src/features/menu-board/presentation/components/BoardNotices.tsx'
 );
+const { GridRenameColumn } = await import(
+  '../src/features/menu-board/presentation/components/GridRenameColumn.tsx'
+);
 const { planGrid } = await import('../src/features/menu-board/domain/grid.ts');
 type State = import('../src/features/menu-board/presentation/useMenuBoard.ts').MenuBoardState;
 
@@ -62,6 +65,10 @@ function boardState(over: Record<string, unknown> = {}): State {
     addColumnOpen: false,
     newColumn: { nameAr: '', nameEn: '' },
     newColumnProblem: null,
+    rename: { open: false, columnKey: null },
+    renameForm: { nameAr: '', nameEn: '' },
+    renameProblem: null,
+    renameBusy: false,
     addNotice: null,
     drag: null,
     confirm: null,
@@ -105,6 +112,10 @@ function boardState(over: Record<string, unknown> = {}): State {
     closeAddColumn: noop,
     editNewColumn: noop,
     submitNewColumn: noop,
+    openRename: noop,
+    closeRename: noop,
+    editRename: noop,
+    submitRename: noop,
     dismissAddNotice: noop,
     showMore: noop,
     ...over,
@@ -133,6 +144,7 @@ const render = (state: State, locale: 'en' | 'ar') =>
       createElement(MenuGridView, { state, card }),
       createElement(GridAddItem, { state }),
       createElement(GridAddColumn, { state }),
+      createElement(GridRenameColumn, { state }),
     ),
     locale,
   );
@@ -233,6 +245,48 @@ test('a change queued from an item says so, because the sheet closes on send', (
   assert.match(en, /Sent for approval\. Chicken shawarma changes for customers after an admin approves it\./);
   const ar = render(state, 'ar');
   assert.match(ar, /اتبعت للموافقة/);
+});
+
+test('every catalog carries its own rename control, and a column with no catalog behind it does not', () => {
+  const state = boardState({
+    grid: planGrid({
+      categories,
+      items,
+      pending: [],
+      drafts: [{ key: 'draft:حلويات', nameAr: 'حلويات', nameEn: 'Sweets' }],
+    }),
+  });
+  const en = render(state, 'en');
+  // two live catalogs, two controls; the waiting column has nothing to rename
+  assert.equal((en.match(/Rename/g) ?? []).length, 2);
+  const ar = render(state, 'ar');
+  assert.equal((ar.match(/غيّر الاسم/g) ?? []).length, 2);
+});
+
+test('the rename form opens on the names the catalog has now, in both languages', () => {
+  const state = boardState({
+    rename: { open: true, columnKey: 'category:c-sandwiches' },
+    renameForm: { nameAr: 'سندوتشات', nameEn: 'Sandwiches' },
+  });
+  const en = render(state, 'en');
+  assert.match(en, /Rename Sandwiches/);
+  assert.match(en, /The new name reaches customers once an admin approves it/);
+  assert.match(en, /Name in Arabic/);
+  assert.match(en, /Name in English/);
+  assert.match(en, /Send for approval/);
+  const ar = render(state, 'ar');
+  assert.match(ar, /غيّر اسم سندوتشات/);
+  assert.match(ar, /الاسم الجديد بيوصل للعملاء/);
+});
+
+test('a rename already waiting is refused in words the vendor can act on', () => {
+  const state = boardState({
+    rename: { open: true, columnKey: 'category:c-drinks' },
+    renameForm: { nameAr: 'مشروبات', nameEn: 'Drinks' },
+    renameProblem: 'alreadyPending',
+  });
+  assert.match(render(state, 'en'), /A rename is already waiting for this catalog/);
+  assert.match(render(state, 'ar'), /في تغيير اسم مستني الموافقة/);
 });
 
 test('a shop with no items at all is told how to fill the grid', () => {

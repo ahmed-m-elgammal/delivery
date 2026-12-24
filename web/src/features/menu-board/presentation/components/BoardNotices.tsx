@@ -35,12 +35,14 @@ export function BoardNotices({ state }: { state: MenuBoardState }) {
       ? ''
       : add.kind === 'columnAdded'
         ? t('menuBoard.columnAdded', { column: localName(add.nameAr, add.nameEn, locale) })
-        : add.kind === 'itemQueued'
-          ? t('menuBoard.itemQueued', {
-              item: localName(add.nameAr, add.nameEn, locale),
-              column: localName(add.columnAr, add.columnEn, locale),
-            })
-          : t(`import.writeError.${add.code}`);
+        : add.kind === 'renamed'
+          ? t('menuBoard.renamed', { category: localName(add.nameAr, add.nameEn, locale) })
+          : add.kind === 'itemQueued'
+            ? t('menuBoard.itemQueued', {
+                item: localName(add.nameAr, add.nameEn, locale),
+                column: localName(add.columnAr, add.columnEn, locale),
+              })
+            : t(`import.writeError.${add.code}`);
 
   const alert =
     outcome?.kind === 'failed'

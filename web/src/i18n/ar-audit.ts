@@ -23,6 +23,8 @@ export const arAudit: Record<string, string> = {
   'admin.audit.action.admin_edit_vendor': 'عدّل بيانات متجر',
   'admin.audit.action.auto_confirm_failed': 'التأكيد الأوتوماتيك فشل',
   'admin.audit.action.rider_released_from_hold': 'اتشال من الطيار لما الإيقاف اتلغى',
+  'admin.audit.action.admin_rename_category': 'غيّر اسم قسم',
+
   'admin.audit.action.admin_reset_vendor_password': 'أعاد تعيين كلمة مرور مالك متجر',
   'admin.audit.key.owner_email': 'حساب المالك',
   'admin.audit.key.old_type_code': 'النوع قبل',

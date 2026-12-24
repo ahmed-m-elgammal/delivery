@@ -683,6 +683,18 @@
   margin-inline-start: auto;
 }
 
+/* The catalog's rename control: a link, not a button, so it never competes with
+   the column's own name or with the primary action on the screen. */
+.renameColumn {
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  padding: var(--space-2xs) 0;
+  cursor: pointer;
+}
+
 .columnRows {
   display: flex;
   flex-direction: column;

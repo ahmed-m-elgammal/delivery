@@ -10,8 +10,8 @@ export interface MenuApprovalsState {
   /** The edit being approved or rejected right now. */
   busyId: string | null;
   error: ApprovalFailure | null;
-  approve: (id: string) => Promise<void>;
-  reject: (id: string) => Promise<void>;
+  approve: (edit: PendingEdit) => Promise<void>;
+  reject: (edit: PendingEdit) => Promise<void>;
   reload: () => Promise<void>;
 }
 
@@ -39,13 +39,15 @@ export function useMenuApprovals(): MenuApprovalsState {
   }, [reload]);
 
   const decide = useCallback(
-    async (id: string, action: 'approve' | 'reject') => {
+    async (edit: PendingEdit, action: 'approve' | 'reject') => {
       if (busyId) return;
-      setBusyId(id);
+      setBusyId(edit.id);
       setError(null);
       try {
-        await menuApprovalsRepository[action](id);
-        setEdits((current) => current.filter((edit) => edit.id !== id));
+        // the proposal itself: an item edit and a catalog rename are two
+        // different functions on the server, and the row knows which it is
+        await menuApprovalsRepository[action]({ id: edit.id, kind: edit.kind });
+        setEdits((current) => current.filter((row) => row.id !== edit.id));
       } catch (caught) {
         const code = caught instanceof ApprovalError ? caught.code : 'failed';
         setError(code);
@@ -63,8 +65,8 @@ export function useMenuApprovals(): MenuApprovalsState {
     edits,
     busyId,
     error,
-    approve: (id) => decide(id, 'approve'),
-    reject: (id) => decide(id, 'reject'),
+    approve: (edit) => decide(edit, 'approve'),
+    reject: (edit) => decide(edit, 'reject'),
     reload,
   };
 }

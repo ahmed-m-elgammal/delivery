@@ -10,6 +10,7 @@ const { matchesApprovalQuery } = await import('../src/features/menu-approvals/do
 const edit = (over: Partial<PendingEdit> = {}): PendingEdit => ({
   id: 'e1',
   kind: 'new',
+  catalog: null,
   changes: [],
   renameTo: null,
   moveToCategory: null,

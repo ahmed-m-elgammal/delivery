@@ -34,6 +34,7 @@ export const arApprovals: Record<string, string> = {
   'approvals.changeKind': 'تعديل سعر',
   'approvals.to': 'إلى',
   'approvals.backInStock': 'رجع متاح',
+  'approvals.catalogNote': 'ده بيغيّر اسم القسم نفسه: كل الأصناف اللي فيه بتفضل معاه، والعملاء هيشوفوا الاسم الجديد لما توافق.',
   'approvals.renameTo': 'غيّر الاسم لـ',
   'approvals.categoryTo': 'انقل لقسم',
   'approvals.archiveKind': 'شيل من المنيو',
@@ -81,5 +82,6 @@ export const arApprovals: Record<string, string> = {
   'approvals.row.remove': 'إزالة من القائمة',
   'approvals.row.choices': 'الاختيارات',
   'approvals.row.choicesBroken': 'اختيارات غير مقروءة',
+  'approvals.row.categoryRename': 'تغيير اسم قسم',
   'approvals.row.change': 'تعديل',
 };

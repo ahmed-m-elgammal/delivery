@@ -42,6 +42,8 @@ export function ApprovalDetail({ edit }: { edit: PendingEdit }) {
       )}
       <Row label={t('approvals.tableSent')}>{sent}</Row>
 
+      {edit.kind === 'catalog' ? <Callout tone="info">{t('approvals.catalogNote')}</Callout> : null}
+
       {edit.renameTo ? (
         <Row label={t('approvals.renameTo')}>
           <bdi>{pick(edit.renameTo, locale)}</bdi>

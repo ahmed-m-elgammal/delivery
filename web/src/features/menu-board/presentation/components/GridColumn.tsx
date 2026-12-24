@@ -38,6 +38,7 @@ export function GridColumn({
   onFocus,
   onAddItem,
   onShowMore,
+  onRename,
   title: shown,
 }: {
   column: Column;
@@ -50,6 +51,8 @@ export function GridColumn({
   /** Missing on the column that holds items in no catalog: nothing to add into it. */
   onAddItem?: (key: string) => void;
   onShowMore: (key: string) => void;
+  /** Missing on the column that is not a catalog, and on one with no catalog behind it yet. */
+  onRename?: (key: string) => void;
   /** Overrides the column's own name, for the column that is not a catalog. */
   title?: string;
 }) {
@@ -80,6 +83,11 @@ export function GridColumn({
           </button>
         )}
         <span className={styles.columnCount}>{countNoun(t, locale, rows, 'item')}</span>
+        {onRename && column.categoryId !== null ? (
+          <button type="button" className={styles.renameColumn} onClick={() => onRename(column.key)}>
+            {t('menuBoard.rename')}
+          </button>
+        ) : null}
         {waiting > 0 ? <Pill tone="primary">{waitingCountText(t, locale, waiting)}</Pill> : null}
         {dropLabel ? <span className={styles.dropChip}>{dropLabel}</span> : null}
       </header>

@@ -87,7 +87,10 @@ export interface AuditPage {
   hasMore: boolean;
 }
 
-/** The actions the dashboard writes today. A code outside this list still shows, as its raw code. */
+/**
+ * The actions the dashboard writes today. A code outside this list still shows,
+ * as its raw code.
+ */
 export const AUDIT_ACTIONS = [
   'admin_assign_rider',
   'admin_cancel_order',
@@ -118,6 +121,9 @@ export const AUDIT_ACTIONS = [
   'auto_confirm_failed',
   // 0314: a held bag released while its rider was off shift
   'rider_released_from_hold',
+  // 0320: an admin approves a shop's rename of one of its catalogs
+  'admin_rename_category',
+
 ] as const;
 
 // The family table lives next door, in auditFamilies.ts; re-exported here so a

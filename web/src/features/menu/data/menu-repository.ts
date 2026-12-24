@@ -60,6 +60,11 @@ export interface MenuRepository {
   setItemPhoto(itemId: string, key: string | null): Promise<string>;
   /** Queues a rename, category move or removal for admin approval. Removal is an archive. */
   submitItemEdit(vendorId: string, edit: ItemEdit): Promise<void>;
+  /**
+   * Queues a rename of a whole catalog (0320). It is its own door and its own
+   * table: a catalog rename queued in item_edits would be read as a new item.
+   */
+  submitCategoryRename(categoryId: string, name: { ar: string; en: string }): Promise<void>;
   /** The item's choices as they are live now, in the order the vendor put them in. */
   itemOptions(itemId: string): Promise<ItemOptionGroup[]>;
   /**
@@ -108,6 +113,19 @@ function photoFailureFor(message: string | undefined): MenuError {
   if (code === 'not_your_item') return new MenuError('notAllowed');
   if (code === 'item_not_found') return new MenuError('gone');
   if (code === 'invalid_key') return new MenuError('invalid');
+  return new MenuError('failed');
+}
+
+/**
+ * The catalog rename door's refusals (0320): one errcode for the shapes it
+ * refuses, with the reason in the message, so the form can word it.
+ */
+function categoryFailureFor(error: { code?: string; message?: string }): MenuError {
+  if (error.code === '42501') return new MenuError('notAllowed');
+  const message = error.message ?? '';
+  if (message.includes('already_pending')) return new MenuError('alreadyPending');
+  if (message.includes('blank_name') || message.includes('invalid_name')) return new MenuError('invalid');
+  if (message.includes('not_found')) return new MenuError('gone');
   return new MenuError('failed');
 }
 
@@ -241,6 +259,14 @@ export function createSupabaseMenuRepository(client: SupabaseClient): MenuReposi
       if (choices.status === 'rejected') return 'rejected';
       if (choices.status === 'pending') return 'pending';
       return 'none';
+    },
+
+    async submitCategoryRename(categoryId, name) {
+      const { error } = await client.rpc('submit_category_rename', {
+        p_category_id: categoryId,
+        p_name: { ar: name.ar, en: name.en },
+      });
+      if (error) throw categoryFailureFor(error);
     },
 
     async pendingNewItems(vendorId) {

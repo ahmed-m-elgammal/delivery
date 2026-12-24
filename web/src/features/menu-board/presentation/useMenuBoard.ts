@@ -8,6 +8,7 @@ import {
 } from '@/features/menu-import/data/menu-import-repository';
 import { parsePricePiasters } from '@/features/menu-import/domain/importRows';
 import { foldMenuText, type MenuCategory } from '@/features/menu/domain/menu';
+import { MenuError, menuRepository } from '@/features/menu/data';
 import { columnByKey, columnExists, planGrid, type MenuGrid } from '../domain/grid';
 import { withDraftColumn, type DraftColumn, type DraftProblem } from '../domain/draftColumns';
 import {
@@ -24,7 +25,16 @@ import { useBoardEditing, type BoardEditing } from './useBoardEditing';
 export type AddNotice =
   | { kind: 'itemQueued'; nameAr: string; nameEn: string; columnAr: string; columnEn: string; alreadyThere: number }
   | { kind: 'columnAdded'; nameAr: string; nameEn: string }
+  | { kind: 'renamed'; nameAr: string; nameEn: string }
   | { kind: 'failed'; code: ImportWriteFailure };
+
+/** The catalog rename form, and the proposal it would queue (0320). */
+export interface RenameState {
+  open: boolean;
+  columnKey: string | null;
+}
+
+export type RenameProblem = 'nameMissing' | 'alreadyPending' | 'notAllowed' | 'gone' | 'invalid' | 'failed';
 
 export interface AddItemState {
   open: boolean;
@@ -46,6 +56,10 @@ export interface MenuBoardState extends BoardEditing {
   addColumnOpen: boolean;
   newColumn: { nameAr: string; nameEn: string };
   newColumnProblem: DraftProblem | null;
+  rename: RenameState;
+  renameForm: { nameAr: string; nameEn: string };
+  renameProblem: RenameProblem | null;
+  renameBusy: boolean;
   addNotice: AddNotice | null;
   setQuery: (value: string) => void;
   reload: () => void;
@@ -60,6 +74,10 @@ export interface MenuBoardState extends BoardEditing {
   closeAddColumn: () => void;
   editNewColumn: (change: (form: { nameAr: string; nameEn: string }) => { nameAr: string; nameEn: string }) => void;
   submitNewColumn: () => void;
+  openRename: (columnKey: string) => void;
+  closeRename: () => void;
+  editRename: (change: (form: { nameAr: string; nameEn: string }) => { nameAr: string; nameEn: string }) => void;
+  submitRename: () => void;
   dismissAddNotice: () => void;
   showMore: (columnKey: string) => void;
 }
@@ -84,6 +102,10 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
   const [addColumnOpen, setAddColumnOpen] = useState(false);
   const [newColumn, setNewColumn] = useState(NO_COLUMN);
   const [newColumnProblem, setNewColumnProblem] = useState<DraftProblem | null>(null);
+  const [rename, setRename] = useState<RenameState>({ open: false, columnKey: null });
+  const [renameForm, setRenameForm] = useState(NO_COLUMN);
+  const [renameProblem, setRenameProblem] = useState<RenameProblem | null>(null);
+  const [renameBusy, setRenameBusy] = useState(false);
   const [addNotice, setAddNotice] = useState<AddNotice | null>(null);
 
   const editing = useBoardEditing({
@@ -212,6 +234,51 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
     setAddNotice({ kind: 'columnAdded', nameAr: result.added.nameAr, nameEn: result.added.nameEn });
   }, [data, grid.columns, newColumn]);
 
+  const openRename = useCallback(
+    (columnKey: string) => {
+      const column = columnByKey(grid, columnKey);
+      if (!column || column.categoryId === null) return;
+      // the form opens on the names the catalog has now, so the vendor edits a
+      // name instead of retyping one
+      setRenameForm({ nameAr: column.nameAr, nameEn: column.nameEn });
+      setRenameProblem(null);
+      setAddNotice(null);
+      setRename({ open: true, columnKey });
+    },
+    [grid],
+  );
+
+  const closeRename = useCallback(() => setRename({ open: false, columnKey: null }), []);
+
+  const editRename = useCallback(
+    (change: (form: { nameAr: string; nameEn: string }) => { nameAr: string; nameEn: string }) => {
+      setRenameForm((current) => change(current));
+      setRenameProblem(null);
+    },
+    [],
+  );
+
+  const submitRename = useCallback(() => {
+    const column = columnByKey(grid, rename.columnKey);
+    if (!column || column.categoryId === null || renameBusy) return;
+    if (renameForm.nameAr.trim() === '' && renameForm.nameEn.trim() === '') {
+      setRenameProblem('nameMissing');
+      return;
+    }
+    setRenameBusy(true);
+    menuRepository
+      .submitCategoryRename(column.categoryId, { ar: renameForm.nameAr, en: renameForm.nameEn })
+      .then(() => {
+        setAddNotice({ kind: 'renamed', nameAr: column.nameAr, nameEn: column.nameEn });
+        setRename({ open: false, columnKey: null });
+        data.reload();
+      })
+      .catch((error) => {
+        setRenameProblem(error instanceof MenuError ? (error.code as RenameProblem) : 'failed');
+      })
+      .finally(() => setRenameBusy(false));
+  }, [data, grid, rename.columnKey, renameBusy, renameForm]);
+
   const dismissAddNotice = useCallback(() => setAddNotice(null), []);
 
   const showMore = useCallback(
@@ -236,6 +303,10 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
     addColumnOpen,
     newColumn,
     newColumnProblem,
+    rename,
+    renameForm,
+    renameProblem,
+    renameBusy,
     addNotice,
     setQuery,
     reload: data.reload,
@@ -250,6 +321,10 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
     closeAddColumn,
     editNewColumn,
     submitNewColumn,
+    openRename,
+    closeRename,
+    editRename,
+    submitRename,
     dismissAddNotice,
     showMore,
   };

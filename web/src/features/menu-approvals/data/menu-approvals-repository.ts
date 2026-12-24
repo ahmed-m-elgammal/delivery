@@ -2,17 +2,29 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   ApprovalError,
   failureFor,
+  parseCatalogEdit,
   parseEdit,
   proposedCategoryIds,
+  type CatalogEditRow,
   type LocalizedText,
   type PendingEdit,
   type PendingEditRow,
 } from '../domain/approvals.ts';
 
+/**
+ * What a decision is about. The kind travels with the id because an item edit
+ * and a catalog rename are approved by different functions, and a bare id says
+ * nothing about which table it came from.
+ */
+export interface ApprovalTarget {
+  id: string;
+  kind: PendingEdit['kind'];
+}
+
 export interface MenuApprovalsRepository {
   listPending(): Promise<PendingEdit[]>;
-  approve(editId: string): Promise<void>;
-  reject(editId: string): Promise<void>;
+  approve(target: ApprovalTarget): Promise<void>;
+  reject(target: ApprovalTarget): Promise<void>;
 }
 
 /**
@@ -23,13 +35,23 @@ export interface MenuApprovalsRepository {
 export function createSupabaseMenuApprovalsRepository(client: SupabaseClient): MenuApprovalsRepository {
   return {
     async listPending() {
-      const { data, error } = await client
-        .from('item_edits')
-        .select('id, item_id, proposed, submitted_at, vendors(name), items(name, item_variants(id, label, price))')
-        .eq('status', 'pending')
-        .order('submitted_at', { ascending: true });
-      if (error) throw new ApprovalError(failureFor(error));
-      const rows = (data ?? []) as unknown as PendingEditRow[];
+      // Two reads, two tables: a row in item_edits with no item is a new item,
+      // and a catalog rename is never queued there (0320).
+      const [edits, catalogEdits] = await Promise.all([
+        client
+          .from('item_edits')
+          .select('id, item_id, proposed, submitted_at, vendors(name), items(name, item_variants(id, label, price))')
+          .eq('status', 'pending')
+          .order('submitted_at', { ascending: true }),
+        client
+          .from('category_edits')
+          .select('id, category_id, proposed, submitted_at, vendors(name), categories(name)')
+          .eq('status', 'pending')
+          .order('submitted_at', { ascending: true }),
+      ]);
+      if (edits.error) throw new ApprovalError(failureFor(edits.error));
+      if (catalogEdits.error) throw new ApprovalError(failureFor(catalogEdits.error));
+      const rows = (edits.data ?? []) as unknown as PendingEditRow[];
       const names = new Map<string, LocalizedText>();
       const ids = proposedCategoryIds(rows);
       if (ids.length > 0) {
@@ -39,14 +61,24 @@ export function createSupabaseMenuApprovalsRepository(client: SupabaseClient): M
           names.set(cat.id, cat.name ?? {});
         }
       }
-      return rows.map((row) => parseEdit(row, names));
+      const renames = ((catalogEdits.data ?? []) as unknown as CatalogEditRow[]).map(parseCatalogEdit);
+      // the queue reads oldest first across both tables: one list, one order
+      return [...rows.map((row) => parseEdit(row, names)), ...renames].sort((a, b) =>
+        a.submittedAt.localeCompare(b.submittedAt),
+      );
     },
-    async approve(editId) {
-      const { error } = await client.rpc('approve_item_edit', { p_edit_id: editId });
+    async approve({ id, kind }) {
+      const { error } =
+        kind === 'catalog'
+          ? await client.rpc('approve_category_edit', { p_edit_id: id })
+          : await client.rpc('approve_item_edit', { p_edit_id: id });
       if (error) throw new ApprovalError(failureFor(error));
     },
-    async reject(editId) {
-      const { error } = await client.rpc('reject_item_edit', { p_edit_id: editId });
+    async reject({ id, kind }) {
+      const { error } =
+        kind === 'catalog'
+          ? await client.rpc('reject_category_edit', { p_edit_id: id })
+          : await client.rpc('reject_item_edit', { p_edit_id: id });
       if (error) throw new ApprovalError(failureFor(error));
     },
   };

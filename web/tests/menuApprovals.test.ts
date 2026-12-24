@@ -4,6 +4,17 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { ApprovalError, failureFor, parseEdit, pick } from '../src/features/menu-approvals/domain/approvals.ts';
 import { createSupabaseMenuApprovalsRepository } from '../src/features/menu-approvals/data/menu-approvals-repository.ts';
 
+// A queued catalog rename, from the other table: the queue carries both, and
+// the decision has to reach the right function for each.
+const CATALOG_ROW = {
+  id: 'ce1',
+  category_id: 'cat-grills',
+  submitted_at: '2026-12-04T02:00:00Z',
+  vendors: { name: { en: 'Pizza Corner' } },
+  categories: { name: { ar: 'مشاوي', en: 'Grills' } },
+  proposed: { name: { ar: 'مشاوي على الفحم', en: 'Charcoal grills' } },
+};
+
 const ROW = {
   id: 'e1',
   submitted_at: '2026-12-04T01:00:00Z',
@@ -45,12 +56,19 @@ test('failureFor maps the function error codes to one reason each', () => {
 });
 
 function fake(opts: { listError?: string; rpcError?: string }, calls: Array<[string, unknown]>) {
-  const chain: Record<string, unknown> = {};
-  for (const m of ['select', 'eq', 'order']) chain[m] = () => chain;
-  chain.then = (resolve: (value: unknown) => void) =>
-    resolve(opts.listError ? { data: null, error: { code: opts.listError } } : { data: [ROW], error: null });
+  const chainFor = (table: string) => {
+    const chain: Record<string, unknown> = {};
+    for (const m of ['select', 'eq', 'order']) chain[m] = () => chain;
+    chain.then = (resolve: (value: unknown) => void) =>
+      resolve(
+        opts.listError
+          ? { data: null, error: { code: opts.listError } }
+          : { data: table === 'category_edits' ? [CATALOG_ROW] : [ROW], error: null },
+      );
+    return chain;
+  };
   return {
-    from: () => chain,
+    from: (table: string) => chainFor(table),
     rpc: async (name: string, args: unknown) => {
       calls.push([name, args]);
       return { error: opts.rpcError ? { code: opts.rpcError } : null };
@@ -58,21 +76,23 @@ function fake(opts: { listError?: string; rpcError?: string }, calls: Array<[str
   } as unknown as SupabaseClient;
 }
 
-test('the repository lists pending edits and calls the admin functions by edit id', async () => {
+test('the queue carries item edits and catalog renames, and each decision reaches its own function', async () => {
   const calls: Array<[string, unknown]> = [];
   const repo = createSupabaseMenuApprovalsRepository(fake({}, calls));
-  assert.equal((await repo.listPending()).length, 1);
-  await repo.approve('e1');
-  await repo.reject('e1');
+  const queue = await repo.listPending();
+  assert.equal(queue.length, 2);
+  assert.deepEqual(queue.map((edit) => edit.kind), ['new', 'catalog']);
+  await repo.approve({ id: 'e1', kind: 'change' });
+  await repo.reject({ id: 'ce1', kind: 'catalog' });
   assert.deepEqual(calls, [
     ['approve_item_edit', { p_edit_id: 'e1' }],
-    ['reject_item_edit', { p_edit_id: 'e1' }],
+    ['reject_category_edit', { p_edit_id: 'ce1' }],
   ]);
 });
 
 test('a non-admin gets notAllowed and a list error is reported, not swallowed', async () => {
   const repo = createSupabaseMenuApprovalsRepository(fake({ rpcError: '42501', listError: '42501' }, []));
-  await assert.rejects(repo.approve('e1'), (e) => e instanceof ApprovalError && e.code === 'notAllowed');
+  await assert.rejects(repo.approve({ id: 'e1', kind: 'change' }), (e) => e instanceof ApprovalError && e.code === 'notAllowed');
   await assert.rejects(repo.listPending(), (e) => e instanceof ApprovalError && e.code === 'notAllowed');
 });
 

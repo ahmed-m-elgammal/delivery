@@ -34,6 +34,7 @@ export const enApprovals: Record<string, string> = {
   'approvals.changeKind': 'Price change',
   'approvals.to': 'to',
   'approvals.backInStock': 'Back in stock',
+  'approvals.catalogNote': 'This renames the catalog itself: every item in it moves with it, and customers see the new name once you approve.',
   'approvals.renameTo': 'Rename to',
   'approvals.categoryTo': 'Move to category',
   'approvals.archiveKind': 'Remove from menu',
@@ -81,5 +82,6 @@ export const enApprovals: Record<string, string> = {
   'approvals.row.remove': 'Remove from menu',
   'approvals.row.choices': 'Choices',
   'approvals.row.choicesBroken': 'Choices cannot be read',
+  'approvals.row.categoryRename': 'Renames a catalog',
   'approvals.row.change': 'Edit',
 };
