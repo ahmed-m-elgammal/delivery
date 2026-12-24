@@ -231,6 +231,10 @@ const DEMO_FAIL_SELECTORS = new Map([
 const NOT_TRANSLATION_KEYS = new Map([
   // a localStorage key, read and written in src/features/session/data/acting-store.ts
   ['marketak.actingStore', 'the store the dashboard is acting for'],
+  // a localStorage key, read and written in
+  // src/features/menu-board/domain/draftColumns.ts: the columns a shop added
+  // that no catalog stands behind yet
+  ['marketak.menuDraftColumns', 'the menu columns this browser keeps'],
   // the reserved domain every shop login lives on, in
   // src/features/admin-vendors/domain/vendor-login.ts: an address, not copy
   ['marketak.internal', 'the reserved domain shop logins are made on'],

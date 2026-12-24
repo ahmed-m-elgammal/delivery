@@ -1,29 +1,9 @@
-'use client';
-
-// Menu board: items live in their category sections and you move one by
-// dragging it onto another section. Nothing is written from the browser: a move
-// becomes one pending item edit and an admin approves it, so the card stays in
-// its live section with a waiting pill until then.
-import { AppShell } from '@/components/ui/AppShell';
-import { MenuBoardView } from '@/features/menu-board/presentation/components/MenuBoardView';
-import { useMenuBoard } from '@/features/menu-board/presentation/useMenuBoard';
-import { VendorTopBar } from '@/features/session/presentation/components/VendorTopBar';
-import { useVendorSession } from '@/features/session/presentation/useVendorSession';
-import { useI18n } from '@/i18n';
+// The price list used to live on its own screen. Since 24 Dec 2026 the menu is
+// one grid and the prices open over it, so this address only forwards: a
+// bookmark, a QR code or an old link lands on the grid instead of a second
+// board that would show the same menu a different way.
+import { redirect } from 'next/navigation';
 
 export default function MenuBoardPage() {
-  const { t } = useI18n();
-  const session = useVendorSession();
-  const board = useMenuBoard(session.vendor?.id ?? null);
-
-  return (
-    <AppShell activeKey="menu" onSignOut={session.signOut}>
-      <VendorTopBar
-        title={t('menuBoard.title')}
-        session={session}
-        onToggleSound={() => session.toggleSound(() => undefined)}
-      />
-      <MenuBoardView state={board} />
-    </AppShell>
-  );
+  redirect('/menu/');
 }

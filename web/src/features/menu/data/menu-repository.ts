@@ -14,6 +14,7 @@ import {
   type ItemOptionGroup,
   type ItemOptionGroupRow,
 } from '../domain/itemOptions.ts';
+import { parsePendingRow, type PendingEditRow, type PendingRow } from '../../menu-board/domain/grid.ts';
 
 export type MenuFailure =
   | 'noSession'
@@ -73,6 +74,12 @@ export interface MenuRepository {
   ): Promise<void>;
   /** What the last proposal about this item's choices came to, as the vendor can see it. */
   optionsEditState(itemId: string): Promise<'none' | 'pending' | 'rejected'>;
+  /**
+   * New items this vendor queued for approval and that have no item yet. The
+   * grid shows each in the catalog its proposal names, marked as waiting, so a
+   * vendor sees what they just added without waiting for the admin.
+   */
+  pendingNewItems(vendorId: string): Promise<PendingRow[]>;
 }
 
 interface CategoryRow {
@@ -234,6 +241,20 @@ export function createSupabaseMenuRepository(client: SupabaseClient): MenuReposi
       if (choices.status === 'rejected') return 'rejected';
       if (choices.status === 'pending') return 'pending';
       return 'none';
+    },
+
+    async pendingNewItems(vendorId) {
+      // the same rows the import reads for its duplicate guard: the vendor's own
+      // pending proposals, filtered to the ones that create an item
+      const { data, error } = await client
+        .from('item_edits')
+        .select('id, proposed, submitted_at')
+        .eq('vendor_id', vendorId)
+        .eq('status', 'pending')
+        .is('item_id', null)
+        .order('submitted_at', { ascending: true });
+      if (error) throw failureFor(error);
+      return ((data ?? []) as PendingEditRow[]).map(parsePendingRow);
     },
 
     async submitItemOptions(itemId, groups, expected) {

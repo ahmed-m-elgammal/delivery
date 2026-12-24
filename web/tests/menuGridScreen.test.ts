@@ -1,0 +1,228 @@
+// The grid as a reader sees it: which columns, which rows, the two add buttons,
+// one column opened on its own, and the forms behind the buttons. Rendered with
+// the real component and the real dictionaries, one language at a time.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createElement } from 'react';
+import type { MenuCategory, MenuItem } from '../src/features/menu/domain/menu.ts';
+import './harness/register.mjs';
+
+const { renderScreen } = await import('./harness/render.ts');
+const { MenuGridView } = await import(
+  '../src/features/menu-board/presentation/components/MenuGridView.tsx'
+);
+const { GridAddColumn, GridAddItem } = await import(
+  '../src/features/menu-board/presentation/components/GridAddSheets.tsx'
+);
+const { planGrid } = await import('../src/features/menu-board/domain/grid.ts');
+type State = import('../src/features/menu-board/presentation/useMenuBoard.ts').MenuBoardState;
+
+const categories: MenuCategory[] = [
+  { id: 'c-sandwiches', nameAr: 'سندوتشات', nameEn: 'Sandwiches' },
+  { id: 'c-drinks', nameAr: 'مشروبات', nameEn: 'Drinks' },
+];
+
+const item = (id: string, categoryId: string | null, nameAr: string, nameEn: string): MenuItem => ({
+  id,
+  categoryId,
+  nameAr,
+  nameEn,
+  available: true,
+  needsPreparation: true,
+  pendingEdit: false,
+  pendingCategoryId: null,
+  imageKey: '',
+  pendingPhotoKey: '',
+  pendingPhotoRemoved: false,
+  sortOrder: 1,
+  variants: [{ id: `${id}-v`, labelAr: '', labelEn: '', pricePiasters: 4500 }],
+});
+
+const items = [
+  item('i1', 'c-sandwiches', 'شاورما فراخ', 'Chicken shawarma'),
+  item('i2', 'c-drinks', 'بيبسي', 'Pepsi'),
+];
+
+const noop = () => undefined;
+
+function boardState(over: Record<string, unknown> = {}): State {
+  return {
+    status: 'ready',
+    grid: planGrid({ categories, items, pending: [], drafts: [] }),
+    categories,
+    query: '',
+    focused: null,
+    addItem: { open: false, columnKey: null },
+    newItem: { nameAr: '', nameEn: '', price: '' },
+    newItemProblem: null,
+    addBusy: false,
+    addColumnOpen: false,
+    newColumn: { nameAr: '', nameEn: '' },
+    newColumnProblem: null,
+    addNotice: null,
+    drag: null,
+    confirm: null,
+    sheet: null,
+    moveDialog: null,
+    outcome: null,
+    busy: false,
+    priceDrafts: null,
+    priceProblem: null,
+    priceCount: 0,
+    startPress: noop,
+    pressMove: noop,
+    pressEnd: noop,
+    cancelDrag: noop,
+    askMove: noop,
+    askArchive: noop,
+    confirmSend: noop,
+    dismissConfirm: noop,
+    openSheet: noop,
+    closeSheet: noop,
+    editSheet: noop,
+    submitSheet: noop,
+    openMoveDialog: noop,
+    chooseMove: noop,
+    closeMoveDialog: noop,
+    dismissOutcome: noop,
+    openPrices: noop,
+    closePrices: noop,
+    setPrice: noop,
+    sendPrices: noop,
+    setQuery: noop,
+    reload: noop,
+    focusColumn: noop,
+    showGrid: noop,
+    openAddItem: noop,
+    closeAddItem: noop,
+    editNewItem: noop,
+    chooseItemColumn: noop,
+    submitNewItem: noop,
+    openAddColumn: noop,
+    closeAddColumn: noop,
+    editNewColumn: noop,
+    submitNewColumn: noop,
+    dismissAddNotice: noop,
+    showMore: noop,
+    ...over,
+  } as State;
+}
+
+const card = {
+  pendingLabel: () => null,
+  onOpen: noop,
+  onActions: noop,
+  onPress: noop,
+  onMove: noop,
+  onEnd: noop,
+};
+
+/**
+ * The grid, the two forms, and nothing else: the toolbar above them is the
+ * screen's own frame and imports next/link, which this harness does not load.
+ */
+const render = (state: State, locale: 'en' | 'ar') =>
+  renderScreen(
+    createElement(
+      'div',
+      null,
+      createElement(MenuGridView, { state, card }),
+      createElement(GridAddItem, { state }),
+      createElement(GridAddColumn, { state }),
+    ),
+    locale,
+  );
+
+test('the grid shows every catalog as a column, with its items under it', () => {
+  const en = render(boardState(), 'en');
+  assert.match(en, /Sandwiches/);
+  assert.match(en, /Drinks/);
+  assert.match(en, /Chicken shawarma/);
+  assert.match(en, /Pepsi/);
+});
+
+test('the same grid reads in Arabic, columns and rows together', () => {
+  const ar = render(boardState(), 'ar');
+  assert.match(ar, /سندوتشات/);
+  assert.match(ar, /مشروبات/);
+  assert.match(ar, /شاورما فراخ/);
+});
+
+test('the two add buttons sit at the end of the columns', () => {
+  const en = render(boardState(), 'en');
+  assert.match(en, /Add item/);
+  assert.match(en, /Add column/);
+  const ar = render(boardState(), 'ar');
+  assert.match(ar, /ضيف صنف/);
+  assert.match(ar, /ضيف قسم/);
+});
+
+test('an item queued for approval shows in its column, marked as waiting', () => {
+  const state = boardState({
+    grid: planGrid({
+      categories,
+      items,
+      pending: [
+        { editId: 'e1', nameAr: 'شاورما جديدة', nameEn: 'New shawarma', sectionAr: 'سندوتشات', sectionEn: 'Sandwiches', pricePiasters: 5000 },
+      ],
+      drafts: [],
+    }),
+  });
+  const en = render(state, 'en');
+  assert.match(en, /New shawarma/);
+  assert.match(en, /waiting for approval/);
+  const ar = render(state, 'ar');
+  assert.match(ar, /شاورما جديدة/);
+  assert.match(ar, /مستني الموافقة/);
+});
+
+test('a column with no catalog behind it says so instead of looking empty for no reason', () => {
+  const state = boardState({
+    grid: planGrid({
+      categories,
+      items,
+      pending: [],
+      drafts: [{ key: 'draft:حلويات', nameAr: 'حلويات', nameEn: 'Sweets' }],
+    }),
+  });
+  const en = render(state, 'en');
+  assert.match(en, /Sweets/);
+  assert.match(en, /No catalog yet/);
+});
+
+test('one column opened on its own shows that column and a way back, and nothing else', () => {
+  const state = boardState({ focused: 'category:c-drinks' });
+  const en = render(state, 'en');
+  assert.match(en, /Pepsi/);
+  assert.match(en, /All catalogs/);
+  assert.doesNotMatch(en, /Chicken shawarma/);
+});
+
+test('the add-item form asks for the catalog, the two names and one price', () => {
+  const state = boardState({ addItem: { open: true, columnKey: 'category:c-sandwiches' } });
+  const en = render(state, 'en');
+  assert.match(en, /Add an item/);
+  assert.match(en, /Category/);
+  assert.match(en, /Name in Arabic/);
+  assert.match(en, /Name in English/);
+  assert.match(en, /Price/);
+  assert.match(en, /Send for approval/);
+  const ar = render(state, 'ar');
+  assert.match(ar, /القسم/);
+  assert.match(ar, /السعر/);
+});
+
+test('the add-column form asks for a name and says when the column reaches customers', () => {
+  const state = boardState({ addColumnOpen: true });
+  const en = render(state, 'en');
+  assert.match(en, /Add a catalog/);
+  assert.match(en, /A catalog reaches customers when an admin approves its first item/);
+  const ar = render(state, 'ar');
+  assert.match(ar, /ضيف قسم/);
+});
+
+test('a shop with no items at all is told how to fill the grid', () => {
+  const state = boardState({ grid: planGrid({ categories: [], items: [], pending: [], drafts: [] }) });
+  const en = render(state, 'en');
+  assert.match(en, /No items on your menu yet/);
+});

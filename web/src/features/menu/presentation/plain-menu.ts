@@ -1,6 +1,7 @@
-// The plain-language layer for the vendor's menu: one sentence about what is
-// on the page, and one line per item saying whether a customer can order it.
-// Pure functions, so the wording rules are tested without a browser.
+// The plain-language layer for the vendor's menu: one sentence about what the
+// grid is showing. Pure functions, so the wording rules are tested without a
+// browser. (The per-item line went with the flat list on 24 Dec 2026: a card in
+// the grid already says whether a customer can order the item.)
 export type Plain = { key: string; vars: Record<string, string | number> };
 
 export type PlainFormat = {
@@ -11,7 +12,7 @@ export type PlainFormat = {
 
 export type MenuPageCounts = { shown: number; soldOut: number };
 
-/** What this page of the menu holds, and how much of it is sold out. */
+/** What the grid holds, and how much of it is sold out. */
 export function menuLead(counts: MenuPageCounts, f: PlainFormat): Plain {
   if (counts.shown === 0) {
     return { key: 'vendor.plain.menu.leadEmpty', vars: {} };
@@ -23,9 +24,4 @@ export function menuLead(counts: MenuPageCounts, f: PlainFormat): Plain {
     key: 'vendor.plain.menu.lead',
     vars: { shown: f.countNoun(counts.shown, 'item'), soldOut: f.countNoun(counts.soldOut, 'item') },
   };
-}
-
-/** One plain line under an item: can a customer order it right now. */
-export function itemPlainKey(available: boolean): string {
-  return available ? 'vendor.plain.menu.line.on' : 'vendor.plain.menu.line.off';
 }
