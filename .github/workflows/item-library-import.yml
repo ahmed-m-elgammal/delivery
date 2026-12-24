@@ -150,6 +150,9 @@ jobs:
       - name: build the library
         env:
           ALLOW_SHRINK: ${{ inputs.allow_shrink }}
+          # the script's own guard reads both refs before it writes a row
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -172,6 +175,8 @@ jobs:
 
       - name: read the counts back, and fail unless they are the ones the import wrote
         env:
+          # supabase_conn.sh resolves the connection from these two
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
         run: |

@@ -28,9 +28,9 @@ Input shape: 252 shop files under `stores_catalog/stores/<city>/<key>.json`, eac
 - the name states a size, weight, volume or pack count - digits followed by a unit (جم، جرام، كجم، كيلو، لتر، مل، كيس، عبوة، علبة، قطعة، برطمان، باكت، شريط، صندوق، كرتونة، رول، دستة، كوب), also `2×1` style multipliers, bare كيلو/لتر/كجم/جرام, or the English form (`150g`, `1.5 L`, `pack of 6`); or
 - the row sits in a section marked packaged in `sections_map.py` (the fourth field of each entry: 1 = packaged section) **and** its name carries no fresh/prepared marker (طازج، مشوي، مطهو، وجبة، ساندوتش، سندوتش، سلطة، طبق، فطار، غداء، عشاء / fresh, grilled, cooked, meal, sandwich, salad).
 
-The second way is why the set is larger than a size-only count: 104,686 rows by stated size, 68,208 more by section, 8,094 rows in kept shops rejected as fresh or prepared.
+The second way is why the set is larger than a size-only count: 104,686 rows by stated size, 67,881 more by section, 8,421 rows in kept shops rejected as fresh or prepared.
 
-**4. What counts as a usable photo.** The item has an image, that image is not the placeholder, and the file is at least 2,000 bytes. The placeholder is the file `cbcc5cbb9bf6cc84.webp` (368 bytes) - found because 769 items across the catalog point at that same image. Photo sizes come from the zip index, so nothing has to be unpacked to test them. Rows with no photo, the placeholder, or a file under 2 KB are dropped (18,065 rows).
+**4. What counts as a usable photo.** The item has an image, that image is not the placeholder, and the file is at least 2,000 bytes. The placeholder is the file `cbcc5cbb9bf6cc84.webp` (368 bytes) - found because 769 items across the catalog point at that same image. Photo sizes come from the zip index, so nothing has to be unpacked to test them. Rows with no photo, the placeholder, or a file under 2 KB are dropped (18,011 rows).
 
 **5. How duplicates are matched.** Key = normalised Arabic name + its size tokens.
 - normalisation: strip diacritics and tatweel; أ إ آ → ا, ى → ي, ة → ه, ؤ → و, ئ → ي; Arabic-Indic digits to ASCII; units written the same way (جرام/جرامات/غرام → جم, كيلو/كيلوجرام/كج → كجم, ملي/مللي → مل, أكياس → كيس, عبوة/عبوة/علب → علبة, قطع/حبات → قطعة); punctuation and all spaces removed.
@@ -39,10 +39,10 @@ The second way is why the set is larger than a size-only count: 104,686 rows by 
 - From each group: Arabic name = the most frequent original spelling; photo = the largest file; price hint = the median of the group's prices, ignoring anything outside 0.5-2,000 EGP; shops = how many distinct shops had it.
 - Rows are sorted before grouping so the chosen spelling does not depend on file order.
 
-**6. English repair.** Junk English is: empty, only dots or dashes, containing Arabic letters, or identical to the Arabic. For each product, the valid English names from all its rows are counted and the most common one wins. So a product whose English was junk in one shop gets the English another shop gave the same product (`filled`, 935), and if no shop anywhere has a good English it stays blank (`blank`, 2,925) - nothing is invented. If the Arabic name is itself Latin text, it is used as the English.
-Flags (2,777 products) mark English that contradicts the Arabic: a different number in the size (`size differs`, 441), a fruit/flavour/type in the English that the Arabic does not mention (`flavour/type differs`, 2,031), or an English that matches neither its own group nor the Arabic (`english outlier`, 305). Flags do not change the name; they are for review.
+**6. English repair.** Junk English is: empty, only dots or dashes, containing Arabic letters, or identical to the Arabic. For each product, the valid English names from all its rows are counted and the most common one wins. So a product whose English was junk in one shop gets the English another shop gave the same product (`filled`, 934), and if no shop anywhere has a good English it stays blank (`blank`, 2,918) - nothing is invented. If the Arabic name is itself Latin text, it is used as the English.
+Flags (2,775 products) mark English that contradicts the Arabic: a different number in the size (`size differs`, 441), a fruit/flavour/type in the English that the Arabic does not mention (`flavour/type differs`, 2,030), or an English that matches neither its own group nor the Arabic (`english outlier`, 304). Flags do not change the name; they are for review.
 
-**7. The section mapping.** 41 sections in `sections_map.py`, each with Arabic and English name, a packaged flag, and Arabic + English keyword lists. A source section name (2,765 distinct names in the kept shops) is matched by counting keyword hits; longer keywords win ties; keywords of four characters or fewer must match on a word boundary, which is what stops لبن matching بن (coffee). Brand-named sections map directly (كادبوري → chocolate, كيلوجلز → rice, أوكسي → detergent). If a shop's section name gives nothing, the item's own name is matched against the same lists. Anything still unmatched lands in `متنوع / Various` (1,846 products, 3,983 rows) - no product is ever left without a section. `عروض / Offers` (59) is the same idea for shop "offer" sections, kept separate because a bundle is not a product.
+**7. The section mapping.** 41 sections in `sections_map.py`, each with Arabic and English name, a packaged flag, and Arabic + English keyword lists. A source section name (2,764 distinct names in the kept shops) is matched by counting keyword hits; longer keywords win ties; keywords of four characters or fewer must match on a word boundary, which is what stops لبن matching بن (coffee). Brand-named sections map directly (كادبوري → chocolate, كيلوجلز → rice, أوكسي → detergent). If a shop's section name gives nothing, the item's own name is matched against the same lists. Anything still unmatched lands in `متنوع / Various` (2,121 products, 4,409 rows) - no product is ever left without a section. `عروض / Offers` (59 products, 101 rows) is the same idea for shop "offer" sections, kept separate because a bundle is not a product.
 
 **7b. What a clean run prints.** 180,988 rows in the kept shops; 159,348 rows given their section from the shop's own section, 10,566 from the item name, 11,074 unresolved; 172,567 packaged rows, 154,556 of them with a usable photo; 94,772 products, 57,012 of them stating a size; 41 sections. (Measured 25 Dec 2026, after the four-character boundary fix in 7c.)
 
@@ -50,14 +50,16 @@ Flags (2,777 products) mark English that contradicts the Arabic: a different num
 
 **8. Known limits.**
 - The section mapping is a rule-based first pass; a shop's loose section word ("حلو" for a yogurt drink) can put an item in the wrong section. The 41-section tree is the thing to approve before import.
-- 37,926 products have no size in the source. They are real packaged goods but a weaker identity (name only).
+- 37,760 products have no size in the source. They are real packaged goods but a weaker identity (name only).
 - Prices are the competitor's, from 24 Dec 2026, in EGP; a hint only.
 - No licence came with the file. Names and prices are facts; the photos are the other app's files.
 
-## One number to settle
+## The numbers, and where they came from
 
-The CSV handed over at 00:44 has 95,339 products. This pipeline, as it stands now, produces **94,938** - 401 fewer.
+Everything above is measured on one run of this pipeline against the catalog zip on 25 Dec 2026: **94,772 products** on 41 sections, from 180,988 rows in the kept shops, using 56,888 distinct photo files. If a later change moves any of it, rerun and rewrite this section rather than leaving two sets of numbers in one file.
 
-Why: two fixes went in after that CSV was written. (1) Arabic keywords of three characters or fewer now have to match on a word boundary, so لبن (milk) is no longer read as بن (coffee); that moved rows out of the coffee section and some stopped qualifying as packaged. (2) `مشروبات` (drinks), `مشروبات باردة` (cold drinks) and `مشروبات ساخنة` (hot drinks) were added as section keywords, which moved about 1,300 rows back out of `Various`.
+The CSV handed over at 00:44 on 24 Dec had 95,339 products, which is 567 more. Three fixes landed after it was written:
 
-Everything else is the same method. The three CSVs and the sample page have not been regenerated (told not to touch the data); rerun the pipeline when you want them to match this code.
+1. Arabic keywords of four characters or fewer now have to match on a word boundary, so لبان (gum) is no longer read inside البان and ألبان (dairy). That moved milk, yogurt and cheese off Candy & sweets and onto dairy, where they belong.
+2. A short keyword also matches with a leading ال, so البيض is eggs and العسل is honey instead of falling into Various.
+3. `مشروبات` (drinks), `مشروبات باردة` (cold drinks) and `مشروبات ساخنة` (hot drinks) were added as section keywords, which moved about 1,300 rows out of Various.
