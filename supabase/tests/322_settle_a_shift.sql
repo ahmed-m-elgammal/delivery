@@ -1,4 +1,4 @@
--- 248: a settlement closes the shift it names.
+-- 322: a settlement closes the shift it names.
 --
 -- The hole this file holds shut: 0188 gave a shift its own figures and said the
 -- period is what the cash is handed in against, but a settlement (0059) was

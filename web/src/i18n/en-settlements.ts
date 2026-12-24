@@ -21,7 +21,7 @@ export const enSettlements: Record<string, string> = {
   'admin.settlements.tileOwedHint': 'Balances that run the other way',
   'admin.settlements.topMeta': 'This page',
   'admin.settlements.balanceLabel': 'Balance now',
-  // 0248: the rider's running shift, the thing the settle action settles
+  // 0322: the rider's running shift, the thing the settle action settles
   'admin.settlements.shift.title': 'Shift',
   'admin.settlements.shift.row': 'Shift ended {time}',
   'admin.settlements.shift.ended': 'Ended {time}',

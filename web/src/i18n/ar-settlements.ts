@@ -22,7 +22,7 @@ export const arSettlements: Record<string, string> = {
   'admin.settlements.tileOwedHint': 'أرصدة في الاتجاه التاني',
   'admin.settlements.topMeta': 'الصفحة دي',
   'admin.settlements.balanceLabel': 'الرصيد دلوقتي',
-  // 0248: شيفت الطيار اللي التسوية بتخصه
+  // 0322: شيفت الطيار اللي التسوية بتخصه
   'admin.settlements.shift.title': 'الشيفت',
   'admin.settlements.shift.row': 'الشيفت خلص {time}',
   'admin.settlements.shift.ended': 'خلص {time}',

@@ -1,4 +1,4 @@
--- 0248: a settlement names the shift it closes.
+-- 0322: a settlement names the shift it closes.
 --
 -- The hole: 0188 gave a shift its own figures (earned, collected, net) and said
 -- the period is what the cash is handed over against, but nothing joined the
@@ -51,7 +51,7 @@
 
 alter table settlements add column if not exists shift_id uuid references shifts (id);
 comment on column settlements.shift_id is
-  'The shift this settlement closes (0248), or null for a settle against the '
+  'The shift this settlement closes (0322), or null for a settle against the '
   'whole balance - a rider who owes from more than one period, an adjustment, '
   'a vendor payout.';
 
@@ -147,7 +147,7 @@ begin
 end $$;
 
 comment on function admin_settle_shift(uuid, text, text) is
-  'Settles one closed shift at the amount its own ledger rows come to (0248). '
+  'Settles one closed shift at the amount its own ledger rows come to (0322). '
   'The screen names the shift; the server decides the figure and the direction '
   'and records the shift on the settlement. Refused with shift_open while the '
   'period runs, shift_settled when it already has a settlement, and '
@@ -203,7 +203,7 @@ end $$;
 comment on function admin_settlement_accounts(text) is
   'Every rider (no vendor) or vendor with its balance and last settlement; a '
   'rider row also carries the shift waiting to be settled - the newest closed '
-  'one with no settlement - and that shift''s figures (0248), so the screen '
+  'one with no settlement - and that shift''s figures (0322), so the screen '
   'settles the shift it is showing.';
 
 -- The rider's own card: the same figures as before, plus the settlement that
@@ -278,7 +278,7 @@ $$;
 comment on function rider_shift_summary(uuid) is
   'One of the caller''s shifts - the open one, the last closed one, or the id '
   'he names - with the orders it finished, the money the ledger wrote inside '
-  'it, and the settlement that closed it (0248), plus his online flag and '
+  'it, and the settlement that closed it (0322), plus his online flag and '
   'whether he has a riders row.';
 
 -- clients call the settle door; the figures helper stays internal

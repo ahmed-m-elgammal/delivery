@@ -1,6 +1,6 @@
--- 0250: one shift's figures, read for that shift and not for every shift.
+-- 0323: one shift's figures, read for that shift and not for every shift.
 --
--- 0248 wrote shift_money(p_shift) as
+-- 0322 wrote shift_money(p_shift) as
 --
 --   from shifts s
 --   cross join lateral rider_money_window(s.rider_id, s.started_at, s.ended_at) w
@@ -12,7 +12,7 @@
 -- asks once, for one shift. admin_settlement_accounts asks once per rider, so
 -- the settlements list paid 80 riders x 24 shifts = 1920 ledger scans to show
 -- 24 shifts' worth of figures. perf-budgets measured the list at 151.9 ms
--- against its 55 ms budget; the same read was 13.5 ms before 0248, and the
+-- against its 55 ms budget; the same read was 13.5 ms before 0322, and the
 -- EXPLAIN put 180.7 of the 181 ms inside the function scan.
 --
 -- The shift row is now read first and the window is asked about that one
@@ -44,4 +44,4 @@ comment on function shift_money(uuid) is
   'One shift''s deliveries and money (0188''s figures, 0187''s sums): the one '
   'place a period''s arithmetic is written, read by rider_shift_summary, '
   'admin_settlement_accounts and admin_settle_shift. No row for no shift, and '
-  'no work at all for an id that names one (0250).';
+  'no work at all for an id that names one (0323).';

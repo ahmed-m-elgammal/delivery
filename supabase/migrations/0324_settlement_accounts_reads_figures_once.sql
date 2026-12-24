@@ -1,7 +1,7 @@
--- 0251: the settlements list asks for a shift's figures only when there is a
+-- 0324: the settlements list asks for a shift's figures only when there is a
 -- shift to ask about.
 --
--- 0248 put the figures on the admin's row with
+-- 0322 put the figures on the admin's row with
 --
 --   left join lateral shift_money(sh.id) f on sh.id is not null
 --
@@ -9,9 +9,9 @@
 -- never stopped the call: every rider row asked shift_money for its figures,
 -- including the riders whose newest closed unsettled shift is null - which, in
 -- the launch seed, is every rider, because the 24 shifts there are all still
--- running. 0250 made each of those calls cheap but not free, and perf-budgets
+-- running. 0323 made each of those calls cheap but not free, and perf-budgets
 -- still measured the list at 125.3 ms against its 55 ms budget (13.5 ms before
--- 0248, 151.9 ms with it).
+-- 0322, 151.9 ms with it).
 --
 -- The row is now assembled in two steps: `offered` picks the shift per rider,
 -- and `figures` reads the figures for the shifts that exist and nothing for
