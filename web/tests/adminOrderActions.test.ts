@@ -57,7 +57,7 @@ test('own-rider and pickup orders take no rider from the admin', () => {
 });
 
 test('an order every bag of which is with its rider offers neither assign nor cancel', () => {
-  // 0242: a cancel writes no ledger row, so cancelling here would leave the
+  // 0313: a cancel writes no ledger row, so cancelling here would leave the
   // rider's fee unwritten and the customer's cash off the books. The refusal
   // panel is open on exactly these statuses, and that is the door that pays.
   for (const statusCode of ['picked_up', 'on_the_way']) {

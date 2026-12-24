@@ -1,4 +1,4 @@
--- 0242: a cancel cannot take a bag a rider is already carrying.
+-- 0313: a cancel cannot take a bag a rider is already carrying.
 --
 -- Both cancel doors end a part by writing a 'cancelled' event (cancel_order
 -- 0120, admin_cancel_order 0199) and neither writes a ledger row. That is right
@@ -84,7 +84,7 @@ begin
   -- the order: a part still sitting at accepted after one is as unaccepted as a
   -- part nobody touched, so Q35's window still runs. A part the vendor moved on
   -- (ready, preparing, picked up) is past this, as it always was.
-  -- v_at_door counts the bags a rider is already carrying (0242).
+  -- v_at_door counts the bags a rider is already carrying (0313).
   select count(*),
          count(*) filter (where p.accepted_at is null
                             or (p.status_code = 'accepted'
@@ -107,7 +107,7 @@ begin
   if v_unaccepted = 0 then
     raise exception using errcode = 'P0001', message = 'cancel_order:vendor_accepted';
   end if;
-  -- 0242: a bag one of the riders is already carrying cannot be cancelled out
+  -- 0313: a bag one of the riders is already carrying cannot be cancelled out
   -- from under him. This is the multi-vendor case the two checks above let
   -- through: one shop has taken its order and a rider has it, the other has not
   -- answered yet, so the whole-order cancel would still have been allowed.
@@ -166,7 +166,7 @@ begin
   if not found then
     raise exception using errcode = 'P0001', message = 'admin_orders:order_not_found';
   end if;
-  -- 0242: an admin cancel is the escalation door, and it still cannot take a bag
+  -- 0313: an admin cancel is the escalation door, and it still cannot take a bag
   -- a rider is carrying. The refusal panel is open on exactly these parts
   -- (0214 takes a delivery part at picked_up or on_the_way), and that door pays
   -- the rider, charges the customer what the item rule says and pays the shop -
@@ -207,4 +207,4 @@ end;
 $$;
 
 comment on function admin_cancel_order(uuid, text) is
-  'Cancel a whole order from the admin: one cancelled event per open part, the reason on the order, and an audit_log row naming the admin (0199). Refused with past_pickup while a bag is in a rider''s hands (0242): record a refusal on that part instead.';
+  'Cancel a whole order from the admin: one cancelled event per open part, the reason on the order, and an audit_log row naming the admin (0199). Refused with past_pickup while a bag is in a rider''s hands (0313): record a refusal on that part instead.';
