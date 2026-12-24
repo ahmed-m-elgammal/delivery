@@ -29,4 +29,9 @@ export const enVendorsPlain: Record<string, string> = {
   'admin.vendors.manage': 'Manage',
   'admin.vendors.manageHint': 'The login this store runs on, and whether it can take orders',
   'admin.vendors.ownerLinked': 'This store already has an owner login.',
+  // The number the shop answers on, kept by the shop on its own branch.
+  'admin.vendors.phone': 'Phone',
+  'admin.vendors.phoneNone': 'No phone on file',
+  'admin.vendors.phoneUnknown': 'Phone could not be read',
+  'admin.vendors.phoneCall': 'Call {name} on {number}',
 };

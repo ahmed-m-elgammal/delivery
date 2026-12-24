@@ -1,6 +1,6 @@
 // Demo audit trail, for a build with no Supabase. Same filtering and paging as
 // the real one, so the screen behaves the same without a database.
-import { dayEnd, dayStart, type AuditActor, type AuditEntry, type AuditPage, type AuditQuery } from '../domain/audit.ts';
+import { actorTextTerm, dayEnd, dayStart, orderCodeTerm, type AuditActor, type AuditEntry, type AuditPage, type AuditQuery } from '../domain/audit.ts';
 import type { AuditRepository } from './audit-repository.ts';
 
 const ACTORS: AuditActor[] = [
@@ -24,7 +24,7 @@ function insideToday(minutesAgo: number): string {
   return new Date(Math.max(at, midnight.getTime())).toISOString();
 }
 
-function entry(id: number, actor: AuditActor, action: string, tableName: string, rowId: string, minutesAgo: number, diff: Record<string, unknown>): AuditEntry {
+function entry(id: number, actor: AuditActor, action: string, tableName: string, rowId: string, orderCode: string | null, minutesAgo: number, diff: Record<string, unknown>): AuditEntry {
   return {
     id: String(id),
     actorId: actor.id,
@@ -33,24 +33,36 @@ function entry(id: number, actor: AuditActor, action: string, tableName: string,
     tableName,
     rowId,
     diff,
-    // the demo rows carry no order, so there is no code to show
-    orderCode: null,
+    // the code the server resolves for a row about an order (0219, 0240)
+    orderCode,
     at: insideToday(minutesAgo),
   };
 }
 
 const ROWS: AuditEntry[] = [
-  entry(9, ACTORS[0], 'admin_record_refusal', 'order_parts', 'p-3f2a', 12, { reason: 'customer_refused', part_id: 'p-3f2a' }),
-  entry(8, ACTORS[1], 'admin_cancel_order', 'orders', 'o-1188', 40, { reason: 'vendor_closed', parts: 2 }),
-  entry(7, ACTORS[0], 'admin_assign_rider', 'orders', 'o-1187', 75, { rider_id: 'r-77', parts: 1 }),
-  entry(6, ACTORS[2], 'admin_assign_rider', 'orders', 'o-1182', 140, { rider_id: 'r-12', parts: 3 }),
-  entry(5, ACTORS[1], 'admin_record_refusal', 'order_parts', 'p-9c11', 190, { part_id: 'p-9c11' }),
-  entry(4, ACTORS[2], 'admin_cancel_order', 'orders', 'o-1171', 260, { parts: 1 }),
-  entry(3, ACTORS[0], 'admin_assign_rider', 'orders', 'o-1160', 320, { rider_id: 'r-77', parts: 1 }),
+  entry(9, ACTORS[0], 'admin_record_refusal', 'order_parts', 'p-3f2a', 'MK-1069', 12, { reason: 'customer_refused', part_id: 'p-3f2a' }),
+  entry(8, ACTORS[1], 'admin_cancel_order', 'orders', 'o-1188', 'MK-1065', 40, { reason: 'vendor_closed', parts: 2 }),
+  entry(7, ACTORS[0], 'admin_assign_rider', 'orders', 'o-1187', 'MK-1064', 75, { rider_id: 'r-77', parts: 1 }),
+  entry(6, ACTORS[2], 'admin_assign_rider', 'orders', 'o-1182', 'MK-1058', 140, { rider_id: 'r-12', parts: 3 }),
+  entry(5, ACTORS[1], 'admin_record_refusal', 'order_parts', 'p-9c11', 'MK-1051', 190, { part_id: 'p-9c11' }),
+  entry(4, ACTORS[2], 'admin_cancel_order', 'orders', 'o-1171', 'MK-1044', 260, { parts: 1 }),
+  entry(3, ACTORS[0], 'admin_assign_rider', 'orders', 'o-1160', 'MK-1039', 320, { rider_id: 'r-77', parts: 1 }),
 ];
 
 function inWindow(row: AuditEntry, query: AuditQuery): boolean {
   if (query.actorId && row.actorId !== query.actorId) return false;
+  // the Who box narrows by what is typed, the same as the real repository
+  const actorText = actorTextTerm(query.actorText ?? '').toLowerCase();
+  if (actorText !== '') {
+    const actor = ACTORS.find((candidate) => candidate.id === row.actorId);
+    const matches =
+      actor !== undefined &&
+      (actor.name.toLowerCase().includes(actorText) || (actor.phone ?? '').includes(actorText));
+    if (!matches) return false;
+  }
+  // and the order number narrows by the code the row is about
+  const code = orderCodeTerm(query.orderCode ?? '').toLowerCase();
+  if (code !== '' && !(row.orderCode ?? '').toLowerCase().includes(code)) return false;
   if (query.action !== '' && row.action !== query.action) return false;
   const from = dayStart(query.from);
   if (from && new Date(row.at).getTime() < new Date(from).getTime()) return false;

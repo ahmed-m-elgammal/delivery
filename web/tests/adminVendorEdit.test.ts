@@ -55,6 +55,7 @@ test('the edit starts from the row, so a save that touched nothing is not a chan
     status: 'active',
     deliveryMode: 'own_riders',
     isBusy: false,
+    phones: [],
     branchCount: 1,
     staffCount: 1,
     ordersToday: 0,

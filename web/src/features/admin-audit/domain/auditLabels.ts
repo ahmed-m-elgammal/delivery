@@ -147,3 +147,22 @@ export const DIFF_NULL_LABELS: Record<string, string> = {
 };
 
 export const DIFF_NULL_FALLBACK = 'admin.audit.none';
+
+/**
+ * Reason codes the server may write. A reason an admin typed is free text and
+ * shows as written: only these known codes get a translated label.
+ */
+export const REASON_LABELS: Record<string, string> = {
+  customer_refused: 'admin.audit.reason.customer_refused',
+  vendor_closed: 'admin.audit.reason.vendor_closed',
+  out_of_stock: 'admin.audit.reason.out_of_stock',
+  wrong_address: 'admin.audit.reason.wrong_address',
+};
+
+export function diffKeyLabel(key: string): string | null {
+  return DIFF_KEY_LABELS[key] ?? null;
+}
+
+export function reasonLabel(value: string): string | null {
+  return REASON_LABELS[value] ?? null;
+}

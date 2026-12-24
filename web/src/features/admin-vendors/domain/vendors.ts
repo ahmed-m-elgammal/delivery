@@ -16,11 +16,35 @@ export interface AdminVendor {
   status: VendorStatus;
   deliveryMode: VendorDeliveryMode;
   isBusy: boolean;
+  /**
+   * The numbers the shop can be called on, one per branch that has one, in the
+   * order the branches were made (vendor_branches.phones, 0003/0051). Null when
+   * the branch read failed: that is not the same as a shop with no number, and
+   * the screen says so instead of telling the operator there is none.
+   */
+  phones: VendorPhone[] | null;
   branchCount: number;
   staffCount: number;
   ordersToday: number;
   /** Orders placed today that were cancelled, shown on their own line (0151). */
   ordersTodayCancelled: number;
+}
+
+/** One number a shop answers on, and the branch it belongs to. */
+export interface VendorPhone {
+  /** The branch's name, or '' when it has none: a shop may keep one unnamed. */
+  branch: string;
+  number: string;
+}
+
+/** The number the list shows: one is enough to make the call. */
+export function firstPhone(vendor: AdminVendor): VendorPhone | null {
+  return vendor.phones && vendor.phones.length > 0 ? vendor.phones[0] : null;
+}
+
+/** A tel: link target: digits and a leading plus only, the way a phone dials. */
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`;
 }
 
 export type VendorType = AdminVendor['typeCode'];

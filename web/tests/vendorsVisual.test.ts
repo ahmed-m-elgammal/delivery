@@ -36,6 +36,7 @@ function vendor(id: string, over: Partial<AdminVendor> = {}): AdminVendor {
     status: 'active',
     deliveryMode: 'platform_riders',
     isBusy: false,
+    phones: [],
     branchCount: 1,
     staffCount: 1,
     ordersToday: 0,

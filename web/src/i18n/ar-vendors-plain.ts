@@ -28,4 +28,9 @@ export const arVendorsPlain: Record<string, string> = {
   'admin.vendors.manage': 'إدارة',
   'admin.vendors.manageHint': 'الحساب اللي المحل شغّال عليه، وهل بيستقبل طلبات',
   'admin.vendors.ownerLinked': 'المحل ده ليه حساب مالك بالفعل.',
+  // رقم المحل اللي بيتصل عليه، والمحل هو اللي بيحفظه على فرعه.
+  'admin.vendors.phone': 'التليفون',
+  'admin.vendors.phoneNone': 'مفيش رقم مسجل',
+  'admin.vendors.phoneUnknown': 'مقدرناش نقرا الرقم',
+  'admin.vendors.phoneCall': 'اتصل بـ {name} على {number}',
 };

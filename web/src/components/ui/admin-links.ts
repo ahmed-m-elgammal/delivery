@@ -42,3 +42,13 @@ export function ordersHref(link: OrdersLink): string {
   // trailingSlash is on in next.config: the static build serves /admin/orders/
   return query === '' ? '/admin/orders/' : `/admin/orders/?${query}`;
 }
+
+/**
+ * The riders screen, narrowed to one rider. The trail names a rider by the id it
+ * recorded and nothing else (no name is stored on an audit row), so the link
+ * carries the id and the riders list filters on it. The screen reads `q` back
+ * out of the address bar the same way the orders list reads its own filters.
+ */
+export function ridersHref(riderId: string): string {
+  return `/admin/riders/?q=${encodeURIComponent(riderId)}`;
+}

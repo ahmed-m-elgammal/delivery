@@ -17,6 +17,7 @@ const vendor = (over: Partial<AdminVendor>): AdminVendor => ({
   status: 'active',
   deliveryMode: 'platform_riders',
   isBusy: false,
+  phones: [],
   branchCount: 1,
   ordersToday: 0,
   ordersTodayCancelled: 0,

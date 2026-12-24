@@ -53,6 +53,7 @@ const VENDOR: AdminVendor = {
   status: 'active',
   deliveryMode: 'platform_riders',
   isBusy: false,
+  phones: [],
   branchCount: 1,
   staffCount: 1,
   ordersToday: 0,

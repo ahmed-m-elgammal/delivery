@@ -49,6 +49,16 @@ export interface AdminRidersState {
   reload: () => void;
 }
 
+/**
+ * A rider named by a link: the audit trail can only name a rider by the id it
+ * recorded, so the riders screen reads `q` back out of the address bar and
+ * starts with that rider in view (components/ui/admin-links).
+ */
+function riderQueryFromUrl(): string {
+  if (typeof window === 'undefined') return '';
+  return (new URLSearchParams(window.location.search).get('q') ?? '').trim();
+}
+
 /** All riders-screen logic. A change shows only after the server accepted it and the list was read again. */
 export function useAdminRiders(): AdminRidersState {
   const [riders, setRiders] = useState<AdminRider[]>([]);
@@ -56,7 +66,7 @@ export function useAdminRiders(): AdminRidersState {
   const [vendors, setVendors] = useState<RiderVendorOption[]>([]);
   const [status, setStatus] = useState<AdminRidersState['status']>('loading');
   const [filter, setFilter] = useState<RiderFilter>('all');
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(riderQueryFromUrl);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<MoneyFailure | null>(null);

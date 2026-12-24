@@ -5,6 +5,7 @@
 // columns and the newest one sits at the top.
 import { Avatar } from '@/components/ui/Avatar';
 import { TableCell, TableRow } from '@/components/ui/Table';
+import { ordersHref, ridersHref } from '@/components/ui/admin-links';
 import { useI18n, type Locale } from '@/i18n';
 import { formatAmountFromPiasters, formatClock, formatDate, localDay } from '@/lib/format';
 import {
@@ -15,6 +16,7 @@ import {
   humanizeAction,
   humanizeCode,
   recordCell,
+  shortId,
   type AuditEntry,
 } from '../../domain/audit';
 import styles from './audit.module.css';
@@ -79,6 +81,18 @@ export function AuditRow({ entry }: { entry: AuditEntry }) {
       </TableCell>
       <TableCell muted>
         <span className={styles.target}>
+          {/* The order the row is about, as the code the server resolved for it:
+              the way an operator asks the question is the order number, so the
+              number is the way into the order itself. */}
+          {entry.orderCode ? (
+            <a
+              className={`${styles.link} ${styles.linkTarget}`}
+              href={ordersHref({ q: entry.orderCode })}
+              title={t('admin.audit.openOrder')}
+            >
+              <bdi dir="ltr">{entry.orderCode}</bdi>
+            </a>
+          ) : null}
           {/* A table name is the database's own identifier, so Arabic keeps it
               as it is (isolated) instead of reading English words inside an
               Arabic row; English reads it as words. */}
@@ -105,7 +119,18 @@ export function AuditRow({ entry }: { entry: AuditEntry }) {
                 <span className={styles.pairKey}>
                   {pair.keyLabelKey ? t(pair.keyLabelKey) : pair.key}
                 </span>
-                <bdi>
+                {pair.key === 'rider_id' && pair.value !== '' ? (
+                  // the rider an action names is a person the admin may need to
+                  // look at, so the id opens the riders screen on that rider
+                  <a
+                    className={styles.link}
+                    href={ridersHref(pair.value)}
+                    title={t('admin.audit.openRider')}
+                  >
+                    <bdi dir="ltr">{shortId(pair.value)}</bdi>
+                  </a>
+                ) : (
+                  <bdi>
                   {pair.segments && pair.segments.length > 0
                     ? pair.segments
                         .map((segment) => segmentText(segment, t, locale, t('common.egp')))
@@ -115,7 +140,8 @@ export function AuditRow({ entry }: { entry: AuditEntry }) {
                       : ISO_DAY.test(pair.value)
                         ? `${formatDate(localDay(pair.value), locale)} · ${formatClock(pair.value, locale)}`
                         : pair.value}
-                </bdi>
+                  </bdi>
+                )}
               </span>
             ))}
           </span>

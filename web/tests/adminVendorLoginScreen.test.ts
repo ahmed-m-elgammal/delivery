@@ -49,6 +49,7 @@ const VENDOR: AdminVendor = {
   status: 'draft',
   deliveryMode: 'platform_riders',
   isBusy: false,
+  phones: [],
   branchCount: 1,
   staffCount: 0,
   ordersToday: 0,

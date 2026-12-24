@@ -28,6 +28,49 @@
   color: var(--color-chrome-text-muted);
 }
 
+/* The shop's number, in the row and on the sheet: a tap target on a phone, so a
+   live order can be chased from the list without copying anything. */
+.phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
+  color: var(--color-primary);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.phone:hover,
+.phone:focus-visible {
+  text-decoration: underline;
+}
+
+/* A shop with no number is a fact the operator has to act on, not an empty
+   cell: it reads as a sentence in the row. */
+.phoneMissing {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+}
+
+.phoneList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.phoneItem {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.phoneBranch {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+}
+
 .rowHint {
   font-size: var(--text-caption);
   color: var(--color-chrome-text-muted);
@@ -57,10 +100,26 @@
   gap: var(--space-xs);
 }
 
+/* The number in the row's own cell exists only for the narrow layout below. */
+.phoneNarrow {
+  display: none;
+}
+
 /* mirrors --phone-breakpoint */
 @media (max-width: 719px) {
   .listSection {
     padding: var(--space-sm);
+  }
+
+  /* The phone column is the row's own cell on a phone: the table is wider than
+     the screen, and a number that has to be scrolled to is not one the operator
+     calls from. */
+  .phoneColumn {
+    display: none;
+  }
+
+  .phoneNarrow {
+    display: block;
   }
 }
 
