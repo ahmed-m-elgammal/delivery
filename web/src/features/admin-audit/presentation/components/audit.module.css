@@ -16,6 +16,16 @@
   min-width: 0;
 }
 
+/* The order number: as wide as a day field, so the row of filters still reads as
+   one line of controls and the two search boxes do not fight for the space. */
+.orderBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  flex: 1 1 var(--chart-label-width);
+  min-width: 0;
+}
+
 .matches {
   display: flex;
   flex-direction: column;
@@ -143,6 +153,28 @@
 .record {
   color: var(--color-chrome-text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* A link out of the trail: the order the row is about, and the rider it names.
+   A code is an identifier, so it keeps its own direction inside an Arabic row. */
+.link {
+  color: var(--color-primary);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  text-decoration: underline;
+}
+
+/* In the row's target cell the link is a tap target of its own, because the
+   operator reaches for it on a phone. */
+.linkTarget {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
 }
 
 .details {

@@ -56,6 +56,19 @@ export function AuditFilters({ state }: { state: AdminAuditState }) {
         ) : null}
       </div>
 
+      {/* The order number: the trail can be asked who did something to one order,
+          which is the question an operator actually brings to it (MK-1065). */}
+      <div className={styles.orderBox}>
+        <TextField
+          label={t('admin.audit.order')}
+          placeholder={t('admin.audit.orderHint')}
+          type="search"
+          dir="ltr"
+          value={state.orderQuery}
+          onChange={(event) => state.setOrderQuery(event.target.value)}
+        />
+      </div>
+
       <label className={styles.field}>
         <span className={styles.label}>{t('admin.audit.action')}</span>
         <select

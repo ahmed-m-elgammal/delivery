@@ -35,6 +35,7 @@ import type { AdminVendorsState } from '../useAdminVendors';
 import { VendorCreateForm } from './VendorCreateForm';
 import { VendorEditForm } from './VendorEditForm';
 import { VendorManage } from './VendorManage';
+import { VendorPhoneCell } from './VendorPhone';
 import { VendorResetPanel } from './VendorResetPanel';
 import formStyles from './vendor-form.module.css';
 import styles from './vendors.module.css';
@@ -215,6 +216,9 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
             <TableHead>
               <TableRow>
                 <TableHeaderCell>{t('admin.vendors.tableVendor')}</TableHeaderCell>
+                <TableHeaderCell className={styles.phoneColumn}>
+                  {t('admin.vendors.phone')}
+                </TableHeaderCell>
                 <TableHeaderCell>{t('admin.vendors.tableStatus')}</TableHeaderCell>
                 <TableHeaderCell>{t('admin.vendors.tableDelivery')}</TableHeaderCell>
                 <TableHeaderCell numeric>{t('admin.vendors.branches')}</TableHeaderCell>
@@ -234,7 +238,17 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
                           : t(`admin.vendors.type.${vendor.typeCode}`)}
                       </span>
                       <span className={styles.rowHint}>{t(vendorStatusHint(vendor))}</span>
+                      {/* On a phone the table is wider than the screen, and a number
+                          the operator has to scroll sideways to read is one they
+                          will not call from. Below the breakpoint it sits here,
+                          in the row's own cell, and the column goes away. */}
+                      <span className={styles.phoneNarrow}>
+                        <VendorPhoneCell vendor={vendor} />
+                      </span>
                     </div>
+                  </TableCell>
+                  <TableCell className={styles.phoneColumn}>
+                    <VendorPhoneCell vendor={vendor} />
                   </TableCell>
                   <TableCell>
                     <div className={styles.pills}>

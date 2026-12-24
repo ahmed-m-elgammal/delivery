@@ -79,7 +79,11 @@ export function filterRiders(riders: AdminRider[], filter: RiderFilter, query: s
   return riders.filter((rider) => {
     if (filter !== 'all' && rider.status !== filter) return false;
     if (!needle) return true;
-    return [rider.name, rider.email, rider.phone].some((value) => value.toLowerCase().includes(needle));
+    // the user id is here for one caller: the audit trail links a rider it names
+    // by the id it recorded, and there is no name on an audit row to search by
+    return [rider.name, rider.email, rider.phone, rider.userId].some((value) =>
+      value.toLowerCase().includes(needle),
+    );
   });
 }
 

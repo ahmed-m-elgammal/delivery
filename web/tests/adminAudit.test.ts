@@ -10,6 +10,8 @@ import {
   diffKeyLabel,
   hasFilters,
   localDay,
+  orderCodeTerm,
+  actorTextTerm,
   parseAuditRow,
   reasonLabel,
 } from '../src/features/admin-audit/domain/audit.ts';
@@ -136,4 +138,53 @@ test('the trail filters by actor, action and day, and pages the rest', async () 
   const past = await adminAuditRepository.list({ actorId: null, action: '', from: '2020-01-01', to: '2020-01-02', offset: 0, limit: 50 });
   assert.equal(past.total, 0);
   assert.equal(past.rows.length, 0);
+});
+
+test('the Who box narrows the trail by what is typed, not only by a picked admin', async () => {
+  const all = await adminAuditRepository.list({ actorId: null, action: '', from: '', to: '', offset: 0, limit: 50 });
+
+  // a name typed into Who answers for that name: the count and the rows move
+  // together, which is the fault the trail shipped with ("7 of 7" over a
+  // filtered list)
+  const typed = await adminAuditRepository.list({ actorId: null, actorText: 'mona', action: '', from: '', to: '', offset: 0, limit: 50 });
+  assert.ok(typed.total > 0);
+  assert.ok(typed.total < all.total);
+  assert.ok(typed.rows.every((row) => row.actorName === 'Mona'));
+
+  // nobody matches: an empty page with a count of nothing, never the whole trail
+  const nobody = await adminAuditRepository.list({ actorId: null, actorText: 'zzzz', action: '', from: '', to: '', offset: 0, limit: 50 });
+  assert.equal(nobody.total, 0);
+  assert.equal(nobody.rows.length, 0);
+
+  // one letter is not a search yet, so the trail does not empty on the way to a word
+  const oneLetter = await adminAuditRepository.list({ actorId: null, actorText: 'z', action: '', from: '', to: '', offset: 0, limit: 50 });
+  assert.equal(oneLetter.total, all.total);
+
+  // a picked admin still wins over the text that found them
+  const picked = await adminAuditRepository.list({ actorId: 'a3', actorText: 'mona', action: '', from: '', to: '', offset: 0, limit: 50 });
+  assert.ok(picked.rows.every((row) => row.actorId === 'a3'));
+});
+
+test('the order number finds the row about that order, a cancel included', async () => {
+  const cancelled = await adminAuditRepository.list({ actorId: null, orderCode: 'MK-1065', action: '', from: '', to: '', offset: 0, limit: 50 });
+  assert.equal(cancelled.total, 1);
+  assert.equal(cancelled.rows[0].action, 'admin_cancel_order');
+  assert.equal(cancelled.rows[0].orderCode, 'MK-1065');
+
+  // a part of a code is enough, and case does not matter
+  const partial = await adminAuditRepository.list({ actorId: null, orderCode: 'mk-105', action: '', from: '', to: '', offset: 0, limit: 50 });
+  assert.ok(partial.total > 0);
+  assert.ok(partial.rows.every((row) => (row.orderCode ?? '').toLowerCase().includes('mk-105')));
+
+  const unknown = await adminAuditRepository.list({ actorId: null, orderCode: 'MK-9999', action: '', from: '', to: '', offset: 0, limit: 50 });
+  assert.equal(unknown.total, 0);
+});
+
+test('a text filter counts as a filter only once it would narrow the list', () => {
+  assert.equal(hasFilters({ actorId: null, actorText: 'zz', action: '', from: '', to: '' }), true);
+  assert.equal(hasFilters({ actorId: null, orderCode: 'MK', action: '', from: '', to: '' }), true);
+  assert.equal(hasFilters({ actorId: null, actorText: 'z', orderCode: 'M', action: '', from: '', to: '' }), false);
+  // the punctuation PostgREST reads as syntax is dropped, and a code stays one token
+  assert.equal(orderCodeTerm('  (MK-1065) '), 'MK-1065');
+  assert.equal(actorTextTerm('  Mona  '), 'Mona');
 });

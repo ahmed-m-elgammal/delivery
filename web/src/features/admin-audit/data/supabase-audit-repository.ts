@@ -3,10 +3,12 @@ import {
   ACTOR_MATCH_LIMIT,
   actorLabel,
   actorSearchTerm,
+  actorTextTerm,
   AuditError,
   auditFailureFor,
   dayEnd,
   dayStart,
+  orderCodeTerm,
   parseAuditRow,
   type AuditActor,
   type AuditEntry,
@@ -42,6 +44,25 @@ async function actorNames(client: SupabaseClient, rows: AuditEntry[]): Promise<R
   return names;
 }
 
+/** How many admins a text search may resolve to before the trail is narrowed by them. */
+const ACTOR_FILTER_LIMIT = 200;
+
+/**
+ * The admins whose name, phone or address contains the text, so the trail can be
+ * narrowed to what they did. Null when the lookup itself failed: an empty trail
+ * is an answer, and it must not be what a broken read looks like.
+ */
+async function actorIdsFor(client: SupabaseClient, term: string): Promise<string[] | null> {
+  const pattern = `%${term}%`;
+  const { data, error } = await client
+    .from('users')
+    .select('id')
+    .or(`display_name.ilike.${pattern},phone.ilike.${pattern},email.ilike.${pattern}`)
+    .limit(ACTOR_FILTER_LIMIT);
+  if (error) return null;
+  return ((data ?? []) as { id: string }[]).map((row) => row.id);
+}
+
 /** Runs on the signed-in admin's session; a non-admin gets 42501 back. */
 export function createSupabaseAuditRepository(client: SupabaseClient): AuditRepository {
   return {
@@ -52,7 +73,23 @@ export function createSupabaseAuditRepository(client: SupabaseClient): AuditRepo
         .select(ROW_COLUMNS, { count: 'exact' })
         .order('at', { ascending: false })
         .order('id', { ascending: false });
-      if (query.actorId) request = request.eq('actor_id', query.actorId);
+      if (query.actorId) {
+        request = request.eq('actor_id', query.actorId);
+      } else {
+        // The Who box narrows the trail by what is typed in it, not only by a
+        // picked suggestion: the admin who asks "who cancelled MK-1065" types a
+        // name, and the count has to answer for that name.
+        const term = actorTextTerm(query.actorText ?? '');
+        if (term !== '') {
+          const ids = await actorIdsFor(client, term);
+          if (ids === null) throw new AuditError('failed');
+          // nobody matches the text: the trail is empty, and says so
+          if (ids.length === 0) return { rows: [], total: 0, hasMore: false };
+          request = request.in('actor_id', ids);
+        }
+      }
+      const code = orderCodeTerm(query.orderCode ?? '');
+      if (code !== '') request = request.ilike('order_code', `%${code}%`);
       if (query.action !== '') request = request.eq('action', query.action);
       const from = dayStart(query.from);
       if (from) request = request.gte('at', from);

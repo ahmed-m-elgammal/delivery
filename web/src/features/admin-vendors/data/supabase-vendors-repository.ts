@@ -24,6 +24,7 @@ import {
   type AdminVendor,
   type VendorDeliveryMode,
   type VendorEdit,
+  type VendorPhone,
   type VendorStatus,
   type VendorTypeOption,
 } from '../domain/vendors.ts';
@@ -53,11 +54,58 @@ export function parseVendorRow(row: VendorRow): AdminVendor {
     status: row.status,
     deliveryMode: row.delivery_mode,
     isBusy: row.is_busy,
+    // the numbers come from the branches, in their own read below
+    phones: [],
     branchCount: Number(row.branch_count),
     staffCount: Number(row.staff_count),
     ordersToday: Number(row.orders_today),
     ordersTodayCancelled: Number(row.orders_today_cancelled ?? 0),
   };
+}
+
+/** One branch's numbers, as vendor_branches holds them. */
+interface BranchPhoneRow {
+  vendor_id: string;
+  name: string | null;
+  phones: string[] | null;
+}
+
+/**
+ * Every shop's numbers in one read, keyed by vendor.
+ *
+ * The phone lives on the branch, not on the shop: vendor_branches.phones (0003)
+ * is the list the shop keeps for itself from its own dashboard (0051), and
+ * vendor_branches carries a read policy for everyone (0017), so the console
+ * reads the real numbers instead of holding a copy that can go stale.
+ *
+ * Null when the read failed. A shop with no number answers an empty list, and
+ * the two must not look alike on screen: "no phone on file" is a statement
+ * about the shop, and a failed read is not.
+ */
+async function branchPhones(
+  client: SupabaseClient,
+  vendorIds: string[],
+): Promise<Map<string, VendorPhone[]> | null> {
+  if (vendorIds.length === 0) return new Map();
+  const { data, error } = await client
+    .from('vendor_branches')
+    .select('vendor_id,name,phones,created_at')
+    .in('vendor_id', vendorIds)
+    .order('created_at');
+  if (error) return null;
+  const byVendor = new Map<string, VendorPhone[]>();
+  for (const row of (data ?? []) as BranchPhoneRow[]) {
+    const numbers = byVendor.get(row.vendor_id) ?? [];
+    for (const raw of row.phones ?? []) {
+      const number = raw.trim();
+      // the same number on two branches is one number to call
+      if (number !== '' && !numbers.some((known) => known.number === number)) {
+        numbers.push({ branch: (row.name ?? '').trim(), number });
+      }
+    }
+    byVendor.set(row.vendor_id, numbers);
+  }
+  return byVendor;
 }
 
 interface LoginWire {
@@ -94,7 +142,15 @@ export function createSupabaseVendorsRepository(client: SupabaseClient): AdminVe
     async list() {
       const { data, error } = await client.rpc('admin_vendors_list');
       if (error) fail(error);
-      return ((data ?? []) as VendorRow[]).map(parseVendorRow);
+      const vendors = ((data ?? []) as VendorRow[]).map(parseVendorRow);
+      const phones = await branchPhones(
+        client,
+        vendors.map((vendor) => vendor.id),
+      );
+      return vendors.map((vendor) => ({
+        ...vendor,
+        phones: phones === null ? null : (phones.get(vendor.id) ?? []),
+      }));
     },
     async create(vendor) {
       const { data, error } = await client.rpc('admin_create_vendor', {

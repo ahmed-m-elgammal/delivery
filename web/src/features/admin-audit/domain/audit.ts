@@ -6,7 +6,13 @@
 
 // The label data lives next door, in auditLabels.ts; re-exported here so a
 // caller that already imports this module keeps working.
-import { DIFF_KEY_LABELS, DIFF_NULL_FALLBACK, DIFF_NULL_LABELS } from './auditLabels.ts';
+import {
+  DIFF_KEY_LABELS,
+  DIFF_NULL_FALLBACK,
+  DIFF_NULL_LABELS,
+  diffKeyLabel,
+  reasonLabel,
+} from './auditLabels.ts';
 import {
   humanizeCode,
   moneySegments,
@@ -16,9 +22,19 @@ import {
 } from './auditSegments.ts';
 import { idShown, isId } from './auditIds.ts';
 
-export { DIFF_KEY_LABELS, DIFF_NULL_FALLBACK, DIFF_NULL_LABELS } from './auditLabels.ts';
+export {
+  DIFF_KEY_LABELS,
+  DIFF_NULL_FALLBACK,
+  DIFF_NULL_LABELS,
+  REASON_LABELS,
+  diffKeyLabel,
+  reasonLabel,
+} from './auditLabels.ts';
 export { humanizeCode, type DiffSegment } from './auditSegments.ts';
 export { idShown, shortId } from './auditIds.ts';
+// The search boxes' own rules live next door, in auditSearch.ts; re-exported so
+// a caller that already imports this module keeps working.
+export { AUDIT_TEXT_MIN, actorSearchTerm, actorTextTerm, hasFilters, orderCodeTerm } from './auditSearch.ts';
 export { type DiffPair } from './auditSegments.ts';
 
 /** One audit_log row, as the screen shows it. */
@@ -46,6 +62,16 @@ export interface AuditActor {
 
 export interface AuditQuery {
   actorId: string | null;
+  /**
+   * What is typed in Who, while no admin was picked from the suggestions: it
+   * searches the admins' names, phones and addresses, so the trail answers the
+   * question as it is typed instead of only when a suggestion is clicked. A
+   * picked actor (actorId) wins over it, so choosing a name never fights the
+   * text that found it.
+   */
+  actorText?: string;
+  /** The order number typed in the trail's own search, such as MK-1065. */
+  orderCode?: string;
   /** '' means every action. */
   action: string;
   /** Local day 'YYYY-MM-DD', or '' for no bound. */
@@ -136,11 +162,6 @@ export function dayEnd(day: string): string | null {
  */
 export { localDay } from '../../../lib/format.ts';
 
-/** A filter is on when it would narrow the list. */
-export function hasFilters(query: Pick<AuditQuery, 'actorId' | 'action' | 'from' | 'to'>): boolean {
-  return Boolean(query.actorId) || query.action !== '' || query.from !== '' || query.to !== '';
-}
-
 /** An action code also carries its namespace, which the reader does not need:
  *  admin_assign_rider -> Assign rider. */
 export function humanizeAction(code: string): string {
@@ -163,26 +184,6 @@ function showValue(value: unknown): string {
   }
   return String(value);
 }
-
-/**
- * Reason codes the server may write. A reason an admin typed is free text and
- * shows as written: only these known codes get a translated label.
- */
-export const REASON_LABELS: Record<string, string> = {
-  customer_refused: 'admin.audit.reason.customer_refused',
-  vendor_closed: 'admin.audit.reason.vendor_closed',
-  out_of_stock: 'admin.audit.reason.out_of_stock',
-  wrong_address: 'admin.audit.reason.wrong_address',
-};
-
-export function diffKeyLabel(key: string): string | null {
-  return DIFF_KEY_LABELS[key] ?? null;
-}
-
-export function reasonLabel(value: string): string | null {
-  return REASON_LABELS[value] ?? null;
-}
-
 
 /** The diff as readable pairs. Long values are cut so one row stays one line, and
  *  a null value keeps its key and reads as a word rather than disappearing. */
@@ -305,12 +306,4 @@ export function actorNameOr(
   if (actorName) return actorName;
   if (actorId) return actorId.slice(0, 8);
   return unknown;
-}
-
-/** PostgREST reads `or=(...)` as syntax, so the search text may not carry its punctuation. */
-export function actorSearchTerm(text: string): string {
-  return text
-    .replace(/[(),*%\\]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
 }

@@ -7,6 +7,8 @@ interface Call {
   table: string;
   columns?: string;
   filters: string[];
+  /** True once the builder was asked for a page: a builder made and dropped sends nothing. */
+  ranged?: boolean;
 }
 
 /**
@@ -42,16 +44,23 @@ function fakeClient(tables: Record<string, unknown[]>, calls: Call[], errors: Re
         call.filters.push(`lte ${column}=${String(value)}`);
         return chain;
       },
-      in() {
+      in(column: string, values: unknown[]) {
+        call.filters.push(`in ${column}=${values.join(',')}`);
         return chain;
       },
-      or() {
+      ilike(column: string, pattern: string) {
+        call.filters.push(`ilike ${column}=${pattern}`);
+        return chain;
+      },
+      or(expression: string) {
+        call.filters.push(`or ${expression}`);
         return chain;
       },
       limit() {
         return chain;
       },
       range() {
+        call.ranged = true;
         return Promise.resolve(done());
       },
       then(resolve: (value: unknown) => unknown, reject?: (reason: unknown) => unknown) {
@@ -193,4 +202,78 @@ test('every detail the page can label has copy in both languages, so a settle ro
     assert.ok(pair.keyLabelKey, `${pair.key} would show raw`);
     assert.ok(enAudit[pair.keyLabelKey as string]?.trim(), `${pair.key} has no label`);
   }
+});
+
+test('the Who box filters the feed by the admins its text matches', async () => {
+  const calls: Call[] = [];
+  const client = fakeClient(
+    { audit_feed: [SETTLE_ROW], users: [{ id: 'admin-1' }] },
+    calls,
+  );
+  const repository = createSupabaseAuditRepository(client);
+  await repository.list({ actorId: null, actorText: 'nour', action: '', from: '', to: '', offset: 0, limit: 50 });
+
+  // the text is turned into the admins it names, then the feed is narrowed to
+  // them: the count PostgREST returns is then the count of what the box asked for
+  const users = calls.find((call) => call.table === 'users');
+  assert.ok(users, 'the text must be resolved against the admins');
+  assert.match(users.filters.join('; '), /or .*display_name\.ilike\.%nour%/);
+
+  const feed = calls.find((call) => call.table === 'audit_feed');
+  assert.ok(feed);
+  assert.match(feed.filters.join('; '), /in actor_id=admin-1/);
+});
+
+test('a name nobody has answers an empty page, not the whole trail', async () => {
+  const calls: Call[] = [];
+  const client = fakeClient({ audit_feed: [SETTLE_ROW], users: [] }, calls);
+  const repository = createSupabaseAuditRepository(client);
+
+  const page = await repository.list({ actorId: null, actorText: 'zzzz', action: '', from: '', to: '', offset: 0, limit: 50 });
+  assert.equal(page.total, 0);
+  assert.equal(page.rows.length, 0);
+  // and no page is ever asked of the feed: there is nothing to ask it for
+  const feed = calls.find((call) => call.table === 'audit_feed');
+  assert.ok(!feed?.ranged);
+});
+
+test('a failed admins lookup fails the page instead of showing an empty trail', async () => {
+  const calls: Call[] = [];
+  const client = fakeClient(
+    { audit_feed: [SETTLE_ROW], users: [] },
+    calls,
+    { users: { code: '57014', message: 'canceling statement due to statement timeout' } },
+  );
+  const repository = createSupabaseAuditRepository(client);
+
+  await assert.rejects(
+    () => repository.list({ actorId: null, actorText: 'nour', action: '', from: '', to: '', offset: 0, limit: 50 }),
+    (error: unknown) => error instanceof AuditError && error.code === 'failed',
+  );
+});
+
+test('the order number narrows the feed by the code the server resolved for the row', async () => {
+  const calls: Call[] = [];
+  const client = fakeClient({ audit_feed: [SETTLE_ROW], users: [] }, calls);
+  const repository = createSupabaseAuditRepository(client);
+  await repository.list({ actorId: null, orderCode: 'mk-1065', action: '', from: '', to: '', offset: 0, limit: 50 });
+
+  const feed = calls.find((call) => call.table === 'audit_feed');
+  assert.ok(feed);
+  assert.match(feed.filters.join('; '), /ilike order_code=%mk-1065%/);
+});
+
+test('one letter narrows nothing: neither box searches before it can', async () => {
+  const calls: Call[] = [];
+  const client = fakeClient({ audit_feed: [SETTLE_ROW], users: [] }, calls);
+  const repository = createSupabaseAuditRepository(client);
+  await repository.list({ actorId: null, actorText: 'm', orderCode: 'M', action: '', from: '', to: '', offset: 0, limit: 50 });
+
+  const feed = calls.find((call) => call.table === 'audit_feed');
+  assert.ok(feed);
+  assert.deepEqual(feed.filters, []);
+  // the admins read is the names lookup for the rows, not a text search: no
+  // pattern was built from one letter
+  const users = calls.find((call) => call.table === 'users');
+  assert.ok(!(users?.filters ?? []).some((filter) => filter.startsWith('or ')));
 });

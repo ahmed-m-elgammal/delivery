@@ -89,12 +89,18 @@ export function TableRow({ children }: { children: ReactNode }) {
 export function TableHeaderCell({
   children,
   numeric = false,
+  className,
 }: {
   children: ReactNode;
   numeric?: boolean;
+  /** A screen's own class, for a column that has to change shape on a phone. */
+  className?: string;
 }) {
+  const composed = [numeric ? layout.tableNumeric : '', className ?? '']
+    .filter(Boolean)
+    .join(' ');
   return (
-    <th scope="col" className={numeric ? layout.tableNumeric : undefined}>
+    <th scope="col" className={composed || undefined}>
       {children}
     </th>
   );
@@ -110,18 +116,26 @@ export function TableCell({
   muted = false,
   wrap = false,
   colSpan,
+  className,
 }: {
   children: ReactNode;
   numeric?: boolean;
   muted?: boolean;
   wrap?: boolean;
   colSpan?: number;
+  /** A screen's own class, for a cell that has to change shape on a phone. */
+  className?: string;
 }) {
-  const className = [numeric ? layout.tableNumeric : '', muted ? layout.tableCellMuted : '', wrap ? layout.tableCellWrap : '']
+  const composed = [
+    numeric ? layout.tableNumeric : '',
+    muted ? layout.tableCellMuted : '',
+    wrap ? layout.tableCellWrap : '',
+    className ?? '',
+  ]
     .filter(Boolean)
     .join(' ');
   return (
-    <td className={className || undefined} colSpan={colSpan}>
+    <td className={composed || undefined} colSpan={colSpan}>
       {children}
     </td>
   );

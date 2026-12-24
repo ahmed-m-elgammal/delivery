@@ -27,16 +27,32 @@ export interface AdminAuditState {
   actorQuery: string;
   actorMatches: AuditActor[];
   actorSearching: boolean;
+  /** The order number typed in the trail's own search, such as MK-1065. */
+  orderQuery: string;
   filtered: boolean;
   setAction: (action: string) => void;
   setFrom: (day: string) => void;
   setTo: (day: string) => void;
   setActorQuery: (text: string) => void;
+  setOrderQuery: (text: string) => void;
   chooseActor: (actor: AuditActor) => void;
   clearActor: () => void;
   clearFilters: () => void;
   loadMore: () => void;
   reload: () => void;
+}
+
+/** How long a text box waits before it searches, so a word is one read, not one per letter. */
+const TEXT_DELAY_MS = 250;
+
+/** A value that follows its input after a pause. */
+function useDebounced<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const handle = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(handle);
+  }, [value, ms]);
+  return settled;
 }
 
 /** All audit-log logic; the view only renders this state. */
@@ -52,22 +68,31 @@ export function useAdminAudit(): AdminAuditState {
   const [to, setTo] = useState('');
   const [actor, setActor] = useState<AuditActor | null>(null);
   const [actorQuery, setActorQueryState] = useState('');
+  const [orderQuery, setOrderQuery] = useState('');
   const [actorMatches, setActorMatches] = useState<AuditActor[]>([]);
   const [actorSearching, setActorSearching] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   /** Bumped on every first-page load, so a slow answer cannot overwrite a newer filter. */
   const generation = useRef(0);
 
+  // The boxes answer as they are typed, after a pause: the count and the rows
+  // are one read, so a filter that is still being typed never disagrees with
+  // the number above the list.
+  const actorText = useDebounced(actor === null ? actorQuery : '', TEXT_DELAY_MS);
+  const orderText = useDebounced(orderQuery, TEXT_DELAY_MS);
+
   const queryFor = useCallback(
     (offset: number): AuditQuery => ({
       actorId: actor?.id ?? null,
+      actorText,
+      orderCode: orderText,
       action,
       from,
       to,
       offset,
       limit: AUDIT_PAGE_SIZE,
     }),
-    [actor, action, from, to],
+    [actor, actorText, orderText, action, from, to],
   );
 
   useEffect(() => {
@@ -145,6 +170,7 @@ export function useAdminAudit(): AdminAuditState {
     setActor(null);
     setActorQueryState('');
     setActorMatches([]);
+    setOrderQuery('');
   }, []);
 
   const loadMore = useCallback(() => {
@@ -184,11 +210,20 @@ export function useAdminAudit(): AdminAuditState {
     actorQuery,
     actorMatches,
     actorSearching,
-    filtered: hasFilters({ actorId: actor?.id ?? null, action, from, to }),
+    orderQuery,
+    filtered: hasFilters({
+      actorId: actor?.id ?? null,
+      actorText,
+      orderCode: orderQuery,
+      action,
+      from,
+      to,
+    }),
     setAction,
     setFrom,
     setTo,
     setActorQuery,
+    setOrderQuery,
     chooseActor,
     clearActor,
     clearFilters,

@@ -29,6 +29,7 @@ import type { AdminVendorsState } from '../useAdminVendors';
 import { BranchLocationPanel } from './BranchLocationPanel';
 import { CopyValue } from './CopyValue';
 import { VendorLoginReady } from './VendorLoginReady';
+import { VendorPhoneList } from './VendorPhone';
 import styles from './vendors.module.css';
 import formStyles from './vendor-form.module.css';
 
@@ -98,6 +99,12 @@ export function VendorManage({
         <div className={styles.manageRow}>
           <span className={styles.manageLabel}>{t('admin.vendors.tableStatus')}</span>
           <span className={styles.manageValue}>{t(`admin.vendors.status.${vendor.status}`)}</span>
+        </div>
+        <div className={styles.manageRow}>
+          <span className={styles.manageLabel}>{t('admin.vendors.phone')}</span>
+          <span className={styles.manageValue}>
+            <VendorPhoneList vendor={vendor} />
+          </span>
         </div>
         <div className={styles.manageRow}>
           <span className={styles.manageLabel}>{t('admin.vendors.tableDelivery')}</span>
