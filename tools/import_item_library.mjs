@@ -33,8 +33,9 @@
 // photos it would upload, and touches neither the database nor the bucket.
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -52,6 +53,10 @@ const SECTIONS = arg('sections')
 const BATCH = Number(arg('batch', 500))
 const MANIFEST = resolve(arg('manifest', join(HERE, '.item_library_manifest.json')))
 const PHOTO_DIR = arg('photo-dir') // optional: a folder of webp files instead of a zip
+const SUMMARY = resolve(arg('summary', '/tmp/item-library-summary.json'))
+// a file that is much shorter than the library switches off most of it; that is
+// a bad download unless someone says it is real
+const ALLOW_SHRINK = process.argv.includes('--allow-shrink')
 
 if (!PRODUCTS || !SECTIONS) {
   console.error('usage: node tools/import_item_library.mjs --products FILE --sections FILE [--dry-run]')
@@ -182,7 +187,12 @@ async function loadManifest() {
     Object.assign(manifest, JSON.parse(body.toString('utf8')))
     console.log(`manifest: ${Object.keys(manifest).length} photos already in the bucket`)
   } catch (e) {
-    console.log(`manifest: none in the bucket yet (${e.message.split('\n')[0]})`)
+    // only a genuine 404 is "there is no manifest yet". A 403 or a 500 read as
+    // an empty manifest would re-upload all 57,273 photos under new ids.
+    if (e.status !== 404) {
+      throw new Error(`the bucket would not answer for ${MANIFEST_KEY}: ${e.message}. Nothing was uploaded.`)
+    }
+    console.log('manifest: none in the bucket yet, so this is a first run')
   }
 }
 
@@ -209,16 +219,30 @@ function r2(method, key, body, contentType = 'image/webp') {
   }
   // the key is in the URL path, never in a header, and never printed
   const url = `${endpoint.replace(/\/+$/, '')}/${bucket}/${key}`
+  const out = join(tmpdir(), `r2-${process.pid}-${Math.random().toString(36).slice(2)}`)
   const args = [
-    '--silent', '--show-error', '--fail-with-body', '--max-time', '60',
+    '--silent', '--show-error', '--max-time', '120',
     '--aws-sigv4', 'aws:amz:auto:s3',
     '--user', `${id}:${secret}`,
     '-X', method,
     '-H', `Content-Type: ${contentType}`,
+    '--output', out,
+    '--write-out', '%{http_code}',
     url,
   ]
   if (body) args.splice(args.length - 1, 0, '--data-binary', '@-')
-  return execFileSync('curl', args, { input: body, stdio: ['pipe', 'pipe', 'pipe'] })
+  // the status code is the point: a 404 on the manifest means "no manifest
+  // yet", and anything else means the bucket is not answering and must stop
+  // the run rather than look like a first run
+  const code = Number(execFileSync('curl', args, { input: body, stdio: ['pipe', 'pipe', 'pipe'] }).toString().trim())
+  const data = existsSync(out) ? readFileSync(out) : Buffer.alloc(0)
+  if (existsSync(out)) rmSync(out)
+  if (!Number.isFinite(code) || code >= 400) {
+    const error = new Error(`r2 ${method} ${key} answered ${code || 'nothing'}`)
+    error.status = code
+    throw error
+  }
+  return data
 }
 
 const uploadPhoto = (key, bytes) => { r2('PUT', key, bytes) }
@@ -251,7 +275,7 @@ const summary = {
   duplicates_merged: duplicates,
   products: products.length,
   sections: sections.length,
-  photos: new Set(products.map((p) => p.photo_file)).size,
+  photos_distinct: new Set(products.map((p) => p.photo_file)).size,
 }
 
 // A file that parses to nothing is a broken download, not an empty library, and
@@ -332,7 +356,7 @@ for (let i = 0; i < products.length; i += BATCH) {
 }
 
 // 3. retire, close, and read the counts back
-const retired = JSON.parse(psql(conn, `select library_import_retire(${dollars(runId)}::uuid, ${dollars(products.map((p) => p.code))}::jsonb, ${dollars(sections.map((s) => s.code))}::jsonb)`))
+const retired = JSON.parse(psql(conn, `select library_import_retire(${dollars(runId)}::uuid, ${dollars(products.map((p) => p.code))}::jsonb, ${dollars(sections.map((s) => s.code))}::jsonb, ${ALLOW_SHRINK})`))
 psql(conn, `select library_import_finish(${dollars(runId)}::uuid, ${dollars({ skipped: stubs + duplicates, photos_uploaded: uploaded, photo_bytes: uploadedBytes })}::jsonb)`)
 
 const counts = psql(conn, `select json_build_object(
@@ -353,10 +377,20 @@ if (wrong.length) {
   console.error(`the import did not land as written: ${wrong.map(([k, v]) => `${k} expected ${v} got ${got[k]}`).join(', ')}`)
   process.exit(1)
 }
-console.log(JSON.stringify({
-  run: runId, ...summary, added, updated, unchanged,
-  retired_products: retired.products, retired_sections: retired.sections,
-  photos_uploaded: uploaded, photo_bytes: uploadedBytes,
+// Its own file, not stdout: stdout carries progress lines, and a caller that
+// pipes them into jq reads the wrong thing.
+const result = {
+  run: runId,
+  ...summary,
+  shelves: sections.length,
+  products_with_photo: products.filter((p) => p.photo_key).length,
+  added, updated, unchanged,
+  retired_products: retired.products,
+  retired_sections: retired.sections,
+  photos_uploaded: uploaded,
+  photo_bytes: uploadedBytes,
   photo_seconds: Number(photoSeconds.toFixed(1)),
   rows_seconds: Number(((Date.now() - started) / 1000 - photoSeconds).toFixed(1)),
-}, null, 2))
+}
+writeFileSync(SUMMARY, JSON.stringify(result, null, 2))
+console.log(JSON.stringify(result, null, 2))

@@ -66,6 +66,7 @@ declare
   v_updated int := 0;
   v_moved int := 0;
   v_staged int := 0;
+  v_changed text[] := '{}';
   v_unknown text;
 begin
   if not exists (select 1 from library_import_runs where id = p_run) then
@@ -138,10 +139,12 @@ begin
          or library_products.size_stated is distinct from excluded.size_stated
          or library_products.flags is distinct from excluded.flags
          or library_products.is_active is distinct from true
-    returning (xmax = 0) as inserted
+    returning code, (xmax = 0) as inserted
   )
-  select count(*) filter (where inserted), count(*) filter (where not inserted)
-    into v_added, v_updated
+  select count(*) filter (where inserted),
+         count(*) filter (where not inserted),
+         coalesce(array_agg(code) filter (where not inserted), '{}')
+    into v_added, v_updated, v_changed
     from written;
 
   select count(*) into v_staged
@@ -159,7 +162,9 @@ begin
     from staged st
     join library_products p on p.code = st.code
     join library_sections s on s.code = st.shelf_code
-   where m.product_id = p.id and m.is_primary and m.section_id <> s.id;
+   where m.product_id = p.id and m.is_primary and m.section_id <> s.id
+     -- a product whose row already changed is counted once, above
+     and p.code <> all (v_changed);
   -- a product that only changed shelf changed, so it is counted as an update
   -- and not as "unchanged": the row is the same, what it says is not
   get diagnostics v_moved = row_count;
@@ -202,12 +207,18 @@ end $$;
 create or replace function library_import_retire(
   p_run uuid,
   p_codes jsonb,
-  p_section_codes jsonb
+  p_section_codes jsonb,
+  p_allow_shrink boolean default false
 ) returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   v_products int := 0;
   v_sections int := 0;
+  v_active int := 0;
+  v_would int := 0;
+  -- a file that is a little shorter is a product withdrawn; a file that is much
+  -- shorter is a bad download, and the library must not go dark on one
+  c_shrink_pct constant numeric := 5;
 begin
   if not exists (select 1 from library_import_runs where id = p_run) then
     raise exception 'library_import_retire:unknown_run:%', p_run using errcode = 'P0001';
@@ -219,6 +230,20 @@ begin
   if jsonb_typeof(coalesce(p_section_codes, 'null'::jsonb)) <> 'array'
      or jsonb_array_length(p_section_codes) = 0 then
     raise exception 'library_import_retire:section_codes_required' using errcode = 'P0001';
+  end if;
+
+  select count(*), count(*) filter (where p.code not in (select value from jsonb_array_elements_text(p_codes)))
+    into v_active, v_would
+    from library_products p
+   where p.is_active;
+
+  if not coalesce(p_allow_shrink, false)
+     and v_active > 0
+     and v_would::numeric > greatest(v_active * c_shrink_pct / 100, 1) then
+    raise exception 'library_import_retire:shrinks_the_library:%_of_%',
+      v_would, v_active
+      using errcode = 'P0001',
+            hint = 'pass allow_shrink when the file really is that much shorter';
   end if;
 
   update library_products p
@@ -269,9 +294,9 @@ end $$;
 
 revoke all on function library_import_start(text, text) from public, anon, authenticated;
 revoke all on function library_import_apply(uuid, jsonb, jsonb) from public, anon, authenticated;
-revoke all on function library_import_retire(uuid, jsonb, jsonb) from public, anon, authenticated;
+revoke all on function library_import_retire(uuid, jsonb, jsonb, boolean) from public, anon, authenticated;
 revoke all on function library_import_finish(uuid, jsonb) from public, anon, authenticated;
 grant execute on function library_import_start(text, text) to service_role;
 grant execute on function library_import_apply(uuid, jsonb, jsonb) to service_role;
-grant execute on function library_import_retire(uuid, jsonb, jsonb) to service_role;
+grant execute on function library_import_retire(uuid, jsonb, jsonb, boolean) to service_role;
 grant execute on function library_import_finish(uuid, jsonb) to service_role;

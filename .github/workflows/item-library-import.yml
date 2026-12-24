@@ -44,6 +44,11 @@ on:
         required: true
         default: ''
         type: string
+      allow_shrink:
+        description: 'true only when the file is really much shorter than the library (a run that would switch off more than 5% of it is refused otherwise)'
+        required: false
+        default: 'false'
+        type: string
 
 permissions:
   contents: read
@@ -70,9 +75,12 @@ jobs:
       LIBRARY_IMPORT_TARGET: test
     steps:
       - name: refuse an unconfirmed target, an empty one, and production
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          ALLOW_SHRINK: ${{ inputs.allow_shrink }}
         run: |
           set -euo pipefail
-          if [ "${{ inputs.confirm }}" != "test" ]; then
+          if [ "${CONFIRM}" != "test" ]; then
             echo '::error::nothing imported: type test in the confirm box. This job writes 95,339 rows and 57,273 objects and does not run by accident.'
             exit 1
           fi
@@ -134,17 +142,21 @@ jobs:
           echo "photo files: $(find /tmp/photos -name '*.webp' | wc -l)" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: build the library
+        env:
+          ALLOW_SHRINK: ${{ inputs.allow_shrink }}
         run: |
           set -euo pipefail
-          node tools/import_item_library.mjs \
-            --products /tmp/products.csv \
-            --sections /tmp/sections.csv \
-            --photo-dir /tmp/photos \
-            --manifest /tmp/item-library-manifest.json | tee /tmp/import.json
+          # the summary goes to its own file: stdout carries progress lines and
+          # a caller that pipes them into jq reads the wrong thing
+          args=(--products /tmp/products.csv --sections /tmp/sections.csv
+                --photo-dir /tmp/photos --manifest /tmp/item-library-manifest.json
+                --summary /tmp/item-library-summary.json)
+          if [ "${ALLOW_SHRINK}" = "true" ]; then args+=(--allow-shrink); fi
+          node tools/import_item_library.mjs "${args[@]}" | tee /tmp/import.log
           {
             echo '### The import'
             echo '```json'
-            cat /tmp/import.json
+            cat /tmp/item-library-summary.json
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -172,16 +184,23 @@ jobs:
           # the script already failed a run that did not land; this reads the
           # database afterwards and fails if what is there now is not what the
           # run said it wrote
-          for pair in "products:products" "active:active" "photos:photos"; do
-            key="${pair%%:*}"
-            want="$(jq -r ".${pair##*:}" /tmp/import.json)"
-            got="$(jq -r ".${key}" /tmp/counts.json)"
-            echo "${key}: wrote ${want}, project holds ${got}"
+          # only keys that mean the same thing on both sides: what the run
+          # should have left active, the shelves it should have, and the rows
+          # that should carry a photo. photos_distinct counts files, not rows.
+          check() {
+            local said="$1" held="$2" label="$3"
+            local want got
+            want="$(jq -r "${said}" /tmp/item-library-summary.json)"
+            got="$(jq -r "${held}" /tmp/counts.json)"
+            echo "${label}: the run wrote ${want}, the project holds ${got}"
             if [ "${want}" != "${got}" ]; then
-              echo "::error::the test project holds ${got} ${key}, the import wrote ${want}"
+              echo "::error::the test project holds ${got} ${label}, the run wrote ${want}"
               exit 1
             fi
-          done
+          }
+          check '.products' '.active' 'active products'
+          check '.shelves' '.sections_active' 'active shelves'
+          check '.products_with_photo' '.active_with_photo' 'active products with a photo'
 
       - name: keep the run's record
         if: always()
@@ -189,7 +208,8 @@ jobs:
         with:
           name: item-library-import-${{ github.run_id }}
           path: |
-            /tmp/import.json
+            /tmp/item-library-summary.json
             /tmp/counts.json
+            /tmp/import.log
           if-no-files-found: warn
           retention-days: 90

@@ -99,7 +99,7 @@ library_copy_source(text)|authenticated|EXECUTE
 library_copy_source(text)|service_role|EXECUTE
 library_import_apply(uuid,jsonb,jsonb)|service_role|EXECUTE
 library_import_finish(uuid,jsonb)|service_role|EXECUTE
-library_import_retire(uuid,jsonb,jsonb)|service_role|EXECUTE
+library_import_retire(uuid,jsonb,jsonb,boolean)|service_role|EXECUTE
 library_import_start(text,text)|service_role|EXECUTE
 library_photo_key_ok(text)|public|EXECUTE
 library_search_key(jsonb)|service_role|EXECUTE

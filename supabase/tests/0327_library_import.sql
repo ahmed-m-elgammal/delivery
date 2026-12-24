@@ -132,10 +132,20 @@ select t_assert((select count(*) from library_products where code = 'LIB-327001'
 
 -- every active product the file no longer lists is retired, including rows an
 -- earlier file in the suite left behind: that is what the statement is for.
+-- a run that would switch off most of the library is refused unless it says so:
+-- a short but well-formed file must not take the library dark
+select t_assert(t_0327_err($q$select library_import_retire(
+    (select id from library_import_runs order by started_at desc limit 1),
+    '["LIB-327001", "LIB-327003"]'::jsonb, '["cheese_327", "detergents_327"]'::jsonb)$q$)
+  like '%library_import_retire:shrinks_the_library%',
+  'a retire that would switch off more than a twentieth of the library is refused');
+select t_assert((select is_active from library_products where code = 'LIB-327002'),
+  'and nothing was retired by the refusal');
+
 select t_assert((library_import_retire((select (v #>> '{}')::uuid from t_0327_out where step = 'run'),
                     '["LIB-327001", "LIB-327003"]'::jsonb,
-                    '["cheese_327", "detergents_327"]'::jsonb) ->> 'products')::int >= 1,
-  'the product the file no longer has is retired');
+                    '["cheese_327", "detergents_327"]'::jsonb, true) ->> 'products')::int >= 1,
+  'with allow_shrink the same retire runs');
 select t_assert(not (select is_active from library_products where code = 'LIB-327002'),
   'the retired product is switched off');
 select t_assert((select count(*) from library_products where code = 'LIB-327002') = 1,
@@ -146,11 +156,11 @@ select t_assert((select is_active from library_products where code = 'LIB-327001
 -- a retire with nothing to go on is refused, because it would empty the library
 select t_assert(t_0327_err($q$select library_import_retire(
     (select id from library_import_runs order by started_at desc limit 1), '[]'::jsonb,
-    '["cheese_327"]'::jsonb)$q$) like '%library_import_retire:codes_required%',
+    '["cheese_327"]'::jsonb, true)$q$) like '%library_import_retire:codes_required%',
   'a retire with an empty product list is refused');
 select t_assert(t_0327_err($q$select library_import_retire(
     (select id from library_import_runs order by started_at desc limit 1), '["LIB-327001"]'::jsonb,
-    '[]'::jsonb)$q$) like '%library_import_retire:section_codes_required%',
+    '[]'::jsonb, true)$q$) like '%library_import_retire:section_codes_required%',
   'a retire with an empty shelf list is refused');
 select t_assert((select is_active from library_products where code = 'LIB-327003'),
   'and neither refusal retired anything');
@@ -193,7 +203,7 @@ select t_as_authenticated('fe327000-0000-4000-8000-0000000000f1');
 select t_assert(t_0327_err($q$select library_import_apply(gen_random_uuid(), '[]'::jsonb, '[]'::jsonb)$q$)
                 like '42501:%',
   'a vendor cannot run a batch');
-select t_assert(t_0327_err($q$select library_import_retire(gen_random_uuid(), '[]'::jsonb, '[]'::jsonb)$q$)
+select t_assert(t_0327_err($q$select library_import_retire(gen_random_uuid(), '[]'::jsonb, '[]'::jsonb, true)$q$)
                 like '42501:%',
   'a vendor cannot retire a product');
 select t_assert(t_0327_err($q$select library_import_start('x.csv', null)$q$) like '42501:%',
