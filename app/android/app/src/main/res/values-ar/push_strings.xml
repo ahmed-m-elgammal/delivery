@@ -18,4 +18,5 @@
     <string name="push_status_rider_second_bag">شنطة تانية جاهزة في نفس الطلب</string>
     <string name="push_status_rider_assigned">فيه طلب جديد عليك</string>
     <string name="push_status_rider_ready">الأكل جاهز للاستلام</string>
+    <string name="push_status_rider_held">موقوف مؤقتًا، متروحش المحل دلوقتي</string>
 </resources>

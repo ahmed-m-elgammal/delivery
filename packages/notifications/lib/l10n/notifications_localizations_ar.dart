@@ -61,6 +61,9 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get pushStatusRiderReady => 'الأكل جاهز للاستلام';
 
   @override
+  String get pushStatusRiderHeld => 'موقوف مؤقتًا، متروحش المحل دلوقتي';
+
+  @override
   String get riderPushPromptTitle => 'تحديثات الطلب';
 
   @override

@@ -16,6 +16,7 @@
   "pushStatusRiderSecondBag": "شنطة تانية جاهزة في نفس الطلب",
   "pushStatusRiderAssigned": "فيه طلب جديد عليك",
   "pushStatusRiderReady": "الأكل جاهز للاستلام",
+  "pushStatusRiderHeld": "موقوف مؤقتًا، متروحش المحل دلوقتي",
   "riderPushPromptTitle": "تحديثات الطلب",
   "riderPushPromptBody": "ماركتك بيطلب إذن الإشعارات عشان يبلّغك لما تيجي لك شنطة تانية على نفس الطلب. تقدر تغيّر الإذن في أي وقت من إعدادات الموبايل.",
   "pushPromptTitle": "تحديثات الطلب",
