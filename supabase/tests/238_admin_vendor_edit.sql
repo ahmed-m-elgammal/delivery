@@ -224,9 +224,12 @@ select t_assert(t_ms($q$select admin_edit_vendor(
 -- grants
 -- ---------------------------------------------------------------------------
 reset role;
-select t_assert(not has_function_privilege('anon', 'admin_edit_vendor(uuid, jsonb, text, text)', 'execute'),
+-- 0316 added the auto-confirm flag as a fifth argument with a default, so the
+-- signature the grants are read from is the five-argument one. The four-argument
+-- calls all over this file still resolve, which is the point of the default.
+select t_assert(not has_function_privilege('anon', 'admin_edit_vendor(uuid, jsonb, text, text, boolean)', 'execute'),
   'anon cannot edit a shop');
-select t_assert(has_function_privilege('authenticated', 'admin_edit_vendor(uuid, jsonb, text, text)', 'execute'),
+select t_assert(has_function_privilege('authenticated', 'admin_edit_vendor(uuid, jsonb, text, text, boolean)', 'execute'),
   'a signed-in session can call the edit, and is_admin decides who');
 
 drop function t_fails_238(text, text);

@@ -16,6 +16,7 @@ const vendor = (over: Partial<AdminVendor>): AdminVendor => ({
   typeCode: 'restaurant',
   status: 'active',
   deliveryMode: 'platform_riders',
+  autoConfirm: false,
   isBusy: false,
   phones: [],
   branchCount: 1,

@@ -114,6 +114,10 @@ export const AUDIT_ACTIONS = [
   'admin_clear_account_deletion',
   // 0240: the migration that gave the branches of live shops a default week
   'migration_0240_seed_branch_hours',
+  // 0315: the automatic confirmation could not run
+  'auto_confirm_failed',
+  // 0314: a held bag released while its rider was off shift
+  'rider_released_from_hold',
 ] as const;
 
 // The family table lives next door, in auditFamilies.ts; re-exported here so a

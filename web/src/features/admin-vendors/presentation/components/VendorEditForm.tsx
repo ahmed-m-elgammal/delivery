@@ -1,6 +1,7 @@
 'use client';
 
-// The edit screen: a shop's two names, its type and its delivery mode.
+// The edit screen: a shop's two names, its type, its delivery mode and whether
+// it confirms its own orders.
 //
 // Only those four. The slug is shown and cannot be typed in, because it is the
 // address the shop is known by and changing it would move every link to it; the
@@ -13,6 +14,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
 import { TextField } from '@/components/ui/TextField';
+import { Toggle } from '@/components/ui/Toggle';
 import { useI18n } from '@/i18n';
 import {
   editFailureKey,
@@ -113,6 +115,14 @@ export function VendorEditForm({
             <option value="own_riders">{t('admin.vendors.mode.own_riders')}</option>
           </select>
         </label>
+        <div className={styles.select}>
+          <Toggle
+            checked={draft.autoConfirm}
+            label={t('admin.vendors.edit.autoConfirm')}
+            hint={t('admin.vendors.edit.autoConfirmHint')}
+            onChange={() => setDraft({ ...draft, autoConfirm: !draft.autoConfirm })}
+          />
+        </div>
         <div className={styles.select}>
           <span>{t('admin.vendors.slug')}</span>
           <bdi dir="ltr" className={styles.loginValue}>

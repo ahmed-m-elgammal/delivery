@@ -15,6 +15,7 @@ const EDIT: VendorEdit = {
   nameEn: 'El Nour Supermarket',
   typeCode: 'supermarket',
   deliveryMode: 'platform_riders',
+  autoConfirm: false,
 };
 
 test('an edit needs both names, a type and a delivery mode', () => {
@@ -56,6 +57,7 @@ test('the edit starts from the row, so a save that touched nothing is not a chan
     deliveryMode: 'own_riders',
     isBusy: false,
     phones: [],
+    autoConfirm: true,
     branchCount: 1,
     staffCount: 1,
     ordersToday: 0,
@@ -66,9 +68,12 @@ test('the edit starts from the row, so a save that touched nothing is not a chan
     nameEn: vendor.nameEn,
     typeCode: vendor.typeCode,
     deliveryMode: vendor.deliveryMode,
+    autoConfirm: vendor.autoConfirm,
   });
   // the slug is not part of an edit: it is the address the shop is known by
   assert.equal('slug' in editOf(vendor), false);
+  // the auto-confirm flag is part of it, and starts as the shop has it (0316)
+  assert.equal(editOf(vendor).autoConfirm, true);
 });
 
 test('the database refusals map to the sentence the screen shows', () => {

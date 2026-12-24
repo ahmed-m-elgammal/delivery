@@ -256,6 +256,9 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
                         {t(`admin.vendors.status.${vendor.status}`)}
                       </Pill>
                       {vendor.isBusy ? <Pill tone="warning" dot>{t('admin.vendors.busy')}</Pill> : null}
+                      {vendor.autoConfirm ? (
+                        <Pill tone="primary" dot>{t('admin.vendors.autoConfirm')}</Pill>
+                      ) : null}
                     </div>
                   </TableCell>
                   <TableCell muted>{t(`admin.vendors.mode.${vendor.deliveryMode}`)}</TableCell>

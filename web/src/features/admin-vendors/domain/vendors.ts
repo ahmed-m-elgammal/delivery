@@ -23,6 +23,9 @@ export interface AdminVendor {
    * the screen says so instead of telling the operator there is none.
    */
   phones: VendorPhone[] | null;
+  /** When true, this shop's orders confirm themselves and are ready at once
+   *  (0315), so a rider is sent without the shop touching the dashboard. */
+  autoConfirm: boolean;
   branchCount: number;
   staffCount: number;
   ordersToday: number;
@@ -115,6 +118,9 @@ export interface VendorEdit {
   nameEn: string;
   typeCode: string;
   deliveryMode: VendorDeliveryMode;
+  /** On: the order confirms itself and is ready the moment it lands, so a rider
+   *  can be assigned and go (0315). Off: the shop moves its own orders. */
+  autoConfirm: boolean;
 }
 
 /** The edit screen's own check, before the database is asked. */
@@ -144,6 +150,7 @@ export function editOf(vendor: AdminVendor): VendorEdit {
     nameEn: vendor.nameEn,
     typeCode: vendor.typeCode,
     deliveryMode: vendor.deliveryMode,
+    autoConfirm: vendor.autoConfirm,
   };
 }
 

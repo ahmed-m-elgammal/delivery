@@ -32,6 +32,12 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
   slug: 'admin.audit.key.slug',
   type_code: 'admin.audit.key.type_code',
   delivery_mode: 'admin.audit.key.delivery_mode',
+  // 0316: the auto-confirm flag, what it was and what it became
+  auto_confirm: 'admin.audit.key.auto_confirm',
+  old_auto_confirm: 'admin.audit.key.old_auto_confirm',
+  // 0315: a failed automatic step says what went wrong, in the trail
+  sqlstate: 'admin.audit.key.sqlstate',
+  message: 'admin.audit.key.message',
   commission_pct: 'admin.audit.key.commission_pct',
   name_changed: 'admin.audit.key.name_changed',
   supports_pickup: 'admin.audit.key.supports_pickup',
