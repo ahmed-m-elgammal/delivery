@@ -32,9 +32,20 @@ void main() {
     fleet: DeliveryFleet.marketak,
   );
 
-  test('the two tiles cover the four backend type codes', () {
+  test('each tile is one backend type code', () {
     expect(HomeCategory.restaurants.typeCodes, ['restaurant']);
-    expect(HomeCategory.market.typeCodes, ['market', 'supermarket', 'store']);
+    expect(HomeCategory.market.typeCodes, ['market']);
+    expect(HomeCategory.supermarket.typeCodes, ['supermarket']);
+    expect(HomeCategory.store.typeCodes, ['store']);
+  });
+
+  test('the row is the four types, in order, one tile each', () {
+    expect(HomeCategory.tilesFor([
+      vendor('s', typeCode: 'store'),
+      vendor('m', typeCode: 'market'),
+      vendor('su', typeCode: 'supermarket'),
+      vendor('r', typeCode: 'restaurant'),
+    ]), HomeCategory.browseRow);
   });
 
   test('a tile is drawn only while one of its vendors is open', () {
@@ -45,7 +56,7 @@ void main() {
     expect(tiles, [HomeCategory.restaurants]);
     expect(HomeCategory.tilesFor(const []), isEmpty);
     expect(HomeCategory.tilesFor([vendor('c', typeCode: 'supermarket')]), [
-      HomeCategory.market,
+      HomeCategory.supermarket,
     ]);
   });
 
@@ -75,12 +86,9 @@ void main() {
       );
       final sandwich = vendor('sandwich', tags: ['Pizza sandwiches']);
       expect(HomeCategory.tilesFor([closed, sandwich]), isEmpty);
+      // a menu-name entry filters a list but no longer earns a row tile
       expect(HomeCategory.tilesFor([pizza, crepes, fattah, starters]), [
         HomeCategory.restaurants,
-        HomeCategory.pizza,
-        HomeCategory.crepes,
-        HomeCategory.fattah,
-        HomeCategory.starters,
       ]);
       expect(HomeCategory.pizza.covers(sandwich), isFalse);
       expect(HomeCategory.starters.covers(closed), isTrue);

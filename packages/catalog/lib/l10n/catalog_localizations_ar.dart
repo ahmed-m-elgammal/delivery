@@ -101,6 +101,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get categoryMarketSubtitle => 'بقالة واحتياجات';
 
   @override
+  String get categorySupermarket => 'سوبر ماركت';
+
+  @override
+  String get categoryStore => 'محل';
+
+  @override
   String get categoryPizza => 'بيتزا';
 
   @override

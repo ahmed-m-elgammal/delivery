@@ -6,7 +6,9 @@ import 'vendor.dart';
 /// code or the active menu category names carried by its catalogue card.
 enum HomeCategory {
   restaurants(typeCodes: ['restaurant']),
-  market(typeCodes: ['market', 'supermarket', 'store']),
+  market(typeCodes: ['market']),
+  supermarket(typeCodes: ['supermarket']),
+  store(typeCodes: ['store']),
   pizza(menuNames: ['pizza', 'بيتزا']),
   crepes(menuNames: ['crepes', 'crepes and rolls', 'كريب', 'كريب ورول']),
   fattah(
@@ -16,7 +18,7 @@ enum HomeCategory {
 
   const HomeCategory({this.typeCodes = const [], this.menuNames = const []});
 
-  /// Backend `vendor_types.code` values for the two broad groups.
+  /// Backend `vendor_types.code` values, one per browse type.
   final List<String> typeCodes;
 
   /// Exact names for the same menu category in either supported language.
@@ -32,12 +34,22 @@ enum HomeCategory {
     return menuNames.any((name) => keys.contains(searchNorm(name)));
   }
 
+  /// The row itself: the four vendor types, in the order they appear. The
+  /// menu-name entries below stay for filtering a list, but the row is the
+  /// types (Ali, 24 December 2026).
+  static const List<HomeCategory> browseRow = [
+    restaurants,
+    market,
+    supermarket,
+    store,
+  ];
+
   /// An entry only shows if at least one vendor is open or busy, preserving
   /// Home's existing rule that a category must have somewhere real to browse.
   static List<HomeCategory> tilesFor(List<Vendor> vendors) {
     final open = vendors.where((vendor) => !vendor.isClosed);
     return [
-      for (final category in values)
+      for (final category in browseRow)
         if (open.any(category.covers)) category,
     ];
   }

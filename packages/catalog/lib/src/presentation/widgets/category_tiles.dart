@@ -23,6 +23,8 @@ class CategoryTiles extends StatelessWidget {
       switch (tile) {
         HomeCategory.restaurants => l10n.categoryRestaurants,
         HomeCategory.market => l10n.categoryMarket,
+        HomeCategory.supermarket => l10n.categorySupermarket,
+        HomeCategory.store => l10n.categoryStore,
         HomeCategory.pizza => l10n.categoryPizza,
         HomeCategory.crepes => l10n.categoryCrepes,
         HomeCategory.fattah => l10n.categoryFattah,

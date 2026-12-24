@@ -260,6 +260,18 @@ abstract class CatalogLocalizations {
   /// **'Groceries, home'**
   String get categoryMarketSubtitle;
 
+  /// Home browse tile for the supermarket type
+  ///
+  /// In en, this message translates to:
+  /// **'Supermarket'**
+  String get categorySupermarket;
+
+  /// Home browse tile for the store type
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get categoryStore;
+
   /// No description provided for @categoryPizza.
   ///
   /// In en, this message translates to:

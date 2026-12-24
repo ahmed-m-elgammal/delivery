@@ -131,6 +131,14 @@
   "@categoryMarketSubtitle": {
     "description": "Home browse tile one-line subtitle"
   },
+  "categorySupermarket": "Supermarket",
+  "@categorySupermarket": {
+    "description": "Home browse tile for the supermarket type"
+  },
+  "categoryStore": "Store",
+  "@categoryStore": {
+    "description": "Home browse tile for the store type"
+  },
   "categoryPizza": "Pizza",
   "categoryCrepes": "Crepes",
   "categoryFattah": "Fattah",

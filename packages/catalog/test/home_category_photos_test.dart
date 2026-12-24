@@ -9,14 +9,19 @@ import 'package:orders/orders_testing.dart';
 import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
-Vendor _shop(String id, String en, String ar, List<String> categories) =>
-    Vendor(
+Vendor _shop(
+  String id,
+  String en,
+  String ar,
+  List<String> categories, {
+  String typeCode = 'restaurant',
+}) => Vendor(
       id: id,
       nameEn: en,
       nameAr: ar,
       typeEn: 'Restaurant',
       typeAr: 'مطعم',
-      typeCode: 'restaurant',
+      typeCode: typeCode,
       etaMinMinutes: 20,
       etaMaxMinutes: 30,
       deliveryFeePiasters: 1500,
@@ -43,9 +48,14 @@ class _FeaturedCatalogue extends FakeCatalogRepository {
       promos: const [],
       vendors: [
         ...home.vendors,
-        _shop('pizza', 'Pizza Corner', 'بيتزا كورنر', ['Pizza']),
-        _shop('crepes', 'Crepe Corner', 'كريب كورنر', ['Crepes and rolls']),
-        _shop('rokna', 'Rokna Cafe', 'ركنة كافيه', ['Fattah', 'Starters']),
+        _shop(
+          'fresh',
+          'Fresh Market',
+          'فريش ماركت',
+          const [],
+          typeCode: 'supermarket',
+        ),
+        _shop('bakkal', 'El Bakkal', 'البقال', const [], typeCode: 'store'),
       ],
     );
   }
@@ -98,7 +108,7 @@ void main() {
             of: find.byType(CategoryTiles),
             matching: find.byType(AppImage),
           );
-          expect(images, findsNWidgets(6));
+          expect(images, findsNWidgets(4));
           for (final image in tester.widgetList<AppImage>(images)) {
             final provider = image.image! as AssetImage;
             final config = createLocalImageConfiguration(context);
@@ -127,10 +137,7 @@ void main() {
             tester.getCenter(find.text(l10n.categoryMarket)).dx;
         expect(rightOfMarket, locale.languageCode == 'ar');
         final rect = tester.getRect(find.byType(CategoryTiles));
-        expect(
-          rect.contains(tester.getCenter(find.text(l10n.categoryStarters))),
-          isTrue,
-        );
+        expect(rect.contains(tester.getCenter(find.text(l10n.categoryStore))), isTrue);
         await expectLater(
           find.byType(Scaffold),
           matchesGoldenFile(
@@ -143,16 +150,16 @@ void main() {
           matching: find.text(label),
         );
         for (final (label, vendor) in [
-          (l10n.categoryPizza, 'pizza'),
-          (l10n.categoryCrepes, 'crepes'),
-          (l10n.categoryFattah, 'rokna'),
-          (l10n.categoryStarters, 'rokna'),
+          (l10n.categoryRestaurants, 'abu-tarek|nour-bakery'),
+          (l10n.categoryMarket, 'zaghloul'),
+          (l10n.categorySupermarket, 'fresh'),
+          (l10n.categoryStore, 'bakkal'),
         ]) {
           await tester.tap(photoLabel(label));
           await tester.pumpAndSettle();
-          expect(vm.data!.vendors.map((v) => v.id), [vendor]);
+          expect(vm.data!.vendors.map((v) => v.id), vendor.split('|'));
         }
-        await tester.tap(photoLabel(l10n.categoryStarters));
+        await tester.tap(photoLabel(l10n.categoryStore));
         await tester.pumpAndSettle();
         expect(vm.selectedCategory, isNull);
       });

@@ -101,6 +101,12 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get categoryMarketSubtitle => 'Groceries, home';
 
   @override
+  String get categorySupermarket => 'Supermarket';
+
+  @override
+  String get categoryStore => 'Store';
+
+  @override
   String get categoryPizza => 'Pizza';
 
   @override
