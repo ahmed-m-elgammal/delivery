@@ -166,11 +166,22 @@ class _RiderShiftScreenState extends State<RiderShiftScreen> {
             _ShiftFigures(shift: shift, locale: locale),
             const SizedBox(height: AppSpacing.lg),
             if (closed) ...[
+              // 0237: a settled period says so here, at the amount the counter
+              // recorded, instead of leaving him to find a hand-in row in the
+              // ledger. A period not yet settled still says what it collected.
               Text(
-                l10n.riderShiftEndedCash(
-                  _cash(l10n, locale, shift.collectedPiasters),
-                ),
-                key: const Key('rider_shift_closing'),
+                shift.isSettled
+                    ? shift.settledAsPayout
+                        ? l10n.riderShiftPaidOut(
+                            _cash(l10n, locale, (shift.settledPiasters ?? 0).abs()),
+                          )
+                        : l10n.riderShiftSettled(
+                            _cash(l10n, locale, shift.settledPiasters ?? 0),
+                          )
+                    : l10n.riderShiftEndedCash(
+                        _cash(l10n, locale, shift.collectedPiasters),
+                      ),
+                key: Key(shift.isSettled ? 'rider_shift_settled' : 'rider_shift_closing'),
                 style: text.bodyLarge,
               ),
               const SizedBox(height: AppSpacing.lg),

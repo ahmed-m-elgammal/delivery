@@ -175,6 +175,14 @@
   "@riderShiftOpenMoney": {
     "description": "Shift screen: the way to the money tab"
   },
+  "@riderShiftPaidOut": {
+    "description": "Shift screen: the settlement paid him instead of taking cash",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
   "@riderShiftRange": {
     "description": "Shift screen: when the period started, and how long it has run",
     "placeholders": {
@@ -182,6 +190,14 @@
         "type": "String"
       },
       "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftSettled": {
+    "description": "Shift screen: the settlement that closed the period, cash handed in",
+    "placeholders": {
+      "cash": {
         "type": "String"
       }
     }
@@ -442,7 +458,9 @@
   "riderShiftNotOpen": "انت مش في وردية",
   "riderShiftNotYours": "الوردية دي مش بتاعتك",
   "riderShiftOpenMoney": "افتح فلوسي",
+  "riderShiftPaidOut": "اتسوّى. ماركتك دفعتلك {cash}",
   "riderShiftRange": "{start} لحد دلوقتي، {duration}",
+  "riderShiftSettled": "اتسوّى. سلّمت {cash}",
   "riderShiftSince": "في وردية من {time}",
   "riderShiftStart": "ابدأ وردية",
   "riderShiftStay": "لأ، كمّل",

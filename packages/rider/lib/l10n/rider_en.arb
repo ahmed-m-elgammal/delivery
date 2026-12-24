@@ -743,6 +743,14 @@
   "@riderShiftOpenMoney": {
     "description": "Shift screen: the way to the money tab"
   },
+  "@riderShiftPaidOut": {
+    "description": "Shift screen: the settlement paid him instead of taking cash",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
   "@riderShiftRange": {
     "description": "Shift screen: when the period started, and how long it has run",
     "placeholders": {
@@ -750,6 +758,14 @@
         "type": "String"
       },
       "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftSettled": {
+    "description": "Shift screen: the settlement that closed the period, cash handed in",
+    "placeholders": {
+      "cash": {
         "type": "String"
       }
     }
@@ -1106,7 +1122,9 @@
   "riderShiftNotOpen": "You're not on a shift",
   "riderShiftNotYours": "That shift isn't yours",
   "riderShiftOpenMoney": "Open my money",
+  "riderShiftPaidOut": "Settled. Marketak paid you {cash}",
   "riderShiftRange": "{start} to now, {duration}",
+  "riderShiftSettled": "Settled. You handed in {cash}",
   "riderShiftSince": "On shift since {time}",
   "riderShiftStart": "Start shift",
   "riderShiftStay": "Stay on shift",

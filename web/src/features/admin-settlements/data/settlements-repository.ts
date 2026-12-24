@@ -9,6 +9,7 @@ import {
   type EntryRow,
   type PayoutMethod,
   type SettlementAccount,
+  type ShiftSettleResult,
 } from '../domain/settlements.ts';
 
 export interface SettlementsRepository {
@@ -22,6 +23,9 @@ export interface SettlementsRepository {
     to?: string | null,
   ): Promise<AccountStatement>;
   settle(type: AccountType, accountId: string, piasters: number, note: string): Promise<void>;
+  /** 0237: settle the shift the row carries. The server works the amount out of
+   *  that shift's own ledger rows, so nothing here names a figure. */
+  settleShift(shiftId: string, method: PayoutMethod, note: string): Promise<ShiftSettleResult>;
   payout(accountId: string, piasters: number, method: PayoutMethod, note: string): Promise<void>;
 }
 
@@ -65,6 +69,27 @@ export function createSupabaseSettlementsRepository(client: SupabaseClient): Set
         p_note: note || null,
       });
       if (error) fail(error);
+    },
+    // 0237: one closed shift, at the figure its own rows come to. The direction
+    // is the server's too - a period the company owes on pays out - so the
+    // method only matters when it does, and the answer says which way it went.
+    async settleShift(shiftId, method, note) {
+      const { data, error } = await client.rpc('admin_settle_shift', {
+        p_shift: shiftId,
+        p_method: method,
+        p_note: note || null,
+      });
+      if (error) fail(error);
+      const body = (data ?? {}) as {
+        settlement_id?: string;
+        direction?: string;
+        amount?: number | string;
+      };
+      return {
+        settlementId: String(body.settlement_id ?? ''),
+        direction: body.direction === 'out' ? 'out' : 'in',
+        amountPiasters: Number(body.amount ?? 0),
+      };
     },
     // 0103: the other direction, for a rider the company owes. The server holds
     // the balance check and the method vocabulary; this only names them.

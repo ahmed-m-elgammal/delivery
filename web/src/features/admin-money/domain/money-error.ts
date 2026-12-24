@@ -16,6 +16,9 @@ export type MoneyFailure =
   | 'requestChanged'
   | 'nothingOwed'
   | 'invalidMethod'
+  | 'shiftOpen'
+  | 'shiftSettled'
+  | 'nothingToSettle'
   | 'failed';
 
 const CODES: Record<string, MoneyFailure> = {
@@ -36,6 +39,11 @@ const CODES: Record<string, MoneyFailure> = {
   // 0103, the payout direction
   nothing_owed: 'nothingOwed',
   invalid_method: 'invalidMethod',
+  // 0237, settling a shift: one still running, one already settled, one that
+  // came to nothing
+  shift_open: 'shiftOpen',
+  shift_settled: 'shiftSettled',
+  nothing_to_settle: 'nothingToSettle',
 };
 
 export class MoneyError extends Error {

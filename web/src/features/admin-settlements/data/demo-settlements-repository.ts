@@ -1,7 +1,7 @@
 // Demo build, no backend: a few accounts so the screen can be seen and tried.
 // A settlement lowers the balance and adds one entry, never past the balance,
 // the same rule the server holds. Nothing leaves the browser.
-import type { AccountStatement, AccountType, SettlementAccount, StatementEntry } from '../domain/settlements.ts';
+import type { AccountStatement, AccountType, OpenShift, SettlementAccount, StatementEntry } from '../domain/settlements.ts';
 import type { SettlementsRepository } from './settlements-repository.ts';
 import { MoneyError } from '../../admin-money/domain/money-error.ts';
 import { demoReadDenied, demoReadFailed } from '../../../lib/demo-fail.ts';
@@ -10,12 +10,33 @@ import { cairoToday } from '../../orders/domain/history.ts';
 const DAY_MS = 86_400_000;
 const ago = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();
 
-const account = (id: string, ar: string, en: string, balance: number, settledDaysAgo: number | null): SettlementAccount => ({
+const account = (
+  id: string,
+  ar: string,
+  en: string,
+  balance: number,
+  settledDaysAgo: number | null,
+  shift: OpenShift | null = null,
+): SettlementAccount => ({
   accountId: id,
   nameAr: ar,
   nameEn: en,
   balancePiasters: balance,
   lastSettledAt: settledDaysAgo === null ? null : ago(settledDaysAgo),
+  shift,
+});
+
+/** A shift that has ended and is waiting to be settled, with the figures the
+ *  server would sum from its own rows: collected cash, his cut, and the net he
+ *  hands in (0322). */
+const endedShift = (id: string, collected: number, earned: number, hours: number): OpenShift => ({
+  id,
+  startedAt: new Date(Date.now() - hours * 3_600_000).toISOString(),
+  endedAt: new Date(Date.now() - (hours - 2) * 3_600_000).toISOString(),
+  orders: 4,
+  collectedPiasters: collected,
+  earnedPiasters: earned,
+  netPiasters: collected - earned,
 });
 
 // A rider account's id is that rider's user id, the same key the riders screen
@@ -24,8 +45,8 @@ const account = (id: string, ar: string, en: string, balance: number, settledDay
 // so the queue alone could never name him.
 const accounts: Record<AccountType, SettlementAccount[]> = {
   rider: [
-    account('r2', 'محمود سالم', 'Mahmoud Salem', 48500, 2),
-    account('r6', 'أحمد فتحي', 'Ahmed Fathy', 21000, 1),
+    account('r2', 'محمود سالم', 'Mahmoud Salem', 48500, 2, endedShift('s2', 32000, 6500, 5)),
+    account('r6', 'أحمد فتحي', 'Ahmed Fathy', 21000, 1, endedShift('s6', 14000, 3000, 3)),
     account('r3', 'كريم عادل', 'Karim Adel', 9500, 4),
     // the company owes him: his cut came out higher than the cash he collected
     account('r5', 'مصطفى كامل', 'Mostafa Kamel', -7500, 3),
@@ -104,6 +125,30 @@ export const demoSettlementsRepository: SettlementsRepository = {
       orderCode: null,
     };
     entries.set(accountId, [entry, ...(entries.get(accountId) ?? [])]);
+  },
+  // 0322: the shift is settled at its own net, and the row stops carrying it:
+  // the period is closed, so the screen has nothing left to settle on it.
+  async settleShift(shiftId, _method, note) {
+    const row = accounts.rider.find((candidate) => candidate.shift?.id === shiftId);
+    const shift = row?.shift;
+    if (!row || !shift) throw new MoneyError('failed');
+    if (shift.netPiasters === 0) throw new MoneyError('nothingToSettle');
+    if (shift.netPiasters > row.balancePiasters) throw new MoneyError('exceedsBalance');
+    const direction = shift.netPiasters > 0 ? 'in' : 'out';
+    const amount = Math.abs(shift.netPiasters);
+    row.balancePiasters -= shift.netPiasters;
+    row.lastSettledAt = new Date().toISOString();
+    row.shift = null;
+    const entry: StatementEntry = {
+      id: (nextId += 1),
+      entryType: 'settlement',
+      amountPiasters: -shift.netPiasters,
+      note,
+      at: row.lastSettledAt,
+      orderCode: null,
+    };
+    entries.set(row.accountId, [entry, ...(entries.get(row.accountId) ?? [])]);
+    return { settlementId: `demo-${entry.id}`, direction, amountPiasters: amount };
   },
   // 0103's direction, demoed the same way: the payout walks a negative balance
   // back to zero and adds one positive settlement row. The method is named on

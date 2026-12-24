@@ -53,6 +53,7 @@ admin_set_promo_active(uuid,boolean)|authenticated|EXECUTE
 admin_set_refusal_payer(text,text,text,text,text)|authenticated|EXECUTE
 admin_set_vendor_status(uuid,text)|authenticated|EXECUTE
 admin_settle(text,uuid,bigint,text)|authenticated|EXECUTE
+admin_settle_shift(uuid,text,text)|authenticated|EXECUTE
 admin_settlement_accounts(text)|authenticated|EXECUTE
 admin_stuck_orders()|authenticated|EXECUTE
 admin_update_promo(uuid,jsonb)|authenticated|EXECUTE

@@ -17,6 +17,10 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
   account_id: 'admin.audit.key.account_id',
   amount: 'admin.audit.key.amount',
   method: 'admin.audit.key.method',
+  // 0237: settling a shift names the shift it closed and which way the money
+  // went
+  shift_id: 'admin.audit.key.shift_id',
+  direction: 'admin.audit.key.direction',
   // 0146: a settings change writes what it was and what it became
   old: 'admin.audit.key.old',
   new: 'admin.audit.key.new',

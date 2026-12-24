@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseSettlementsRepository } from '../src/features/admin-settlements/data/settlements-repository.ts';
 import { MoneyError } from '../src/features/admin-money/domain/money-error.ts';
-import { amountProblem, parseAccount, parseEntry, settleDirectionFor, sortAccounts, totalOutstanding } from '../src/features/admin-settlements/domain/settlements.ts';
+import { amountProblem, parseAccount, parseEntry, parseShift, settleDirectionFor, shiftDirection, sortAccounts, totalOutstanding } from '../src/features/admin-settlements/domain/settlements.ts';
 
 const account = (id: string, en: string, balance: number) =>
   parseAccount({ account_id: id, name: { en, ar: en }, balance, last_settled_at: null });
@@ -80,5 +80,67 @@ test('a payout sends the account, the amount and the method, and its two refusal
   ] as const) {
     error = { message: `admin_money:${code}` };
     await assert.rejects(repo.payout('r1', 2000, 'cash', ''), (e) => e instanceof MoneyError && e.failure === failure);
+  }
+});
+
+test('a rider row carries his open shift, and a row without one is null', () => {
+  const withShift = parseAccount({
+    account_id: 'r1',
+    name: { en: 'Mahmoud' },
+    balance: 18000,
+    last_settled_at: null,
+    shift: {
+      id: 's1',
+      started_at: '2026-12-23T07:00:00Z',
+      ended_at: '2026-12-23T15:40:00Z',
+      orders: '4',
+      collected: '20000',
+      earned: '5000',
+      net: '15000',
+    },
+  });
+  assert.deepEqual(withShift.shift, {
+    id: 's1',
+    startedAt: '2026-12-23T07:00:00Z',
+    endedAt: '2026-12-23T15:40:00Z',
+    orders: 4,
+    collectedPiasters: 20000,
+    earnedPiasters: 5000,
+    netPiasters: 15000,
+  });
+  // not on shift is an answer, not zeroes: the row draws no shift line
+  assert.equal(parseAccount({ account_id: 'r2', name: null, balance: 0, last_settled_at: null }).shift, null);
+  assert.equal(parseShift(null), null);
+});
+
+test('a shift settles whichever way its own net points', () => {
+  const shift = (net: number) => ({ id: 's', startedAt: 't', endedAt: 'u', orders: 1, collectedPiasters: 0, earnedPiasters: 0, netPiasters: net });
+  assert.equal(shiftDirection(shift(15000)), 'in');
+  assert.equal(shiftDirection(shift(-5000)), 'out');
+  // a period that came to nothing has nothing to record
+  assert.equal(shiftDirection(shift(0)), null);
+});
+
+test('settling a shift names the shift, never a figure, and reads back the direction', async () => {
+  const calls: [string, Record<string, unknown>][] = [];
+  let error: { message: string } | null = null;
+  const client = {
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      calls.push([name, args]);
+      return { data: { settlement_id: 'st1', direction: 'out', amount: '5000' }, error };
+    },
+  } as unknown as SupabaseClient;
+  const repo = createSupabaseSettlementsRepository(client);
+  const done = await repo.settleShift('s1', 'wallet', '');
+  assert.deepEqual(calls[0], ['admin_settle_shift', { p_shift: 's1', p_method: 'wallet', p_note: null }]);
+  assert.deepEqual(done, { settlementId: 'st1', direction: 'out', amountPiasters: 5000 });
+  // 0237's three refusals get their own lines instead of the generic one
+  for (const [code, failure] of [
+    ['shift_open', 'shiftOpen'],
+    ['shift_settled', 'shiftSettled'],
+    ['nothing_to_settle', 'nothingToSettle'],
+  ] as const) {
+    error = { message: `admin_money:${code}` };
+    await assert.rejects(repo.settleShift('s1', 'cash', ''), (e) => e instanceof MoneyError && e.failure === failure);
   }
 });
