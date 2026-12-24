@@ -67,6 +67,7 @@ declare
   v_moved int := 0;
   v_staged int := 0;
   v_changed text[] := '{}';
+  v_overlap int := 0;
   v_unknown text;
 begin
   if not exists (select 1 from library_import_runs where id = p_run) then
@@ -153,21 +154,26 @@ begin
   -- the shelf rows. Demote first, then promote, in this transaction: the rule
   -- is deferred to commit, so a product that changes shelf never has two
   -- primaries and never has none.
+  -- Demote unconditionally: a product that changed its name AND its shelf in
+  -- one batch must still lose its old primary row, or the promote below would
+  -- make a second primary and the unique index would refuse the whole batch.
+  -- The overlap is subtracted from the count instead, so a product that changed
+  -- both is still counted once.
   with staged as (
     select * from jsonb_to_recordset(coalesce(p_products, '[]'::jsonb))
       as t(code text, shelf_code text)
+  ), demoted as (
+    update library_product_sections m
+       set is_primary = false
+      from staged st
+      join library_products p on p.code = st.code
+      join library_sections s on s.code = st.shelf_code
+     where m.product_id = p.id and m.is_primary and m.section_id <> s.id
+    returning p.code
   )
-  update library_product_sections m
-     set is_primary = false
-    from staged st
-    join library_products p on p.code = st.code
-    join library_sections s on s.code = st.shelf_code
-   where m.product_id = p.id and m.is_primary and m.section_id <> s.id
-     -- a product whose row already changed is counted once, above
-     and p.code <> all (v_changed);
-  -- a product that only changed shelf changed, so it is counted as an update
-  -- and not as "unchanged": the row is the same, what it says is not
-  get diagnostics v_moved = row_count;
+  select count(*), count(*) filter (where code = any (v_changed))
+    into v_moved, v_overlap
+    from demoted;
 
   with staged as (
     select * from jsonb_to_recordset(coalesce(p_products, '[]'::jsonb))
@@ -184,7 +190,10 @@ begin
     where not library_product_sections.is_primary
        or library_product_sections.sort_order is distinct from excluded.sort_order;
 
-  v_updated := v_updated + v_moved;
+  -- a product that only changed shelf changed, so it is an update and not
+  -- "unchanged"; one that changed both was counted above, so it is not counted
+  -- twice
+  v_updated := v_updated + v_moved - v_overlap;
 
   update library_import_runs
      set sections_written = sections_written + v_sections,

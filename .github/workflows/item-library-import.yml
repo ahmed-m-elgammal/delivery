@@ -168,10 +168,12 @@ jobs:
           psql "$CONN" -v ON_ERROR_STOP=1 -q -t -A -c "
             select json_build_object(
               'sections', (select count(*) from public.library_sections),
+              'sections_active', (select count(*) from public.library_sections where is_active),
               'products', (select count(*) from public.library_products),
               'primary_shelves', (select count(*) from public.library_product_sections where is_primary),
               'photos', (select count(*) from public.library_products where photo_key is not null),
               'active', (select count(*) from public.library_products where is_active),
+              'active_with_photo', (select count(*) from public.library_products where is_active and photo_key is not null),
               'size', pg_size_pretty(pg_total_relation_size('public.library_products')),
               'last_run', (select to_jsonb(r) from public.library_import_runs r order by r.started_at desc limit 1)
             )" | tee /tmp/counts.json

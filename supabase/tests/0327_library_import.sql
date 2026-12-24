@@ -128,7 +128,45 @@ select t_assert((select name ->> 'ar' from library_products where code = 'LIB-32
 select t_assert((select count(*) from library_products where code = 'LIB-327001') = 1,
   'and there is still exactly one row for the code');
 
+-- a product whose name and its shelf both change in one batch: the demote has
+-- to happen or the promote makes a second primary and the batch is refused
+insert into t_0327_out select 'moved', library_import_apply(
+  (select (v #>> '{}')::uuid from t_0327_out where step = 'run'),
+  '[{"code": "dairy_327", "name": {"ar": "حليب وزبادي", "en": "Milk & yogurt"}, "sort_order": 3}]'::jsonb,
+  '[{"code": "LIB-327001", "name": {"ar": "جبنة بيضاء كبيرة جداً", "en": "White cheese"},
+     "photo_key": "library/fe327000-0000-4000-8000-000000000001/fe327000-0000-4000-8000-0000000000a1.webp",
+     "price_hint": 34000, "source_shops": 3, "english_status": "ok",
+     "size_stated": true, "flags": [], "shelf_code": "dairy_327"}]'::jsonb);
+select t_assert(((select v from t_0327_out where step = 'moved') ->> 'updated')::int = 1,
+  'a product that changed its name and its shelf is one update, answered: '
+  || (select v::text from t_0327_out where step = 'moved'));
+select t_assert((select name ->> 'ar' from library_products where code = 'LIB-327001')
+                = 'جبنة بيضاء كبيرة جداً',
+  'the new name landed');
+select t_assert((select s.code from library_product_sections m
+                   join library_products p on p.id = m.product_id
+                   join library_sections s on s.id = m.section_id
+                  where p.code = 'LIB-327001' and m.is_primary) = 'dairy_327',
+  'and the new shelf is the primary one');
+select t_assert((select count(*) from library_product_sections m
+                   join library_products p on p.id = m.product_id
+                  where p.code = 'LIB-327001' and m.is_primary) = 1,
+  'with exactly one primary row, not two');
+
 -- 4. retirement --------------------------------------------------------------
+
+-- enough products of this file's own that the shrink threshold can be crossed
+-- without leaning on rows another file left behind: 60 more rows is a library
+-- where retiring 57 of them is more than a twentieth
+insert into library_products (code, name)
+select 'LIB-327' || (100 + g)::text, jsonb_build_object('ar', 'صنف رقم ' || g)
+  from generate_series(1, 60) g;
+insert into library_product_sections (product_id, section_id, is_primary)
+select p.id, s.id, true
+  from library_products p, library_sections s
+ where p.code like 'LIB-3271%' and s.code = 'cheese_327';
+select t_assert((select count(*) from library_products where code like 'LIB-3271%') = 60,
+  'sixty products of this file''s own are in the library');
 
 -- every active product the file no longer lists is retired, including rows an
 -- earlier file in the suite left behind: that is what the statement is for.
