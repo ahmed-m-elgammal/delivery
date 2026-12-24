@@ -174,6 +174,9 @@ select t_assert((select search_key from library_products where code = 'LIB-32500
                 like 'ارز%',
   'أ folds to ا, so a vendor typing ارز finds أرز');
 
+select t_assert((select search_key_en from library_products where code = 'LIB-325003') = 'roumy cheese',
+  'the English name has a key of its own, so an English prefix starts it');
+
 -- the index the search depends on is the one that answers a prefix
 select t_assert(exists (
   select 1 from pg_indexes
@@ -181,6 +184,19 @@ select t_assert(exists (
      and indexname = 'library_products_search_key'
      and indexdef like '%text_pattern_ops%'),
   'the folded name has its own prefix index');
+select t_assert(exists (
+  select 1 from pg_indexes
+   where schemaname = 'public' and tablename = 'library_products'
+     and indexname = 'library_products_search_key_en'
+     and indexdef like '%text_pattern_ops%'),
+  'and so does the English name');
+
+-- the fold is the one the customer search uses (menu_search_key, 0052), which
+-- folds ؤ and ئ as well; search_norm (0078) does not, so this is the wider one
+select t_assert(menu_search_key('مسؤولة') = menu_search_key('مسووله'),
+  'ؤ folds to و, so a query typed with either finds the name');
+select t_assert(menu_search_key('مائة') = menu_search_key('مايه'),
+  'and ئ folds to ي');
 
 -- 5. who reads, who writes ---------------------------------------------------
 
@@ -200,8 +216,6 @@ insert into vendor_staff (vendor_id, user_id, staff_role)
 values ('fe325000-0000-4000-8000-0000000000e1', 'fe325000-0000-4000-8000-0000000000f1', 'owner');
 insert into user_roles (user_id, role, status)
 values ('fe325000-0000-4000-8000-0000000000f2', 'admin', 'approved');
-
-grant select on all tables in schema public to authenticated;
 
 select t_as_authenticated('fe325000-0000-4000-8000-0000000000f1');
 select t_assert((select count(*) from library_products where code like 'LIB-3250%') = 5,

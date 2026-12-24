@@ -44,7 +44,6 @@ insert into vendors (id, type_code, slug, name, status)
 values ('fe328000-0000-4000-8000-0000000000e1', 'restaurant', 'lib-copy', '{"en": "V"}', 'active');
 insert into vendor_staff (vendor_id, user_id, staff_role)
 values ('fe328000-0000-4000-8000-0000000000e1', 'fe328000-0000-4000-8000-0000000000f1', 'owner');
-grant select on all tables in schema public to authenticated;
 
 -- 1. the read ----------------------------------------------------------------
 

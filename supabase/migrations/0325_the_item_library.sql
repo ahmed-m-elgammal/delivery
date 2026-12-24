@@ -1,5 +1,7 @@
--- 0325: the item library: 41 shelves and 95,339 products that belong to no
--- shop, and the rule that no product enters it without a shelf.
+-- 0325: the item library: 41 shelves and the products of the source file that
+-- belong to no shop, and the rule that no product enters it without a shelf.
+-- The file holds 95,339 rows; the import drops 8 stub names and merges 82 rows
+-- that share a folded name and a photo, so the library holds 95,249.
 --
 -- What it is for (approved plan: plan-item-library-v1, sections 1 and 2). A
 -- vendor opens the library from his menu, searches it in Arabic or English, and
@@ -91,7 +93,11 @@ create table if not exists library_products (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   updated_by uuid references users (id),
+  -- the Arabic side of the search, and the English side on its own: an English
+  -- prefix never starts a key that begins with the Arabic name, so English gets
+  -- its own key and its own index rather than a scan
   search_key text generated always as (library_search_key(name)) stored,
+  search_key_en text generated always as (menu_search_key(coalesce(name ->> 'en', ''))) stored,
   constraint library_products_code_shape check (code ~ '^LIB-[0-9]{6}$'),
   constraint library_products_name_ar
     check (jsonb_typeof(name) = 'object'
@@ -113,6 +119,8 @@ create trigger library_products_updated_at before update on library_products
 -- to the database's default operator class.
 create index if not exists library_products_search_key
   on library_products (search_key text_pattern_ops);
+create index if not exists library_products_search_key_en
+  on library_products (search_key_en text_pattern_ops);
 
 -- 3. which shelf, and which one is the shelf --------------------------------
 
@@ -181,6 +189,7 @@ create table if not exists library_import_runs (
   products_updated int not null default 0,
   products_unchanged int not null default 0,
   products_retired int not null default 0,
+  sections_retired int not null default 0,
   products_skipped int not null default 0,
   photos_uploaded int not null default 0,
   photo_bytes bigint not null default 0,

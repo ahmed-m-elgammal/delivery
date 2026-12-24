@@ -102,8 +102,13 @@ function parseCsv(text) {
 function readTable(path) {
   const rows = parseCsv(readFileSync(path, 'utf8'))
   const header = rows.shift()
-  return rows.filter((r) => r.length === header.length)
-    .map((r) => Object.fromEntries(header.map((h, i) => [h, r[i]])))
+  const bad = rows.findIndex((r) => r.length !== header.length)
+  if (bad !== -1) {
+    // dropping these silently is how a bad download ends with an empty file and
+    // a library retired on the strength of it
+    throw new Error(`${path}: row ${bad + 2} has ${rows[bad].length} fields where the header has ${header.length}`)
+  }
+  return rows.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i]])))
 }
 
 // ---------------------------------------------------------------------------
@@ -155,10 +160,30 @@ for (const r of productRows) {
 // ---------------------------------------------------------------------------
 // the photos
 // ---------------------------------------------------------------------------
-const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : {}
+// The manifest is what makes a second run cheap: it maps a photo file to the
+// object it was already uploaded as. It lives in the bucket beside the photos,
+// not only on the runner, because a timeout or a lost runner would otherwise
+// re-upload all 57,273 files under fresh ids and double every object.
+const MANIFEST_KEY = 'library/manifest.json'
+const manifest = {}
 const saveManifest = () => {
   mkdirSync(dirname(MANIFEST), { recursive: true })
   writeFileSync(MANIFEST, JSON.stringify(manifest, null, 0))
+  try {
+    r2('PUT', MANIFEST_KEY, Buffer.from(JSON.stringify(manifest)), 'application/json')
+  } catch (e) {
+    console.error(`manifest: could not write ${MANIFEST_KEY} (${e.message}); the local copy still resumes this run`)
+  }
+}
+async function loadManifest() {
+  if (existsSync(MANIFEST)) Object.assign(manifest, JSON.parse(readFileSync(MANIFEST, 'utf8')))
+  try {
+    const body = r2('GET', MANIFEST_KEY)
+    Object.assign(manifest, JSON.parse(body.toString('utf8')))
+    console.log(`manifest: ${Object.keys(manifest).length} photos already in the bucket`)
+  } catch (e) {
+    console.log(`manifest: none in the bucket yet (${e.message.split('\n')[0]})`)
+  }
 }
 
 function uuid() {
@@ -170,9 +195,9 @@ function photoBytes(photoFile) {
   return readFileSync(join(PHOTO_DIR, photoFile))
 }
 
-async function uploadPhoto(key, bytes) {
-  // the names the repo's own workflows already use (map-tiles.yml): the two R2
-  // secrets and the account id, which is what builds the S3 endpoint
+// the names the repo's own workflows already use (map-tiles.yml): the two R2
+// secrets and the account id, which is what builds the S3 endpoint
+function r2(method, key, body, contentType = 'image/webp') {
   const endpoint = process.env.R2_ENDPOINT
     || (process.env.CLOUDFLARE_ACCOUNT_ID
       ? `https://${process.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com` : '')
@@ -182,18 +207,21 @@ async function uploadPhoto(key, bytes) {
   if (!endpoint || !id || !secret) {
     throw new Error('R2 is not configured: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and CLOUDFLARE_ACCOUNT_ID (or R2_ENDPOINT) are all required')
   }
-  // the key is in the URL path, never in a header or a log line we print
+  // the key is in the URL path, never in a header, and never printed
   const url = `${endpoint.replace(/\/+$/, '')}/${bucket}/${key}`
-  execFileSync('curl', [
+  const args = [
     '--silent', '--show-error', '--fail-with-body', '--max-time', '60',
     '--aws-sigv4', 'aws:amz:auto:s3',
     '--user', `${id}:${secret}`,
-    '-X', 'PUT',
-    '-H', 'Content-Type: image/webp',
-    '--data-binary', '@-',
+    '-X', method,
+    '-H', `Content-Type: ${contentType}`,
     url,
-  ], { input: bytes, stdio: ['pipe', 'pipe', 'pipe'] })
+  ]
+  if (body) args.splice(args.length - 1, 0, '--data-binary', '@-')
+  return execFileSync('curl', args, { input: body, stdio: ['pipe', 'pipe', 'pipe'] })
 }
+
+const uploadPhoto = (key, bytes) => { r2('PUT', key, bytes) }
 
 // ---------------------------------------------------------------------------
 // the database, through the functions 0327 owns
@@ -226,6 +254,14 @@ const summary = {
   photos: new Set(products.map((p) => p.photo_file)).size,
 }
 
+// A file that parses to nothing is a broken download, not an empty library, and
+// retiring 95,249 rows on the strength of it is the one mistake this script must
+// never make. This runs before the dry run too, so a bad file is caught early.
+if (products.length === 0) {
+  console.error(`refusing: ${PRODUCTS} parsed to zero products`)
+  process.exit(1)
+}
+
 if (DRY) {
   console.log(JSON.stringify({ ...summary, dry_run: true }, null, 2))
   process.exit(0)
@@ -235,8 +271,13 @@ if (process.env.LIBRARY_IMPORT_TARGET !== 'test') {
   console.error('refusing: LIBRARY_IMPORT_TARGET must be "test". Production is not a target of this script.')
   process.exit(2)
 }
-if (process.env.SUPABASE_PROD_PROJECT_REF
-    && process.env.SUPABASE_PROJECT_REF === process.env.SUPABASE_PROD_PROJECT_REF) {
+// fail closed: an unset production ref is not a pass, it is a guard that cannot
+// answer, and a run that cannot prove it is not production does not run
+if (!process.env.SUPABASE_PROD_PROJECT_REF) {
+  console.error('refusing: SUPABASE_PROD_PROJECT_REF is not set, so this run cannot prove it is not production')
+  process.exit(2)
+}
+if (process.env.SUPABASE_PROJECT_REF === process.env.SUPABASE_PROD_PROJECT_REF) {
   console.error('refusing: the resolved project ref is the production one')
   process.exit(2)
 }
@@ -245,6 +286,7 @@ const conn = connection()
 const started = Date.now()
 
 // 1. photos first, so a run that dies has nothing half-written to explain
+await loadManifest()
 let uploaded = 0
 let uploadedBytes = 0
 for (const p of products) {
@@ -290,27 +332,30 @@ for (let i = 0; i < products.length; i += BATCH) {
 }
 
 // 3. retire, close, and read the counts back
-const retired = Number(psql(conn, `select library_import_retire(${dollars(runId)}::uuid, ${dollars(products.map((p) => p.code))}::jsonb)`))
+const retired = JSON.parse(psql(conn, `select library_import_retire(${dollars(runId)}::uuid, ${dollars(products.map((p) => p.code))}::jsonb, ${dollars(sections.map((s) => s.code))}::jsonb)`))
 psql(conn, `select library_import_finish(${dollars(runId)}::uuid, ${dollars({ skipped: stubs + duplicates, photos_uploaded: uploaded, photo_bytes: uploadedBytes })}::jsonb)`)
 
 const counts = psql(conn, `select json_build_object(
   'sections', (select count(*) from library_sections),
   'products', (select count(*) from library_products),
   'primary', (select count(*) from library_product_sections where is_primary),
-  'photos', (select count(*) from library_products where photo_key is not null),
+  'photos', (select count(*) from library_products where is_active and photo_key is not null),
   'active', (select count(*) from library_products where is_active),
   'size', pg_size_pretty(pg_total_relation_size('library_products'))
 )`)
 console.log(counts)
 const got = JSON.parse(counts)
-const want = { sections: sections.length, products: products.length, primary: products.length, photos: products.length, active: products.length }
+// only the active rows are the library: a retired product is still a row, and
+// still counts as a row that must have a shelf
+const want = { products: products.length, active: products.length }
 const wrong = Object.entries(want).filter(([k, v]) => got[k] !== v)
 if (wrong.length) {
   console.error(`the import did not land as written: ${wrong.map(([k, v]) => `${k} expected ${v} got ${got[k]}`).join(', ')}`)
   process.exit(1)
 }
 console.log(JSON.stringify({
-  run: runId, ...summary, added, updated, unchanged, retired,
+  run: runId, ...summary, added, updated, unchanged,
+  retired_products: retired.products, retired_sections: retired.sections,
   photos_uploaded: uploaded, photo_bytes: uploadedBytes,
   photo_seconds: Number(photoSeconds.toFixed(1)),
   rows_seconds: Number(((Date.now() - started) / 1000 - photoSeconds).toFixed(1)),

@@ -80,7 +80,13 @@ jobs:
             echo '::error::nothing imported: SUPABASE_PROJECT_REF and SUPABASE_DB_PASSWORD must both be set.'
             exit 1
           fi
-          if [ -n "${SUPABASE_PROD_PROJECT_REF}" ] && [ "${SUPABASE_PROJECT_REF}" = "${SUPABASE_PROD_PROJECT_REF}" ]; then
+          # fail closed: an unset production ref is a guard that cannot answer,
+          # and a run that cannot prove it is not production does not run
+          if [ -z "${SUPABASE_PROD_PROJECT_REF}" ]; then
+            echo '::error::nothing imported: SUPABASE_PROD_PROJECT_REF is not set, so this run cannot prove it is not production.'
+            exit 1
+          fi
+          if [ "${SUPABASE_PROJECT_REF}" = "${SUPABASE_PROD_PROJECT_REF}" ]; then
             echo '::error::nothing imported: the resolved project ref is the production one.'
             exit 1
           fi
@@ -93,6 +99,11 @@ jobs:
           echo "target: the test project ${SUPABASE_PROJECT_REF}, bucket ${R2_BUCKET}"
 
       - uses: actions/checkout@v4
+        with:
+          # full history: tools/check_migration_immutability.sh reads the file
+          # that landed to prove the new ones are new, and refuses a shallow
+          # clone (ci.yml and db-nightly fetch the same way)
+          fetch-depth: 0
 
       - name: install psql
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
@@ -101,11 +112,15 @@ jobs:
         run: tools/apply_migrations_supabase.sh
 
       - name: fetch the three files
+        env:
+          PRODUCTS_URL: ${{ inputs.products_url }}
+          SECTIONS_URL: ${{ inputs.sections_url }}
+          CATALOG_URL: ${{ inputs.catalog_url }}
         run: |
           set -euo pipefail
-          curl -sSL --fail -o /tmp/products.csv "${{ inputs.products_url }}"
-          curl -sSL --fail -o /tmp/sections.csv "${{ inputs.sections_url }}"
-          curl -sSL --fail -o /tmp/catalog.zip "${{ inputs.catalog_url }}"
+          curl -sSL --fail -o /tmp/products.csv "${PRODUCTS_URL}"
+          curl -sSL --fail -o /tmp/sections.csv "${SECTIONS_URL}"
+          curl -sSL --fail -o /tmp/catalog.zip "${CATALOG_URL}"
           printf 'products %s rows, sections %s rows, catalog %s bytes\n' \
             "$(( $(wc -l < /tmp/products.csv) - 1 ))" \
             "$(( $(wc -l < /tmp/sections.csv) - 1 ))" \
@@ -133,7 +148,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: read the counts back, and fail unless they are the ones the file says
+      - name: read the counts back, and fail unless they are the ones the import wrote
         run: |
           set -euo pipefail
           export PGPASSWORD="${SUPABASE_DB_PASSWORD}"
@@ -154,6 +169,19 @@ jobs:
             cat /tmp/counts.json
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          # the script already failed a run that did not land; this reads the
+          # database afterwards and fails if what is there now is not what the
+          # run said it wrote
+          for pair in "products:products" "active:active" "photos:photos"; do
+            key="${pair%%:*}"
+            want="$(jq -r ".${pair##*:}" /tmp/import.json)"
+            got="$(jq -r ".${key}" /tmp/counts.json)"
+            echo "${key}: wrote ${want}, project holds ${got}"
+            if [ "${want}" != "${got}" ]; then
+              echo "::error::the test project holds ${got} ${key}, the import wrote ${want}"
+              exit 1
+            fi
+          done
 
       - name: keep the run's record
         if: always()

@@ -3,8 +3,8 @@
 -- What this file holds shut:
 --   1. a batch writes its shelves, its products and their primary shelf rows,
 --      and reports what it wrote;
---   2. the same batch again reports 95,339-style "unchanged" - here three
---      unchanged, zero added, zero updated - and leaves updated_at where it was;
+--   2. the same batch again reports every row unchanged - three unchanged,
+--      zero added, zero updated - and leaves updated_at exactly where it was;
 --   3. a changed name lands as an update on the same row, never a second one;
 --   4. a product the file no longer has is switched off, not deleted;
 --   5. a batch naming a shelf that does not exist is refused, and leaves
@@ -73,6 +73,9 @@ select t_assert((select s.code from library_product_sections m
 
 -- 2. the same batch again ----------------------------------------------------
 
+create temporary table t_0327_before as
+  select code, updated_at from library_products where code like 'LIB-3270%';
+
 insert into t_0327_out select 'second', library_import_apply((select (v #>> '{}')::uuid from t_0327_out where step = 'run'),
   '[
      {"code": "cheese_327", "name": {"ar": "أجبان", "en": "Cheese"}, "sort_order": 1},
@@ -103,6 +106,10 @@ select t_assert((select count(*) from library_products where code like 'LIB-3270
   'still three rows: the code is the key, so nothing duplicated');
 select t_assert((select count(*) from library_sections where code in ('cheese_327', 'detergents_327')) = 2,
   'still two shelves');
+select t_assert(not exists (
+  select 1 from library_products p join t_0327_before b on b.code = p.code
+   where p.updated_at is distinct from b.updated_at),
+  'a second identical run moves no updated_at: an unchanged row is not written at all');
 
 -- 3. a change lands on the same row ------------------------------------------
 
@@ -125,7 +132,9 @@ select t_assert((select count(*) from library_products where code = 'LIB-327001'
 
 -- every active product the file no longer lists is retired, including rows an
 -- earlier file in the suite left behind: that is what the statement is for.
-select t_assert(library_import_retire((select (v #>> '{}')::uuid from t_0327_out where step = 'run'), '["LIB-327001", "LIB-327003"]'::jsonb) >= 1,
+select t_assert((library_import_retire((select (v #>> '{}')::uuid from t_0327_out where step = 'run'),
+                    '["LIB-327001", "LIB-327003"]'::jsonb,
+                    '["cheese_327", "detergents_327"]'::jsonb) ->> 'products')::int >= 1,
   'the product the file no longer has is retired');
 select t_assert(not (select is_active from library_products where code = 'LIB-327002'),
   'the retired product is switched off');
@@ -133,6 +142,24 @@ select t_assert((select count(*) from library_products where code = 'LIB-327002'
   'and it is still there: a retired product is never deleted');
 select t_assert((select is_active from library_products where code = 'LIB-327001'),
   'a product the file still has stays on');
+
+-- a retire with nothing to go on is refused, because it would empty the library
+select t_assert(t_0327_err($q$select library_import_retire(
+    (select id from library_import_runs order by started_at desc limit 1), '[]'::jsonb,
+    '["cheese_327"]'::jsonb)$q$) like '%library_import_retire:codes_required%',
+  'a retire with an empty product list is refused');
+select t_assert(t_0327_err($q$select library_import_retire(
+    (select id from library_import_runs order by started_at desc limit 1), '["LIB-327001"]'::jsonb,
+    '[]'::jsonb)$q$) like '%library_import_retire:section_codes_required%',
+  'a retire with an empty shelf list is refused');
+select t_assert((select is_active from library_products where code = 'LIB-327003'),
+  'and neither refusal retired anything');
+
+-- a batch with nothing in it is refused too
+select t_assert(t_0327_err($q$select library_import_apply(
+    (select id from library_import_runs order by started_at desc limit 1), '[]'::jsonb, '[]'::jsonb)$q$)
+  like '%library_import_apply:nothing_to_write%',
+  'an empty batch is refused');
 
 -- 5. a batch that cannot land leaves nothing ---------------------------------
 
@@ -161,13 +188,12 @@ insert into vendors (id, type_code, slug, name, status)
 values ('fe327000-0000-4000-8000-0000000000e1', 'restaurant', 'lib-import', '{"en": "V"}', 'active');
 insert into vendor_staff (vendor_id, user_id, staff_role)
 values ('fe327000-0000-4000-8000-0000000000e1', 'fe327000-0000-4000-8000-0000000000f1', 'owner');
-grant select on all tables in schema public to authenticated;
 
 select t_as_authenticated('fe327000-0000-4000-8000-0000000000f1');
 select t_assert(t_0327_err($q$select library_import_apply(gen_random_uuid(), '[]'::jsonb, '[]'::jsonb)$q$)
                 like '42501:%',
   'a vendor cannot run a batch');
-select t_assert(t_0327_err($q$select library_import_retire(gen_random_uuid(), '[]'::jsonb)$q$)
+select t_assert(t_0327_err($q$select library_import_retire(gen_random_uuid(), '[]'::jsonb, '[]'::jsonb)$q$)
                 like '42501:%',
   'a vendor cannot retire a product');
 select t_assert(t_0327_err($q$select library_import_start('x.csv', null)$q$) like '42501:%',

@@ -64,11 +64,19 @@ declare
   v_sections int := 0;
   v_added int := 0;
   v_updated int := 0;
+  v_moved int := 0;
   v_staged int := 0;
   v_unknown text;
 begin
   if not exists (select 1 from library_import_runs where id = p_run) then
     raise exception 'library_import_apply:unknown_run:%', p_run using errcode = 'P0001';
+  end if;
+  -- a batch with nothing in it is a broken caller, not a no-op: a run that
+  -- reaches the end having written nothing must fail here rather than retire
+  -- the whole library afterwards
+  if coalesce(jsonb_array_length(p_sections), 0) = 0
+     and coalesce(jsonb_array_length(p_products), 0) = 0 then
+    raise exception 'library_import_apply:nothing_to_write' using errcode = 'P0001';
   end if;
 
   -- the shelves, matched on their stable code; a rename lands as an update
@@ -152,6 +160,9 @@ begin
     join library_products p on p.code = st.code
     join library_sections s on s.code = st.shelf_code
    where m.product_id = p.id and m.is_primary and m.section_id <> s.id;
+  -- a product that only changed shelf changed, so it is counted as an update
+  -- and not as "unchanged": the row is the same, what it says is not
+  get diagnostics v_moved = row_count;
 
   with staged as (
     select * from jsonb_to_recordset(coalesce(p_products, '[]'::jsonb))
@@ -168,6 +179,8 @@ begin
     where not library_product_sections.is_primary
        or library_product_sections.sort_order is distinct from excluded.sort_order;
 
+  v_updated := v_updated + v_moved;
+
   update library_import_runs
      set sections_written = sections_written + v_sections,
          products_added = products_added + v_added,
@@ -182,31 +195,52 @@ end $$;
 
 -- 3. switch off what the file no longer has ----------------------------------
 
-create or replace function library_import_retire(p_run uuid, p_codes jsonb)
-returns int
+-- Both lists are required and neither may be empty. An empty product list is
+-- not "the file has no products", it is a caller that parsed nothing, and
+-- retiring the library on the strength of it is the one mistake this function
+-- must not make.
+create or replace function library_import_retire(
+  p_run uuid,
+  p_codes jsonb,
+  p_section_codes jsonb
+) returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare
-  v_retired int := 0;
+  v_products int := 0;
+  v_sections int := 0;
 begin
   if not exists (select 1 from library_import_runs where id = p_run) then
     raise exception 'library_import_retire:unknown_run:%', p_run using errcode = 'P0001';
   end if;
-  if jsonb_typeof(coalesce(p_codes, 'null'::jsonb)) <> 'array' then
-    -- an empty or missing list is not "the file is empty", it is a broken run
+  if jsonb_typeof(coalesce(p_codes, 'null'::jsonb)) <> 'array'
+     or jsonb_array_length(p_codes) = 0 then
     raise exception 'library_import_retire:codes_required' using errcode = 'P0001';
+  end if;
+  if jsonb_typeof(coalesce(p_section_codes, 'null'::jsonb)) <> 'array'
+     or jsonb_array_length(p_section_codes) = 0 then
+    raise exception 'library_import_retire:section_codes_required' using errcode = 'P0001';
   end if;
 
   update library_products p
      set is_active = false
    where p.is_active
      and p.code not in (select value from jsonb_array_elements_text(p_codes));
-  get diagnostics v_retired = row_count;
+  get diagnostics v_products = row_count;
+
+  -- a shelf the file no longer has is switched off the same way: it stays, so
+  -- the products already on it keep a shelf, but no screen offers it
+  update library_sections s
+     set is_active = false
+   where s.is_active
+     and s.code not in (select value from jsonb_array_elements_text(p_section_codes));
+  get diagnostics v_sections = row_count;
 
   update library_import_runs
-     set products_retired = products_retired + v_retired
+     set products_retired = products_retired + v_products,
+         sections_retired = sections_retired + v_sections
    where id = p_run;
 
-  return v_retired;
+  return jsonb_build_object('products', v_products, 'sections', v_sections);
 end $$;
 
 -- 4. close the run -----------------------------------------------------------
@@ -235,9 +269,9 @@ end $$;
 
 revoke all on function library_import_start(text, text) from public, anon, authenticated;
 revoke all on function library_import_apply(uuid, jsonb, jsonb) from public, anon, authenticated;
-revoke all on function library_import_retire(uuid, jsonb) from public, anon, authenticated;
+revoke all on function library_import_retire(uuid, jsonb, jsonb) from public, anon, authenticated;
 revoke all on function library_import_finish(uuid, jsonb) from public, anon, authenticated;
 grant execute on function library_import_start(text, text) to service_role;
 grant execute on function library_import_apply(uuid, jsonb, jsonb) to service_role;
-grant execute on function library_import_retire(uuid, jsonb) to service_role;
+grant execute on function library_import_retire(uuid, jsonb, jsonb) to service_role;
 grant execute on function library_import_finish(uuid, jsonb) to service_role;
