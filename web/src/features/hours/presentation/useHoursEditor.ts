@@ -10,6 +10,7 @@ import {
   closureCovers,
   currentWindowEndAt,
   rowsToWeek,
+  weekSaveBlocker,
   weekToRows,
   type ClosureRow,
   type HoursFailure,
@@ -97,6 +98,14 @@ export function useHoursEditor(branchId: string): HoursEditorState {
 
   const save = useCallback(async () => {
     if (saving) return;
+    // a week with every day off would send nothing and save nothing; saying so
+    // is the point, because the server answers that save with success
+    const blocker = weekSaveBlocker(days);
+    if (blocker) {
+      setSaved(false);
+      setError(blocker);
+      return;
+    }
     setSaving(true);
     setError(null);
     try {

@@ -119,4 +119,39 @@ void main() {
       'v5',
     ]);
   });
+
+  test('a closed shop nobody has ordered from still has a place on home', () {
+    // the case that made eleven live shops invisible: no recent orders, not
+    // flagged new, and closed, so Popular, New and Open now all left it out
+    final quiet = Vendor(
+      id: 'quiet',
+      nameEn: 'Quiet',
+      nameAr: 'Quiet',
+      typeEn: '',
+      typeAr: '',
+      etaMinMinutes: 10,
+      etaMaxMinutes: 20,
+      deliveryFeePiasters: 1000,
+      status: VendorStatus.closed,
+      hoursLineEn: 'Opens 7:00 AM',
+      hoursLineAr: 'يفتح 7:00 ص',
+      categoriesEn: const [],
+      categoriesAr: const [],
+      fleet: DeliveryFleet.marketak,
+    );
+    final data = HomeData(
+      addressEn: '',
+      addressAr: '',
+      cartItemCount: 0,
+      activeOrder: null,
+      lastOrder: null,
+      promos: const [],
+      vendors: [vendor(1), quiet],
+    );
+    expect(data.popularVendors.map((v) => v.id), ['v1']);
+    expect(data.newVendors.map((v) => v.id), ['v1']);
+    expect(data.openNowVendors.map((v) => v.id), ['v1']);
+    // and the one section that keeps it
+    expect(data.closedNowVendors.map((v) => v.id), ['quiet']);
+  });
 }

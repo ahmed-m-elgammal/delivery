@@ -22,6 +22,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get openNowTitle => 'مفتوح دلوقتي قريب منك';
 
   @override
+  String get closedNowTitle => 'مقفول دلوقتي';
+
+  @override
   String get statusOpen => 'مفتوح';
 
   @override

@@ -22,6 +22,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get openNowTitle => 'Open now near you';
 
   @override
+  String get closedNowTitle => 'Closed now';
+
+  @override
   String get statusOpen => 'Open';
 
   @override

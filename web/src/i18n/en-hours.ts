@@ -61,5 +61,6 @@ export const enHours: Record<string, string> = {
   'hours.error.invalidReason': 'The reason has to be text.',
   'hours.error.tooManyClosures': 'This branch already has 200 closures.',
   'hours.error.closureNotFound': 'That closure is already gone.',
+  'hours.error.emptyWeek': 'A shop needs at least one open day. Switch a day on, or add a closure for a holiday.',
   'hours.error.failed': 'Could not save. Check the connection and try again.',
 };
