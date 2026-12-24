@@ -89,10 +89,20 @@ grant_admin(uuid,uuid)|service_role|EXECUTE
 guard_single_delivery_mode()|public|EXECUTE
 has_role(text)|public|EXECUTE
 is_admin()|public|EXECUTE
+is_library_reader()|authenticated|EXECUTE
+is_library_reader()|service_role|EXECUTE
 is_linked_rider_of(uuid)|public|EXECUTE
 is_vendor_member(uuid)|public|EXECUTE
 item_photo_reserve_upload()|authenticated|EXECUTE
 item_shown(timestamp with time zone,boolean)|public|EXECUTE
+library_copy_source(text)|authenticated|EXECUTE
+library_copy_source(text)|service_role|EXECUTE
+library_import_apply(uuid,jsonb,jsonb)|service_role|EXECUTE
+library_import_finish(uuid,jsonb)|service_role|EXECUTE
+library_import_retire(uuid,jsonb)|service_role|EXECUTE
+library_import_start(text,text)|service_role|EXECUTE
+library_photo_key_ok(text)|public|EXECUTE
+library_search_key(jsonb)|service_role|EXECUTE
 list_settings_history(integer,bigint)|authenticated|EXECUTE
 log_settings_change()|public|EXECUTE
 mark_vendor_notifications_read(uuid[])|authenticated|EXECUTE
