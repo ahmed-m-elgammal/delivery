@@ -55,14 +55,10 @@ jobs:
   import:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    # Only what every step needs. The database and bucket secrets are given to
+    # the four steps that use them, so the cleaning - which reads a file and
+    # writes two CSVs - never holds them.
     env:
-      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-      SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
-      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
-      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       R2_BUCKET: marketak-menu-photos
       LIBRARY_IMPORT_TARGET: test
     steps:
@@ -70,6 +66,12 @@ jobs:
         env:
           CONFIRM: ${{ inputs.confirm }}
           ALLOW_SHRINK: ${{ inputs.allow_shrink }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
           if [ "${CONFIRM}" != "test" ]; then
@@ -109,6 +111,10 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
 
       - name: apply the branch's migrations to the test project
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
         run: tools/apply_migrations_supabase.sh
 
       - name: fetch the catalog zip
@@ -118,6 +124,9 @@ jobs:
           set -euo pipefail
           curl -sSL --fail -o /tmp/catalog.zip "${CATALOG_URL}"
           echo "catalog: $(wc -c < /tmp/catalog.zip) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: the section rules hold
+        run: python3 tools/item_library/test_sections_map.py
 
       # The two CSVs are derived here, in the run, and never committed: the repo
       # is public and the file is the competitor's data. tools/item_library/RULES.md
@@ -141,6 +150,10 @@ jobs:
       - name: build the library
         env:
           ALLOW_SHRINK: ${{ inputs.allow_shrink }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
           # the summary goes to its own file: stdout carries progress lines and
@@ -158,6 +171,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: read the counts back, and fail unless they are the ones the import wrote
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
         run: |
           set -euo pipefail
           export PGPASSWORD="${SUPABASE_DB_PASSWORD}"

@@ -48,7 +48,8 @@ SECTIONS = [
   ['لحوم مصنعة','لانشون','بسطرمة','سجق','برجر','كفتة','مصنعات لحوم','دجاج','فراخ','مصنعات فراخ','لحوم','دواجن'],
   ['luncheon','sausage','burger','processed meat','chicken','poultry','meat']),
  ('dairy_milk','حليب وزبادي','Milk & yogurt',1,
-  ['حليب','لبن','زبادي','زبادى','رايب','لبن رايب','مشروبات زبادي','زبادي ورايب','قشطة','قشده','كريمة','كريمه'],
+  ['حليب','لبن','زبادي','زبادى','رايب','لبن رايب','مشروبات زبادي','زبادي ورايب','قشطة','قشده','كريمة','كريمه',
+   'البان','ألبان','منتجات الالبان','منتجات الألبان','حليب والبان','جبن والبان','الالبان'],
   ['milk','yogurt','yoghurt','dairy drink','cream']),
  ('cheese','أجبان','Cheese',1,['جبن','جبنة','جبنه','اجبان','أجبان','مش','رومي','شيدر','موتزاريلا','كيري','مثلثات'],['cheese','mozzarella','cheddar','feta']),
  ('butter','زبدة وسمن','Butter & ghee',1,['زبدة','زبده','سمن','سمنة','سمنه','مارجرين'],['butter','ghee','margarine']),
@@ -119,8 +120,13 @@ BRAND_SECTION = {
 def _kw_hit(kw, text):
     kw=kw.strip()
     if not kw: return False
-    if len(kw)<=3 and ' ' not in kw:
-        return re.search(r'(?:^|[\s\-/,،\.\(\)])'+re.escape(kw)+r'(?:$|[\s\-/,،\.\(\)0-9])', text) is not None
+    if len(kw)<=4 and ' ' not in kw:
+        # A short keyword has to be a word of its own, at four characters as
+        # RULES.md says: لبان (gum) is not inside البان (dairy), which is what
+        # put milk and cheese on the candy shelf. A leading ال is the same word
+        # with the article on it, so البيض is بيض and العسل is عسل.
+        body=r'(?:ال)?'+re.escape(kw)
+        return re.search(r'(?:^|[\s\-/,،\.\(\)])'+body+r'(?:$|[\s\-/,،\.\(\)0-9])', text) is not None
     return kw in text
 
 def match_section(name_ar, name_en):
