@@ -62,6 +62,9 @@ select t_as_authenticated('f2400000-0000-4000-8000-000000000001');
 -- ---------------------------------------------------------------------------
 -- going live fills an empty branch and never overwrites a written week
 -- ---------------------------------------------------------------------------
+-- the two shops below are planted as the owner: vendors, branches and staff
+-- are not a signed-in session's to insert, only the admin functions are
+reset role;
 -- shop A: a branch whose week was emptied (what the Hours page used to do)
 insert into vendors (id, type_code, slug, name, status, delivery_mode) values
   ('f2401000-0000-4000-8000-00000000000a', 'restaurant', 't240-empty',
@@ -80,6 +83,7 @@ insert into vendor_branches (id, vendor_id, name) values
 insert into branch_hours (branch_id, weekday, opens, closes) values
   ('f2402000-0000-4000-8000-00000000000b', 1, time '09:00', time '23:00');
 
+select t_as_authenticated('f2400000-0000-4000-8000-000000000001');
 select admin_set_vendor_status('f2401000-0000-4000-8000-00000000000a', 'active');
 select t_assert((select count(*) from branch_hours where branch_id = 'f2402000-0000-4000-8000-00000000000a') = 7,
   'a branch with no week gets the default week when the shop goes live');
