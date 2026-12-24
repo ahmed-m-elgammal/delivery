@@ -50,6 +50,7 @@ export const arMenu: Record<string, string> = {
   'menuBoard.renameSend': 'ابعت للموافقة',
   'menuBoard.renamed': 'اتبعت للموافقة. {category} هياخد اسمه الجديد لما الإدارة توافق.',
   'menuBoard.renamePending': 'في تغيير اسم مستني الموافقة للقسم ده. استنى القرار الأول.',
+  'menuBoard.renameTaken': 'فيه قسم تاني في المحل بنفس الاسم ده. اختار اسم مختلف.',
   'menuBoard.renameFailed': 'ماتبعتش. جرب تاني.',
   'menuBoard.addColumn': 'ضيف قسم',
   'menuBoard.addColumnTitle': 'ضيف قسم',

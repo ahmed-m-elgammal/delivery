@@ -111,6 +111,17 @@ begin
               where category_id = p_category_id and status = 'pending') then
     raise exception 'category_rename:already_pending' using errcode = 'P0001';
   end if;
+  -- A name another of this shop's catalogs already carries is refused here: the
+  -- item approval (0032) finds a proposal's catalog by name in either language
+  -- and takes the first match, so two catalogs sharing a name make that choice a
+  -- coin toss. Compared exactly and per language, the way 0032 compares.
+  if exists (select 1 from categories c
+              where c.vendor_id = v_vendor
+                and c.id <> p_category_id
+                and ((v_ar is not null and c.name ->> 'ar' = v_ar)
+                  or (v_en is not null and c.name ->> 'en' = v_en))) then
+    raise exception 'category_rename:name_taken' using errcode = 'P0001';
+  end if;
   insert into category_edits (vendor_id, category_id, proposed, submitted_by)
     values (v_vendor, p_category_id,
             jsonb_build_object('name', jsonb_strip_nulls(jsonb_build_object('ar', v_ar, 'en', v_en))),
@@ -156,6 +167,35 @@ begin
   select name into v_before from categories where id = v_edit.category_id for update;
   if not found then
     raise exception 'catalog not found' using errcode = 'P0002';
+  end if;
+
+  -- The door's name check, run again: another catalog can have taken the name
+  -- while this proposal waited for a decision.
+  if exists (select 1 from categories c
+              where c.vendor_id = v_edit.vendor_id
+                and c.id <> v_edit.category_id
+                and ((v_after ? 'ar' and c.name ->> 'ar' = v_after ->> 'ar')
+                  or (v_after ? 'en' and c.name ->> 'en' = v_after ->> 'en'))) then
+    raise exception 'category_rename:name_taken' using errcode = 'P0001';
+  end if;
+
+  -- A pending new-item proposal names its catalog by name, and approve_item_edit
+  -- resolves that name when the item is approved. Where this rename takes away a
+  -- name one of them is queued against, approving it first would send that item
+  -- into a fresh catalog created under the old name. Refused rather than
+  -- re-pointed: the proposals keep the words the vendor wrote, the admin approves
+  -- the items, and this proposal is still pending and can be approved after.
+  if exists (select 1 from item_edits e
+              where e.vendor_id = v_edit.vendor_id
+                and e.status = 'pending'
+                and e.item_id is null
+                and ((coalesce(v_before ->> 'ar', '') <> ''
+                      and coalesce(v_before ->> 'ar', '') <> coalesce(v_after ->> 'ar', '')
+                      and coalesce(e.proposed -> 'category' ->> 'ar', '') = v_before ->> 'ar')
+                  or (coalesce(v_before ->> 'en', '') <> ''
+                      and coalesce(v_before ->> 'en', '') <> coalesce(v_after ->> 'en', '')
+                      and coalesce(e.proposed -> 'category' ->> 'en', '') = v_before ->> 'en'))) then
+    raise exception 'category_rename:items_pending' using errcode = 'P0001';
   end if;
 
   update categories set name = v_after where id = v_edit.category_id;

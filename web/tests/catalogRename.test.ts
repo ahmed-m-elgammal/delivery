@@ -3,12 +3,14 @@
 // these tests pin the difference where the screens can see it.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   matchesApprovalQuery,
   parseCatalogEdit,
   parseEdit,
   type CatalogEditRow,
 } from '../src/features/menu-approvals/domain/approvals.ts';
+import { MenuError, createSupabaseMenuRepository } from '../src/features/menu/data/menu-repository.ts';
 import { approvalKind, changeKeys } from '../src/features/menu-approvals/presentation/approval-rows.ts';
 
 const row: CatalogEditRow = {
@@ -77,4 +79,35 @@ test('a rename whose proposed name is missing reads as blank, never as a throw',
   const edit = parseCatalogEdit({ ...row, proposed: null });
   assert.deepEqual(edit.catalog?.to, {});
   assert.deepEqual(edit.name, {});
+});
+
+// The door's refusals all arrive as P0001 with the reason in the message (0320),
+// so the form can only word them if the repository reads the message. A refusal
+// that maps to nothing tells a vendor who does not own the catalog that the
+// rename "did not send", which is a lie they can do nothing about.
+const refusing = (message: string) =>
+  ({
+    rpc: async () => ({ data: null, error: { code: 'P0001', message } }),
+  }) as unknown as SupabaseClient;
+
+const renameFails = async (message: string) => {
+  try {
+    await createSupabaseMenuRepository(refusing(message)).submitCategoryRename('cat-grills', { ar: '', en: 'X' });
+  } catch (caught) {
+    assert.ok(caught instanceof MenuError);
+    return caught.code;
+  }
+  return 'it sent';
+};
+
+test('a vendor renaming another shop\'s catalog is told it is not allowed', async () => {
+  assert.equal(await renameFails('category_rename:not_allowed'), 'notAllowed');
+});
+
+test('a name another catalog already carries is told apart from a failed send', async () => {
+  assert.equal(await renameFails('category_rename:name_taken'), 'nameTaken');
+});
+
+test('a refusal this door does not know is still a failure, not a wrong reason', async () => {
+  assert.equal(await renameFails('category_rename:something_new'), 'failed');
 });

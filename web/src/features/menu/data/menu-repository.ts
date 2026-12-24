@@ -20,6 +20,7 @@ export type MenuFailure =
   | 'noSession'
   | 'notAllowed'
   | 'alreadyPending'
+  | 'nameTaken'
   | 'gone'
   | 'invalid'
   | 'stale'
@@ -125,6 +126,10 @@ function categoryFailureFor(error: { code?: string; message?: string }): MenuErr
   const message = error.message ?? '';
   if (message.includes('already_pending')) return new MenuError('alreadyPending');
   if (message.includes('blank_name') || message.includes('invalid_name')) return new MenuError('invalid');
+  // the door's refusals are one family of P0001 messages, so the reason is in the
+  // message and not in the errcode (0320)
+  if (message.includes('not_allowed')) return new MenuError('notAllowed');
+  if (message.includes('name_taken')) return new MenuError('nameTaken');
   if (message.includes('not_found')) return new MenuError('gone');
   return new MenuError('failed');
 }

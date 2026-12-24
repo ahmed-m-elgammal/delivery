@@ -24,9 +24,11 @@ export function GridRenameColumn({ state }: { state: MenuBoardState }) {
       ? t('menuBoard.nameMissing')
       : state.renameProblem === 'alreadyPending'
         ? t('menuBoard.renamePending')
-        : state.renameProblem === null
-          ? null
-          : t('menuBoard.renameFailed');
+        : state.renameProblem === 'nameTaken'
+          ? t('menuBoard.renameTaken')
+          : state.renameProblem === null
+            ? null
+            : t('menuBoard.renameFailed');
 
   return (
     <Sheet

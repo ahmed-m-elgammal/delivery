@@ -34,7 +34,14 @@ export interface RenameState {
   columnKey: string | null;
 }
 
-export type RenameProblem = 'nameMissing' | 'alreadyPending' | 'notAllowed' | 'gone' | 'invalid' | 'failed';
+export type RenameProblem =
+  | 'nameMissing'
+  | 'alreadyPending'
+  | 'nameTaken'
+  | 'notAllowed'
+  | 'gone'
+  | 'invalid'
+  | 'failed';
 
 export interface AddItemState {
   open: boolean;

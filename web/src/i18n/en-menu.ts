@@ -50,6 +50,7 @@ export const enMenu: Record<string, string> = {
   'menuBoard.renameSend': 'Send for approval',
   'menuBoard.renamed': 'Sent for approval. {category} gets its new name when an admin approves it.',
   'menuBoard.renamePending': 'A rename is already waiting for this catalog. Wait for the decision first.',
+  'menuBoard.renameTaken': 'Another catalog in this shop is already called that. Pick a different name.',
   'menuBoard.renameFailed': 'That did not send. Try again.',
   'menuBoard.addColumn': 'Add column',
   'menuBoard.addColumnTitle': 'Add a catalog',
