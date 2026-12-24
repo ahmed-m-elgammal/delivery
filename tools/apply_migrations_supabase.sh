@@ -28,7 +28,7 @@
 #   - only regular *.sql files count, the same set the applier takes; a
 #     directory or another extension is ignored
 #   - a .sql file whose name does not start with four digits is not numbered,
-#     so it cannot collide: it is skipped with a note, never a failure
+#     so it cannot collide: it is skipped with a ::warning:: line, never a failure
 #   - KNOWN_DUPLICATE_MIGRATIONS lists the one pair already recorded on
 #     marketak-test, which cannot be renamed. A group passes only if every file
 #     in it is on that list, so a third 0077 file still fails.
@@ -44,7 +44,9 @@ check_migration_numbers() {
     name="$(basename "$f")"
     prefix="${name:0:4}"
     if [[ ! "$prefix" =~ ^[0-9]{4}$ ]]; then
-      echo "note: $name has no four-digit number prefix, skipped by the duplicate-number check" >&2
+      # ::warning:: is a GitHub Actions annotation: its own line in the log and a
+      # yellow banner on the run; outside Actions it is just a plain line
+      echo "::warning title=Migration without a number::supabase/migrations/$name has no four-digit number prefix, so it sorts out of order and the duplicate-number check skips it. Rename it before it reaches a database."
       continue
     fi
     groups[$prefix]+="$name"$'\n'
