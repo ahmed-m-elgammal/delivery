@@ -27,16 +27,8 @@ name: Item library import (test project)
 on:
   workflow_dispatch:
     inputs:
-      products_url:
-        description: 'products CSV (the cleaned 95,339-row file), a direct download link'
-        required: true
-        type: string
-      sections_url:
-        description: 'sections CSV (the 41 shelves), a direct download link'
-        required: true
-        type: string
       catalog_url:
-        description: 'catalog zip holding images_optimized/*.webp, a direct download link'
+        description: 'catalog zip (the source file), a direct download link. The two CSVs are produced from it in this run and never committed.'
         required: true
         type: string
       confirm:
@@ -63,14 +55,10 @@ jobs:
   import:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    # Only what every step needs. The database and bucket secrets are given to
+    # the four steps that use them, so the cleaning - which reads a file and
+    # writes two CSVs - never holds them.
     env:
-      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-      SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
-      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
-      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       R2_BUCKET: marketak-menu-photos
       LIBRARY_IMPORT_TARGET: test
     steps:
@@ -78,6 +66,12 @@ jobs:
         env:
           CONFIRM: ${{ inputs.confirm }}
           ALLOW_SHRINK: ${{ inputs.allow_shrink }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
           if [ "${CONFIRM}" != "test" ]; then
@@ -117,22 +111,34 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
 
       - name: apply the branch's migrations to the test project
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
         run: tools/apply_migrations_supabase.sh
 
-      - name: fetch the three files
+      - name: fetch the catalog zip
         env:
-          PRODUCTS_URL: ${{ inputs.products_url }}
-          SECTIONS_URL: ${{ inputs.sections_url }}
           CATALOG_URL: ${{ inputs.catalog_url }}
         run: |
           set -euo pipefail
-          curl -sSL --fail -o /tmp/products.csv "${PRODUCTS_URL}"
-          curl -sSL --fail -o /tmp/sections.csv "${SECTIONS_URL}"
           curl -sSL --fail -o /tmp/catalog.zip "${CATALOG_URL}"
-          printf 'products %s rows, sections %s rows, catalog %s bytes\n' \
-            "$(( $(wc -l < /tmp/products.csv) - 1 ))" \
-            "$(( $(wc -l < /tmp/sections.csv) - 1 ))" \
-            "$(wc -c < /tmp/catalog.zip)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "catalog: $(wc -c < /tmp/catalog.zip) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: the section rules hold
+        run: python3 tools/item_library/test_sections_map.py
+
+      # The two CSVs are derived here, in the run, and never committed: the repo
+      # is public and the file is the competitor's data. tools/item_library/RULES.md
+      # is the method, and the numbers are whatever this run prints.
+      - name: clean the catalog into the two CSVs
+        run: |
+          set -euo pipefail
+          python3 tools/item_library/run_library.py \
+            --zip /tmp/catalog.zip --work /tmp/libwork --out /tmp/libout
+          printf 'products %s rows, sections %s rows\n' \
+            "$(( $(wc -l < /tmp/libout/products.csv) - 1 ))" \
+            "$(( $(wc -l < /tmp/libout/sections.csv) - 1 ))" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: unpack the photos
         run: |
@@ -144,11 +150,18 @@ jobs:
       - name: build the library
         env:
           ALLOW_SHRINK: ${{ inputs.allow_shrink }}
+          # the script's own guard reads both refs before it writes a row
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
           # the summary goes to its own file: stdout carries progress lines and
           # a caller that pipes them into jq reads the wrong thing
-          args=(--products /tmp/products.csv --sections /tmp/sections.csv
+          args=(--products /tmp/libout/products.csv --sections /tmp/libout/sections.csv
                 --photo-dir /tmp/photos --manifest /tmp/item-library-manifest.json
                 --summary /tmp/item-library-summary.json)
           if [ "${ALLOW_SHRINK}" = "true" ]; then args+=(--allow-shrink); fi
@@ -161,6 +174,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: read the counts back, and fail unless they are the ones the import wrote
+        env:
+          # supabase_conn.sh resolves the connection from these two
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
         run: |
           set -euo pipefail
           export PGPASSWORD="${SUPABASE_DB_PASSWORD}"
