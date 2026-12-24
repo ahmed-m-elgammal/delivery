@@ -9,6 +9,7 @@ import {
   type CreateOutcome,
   type VendorLoginInput,
 } from './create-flow';
+import { readShopOwnerLogin, resetShopOwnerPassword, type ResetOutcome } from './reset-flow';
 import {
   countByStatus,
   filterVendors,
@@ -24,6 +25,7 @@ import {
 
 
 export type { CreateOutcome, VendorLoginInput } from './create-flow';
+export type { ResetOutcome } from './reset-flow';
 
 export interface AdminVendorsState {
   status: 'loading' | 'error' | 'ready';
@@ -46,6 +48,14 @@ export interface AdminVendorsState {
   create: (vendor: NewVendor, login: VendorLoginInput) => Promise<CreateOutcome>;
   /** Makes the login for a shop that has none: the retry, and the manage sheet. */
   createLogin: (vendorId: string, login: VendorLoginInput) => Promise<CreateOutcome>;
+  /**
+   * Sets a new password on the shop's owner login, for the shops that cannot
+   * receive a reset mail. The password is passed straight through and kept
+   * nowhere: the screen shows it once and that is the only copy.
+   */
+  resetOwnerPassword: (vendorId: string, password: string) => Promise<ResetOutcome>;
+  /** The login the reset would change, read before the button: address only. */
+  ownerLogin: (vendorId: string) => Promise<ResetOutcome>;
   setVendorStatus: (vendorId: string, status: VendorStatus) => Promise<void>;
   /**
    * The edit screen's save. null when it saved; the failure the database
@@ -163,6 +173,27 @@ export function useAdminVendors(): AdminVendorsState {
     [],
   );
 
+  const resetOwnerPassword = useCallback(
+    async (vendorId: string, password: string): Promise<ResetOutcome> => {
+      if (inFlight.current) return { stage: 'failed', failure: 'failed' };
+      inFlight.current = true;
+      setWorking(true);
+      setFailure(null);
+      try {
+        return await resetShopOwnerPassword(adminVendorsRepository, vendorId, password);
+      } finally {
+        inFlight.current = false;
+        setWorking(false);
+      }
+    },
+    [],
+  );
+
+  const ownerLogin = useCallback(
+    (vendorId: string) => readShopOwnerLogin(adminVendorsRepository, vendorId),
+    [],
+  );
+
   const setVendorStatus = useCallback(
     async (vendorId: string, next: VendorStatus) => {
       await run(() => adminVendorsRepository.setStatus(vendorId, next));
@@ -201,5 +232,7 @@ export function useAdminVendors(): AdminVendorsState {
   const counts = useMemo(() => countByStatus(vendors), [vendors]);
 
   return { status, stale, vendors, visible, counts, statusFilter, query, setStatusFilter, setQuery, reload,
-    failure, working, create, createLogin, setVendorStatus, editVendor, types, assignOwner };
+    failure, working, create, createLogin, resetOwnerPassword, ownerLogin, setVendorStatus, editVendor,
+    types,
+    assignOwner };
 }

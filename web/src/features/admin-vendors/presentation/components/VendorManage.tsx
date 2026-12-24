@@ -9,6 +9,11 @@
 // gives it one: the address from the shop's own English name, a password the
 // admin reads out, and the same function behind it. That is what a shop left
 // behind by a failed login is finished from, without adding the shop again.
+//
+// A shop that already has an owner gets the other half: Reset owner password,
+// which sets a new password on that login. It is here because these addresses
+// are on marketak.internal and cannot receive a reset mail, so this is the only
+// way back in for a shop whose password is lost.
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -32,12 +37,15 @@ export function VendorManage({
   state,
   onClose,
   onEdit,
+  onReset,
 }: {
   vendor: AdminVendor;
   state: AdminVendorsState;
   onClose: () => void;
   /** Opens the edit sheet: the two names, the type and the delivery mode. */
   onEdit: () => void;
+  /** Opens the reset sheet: a new password for this shop's owner login. */
+  onReset: () => void;
 }) {
   const { t, locale } = useI18n();
   const [email, setEmail] = useState('');
@@ -157,7 +165,14 @@ export function VendorManage({
               </Button>
             </>
           ) : (
-            <span className={styles.meta}>{t('admin.vendors.ownerLinked')}</span>
+            <>
+              <span className={styles.meta}>{t('admin.vendors.ownerLinked')}</span>
+              <div>
+                <Button variant="secondary" onClick={onReset}>
+                  {t('admin.vendors.reset.action')}
+                </Button>
+              </div>
+            </>
           )}
         </div>
 

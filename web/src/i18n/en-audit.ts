@@ -17,6 +17,8 @@ export const enAudit: Record<string, string> = {
   'admin.audit.action.admin_set_vendor_status': "Changed a vendor's status",
   'admin.audit.action.admin_assign_vendor_staff': 'Gave someone staff access',
   'admin.audit.action.admin_edit_vendor': 'Edited a shop',
+  'admin.audit.action.admin_reset_vendor_password': "Reset a shop owner's password",
+  'admin.audit.key.owner_email': 'Owner login',
   'admin.audit.key.old_type_code': 'Type before',
   'admin.audit.key.name_ar': 'Name in Arabic',
   'admin.audit.key.old_name_ar': 'Arabic name before',

@@ -42,6 +42,8 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
   old_name_ar: 'admin.audit.key.old_name_ar',
   name_en: 'admin.audit.key.name_en',
   old_name_en: 'admin.audit.key.old_name_en',
+  // 0239: a password reset names the login it was set on, by its address
+  owner_email: 'admin.audit.key.owner_email',
   requested_at: 'admin.audit.key.requested_at',
   // 0212-0218: a refusal decision, the policy, the override and the waiver
   outcome: 'admin.audit.key.outcome',

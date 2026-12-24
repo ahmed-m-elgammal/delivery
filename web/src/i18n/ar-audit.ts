@@ -17,6 +17,8 @@ export const arAudit: Record<string, string> = {
   'admin.audit.action.admin_set_vendor_status': 'غيّر حالة متجر',
   'admin.audit.action.admin_assign_vendor_staff': 'أدّى صلاحية موظف لحد',
   'admin.audit.action.admin_edit_vendor': 'عدّل بيانات متجر',
+  'admin.audit.action.admin_reset_vendor_password': 'أعاد تعيين كلمة مرور مالك متجر',
+  'admin.audit.key.owner_email': 'حساب المالك',
   'admin.audit.key.old_type_code': 'النوع قبل',
   'admin.audit.key.name_ar': 'الاسم بالعربي',
   'admin.audit.key.old_name_ar': 'الاسم العربي قبل',

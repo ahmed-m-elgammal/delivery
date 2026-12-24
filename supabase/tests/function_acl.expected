@@ -39,6 +39,7 @@ admin_payout(uuid,bigint,text,text)|authenticated|EXECUTE
 admin_promo_effect(text)|authenticated|EXECUTE
 admin_promos_list()|authenticated|EXECUTE
 admin_record_refusal(uuid,text,text)|authenticated|EXECUTE
+admin_record_vendor_password_reset(uuid,uuid)|authenticated|EXECUTE
 admin_refusal_cost(text,text)|authenticated|EXECUTE
 admin_refusal_policy()|authenticated|EXECUTE
 admin_refusals_list(date,date,integer,timestamp with time zone)|authenticated|EXECUTE

@@ -13,6 +13,12 @@ import {
   type VendorLogin,
 } from '../domain/vendor-login.ts';
 import {
+  parseVendorReset,
+  VendorResetError,
+  vendorResetFailureFrom,
+  type VendorReset,
+} from '../domain/vendor-reset.ts';
+import {
   VendorsError,
   vendorFailureFor,
   type AdminVendor,
@@ -154,6 +160,42 @@ export function createSupabaseVendorsRepository(client: SupabaseClient): AdminVe
         throw new VendorLoginError(code, email);
       }
       return parseVendorLogin(data, existing);
+    },
+    async resetOwnerPassword(vendorId, password): Promise<VendorReset> {
+      // The password only: the function reads the shop's owner itself, so a
+      // screen cannot point it at another shop or another login.
+      const { data, error } = await client.functions.invoke('reset-vendor-password', {
+        body: { vendor_id: vendorId, password },
+      });
+      if (error) {
+        const answer = await loginErrorAnswer(error);
+        throw new VendorResetError(
+          vendorResetFailureFrom(answer.status, String(answer.body.error ?? '')),
+        );
+      }
+      const parsed = parseVendorReset(data);
+      // The password is only called set when the function says it was set. An
+      // empty or unexpected answer must never read back as a successful reset.
+      if (parsed.status !== 'reset') throw new VendorResetError('failed');
+      return parsed;
+    },
+    async ownerLogin(vendorId): Promise<VendorReset> {
+      // The same function, asked without a password: it answers the owner's
+      // address and writes nothing.
+      const { data, error } = await client.functions.invoke('reset-vendor-password', {
+        body: { vendor_id: vendorId },
+      });
+      if (error) {
+        const answer = await loginErrorAnswer(error);
+        throw new VendorResetError(
+          vendorResetFailureFrom(answer.status, String(answer.body.error ?? '')),
+        );
+      }
+      const answer = parseVendorReset(data);
+      // A read is only a read: an answer that is not the owner read is not
+      // taken for one.
+      if (answer.status !== 'owner') throw new VendorResetError('failed');
+      return answer;
     },
     async branches(vendorId) {
       const { data, error } = await client.rpc('admin_vendor_branches', { p_vendor_id: vendorId });

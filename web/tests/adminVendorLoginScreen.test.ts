@@ -33,6 +33,8 @@ const STATE: AdminVendorsState = {
   create: async () => ({ stage: 'vendor', failure: 'failed' }),
   createLogin: async () => ({ stage: 'login', vendorId: 'v1', failure: 'failed', keptEmail: null }),
   setVendorStatus: async () => {},
+  resetOwnerPassword: async () => ({ stage: 'failed', failure: 'failed' }),
+  ownerLogin: async () => ({ stage: 'done', email: 'el_nour@marketak.internal' }),
   editVendor: async () => null,
   types: [],
   assignOwner: async () => false,
@@ -76,6 +78,7 @@ test('a shop with no owner is offered its login in the manage sheet', () => {
     state: STATE,
     onClose: () => {},
     onEdit: () => {},
+    onReset: () => {},
   }), 'en');
   assert.match(text, /pizza_corner@marketak\.internal/);
   assert.match(text, /Make its login/);
@@ -88,6 +91,7 @@ test('and the same in Arabic', () => {
     state: STATE,
     onClose: () => {},
     onEdit: () => {},
+    onReset: () => {},
   }), 'ar');
   assert.match(text, /pizza_corner@marketak\.internal/);
   assert.match(text, /اعمل حسابه/);
@@ -101,6 +105,7 @@ test('a shop that already has an owner is not offered a second login', () => {
       state: STATE,
       onClose: () => {},
       onEdit: () => {},
+      onReset: () => {},
     }),
     'en',
   );
