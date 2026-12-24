@@ -6,7 +6,7 @@
 // unreadable: a choices proposal with prices, a choices proposal that clears
 // every choice, and one whose option_groups is not a list at all - which must
 // read as "could not be read" and must not be approvable.
-import type { PendingEditRow } from '../domain/approvals';
+import type { CatalogEditRow, PendingEditRow } from '../domain/approvals';
 import type { MenuApprovalsRepository } from './menu-approvals-repository';
 
 const ROWS: PendingEditRow[] = [
@@ -61,18 +61,37 @@ const ROWS: PendingEditRow[] = [
   },
 ];
 
+// One queued catalog rename, so the demo shows the shape that is not an item:
+// a column the shop wants renamed, with the name customers see today beside it.
+const CATALOG_ROWS: CatalogEditRow[] = [
+  {
+    id: 'demo-catalog-rename',
+    category_id: 'cat-grills',
+    submitted_at: '2026-12-12T09:40:00+02:00',
+    categories: { name: { ar: 'مشاوي', en: 'Grills' } },
+    vendors: { name: { ar: 'أبو طارق', en: 'Abu Tarek' } },
+    proposed: { name: { ar: 'مشاوي على الفحم', en: 'Charcoal grills' } },
+  },
+];
+
 export function createFixtureMenuApprovalsRepository(): MenuApprovalsRepository {
   let rows = [...ROWS];
+  let renames = [...CATALOG_ROWS];
   return {
     async listPending() {
-      const { parseEdit } = await import('../domain/approvals');
-      return rows.map((row) => parseEdit(row));
+      const { parseCatalogEdit, parseEdit } = await import('../domain/approvals');
+      // one queue, oldest first, exactly as the real read merges the two tables
+      return [...rows.map((row) => parseEdit(row)), ...renames.map(parseCatalogEdit)].sort((a, b) =>
+        a.submittedAt.localeCompare(b.submittedAt),
+      );
     },
-    async approve(editId) {
-      rows = rows.filter((row) => row.id !== editId);
+    async approve(target) {
+      if (target.kind === 'catalog') renames = renames.filter((row) => row.id !== target.id);
+      else rows = rows.filter((row) => row.id !== target.id);
     },
-    async reject(editId) {
-      rows = rows.filter((row) => row.id !== editId);
+    async reject(target) {
+      if (target.kind === 'catalog') renames = renames.filter((row) => row.id !== target.id);
+      else rows = rows.filter((row) => row.id !== target.id);
     },
   };
 }

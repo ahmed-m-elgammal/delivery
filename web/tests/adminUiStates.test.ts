@@ -196,6 +196,7 @@ test('a period that reads backwards from a link asks the server nothing and says
 const edit = (id: string, name: string, vendor: string, category = 'Mains') => ({
   id,
   kind: 'new' as const,
+  catalog: null,
   changes: [],
   renameTo: null,
   moveToCategory: null,

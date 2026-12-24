@@ -16,6 +16,7 @@ import { MenuActionsBar } from '../../../menu/presentation/components/MenuAction
 import { BoardNotices } from './BoardNotices';
 import { BoardOverlays } from './BoardOverlays';
 import { GridAddColumn, GridAddItem } from './GridAddSheets';
+import { GridRenameColumn } from './GridRenameColumn';
 import { MenuGridView } from './MenuGridView';
 import styles from './board.module.css';
 
@@ -164,6 +165,7 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
       <BoardOverlays state={state} actionsFor={actionsFor} onCloseActions={() => setActionsFor(null)} />
       <GridAddItem state={state} />
       <GridAddColumn state={state} />
+      <GridRenameColumn state={state} />
     </div>
   );
 }

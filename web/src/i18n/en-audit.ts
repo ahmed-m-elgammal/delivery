@@ -23,6 +23,8 @@ export const enAudit: Record<string, string> = {
   'admin.audit.action.admin_edit_vendor': 'Edited a shop',
   'admin.audit.action.auto_confirm_failed': 'Automatic confirmation failed',
   'admin.audit.action.rider_released_from_hold': 'Taken off a rider when the hold was released',
+  'admin.audit.action.admin_rename_category': 'Renamed a catalog',
+
   'admin.audit.action.admin_reset_vendor_password': "Reset a shop owner's password",
   'admin.audit.key.owner_email': 'Owner login',
   'admin.audit.key.old_type_code': 'Type before',

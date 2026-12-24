@@ -6,6 +6,7 @@ function edit(over: Partial<PendingEdit> = {}): PendingEdit {
   return {
     id: 'e1',
     kind: 'new',
+  catalog: null,
     changes: [],
     renameTo: null,
     moveToCategory: null,

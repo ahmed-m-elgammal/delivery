@@ -101,7 +101,7 @@ const outsiderSession = await outsider.auth.signInAnonymously();
 let refusal = 'guest sign-in failed';
 if (!outsiderSession.error) {
   refusal = await createSupabaseMenuApprovalsRepository(outsider)
-    .approve(pendingRow?.id ?? '')
+    .approve({ id: pendingRow?.id ?? '', kind: pendingRow?.kind ?? 'change' })
     .then(
       () => 'approved (BAD)',
       (e: { code?: string }) => e.code ?? 'error',
@@ -127,7 +127,7 @@ report('6 customer sees no items before approval', (before.items.data?.length ??
 // here cannot disturb the "before approval" read, and it fails loudly instead
 // of quietly approving a row, which is the whole point of the step.
 const selfApproval = await createSupabaseMenuApprovalsRepository(vendor)
-  .approve(pendingRow?.id ?? '')
+  .approve({ id: pendingRow?.id ?? '', kind: pendingRow?.kind ?? 'change' })
   .then(
     () => 'approved (BAD)',
     (e: { code?: string }) => e.code ?? 'error',
@@ -147,7 +147,7 @@ let approved = 0;
 let firstFailure = 'none';
 for (const edit of queue.l) {
   try {
-    await approvals.approve(edit.id);
+    await approvals.approve({ id: edit.id, kind: edit.kind });
     approved += 1;
   } catch (e) {
     if (firstFailure === 'none') firstFailure = (e as { code?: string }).code ?? 'error';
@@ -156,7 +156,7 @@ for (const edit of queue.l) {
 report('7b admin approves all', approved === expectedItems, `approved ${approved}, first failure ${firstFailure}`);
 const stale = queue.l[0];
 if (stale) {
-  const twice = await approvals.approve(stale.id).then(() => 'approved again (BAD)', (e: { code?: string }) => e.code ?? 'error');
+  const twice = await approvals.approve({ id: stale.id, kind: stale.kind }).then(() => 'approved again (BAD)', (e: { code?: string }) => e.code ?? 'error');
   report('8 approving the same row twice is refused', twice === 'gone', `result ${twice}`);
 }
 

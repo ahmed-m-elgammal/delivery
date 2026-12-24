@@ -14,6 +14,8 @@ export const APPROVAL_FILTERS: ApprovalFilter[] = ['all', 'new', 'change', 'brok
  */
 export function approvalKind(edit: PendingEdit): ApprovalKind {
   if (edit.optionsProblem) return 'broken';
+  // a catalog rename is a change: it changes something already live, and it is
+  // not a new item. The row says which kind of change it is.
   return edit.kind === 'new' ? 'new' : 'change';
 }
 
@@ -34,6 +36,7 @@ export function filterApprovals(edits: PendingEdit[], filter: ApprovalFilter): P
  * one-word kinds used to hide.
  */
 export function changeKeys(edit: PendingEdit): string[] {
+  if (edit.kind === 'catalog') return ['approvals.row.categoryRename'];
   if (edit.kind === 'new') return ['approvals.row.newItem'];
   const keys: string[] = [];
   if (edit.archive) keys.push('approvals.row.remove');

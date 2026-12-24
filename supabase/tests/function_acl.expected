@@ -64,6 +64,7 @@ admin_vendor_quality(text)|authenticated|EXECUTE
 admin_vendors_list()|authenticated|EXECUTE
 admin_waive_customer(uuid,bigint,text)|authenticated|EXECUTE
 apply_order_event()|public|EXECUTE
+approve_category_edit(uuid)|authenticated|EXECUTE
 approve_item_edit(uuid)|authenticated|EXECUTE
 ar_count_noun(integer,text,text,text,text)|authenticated|EXECUTE
 ar_count_noun(integer,text,text,text,text)|public|EXECUTE
@@ -125,6 +126,7 @@ redeem_role_code(text)|authenticated|EXECUTE
 refusal_food_piasters(uuid,boolean)|public|EXECUTE
 refusal_payer_for(text,text,text)|public|EXECUTE
 register_device_token(text,text)|authenticated|EXECUTE
+reject_category_edit(uuid,text)|authenticated|EXECUTE
 reject_item_edit(uuid,text)|authenticated|EXECUTE
 release_promo_on_cancel()|public|EXECUTE
 remove_branch_closure(uuid)|authenticated|EXECUTE
@@ -163,6 +165,7 @@ setting_bool(text)|public|EXECUTE
 setting_num(text)|public|EXECUTE
 setting_text(text)|public|EXECUTE
 setting_value_ok(setting_rules,jsonb)|public|EXECUTE
+submit_category_rename(uuid,jsonb)|authenticated|EXECUTE
 submit_item_options_edit(uuid,jsonb,jsonb)|authenticated|EXECUTE
 sweep_vendor_alerts()|authenticated|EXECUTE
 sync_part_hold_flags()|public|EXECUTE

@@ -217,12 +217,12 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
           onClose={() => setOpenId(null)}
           footer={
             <div className={styles.sheetActions}>
-              <Button variant="secondary" disabled={state.busyId !== null} onClick={() => void state.reject(open.id)}>
+              <Button variant="secondary" disabled={state.busyId !== null} onClick={() => void state.reject(open)}>
                 {t('approvals.reject')}
               </Button>
               <Button
                 disabled={state.busyId !== null || Boolean(open.optionsProblem)}
-                onClick={() => void state.approve(open.id)}
+                onClick={() => void state.approve(open)}
               >
                 {state.busyId === open.id ? t('approvals.working') : t('approvals.approve')}
               </Button>

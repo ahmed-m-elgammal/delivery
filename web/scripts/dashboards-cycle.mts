@@ -142,7 +142,7 @@ let approved = 0;
 let firstFailure = 'none';
 for (const edit of adminQueue) {
   try {
-    await approvals.approve(edit.id);
+    await approvals.approve({ id: edit.id, kind: edit.kind });
     approved += 1;
   } catch (e) {
     if (firstFailure === 'none') firstFailure = (e as { code?: string }).code ?? 'error';

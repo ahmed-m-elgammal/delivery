@@ -76,6 +76,7 @@ const vendorPromo = (id: string, status: VendorPromo['status']): VendorPromo => 
 const edit = (id: string, over: Partial<PendingEdit> = {}): PendingEdit => ({
   id,
   kind: 'change',
+  catalog: null,
   changes: [],
   renameTo: null,
   moveToCategory: null,

@@ -40,7 +40,7 @@ export const AUDIT_FAMILIES: ReadonlyArray<{
     actions: [
       'admin_set_vendor_status', 'admin_assign_vendor_staff',
       'admin_create_vendor', 'admin_update_vendor',
-      'admin_edit_vendor', 'admin_reset_vendor_password',
+      'admin_edit_vendor', 'admin_reset_vendor_password', 'admin_rename_category',
       'migration_0240_seed_branch_hours',
     ],
   },

@@ -42,10 +42,28 @@ export interface PendingOptionGroup {
   options: PendingOption[];
 }
 
+/**
+ * A proposed rename of a catalog (0320). It lives in its own table and its own
+ * shape: a row in item_edits with no item means a NEW ITEM, so a catalog rename
+ * queued there would be applied as an item or refused as a malformed one.
+ */
+export interface CatalogRename {
+  categoryId: string;
+  /** The name customers see now. */
+  from: LocalizedText;
+  /** The name the vendor proposes. */
+  to: LocalizedText;
+}
+
 export interface PendingEdit {
   id: string;
-  /** new: an item the vendor wants added. change: an edit of a live item (0052). */
-  kind: 'new' | 'change';
+  /**
+   * new: an item the vendor wants added. change: an edit of a live item (0052).
+   * catalog: a rename of a whole catalog (0320), which carries no item at all.
+   */
+  kind: 'new' | 'change' | 'catalog';
+  /** The catalog rename this proposal is, or null when it is about an item. */
+  catalog: CatalogRename | null;
   changes: LiveChange[];
   /** New name proposed for a live item, or null. */
   renameTo: LocalizedText | null;
@@ -165,6 +183,7 @@ export function parseEdit(row: PendingEditRow, categories: CategoryNames = new M
   return {
     id: row.id,
     kind: isChange ? 'change' : 'new',
+    catalog: null,
     changes: isChange ? liveChanges(proposed, live) : [],
     renameTo: isChange && proposed.name !== undefined ? text(proposed.name) : null,
     moveToCategory:
@@ -190,6 +209,48 @@ export function parseEdit(row: PendingEditRow, categories: CategoryNames = new M
         available: variant.is_available !== false,
       };
     }),
+  };
+}
+
+/** One pending category_edits row, as PostgREST returns it. */
+export interface CatalogEditRow {
+  id: string;
+  category_id: string;
+  proposed: unknown;
+  submitted_at: string;
+  vendors?: { name?: unknown } | { name?: unknown }[] | null;
+  categories?: { name?: unknown } | { name?: unknown }[] | null;
+}
+
+/**
+ * A queued catalog rename, in the same shape the queue uses for everything else
+ * so the table and the sheet draw it without a second vocabulary. `name` is the
+ * proposed name and `category` the name it replaces; the `catalog` field is what
+ * says, without inference, that this row is about a catalog and not an item.
+ */
+export function parseCatalogEdit(row: CatalogEditRow): PendingEdit {
+  const proposed = (typeof row.proposed === 'object' && row.proposed !== null ? row.proposed : {}) as Record<string, unknown>;
+  const vendor = Array.isArray(row.vendors) ? row.vendors[0] : row.vendors;
+  const category = Array.isArray(row.categories) ? row.categories[0] : row.categories;
+  const from = text(category?.name);
+  const to = text(proposed.name);
+  return {
+    id: row.id,
+    kind: 'catalog',
+    catalog: { categoryId: row.category_id, from, to },
+    changes: [],
+    renameTo: null,
+    moveToCategory: null,
+    archive: false,
+    preparation: null,
+    optionGroups: null,
+    optionsProblem: null,
+    vendorName: text(vendor?.name),
+    name: to,
+    category: from,
+    submittedAt: row.submitted_at,
+    photoKey: null,
+    variants: [],
   };
 }
 
