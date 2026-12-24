@@ -44,14 +44,34 @@ they are allowed on),
 
 ## Database locally
 
-Any Postgres 16 with PostGIS works (for example the postgis/postgis:16-3.4
-docker image). Then:
+No database to install. This applies every migration and runs the whole SQL
+suite in about twenty seconds, on the Postgres 16 the CI job uses, inside node:
+
+    tools/run_db_tests.sh
+
+The first run installs the engine into `tools/.db_local` (git-ignored, ~30 MB,
+needs network once); after that it works offline. The suite is cumulative, the
+way the project runs it: one session, later files using fixtures committed by
+earlier ones, a privilege reset after every file, the API-role guard last. A
+file that collides with an earlier file's fixture fails here, not on
+marketak-test.
+
+PostGIS is stood in for by `tools/sql/db_local_shim.sql`: the geography type,
+`st_x`/`st_y`/`st_distance` (Vincenty, metres, as PostGIS returns for
+geography), `st_makepoint`, `st_setsrid`, `st_geogfromtext`. The shim reports
+PostGIS as installed, so the migrations and tests take the same branch they
+take in production. It is not a geometry engine: a migration that needs one
+fails with the call it cannot answer, and `tools/test_db_local_runner.sh`
+fails earlier if a migration starts using something the shim does not cover.
+
+A real server still works, and is what CI does:
 
     tools/run_db_tests.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
 
-This applies every migration and runs the SQL tests. On a Postgres without
-PostGIS, pass `--no-postgis` for a syntax/logic smoke run (geography columns
-become `point`; never use that mode for real validation).
+`--per-file` runs each file in its own session against a server. It is the
+quickest way to see one file's own failure, and it hides cross-file collisions,
+so nothing that mirrors CI should use it. `--no-postgis` is accepted and does
+nothing now: the local run always stands PostGIS in.
 
 ## Money and rules in one breath
 
