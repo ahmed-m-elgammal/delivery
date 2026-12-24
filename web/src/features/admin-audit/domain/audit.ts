@@ -86,6 +86,8 @@ export const AUDIT_ACTIONS = [
   // 0210: the last two admin writes that left no row
   'admin_link_rider',
   'admin_clear_account_deletion',
+  // 0240: the migration that gave the branches of live shops a default week
+  'migration_0240_seed_branch_hours',
 ] as const;
 
 /**
@@ -122,6 +124,7 @@ export const AUDIT_FAMILIES: ReadonlyArray<{
       'admin_set_vendor_status', 'admin_assign_vendor_staff',
       'admin_create_vendor', 'admin_update_vendor',
       'admin_edit_vendor', 'admin_reset_vendor_password',
+      'migration_0240_seed_branch_hours',
     ],
   },
   { family: 'money', actions: ['admin_settle', 'admin_payout'] },
