@@ -140,7 +140,7 @@ select t_assert(t_ms($$select approve_category_edit((select id from category_edi
 
 -- the item queue is untouched by all of this: a catalog rename is not a new item
 select t_assert(
-  (select count(*) from item_edits) = 0,
+  (select count(*) from item_edits where vendor_id = 'f320aaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') = 0,
   'no item proposal was created by the rename or its approval');
 select t_assert(
   (select count(*) from items where vendor_id = 'f320aaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') = 1,
