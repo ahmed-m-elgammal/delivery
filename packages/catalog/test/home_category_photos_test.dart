@@ -15,12 +15,14 @@ Vendor _shop(
   String ar,
   List<String> categories, {
   String typeCode = 'restaurant',
+  String typeEn = 'Restaurant',
+  String typeAr = 'مطعم',
 }) => Vendor(
       id: id,
       nameEn: en,
       nameAr: ar,
-      typeEn: 'Restaurant',
-      typeAr: 'مطعم',
+      typeEn: typeEn,
+      typeAr: typeAr,
       typeCode: typeCode,
       etaMinMinutes: 20,
       etaMaxMinutes: 30,
@@ -54,8 +56,18 @@ class _FeaturedCatalogue extends FakeCatalogRepository {
           'فريش ماركت',
           const [],
           typeCode: 'supermarket',
+          typeEn: 'Supermarket',
+          typeAr: 'سوبر ماركت',
         ),
-        _shop('bakkal', 'El Bakkal', 'البقال', const [], typeCode: 'store'),
+        _shop(
+          'bakkal',
+          'El Bakkal',
+          'البقال',
+          const [],
+          typeCode: 'store',
+          typeEn: 'Store',
+          typeAr: 'محل',
+        ),
       ],
     );
   }

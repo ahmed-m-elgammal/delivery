@@ -60,7 +60,7 @@ class AppImage extends StatelessWidget {
       borderRadius: corners,
       child: url == null
           ? Image(
-              image: image!,
+              image: _decodeAsset(context, image!),
               width: width,
               height: height,
               fit: fit,
@@ -94,6 +94,18 @@ class AppImage extends StatelessWidget {
               ),
             ),
     );
+  }
+
+  /// The same rule for a bundled asset: a 56 px tile on a 3x screen paints
+  /// 168 device px, so it decodes at that size instead of holding the largest
+  /// variant on disk. A slot with no size keeps the provider as it came.
+  ImageProvider _decodeAsset(BuildContext context, ImageProvider provider) {
+    final slot = width ?? height;
+    if (slot == null || !slot.isFinite || slot <= 0) return provider;
+    final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+    final pixels = (slot * ratio).round();
+    if (pixels <= 0) return provider;
+    return ResizeImage(provider, width: pixels, allowUpscaling: false);
   }
 
   /// The slot's width in device pixels, or null when the slot has no width to

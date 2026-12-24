@@ -53,13 +53,18 @@ class CategoryTiles extends StatelessWidget {
       onTap: tap == null ? null : () => tap(category),
     );
     if (wide) {
-      return Row(
-        children: [
-          for (final category in tiles) ...[
-            if (category != tiles.first) const SizedBox(width: AppSpacing.sm),
-            Expanded(child: tile(category)),
+      // a lone Supermarket or Store card has no second line, so the cards take
+      // the row's height instead of ending short beside a Market card
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final category in tiles) ...[
+              if (category != tiles.first) const SizedBox(width: AppSpacing.sm),
+              Expanded(child: tile(category)),
+            ],
           ],
-        ],
+        ),
       );
     }
     return LayoutBuilder(

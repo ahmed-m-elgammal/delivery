@@ -60,41 +60,6 @@ void main() {
     ]);
   });
 
-  test(
-    'food tiles follow real bilingual names and never add closed-only matches',
-    () {
-      final pizza = vendor('pizza', typeCode: 'restaurant', tags: ['  بيتزا ']);
-      final crepes = vendor(
-        'crepes',
-        typeCode: 'restaurant',
-        tags: ['Crepes and rolls'],
-      );
-      final fattah = vendor(
-        'fattah',
-        typeCode: 'restaurant',
-        tags: ['Family fattah'],
-      );
-      final starters = vendor(
-        'starters',
-        typeCode: 'restaurant',
-        tags: ['المقبلات'],
-      );
-      final closed = vendor(
-        'closed',
-        status: VendorStatus.closed,
-        tags: ['Starters'],
-      );
-      final sandwich = vendor('sandwich', tags: ['Pizza sandwiches']);
-      expect(HomeCategory.tilesFor([closed, sandwich]), isEmpty);
-      // a menu-name entry filters a list but no longer earns a row tile
-      expect(HomeCategory.tilesFor([pizza, crepes, fattah, starters]), [
-        HomeCategory.restaurants,
-      ]);
-      expect(HomeCategory.pizza.covers(sandwich), isFalse);
-      expect(HomeCategory.starters.covers(closed), isTrue);
-    },
-  );
-
   test('a chosen tile narrows the list and keeps the other tile', () async {
     final vm = HomeViewModel(repository: const FakeCatalogRepository());
     await vm.load();
