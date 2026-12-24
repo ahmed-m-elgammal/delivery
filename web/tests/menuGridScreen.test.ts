@@ -14,6 +14,9 @@ const { MenuGridView } = await import(
 const { GridAddColumn, GridAddItem } = await import(
   '../src/features/menu-board/presentation/components/GridAddSheets.tsx'
 );
+const { BoardNotices } = await import(
+  '../src/features/menu-board/presentation/components/BoardNotices.tsx'
+);
 const { planGrid } = await import('../src/features/menu-board/domain/grid.ts');
 type State = import('../src/features/menu-board/presentation/useMenuBoard.ts').MenuBoardState;
 
@@ -126,6 +129,7 @@ const render = (state: State, locale: 'en' | 'ar') =>
     createElement(
       'div',
       null,
+      createElement(BoardNotices, { state }),
       createElement(MenuGridView, { state, card }),
       createElement(GridAddItem, { state }),
       createElement(GridAddColumn, { state }),
@@ -219,6 +223,16 @@ test('the add-column form asks for a name and says when the column reaches custo
   assert.match(en, /A catalog reaches customers when an admin approves its first item/);
   const ar = render(state, 'ar');
   assert.match(ar, /ضيف قسم/);
+});
+
+test('a change queued from an item says so, because the sheet closes on send', () => {
+  const state = boardState({
+    outcome: { kind: 'queuedChange', item: items[0] },
+  });
+  const en = render(state, 'en');
+  assert.match(en, /Sent for approval\. Chicken shawarma changes for customers after an admin approves it\./);
+  const ar = render(state, 'ar');
+  assert.match(ar, /اتبعت للموافقة/);
 });
 
 test('a shop with no items at all is told how to fill the grid', () => {

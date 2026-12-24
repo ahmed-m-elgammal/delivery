@@ -75,6 +75,18 @@ export function BoardNotices({ state }: { state: MenuBoardState }) {
         </div>
       ) : null}
 
+      {outcome?.kind === 'queuedChange' ? (
+        // a rename, a new price or a new category queued from the item sheet: said
+        // out loud, not only in the live region, because the sheet closes on send
+        // and the card's waiting pill is the only other sign it worked
+        <div className={styles.notice} role="status" aria-live="polite">
+          <span>{t('menuBoard.queuedChange', { item: itemName(outcome.item, locale) })}</span>
+          <Button variant="ghost" onClick={state.dismissOutcome}>
+            {t('menuBoard.dismiss')}
+          </Button>
+        </div>
+      ) : null}
+
       {outcome?.kind === 'nothing' ? (
         <div className={styles.notice} role="status" aria-live="polite">
           <span>{t('menuBoard.nothingMoved')}</span>
