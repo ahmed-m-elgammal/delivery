@@ -27,6 +27,9 @@ on:
         type: choice
         options: [stable, staging]
         default: stable
+      platforms:
+        description: 'Optional: which platforms to move, comma separated (android, ios). Leave empty to move every platform. Needed once a patch's platforms sit on different tracks, because shorebird then refuses to guess'
+        required: false
 
 # One change at a time: two runs moving the same patch would race, and the
 # second would win without anyone knowing which order they landed in.
@@ -83,19 +86,25 @@ jobs:
           V: ${{ inputs.release_version }}
           N: ${{ inputs.patch_number }}
           TRACK: ${{ inputs.track }}
+          PLATFORMS: ${{ inputs.platforms }}
         run: |
           # pipefail, so a refused command fails this step instead of being
           # hidden by the tee that keeps the output.
           set -o pipefail
+          # A patch covers both platforms, and once they sit on different tracks
+          # shorebird refuses to move "patch N" and asks for --platforms. Empty
+          # keeps the old behaviour: every platform.
+          PLATFORM_ARG=""
+          if [ -n "$PLATFORMS" ]; then PLATFORM_ARG="--platforms=$PLATFORMS"; fi
           case "$ACTION" in
             promote)
-              shorebird patches promote --release-version "$V" --patch-number "$N" ;;
+              shorebird patches promote --release-version "$V" --patch-number "$N" $PLATFORM_ARG ;;
             set-track)
-              shorebird patches set-track --release-version "$V" --patch-number "$N" --track "$TRACK" ;;
+              shorebird patches set-track --release-version "$V" --patch-number "$N" --track "$TRACK" $PLATFORM_ARG ;;
             rollback)
-              shorebird patches rollback --release-version "$V" --patch-number "$N" ;;
+              shorebird patches rollback --release-version "$V" --patch-number "$N" $PLATFORM_ARG ;;
             rollforward)
-              shorebird patches rollforward --release-version "$V" --patch-number "$N" ;;
+              shorebird patches rollforward --release-version "$V" --patch-number "$N" $PLATFORM_ARG ;;
             list)
               shorebird patches list --release-version "$V" ;;
           esac | tee "$GITHUB_WORKSPACE/track-out.txt"
