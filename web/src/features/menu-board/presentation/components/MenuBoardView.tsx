@@ -53,9 +53,19 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
       : t('menuBoard.pending');
   }
 
-  const shown = [...state.grid.columns.flatMap((column) => column.items), ...state.grid.loose];
+  // The count comes from what the server said each catalog holds, not from the
+  // rows on screen: a catalog with more than 50 items only loads 50 of them, and
+  // a count of the loaded rows would understate the menu. While a search is on,
+  // the count is the rows the search found, because that is what is on screen.
+  const searching = state.query.trim() !== '';
+  const truncated = !searching && state.grid.columns.some((column) => column.more > 0);
+  const loaded = [...state.grid.columns.flatMap((column) => column.items), ...state.grid.loose];
+  const shown = searching
+    ? loaded.length
+    : state.grid.columns.reduce((total, column) => total + column.items.length + column.more, 0) +
+      state.grid.loose.length;
   const lead = menuLead(
-    { shown: shown.length, soldOut: shown.filter((item) => !item.available).length },
+    { shown, soldOut: loaded.filter((item) => !item.available).length, truncated },
     {
       count: (value: number) => formatCount(value, locale),
       countNoun: (value: number, noun: 'item') => countNoun(t, locale, value, noun),

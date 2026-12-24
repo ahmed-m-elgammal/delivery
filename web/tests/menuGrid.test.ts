@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { MenuCategory, MenuItem } from '../src/features/menu/domain/menu.ts';
-import { columnByKey, namesColumn, parsePendingRow, planGrid } from '../src/features/menu-board/domain/grid.ts';
+import { columnByKey, columnExists, namesColumn, parsePendingRow, planGrid } from '../src/features/menu-board/domain/grid.ts';
 import {
   draftKey,
   withDraftColumn,
@@ -187,6 +187,29 @@ test('a draft column is dropped once a live catalog carries its name', () => {
   ];
   const kept = withoutLiveColumns(drafts, [{ nameAr: 'حلويات', nameEn: 'Sweets' }]);
   assert.deepEqual(kept.map((column) => column.nameEn), ['Bakery']);
+});
+
+test('a draft goes when a live catalog matches it in the other language', () => {
+  // the draft was typed in English, the catalog is known by its Arabic name:
+  // comparing only the name the draft was keyed on would leave it behind, and it
+  // would come back as an empty column the day the catalog is archived
+  const drafts: DraftColumn[] = [{ key: draftKey('', 'Sweets'), nameAr: '', nameEn: 'Sweets' }];
+  assert.deepEqual(withoutLiveColumns(drafts, [{ nameAr: 'حلو', nameEn: 'Desserts' }]).length, 1);
+  assert.deepEqual(withoutLiveColumns(drafts, [{ nameAr: '', nameEn: 'Sweets' }]).length, 0);
+  assert.deepEqual(withoutLiveColumns(drafts, [{ nameAr: 'حلويات', nameEn: 'Sweets' }]).length, 0);
+});
+
+test('a column name already in the grid is refused, live or waiting', () => {
+  const grid = planGrid({
+    categories,
+    items: [],
+    pending: [],
+    drafts: [{ key: draftKey('حلويات', ''), nameAr: 'حلويات', nameEn: '' }],
+  });
+  assert.equal(columnExists(grid.columns, '', 'Sandwiches'), true, 'a live catalog, in the other language');
+  assert.equal(columnExists(grid.columns, 'سندوتشات', ''), true);
+  assert.equal(columnExists(grid.columns, 'حلويات', ''), true, 'a column the shop added');
+  assert.equal(columnExists(grid.columns, 'Bakery', ''), false);
 });
 
 test('an added item needs a name in one language and a price above zero', () => {

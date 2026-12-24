@@ -3,6 +3,7 @@
 export const enVendorMenuPlain: Record<string, string> = {
   'vendor.plain.menu.summaryTitle': 'Your menu right now',
   'vendor.plain.menu.lead': 'On this page: {shown}, {soldOut} sold out.',
+  'vendor.plain.menu.leadCount': 'On this page: {shown}.',
   'vendor.plain.menu.leadAllOn': 'On this page: {shown}, nothing sold out.',
   'vendor.plain.menu.leadEmpty': 'Nothing on this page matches what you are looking for.',
   'vendor.plain.menu.means':

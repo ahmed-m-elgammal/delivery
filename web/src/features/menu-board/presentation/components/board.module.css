@@ -628,6 +628,9 @@
      a phone opened scrolled to the empty end, a blank screen with the menu off
      to the side. Paint containment keeps the overflow in the scrollport. */
   contain: paint;
+  /* and the track may shrink below its content: a flex or grid parent with the
+     default min-width auto would otherwise grow to the track's full width */
+  min-inline-size: 0;
 }
 
 .column {

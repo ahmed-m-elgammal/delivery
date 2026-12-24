@@ -19,6 +19,12 @@ test('a page with nothing sold out says every item can be ordered', () => {
   assert.equal(lead.vars.shown, '8 item');
 });
 
+test('a catalog too big to read in one go says the count and stops, rather than undercounting what is sold out', () => {
+  const lead = menuLead({ shown: 214, soldOut: 3, truncated: true }, f);
+  assert.equal(lead.key, 'vendor.plain.menu.leadCount');
+  assert.deepEqual(lead.vars, { shown: '214 item' });
+});
+
 test('an empty page says nothing matches', () => {
   assert.equal(menuLead({ shown: 0, soldOut: 0 }, f).key, 'vendor.plain.menu.leadEmpty');
 });

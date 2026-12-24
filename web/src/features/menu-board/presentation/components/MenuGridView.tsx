@@ -63,7 +63,10 @@ export function MenuGridView({ state, card }: { state: MenuBoardState; card: Car
     );
   }
 
-  const empty = state.grid.columns.length === 0 && state.grid.loose.length === 0;
+  const empty =
+    state.grid.columns.length === 0 &&
+    state.grid.loose.length === 0 &&
+    state.grid.loosePending.length === 0;
 
   return (
     <>

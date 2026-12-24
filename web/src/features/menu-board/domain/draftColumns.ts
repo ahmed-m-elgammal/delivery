@@ -90,11 +90,26 @@ export function withDraftColumn(
   return { columns: [...columns, added], problem: null, added };
 }
 
-/** Drops the columns a live category now covers, so a column never shows twice. */
+function foldedNames(nameAr: string, nameEn: string): string[] {
+  return [nameAr, nameEn].map(foldMenuText).filter((name) => name !== '');
+}
+
+/**
+ * Drops the columns a live category now covers, so a column never shows twice.
+ *
+ * The comparison folds both languages against both, the way a queued proposal is
+ * matched to a column: an English-only draft is the same column as a live
+ * category whose Arabic name it carries, and comparing only the one name a draft
+ * was keyed on would let that draft come back as an empty column the day the
+ * category is archived.
+ */
 export function withoutLiveColumns(
   columns: DraftColumn[],
   live: Array<{ nameAr: string; nameEn: string }>,
 ): DraftColumn[] {
-  const liveKeys = new Set(live.map((category) => draftKey(category.nameAr, category.nameEn)));
-  return columns.filter((column) => !liveKeys.has(column.key));
+  const liveNames = live.map((category) => new Set(foldedNames(category.nameAr, category.nameEn)));
+  return columns.filter((column) => {
+    const names = foldedNames(column.nameAr, column.nameEn);
+    return !liveNames.some((set) => names.some((name) => set.has(name)));
+  });
 }

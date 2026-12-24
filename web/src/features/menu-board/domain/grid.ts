@@ -183,6 +183,19 @@ export function parsePendingRow(row: PendingEditRow): PendingRow {
   };
 }
 
+/**
+ * Whether a column already carries this name, live or waiting. Adding a second
+ * one would be accepted and then never shown, because the first match wins.
+ */
+export function columnExists(
+  columns: Array<{ nameAr: string; nameEn: string }>,
+  nameAr: string,
+  nameEn: string,
+): boolean {
+  const wanted = { sectionAr: nameAr, sectionEn: nameEn };
+  return columns.some((column) => namesColumn(wanted, column));
+}
+
 /** The column a key points at, or null when it is gone (approved, or removed). */
 export function columnByKey(grid: MenuGrid, key: string | null): GridColumn | null {
   if (key === null) return null;

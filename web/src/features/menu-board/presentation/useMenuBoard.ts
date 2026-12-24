@@ -8,7 +8,7 @@ import {
 } from '@/features/menu-import/data/menu-import-repository';
 import { parsePricePiasters } from '@/features/menu-import/domain/importRows';
 import { foldMenuText, type MenuCategory } from '@/features/menu/domain/menu';
-import { columnByKey, planGrid, type MenuGrid } from '../domain/grid';
+import { columnByKey, columnExists, planGrid, type MenuGrid } from '../domain/grid';
 import { withDraftColumn, type DraftColumn, type DraftProblem } from '../domain/draftColumns';
 import {
   checkNewItem,
@@ -189,6 +189,16 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
   );
 
   const submitNewColumn = useCallback(() => {
+    if (newColumn.nameAr.trim() === '' && newColumn.nameEn.trim() === '') {
+      setNewColumnProblem('nameMissing');
+      return;
+    }
+    // a live catalog or a queued column already carries this name: accepting it
+    // would open a column the grid then folds away, so it is refused here
+    if (columnExists(grid.columns, newColumn.nameAr, newColumn.nameEn)) {
+      setNewColumnProblem('duplicate');
+      return;
+    }
     const result = withDraftColumn(data.drafts, newColumn.nameAr, newColumn.nameEn);
     if (result.problem !== null || result.added === null) {
       setNewColumnProblem(result.problem);
@@ -200,7 +210,7 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
     // the new column opens on its own, so the vendor can add its first item
     setFocused(result.added.key);
     setAddNotice({ kind: 'columnAdded', nameAr: result.added.nameAr, nameEn: result.added.nameEn });
-  }, [data, newColumn]);
+  }, [data, grid.columns, newColumn]);
 
   const dismissAddNotice = useCallback(() => setAddNotice(null), []);
 
