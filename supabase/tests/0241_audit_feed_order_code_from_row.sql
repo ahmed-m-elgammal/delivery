@@ -58,7 +58,8 @@ select t_assert((select order_code from audit_feed
   where action = 'admin_record_refusal' and row_id = 'fe410000-0000-4000-8000-00000000000b') = 'MK-090002',
   'a row that names its order in the diff keeps the diff''s order, not its own row id');
 
-select t_assert((select order_code from audit_feed where action = 'admin_settle') is null,
+select t_assert((select order_code from audit_feed
+  where action = 'admin_settle' and row_id = 'st-40') is null,
   'a row about something other than an order gets no code, and a non-uuid row id does not raise');
 
 -- a non-admin: the door answers no code, and the view hands over no rows
