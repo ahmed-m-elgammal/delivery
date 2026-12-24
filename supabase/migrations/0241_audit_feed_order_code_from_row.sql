@@ -1,4 +1,4 @@
--- 0240: a row about an order carries the order's code, however it names the order.
+-- 0241: a row about an order carries the order's code, however it names the order.
 --
 -- 0219 and 0231 fill audit_feed.order_code from diff->>'order_id'. Two admin
 -- actions never write that key: admin_cancel_order (0199) and
@@ -48,7 +48,7 @@ create or replace view audit_feed with (security_invoker = true) as
     from settings_history h;
 
 comment on view audit_feed is
-  'The admin audit trail: audit_log plus settings_history in the page''s own shape (0146). order_code is the code of the order the row is about - from the order its detail names, or from the order row it is about (0240) - resolved by audit_order_code (0231), so no client re-implements it and no client calls order_code itself. Both tables stay admin-only through security_invoker.';
+  'The admin audit trail: audit_log plus settings_history in the page''s own shape (0146). order_code is the code of the order the row is about - from the order its detail names, or from the order row it is about (0241) - resolved by audit_order_code (0231), so no client re-implements it and no client calls order_code itself. Both tables stay admin-only through security_invoker.';
 
 grant select on audit_feed to authenticated;
 revoke all on audit_feed from anon;
