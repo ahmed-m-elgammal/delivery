@@ -129,5 +129,7 @@ select t_as_authenticated('f2400000-0000-4000-8000-000000000002');
 select t_assert(t_fails_240($q$select seed_branch_hours('f2402000-0000-4000-8000-00000000000b')$q$, '42501'),
   'a vendor owner calling it is refused');
 
+-- the helper was created by the owner, so only the owner can drop it
+reset role;
 drop function t_fails_240(text, text);
 rollback;
