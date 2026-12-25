@@ -1,0 +1,134 @@
+name: Library photos reconcile
+
+# Answers one question, read-only: does every picture the library promises
+# actually exist in the bucket, and does every object in the bucket belong to a
+# product? It lists the bucket once, reads every photo key the database holds,
+# and prints the difference. It writes nothing: no upload, no delete, no row
+# changed, no restore. The restore is a second run, after a person has read this
+# report.
+#
+# Why a workflow and not a local script: the bucket listing needs the Cloudflare
+# token and the keys need the production database, and neither belongs on a
+# laptop. The database side is one SELECT inside `begin read only`, the same way
+# production-migrate reads the ledger.
+#
+# Started by hand only. The artifact is the report, and the job is red when a
+# promised key has nothing behind it or an object belongs to nothing - so the
+# run cannot be mistaken for a pass.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Which project to read: production or test'
+        type: choice
+        options: [production, test]
+        default: production
+      confirm:
+        description: 'Type the target word again to confirm (production or test)'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-photos-reconcile
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TARGET: ${{ inputs.target }}
+      CONFIRM: ${{ inputs.confirm }}
+      R2_BUCKET: marketak-menu-photos
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: refuse an unconfirmed target, a mismatched one, and an empty one
+        env:
+          SUPABASE_PROJECT_REF: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          # production or test, nothing else: an empty target and an empty confirm
+          # compare equal, so the two words cannot be allowed to agree by accident
+          if [ "${TARGET}" != "production" ] && [ "${TARGET}" != "test" ]; then
+            echo '::error::nothing read: target must be production or test.'
+            exit 1
+          fi
+          if [ -z "${CONFIRM}" ] || [ "${CONFIRM}" != "${TARGET}" ]; then
+            echo "::error::nothing read: type ${TARGET} in the confirm box."
+            exit 1
+          fi
+          if [ -z "${SUPABASE_PROJECT_REF}" ] || [ -z "${SUPABASE_DB_PASSWORD}" ]; then
+            echo '::error::nothing read: the project ref and database password must both be set.'
+            exit 1
+          fi
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo '::error::nothing read: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must both be set.'
+            exit 1
+          fi
+          # a production run reads the production project or it does not run:
+          # reading the test library while the report says "production" would
+          # answer a question nobody asked
+          if [ "${TARGET}" = "production" ] && [ "${SUPABASE_PROJECT_REF}" != "${SUPABASE_PROD_PROJECT_REF}" ]; then
+            echo '::error::nothing read: this run says production but the project ref is not the production one.'
+            exit 1
+          fi
+          echo "target: ${TARGET}, project ${SUPABASE_PROJECT_REF}"
+
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: read every photo key the library holds
+        env:
+          SUPABASE_PROJECT_REF: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_HOST: ${{ inputs.target == 'production' && vars.SUPABASE_PROD_DB_HOST || '' }}
+        run: |
+          set -euo pipefail
+          CONN="$(source tools/supabase_conn.sh)"
+          # read only, one session: the transaction is opened read only first, so
+          # a query that tried to write would fail rather than run
+          psql "$CONN" -v ON_ERROR_STOP=1 \
+            -c "begin read only" \
+            -c "\copy (
+              select p.id::text as id,
+                     p.code,
+                     coalesce(p.photo_key, '') as photo_key,
+                     coalesce(s.code, '') as section_code,
+                     coalesce(s.name ->> 'en', '') as section_en,
+                     coalesce(s.name ->> 'ar', '') as section_ar,
+                     p.is_active,
+                     to_char(p.created_at, 'YYYY-MM') as created_month
+                from library_products p
+                left join library_product_sections m
+                       on m.product_id = p.id and m.is_primary
+                left join library_sections s on s.id = m.section_id
+               order by p.code
+            ) to '/tmp/library-keys.csv' with (format csv, header true)" \
+            -c "commit"
+
+      - name: list the bucket once and print the difference
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          node tools/reconcile_library_photos.mjs /tmp/library-keys.csv 2>&1 | tee /tmp/reconcile-report.txt
+
+      - name: keep the report and the keys it read
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: library-photos-reconcile-${{ inputs.target }}
+          path: |
+            /tmp/reconcile-report.txt
+            /tmp/library-keys.csv
+          retention-days: 30
