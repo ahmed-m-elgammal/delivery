@@ -59,7 +59,11 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    # 56,882 photos paced under Cloudflare's 1,200-per-five-minutes API window
+    # is about 4.3 hours, then the row import; 350 leaves room for the cleaning
+    # and for a pause or two on a 429. The run is resumable: a re-dispatch skips
+    # every photo already in the bucket.
+    timeout-minutes: 350
     # Only what every step needs. The database and bucket secrets are given to
     # the four steps that use them, so the cleaning - which reads a file and
     # writes two CSVs - never holds them.
