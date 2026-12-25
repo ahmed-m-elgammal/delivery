@@ -30,7 +30,7 @@ class SupabaseDeviceTokenRegistry implements DeviceTokenRegistry {
       params: {
         'p_fcm_token': token,
         'p_platform': platform,
-        if (locale != null) 'p_locale': locale,
+        'p_locale': ?locale,
       },
     );
     return true;
