@@ -143,10 +143,14 @@ select t_assert((select count(*) from library_browse(
     null, (select id from library_sections where code = 'cheese_329'))) = 32,
   'and the shelf it sat on is one shorter');
 
--- 6. the search is a prefix, and % is a letter --------------------------------
+-- 6. any word in a name finds it, and % is a letter --------------------------
+-- 0330 made the middle word a hit: the search reads the words table, not the
+-- start of the name
 
-select t_assert((select count(*) from library_browse('قديمة') where code like 'LIB-329%') = 0,
-  'a word in the middle of a name is not a prefix, so it finds nothing');
+select t_assert((select count(*) from library_browse('قديمة') where code = 'LIB-329901') = 1,
+  'a word in the middle of a name finds its product');
+select t_assert((select count(*) from library_browse('رومي') where code like 'LIB-329%') = 0,
+  'and a word that is in no name finds nothing');
 select t_assert((select count(*) from library_browse('%') where code like 'LIB-329%') = 0,
   'a % typed into the box is a letter and not a wildcard');
 select t_assert((select count(*) from library_browse('زبدة بلدي 100%') where code = 'LIB-329902') = 1,

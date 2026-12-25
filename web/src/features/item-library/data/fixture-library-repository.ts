@@ -148,11 +148,16 @@ export function createFixtureLibraryRepository(): LibraryRepository {
       // a shelf this build does not know answers with no products rather than
       // with the whole library
       const shelf = sectionId === null ? null : (sectionNameById.get(sectionId) ?? { ar: '', en: '' });
+      // the words of both names, the way the words table holds them (0330): a
+      // prefix of any word matches, and the start of the whole name is only one
+      // of those words
+      const wordsOf = (product: LibraryProduct) =>
+        foldMenuText(`${product.nameAr} ${product.nameEn}`).split(/\s+/).filter((word) => word !== '');
       const matched = products.filter((product) => {
         const onShelf = shelf === null || product.sectionAr === shelf.ar;
         if (!onShelf) return false;
         if (key === '') return true;
-        return product.sortKey.startsWith(key) || foldMenuText(product.nameEn).startsWith(key);
+        return wordsOf(product).some((word) => word.startsWith(key));
       });
       const after =
         cursor === null

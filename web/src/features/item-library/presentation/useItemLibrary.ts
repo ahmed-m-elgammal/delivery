@@ -124,6 +124,11 @@ export function useItemLibrary(): ItemLibraryState {
 
   const chooseSection = useCallback((id: string | null) => {
     setSectionId(id);
+    // A shelf picked while the box holds one or two letters shows that shelf,
+    // and the box keeps its letters with the hint under them: the letters are
+    // not a search yet, and a shelf whose answer never arrived would sit on
+    // "loading" for as long as the short word stayed in the box.
+    setSettled((current) => (current.trim() !== '' && !searchReady(current) ? '' : current));
     setStatus('loading');
   }, []);
 

@@ -95,6 +95,8 @@ is_linked_rider_of(uuid)|public|EXECUTE
 is_vendor_member(uuid)|public|EXECUTE
 item_photo_reserve_upload()|authenticated|EXECUTE
 item_shown(timestamp with time zone,boolean)|public|EXECUTE
+library_add_to_menu(uuid,text,bigint)|authenticated|EXECUTE
+library_add_to_menu(uuid,text,bigint)|service_role|EXECUTE
 library_browse(text,uuid,text,text,integer)|authenticated|EXECUTE
 library_browse(text,uuid,text,text,integer)|service_role|EXECUTE
 library_copy_source(text)|authenticated|EXECUTE

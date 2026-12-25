@@ -74,12 +74,17 @@ test('a search in Arabic finds the name whatever the spelling of the ta marbuta'
   assert.deepEqual(codes(written), ['LIB-000117', 'LIB-000118', 'LIB-000119', 'LIB-000120']);
 });
 
-test('a search in English finds the English name, and only from its start', async () => {
+test('a search finds any word in a name, not only its first', async () => {
   const pepsi = await library.page({ query: 'pepsi', sectionId: null, cursor: null });
   assert.deepEqual(pepsi.products.map((row) => row.code), ['LIB-000102']);
-  // a word in the middle of a name is not a prefix, and this build says so
+  // the word a shopkeeper reads in the middle of the name finds it
   const middle = await library.page({ query: 'romi', sectionId: null, cursor: null });
-  assert.deepEqual(middle.products, []);
+  assert.deepEqual(middle.products.map((row) => row.code), ['LIB-000117']);
+  const arabicMiddle = await library.page({ query: 'رومي', sectionId: null, cursor: null });
+  assert.deepEqual(arabicMiddle.products.map((row) => row.code), ['LIB-000117']);
+  // and it is still a prefix of a word: the middle of a word is a scan, so no
+  const inside = await library.page({ query: 'ومي', sectionId: null, cursor: null });
+  assert.deepEqual(inside.products, []);
 });
 
 test('a shelf narrows the list, and an unknown shelf answers with nothing', async () => {
