@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
