@@ -56,7 +56,11 @@ jobs:
           fi
           case "${BRANCH}" in
             wallet-cash-payments) ;;
-            *) echo "refusing: ${BRANCH} is not on the allowlist (wallet-cash-payments)"; exit 1 ;;
+            # One night only: the test build Ali is looking at needs 0341 (the
+            # offers table the deals rail reads) before it merges. Test project
+            # only, dump first, the same as every other run of this job.
+            feat/test-home-splash-2) ;;
+            *) echo "refusing: ${BRANCH} is not on the allowlist (wallet-cash-payments, feat/test-home-splash-2)"; exit 1 ;;
           esac
           if [ -z "${SUPABASE_PROJECT_REF}" ] || [ -z "${SUPABASE_DB_PASSWORD}" ]; then
             echo 'refusing: SUPABASE_PROJECT_REF and SUPABASE_DB_PASSWORD must both be set'
