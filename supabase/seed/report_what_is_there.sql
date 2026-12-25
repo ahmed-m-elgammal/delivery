@@ -1,0 +1,28 @@
+-- Read-only: what the test project already carries before anything else is
+-- seeded. Run by the seed demo menus workflow's `report` action; writes nothing.
+\echo '== the four real vendors'
+select v.slug,
+       v.status,
+       (v.name ->> 'en') as name_en,
+       (v.logo_key is not null) as has_logo,
+       (v.cover_key is not null) as has_cover,
+       count(i.id) filter (where i.deleted_at is null) as items,
+       count(i.id) filter (where i.deleted_at is null and i.image_key is not null) as items_with_photo,
+       count(i.id) filter (where i.deleted_at is null and i.created_at > now() - interval '2 days') as items_added_2d
+from vendors v
+left join items i on i.vendor_id = v.id
+where v.slug in ('rokna-cafe', 'pizza-corner', 'crepe-corner', 'teby')
+group by v.slug, v.name, v.logo_key, v.cover_key, v.status
+order by v.slug;
+
+\echo '== every vendor: menu size and recency'
+select v.slug,
+       v.status,
+       (v.logo_key is not null) as has_logo,
+       (v.cover_key is not null) as has_cover,
+       (select count(*) from categories c where c.vendor_id = v.id) as categories,
+       (select count(*) from items i where i.vendor_id = v.id and i.deleted_at is null) as items,
+       (select count(*) from items i where i.vendor_id = v.id and i.deleted_at is null and i.image_key is not null) as with_photo,
+       (select count(*) from items i where i.vendor_id = v.id and i.deleted_at is null and i.created_at > now() - interval '2 days') as added_2d
+from vendors v
+order by v.status, v.slug;

@@ -9,7 +9,7 @@ on:
       action:
         description: seed or remove
         type: choice
-        options: [seed, remove, walk, diag, db48, offers]
+        options: [seed, remove, walk, diag, db48, offers, report]
         default: seed
 
 permissions:
@@ -47,6 +47,17 @@ jobs:
           WALK_DEMO_PART: ${{ inputs.action == 'walk' && 'yes' || 'no' }}
           DIAG_ORDER: ${{ inputs.action == 'diag' && 'yes' || 'no' }}
         run: tools/seed_real_menu_test.sh
+      - name: report what the test project already carries (read only)
+        if: inputs.action == 'report'
+        run: |
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          CONN="$(source tools/supabase_conn.sh)"
+          psql "$CONN" -v ON_ERROR_STOP=1 --no-psqlrc -f supabase/seed/report_what_is_there.sql
+          if [ -n "$(psql "$CONN" -tAc "select to_regclass('public.vendor_offers')")" ]; then
+            psql "$CONN" -v ON_ERROR_STOP=1 --no-psqlrc -c "select count(*) filter (where status = 'approved' and ends_at > now()) as approved_live, count(*) as offers_total from vendor_offers"
+          else
+            echo 'vendor_offers does not exist yet (0341 not applied)'
+          fi
       - name: seed a few approved offers for the deals rail
         if: inputs.action == 'offers'
         run: |
