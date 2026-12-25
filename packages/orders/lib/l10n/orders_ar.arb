@@ -8,8 +8,8 @@
       }
     }
   },
-  "activeOrderTitle": "طلب #{orderId} · {status}",
-  "activeOrderMeta": "{vendors} · {items} · {payment}",
+  "activeOrderTitle": "طلب #{orderId} · {status}",
+  "activeOrderMeta": "{vendors} · {items} · {payment}",
   "track": "تتبع",
   "lastOrderTitle": "طلبك الأخير",
   "lastOrderMeta": "{vendor} · {items} · {total} {currency}",
@@ -70,7 +70,7 @@
   "@orderStatusDelivered": {
     "description": "Order status label"
   },
-  "paymentCashOnDelivery": "الدفع عند الاستلام",
+  "paymentCashOnDelivery": "الدفع عند الاستلام",
   "@paymentCashOnDelivery": {
     "description": "Payment method label"
   },
