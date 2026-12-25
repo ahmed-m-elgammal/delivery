@@ -61,6 +61,12 @@ void main() {
       expect(meta, contains('الدفع\u00A0عند\u00A0الاستلام'));
       // and the separator never ends the line: it is glued to what follows
       expect(meta, isNot(contains('· ')));
+
+      // the render Ali reads: the whole card at this width, in Arabic
+      await expectLater(
+        find.byType(OrdersBody),
+        matchesGoldenFile('goldens/active_order_ar_${size.width.toInt()}.png'),
+      );
     });
   }
 
