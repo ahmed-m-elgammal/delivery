@@ -208,6 +208,8 @@ select case when to_regclass('auth.users') is null then null
 
 \echo
 \echo '== shared photo keys: same product in another size, or different products'
+select (to_regclass('public.library_products') is not null) as has_library \gset
+\if :has_library
 -- One source photo is written onto every product code that shared it. This asks,
 -- per shared key, whether the products on it have the same base name once the
 -- size and the weight are taken out. Same base = the same product in another
@@ -271,6 +273,9 @@ select s.photo_key,
  group by s.photo_key
  order by s.photo_key
  limit 15;
+\else
+\echo 'skipped: this database has no library_products table'
+\endif
 
 \echo
 \echo '== audit complete'
