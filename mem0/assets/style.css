@@ -115,7 +115,7 @@ h1 { margin: 4px 0 6px; font-size: 26px; line-height: 1.15; letter-spacing: -.01
 @media (min-width: 700px) { .vp { height: 74vh; } }
 
 /* ---------- the walkthrough ---------- */
-.md { padding-top: 6px; padding-bottom: 30px; overflow-wrap: anywhere; }
+.md { padding-top: 6px; padding-bottom: 30px; overflow-wrap: anywhere; scroll-margin-top: 58px; }
 .md h2 {
   font-size: 19px; line-height: 1.3; margin: 34px 0 8px; padding-top: 16px;
   border-top: 1px solid var(--line); color: var(--ink); scroll-margin-top: 58px;
