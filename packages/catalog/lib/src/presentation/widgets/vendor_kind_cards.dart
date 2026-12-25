@@ -146,8 +146,11 @@ class VendorKindCard extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       border: selected ? AppColors.primary : AppColors.border,
+      // the badge carries its own transparent margin, so the card's own
+      // padding on that side stays tight: it is the difference between
+      // "All restaurants" fitting on one line at 360 and wrapping
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.xs,
         vertical: AppSpacing.sm,
       ),
       // the card carries the button role inside itself; the selected state
