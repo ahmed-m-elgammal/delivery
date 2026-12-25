@@ -1,6 +1,6 @@
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
-import 'package:catalog/src/presentation/widgets/category_tiles.dart';
+import 'package:catalog/src/presentation/widgets/vendor_kind_cards.dart';
 import 'package:core/core.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:orders/orders.dart';
@@ -54,14 +54,11 @@ void main() {
         ),
         tester.element(find.byType(Navigator)),
       );
-      // The standard demo has the two vendor groups. Decode their bundled
-      // variants at this view's DPR before capturing the row.
-      for (final category in [HomeCategory.restaurants, HomeCategory.market]) {
+      // The standard demo has the two vendor kinds. Decode their bundled
+      // badges at this view's DPR before capturing the row.
+      for (final code in ['restaurant', 'market']) {
         await precacheImage(
-          AssetImage(
-            'assets/categories/${category.name}.png',
-            package: 'shared_ui',
-          ),
+          AssetImage('assets/kinds/$code.png', package: 'shared_ui'),
           tester.element(find.byType(Navigator)),
         );
       }
@@ -71,25 +68,27 @@ void main() {
       await tester.pump();
     });
     await tester.pump();
-    final strip = find.byType(CategoryTiles);
+    final strip = find.byType(VendorKindCards);
     final bounds = tester.getRect(strip);
     final first = find
-        .descendant(of: strip, matching: find.byType(AppImage))
+        .descendant(of: strip, matching: find.byType(VendorKindBadge))
         .first;
     final image = tester.getRect(first);
     final rtl = locale.languageCode == 'ar';
-    final startGap = rtl
-        ? bounds.right - image.right
-        : image.left - bounds.left;
-    expect(startGap, closeTo(AppSpacing.sm + AppSpacing.xs, AppSpacing.xs));
+    // the badge holds the card's leading edge in either direction
+    final card = tester.getRect(
+      find.descendant(of: strip, matching: find.byType(AppCard)).first,
+    );
+    final leading = rtl ? image.right > card.center.dx : image.left < card.center.dx;
+    expect(leading, isTrue);
     expect(
       find.descendant(of: strip, matching: find.byType(AppCard)),
       findsNWidgets(2),
     );
     final l10n = CatalogLocalizations.of(tester.element(strip));
     for (final subtitle in [
-      l10n.categoryRestaurantsSubtitle,
-      l10n.categoryMarketSubtitle,
+      l10n.kindRestaurantsSubtitle,
+      l10n.kindMarketSubtitle,
     ]) {
       expect(
         find.descendant(of: strip, matching: find.text(subtitle)),

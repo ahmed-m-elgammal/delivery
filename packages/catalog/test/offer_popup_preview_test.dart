@@ -41,14 +41,11 @@ void main() {
         ),
         tester.element(find.byType(Navigator)),
       );
-      // The standard demo has the two vendor groups. Decode their bundled
-      // variants at this view's DPR before capturing the row.
-      for (final category in [HomeCategory.restaurants, HomeCategory.market]) {
+      // The standard demo has the two vendor kinds. Decode their bundled
+      // badges at this view's DPR before capturing the row.
+      for (final code in ['restaurant', 'market']) {
         await precacheImage(
-          AssetImage(
-            'assets/categories/${category.name}.png',
-            package: 'shared_ui',
-          ),
+          AssetImage('assets/kinds/$code.png', package: 'shared_ui'),
           tester.element(find.byType(Navigator)),
         );
       }
