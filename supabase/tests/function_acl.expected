@@ -147,6 +147,8 @@ release_promo_on_cancel()|public|EXECUTE
 remove_branch_closure(uuid)|authenticated|EXECUTE
 request_my_account_deletion()|authenticated|EXECUTE
 request_rider_role()|authenticated|EXECUTE
+request_section_removal(uuid)|authenticated|EXECUTE
+request_section_removal(uuid)|service_role|EXECUTE
 rider_card_json(uuid)|authenticated|EXECUTE
 rider_claim(uuid)|authenticated|EXECUTE
 rider_drop_order(uuid,text)|authenticated|EXECUTE

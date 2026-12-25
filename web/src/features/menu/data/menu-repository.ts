@@ -164,6 +164,9 @@ function categoryFailureFor(error: { code?: string; message?: string }): MenuErr
 function sectionRemovalFailureFor(error: { code?: string; message?: string }): SectionRemovalError {
   if (error.code === '42501') return new SectionRemovalError('notAllowed');
   if (error.code === 'P0002') return new SectionRemovalError('gone');
+  // two clicks racing the door: the second insert meets the one-pending-per-
+  // section index before the function's own check can answer
+  if (error.code === '23505') return new SectionRemovalError('alreadyPending');
   const message = error.message ?? '';
   const hasItems = /section_removal:has_items:(\d+)/.exec(message);
   if (hasItems) return new SectionRemovalError('hasItems', Number(hasItems[1]));

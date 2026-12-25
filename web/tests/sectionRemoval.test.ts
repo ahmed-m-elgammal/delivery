@@ -48,7 +48,7 @@ test('the queue words a removal as a removal', () => {
 });
 
 test('a removal whose section is already gone still reads, from the id inside the proposal', () => {
-  const edit = parseCatalogEdit({ ...removalRow, category_id: null as unknown as string, categories: null });
+  const edit = parseCatalogEdit({ ...removalRow, category_id: null, categories: null });
   assert.equal(edit.kind, 'removal');
   assert.equal(edit.catalog?.categoryId, 'cat-oils');
   assert.deepEqual(edit.name, { ar: 'زيوت', en: 'Oils' });

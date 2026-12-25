@@ -15,7 +15,11 @@
 --      after a successful removal of a different section;
 --   8. the request is a catalog proposal, not an item edit: it lands in
 --      category_edits and never in item_edits, where a row with no item would be
---      read as a new item.
+--      read as a new item;
+--   9. a section whose only item is archived can be removed, and that item is
+--      still archived afterwards - the one item row the database itself touches;
+--  10. the same proposal cannot be approved twice;
+--  11. a request for a section that is already gone is refused, not queued.
 --
 -- Rolls back. Ids use the fb336 prefix.
 
@@ -141,6 +145,47 @@ select t_assert((select count(*) from items
   'and the item that blocked it is untouched');
 select t_assert((select count(*) from categories where id = '00000336-2000-4000-8000-000000000004') = 1,
   'the section stays, because it is not empty any more');
+
+-- 10. the same proposal cannot be approved twice ------------------------------
+select t_assert(t_0336_err(format($q$select approve_category_edit(%L::uuid)$q$, (select id from t_0336_edit)))
+                like 'P0001:catalog edit is already approved%',
+  'approving the same removal twice is refused the second time');
+
+-- 9. a section whose only item is archived can be removed -------------------
+reset role;
+insert into categories (id, vendor_id, name, sort_order)
+values ('00000336-2000-4000-8000-000000000005', '00000336-1000-4000-8000-000000000001',
+        '{"ar":"فيه صنف مؤرشف","en":"Holds an archived item"}', 4);
+insert into items (id, vendor_id, category_id, name, is_available, sort_order, deleted_at)
+values ('00000336-3000-4000-8000-000000000001', '00000336-1000-4000-8000-000000000001',
+        '00000336-2000-4000-8000-000000000005',
+        '{"ar":"صنف اتشال","en":"An archived item"}', false, 3, now());
+select t_as_authenticated('00000336-0000-4000-8000-000000000001');
+create temp table t_0336_archived as select request_section_removal('00000336-2000-4000-8000-000000000005') as id;
+select t_assert((select count(*) from categories where id = '00000336-2000-4000-8000-000000000005') = 1,
+  'an archived item does not block the request: only a live one does');
+select t_as_authenticated('00000336-0000-4000-8000-000000000003');
+select t_assert(approve_category_edit((select id from t_0336_archived)) is null,
+  'and the approval removes that section');
+reset role;
+select t_assert((select count(*) from categories where id = '00000336-2000-4000-8000-000000000005') = 0,
+  'the section is gone');
+select t_assert((select count(*) from items
+                  where id = '00000336-3000-4000-8000-000000000001'
+                    and deleted_at is not null) = 1,
+  'the archived item is still there and still archived: nothing was deleted or restored');
+select t_assert((select category_id from items where id = '00000336-3000-4000-8000-000000000001') is null,
+  'and it lost the section reference, which is the one thing the database itself writes on an item row');
+
+-- 11. a request for a section that is already gone is refused ---------------
+select t_as_authenticated('00000336-0000-4000-8000-000000000001');
+select t_assert(t_0336_err($q$select request_section_removal('00000336-2000-4000-8000-000000000005')$q$)
+                like 'P0002:section_removal:not_found%',
+  'a request for a section that is already gone is refused, not queued');
+select t_assert((select count(*) from category_edits
+                  where status = 'pending'
+                    and vendor_id = '00000336-1000-4000-8000-000000000001') = 1,
+  'and nothing new was queued: the only pending proposal is the one an item blocked');
 
 -- 7. no item was touched by any path above ----------------------------------
 select t_assert((select count(*) from items

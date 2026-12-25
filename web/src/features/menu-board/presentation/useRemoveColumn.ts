@@ -78,6 +78,10 @@ export function useRemoveColumn({
         if (error instanceof SectionRemovalError) {
           setRemoveColumnProblem(error.code);
           setRemoveItemCount(error.itemCount);
+          // the section is gone already: the column on screen is stale, so the
+          // board is re-read rather than left showing a section that cannot be
+          // asked about again
+          if (error.code === 'gone') reload();
         } else {
           setRemoveColumnProblem('failed');
         }

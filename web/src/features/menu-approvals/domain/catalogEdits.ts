@@ -10,7 +10,8 @@ export type { CatalogRename } from './approvals.ts';
 /** One pending category_edits row, as PostgREST returns it. */
 export interface CatalogEditRow {
   id: string;
-  category_id: string;
+  /** Null on an approved removal: the section it named has been deleted (0336). */
+  category_id: string | null;
   proposed: unknown;
   submitted_at: string;
   vendors?: { name?: unknown } | { name?: unknown }[] | null;
@@ -63,7 +64,9 @@ export function parseCatalogEdit(row: CatalogEditRow): PendingEdit {
   return {
     id: row.id,
     kind: 'catalog',
-    catalog: { categoryId: row.category_id, from, to },
+    // a rename always has its section: the key is `on delete set null` and a
+    // rename row dies with the section it names, so null here is not reachable
+    catalog: { categoryId: row.category_id ?? '', from, to },
     changes: [],
     renameTo: null,
     moveToCategory: null,

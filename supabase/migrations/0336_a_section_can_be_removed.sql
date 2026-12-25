@@ -36,6 +36,12 @@
 -- nothing about it becomes visible, orderable or deleted. A vendor who wants the
 -- section gone moves its items out or removes them, then asks again.
 --
+-- The count and the delete are one step, not two. The approval takes the section
+-- row FOR UPDATE before it counts, and an item insert or a move into the section
+-- takes FOR KEY SHARE on that row, so a live item cannot land in the window
+-- between the count and the delete: the writer either waits and is seen by the
+-- count, or fails on the key that has just gone.
+--
 -- A section that is not this vendor's is refused (42501), and a request that is
 -- already waiting for the same section is refused rather than queued twice.
 --
@@ -140,11 +146,28 @@ begin
   -- item can be moved into it in between, and an approval whose title says
   -- "remove a section" must never take items with it.
   if v_edit.proposed -> 'remove' = 'true'::jsonb then
-    v_remove := coalesce(
-      (v_edit.proposed ->> 'category_id')::uuid,
-      v_edit.category_id);
+    -- The id comes out of a jsonb a vendor can write through PostgREST, so it is
+    -- checked as a uuid before it is cast: a hand-made row with any other shape
+    -- would otherwise reach an admin as 22P02 instead of a refusal. A row with
+    -- no usable id falls back to the key the queue wrote.
+    if coalesce(v_edit.proposed ->> 'category_id', '')
+         ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+      v_remove := (v_edit.proposed ->> 'category_id')::uuid;
+    else
+      v_remove := v_edit.category_id;
+    end if;
+    if v_remove is null then
+      raise exception 'section_removal:not_found' using errcode = 'P0002';
+    end if;
+    -- FOR UPDATE, and not only the count: a concurrent insert or move into the
+    -- section takes FOR KEY SHARE on this row, which conflicts with this lock,
+    -- so it either waits and is then seen by the count below or fails on the
+    -- vanished key. Without it the count and the delete are two statements with
+    -- a window between them, and an item committed into that window would land
+    -- uncategorized instead of refusing the approval.
     select * into v_section from categories
-      where id = v_remove and vendor_id = v_edit.vendor_id;
+      where id = v_remove and vendor_id = v_edit.vendor_id
+      for update;
     if v_section.id is null then
       raise exception 'section_removal:not_found' using errcode = 'P0002';
     end if;
