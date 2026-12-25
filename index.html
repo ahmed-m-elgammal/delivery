@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mem0 · Marketak, drawn as a living map</title>
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <p class="brand">mem0</p>
+  <h1>A living map of Marketak</h1>
+  <p class="sub">Marketak, drawn as a living map. One page per slice of the app: the diagram, and the numbered walkthrough of every step, the call it makes and the rule that decides it. Both live beside the slice in the repository, and both are meant to be edited.</p>
+</div></header>
+<main class="wrap">
+  <p class="kicker">3 slices</p>
+  <div class="cards">
+  <a class="card" href="customer.html">
+    <span class="card-n">01</span>
+    <span class="card-body">
+      <span class="card-t">The customer&#x27;s side</span>
+      <span class="card-s">Sign in, browse, cart, checkout, and the order to the door: the whole path the app walks, and every place it stops short.</span>
+      <span class="card-m">74 steps &middot; 11 sections &middot; drawn 1760 &times; 6850</span>
+    </span>
+    <span class="card-go" aria-hidden="true">&rsaquo;</span>
+  </a>
+  <a class="card" href="vendor-admin.html">
+    <span class="card-n">02</span>
+    <span class="card-body">
+      <span class="card-t">The vendor and the admin</span>
+      <span class="card-s">The shop&#x27;s dashboard and the console behind it: a shop coming alive, the menu queue, the order at the shop, and every way it ends.</span>
+      <span class="card-m">44 steps &middot; 9 sections &middot; drawn 1660 &times; 5255</span>
+    </span>
+    <span class="card-go" aria-hidden="true">&rsaquo;</span>
+  </a>
+  <a class="card" href="rider-platform.html">
+    <span class="card-n">03</span>
+    <span class="card-body">
+      <span class="card-t">The rider, and the platform under it</span>
+      <span class="card-s">Identity, the shift, the open pool, the claim, the door, and the money that runs through every step.</span>
+      <span class="card-m">43 steps &middot; 9 sections &middot; drawn 1036 &times; 3279</span>
+    </span>
+    <span class="card-go" aria-hidden="true">&rsaquo;</span>
+  </a>
+  </div>
+  <div class="note">
+    <p><strong>How this stays alive.</strong> Each slice ships its drawing as an editable Excalidraw
+    scene and its walkthrough as text, every step carrying its <code>path:line</code>. The drawing
+    can be opened, moved and exported again; the walkthrough is what a person reads. Adding a step
+    is an edit in those two files and a rebuild; adding a slice is dropping a folder into
+    <code>mem0/slices/</code>.</p>
+    <p><a href="https://github.com/ahmed-m-elgammal/delivery/blob/main/mem0/README.md">README: how to add a step, or a slice</a></p>
+  </div>
+</main>
+<footer class="wrap foot">
+  <p>Built from the repository at <a href="https://github.com/ahmed-m-elgammal/delivery">ahmed-m-elgammal/delivery</a>. Each page is one slice:
+  its drawing, and the walkthrough that numbers it.</p>
+</footer>
+</body>
+</html>
