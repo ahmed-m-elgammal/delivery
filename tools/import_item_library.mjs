@@ -525,6 +525,12 @@ if (sample > 0) {
 // ---------------------------------------------------------------------------
 function connection() {
   if (process.env.SUPABASE_DB_URL) return process.env.SUPABASE_DB_URL
+  // supabase_conn.sh exports PGPASSWORD into its own shell, and that shell ends
+  // when the call returns; the psql calls below run in this process, so the
+  // password has to be here too. Without this, run 51700935800 uploaded all
+  // 56,582 photos and then could not write a single row: psql prompted, nothing
+  // answered, "password authentication failed for user postgres".
+  if (process.env.SUPABASE_DB_PASSWORD) process.env.PGPASSWORD = process.env.SUPABASE_DB_PASSWORD
   return execFileSync('bash', ['-lc', 'source tools/supabase_conn.sh'], {
     cwd: REPO, encoding: 'utf8', env: process.env,
   }).trim()
