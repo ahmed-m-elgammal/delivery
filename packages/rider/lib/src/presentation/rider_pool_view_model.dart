@@ -77,7 +77,11 @@ class RiderPoolViewModel extends ChangeNotifier {
     // would tell a rider on a bad connection that another rider beat him to an
     // order nobody took, so the question stays open and the screen shows the
     // failure instead.
-    if (_status != RiderPoolStatus.ready) {
+    // A failed refresh keeps the last snapshot and sets stale instead of
+    // changing the status, so both have to be checked: comparing against a list
+    // that could not be re-read is how a rider on a dropped connection gets told
+    // another rider took an order nobody took.
+    if (_status != RiderPoolStatus.ready || _stale) {
       notifyListeners();
       return;
     }

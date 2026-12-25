@@ -15,6 +15,7 @@ const TAB_BASE = 'admin-notifications';
 /** The same limits send_announcement enforces (0340). */
 const TITLE_MAX = 120;
 const BODY_MAX = 500;
+const IMAGE_MAX = 500;
 
 /**
  * The composer. Two tabs: writing one, and everything already written.
@@ -83,6 +84,7 @@ export function NotificationsView({
           <TextField label={t('adminNotifications.bodyEn')} maxLength={BODY_MAX} value={draft.bodyEn} onChange={(e) => set('bodyEn')(e.target.value)} />
           <TextField
             label={t('adminNotifications.image')}
+            maxLength={IMAGE_MAX}
             value={draft.imageUrl}
             onChange={(e) => set('imageUrl')(e.target.value)}
             inputMode="url"

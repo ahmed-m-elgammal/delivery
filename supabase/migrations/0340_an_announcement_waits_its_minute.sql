@@ -211,8 +211,11 @@ begin
      set state = 'skipped', note = 'canceled', finished_at = now()
    where id = v_row.dispatch_id and state = 'pending';
 
+  -- the diff names the moment it was due: that is what the cancellation took
+  -- away, and the row itself carries who called it back and when
   insert into audit_log (actor_id, action, table_name, row_id, diff)
-  values (v_uid, 'announcement_cancel', 'announcements', p_id::text, '{}'::jsonb);
+  values (v_uid, 'announcement_cancel', 'announcements', p_id::text,
+          jsonb_build_object('scheduled_for', v_row.scheduled_for));
 
   return jsonb_build_object('canceled', true, 'announcement_id', p_id);
 end $$;
