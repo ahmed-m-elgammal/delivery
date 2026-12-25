@@ -27,7 +27,8 @@ export const arNotifications = {
   'adminNotifications.refusedNoDevices':
     'مفيش تليفون مسجل، فمفيش حاجة اتبعتت. المحاولة متسجلة.',
   'adminNotifications.sentEmpty': 'لسه مفيش حاجة اتبعتت.',
-  'adminNotifications.sentLine': '{phones}، {sentPhones} وصلهم، {deadPhones}',
+  'adminNotifications.noSchedule': 'من غير ميعاد',
+  'adminNotifications.sentLine': '{at} · {phones}، {sentPhones} وصلهم، {deadPhones}',
   'adminNotifications.stateCanceled': 'اتلغى قبل ما يطلع',
   'adminNotifications.state.pending': 'مستني يطلع',
   'adminNotifications.state.sent': 'اتبعث',

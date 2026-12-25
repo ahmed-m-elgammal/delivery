@@ -6,6 +6,7 @@ import { Tabs } from '@/components/ui/Tabs';
 import { TextField } from '@/components/ui/TextField';
 import { countNoun } from '@/features/admin-ops/domain/counts-copy';
 import { useI18n } from '@/i18n';
+import { formatStamp } from '@/lib/format.ts';
 import { emptyDraft, type AnnouncementDraft } from '../../domain/announcement.ts';
 import type { AnnouncementsState } from '../useAnnouncements.ts';
 import { SentList } from './SentList.tsx';
@@ -120,7 +121,7 @@ export function NotificationsView({
           {written ? (
             <p role="status">
               {t('adminNotifications.written', {
-                at: state.outcome?.scheduledFor ?? '',
+                at: formatStamp(state.outcome?.scheduledFor, locale) ?? t('adminNotifications.noSchedule'),
                 phones: phones(state.outcome?.reach ?? 0),
               })}
             </p>

@@ -27,7 +27,8 @@ export const enNotifications = {
   'adminNotifications.refusedNoDevices':
     'No phone is registered, so nothing was sent. The attempt is on the record.',
   'adminNotifications.sentEmpty': 'Nothing sent yet.',
-  'adminNotifications.sentLine': '{phones}, {sentPhones} took it, {deadPhones}',
+  'adminNotifications.noSchedule': 'not scheduled',
+  'adminNotifications.sentLine': '{at} · {phones}, {sentPhones} took it, {deadPhones}',
   'adminNotifications.stateCanceled': 'Called back before it went',
   'adminNotifications.state.pending': 'Waiting to go',
   'adminNotifications.state.sent': 'Sent',
