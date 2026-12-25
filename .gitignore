@@ -38,3 +38,8 @@ __pycache__/
 
 # the local SQL test engine (tools/run_db_tests.sh installs it on first run)
 tools/.db_local/
+
+# the import's own record of what it has already uploaded, written beside the
+# script by a local run: the real run keeps it in /tmp, and a committed one is
+# five test photos pretending to be a library
+tools/.item_library_manifest.json

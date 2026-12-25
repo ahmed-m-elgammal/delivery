@@ -192,6 +192,59 @@ const CF_API = (process.env.CLOUDFLARE_API_BASE || 'https://api.cloudflare.com/c
 const CONCURRENCY = Number(process.env.LIBRARY_UPLOAD_CONCURRENCY || 12)
 const RETRIES = [0, 1000, 3000]
 
+// Cloudflare's API answers 429 once one user has made 1,200 requests in five
+// minutes, and a 56,882-photo run reaches that in seventy seconds at full
+// speed: the sample never could, the full run always does (run 51699602323
+// died there after about 1,200 uploads). So the door paces itself under the
+// window instead of discovering it - a token bucket of UPLOADS_PER_WINDOW per
+// WINDOW_MS - and when a 429 arrives anyway it waits the window out, for as
+// long as Cloudflare says or a growing minute when it does not, then carries
+// on. A rate limit is a wait, not a failure; a 404 still is a failure.
+const WINDOW_MS = Number(process.env.LIBRARY_UPLOAD_WINDOW_MS || 5 * 60 * 1000)
+const UPLOADS_PER_WINDOW = Number(process.env.LIBRARY_UPLOADS_PER_WINDOW || 1100)
+const RATE_LIMIT_ATTEMPTS = Number(process.env.LIBRARY_RATE_LIMIT_ATTEMPTS || 40)
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+const windowStamps = []
+let pausedUntil = 0
+let pauses = 0
+let lastPauseAt = 0
+
+/** Holds the pool under the window: never more than UPLOADS_PER_WINDOW a WINDOW_MS. */
+async function pace() {
+  for (;;) {
+    const now = Date.now()
+    if (now < pausedUntil) {
+      await sleep(pausedUntil - now)
+      continue
+    }
+    while (windowStamps.length > 0 && now - windowStamps[0] >= WINDOW_MS) windowStamps.shift()
+    if (windowStamps.length < UPLOADS_PER_WINDOW) {
+      windowStamps.push(now)
+      return
+    }
+    await sleep(windowStamps[0] + WINDOW_MS - now + 100)
+  }
+}
+
+/**
+ * The pause a 429 asks for: Cloudflare's Retry-After when it names one, else a
+ * minute that doubles while the limit keeps answering, capped so a bad day
+ * cannot park the run for hours.
+ */
+function noteRateLimit(response) {
+  if (Date.now() - lastPauseAt > WINDOW_MS) pauses = 0
+  pauses += 1
+  lastPauseAt = Date.now()
+  const named = Number(response.headers.get('retry-after'))
+  const wait = Number.isFinite(named) && named > 0
+    ? Math.min(named * 1000, 30 * 60 * 1000)
+    : Math.min(60_000 * 2 ** (pauses - 1), 15 * 60 * 1000)
+  pausedUntil = Math.max(pausedUntil, lastPauseAt + wait)
+  return wait
+}
+
 function cfDoor() {
   const token = process.env.CLOUDFLARE_API_TOKEN
   const account = process.env.CLOUDFLARE_ACCOUNT_ID
@@ -209,6 +262,12 @@ function cfDoor() {
         const text = (await res.text()).slice(0, 300)
         const error = new Error(`cloudflare api PUT ${key} answered ${res.status}: ${text}`)
         error.status = res.status
+        // 429 is the window, and 503 with a Retry-After is the same answer in
+        // a different coat: both are waited out, not failed on
+        if (res.status === 429 || (res.status === 503 && res.headers.get('retry-after'))) {
+          error.rateLimited = true
+          error.waitMs = noteRateLimit(res)
+        }
         throw error
       }
     },
@@ -272,27 +331,44 @@ function door() {
     if (!chosenDoor) {
       throw new Error('no upload door is configured: set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, or R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY')
     }
-    console.log(`uploads go through the ${chosenDoor.name} door, ${CONCURRENCY} at a time`)
+    console.log(`uploads go through the ${chosenDoor.name} door, ${CONCURRENCY} at a time, paced at ${UPLOADS_PER_WINDOW} per ${Math.round(WINDOW_MS / 60000)} minutes`)
   }
   return chosenDoor
 }
 
 // three attempts, a short backoff: one transient 500 at minute eighty of a
-// 57,000-upload run must not end the run, and a PUT is idempotent
+// 57,000-upload run must not end the run, and a PUT is idempotent. A rate
+// limit is the exception: it gets RATE_LIMIT_ATTEMPTS, each one after the
+// pause the 429 asked for, because a five-minute window is not a hiccup.
 async function withRetry(what, fn) {
-  for (let attempt = 0; attempt < RETRIES.length; attempt += 1) {
-    if (RETRIES[attempt]) await new Promise((r) => setTimeout(r, RETRIES[attempt]))
+  for (let attempt = 0; ; attempt += 1) {
+    if (attempt < RETRIES.length && RETRIES[attempt]) await sleep(RETRIES[attempt])
     try {
       return await fn()
     } catch (e) {
       // a 404 is an answer, not a hiccup: retrying it only wastes the backoff
-      if (e.status === 404 || attempt === RETRIES.length - 1) throw e
+      if (e.status === 404) throw e
+      const next = attempt + 1
+      if (e.rateLimited && next < RATE_LIMIT_ATTEMPTS) {
+        const wait = Math.max(0, pausedUntil - Date.now())
+        console.error(`${what}: ${e.message}, waiting ${Math.round(wait / 1000)}s out the window`)
+        if (wait > 0) await sleep(wait)
+        continue
+      }
+      if (next >= RETRIES.length) throw e
       console.error(`${what}: ${e.message}, trying again`)
     }
   }
 }
 
-const uploadOne = (key, bytes) => withRetry(`photo ${key}`, () => door().put(key, bytes, 'image/webp'))
+// the gate is inside the attempt, not before the retry loop: a 429 pauses the
+// pool (pausedUntil), and a retry that skipped the gate would go straight back
+// at Cloudflare and burn all forty attempts in the seconds the window lasts
+const uploadOne = (key, bytes) =>
+  withRetry(`photo ${key}`, async () => {
+    await pace()
+    return door().put(key, bytes, 'image/webp')
+  })
 const fetchOne = (key) => withRetry(`manifest ${key}`, () => door().get(key))
 
 const MANIFEST_KEY = 'library/manifest.json'
