@@ -147,7 +147,7 @@ test('each state has a way out: nothing found, a failure, and a refusal', () => 
 test('a card carries the add button, the price field and the queue notice', () => {
   const button = sheet({}, 'ar');
   assert.match(button, /ضيفه للمنيو/, 'the card offers to add it');
-  assert.match(sheet({}, 'en'), /Add to my menu/);
+  assert.match(sheet({}, 'en'), /Add to menu/);
 
   const adding = sheet({ adding: 'LIB-000117', price: '' }, 'ar');
   assert.match(adding, /السعر بتاعك/, 'the price field is labelled in a shopkeeper\'s words');

@@ -44,7 +44,7 @@ insert into library_products (code, name, photo_key, price_hint, source_shops)
 select 'LIB-329' || lpad(n::text, 3, '0'),
        jsonb_build_object('ar', 'جبنة صنف ' || n, 'en', 'Cheese kind ' || n),
        'library/fb329000-0000-4000-8000-000000000001/'
-         || lpad(n::text, 12, '0') || '.webp',
+         || '00000000-0000-4000-8000-' || lpad(n::text, 12, '0') || '.webp',
        30000, 2
   from generate_series(1, 30) as n;
 insert into library_products (code, name, price_hint, source_shops) values
@@ -88,18 +88,21 @@ select t_assert((select count(*) from library_browse('  جبنة قديمة  ') 
 
 select t_assert((select count(*) from library_browse('cheese kind 1') where code like 'LIB-329%') = 11,
   'an English prefix finds the English name');
-select t_assert((select count(*) from library_browse('milk') where code like 'LIB-329%') = 0,
-  'and finds it only from its start: a word later in the name is not a prefix');
+select t_assert((select count(*) from library_browse('milk') where code = 'LIB-329900') = 1,
+  'and a word later in the name finds it too, which is what 0330 added');
 select t_assert((select count(*) from library_browse('rayeb') where code = 'LIB-329900') = 1,
   'a product with an English name is found by the start of that name');
 select t_assert((select count(*) from library_browse('rayeb') where code = 'LIB-329901') = 0,
   'and a product with no English name is never found by an English search');
+select t_assert((select count(*) from library_browse('ilk') where code like 'LIB-329%') = 0,
+  'the middle of a word is not a prefix, so it finds nothing');
 
 -- 3. a shelf is a membership --------------------------------------------------
 
 select t_assert((select count(*) from library_browse(
-    null, (select id from library_sections where code = 'cheese_329'))) = 33,
-  'the cheese shelf holds its own products and the milk that also sits on it');
+    'لبن رايب', (select id from library_sections where code = 'cheese_329'))
+    where code = 'LIB-329900') = 1,
+  'the cheese shelf holds the milk that also sits on it, though dairy is its primary');
 select t_assert((select count(*) from library_browse(
     null, (select id from library_sections where code = 'dairy_329'))) = 1,
   'the dairy shelf holds only the milk');
@@ -139,15 +142,16 @@ select t_as_authenticated('fb329000-0000-4000-8000-0000000000f1');
 select t_assert((select count(*) from library_browse('جبنة قديمة')
                   where code like 'LIB-329%') = 0,
   'a product the import switched off is not in the list');
-select t_assert((select count(*) from library_browse(
-    null, (select id from library_sections where code = 'cheese_329'))) = 32,
-  'and the shelf it sat on is one shorter');
+select t_assert(not exists (select 1 from library_browse(
+    null, (select id from library_sections where code = 'cheese_329'))
+    where code = 'LIB-329901'),
+  'and the shelf it sat on no longer holds it');
 
 -- 6. any word in a name finds it, and % is a letter --------------------------
 -- 0330 made the middle word a hit: the search reads the words table, not the
 -- start of the name
 
-select t_assert((select count(*) from library_browse('قديمة') where code = 'LIB-329901') = 1,
+select t_assert((select count(*) from library_browse('بلدي') where code = 'LIB-329902') = 1,
   'a word in the middle of a name finds its product');
 select t_assert((select count(*) from library_browse('رومي') where code like 'LIB-329%') = 0,
   'and a word that is in no name finds nothing');

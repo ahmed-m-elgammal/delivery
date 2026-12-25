@@ -91,8 +91,11 @@ create or replace function library_browse(
 language plpgsql stable security invoker set search_path = public, pg_temp as $$
 declare
   v_key text := btrim(menu_search_key(p_query));
-  -- a % or an _ in the box is a letter, not a wildcard
-  v_like text := replace(replace(replace(v_key, '\', '\\'), '%', '\%'), '_', '\_') || '%';
+  -- the words the shopkeeper typed, folded. Every one of them has to find a
+  -- word of the product: "جبنة قديمة" is two words and both are in the name,
+  -- so the answer is a product that carries both, never a product that carries
+  -- either.
+  v_words text[] := array(select w from unnest(string_to_array(v_key, ' ')) w where w <> '');
   v_limit int := least(greatest(coalesce(p_limit, 24), 1), 24);
 begin
   if not is_library_reader() then
@@ -109,10 +112,15 @@ begin
           or exists (select 1 from library_product_sections f
                       where f.product_id = p.id and f.section_id = p_section))
      -- any word in either name, from the start of that word: a range in
-     -- library_product_words_word, never a read of the products
+     -- library_product_words_word per word typed, never a read of the products
      and (v_key = ''
-          or p.id in (select w.product_id from library_product_words w
-                       where w.word like v_like))
+          or p.id in (
+               select w.product_id
+                 from library_product_words w
+                 join unnest(v_words) as q (word)
+                   on w.word like replace(replace(replace(q.word, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+                group by w.product_id
+               having count(distinct q.word) = cardinality(v_words)))
      and (p_after_key is null or p_after_code is null
           or (p.search_key, p.code) > (p_after_key, p_after_code))
    order by p.search_key, p.code

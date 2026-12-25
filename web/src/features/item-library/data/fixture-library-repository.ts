@@ -159,11 +159,15 @@ export function createFixtureLibraryRepository(): LibraryRepository {
       // of those words
       const wordsOf = (product: LibraryProduct) =>
         foldMenuText(`${product.nameAr} ${product.nameEn}`).split(/\s+/).filter((word) => word !== '');
+      // every word typed has to find a word of the product: two words are two
+      // words, and a product that carries only one of them is not the answer
+      const typed = key.split(/\s+/).filter((word) => word !== '');
       const matched = products.filter((product) => {
         const onShelf = shelf === null || product.sectionAr === shelf.ar;
         if (!onShelf) return false;
-        if (key === '') return true;
-        return wordsOf(product).some((word) => word.startsWith(key));
+        if (typed.length === 0) return true;
+        const words = wordsOf(product);
+        return typed.every((word) => words.some((candidate) => candidate.startsWith(word)));
       });
       const after =
         cursor === null
