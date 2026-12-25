@@ -44,3 +44,17 @@ Nothing else moves. Row heights, arrow routes and the page height are recomputed
   The top block of the diagram is that table, drawn as a chain.
 - Numbers are the walkthrough's numbers. If they drift, the picture and the explanation disagree,
   which is the one failure this format is meant to prevent.
+
+## Where the drawing comes from now
+
+The drawing on the site is **`vendor-admin.svg`**, rendered from **`vendor-admin.excalidraw`**
+(Excalidraw → Export image → SVG). The scene is the source of truth: open it at excalidraw.com, move
+a box, export the SVG again over `vendor-admin.svg`, and the next build publishes it.
+
+The files above still do their job. `content_vendor_admin.py` + `diagram_lib.py` + `build.py` still
+run (`python3 build.py`) and still produce `vendor_admin-flow.svg` and its PNG: the older engine's
+layout of the same panels, no longer on the site. The walkthrough, `walkthrough.md`, is kept by hand,
+and it is where the calls and the `path:line` citations live.
+
+So a new step is three edits: a node in `content_vendor_admin.py` (the engine's picture), a box in
+`vendor-admin.excalidraw` (the picture on the site), and a numbered entry in `walkthrough.md`.

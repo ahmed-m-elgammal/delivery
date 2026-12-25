@@ -3,8 +3,12 @@
   "order": 3,
   "title": "The rider, and the platform under it",
   "subtitle": "Identity, the shift, the open pool, the claim, the door, and the money that runs through every step.",
-  "build": ["node", "render-map.mjs"],
-  "drawing": "map-rider-platform.svg",
+  "build": [
+    "node",
+    "render-map.mjs"
+  ],
+  "drawing": "rider-platform.svg",
   "walkthrough": "walkthrough.md",
-  "steps": 43
+  "steps": 43,
+  "scene": "rider-platform.excalidraw"
 }

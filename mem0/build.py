@@ -314,6 +314,7 @@ def render_slice(s):
     <button type="button" data-act="fit" class="fit">Fit width</button>
     <span class="hint">drag to move &middot; pinch to zoom</span>
   </div>
+%s
 </div>
 
 <main class="wrap md" id="text">
@@ -325,9 +326,20 @@ def render_slice(s):
 </footer>
 <script src="assets/viewer.js" defer></script>""" % (
         html.escape(s["title"]), html.escape(s.get("subtitle", "")), meta, int(w), int(h),
-        s["id"], chips, int(w), int(h), int(w), int(h), svg, body_html, html.escape(s["walkthrough"]),
+        s["id"], chips, int(w), int(h), int(w), int(h), svg, scene_line(s), body_html,
+        html.escape(s["walkthrough"]),
         s["id"], README)
     return page("%s · mem0" % s["title"], body)
+
+
+def scene_line(s):
+    """The drawing's editable source, offered as a download beside it."""
+    scene = s.get("scene")
+    if not scene:
+        return ""
+    return ('  <p class="scene">Editable source: <a href="%s" download>%s</a> &middot; open it at '
+            '<a href="https://excalidraw.com" rel="noopener">excalidraw.com</a> and move things '
+            'yourself. The walkthrough below is the same map in words.</p>' % (scene, scene))
 
 
 def short(t, n=34):
@@ -360,6 +372,9 @@ def main():
         with open(os.path.join(SITE, s["id"] + ".html"), "w", encoding="utf-8") as fh:
             fh.write(render_slice(s))
         shutil.copy2(os.path.join(s["dir"], s["drawing"]), os.path.join(SITE, s["id"] + ".svg"))
+        if s.get("scene"):
+            shutil.copy2(os.path.join(s["dir"], s["scene"]),
+                         os.path.join(SITE, s["id"] + ".excalidraw"))
         print("page  %-16s %s.html" % (s["id"], s["id"]))
     with open(os.path.join(SITE, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(render_index(slices))

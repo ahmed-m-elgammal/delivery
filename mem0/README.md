@@ -20,15 +20,23 @@ mem0/
   assets/style.css           the site's one stylesheet
   assets/viewer.js           drag to pan, pinch to zoom (no dependencies)
   slices/
-    customer/                slice.json, journey_data.py, gen.py, walkthrough.md, the SVG
-    vendor-admin/            slice.json, content_vendor_admin.py, diagram_lib.py, build.py, walkthrough.md
-    rider-platform/          slice.json, map-rider-platform.json, render-map.mjs, walkthrough.md
+    customer/                slice.json, customer.svg + customer.excalidraw, journey_data.py, gen.py, walkthrough.md
+    vendor-admin/            slice.json, vendor-admin.svg + vendor-admin.excalidraw, content_vendor_admin.py, diagram_lib.py, build.py, walkthrough.md
+    rider-platform/          slice.json, rider-platform.svg + rider-platform.excalidraw, map-rider-platform.json, render-map.mjs, walkthrough.md
   site/                      generated. Not committed. Pages deploys what the workflow builds.
 ```
 
 Each slice keeps its own engine on purpose: the three drawings are laid out differently, and one
 engine for all three would have been a worse picture for each. What they share is the contract
 below, not the code.
+
+**Where a drawing comes from.** Each slice has two drawing files: `<slice>.excalidraw`, the editable
+scene, and `<slice>.svg`, its render (Excalidraw → Export image → SVG). The scene is the source of
+truth for the picture; edit it, export over the SVG, rebuild. The walkthrough stays text, and it is
+where every rule and `path:line` citation lives. Each slice's own README says which file is which.
+The older generators still live in the slice folders and still run; they keep the walkthrough in
+step with the data, and they still produce their own engine drawings, which the site no longer
+shows.
 
 ## Build it
 
@@ -68,13 +76,15 @@ the migration. The drawing follows the row; the walkthrough is the part a person
          "title": "The money, end to end",
          "subtitle": "One line under the title on the page and on the index.",
          "build": ["python3", "gen.py"],
-         "drawing": "money-flow.svg",
+         "drawing": "money.svg",
+         "scene": "money.excalidraw",
          "walkthrough": "walkthrough.md",
          "steps": 31
        }
 
-   `build` is optional (a slice whose drawing is already committed can leave it out); it runs in
-   the slice's own folder. `drawing` is the SVG that build writes.
+   `build` is optional (a slice whose walkthrough and drawing are already committed can leave it
+   out); it runs in the slice's own folder. `drawing` is the SVG the page shows, and `scene` is the
+   `.excalidraw` it was rendered from, offered as a download on the page.
 3. Run `python3 mem0/build.py`. The slice gets a page, a card on the index, and its drawing is
    inlined so it can be zoomed. Nothing else is edited: `build.py` discovers slices by looking for
    `slice.json`.
@@ -85,7 +95,8 @@ the migration. The drawing follows the row; the walkthrough is the part a person
 - `<slice>.html` is one slice: the drawing inline (drag to pan, pinch or wheel to zoom, double-tap to
   jump in, `Fit width` to reset), a sticky section bar that jumps into the walkthrough, and the
   walkthrough as text underneath.
-- `<slice>.svg` is the drawing on its own, for anyone who wants the file.
+- `<slice>.svg` is the drawing on its own, and `<slice>.excalidraw` is its editable source, offered
+  on the page as a download so it can be opened at excalidraw.com.
 
 The drawings are very tall and narrow (the customer's is 990 × 12,174), which is why they are inline
 SVG on a page with its own pan and zoom rather than an image in a document.
