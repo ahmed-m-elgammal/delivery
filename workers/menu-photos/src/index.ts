@@ -34,6 +34,7 @@ import {
   readBranding,
   uploadBranding,
 } from './branding.ts';
+import { libraryKeyOnMenuPath } from './config.ts';
 import { corsHeaders, fail, type Ctx, type Env } from './http.ts';
 import { deleteItemPhoto, uploadItemPhoto, uploadThumb } from './item-photos.ts';
 import { read, readPublic, upload } from './photos.ts';
@@ -76,7 +77,14 @@ export default {
     // stored object menus/<vendor>/<file>, and only a key the gateway itself
     // would have written is served (photos.ts)
     if (request.method === 'GET' && path.startsWith('/menu/')) {
-      return readPublic(env, request, `menus/${decodeURIComponent(path.slice('/menu/'.length))}`, ctx);
+      const rest = decodeURIComponent(path.slice('/menu/'.length));
+      // an item added from the library carries a library key, and both apps ask
+      // for it on this route because that is how an item's picture is addressed
+      // (config.ts, libraryKeyOnMenuPath). Answer it here instead of 404ing the
+      // tile: the library's own route serves the same object.
+      const library = libraryKeyOnMenuPath(rest);
+      if (library) return readPublic(env, request, library, ctx);
+      return readPublic(env, request, `menus/${rest}`, ctx);
     }
     // a library product's picture: /library/<product>/<file> is the stored
     // object library/<product>/<file>. It carries no token because every vendor
