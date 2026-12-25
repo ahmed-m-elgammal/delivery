@@ -35,6 +35,8 @@ export const arNotifications = {
   'adminNotifications.state.skipped': 'اتخطى',
   'adminNotifications.error.missing_language': 'اكمل اللغتين.',
   'adminNotifications.error.bad_image': 'لينك الصورة لازم يبدأ بـ https://',
+  'adminNotifications.error.too_long':
+    'العنوان لحد 120 حرف والنص لحد 500، ده اللي بيتقرأ في الإشعار.',
   'adminNotifications.error.not_admin': 'الإشعار ده للأدمن بس.',
   'adminNotifications.error.not_signed_in': 'سجل دخول تاني.',
   'adminNotifications.error.not_found': 'الإشعار ده مش موجود.',

@@ -35,6 +35,8 @@ export const enNotifications = {
   'adminNotifications.state.skipped': 'Skipped',
   'adminNotifications.error.missing_language': 'Fill both languages.',
   'adminNotifications.error.bad_image': 'The picture link must start with https://',
+  'adminNotifications.error.too_long':
+    'Titles stop at 120 characters and messages at 500, which is what a notification shade reads.',
   'adminNotifications.error.not_admin': 'Only an admin can send this.',
   'adminNotifications.error.not_signed_in': 'Sign in again.',
   'adminNotifications.error.not_found': 'That announcement is gone.',

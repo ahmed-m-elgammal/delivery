@@ -12,6 +12,10 @@ import { SentList } from './SentList.tsx';
 
 const TAB_BASE = 'admin-notifications';
 
+/** The same limits send_announcement enforces (0340). */
+const TITLE_MAX = 120;
+const BODY_MAX = 500;
+
 /**
  * The composer. Two tabs: writing one, and everything already written.
  *
@@ -73,10 +77,10 @@ export function NotificationsView({
             en: state.reach?.en ?? 0,
           })}</p>
 
-          <TextField label={t('adminNotifications.titleAr')} value={draft.titleAr} onChange={(e) => set('titleAr')(e.target.value)} />
-          <TextField label={t('adminNotifications.titleEn')} value={draft.titleEn} onChange={(e) => set('titleEn')(e.target.value)} />
-          <TextField label={t('adminNotifications.bodyAr')} value={draft.bodyAr} onChange={(e) => set('bodyAr')(e.target.value)} />
-          <TextField label={t('adminNotifications.bodyEn')} value={draft.bodyEn} onChange={(e) => set('bodyEn')(e.target.value)} />
+          <TextField label={t('adminNotifications.titleAr')} maxLength={TITLE_MAX} value={draft.titleAr} onChange={(e) => set('titleAr')(e.target.value)} />
+          <TextField label={t('adminNotifications.titleEn')} maxLength={TITLE_MAX} value={draft.titleEn} onChange={(e) => set('titleEn')(e.target.value)} />
+          <TextField label={t('adminNotifications.bodyAr')} maxLength={BODY_MAX} value={draft.bodyAr} onChange={(e) => set('bodyAr')(e.target.value)} />
+          <TextField label={t('adminNotifications.bodyEn')} maxLength={BODY_MAX} value={draft.bodyEn} onChange={(e) => set('bodyEn')(e.target.value)} />
           <TextField
             label={t('adminNotifications.image')}
             value={draft.imageUrl}

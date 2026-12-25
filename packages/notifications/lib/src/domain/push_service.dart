@@ -48,6 +48,9 @@ class PushService {
   /// permission is already granted and keeps it fresh. Never throws: a failed
   /// registration is retried on the next start or token refresh.
   Future<void> start() async {
+    // a push that arrives with the app open must still be seen: an
+    // announcement is written to be read, and the system hides it otherwise
+    await _gateway.showInForeground();
     if (await _gateway.permission() != PushPermission.granted) return;
     await _sync();
     _refreshes ??= _gateway.tokenRefreshes.listen(_register);

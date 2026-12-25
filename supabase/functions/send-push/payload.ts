@@ -198,6 +198,10 @@ export function buildAnnouncementMessage(
         type: "announcement",
         announcement_id: a.id,
         order_id: orderId ?? "",
+        // the same words the notification block carries, so an app that is
+        // open can show the announcement itself instead of dropping it
+        title,
+        body,
       },
       android: { priority: "HIGH", notification },
       apns: {

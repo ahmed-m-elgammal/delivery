@@ -63,6 +63,7 @@ export interface SentAnnouncement {
 export type AnnouncementFailure =
   | 'missing_language'
   | 'bad_image'
+  | 'too_long'
   | 'not_admin'
   | 'not_signed_in'
   | 'not_found'
@@ -72,6 +73,7 @@ export type AnnouncementFailure =
 export function failureFrom(message: string): AnnouncementFailure {
   if (message.includes('announcement:missing_language')) return 'missing_language';
   if (message.includes('announcement:bad_image')) return 'bad_image';
+  if (message.includes('announcement:too_long')) return 'too_long';
   if (message.includes('announcement:not_admin')) return 'not_admin';
   if (message.includes('announcement:not_signed_in')) return 'not_signed_in';
   if (message.includes('announcement:not_found')) return 'not_found';

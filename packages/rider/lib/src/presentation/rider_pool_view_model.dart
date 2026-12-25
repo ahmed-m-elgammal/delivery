@@ -73,6 +73,14 @@ class RiderPoolViewModel extends ChangeNotifier {
     notifyListeners();
     await refresh();
     if (_disposed) return;
+    // A read that failed is not an answer about this order. Saying it was taken
+    // would tell a rider on a bad connection that another rider beat him to an
+    // order nobody took, so the question stays open and the screen shows the
+    // failure instead.
+    if (_status != RiderPoolStatus.ready) {
+      notifyListeners();
+      return;
+    }
     if (!orders.any((o) => o.orderId == orderId)) {
       _focusGone = true;
       _focusOrderId = null;

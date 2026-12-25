@@ -140,18 +140,18 @@
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
+					5A1F1B100000000000000104 /* NotificationService */,
 			);
-			sourceTree = "<group>";				5A1F1B100000000000000104 /* NotificationService */,
-
+			sourceTree = "<group>";
 		};
 		97C146EF1CF9000F007C117D /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+					5A1F1B100000000000000109 /* NotificationService.appex */,
 			);
-			name = Products;				5A1F1B100000000000000109 /* NotificationService.appex */,
-
+			name = Products;
 			sourceTree = "<group>";
 		};
 		97C146F01CF9000F007C117D /* Runner */ = {
@@ -215,14 +215,14 @@
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				5A1F1B100000000000000041 /* Crashlytics */,
-			);				5A1F1B100000000000000110 /* Embed Foundation Extensions */,
-
+						5A1F1B100000000000000110 /* Embed Foundation Extensions */,
+			);
 			buildRules = (
 			);
 			dependencies = (
+				5A1F1B10000000000000010F /* PBXTargetDependency */,
 			);
-			name = Runner;				5A1F1B10000000000000010F /* PBXTargetDependency */,
-
+			name = Runner;
 			packageProductDependencies = (
 				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
 			);
@@ -286,9 +286,9 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
+						5A1F1B100000000000000105 /* NotificationService */,
 			);
-		};				5A1F1B100000000000000105 /* NotificationService */,
-
+		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
@@ -735,7 +735,7 @@
 			};
 			name = Release;
 		};
-		5A1F1B10000000000000010B /* B */ = {
+		5A1F1B10000000000000010B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
@@ -751,9 +751,9 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
-			name = B;
+			name = Debug;
 		};
-		5A1F1B10000000000000010C /* C */ = {
+		5A1F1B10000000000000010C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
@@ -769,9 +769,9 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
-			name = C;
+			name = Release;
 		};
-		5A1F1B10000000000000010D /* D */ = {
+		5A1F1B10000000000000010D /* Profile */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
@@ -787,7 +787,7 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
-			name = D;
+			name = Profile;
 		};
 /* End XCBuildConfiguration section */
 

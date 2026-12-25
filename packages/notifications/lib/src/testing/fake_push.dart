@@ -46,6 +46,14 @@ class FakePushGateway implements PushGateway {
   @override
   Stream<String> get tokenRefreshes => refreshes.stream;
 
+  /// How many times the app asked the system to draw foreground pushes.
+  int shownInForeground = 0;
+
+  @override
+  Future<void> showInForeground() async {
+    shownInForeground++;
+  }
+
   @override
   Stream<PushMessage> get foregroundMessages => foreground.stream;
 

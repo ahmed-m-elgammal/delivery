@@ -22,6 +22,14 @@ alter table push_dispatches add column if not exists attempts int not null defau
 -- filling it would make every claim find nothing to send.
 alter table push_dispatches add column if not exists posted_at timestamptz;
 
+-- the three settings this work adds, each with the rule the settings screen
+-- checks a new value against (0049)
+insert into setting_rules (key, kind, min_value, max_value, options, nullable) values
+  ('push_pool_enabled', 'bool', null, null, null, false),
+  ('announcement_confirm_threshold', 'int', 1, 100000, null, false),
+  ('announcement_min_delay_sec', 'int', 60, 3600, null, false)
+on conflict (key) do nothing;
+
 insert into settings (key, value, description) values
   ('push_pool_enabled', 'true'::jsonb,
    'Push every free rider when an order enters the pool'),
@@ -33,11 +41,11 @@ on conflict (key) do nothing;
 
 create table if not exists announcements (
   id uuid primary key default gen_random_uuid(),
-  title_ar text not null,
-  title_en text not null,
-  body_ar text not null,
-  body_en text not null,
-  image_url text,
+  title_ar text not null check (char_length(title_ar) between 1 and 120),
+  title_en text not null check (char_length(title_en) between 1 and 120),
+  body_ar text not null check (char_length(body_ar) between 1 and 500),
+  body_en text not null check (char_length(body_en) between 1 and 500),
+  image_url text check (image_url is null or char_length(image_url) <= 500),
   target_count int not null,
   scheduled_for timestamptz not null,
   dispatch_id uuid references push_dispatches (id) on delete set null,
@@ -117,6 +125,15 @@ begin
      and btrim(p_image_url) !~ '^https://' then
     raise exception 'announcement:bad_image' using errcode = 'P0001';
   end if;
+  -- a push is read in a notification shade, and a megabyte of text is not an
+  -- announcement: the limit is here as well as on the screen, because the
+  -- screen is not the only thing that can call this
+  if char_length(btrim(p_title_ar)) > 120 or char_length(btrim(p_title_en)) > 120
+     or char_length(btrim(p_body_ar)) > 500
+     or char_length(btrim(p_body_en)) > 500
+     or char_length(btrim(coalesce(p_image_url, ''))) > 500 then
+    raise exception 'announcement:too_long' using errcode = 'P0001';
+  end if;
 
   select count(*)::int into v_devices from device_tokens;
 
@@ -126,8 +143,10 @@ begin
     insert into push_dispatches (kind, type, state, target_count, finished_at, note)
     values ('announcement', 'announcement', 'skipped', 0, now(), 'no_devices')
     returning id into v_dispatch;
+    -- the row this refusal wrote is a dispatch, not an announcement: naming
+    -- an announcement that was never created would point the trail at nothing
     insert into audit_log (actor_id, action, table_name, row_id, diff)
-    values (v_uid, 'announcement_refused', 'announcements', v_dispatch::text,
+    values (v_uid, 'announcement_refused', 'push_dispatches', v_dispatch::text,
             jsonb_build_object('reason', 'no_devices'));
     return jsonb_build_object('refused', 'no_devices', 'dispatch_id', v_dispatch,
                               'reach', 0);

@@ -8,6 +8,8 @@ class PushMessage {
     this.statusCode,
     this.orderId,
     this.partId,
+    this.title,
+    this.body,
   });
 
   /// Data keys the send-push function writes. Wire names, never shown.
@@ -29,6 +31,11 @@ class PushMessage {
   /// (0149).
   static const riderReadyType = 'rider_ready';
 
+  /// An announcement an admin wrote, in the language this phone reads. It is
+  /// not about an order, so it carries no order id, and its words arrive with
+  /// it: the server stores both languages and sends the one this phone reads.
+  static const announcementType = 'announcement';
+
   /// An order is waiting in the pool and he is free to take it. He does not
   /// own it yet, so a tap opens the pool card, not one of his own cards.
   static const riderPoolType = 'rider_pool';
@@ -43,6 +50,10 @@ class PushMessage {
   final String? statusCode;
   final String? orderId;
 
+  /// The words an announcement carries, already in this phone's language.
+  final String? title;
+  final String? body;
+
   /// The bag the push is about: a rider's card is one part, so this is what
   /// names the card a tap should open.
   final String? partId;
@@ -52,6 +63,7 @@ class PushMessage {
   bool get isRiderReady => type == riderReadyType;
   bool get isRiderHeld => type == riderHeldType;
   bool get isRiderPool => type == riderPoolType;
+  bool get isAnnouncement => type == announcementType;
 
   /// The three pushes about a rider's own order (0133, 0149). A tap on one
   /// belongs on the rider side and on that order, whatever side the app was
@@ -100,6 +112,14 @@ class PushMessage {
           type: riderReadyType,
           orderId: orderId,
           partId: partId,
+        );
+      case announcementType:
+        // the words come with it: an announcement is the one push that carries
+        // sentences, in the language the server picked for this phone
+        return PushMessage(
+          type: announcementType,
+          title: data['title'] is String ? data['title'] as String : null,
+          body: data['body'] is String ? data['body'] as String : null,
         );
       case riderPoolType:
         // a pool push is about an order he may take, so it is useless without

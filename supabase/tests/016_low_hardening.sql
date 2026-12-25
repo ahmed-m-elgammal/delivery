@@ -41,7 +41,7 @@ select t_assert((price_promo('NOSUCH', '8ff00000-0000-4000-8000-000000000001',
   'unknown code leaks no promo_id');
 
 -- 19: re-registering a token moves it to the latest user
-grant execute on function register_device_token(text, text) to authenticated;
+grant execute on function register_device_token(text, text, text) to authenticated;
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"8ff00000-0000-4000-8000-000000000001"}', false);
 select register_device_token('tok-abc', 'android');
