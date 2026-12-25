@@ -8,6 +8,7 @@ import { localName } from '@/features/menu/domain/menu';
 import { isDropTarget } from '../../domain/board';
 import { columnByKey, type GridColumn as Column } from '../../domain/grid';
 import type { MenuBoardState } from '../useMenuBoard';
+import { LibraryOpenButton } from '@/features/item-library/presentation/components/LibrarySheet';
 import { GridColumn, type CardHandlers } from './GridColumn';
 import styles from './board.module.css';
 
@@ -120,6 +121,7 @@ export function MenuGridView({ state, card }: { state: MenuBoardState; card: Car
             <IconPlus size="sm" />
             <span>{t('menuBoard.addColumn')}</span>
           </Button>
+          <LibraryOpenButton onOpen={state.library.openLibrary} />
         </div>
       </div>
     </>

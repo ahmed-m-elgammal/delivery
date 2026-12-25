@@ -33,6 +33,17 @@ export const BRAND_KEY_PATTERN =
   /^brands\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
 
 /**
+ * A library product's picture: library/<product uuid>/<uuid>.webp, the key the
+ * import writes (0326, tools/import_item_library.mjs). It is our picture of a
+ * product and not a shop's picture of its menu, so it is neither a menu key nor
+ * a brand key, and it is public for the same reason the other two are: every
+ * vendor adds the same product with the same picture, and a product card on a
+ * phone has to draw it before anyone signs in.
+ */
+export const LIBRARY_KEY_PATTERN =
+  /^library\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/[0-9a-f-]{36}\.webp$/;
+
+/**
  * The thumbnail that sits beside a stored photo: menus/<vendor>/<uuid>.thumb.jpg.
  *
  * Derived from the photo's own key rather than stored anywhere, so a slot that
@@ -54,7 +65,12 @@ export function thumbKeyOf(key: string): string | null {
  * public read routes serve: they carry no token, so the pattern is the fence.
  */
 export function isPublicKey(key: string): boolean {
-  return KEY_PATTERN.test(key) || BRAND_KEY_PATTERN.test(key) || THUMB_PATTERN.test(key);
+  return (
+    KEY_PATTERN.test(key) ||
+    BRAND_KEY_PATTERN.test(key) ||
+    THUMB_PATTERN.test(key) ||
+    LIBRARY_KEY_PATTERN.test(key)
+  );
 }
 
 /**

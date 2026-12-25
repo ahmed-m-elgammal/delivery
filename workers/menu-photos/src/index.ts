@@ -14,6 +14,9 @@
 // POST /branding?kind=logo|cover  a signed-in vendor uploads its logo or cover,
 //                     gets the key to save on its own row (0189); no model call
 // GET  /brand/<vendor>/<file>  anyone reads a logo or cover, same as /menu/
+// GET  /library/<product>/<file>  anyone reads a library product's picture: the
+//                     vendor dashboard's library screen, which every vendor
+//                     reads, so the same picture is served to all of them
 // GET  /branding/<key>  the owning vendor reads its own picture back, which is
 //                     how the dashboard checks one really landed before it
 //                     writes the key to its row
@@ -74,6 +77,13 @@ export default {
     // would have written is served (photos.ts)
     if (request.method === 'GET' && path.startsWith('/menu/')) {
       return readPublic(env, request, `menus/${decodeURIComponent(path.slice('/menu/'.length))}`, ctx);
+    }
+    // a library product's picture: /library/<product>/<file> is the stored
+    // object library/<product>/<file>. It carries no token because every vendor
+    // reads the same picture of the same product, and a card on a phone draws it
+    // before anyone has signed in.
+    if (request.method === 'GET' && path.startsWith('/library/')) {
+      return readPublic(env, request, `library/${decodeURIComponent(path.slice('/library/'.length))}`, ctx);
     }
     // the customer app's read of a logo or cover: /brand/<vendor>/<file> is the
     // stored object brands/<vendor>/<file>

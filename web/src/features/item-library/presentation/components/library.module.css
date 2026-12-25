@@ -1,0 +1,119 @@
+/* The item library sheet. Sizes, colors and radii come from tokens only, and
+   every edge is logical (start/end), so the sheet reads the same in Arabic and
+   in English without a second rule for each direction. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  /* the sheet's own body already pads; a second frame here would push the
+     search box a finger's width down the phone */
+  padding-block-end: var(--space-lg);
+}
+
+/* The three-letter rule, said where the letters are typed. */
+.gate {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+}
+
+/* Forty-one shelves scroll sideways in one row and never wrap: stacked chips
+   would push the products off the first screen a phone shows. */
+.chipRow {
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  padding-block-end: var(--space-2xs);
+  scroll-snap-type: x proximity;
+}
+
+.chip {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  min-height: var(--control-height-sm);
+  padding-inline: var(--space-md);
+  border: var(--hairline) solid var(--color-control-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--text-caption);
+  cursor: pointer;
+}
+
+.chipOn {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* Two cards to a phone, more when the sheet is wide: the minimum is a card that
+   still holds a photo, two names and a shelf without clipping either name. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--library-card-min), 1fr));
+  gap: var(--space-sm);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.photo,
+.photoEmpty {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--color-surface-alt);
+}
+
+/* A product we have no picture of: the tile keeps the grid's rhythm, so the gap
+   reads as "not photographed yet" and not as a card that failed to load. */
+.photoEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-sm);
+  min-width: 0;
+}
+
+.cardName {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+  line-height: var(--leading-snug);
+}
+
+.cardOther {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-snug);
+}
+
+.cardShelf {
+  font-size: var(--text-micro);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-snug);
+}
+
+.moreRow {
+  display: flex;
+  justify-content: center;
+  padding-block-start: var(--space-sm);
+}

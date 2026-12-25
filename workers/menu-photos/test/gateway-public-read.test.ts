@@ -129,3 +129,26 @@ test('a missing thumbnail serves the original, whatever type it was uploaded as'
   assert.equal(thumb.status, 200);
   assert.equal(thumb.headers.get('x-photo-thumb'), null);
 });
+
+test('anyone can read a library product photo at /library, and nothing else', async () => {
+  const product = '22222222-2222-4222-8222-222222222222';
+  const photo = '33333333-3333-4333-8333-333333333333';
+  stored.set(`library/${product}/${photo}.webp`, {
+    bytes: new Uint8Array([82, 73, 70, 70]).buffer,
+    type: 'image/webp',
+  });
+  const read = await worker.fetch(new Request(`https://w.test/library/${product}/${photo}.webp`), env());
+  assert.equal(read.status, 200);
+  assert.equal(read.headers.get('content-type'), 'image/webp');
+  // the picture is ours, and every vendor adds the same product with it, so no
+  // token is asked for and every vendor's phone draws the same bytes
+  assert.deepEqual(new Uint8Array(await read.arrayBuffer()), new Uint8Array([82, 73, 70, 70]));
+  // a key the import could not have written is not served
+  assert.equal((await worker.fetch(new Request(`https://w.test/library/${product}/${photo}.png`), env())).status, 404);
+  assert.equal(
+    (await worker.fetch(new Request(`https://w.test/library/${product}/not-a-key.webp`), env())).status,
+    404,
+  );
+  // the manifest the import keeps beside the photos is not a picture
+  assert.equal((await worker.fetch(new Request('https://w.test/library/manifest.json'), env())).status, 404);
+});
