@@ -174,7 +174,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get popularTitle => 'Popular near you';
 
   @override
-  String get newVendorsTitle => 'New vendors';
+  String get dealsTitle => 'Offers near you';
 
   @override
   String promoCodeSaved(Object code) {

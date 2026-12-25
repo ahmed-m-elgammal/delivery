@@ -90,7 +90,7 @@
     "description": "Sign-in call to action on guest states"
   },
   "popularTitle": "الأكثر طلبًا قريب منك",
-  "newVendorsTitle": "متاجر جديدة",
+  "dealsTitle": "عروض قريبة منك",
   "promoCodeSaved": "كود {code} اتحفظ. هيتطبق في السلة.",
   "offerCodeLabel": "كود الخصم",
   "offerUseCode": "استخدم الكود",

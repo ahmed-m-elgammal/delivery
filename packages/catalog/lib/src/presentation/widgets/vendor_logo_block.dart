@@ -18,6 +18,7 @@ class VendorLogoBlock extends StatelessWidget {
     this.cornerBadge = false,
     this.icon = Icons.storefront_rounded,
     this.logoKey,
+    this.showStatus = true,
     super.key,
   });
 
@@ -45,6 +46,11 @@ class VendorLogoBlock extends StatelessWidget {
   /// Fades and greys the picture only, for a closed vendor. Text stays at full
   /// token colours so it keeps its contrast (AA, tokens.json pairs).
   final bool dimmed;
+
+  /// Draws the Open or Closed pill over the block. False where the block is too
+  /// small to carry one and the words beside it already say the same thing,
+  /// which is the deals rail's 40 dp tile.
+  final bool showStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -75,23 +81,24 @@ class VendorLogoBlock extends StatelessWidget {
                     ),
             ),
           ),
-          Align(
-            alignment: cornerBadge
-                ? AlignmentDirectional.topStart
-                : Alignment.bottomCenter,
-            // On the corner the badge has only the block's width to live in,
-            // so it takes the whole of it and scales down rather than
-            // wrapping "Closed" onto two lines.
-            child: cornerBadge
-                ? FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: VendorStatusPill(status: status),
-                  )
-                : Padding(
-                    padding: const EdgeInsets.all(AppSpacing.xs),
-                    child: VendorStatusPill(status: status),
-                  ),
-          ),
+          if (showStatus)
+            Align(
+              alignment: cornerBadge
+                  ? AlignmentDirectional.topStart
+                  : Alignment.bottomCenter,
+              // On the corner the badge has only the block's width to live in,
+              // so it takes the whole of it and scales down rather than
+              // wrapping "Closed" onto two lines.
+              child: cornerBadge
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: VendorStatusPill(status: status),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xs),
+                      child: VendorStatusPill(status: status),
+                    ),
+            ),
         ],
       ),
     );

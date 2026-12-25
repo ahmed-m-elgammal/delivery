@@ -217,6 +217,20 @@ abstract final class AppSize {
   /// Home: height of a promo carousel card.
   static const double promoCard = 112;
 
+  /// Home: height of a shop card's cover photo. Wide enough to read as food at
+  /// arm's length on a 360 dp phone, short enough that the shop's name and
+  /// price are on the same screen as its picture.
+  static const double vendorCardPhoto = 150;
+
+  /// Home deals rail: height of one card, and its width. The width leaves a
+  /// sliver of the next card on a 360 dp screen, which is what says the rail
+  /// scrolls.
+  static const double dealCard = 160;
+  static const double dealCardWidth = 248;
+
+  /// Home deals rail: side of the shop's own picture on a card.
+  static const double dealLogo = 40;
+
   /// Home: side of the icon tile inside a category tile.
   static const double categoryIcon = 40;
 
@@ -275,6 +289,9 @@ abstract final class AppIconSize {
 
   /// Icon inside the vendor logo block on a vendor card.
   static const double vendorLogo = 40;
+
+  /// Icon inside the deals rail's smaller logo block.
+  static const double dealLogo = 22;
 
   /// Icon inside a cover overlay button.
   static const double overlayIcon = 20;

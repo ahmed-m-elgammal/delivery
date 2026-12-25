@@ -39,6 +39,9 @@ class Vendor {
     this.distanceMeters,
     this.logoKey,
     this.coverKey,
+    this.offerEn,
+    this.offerAr,
+    this.offerEndsAt,
   });
 
   final String id;
@@ -127,6 +130,16 @@ class Vendor {
   /// when the page draws the placeholder there.
   final String? coverKey;
 
+  /// The claim this shop is approved to make, from vendor_offers (0341), one
+  /// side per language. The card read only returns a claim an admin approved
+  /// and that is inside its window, so a label here is one a customer may act
+  /// on; null is a shop with nothing on offer, and the deals rail hides.
+  final String? offerEn;
+  final String? offerAr;
+
+  /// When that claim stops, or null when there is none.
+  final DateTime? offerEndsAt;
+
   /// True when the customer can collect from this vendor.
   bool get hasBranch => (branchName ?? '').isNotEmpty;
 
@@ -175,4 +188,18 @@ class Vendor {
   /// Promo label in the active locale, null when the vendor has none.
   String? promo(String languageCode) =>
       languageCode == 'ar' ? promoAr : promoEn;
+
+  /// The approved offer in the active locale, or null when the shop has none.
+  String? offer(String languageCode) {
+    final line = languageCode == 'ar' ? offerAr : offerEn;
+    return (line == null || line.isEmpty) ? null : line;
+  }
+
+  /// Whether this shop carries a live claim, which is what puts it in the deals
+  /// rail. Both languages are required on the row (0341), so a half-written
+  /// offer is not an offer and is left out rather than drawn in one language.
+  bool get hasOffer =>
+      offerEndsAt != null &&
+      (offerEn?.isNotEmpty ?? false) &&
+      (offerAr?.isNotEmpty ?? false);
 }

@@ -220,9 +220,9 @@
   "@popularTitle": {
     "description": "Home section title"
   },
-  "newVendorsTitle": "New vendors",
-  "@newVendorsTitle": {
-    "description": "Home section title"
+  "dealsTitle": "Offers near you",
+  "@dealsTitle": {
+    "description": "Home deals rail title; the rail hides when no shop has an offer"
   },
   "promoCodeSaved": "Code {code} saved. It will apply in your cart.",
   "@promoCodeSaved": {

@@ -379,11 +379,11 @@ abstract class CatalogLocalizations {
   /// **'Popular near you'**
   String get popularTitle;
 
-  /// Home section title
+  /// Home deals rail title; the rail hides when no shop has an offer
   ///
   /// In en, this message translates to:
-  /// **'New vendors'**
-  String get newVendorsTitle;
+  /// **'Offers near you'**
+  String get dealsTitle;
 
   /// Snackbar after tapping a promo that carries a code
   ///

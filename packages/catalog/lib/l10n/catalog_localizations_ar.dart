@@ -176,7 +176,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get popularTitle => 'الأكثر طلبًا قريب منك';
 
   @override
-  String get newVendorsTitle => 'متاجر جديدة';
+  String get dealsTitle => 'عروض قريبة منك';
 
   @override
   String promoCodeSaved(Object code) {

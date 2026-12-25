@@ -20,6 +20,7 @@ import 'widgets/home_hero.dart';
 import 'widgets/home_search_bar.dart';
 import 'widgets/home_skeleton.dart';
 import 'widgets/promo_carousel.dart';
+import 'widgets/vendor_deal_rail.dart';
 import 'widgets/vendor_kind_cards.dart';
 import 'widgets/vendor_section.dart';
 
@@ -191,6 +192,9 @@ class HomeBody extends StatelessWidget {
   );
 
   Widget _list(BuildContext context, CatalogLocalizations l10n, HomeData data) {
+    // the page's four blocks, each without the shops already shown above it
+    // (Ali, 26 Dec 2026: the same three shops appeared four times)
+    final sections = data.sections;
     // CustomScrollView + a lazy SliverList for the vendor section:
     // cards build on scroll, not eagerly (perf audit finding 3).
     // AppContentWidth caps the column on tablets (Ali 52780749).
@@ -223,6 +227,22 @@ class HomeBody extends StatelessWidget {
                       onTrackOrder: onTrackOrder,
                       promoTap: (promo) => _promoTap(context, promo),
                     ),
+                    // Ali, 26 Dec 2026: the kinds and the shops come before the
+                    // discount. A hungry customer reads what is on offer to eat
+                    // first, and a code they cannot use until the cart is the
+                    // last thing on the page, not the first.
+                    const SizedBox(height: AppSpacing.md),
+                    VendorKindCards(
+                      kinds: vm.vendorKinds,
+                      selected: vm.selectedKind,
+                      onTap: vm.selectKind,
+                    ),
+                    // hides itself, heading and gap included, when no shop
+                    // carries a live offer
+                    VendorDealRail(
+                      vendors: sections.deals,
+                      onVendorTap: (vendor) => _openVendor(context, vendor.id),
+                    ),
                     if (data.carouselPromos.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.md),
                       PromoCarousel(
@@ -230,12 +250,6 @@ class HomeBody extends StatelessWidget {
                         promoTap: (promo) => _promoTap(context, promo),
                       ),
                     ],
-                    const SizedBox(height: AppSpacing.md),
-                    VendorKindCards(
-                      kinds: vm.vendorKinds,
-                      selected: vm.selectedKind,
-                      onTap: vm.selectKind,
-                    ),
                   ],
                 ),
               ),
@@ -247,20 +261,19 @@ class HomeBody extends StatelessWidget {
                 AppSpacing.md,
                 AppSpacing.md,
               ),
-              // Popular and New hold at most homeSectionSize cards each, so a
-              // plain column is cheap (the old lazy list held every vendor).
-              // Open now and Closed now list every vendor they match, which is
-              // what the phone already did for Open now.
+              // Popular holds at most homeSectionSize cards, so a plain column
+              // is cheap (the old lazy list held every vendor). Open now and
+              // Closed now list the shops the sections above them did not
+              // already show, so the page never repeats a shop.
               sliver: SliverToBoxAdapter(
                 child: Column(
                   children: [
                     for (final (title, vendors) in [
-                      (l10n.popularTitle, data.popularVendors),
-                      (l10n.newVendorsTitle, data.newVendors),
-                      (l10n.openNowTitle, data.openNowVendors),
+                      (l10n.popularTitle, sections.popular),
+                      (l10n.openNowTitle, sections.openNow),
                       // a closed shop keeps its place on home and says it is
                       // closed, instead of vanishing until it opens again
-                      (l10n.closedNowTitle, data.closedNowVendors),
+                      (l10n.closedNowTitle, sections.closedNow),
                     ])
                       VendorSection(
                         title: title,

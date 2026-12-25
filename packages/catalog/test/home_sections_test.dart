@@ -48,12 +48,11 @@ void main() {
       ],
     );
     expect(quiet.popularVendors, isEmpty);
-    expect(quiet.newVendors, isEmpty);
+    expect(quiet.sections.deals, isEmpty);
   });
 
-  test('new vendors and open now follow the vendor flags', () async {
+  test('open now follows the vendor flags', () async {
     final data = await load();
-    expect(data.newVendors.map((v) => v.id), ['nour-bakery']);
     // busy counts as open, closed is left out (Ali 52401086)
     expect(data.openNowVendors.map((v) => v.id), ['abu-tarek', 'zaghloul']);
   });
@@ -110,7 +109,6 @@ void main() {
     // point 4), so the closed v6 with the most orders is not in the top 3
     expect(data.popularVendors, hasLength(homeSectionSize));
     expect(data.popularVendors.map((v) => v.id), ['v5', 'v4', 'v3']);
-    expect(data.newVendors, hasLength(homeSectionSize));
     expect(data.openNowVendors.map((v) => v.id), [
       'v1',
       'v2',
@@ -121,8 +119,8 @@ void main() {
   });
 
   test('a closed shop nobody has ordered from still has a place on home', () {
-    // the case that made eleven live shops invisible: no recent orders, not
-    // flagged new, and closed, so Popular, New and Open now all left it out
+    // the case that made eleven live shops invisible: no recent orders and
+    // closed, so Popular and Open now both left it out
     final quiet = Vendor(
       id: 'quiet',
       nameEn: 'Quiet',
@@ -149,7 +147,6 @@ void main() {
       vendors: [vendor(1), quiet],
     );
     expect(data.popularVendors.map((v) => v.id), ['v1']);
-    expect(data.newVendors.map((v) => v.id), ['v1']);
     expect(data.openNowVendors.map((v) => v.id), ['v1']);
     // and the one section that keeps it
     expect(data.closedNowVendors.map((v) => v.id), ['quiet']);

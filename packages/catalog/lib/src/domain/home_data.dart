@@ -84,12 +84,6 @@ class HomeData {
     return openFirst(ranked).take(homeSectionSize).toList();
   }
 
-  /// New vendors, in the order the backend sends them, closed last.
-  List<Vendor> get newVendors =>
-      openFirst(vendors.where((v) => v.isNew).toList())
-          .take(homeSectionSize)
-          .toList();
-
   /// Open now: every open or busy vendor, so home still lists the whole
   /// open catalog (busy counts as open, Ali 52401086). Not capped.
   List<Vendor> get openNowVendors => vendors.where((v) => !v.isClosed).toList();
@@ -105,6 +99,32 @@ class HomeData {
   List<Vendor> get closedNowVendors =>
       vendors.where((v) => v.isClosed).toList();
 
+  /// The page's sections in the order home draws them, each one without the
+  /// shops already listed above it.
+  ///
+  /// Ali, 26 Dec 2026, after a customer read: the same three shops appeared
+  /// four times, because Popular and New were prefixes of Open now over one
+  /// vendor list. New vendors is gone and the rest take turns, so a shop on
+  /// offer at the top does not come back twice below it and every scroll
+  /// brings a shop the customer has not seen on this page.
+  ///
+  /// Deals first, because the rail sits above the sections. The lists are the
+  /// same ones the page always drew ([popularVendors], [openNowVendors],
+  /// [closedNowVendors]); this only decides who has already been shown.
+  HomeSections get sections {
+    final shown = <String>{};
+    List<Vendor> fresh(List<Vendor> candidates) => [
+      for (final vendor in candidates)
+        if (shown.add(vendor.id)) vendor,
+    ];
+    return HomeSections(
+      deals: fresh([for (final vendor in vendors) if (vendor.hasOffer) vendor]),
+      popular: fresh(popularVendors),
+      openNow: fresh(openNowVendors),
+      closedNow: fresh(closedNowVendors),
+    );
+  }
+
   /// Address in the active locale.
   String address(String languageCode) =>
       languageCode == 'ar' ? addressAr : addressEn;
@@ -117,4 +137,31 @@ class HomeData {
     for (final vendor in vendors)
       if (vendor.isClosed) vendor,
   ];
+}
+
+/// The four blocks home draws under the header, in the order it draws them.
+///
+/// A value rather than four independent getters, because the sections are only
+/// honest together: each one has to know what the ones above it already showed
+/// (Ali, 26 Dec 2026). Empty is the normal state of [deals]: a catalog with no
+/// live offer shows no rail at all.
+class HomeSections {
+  const HomeSections({
+    required this.deals,
+    required this.popular,
+    required this.openNow,
+    required this.closedNow,
+  });
+
+  /// Shops with a live approved offer; the deals rail, drawn above the rest.
+  final List<Vendor> deals;
+
+  final List<Vendor> popular;
+  final List<Vendor> openNow;
+  final List<Vendor> closedNow;
+
+  /// Every shop the page will draw, in order, once each.
+  List<Vendor> get all => [...deals, ...popular, ...openNow, ...closedNow];
+
+  bool get isEmpty => all.isEmpty;
 }

@@ -41,6 +41,11 @@ abstract final class CatalogMapper {
       typeCode: row['type_code'] as String?,
       logoKey: row['logo_key'] as String?,
       coverKey: row['cover_key'] as String?,
+      // 0341: the live approved offer, or null when the shop has none. The
+      // function already dropped pending, rejected and expired rows.
+      offerEn: _label(row['offer_label'], 'en'),
+      offerAr: _label(row['offer_label'], 'ar'),
+      offerEndsAt: DateTime.tryParse('${row['offer_ends_at'] ?? ''}'),
       // No address yet: prep time is both bounds (decided with main on
       // the 0034 PR; no travel allowance is invented).
       etaMinMinutes: prep,
@@ -120,6 +125,12 @@ abstract final class CatalogMapper {
     // so the view never has to translate a name it was handed.
     'home_kitchen': 'home_food_made',
   };
+
+  /// One side of a jsonb {ar, en} label, or null when the card carries none.
+  static String? _label(Object? json, String languageCode) {
+    final side = text(json, languageCode);
+    return side.isEmpty ? null : side;
+  }
 
   static List<String> _names(List json, String languageCode) => [
     for (final n in json)

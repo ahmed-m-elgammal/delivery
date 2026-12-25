@@ -4,14 +4,22 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
 import '../../domain/vendor.dart';
-import 'vendor_logo_block.dart';
+import '../../domain/vendor_branding.dart';
+import '../vendor_glyph.dart';
+import 'vendor_status_pill.dart';
 
-/// One vendor on the home list, in the layout Ali approved on the home
-/// mockups (Telegram 84213502): a type placeholder with the Open or Closed
-/// badge on its corner, the name, one line of up to three tags, one meta
-/// line of ETA and fee, "Own riders" only for a vendor that delivers itself,
-/// and the opening time for a closed vendor. No rating (ratings are not
-/// built) and no promo pill: the approved card carries neither.
+/// One vendor on the home list: the shop's own cover photo, then its name, one
+/// line of up to three tags, one meta line of ETA and fee, "Own riders" only
+/// for a vendor that delivers itself, and the opening time for a closed vendor.
+///
+/// Ali, 26 Dec 2026: the list has to read as food rather than as a list of
+/// names, so the picture leads and the type glyph is only what a shop with no
+/// picture shows. The photo is vendors.cover_key, the same one the vendor page
+/// header draws and the vendor uploads from its own dashboard (0189), so no new
+/// read and no new storage: the card reads what the page already read.
+///
+/// No rating and no promo pill: ratings are not built, and a per-shop offer is
+/// drawn by the deals rail, not repeated on every card (Ali, 26 Dec 2026).
 class VendorCard extends StatelessWidget {
   const VendorCard({required this.vendor, this.onTap, super.key});
 
@@ -19,13 +27,6 @@ class VendorCard extends StatelessWidget {
 
   /// Card tap; the home body pushes the vendor page.
   final VoidCallback? onTap;
-
-  /// The glyph for a vendor with no logo yet, by vendor type. Logos stay
-  /// placeholders until vendor upload exists (Ali 84213502).
-  static IconData _logoIcon(String? typeCode) => switch (typeCode) {
-    'restaurant' => Icons.restaurant_rounded,
-    _ => Icons.storefront_rounded,
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -39,20 +40,16 @@ class VendorCard extends StatelessWidget {
     );
     return AppCard(
       onTap: onTap,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      // the photo is the card's top edge, so the card owns the padding and the
+      // picture bleeds into its own corners
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          VendorLogoBlock(
-            status: vendor.status,
-            size: AppSize.vendorTile,
-            iconSize: AppIconSize.vendorTile,
-            icon: _logoIcon(vendor.typeCode),
-            logoKey: vendor.logoKey,
-            dimmed: closed,
-            cornerBadge: true,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
+          _cover(context),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -103,6 +100,42 @@ class VendorCard extends StatelessWidget {
                   ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The shop's own picture with the Open or Closed pill on it. A closed shop
+  /// fades the picture only; its words keep the token colours they need to stay
+  /// readable (the AA pairs in tokens.json).
+  Widget _cover(BuildContext context) {
+    final address = brandingPhotoUrl(vendor.coverKey);
+    final placeholder = AppPhotoPlaceholder(
+      radius: AppRadius.none,
+      icon: vendorGlyph(vendor.typeCode),
+      muted: vendor.isClosed,
+    );
+    return SizedBox(
+      height: AppSize.vendorCardPhoto,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Opacity(
+            opacity: vendor.isClosed ? AppOpacity.dimmed : 1,
+            child: address == null
+                ? placeholder
+                : AppImage.network(
+                    address,
+                    fit: BoxFit.cover,
+                    radius: AppRadius.none,
+                    fallback: placeholder,
+                  ),
+          ),
+          PositionedDirectional(
+            start: AppSpacing.sm,
+            top: AppSpacing.sm,
+            child: VendorStatusPill(status: vendor.status),
           ),
         ],
       ),
