@@ -54,6 +54,26 @@ export const LIBRARY_KEY_PATTERN =
 export const THUMB_PATTERN =
   /^menus\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/([0-9a-f-]{36})\.thumb\.jpg$/;
 
+/**
+ * The library key behind a path a client built on the menu route.
+ *
+ * A shop item added from the library (0331) stores the library's own key,
+ * library/<product>/<uuid>.webp, and both apps build an item's address the only
+ * way they know how: the menu route with the stored key after it, and for a tile
+ * the same address with `.thumb` before the extension. That asked this gateway
+ * for menus/library/<product>/<uuid>.webp, which is not a menu key, and the tile
+ * was a broken picture - on every shop that adds from the library.
+ *
+ * A library picture has no thumbnail: it is stored once, at about 14 KB, which
+ * is smaller than a menu thumbnail is allowed to be. So the thumbnail address
+ * answers with the picture itself rather than a 404.
+ */
+export function libraryKeyOnMenuPath(rest: string): string | null {
+  if (!rest.startsWith('library/')) return null;
+  const key = rest.replace(/\.thumb\.jpg$/i, '.webp');
+  return LIBRARY_KEY_PATTERN.test(key) ? key : null;
+}
+
 /** The thumbnail key for a stored photo's key, or null when the key is not one. */
 export function thumbKeyOf(key: string): string | null {
   const match = KEY_PATTERN.exec(key);

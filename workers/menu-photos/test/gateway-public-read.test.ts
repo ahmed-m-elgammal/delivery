@@ -152,3 +152,28 @@ test('anyone can read a library product photo at /library, and nothing else', as
   // the manifest the import keeps beside the photos is not a picture
   assert.equal((await worker.fetch(new Request('https://w.test/library/manifest.json'), env())).status, 404);
 });
+
+test('a shop item added from the library serves its picture on the menu route', async () => {
+  // a shop item added from the library stores the library's key (0331), and both
+  // apps build an item's address on the menu route with the stored key after it:
+  // /menu/library/<product>/<uuid>.webp, and the tile asks for the same with
+  // .thumb before the extension. Both used to 404, so every shop that added from
+  // the library showed a broken tile.
+  const product = '55555555-5555-4555-8555-555555555555';
+  const photo = '66666666-6666-4666-8666-666666666666';
+  stored.set(`library/${product}/${photo}.webp`, {
+    bytes: new Uint8Array([82, 73, 70, 70]).buffer,
+    type: 'image/webp',
+  });
+  const full = await worker.fetch(new Request(`https://w.test/menu/library/${product}/${photo}.webp`), env());
+  assert.equal(full.status, 200);
+  assert.equal(full.headers.get('content-type'), 'image/webp');
+  assert.deepEqual(new Uint8Array(await full.arrayBuffer()), new Uint8Array([82, 73, 70, 70]));
+  // the tile: a library picture has no thumbnail, so the thumbnail address
+  // answers with the picture rather than a broken image
+  const thumb = await worker.fetch(new Request(`https://w.test/menu/library/${product}/${photo}.thumb.jpg`), env());
+  assert.equal(thumb.status, 200);
+  assert.deepEqual(new Uint8Array(await thumb.arrayBuffer()), new Uint8Array([82, 73, 70, 70]));
+  // and nothing wider got opened: a library key that is not one is still a 404
+  assert.equal((await worker.fetch(new Request('https://w.test/menu/library/not-a-product/x.webp'), env())).status, 404);
+});
