@@ -128,6 +128,7 @@ export const arMenu: Record<string, string> = {
   'menuBoard.problemNoChange': 'مفيش تغيير لسه.',
   'menuBoard.dropChips': 'سيبه على قسم',
 
+  'itemPhoto.fromLibrary': 'هاتها من المكتبة',
   'itemPhoto.title': 'الصورة',
   'itemPhoto.hint': 'الصورة اللي العملاء بيشوفوها.',
   'itemPhoto.add': 'ضيف صورة',

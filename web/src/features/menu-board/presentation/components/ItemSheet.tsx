@@ -7,6 +7,7 @@ import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
 import { useI18n } from '@/i18n';
 import { hasSizes, itemName, variantLabel } from '@/features/menu/domain/menu';
+import type { ItemLibraryState } from '@/features/item-library/presentation/useItemLibrary';
 import type { SheetState } from '../useBoardEditing';
 import type { SheetDraft } from '../../domain/itemSheet';
 import { ItemPhotoField } from './ItemPhotoField';
@@ -30,6 +31,7 @@ export function ItemSheet({
   onRemove,
   onClose,
   onQueued,
+  library,
 }: {
   sheet: SheetState;
   busy: boolean;
@@ -41,6 +43,8 @@ export function ItemSheet({
   onClose: () => void;
   /** The board re-reads the item after its choices were queued. */
   onQueued: () => void;
+  /** The library, so an item can take its picture from one (0337). */
+  library: ItemLibraryState;
 }) {
   const { t, locale } = useI18n();
   const name = itemName(sheet.item, locale);
@@ -56,7 +60,7 @@ export function ItemSheet({
   const blocked = busy || isPending;
   return (
     <Sheet open title={t('menuBoard.sheetTitle', { item: name })} onClose={requestClose}>
-      <ItemPhotoField item={sheet.item} onSaved={onQueued} />
+      <ItemPhotoField item={sheet.item} onSaved={onQueued} library={library} />
       <div className={styles.sheetFields}>
         <TextField
           label={t('details.nameAr')}

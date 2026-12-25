@@ -1,6 +1,8 @@
 // The item library, in the words a shopkeeper uses rather than the words a
 // catalogue does.
 export const enLibrary: Record<string, string> = {
+  'library.usePhoto': 'Use this picture',
+  'library.noPhoto': 'This product has no picture in the library.',
   'library.title': 'Item library',
   'library.hint': 'Search a product in Arabic or English, or pick a shelf.',
   'library.open': 'Add from the library',

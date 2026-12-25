@@ -8,16 +8,23 @@ import { useI18n } from '@/i18n';
 import { itemPhotoBaseUrl } from '@/features/menu/data';
 import { ITEM_PHOTO_TYPES, itemPhotoThumbUrl } from '@/features/menu/domain/item-photo';
 import { itemName, type MenuItem } from '@/features/menu/domain/menu';
+import type { ItemLibraryState } from '@/features/item-library/presentation/useItemLibrary';
 import { useItemPhoto } from '../useItemPhoto';
 import styles from './board.module.css';
 
 export function ItemPhotoField({
   item,
   onSaved,
+  library,
 }: {
   item: MenuItem;
   /** The board reads the item again after the picture landed. */
   onSaved: () => void;
+  /**
+   * The library, in the mode that takes a picture and nothing else. Missing on a
+   * build whose database has no library, so the door is not offered there.
+   */
+  library?: ItemLibraryState;
 }) {
   const { t, locale } = useI18n();
   const photo = useItemPhoto({ item, onSaved });
@@ -61,6 +68,17 @@ export function ItemPhotoField({
                 }}
               />
             </label>
+          ) : null}
+          {library?.available ? (
+            <Button
+              variant="secondary"
+              disabled={disabled}
+              onClick={() =>
+                library.openForPhoto(item.id, (photoKey) => void photo.takeFromLibrary(photoKey))
+              }
+            >
+              {t('itemPhoto.fromLibrary')}
+            </Button>
           ) : null}
           {url !== null ? (
             <Button variant="ghost" disabled={disabled} onClick={() => void photo.remove()}>
