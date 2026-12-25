@@ -45,9 +45,22 @@ class _ApplePainter extends CustomPainter {
     ..cubicTo(12.463, 2.714, 11.789, 4.156, 11.97, 5.532)
     ..cubicTo(13.308, 5.636, 14.685, 4.844, 15.529, 3.831);
 
+  /// The Apple art fills its 24 grid edge to edge, while the Google G sits
+  /// inside its 48 grid (2 to 46). Drawn at the same box, the Apple mark then
+  /// reads a head taller than the G beside it on the other sign-in pill, so it
+  /// is drawn at the G's own ink height, centred in the same box (Ali, 25 Dec:
+  /// "the apple icon not in the same height as google one").
+  static const _inkScale = 44 / 48;
+
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / _grid, size.height / _grid);
+    final scale = size.width / _grid * _inkScale;
+    canvas
+      ..translate(
+        (size.width - _grid * scale) / 2,
+        (size.height - _grid * scale) / 2,
+      )
+      ..scale(scale);
     final paint = Paint()..color = AppColors.textPrimary;
     canvas
       ..drawPath(bodyPath(), paint)

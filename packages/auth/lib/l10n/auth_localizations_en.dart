@@ -30,7 +30,8 @@ class AuthLocalizationsEn extends AuthLocalizations {
       'Google sign-in isn\'t set up for this version of the app. Please update the app and try again.';
 
   @override
-  String get signInNetwork => 'We couldn\'t reach the server. Check your connection and try again.';
+  String get signInNetwork =>
+      'We couldn\'t reach the server. Check your connection and try again.';
 
   @override
   String get continueWithApple => 'Continue with Apple';

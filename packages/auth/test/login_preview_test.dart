@@ -79,10 +79,34 @@ void main() {
     );
   });
 
-  // The phone the 840 switch has to answer for: 400x800 logical, which is
-  // where most Android phones sit, and below the threshold, so this is the
-  // short, top-aligned layout. Captured so the trade is a picture in the repo
-  // rather than an argument about arithmetic.
+  // Ali's phone: 360x820 logical (the broken screenshot of 25 Dec 2026 came
+  // from it). It sat just under the 840 switch that used to divide the screen,
+  // so it rendered the cramped top-aligned layout - the badge block against the
+  // status bar, the bottom third of the screen empty, the legal footer on top of
+  // a background icon. Both languages are captured at this size so the fix
+  // cannot regress without a picture failing.
+  testWidgets('login preview English Ali phone 360x820', (tester) async {
+    await preview(
+      tester,
+      const Locale('en'),
+      'login_ali_en',
+      size: const Size(720, 1640),
+      pixelRatio: 2,
+    );
+  });
+
+  testWidgets('login preview Arabic Ali phone 360x820', (tester) async {
+    await preview(
+      tester,
+      const Locale('ar'),
+      'login_ali_ar',
+      size: const Size(720, 1640),
+      pixelRatio: 2,
+    );
+  });
+
+  // 400x800 logical, an ordinary Android phone on the same side of the old
+  // switch: the same layout, captured at the size the previews use.
   testWidgets('login preview English 400x800', (tester) async {
     await preview(
       tester,

@@ -68,8 +68,8 @@ void main() {
     await preview(tester, const Locale('ar'), 'login_failure_ar');
   });
 
-  // The worst case on the phone the 840 switch has to answer for: 400x800
-  // logical with the longest sentence the screen ever shows, in both languages.
+  // The worst case at 400x800 logical, an ordinary Android phone: the longest
+  // sentence the screen ever shows, in both languages.
   for (final locale in const [Locale('en'), Locale('ar')]) {
     testWidgets(
       'login failure preview ${locale.languageCode} 400x800, long sentence',

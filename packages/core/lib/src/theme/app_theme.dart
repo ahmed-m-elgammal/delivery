@@ -148,6 +148,12 @@ abstract final class AppSize {
   /// Cart: height of the dashed map placeholder (wireframe 3-checkout).
   static const double mapPlaceholder = 120;
 
+  /// Login: the most the failure line may take before it scrolls inside its
+  /// own box, about four lines of the misconfigured sentence at the default
+  /// scale. Bounded so a wrapped sentence can never push the provider buttons
+  /// off a short screen.
+  static const double loginFailureLine = 132;
+
   /// Splash: side of the white Speed M mark inside the art square.
   static const double splashMark = 168;
 

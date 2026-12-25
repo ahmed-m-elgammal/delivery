@@ -16,30 +16,15 @@ import 'widgets/terms_footer.dart';
 /// 52207415) - brand badge, taglines, Apple and Google pills, guest link and the
 /// legal footer over the floating-icon gradient. Built from shared_ui
 /// components; state lives in [LoginViewModel].
-/// The window height at which the login screen stops treating itself as short.
 ///
-/// The badge is flexible below it and fixed above it, so this is the one height
-/// where a fixed badge has to fit next to the spacers: it needs slack, not just
-/// a few pixels more than the small-phone case.
-///
-/// Measured, not estimated: at 780 with a 1.3 text scale and the misconfigured
-/// sentence on screen the roomy layout overflowed by 37 px, so the content is
-/// about 817 and 780 was never enough. 840 leaves room above that and still
-/// keeps an ordinary phone (844 tall) on the roomy side.
-const double _roomyHeight = 840;
+/// One layout at every window height: the badge block and the taglines in the
+/// upper part, the two ways in and the guest link in the lower part, the legal
+/// footer the last thing at the bottom. [build] explains how that holds at every
+/// height without a height switch.
 
-/// The box the short layout's badge floor is applied to.
-///
-/// Named so a test can measure the floor instead of trusting that the widget is
-/// still there: delete the ConstrainedBox and the finder fails.
-const Key loginBadgeFloorKey = ValueKey('login-badge-floor');
-
-/// The smallest the badge is allowed to get before it stops shrinking.
-///
-/// The badge block is 92 * 1.4 tall plus the app name under it, so this is a
-/// little over half its natural height: readable, and still the first thing to
-/// give way when the column runs out of room.
-const double _badgeMinHeight = 96;
+/// The badge block's box, named so a test can measure it instead of trusting
+/// that the badge is still drawn at the size the design calls for.
+const Key loginBadgeBlockKey = ValueKey('login-badge-block');
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
@@ -91,19 +76,21 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AuthLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    // A short window - a small phone, a split screen, a landscape hold - gives
-    // up the decorative breathing room before it gives up anything the person
-    // has to tap. The badge and the taglines are decoration; the two buttons and
-    // the guest link are the screen's job. A tall window is unchanged.
+    // One layout at every height, filling the window instead of switching
+    // between two at a height. The switch that used to be here - 840, raised
+    // there so the roomy layout would not overflow at a 1.3 text scale with the
+    // longest failure sentence on screen - put every ordinary phone on the
+    // cramped side, and the cramped side had no flexible gap under the
+    // taglines: the whole column packed against the top and left the bottom
+    // third of the screen empty, with the legal footer riding up onto the
+    // background icons.
     //
-    // 840 rather than 700: the switch is where the badge stops being flexible
-    // and the spacers come back, so it has to sit at a height with slack left
-    // over. At 700 with a 1.3 text scale the longest failure sentence had
-    // nothing left to give and that band overflowed where 699 was fine, and at
-    // 780 the same test showed the roomy layout still 37 px short.
-    final roomy = MediaQuery.sizeOf(context).height >= _roomyHeight;
-    final gap = roomy ? AppSpacing.md : AppSpacing.sm;
-    final footGap = roomy ? AppSpacing.lg : AppSpacing.sm;
+    // The two Spacers always take the slack, in the proportions the design was
+    // drawn at (2 parts above the badge block, 3 between the taglines and the
+    // buttons). When the window genuinely cannot hold the content - a 320x568
+    // phone at a large text scale showing the longest failure sentence - the
+    // column grows to its own height and the screen scrolls instead of
+    // overflowing, so nothing the person has to tap is ever pushed off.
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -113,141 +100,144 @@ class _LoginScreenState extends State<LoginScreen> {
             // buttons and text cap at the content width on tablets
             // (Ali 52780749); the background stays full-bleed.
             child: AppContentWidth(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  children: [
-                    if (roomy) const Spacer(flex: 2),
-                    // On a short window the badge is the one thing that gives
-                    // way: it is decoration, and as the column's only flexible
-                    // child it absorbs whatever the buttons and the failure line
-                    // need, so the actions can never be pushed off the bottom.
-                    if (roomy)
-                      _BadgeWithSparkles(appName: l10n.appName)
-                    else
-                      Flexible(
-                        // Floored: with no minimum the badge shrank to a sliver
-                        // on a small phone with large accessibility text - about
-                        // a quarter of its size at a 1.5 scale - so the app's own
-                        // name became unreadable. It still gives way first, it
-                        // just stops at a size a person can read.
-                        child: ConstrainedBox(
-                          key: loginBadgeFloorKey,
-                          constraints: const BoxConstraints(
-                            minHeight: _badgeMinHeight,
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: _BadgeWithSparkles(appName: l10n.appName),
-                          ),
-                        ),
-                      ),
-                    SizedBox(height: gap),
-                    Text(
-                      l10n.taglineArabic,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: AppColors.onPrimary,
-                      ),
-                    ),
-                    Text(
-                      l10n.taglineLatin,
-                      style: textTheme.titleSmall?.copyWith(
-                        color: AppColors.onPrimary.withValues(alpha: 0.85),
-                      ),
-                    ),
-                    if (roomy) const Spacer(flex: 3),
-                    ListenableBuilder(
-                      listenable: _vm,
-                      builder: (context, _) => Column(
-                        children: [
-                          if (_vm.failed)
-                            // The failure line gets its own bounded space and
-                            // wraps inside it. The misconfigured sentence is
-                            // the one that has to be read in full - it is the
-                            // only failure the person holding the phone can act
-                            // on - so it is never clipped, and it never grows
-                            // far enough to push the buttons off the screen.
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxHeight: roomy ? 132 : 96,
+              child: LayoutBuilder(
+                builder: (context, viewport) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    // at least the window tall, so the Spacers below always have
+                    // slack to give and the footer lands on the bottom edge
+                    constraints: BoxConstraints(minHeight: viewport.maxHeight),
+                    child: IntrinsicHeight(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        child: Column(
+                          children: [
+                            const Spacer(flex: 2),
+                            KeyedSubtree(
+                              key: loginBadgeBlockKey,
+                              child: _BadgeWithSparkles(appName: l10n.appName),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Text(
+                              l10n.taglineArabic,
+                              style: textTheme.titleMedium?.copyWith(
+                                color: AppColors.onPrimary,
                               ),
-                              child: SingleChildScrollView(
-                                child: LoginErrorLine(
-                                  message: _vm.providerDisabled
-                                      ? l10n.signInAppleNotEnabled
-                                      : _vm.misconfigured
-                                      ? l10n.signInNotConfigured
-                                      : _vm.networkFailure
-                                      ? l10n.signInNetwork
-                                      : l10n.signInFailed,
+                            ),
+                            Text(
+                              l10n.taglineLatin,
+                              style: textTheme.titleSmall?.copyWith(
+                                color: AppColors.onPrimary.withValues(
+                                  alpha: 0.85,
                                 ),
                               ),
                             ),
-                          AppleSignInButton(
-                            loading: _vm.pending == LoginOutcome.apple,
-                            onPressed: _vm.loading ? null : _vm.signInWithApple,
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          SizedBox(
-                            width: double.infinity,
-                            child: AppButton(
-                              label: l10n.continueWithGoogle,
-                              kind: AppButtonKind.provider,
-                              leading: const GoogleGLogo(),
-                              loading: _vm.pending == LoginOutcome.google,
-                              onPressed: _vm.loading
+                            const Spacer(flex: 3),
+                            ListenableBuilder(
+                              listenable: _vm,
+                              builder: (context, _) => Column(
+                                children: [
+                                  if (_vm.failed)
+                                    // The failure line gets its own bounded
+                                    // space and wraps inside it. The
+                                    // misconfigured sentence is the one that has
+                                    // to be read in full - it is the only
+                                    // failure the person holding the phone can
+                                    // act on - so it is never clipped, and it
+                                    // never grows far enough to push the buttons
+                                    // off the screen.
+                                    ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxHeight: AppSize.loginFailureLine,
+                                      ),
+                                      child: SingleChildScrollView(
+                                        child: LoginErrorLine(
+                                          message: _vm.providerDisabled
+                                              ? l10n.signInAppleNotEnabled
+                                              : _vm.misconfigured
+                                              ? l10n.signInNotConfigured
+                                              : _vm.networkFailure
+                                              ? l10n.signInNetwork
+                                              : l10n.signInFailed,
+                                        ),
+                                      ),
+                                    ),
+                                  AppleSignInButton(
+                                    loading: _vm.pending == LoginOutcome.apple,
+                                    onPressed: _vm.loading
+                                        ? null
+                                        : _vm.signInWithApple,
+                                  ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: AppButton(
+                                      label: l10n.continueWithGoogle,
+                                      kind: AppButtonKind.provider,
+                                      leading: const GoogleGLogo(),
+                                      loading:
+                                          _vm.pending == LoginOutcome.google,
+                                      onPressed: _vm.loading
+                                          ? null
+                                          : _vm.signInWithGoogle,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            _OrDivider(label: l10n.orContinueWith),
+                            TextButton(
+                              onPressed: _vm.exploreAsGuest,
+                              child: Text(
+                                l10n.exploreAsGuest,
+                                style: textTheme.titleSmall?.copyWith(
+                                  color: AppColors.onPrimary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.verified_user_rounded,
+                                  size: AppSize.authProviderIcon,
+                                  color: AppColors.onPrimary.withValues(
+                                    alpha: 0.85,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                // Flexible, not free: at 320 wide with a 1.3
+                                // text scale this row ran 62 px off the right
+                                // edge, and the line is a reassurance nobody can
+                                // act on if half of it is gone.
+                                Flexible(
+                                  child: Text(
+                                    l10n.fastSecureLogin,
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: AppColors.onPrimary.withValues(
+                                        alpha: 0.85,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            TermsFooter(
+                              onOpenTerms: widget.onOpenTerms == null
                                   ? null
-                                  : _vm.signInWithGoogle,
+                                  : () => widget.onOpenTerms!(context),
+                              onOpenPrivacy: widget.onOpenPrivacy == null
+                                  ? null
+                                  : () => widget.onOpenPrivacy!(context),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: gap),
-                    _OrDivider(label: l10n.orContinueWith),
-                    TextButton(
-                      onPressed: _vm.exploreAsGuest,
-                      child: Text(
-                        l10n.exploreAsGuest,
-                        style: textTheme.titleSmall?.copyWith(
-                          color: AppColors.onPrimary,
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.verified_user_rounded,
-                          size: AppSize.authProviderIcon,
-                          color: AppColors.onPrimary.withValues(alpha: 0.85),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        // Flexible, not free: at 320 wide with a 1.3 text scale
-                        // this row ran 62 px off the right edge, and the line is
-                        // a reassurance nobody can act on if half of it is gone.
-                        Flexible(
-                          child: Text(
-                            l10n.fastSecureLogin,
-                            textAlign: TextAlign.center,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: AppColors.onPrimary.withValues(alpha: 0.85),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: footGap),
-                    TermsFooter(
-                      onOpenTerms: widget.onOpenTerms == null
-                          ? null
-                          : () => widget.onOpenTerms!(context),
-                      onOpenPrivacy: widget.onOpenPrivacy == null
-                          ? null
-                          : () => widget.onOpenPrivacy!(context),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
