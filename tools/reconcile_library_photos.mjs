@@ -60,7 +60,7 @@ async function listLibraryObjects() {
     const rows = body?.result ?? body?.objects ?? []
     for (const row of rows) {
       const key = row.key ?? row.name
-      if (key) keys.set(key, row.size ?? null)
+      if (key) keys.set(key, { size: row.size ?? null, uploaded: row.uploaded ?? row.last_modified ?? null })
     }
     pages += 1
     const next = body?.result_info?.cursor ?? body?.cursor ?? null
@@ -153,14 +153,19 @@ const sharedProducts = shared.reduce((sum, [, n]) => sum + n, 0)
 // Its own row decides which of the four things is true: it may not be in the read
 // at all, it may hold no key, its key may have an object behind it, or not.
 const KNOWN = '5798b789-b47e-4f15-848b-9b2516e4f782'
-const knownRow = rows.find((row) => row.id === KNOWN || row.key.includes(KNOWN))
+// Found by the key it is stored under, not by the product's own id: the folder
+// in the key is the product the import wrote the photo for, and one source photo
+// can be written onto several product codes.
+const knownRows = rows.filter((row) => row.key.includes(KNOWN))
+const knownRow = knownRows[0]
+const knownObject = knownRow ? objects.get(knownRow.key) : undefined
 const knownState =
   knownRow === undefined
-    ? 'NOT IN THIS READ (no row for it in the key file)'
+    ? 'NOT IN THIS READ (no product row holds a key with that folder)'
     : knownRow.key === ''
       ? 'NO KEY AT ALL (the product holds no photo key)'
-      : objects.has(knownRow.key)
-        ? 'key present, object present'
+      : knownObject
+        ? `key present, object present (${knownObject.size ?? '?'} bytes, uploaded ${knownObject.uploaded ?? 'unknown'})`
         : `key present, object MISSING (${knownRow.key})`
 
 console.log(`bucket: ${BUCKET}`)
@@ -171,7 +176,12 @@ console.log(`  holding no key at all: ${withoutKey.length}`)
 console.log(`MISSING: ${missingKeys.size} distinct keys with nothing behind them, in ${missing.length} product rows`)
 console.log(`ORPHAN: ${extra.length} objects no product points at`)
 console.log(`products sharing a key with another product: ${sharedProducts} (on ${shared.length} keys)`)
-console.log(`the known product ${KNOWN}: ${knownState}${knownRow ? ` (${knownRow.code}, ${shelfOf(knownRow)})` : ''}`)
+console.log(
+  `the known photo folder ${KNOWN}: ${knownState}` +
+    (knownRow
+      ? ` - ${knownRows.length} product row(s) point at it, ${knownRow.code} among them, shelf ${shelfOf(knownRow)}`
+      : ''),
+)
 
 if (missing.length) {
   console.log('\nmissing, by shelf:')
@@ -188,9 +198,48 @@ if (missing.length) {
 
 if (extra.length) {
   // the folder above an object is the product id the import wrote it under
-  const folders = group(extra, (key) => key.split('/')[1] ?? key)
-  console.log('\norphan objects, by product folder:')
-  for (const [folder, n] of folders) console.log(`  ${String(n).padStart(5)}\t${folder}`)
+  const folderOf = (key) => key.split('/')[1] ?? key
+  const bytes = extra.reduce((sum, key) => sum + (objects.get(key)?.size ?? 0), 0)
+  const dated = extra.filter((key) => objects.get(key)?.uploaded)
+  // A replaced photo is older than the object its own folder still serves. The
+  // comparison is inside one folder, never across the library, and the newest
+  // object per folder is computed in one pass so this stays linear.
+  const newestInFolder = new Map()
+  const countInFolder = new Map()
+  for (const [key, meta] of objects) {
+    const folder = folderOf(key)
+    countInFolder.set(folder, (countInFolder.get(folder) ?? 0) + 1)
+    if (!meta.uploaded) continue
+    const seen = newestInFolder.get(folder)
+    if (!seen || meta.uploaded > seen) newestInFolder.set(folder, meta.uploaded)
+  }
+  let olderThanSibling = 0
+  let noSibling = 0
+  let newerOrSame = 0
+  for (const key of extra) {
+    const folder = folderOf(key)
+    if ((countInFolder.get(folder) ?? 0) < 2) {
+      noSibling += 1
+      continue
+    }
+    const mine = objects.get(key)?.uploaded ?? null
+    const newest = newestInFolder.get(folder) ?? null
+    if (!mine || !newest) continue
+    if (mine < newest) olderThanSibling += 1
+    else newerOrSame += 1
+  }
+  console.log(`\norphan objects: ${extra.length} in ${group(extra, folderOf).length} folders, ${(bytes / 1024 / 1024).toFixed(1)} MB total`)
+  console.log(
+    `  older than the object their folder still serves: ${olderThanSibling}` +
+      ` | newer: ${newerOrSame} | alone in their folder: ${noSibling} | undated: ${extra.length - dated.length}`,
+  )
+  const folders = group(extra, folderOf)
+  console.log('\norphan objects, by product folder (folder, count, bytes):')
+  for (const [folder, n] of folders.slice(0, 40)) {
+    const size = extra.filter((key) => folderOf(key) === folder).reduce((sum, key) => sum + (objects.get(key)?.size ?? 0), 0)
+    console.log(`  ${String(n).padStart(5)}\t${String(size).padStart(8)}\t${folder}`)
+  }
+  if (folders.length > 40) console.log(`  ... ${folders.length - 40} more folders`)
   console.log('\nthe orphan keys themselves:')
   for (const key of extra) console.log(`  ${key}`)
 }
