@@ -15,11 +15,16 @@ class RiderPoolSection extends StatefulWidget {
   const RiderPoolSection({
     required this.pool,
     required this.onClaimed,
+    this.pushOrder,
     super.key,
   });
 
   final RiderPoolRepository pool;
   final Future<void> Function() onClaimed;
+
+  /// The order a tapped pool push named. The section reads the pool and points
+  /// at that card, or says the order has gone.
+  final ValueNotifier<String?>? pushOrder;
 
   @override
   State<RiderPoolSection> createState() => _RiderPoolSectionState();
@@ -34,12 +39,24 @@ class _RiderPoolSectionState extends State<RiderPoolSection> {
   void initState() {
     super.initState();
     _viewModel.start();
+    widget.pushOrder?.addListener(_focusPushed);
+    _focusPushed();
   }
 
   @override
   void dispose() {
+    widget.pushOrder?.removeListener(_focusPushed);
     _viewModel.dispose();
     super.dispose();
+  }
+
+  /// A push names an order he may take: look for it once and keep pointing at
+  /// it. One open per id, so a rebuild cannot repeat it.
+  void _focusPushed() {
+    final id = widget.pushOrder?.value;
+    if (id == null) return;
+    widget.pushOrder?.value = null;
+    _viewModel.focus(id);
   }
 
   Future<void> _claim(RiderPoolOrder order) async {
@@ -116,18 +133,34 @@ class _RiderPoolSectionState extends State<RiderPoolSection> {
               _Note(text: l10n.riderPoolOffline)
             else ...[
               if (failure != null) _Note(text: failure),
+              if (vm.focusGone) _Note(text: l10n.riderPoolTaken),
               if (now != null && vm.orders.isEmpty)
                 _Note(text: l10n.riderPoolEmpty)
               else if (now != null)
                 for (final order in vm.orders)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: RiderPoolCard(
-                      order: order,
-                      now: now,
-                      claiming: vm.isClaiming(order.orderId),
-                      blocked: vm.atCap,
-                      onClaim: () => _claim(order),
+                    child: DecoratedBox(
+                      // the card a push named, marked so the tap lands on the
+                      // order he was told about rather than on a list
+                      decoration: vm.focusOrderId == order.orderId
+                          ? BoxDecoration(
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.md,
+                              ),
+                              border: Border.all(
+                                color: Theme.of(context).colorScheme.primary,
+                                width: AppSize.focusRing,
+                              ),
+                            )
+                          : const BoxDecoration(),
+                      child: RiderPoolCard(
+                        order: order,
+                        now: now,
+                        claiming: vm.isClaiming(order.orderId),
+                        blocked: vm.atCap,
+                        onClaim: () => _claim(order),
+                      ),
                     ),
                   ),
             ],
@@ -156,7 +189,7 @@ class _Note extends StatelessWidget {
       ),
       child: Text(
         text,
-        key: const Key('rider_pool_note'),
+        key: ValueKey<String>('rider_pool_note_$text'),
         style: style.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
       ),
     );

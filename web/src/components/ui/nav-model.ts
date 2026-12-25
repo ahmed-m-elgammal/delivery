@@ -58,6 +58,7 @@ export const ADMIN_NAV: NavSpec[] = [
   { key: 'growth', labelKey: 'admin.nav.growth', href: '/admin/growth/', group: 'ops' },
   { key: 'admins', labelKey: 'admin.nav.admins', href: '/admin/admins/', group: 'admin' },
   { key: 'audit', labelKey: 'admin.nav.audit', href: '/admin/audit/', group: 'admin' },
+  { key: 'notifications', labelKey: 'admin.nav.notifications', href: '/admin/notifications/', group: 'admin' },
   { key: 'settings', labelKey: 'admin.nav.settings', href: '/admin/settings/', group: 'admin' },
 ];
 

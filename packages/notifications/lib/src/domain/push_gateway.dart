@@ -16,6 +16,11 @@ abstract interface class PushGateway {
 
   Stream<String> get tokenRefreshes;
 
+  /// Lets the system draw a push that arrives while the app is open, instead
+  /// of swallowing it. Without it iOS shows nothing in the foreground and an
+  /// announcement would be invisible to anyone with the app in front of them.
+  Future<void> showInForeground();
+
   /// Pushes that arrive while the app is open.
   Stream<PushMessage> get foregroundMessages;
 

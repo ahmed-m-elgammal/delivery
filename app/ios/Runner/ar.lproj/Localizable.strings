@@ -17,3 +17,5 @@
 "push_status_rider_assigned" = "فيه طلب جديد عليك";
 "push_status_rider_ready" = "الأكل جاهز للاستلام";
 "push_status_rider_held" = "موقوف مؤقتًا، متروحش المحل دلوقتي";
+"push_title_new_order" = "طلب جديد قريب منك";
+"push_body_new_order" = "اضغط تشوفه وتاخده";

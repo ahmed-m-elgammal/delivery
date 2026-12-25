@@ -19,4 +19,6 @@
     <string name="push_status_rider_assigned">A new order is yours</string>
     <string name="push_status_rider_ready">The food is ready for pickup</string>
     <string name="push_status_rider_held">On hold for now, do not ride to the shop yet</string>
+    <string name="push_title_new_order">New order nearby</string>
+    <string name="push_body_new_order">Tap to see it and take it</string>
 </resources>

@@ -12,13 +12,18 @@ class PushService {
     required this._gateway,
     required this._registry,
     required this.platform,
-  });
+    String Function()? locale,
+  }) : _locale = locale ?? (() => 'ar');
 
   final PushGateway _gateway;
   final DeviceTokenRegistry _registry;
 
   /// `android` or `ios`, as the device_tokens table spells it.
   final String platform;
+
+  /// The language this phone is showing, ar or en, sent with the token so an
+  /// announcement reaches it in the language it reads (0338).
+  final String Function() _locale;
 
   StreamSubscription<String>? _refreshes;
   String? _registered;
@@ -43,6 +48,9 @@ class PushService {
   /// permission is already granted and keeps it fresh. Never throws: a failed
   /// registration is retried on the next start or token refresh.
   Future<void> start() async {
+    // a push that arrives with the app open must still be seen: an
+    // announcement is written to be read, and the system hides it otherwise
+    await _gateway.showInForeground();
     if (await _gateway.permission() != PushPermission.granted) return;
     await _sync();
     _refreshes ??= _gateway.tokenRefreshes.listen(_register);
@@ -90,7 +98,9 @@ class PushService {
     try {
       // only a token the server actually stored counts as registered, so a
       // guest session does not swallow the token the next real sign-in needs
-      if (await _registry.register(token, platform)) _registered = token;
+      if (await _registry.register(token, platform, locale: _locale())) {
+        _registered = token;
+      }
     } on Exception {
       // offline or signed out: tried again on the next start or refresh
     }

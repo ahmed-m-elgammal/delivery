@@ -1,12 +1,15 @@
-// send-push: delivers one order status notification through Firebase Cloud
-// Messaging. The database calls it (migration 0047) with {"notification_id"}.
-// It sends only what a pending notifications row says, once, so the endpoint
-// is safe to leave open without a shared secret: a caller who guesses an id
-// can at most trigger a push the customer was already owed.
+// send-push: delivers pushes through Firebase Cloud Messaging. The database
+// calls it (migrations 0047, 0338, 0340) with {"notification_id"} for one
+// order status push, or {"dispatch_id"} for one batch: the order pool push or
+// an admin announcement.
+//
+// It sends only what a pending row says, once, so the endpoint is safe to leave
+// open without a shared secret: a caller who guesses an id can at most trigger
+// a push that was already owed.
 
-import { deliver } from "./deliver.ts";
+import { deliver, deliverDispatch } from "./deliver.ts";
 import { readServiceAccount, sendMessage } from "./fcm.ts";
-import { notificationIdFrom } from "./payload.ts";
+import { dispatchIdFrom, notificationIdFrom } from "./payload.ts";
 import { restStore } from "./store.ts";
 
 function reply(status: number, body: unknown): Response {
@@ -18,8 +21,10 @@ function reply(status: number, body: unknown): Response {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return reply(405, { error: "method_not_allowed" });
-  const id = notificationIdFrom(await req.json().catch(() => null));
-  if (!id) return reply(400, { error: "invalid_notification_id" });
+  const body = await req.json().catch(() => null);
+  const notificationId = notificationIdFrom(body);
+  const dispatchId = dispatchIdFrom(body);
+  if (!notificationId && !dispatchId) return reply(400, { error: "invalid_id" });
 
   try {
     const sa = readServiceAccount(Deno.env.get("FCM_SERVICE_ACCOUNT_JSON"));
@@ -27,7 +32,13 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
-    return reply(200, await deliver(id, store, (m) => sendMessage(sa, m)));
+    const send = (m: unknown) => sendMessage(sa, m);
+    return reply(
+      200,
+      notificationId
+        ? await deliver(notificationId, store, send)
+        : await deliverDispatch(dispatchId!, store, send),
+    );
   } catch (e) {
     // the row stays pending; the message never carries a secret
     console.error("send-push failed:", (e as Error).message);

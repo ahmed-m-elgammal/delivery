@@ -23,11 +23,15 @@ class SupabaseDeviceTokenRegistry implements DeviceTokenRegistry {
   final bool Function() _isCustomer;
 
   @override
-  Future<bool> register(String token, String platform) async {
+  Future<bool> register(String token, String platform, {String? locale}) async {
     if (!_isCustomer()) return false;
     await _client.rpc(
       'register_device_token',
-      params: {'p_fcm_token': token, 'p_platform': platform},
+      params: {
+        'p_fcm_token': token,
+        'p_platform': platform,
+        'p_locale': ?locale,
+      },
     );
     return true;
   }

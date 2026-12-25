@@ -79,6 +79,11 @@ final riderPushedOnOpen = ValueNotifier<PushMessage?>(null);
 /// there is no rider home yet to open anything.
 final riderFocusPartId = ValueNotifier<String?>(null);
 
+/// The order a tapped pool push named. He does not own it yet, so the home
+/// looks for it in the pool: found, the card is marked; gone, the screen says
+/// another rider took it instead of showing nothing.
+final riderFocusPoolOrder = ValueNotifier<String?>(null);
+
 /// A tap on a rider push, wherever it landed: the side goes to rider and the
 /// order it names is kept for the rider home, so the tap reaches the order
 /// instead of the customer screen. Covers 0133's second bag and both of 0149's
@@ -89,7 +94,12 @@ void takeRiderPush(
   ValueNotifier<String?>? order,
 }) {
   (side ?? riderSide).choose(RiderSide.rider);
-  (order ?? riderFocusPartId).value = message.partId;
+  if (message.isRiderPool) {
+    // the pool card is not one of his own, so it is named by order, not by bag
+    riderFocusPoolOrder.value = message.orderId;
+  } else {
+    (order ?? riderFocusPartId).value = message.partId;
+  }
   riderPushedOnOpen.value = message;
 }
 
@@ -237,6 +247,7 @@ Widget afterSignIn(
             history: riderHistory,
             pool: riderPool,
             pushPart: riderFocusPartId,
+            pushPoolOrder: riderFocusPoolOrder,
             links: RiderOrderLinks(
               call: riderOpenLink == null
                   ? null

@@ -44,6 +44,14 @@ class FirebasePushGateway implements PushGateway {
   Stream<String> get tokenRefreshes => _messaging.onTokenRefresh;
 
   @override
+  Future<void> showInForeground() =>
+      _messaging.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+  @override
   Stream<PushMessage> get foregroundMessages => FirebaseMessaging.onMessage
       .map((m) => PushMessage.fromData(m.data))
       .where((m) => m != null)

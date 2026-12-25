@@ -183,9 +183,8 @@ void main() async {
       _push = riderPush = PushService(
         gateway: FirebasePushGateway(),
         registry: SupabaseDeviceTokenRegistry.initialized(),
-        platform: defaultTargetPlatform == TargetPlatform.iOS
-            ? 'ios'
-            : 'android',
+        platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+        locale: pushLocaleCode,
       );
       _settingsRepository = settingsRepository(configured: true, push: _push);
       _addressRepository = addressRepository(configured: true);
@@ -237,12 +236,12 @@ Widget _tracking() => PushPromptHost(
 /// order for the rider home to open, whatever side the app was showing; a
 /// customer push opens the tracking screen, as before.
 void _openFromPush(PushMessage message) {
-  if (message.opensRiderOrder) {
+  if (message.opensRiderOrder || message.isRiderPool) {
     takeRiderPush(message);
     return;
   }
-  // a held bag opens nothing: the rider side hides it, tracking is not its place (0314)
-  if (message.isRiderHeld) return;
+  // a held bag opens nothing (0314); an announcement has no order to track
+  if (message.isRiderHeld || message.isAnnouncement) return;
   _navigatorKey.currentState?.push(AppPageRoute<void>(builder: (_) => _tracking()));
 }
 

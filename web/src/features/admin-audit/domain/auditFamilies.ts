@@ -45,5 +45,13 @@ export const AUDIT_FAMILIES: ReadonlyArray<{
     ],
   },
   { family: 'money', actions: ['admin_settle', 'admin_payout'] },
-  { family: 'settings', actions: ['settings_changed'] },
+  {
+    family: 'settings',
+    // 0340: writing an announcement, calling one back, and the refusal when no
+    // phone was registered to take it
+    actions: [
+      'settings_changed', 'announcement_send', 'announcement_cancel',
+      'announcement_refused',
+    ],
+  },
 ];

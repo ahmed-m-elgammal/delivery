@@ -206,6 +206,12 @@ abstract class NotificationsLocalizations {
   /// **'On hold for now, do not ride to the shop yet'**
   String get pushStatusRiderHeld;
 
+  /// A free rider hears that an order is waiting for one.
+  String get pushTitleNewOrder;
+
+  /// The line under it. Keys only: the phone renders both.
+  String get pushBodyNewOrder;
+
   /// Sheet title on the rider side. It names what the permission is for and promises nothing (5.1.1(iv)).
   ///
   /// In en, this message translates to:

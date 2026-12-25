@@ -46,6 +46,14 @@ class FakePushGateway implements PushGateway {
   @override
   Stream<String> get tokenRefreshes => refreshes.stream;
 
+  /// How many times the app asked the system to draw foreground pushes.
+  int shownInForeground = 0;
+
+  @override
+  Future<void> showInForeground() async {
+    shownInForeground++;
+  }
+
   @override
   Stream<PushMessage> get foregroundMessages => foreground.stream;
 
@@ -63,6 +71,10 @@ class FakePushGateway implements PushGateway {
 /// Records what would be stored.
 class FakeDeviceTokenRegistry implements DeviceTokenRegistry {
   final registered = <String>[];
+
+  /// The language each registration carried, in order: null when the caller
+  /// passed none, which is the old app that has not learned to say.
+  final locales = <String?>[];
   final unregistered = <String>[];
   bool failing = false;
 
@@ -71,9 +83,10 @@ class FakeDeviceTokenRegistry implements DeviceTokenRegistry {
   bool registers = true;
 
   @override
-  Future<bool> register(String token, String platform) async {
+  Future<bool> register(String token, String platform, {String? locale}) async {
     if (failing) throw Exception('offline');
     registered.add('$platform:$token');
+    locales.add(locale);
     return registers;
   }
 

@@ -31,5 +31,10 @@ String pushLine(NotificationsLocalizations l10n, PushMessage message) =>
       PushMessage.riderAssignedType => l10n.pushStatusRiderAssigned,
       PushMessage.riderReadyType => l10n.pushStatusRiderReady,
       PushMessage.riderHeldType => l10n.pushStatusRiderHeld,
+      PushMessage.riderPoolType => l10n.pushBodyNewOrder,
+      // an announcement carries its own words, chosen by the server for this
+      // phone; the app only falls back to a line of its own if they are missing
+      PushMessage.announcementType =>
+        message.body ?? message.title ?? l10n.pushStatusUpdated,
       _ => pushStatusLine(l10n, message.statusCode ?? ''),
     };
