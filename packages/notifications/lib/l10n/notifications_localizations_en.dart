@@ -65,6 +65,12 @@ class NotificationsLocalizationsEn extends NotificationsLocalizations {
   String get pushStatusRiderHeld => 'On hold for now, do not ride to the shop yet';
 
   @override
+  String get pushTitleNewOrder => 'New order nearby';
+
+  @override
+  String get pushBodyNewOrder => 'Tap to see it and take it';
+
+  @override
   String get riderPushPromptTitle => 'Order updates';
 
   @override

@@ -19,10 +19,19 @@ const TAB_BASE = 'admin-notifications';
  * reach is the server's number, a big send asks for the number to be typed, and
  * a send waits its minute with the way to call it back on screen.
  */
-export function NotificationsView({ state }: { state: AnnouncementsState }) {
+export function NotificationsView({
+  state,
+  initialDraft,
+  initialTab = 'compose',
+}: {
+  state: AnnouncementsState;
+  /** A screen test or a preview opens on a filled form; the console opens empty. */
+  initialDraft?: AnnouncementDraft;
+  initialTab?: 'compose' | 'sent';
+}) {
   const { t } = useI18n();
-  const [tab, setTab] = useState('compose');
-  const [draft, setDraft] = useState<AnnouncementDraft>(emptyDraft);
+  const [tab, setTab] = useState(initialTab);
+  const [draft, setDraft] = useState<AnnouncementDraft>(initialDraft ?? emptyDraft);
   const [typed, setTyped] = useState('');
 
   const set = (field: keyof AnnouncementDraft) => (value: string) =>
