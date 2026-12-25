@@ -204,20 +204,27 @@ void main() {
         expect(find.text('Continue with Apple'), findsOneWidget);
         expect(find.text('Explore as guest'), findsOneWidget);
         final screen = tester.getSize(find.byType(Scaffold));
-        for (final label in ['Continue with Google', 'Continue with Apple', 'Explore as guest']) {
+        for (final label in [
+          'Continue with Google',
+          'Continue with Apple',
+          'Explore as guest',
+        ]) {
           final box = tester.getRect(find.text(label));
-          expect(box.bottom, lessThanOrEqualTo(screen.height),
-              reason: '$label ends below the window');
+          expect(
+            box.bottom,
+            lessThanOrEqualTo(screen.height),
+            reason: '$label ends below the window',
+          );
         }
       },
     );
   }
 
-  // The seam. 700 is where the badge used to stop being flexible and the
-  // spacers came back, so a large text scale could overflow that band where 699
-  // was fine. The switch now sits at 840 - measured, because 780 left the roomy
-  // layout 37 px short - so 700 is the short side and 840 the roomy one, at 400
-  // wide and again at 320 where the same sentence wraps taller.
+  // The stress band: a large text scale with the longest sentence the screen
+  // ever shows, at 400 wide and again at 320 where that sentence wraps taller.
+  // 700 and 840 are the two heights the old height switch used to divide the
+  // screen at, so both are kept here as the places an overflow would show up
+  // first.
   for (final size in const [Size(400, 700), Size(400, 840), Size(320, 840)]) {
     testWidgets(
       'the misconfigured sentence fits a ${size.width.toInt()}x${size.height.toInt()} window at a 1.3 text scale',
@@ -251,18 +258,17 @@ void main() {
           ),
           findsOneWidget,
         );
-        // The floor, measured rather than assumed: the short layout's badge box
-        // has to be at least the floor tall where there is room for it. Without
-        // this the two tests would pass with the ConstrainedBox deleted, which
-        // is a test that cannot fail for the reason it exists.
-        if (size.height < 840) {
-          final floor = tester.getSize(find.byKey(loginBadgeFloorKey));
-          expect(
-            floor.height,
-            greaterThanOrEqualTo(96),
-            reason: 'the badge floor is not being applied',
-          );
-        }
+        // The badge is measured, not assumed: it is the one piece of the screen
+        // that used to be squeezed to make a tight window fit, and at a 1.5
+        // scale it shrank to about a quarter of its size. It keeps its designed
+        // size now - the column grows and the screen scrolls instead - so this
+        // is the assertion that catches a squeeze coming back.
+        final badge = tester.getSize(find.byKey(loginBadgeBlockKey));
+        expect(
+          badge.height,
+          greaterThanOrEqualTo(128),
+          reason: 'the badge block is being squeezed',
+        );
         final screen = tester.getSize(find.byType(Scaffold));
         for (final label in [
           'Continue with Google',
