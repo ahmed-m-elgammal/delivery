@@ -1,15 +1,18 @@
-name: Item library import (test project)
+name: Item library import
 
-# One run builds the item library in the test project: the migrations that add
-# its tables, then 95,339 products and their photos.
+# One run builds the item library: the migrations that add its tables, then the
+# products and their photos. The target is named in the form - test or
+# production - and the run refuses unless the project it resolves to is exactly
+# that one.
 #
 # Manual only, never on push: this writes 95,339 rows and 57,273 objects, which
 # is not something a branch should do by existing. It is dispatched by hand,
 # with the three file addresses typed into the form, and it refuses to run at all
 # unless the word "test" is typed into the confirm box.
 #
-# The target is the test project and only the test project. It refuses when the
-# resolved project ref is empty or equals production's, which is the same guard
+# The target is named, never inferred. It refuses when the resolved project ref
+# is empty, when a test run resolves to production, and when a production run
+# resolves to anything else - the same guard the script carries. The old rule was
 # tools/import_item_library.mjs carries, applied one step earlier so a
 # misconfigured secret fails before psql is even installed.
 #
@@ -20,7 +23,9 @@ name: Item library import (test project)
 #
 # Secrets it uses, all of them already in the repo for other jobs:
 #   SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD  - the test project (apply + import)
-#   SUPABASE_PROD_PROJECT_REF                   - read only, to refuse production
+#   SUPABASE_PROD_PROJECT_REF, SUPABASE_PROD_DB_PASSWORD - production, used only
+#                                                 by a run whose target says so
+#   SUPABASE_PROD_PROJECT_REF                   - read only, to prove which project a run holds
 #   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY      - the photo bucket (map-tiles.yml)
 #   CLOUDFLARE_ACCOUNT_ID                       - builds the R2 S3 endpoint
 # Variable: SUPABASE_DB_HOST (optional host:port; empty means probe).
@@ -31,8 +36,14 @@ on:
         description: 'catalog zip (the source file), a direct download link. The two CSVs are produced from it in this run and never committed.'
         required: true
         type: string
+      target:
+        description: 'test or production. The run refuses unless the project it resolves to is exactly this one.'
+        required: true
+        default: 'test'
+        type: choice
+        options: [test, production]
       confirm:
-        description: 'type test to confirm the target project'
+        description: 'type the same word as the target - test, or production - to confirm it'
         required: true
         default: ''
         type: string
@@ -51,7 +62,11 @@ permissions:
   contents: read
 
 # the same group every job that writes to the test project joins, so an apply
-# here and an apply from main queue instead of colliding
+# here and an apply from main queue instead of colliding. A production run joins
+# it too, on purpose (main, 25 Dec): it queues behind test work rather than
+# running beside it. It writes a different database, so the wait costs minutes
+# and buys the certainty that nothing else is applying migrations while the
+# library is written.
 concurrency:
   group: marketak-test
   cancel-in-progress: false
@@ -69,22 +84,26 @@ jobs:
     # writes two CSVs - never holds them.
     env:
       R2_BUCKET: marketak-menu-photos
-      LIBRARY_IMPORT_TARGET: test
+      LIBRARY_IMPORT_TARGET: ${{ inputs.target }}
     steps:
-      - name: refuse an unconfirmed target, an empty one, and production
+      - name: refuse an unconfirmed target, a mismatched one, and an empty one
         env:
+          TARGET: ${{ inputs.target }}
           CONFIRM: ${{ inputs.confirm }}
           ALLOW_SHRINK: ${{ inputs.allow_shrink }}
-          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_REF: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
           SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PHOTOS_SAMPLE: ${{ inputs.photos_sample }}
         run: |
           set -euo pipefail
-          if [ "${CONFIRM}" != "test" ]; then
-            echo '::error::nothing imported: type test in the confirm box. This job writes 95,339 rows and 57,273 objects and does not run by accident.'
+          # the word typed has to be the word named: a production run cannot be
+          # started by someone who left "test" in the box, and a test run cannot
+          # be started by someone who typed "production"
+          if [ "${CONFIRM}" != "${TARGET}" ]; then
+            echo "::error::nothing imported: type ${TARGET} in the confirm box. This job writes the whole library and does not run by accident."
             exit 1
           fi
           if [ -z "${SUPABASE_PROJECT_REF}" ] || [ -z "${SUPABASE_DB_PASSWORD}" ]; then
@@ -92,13 +111,18 @@ jobs:
             exit 1
           fi
           # fail closed: an unset production ref is a guard that cannot answer,
-          # and a run that cannot prove it is not production does not run
+          # and a run that cannot prove which project it holds does not run
           if [ -z "${SUPABASE_PROD_PROJECT_REF}" ]; then
-            echo '::error::nothing imported: SUPABASE_PROD_PROJECT_REF is not set, so this run cannot prove it is not production.'
+            echo '::error::nothing imported: SUPABASE_PROD_PROJECT_REF is not set, so this run cannot prove which project it holds.'
             exit 1
           fi
-          if [ "${SUPABASE_PROJECT_REF}" = "${SUPABASE_PROD_PROJECT_REF}" ]; then
-            echo '::error::nothing imported: the resolved project ref is the production one.'
+          # the resolved project must be the one the target names, and only that
+          if [ "${TARGET}" = "test" ] && [ "${SUPABASE_PROJECT_REF}" = "${SUPABASE_PROD_PROJECT_REF}" ]; then
+            echo '::error::nothing imported: this run names the test project and the resolved project ref is the production one.'
+            exit 1
+          fi
+          if [ "${TARGET}" = "production" ] && [ "${SUPABASE_PROJECT_REF}" != "${SUPABASE_PROD_PROJECT_REF}" ]; then
+            echo '::error::nothing imported: this run names production and the resolved project ref is not the production one.'
             exit 1
           fi
           # the upload door is the Cloudflare API with the token the repo
@@ -110,7 +134,7 @@ jobs:
               exit 1
             fi
           done
-          echo "target: the test project ${SUPABASE_PROJECT_REF}, bucket ${R2_BUCKET}"
+          echo "target: the ${TARGET} project ${SUPABASE_PROJECT_REF}, bucket ${R2_BUCKET}"
 
       - uses: actions/checkout@v4
         with:
@@ -123,6 +147,10 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
 
       - name: apply the branch's migrations to the test project
+        # production's schema is applied by production-migrate.yml, by hand, and
+        # never by this workflow: a run that writes rows must not also be the
+        # thing that changes the schema it writes into
+        if: inputs.target != 'production'
         env:
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -164,9 +192,10 @@ jobs:
           ALLOW_SHRINK: ${{ inputs.allow_shrink }}
           PHOTOS_SAMPLE: ${{ inputs.photos_sample }}
           # the script's own guard reads both refs before it writes a row
-          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_PROJECT_REF: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
           SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_PASSWORD: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_HOST: ${{ inputs.target == 'production' && vars.SUPABASE_PROD_DB_HOST || vars.SUPABASE_DB_HOST }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
@@ -190,10 +219,14 @@ jobs:
         # a sample run writes no rows, so there are no counts to read back
         if: ${{ inputs.photos_sample == '0' }}
         env:
-          # supabase_conn.sh resolves the connection from these two
-          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+          TARGET: ${{ inputs.target }}
+          # supabase_conn.sh resolves the connection from these two, and they
+          # must name the project the import wrote to: a production run that
+          # verified the test project would either fail a good run or pass
+          # without checking anything
+          SUPABASE_PROJECT_REF: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_HOST: ${{ inputs.target == 'production' && vars.SUPABASE_PROD_DB_HOST || vars.SUPABASE_DB_HOST }}
         run: |
           set -euo pipefail
           export PGPASSWORD="${SUPABASE_DB_PASSWORD}"
@@ -211,7 +244,7 @@ jobs:
               'last_run', (select to_jsonb(r) from public.library_import_runs r order by r.started_at desc limit 1)
             )" | tee /tmp/counts.json
           {
-            echo '### What the test project holds now'
+            echo "### What the ${TARGET} project holds now"
             echo '```json'
             cat /tmp/counts.json
             echo '```'
@@ -229,7 +262,7 @@ jobs:
             got="$(jq -r "${held}" /tmp/counts.json)"
             echo "${label}: the run wrote ${want}, the project holds ${got}"
             if [ "${want}" != "${got}" ]; then
-              echo "::error::the test project holds ${got} ${label}, the run wrote ${want}"
+              echo "::error::the ${TARGET} project holds ${got} ${label}, the run wrote ${want}"
               exit 1
             fi
           }

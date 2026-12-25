@@ -18,9 +18,12 @@
 // updates instead of duplicating, and an unchanged row is not written at all.
 // The database is the guard (0327), not this script.
 //
-// The target is the test project and only the test project. It refuses to run
-// when the resolved project ref equals SUPABASE_PROD_PROJECT_REF, and it
-// requires LIBRARY_IMPORT_TARGET=test, which is a sentence someone has to type.
+// The target is named, never inferred. LIBRARY_IMPORT_TARGET says which project
+// this run is for - "test" or "production" - and the resolved project ref must
+// be exactly that one: a run that says "test" and resolves to production
+// refuses, and a run that says "production" and resolves to anything else
+// refuses too. Either word is a sentence someone has to type, and neither can be
+// reached by leaving a box empty.
 //
 // Usage:
 //   LIBRARY_IMPORT_TARGET=test SUPABASE_DB_URL='postgres://…' \
@@ -426,20 +429,33 @@ if (DRY) {
   process.exit(0)
 }
 
-if (process.env.LIBRARY_IMPORT_TARGET !== 'test') {
-  console.error('refusing: LIBRARY_IMPORT_TARGET must be "test". Production is not a target of this script.')
+const TARGET = process.env.LIBRARY_IMPORT_TARGET
+if (TARGET !== 'test' && TARGET !== 'production') {
+  console.error('refusing: LIBRARY_IMPORT_TARGET must be "test" or "production"')
   process.exit(2)
 }
 // fail closed: an unset production ref is not a pass, it is a guard that cannot
-// answer, and a run that cannot prove it is not production does not run
+// answer, and a run that cannot prove which project it holds does not run
 if (!process.env.SUPABASE_PROD_PROJECT_REF) {
-  console.error('refusing: SUPABASE_PROD_PROJECT_REF is not set, so this run cannot prove it is not production')
+  console.error('refusing: SUPABASE_PROD_PROJECT_REF is not set, so this run cannot prove which project it holds')
   process.exit(2)
 }
-if (process.env.SUPABASE_PROJECT_REF === process.env.SUPABASE_PROD_PROJECT_REF) {
-  console.error('refusing: the resolved project ref is the production one')
+const RESOLVED_REF = process.env.SUPABASE_PROJECT_REF
+// an empty ref used to pass the test branch (nothing equals production when you
+// are nothing) and fail later at the connection; it fails here instead
+if (!RESOLVED_REF) {
+  console.error('refusing: SUPABASE_PROJECT_REF is empty, so this run cannot say which project it holds')
   process.exit(2)
 }
+if (TARGET === 'test' && RESOLVED_REF === process.env.SUPABASE_PROD_PROJECT_REF) {
+  console.error('refusing: this run names the test project and the resolved project ref is the production one')
+  process.exit(2)
+}
+if (TARGET === 'production' && RESOLVED_REF !== process.env.SUPABASE_PROD_PROJECT_REF) {
+  console.error('refusing: this run names production and the resolved project ref is not the production one')
+  process.exit(2)
+}
+console.log(`target: the ${TARGET} project ${RESOLVED_REF}`)
 
 const started = Date.now()
 
