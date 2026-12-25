@@ -18,7 +18,7 @@ class HomeKindLabels {
     CatalogLocalizations l10n,
     VendorKind kind,
     String language,
-  ) => switch (badgeCode(kind)) {
+  ) => switch (kind.code) {
     'restaurant' => l10n.kindRestaurants,
     'market' => l10n.kindMarket,
     'pharmacy' => l10n.kindPharmacy,
@@ -26,18 +26,9 @@ class HomeKindLabels {
     _ => kind.name(language),
   };
 
-  /// The code whose art and copy this kind wears.
-  ///
-  /// `home_kitchen` is the code docs/plan-mart-and-home-kitchen-v1.md gives the
-  /// home-kitchen kind, and the shipped code is `home_food_made`. A row
-  /// inserted under either name gets the same label, the same subtitle and the
-  /// same badge, instead of the alias landing on a neutral disc with no words.
-  static String badgeCode(VendorKind kind) =>
-      kind.code == 'home_kitchen' ? 'home_food_made' : kind.code;
-
   /// The card's subtitle, or null for a kind that shows only its name.
   static String? subtitle(CatalogLocalizations l10n, VendorKind kind) =>
-      switch (badgeCode(kind)) {
+      switch (kind.code) {
         'restaurant' => l10n.kindRestaurantsSubtitle,
         'market' => l10n.kindMarketSubtitle,
         _ => null,

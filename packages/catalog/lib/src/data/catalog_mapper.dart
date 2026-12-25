@@ -114,6 +114,11 @@ abstract final class CatalogMapper {
   static const Map<String, String> _kindGroups = {
     'supermarket': 'market',
     'store': 'market',
+    // docs/plan-mart-and-home-kitchen-v1.md names the home-kitchen kind
+    // home_kitchen; the app ships home_food_made, and its label and badge are
+    // keyed on that code. Mapping here means the kind is born with one code,
+    // so the view never has to translate a name it was handed.
+    'home_kitchen': 'home_food_made',
   };
 
   static List<String> _names(List json, String languageCode) => [

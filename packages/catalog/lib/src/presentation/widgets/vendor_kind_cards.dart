@@ -193,7 +193,7 @@ class VendorKindBadge extends StatelessWidget {
         width: AppSize.vendorKindBadge,
         height: AppSize.vendorKindBadge,
         child: Image.asset(
-          'assets/kinds/${HomeKindLabels.badgeCode(kind)}.png',
+          'assets/kinds/${kind.code}.png',
           package: 'shared_ui',
           fit: BoxFit.contain,
           errorBuilder: (context, error, stack) => Center(
@@ -202,7 +202,7 @@ class VendorKindBadge extends StatelessWidget {
               height: AppSize.vendorKindDisc,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.kindDisc(HomeKindLabels.badgeCode(kind)),
+                color: AppColors.kindDisc(kind.code),
               ),
             ),
           ),
