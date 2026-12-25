@@ -91,6 +91,11 @@ jobs:
           SUPABASE_PROJECT_REF: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
           SUPABASE_DB_PASSWORD: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
           SUPABASE_DB_HOST: ${{ inputs.target == 'production' && vars.SUPABASE_PROD_DB_HOST || '' }}
+          # supabase_conn.sh exports PGPASSWORD for the probe, but the connection
+          # string it prints is resolved inside a command substitution - a
+          # subshell - so that export never reaches this shell. production-migrate
+          # passes it in the step env for the same reason.
+          PGPASSWORD: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
         run: |
           set -euo pipefail
           CONN="$(source tools/supabase_conn.sh)"
