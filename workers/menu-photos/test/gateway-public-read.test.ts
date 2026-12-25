@@ -177,3 +177,63 @@ test('a shop item added from the library serves its picture on the menu route', 
   // and nothing wider got opened: a library key that is not one is still a 404
   assert.equal((await worker.fetch(new Request('https://w.test/menu/library/not-a-product/x.webp'), env())).status, 404);
 });
+
+test('the menu route serves only the two shapes it owns, and nothing that merely looks like them', async () => {
+  // The reviewer of #827 put twenty paths at this route and every one was
+  // refused; this test is that list, so the fence stays the width it was measured
+  // at instead of proving only that a fence exists. A library key is the shape
+  // this route learned to answer, which is exactly why it is worth trying to widen
+  // it by hand: traversal, extra segments, case, null bytes, and a brand key
+  // dressed up as a menu path.
+  const product = '77777777-7777-4777-8777-777777777777';
+  const photo = '88888888-8888-4888-8888-888888888888';
+  const menuPhoto = '99999999-9999-4999-8999-999999999999';
+  stored.set(`library/${product}/${photo}.webp`, { bytes: new Uint8Array([82, 73, 70, 70]).buffer, type: 'image/webp' });
+  stored.set(`menus/${VENDOR}/${menuPhoto}.webp`, { bytes: new Uint8Array([1, 2, 3]).buffer, type: 'image/webp' });
+
+  const refused = [
+    `/menu/library/..%2f..%2fsecrets.webp`,
+    `/menu/library/${product}/${photo}.webp/extra`,
+    `/menu//library/${product}/${photo}.webp`,
+    `/menu/library//${product}/${photo}.webp`,
+    `/menu/library/${product}//${photo}.webp`,
+    `/menu/library/${product}/${photo}.PNG`,
+    `/menu/Library/${product}/${photo}.webp`,
+    `/menu/library/${product}/${photo}.webp%00.jpg`,
+    `/menu/library/${product}/not-a-key.webp`,
+    `/menu/library/${product}/${photo}.gif`,
+    `/menu/library/manifest.json`,
+    `/menu/brands/${VENDOR}/${menuPhoto}.webp`,
+    `/menu/library/${product}/${photo}.thumb.png`,
+    `/menu/library/${product}/${photo}`,
+    `/menu/library/${product}`,
+    `/menu/library`,
+    `/menu/${product}/${photo}.webp`,
+  ];
+  for (const path of refused) {
+    const response = await worker.fetch(new Request(`https://w.test${path}`), env());
+    assert.equal(response.status, 404, `${path} should be refused`);
+    assert.equal(response.headers.get('cache-control'), 'no-store', `${path} should not be cached`);
+  }
+
+  // A `..` segment never reaches the worker in either spelling: the URL parser
+  // resolves plain and %2e-encoded dot segments before the request exists, so
+  // /menu/library/../library/x arrives here as /menu/library/x and serves the
+  // picture it names. That is the parser doing its job, not a hole in the fence -
+  // what the fence answers is the key that comes out, and a traversal that leaves
+  // the library (/menu/library/..%2f..%2fsecrets.webp above) is still refused.
+  // A trailing slash is normalised by the route itself (every path is stripped of
+  // its trailing slashes), so it names the same object rather than a second one.
+  for (const traversal of [
+    `https://w.test/menu/library/../library/${product}/${photo}.webp`,
+    `https://w.test/menu/library/%2e%2e/library/${product}/${photo}.webp`,
+    `https://w.test/menu/library/${product}/${photo}.webp/`,
+  ]) {
+    assert.equal((await worker.fetch(new Request(traversal), env())).status, 200);
+  }
+
+  // and the two shapes the route does own still serve, so the fence is narrow and
+  // not shut
+  assert.equal((await worker.fetch(new Request(`https://w.test/menu/library/${product}/${photo}.webp`), env())).status, 200);
+  assert.equal((await worker.fetch(new Request(`https://w.test/menu/${VENDOR}/${menuPhoto}.webp`), env())).status, 200);
+});
