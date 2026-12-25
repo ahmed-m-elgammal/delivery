@@ -147,7 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     // off the screen.
                                     ConstrainedBox(
                                       constraints: const BoxConstraints(
-                                        maxHeight: 132,
+                                        maxHeight: AppSize.loginFailureLine,
                                       ),
                                       child: SingleChildScrollView(
                                         child: LoginErrorLine(
