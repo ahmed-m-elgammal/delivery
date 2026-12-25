@@ -34,9 +34,9 @@ SITE = os.path.join(HERE, "site")
 ASSETS = os.path.join(HERE, "assets")
 
 SITE_TITLE = "mem0"
-SITE_LEDE = ("Marketak, drawn as a living map. One page per slice of the app, every step naming "
-             "the call it makes and the rule that decides it, generated from a data file so the "
-             "next thing we build is an edit and not a redraw.")
+SITE_LEDE = ("Marketak, drawn as a living map. One page per slice of the app: the diagram, and the "
+             "numbered walkthrough of every step, the call it makes and the rule that decides it. "
+             "Both live beside the slice in the repository, and both are meant to be edited.")
 REPO = "https://github.com/ahmed-m-elgammal/delivery"
 README = REPO + "/blob/main/mem0/README.md"
 
@@ -270,9 +270,11 @@ def render_index(slices):
 %s
   </div>
   <div class="note">
-    <p><strong>How this stays alive.</strong> Every drawing is generated from its slice's own data
-    file: a step is a row, and the layout recomputes. Nothing on these pages is placed by hand.
-    Adding a slice is dropping a folder into <code>mem0/slices/</code> and running the build.</p>
+    <p><strong>How this stays alive.</strong> Each slice ships its drawing as an editable Excalidraw
+    scene and its walkthrough as text, every step carrying its <code>path:line</code>. The drawing
+    can be opened, moved and exported again; the walkthrough is what a person reads. Adding a step
+    is an edit in those two files and a rebuild; adding a slice is dropping a folder into
+    <code>mem0/slices/</code>.</p>
     <p><a href="%s">README: how to add a step, or a slice</a></p>
   </div>
 </main>
