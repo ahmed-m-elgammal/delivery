@@ -525,12 +525,22 @@ if (sample > 0) {
 // ---------------------------------------------------------------------------
 function connection() {
   if (process.env.SUPABASE_DB_URL) return process.env.SUPABASE_DB_URL
+  // supabase_conn.sh exports PGPASSWORD into its own shell, and that shell ends
+  // when the call returns; the psql calls below run in this process, so the
+  // password has to be here too. Without this, run 51700935800 uploaded all
+  // 56,582 photos and then could not write a single row: psql prompted, nothing
+  // answered, "password authentication failed for user postgres".
+  if (process.env.SUPABASE_DB_PASSWORD) process.env.PGPASSWORD = process.env.SUPABASE_DB_PASSWORD
   return execFileSync('bash', ['-lc', 'source tools/supabase_conn.sh'], {
     cwd: REPO, encoding: 'utf8', env: process.env,
   }).trim()
 }
 
 const dollars = (value) => `$lib$${JSON.stringify(value)}$lib$`
+// a plain string, not JSON: dollars() runs JSON.stringify, so a filename or a
+// uuid arrives with its quotes on and Postgres reads them as part of the value
+// (run 51733820197: invalid input syntax for type uuid: ""0981838f-..."")
+const literal = (value) => `$lib$${value}$lib$`
 
 // The SQL goes in on stdin, never as an argument: Linux caps one argument at
 // 131,072 bytes, and a batch of 500 real products is about 178,000 while the
@@ -546,24 +556,24 @@ let conn = null
 const db = () => (conn ??= connection())
 
 // 2. the rows, in batches
-const runId = JSON.parse(psql(db(), `select to_jsonb(library_import_start(${dollars('products.csv')}, ${dollars(sha)}))`))
+const runId = JSON.parse(psql(db(), `select to_jsonb(library_import_start(${literal('products.csv')}, ${literal(sha)}))`))
 let added = 0
 let updated = 0
 let unchanged = 0
 for (let i = 0; i < sections.length; i += BATCH) {
   const batch = sections.slice(i, i + BATCH)
-  psql(db(), `select library_import_apply(${dollars(runId)}::uuid, ${dollars(batch)}::jsonb, '[]'::jsonb)`)
+  psql(db(), `select library_import_apply(${literal(runId)}::uuid, ${dollars(batch)}::jsonb, '[]'::jsonb)`)
 }
 for (let i = 0; i < products.length; i += BATCH) {
   const batch = products.slice(i, i + BATCH).map(({ photo_file, ...rest }) => rest)
-  const out = JSON.parse(psql(db(), `select library_import_apply(${dollars(runId)}::uuid, '[]'::jsonb, ${dollars(batch)}::jsonb)`))
+  const out = JSON.parse(psql(db(), `select library_import_apply(${literal(runId)}::uuid, '[]'::jsonb, ${dollars(batch)}::jsonb)`))
   added += out.added; updated += out.updated; unchanged += out.unchanged
   if ((i / BATCH) % 20 === 0) console.log(`rows: ${i + batch.length}/${products.length} (added ${added}, updated ${updated}, unchanged ${unchanged})`)
 }
 
 // 3. retire, close, and read the counts back
-const retired = JSON.parse(psql(db(), `select library_import_retire(${dollars(runId)}::uuid, ${dollars(products.map((p) => p.code))}::jsonb, ${dollars(sections.map((s) => s.code))}::jsonb, ${ALLOW_SHRINK})`))
-psql(db(), `select library_import_finish(${dollars(runId)}::uuid, ${dollars({ skipped: stubs + duplicates, photos_uploaded: uploaded, photo_bytes: uploadedBytes })}::jsonb)`)
+const retired = JSON.parse(psql(db(), `select library_import_retire(${literal(runId)}::uuid, ${dollars(products.map((p) => p.code))}::jsonb, ${dollars(sections.map((s) => s.code))}::jsonb, ${ALLOW_SHRINK})`))
+psql(db(), `select library_import_finish(${literal(runId)}::uuid, ${dollars({ skipped: stubs + duplicates, photos_uploaded: uploaded, photo_bytes: uploadedBytes })}::jsonb)`)
 
 const counts = psql(db(), `select json_build_object(
   'sections', (select count(*) from library_sections),
