@@ -2,7 +2,9 @@
 // the vendor import queued (see menu-import/domain/proposals.ts); anything
 // missing or odd in it shows as blank, never as a thrown error, so one bad row
 // cannot hide the rest of the queue.
-export type LocalizedText = { ar?: string; en?: string };
+import { text, type LocalizedText } from './localized.ts';
+
+export type { LocalizedText } from './localized.ts';
 
 export interface PendingVariant {
   label: LocalizedText | null;
@@ -60,9 +62,13 @@ export interface PendingEdit {
   /**
    * new: an item the vendor wants added. change: an edit of a live item (0052).
    * catalog: a rename of a whole catalog (0320), which carries no item at all.
+   * removal: a request to remove an empty catalog (0336), also no item.
    */
-  kind: 'new' | 'change' | 'catalog';
-  /** The catalog rename this proposal is, or null when it is about an item. */
+  kind: 'new' | 'change' | 'catalog' | 'removal';
+  /**
+   * The catalog change this proposal is, or null when it is about an item. A
+   * removal carries the section it would delete in `from` and nothing in `to`.
+   */
   catalog: CatalogRename | null;
   changes: LiveChange[];
   /** New name proposed for a live item, or null. */
@@ -94,7 +100,7 @@ export interface PendingEdit {
   submittedAt: string;
 }
 
-export type ApprovalFailure = 'notAllowed' | 'gone' | 'invalid' | 'failed';
+export type ApprovalFailure = 'notAllowed' | 'gone' | 'invalid' | 'hasItems' | 'failed';
 
 export class ApprovalError extends Error {
   readonly code: ApprovalFailure;
@@ -102,15 +108,6 @@ export class ApprovalError extends Error {
     super(code);
     this.code = code;
   }
-}
-
-function text(value: unknown): LocalizedText {
-  if (typeof value !== 'object' || value === null) return {};
-  const source = value as Record<string, unknown>;
-  const out: LocalizedText = {};
-  if (typeof source.ar === 'string' && source.ar !== '') out.ar = source.ar;
-  if (typeof source.en === 'string' && source.en !== '') out.en = source.en;
-  return out;
 }
 
 /** The text in the reader's language, falling back to the other one. */
@@ -212,48 +209,6 @@ export function parseEdit(row: PendingEditRow, categories: CategoryNames = new M
   };
 }
 
-/** One pending category_edits row, as PostgREST returns it. */
-export interface CatalogEditRow {
-  id: string;
-  category_id: string;
-  proposed: unknown;
-  submitted_at: string;
-  vendors?: { name?: unknown } | { name?: unknown }[] | null;
-  categories?: { name?: unknown } | { name?: unknown }[] | null;
-}
-
-/**
- * A queued catalog rename, in the same shape the queue uses for everything else
- * so the table and the sheet draw it without a second vocabulary. `name` is the
- * proposed name and `category` the name it replaces; the `catalog` field is what
- * says, without inference, that this row is about a catalog and not an item.
- */
-export function parseCatalogEdit(row: CatalogEditRow): PendingEdit {
-  const proposed = (typeof row.proposed === 'object' && row.proposed !== null ? row.proposed : {}) as Record<string, unknown>;
-  const vendor = Array.isArray(row.vendors) ? row.vendors[0] : row.vendors;
-  const category = Array.isArray(row.categories) ? row.categories[0] : row.categories;
-  const from = text(category?.name);
-  const to = text(proposed.name);
-  return {
-    id: row.id,
-    kind: 'catalog',
-    catalog: { categoryId: row.category_id, from, to },
-    changes: [],
-    renameTo: null,
-    moveToCategory: null,
-    archive: false,
-    preparation: null,
-    optionGroups: null,
-    optionsProblem: null,
-    vendorName: text(vendor?.name),
-    name: to,
-    category: from,
-    submittedAt: row.submitted_at,
-    photoKey: null,
-    variants: [],
-  };
-}
-
 /**
  * The choices a proposal carries, in the vendor's order, or the reason they
  * cannot be read. A proposal with no option_groups key does not touch choices.
@@ -314,7 +269,10 @@ function liveChanges(proposed: Record<string, unknown>, live: LiveItemRow | null
 }
 
 /** Postgres error codes the approve and reject functions raise, as one reason each. */
-export function failureFor(error: { code?: string }): ApprovalFailure {
+export function failureFor(error: { code?: string; message?: string }): ApprovalFailure {
+  // a section removal refused at approval because items moved into it (0336):
+  // the row stays pending and the admin has to send the vendor back to it
+  if ((error.message ?? '').includes('section_removal:has_items')) return 'hasItems';
   switch (error.code) {
     case '42501':
       return 'notAllowed';

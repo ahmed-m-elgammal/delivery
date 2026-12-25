@@ -6,10 +6,12 @@ import { test } from 'node:test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   matchesApprovalQuery,
-  parseCatalogEdit,
   parseEdit,
-  type CatalogEditRow,
 } from '../src/features/menu-approvals/domain/approvals.ts';
+import {
+  parseCatalogEdit,
+  type CatalogEditRow,
+} from '../src/features/menu-approvals/domain/catalogEdits.ts';
 import { MenuError, createSupabaseMenuRepository } from '../src/features/menu/data/menu-repository.ts';
 import { approvalKind, changeKeys } from '../src/features/menu-approvals/presentation/approval-rows.ts';
 

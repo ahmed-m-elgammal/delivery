@@ -36,6 +36,7 @@ export function filterApprovals(edits: PendingEdit[], filter: ApprovalFilter): P
  * one-word kinds used to hide.
  */
 export function changeKeys(edit: PendingEdit): string[] {
+  if (edit.kind === 'removal') return ['approvals.row.categoryRemove'];
   if (edit.kind === 'catalog') return ['approvals.row.categoryRename'];
   if (edit.kind === 'new') return ['approvals.row.newItem'];
   const keys: string[] = [];

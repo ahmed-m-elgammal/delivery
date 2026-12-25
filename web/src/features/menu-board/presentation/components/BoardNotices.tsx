@@ -37,6 +37,8 @@ export function BoardNotices({ state }: { state: MenuBoardState }) {
         ? t('menuBoard.columnAdded', { column: localName(add.nameAr, add.nameEn, locale) })
         : add.kind === 'renamed'
           ? t('menuBoard.renamed', { category: localName(add.nameAr, add.nameEn, locale) })
+          : add.kind === 'columnRemovalQueued'
+            ? t('menuBoard.removeColumnQueued', { category: localName(add.nameAr, add.nameEn, locale) })
           : add.kind === 'itemQueued'
             ? t('menuBoard.itemQueued', {
                 item: localName(add.nameAr, add.nameEn, locale),

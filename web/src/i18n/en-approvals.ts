@@ -83,5 +83,8 @@ export const enApprovals: Record<string, string> = {
   'approvals.row.choices': 'Choices',
   'approvals.row.choicesBroken': 'Choices cannot be read',
   'approvals.row.categoryRename': 'Renames a catalog',
+  'approvals.row.categoryRemove': 'Removes a section',
+  'approvals.removalNote': 'This removes the section itself. It cannot be approved while the section holds items: the vendor has to move or remove them first.',
+  'approvals.error.hasItems': 'This section has items in it since the request. Reject it and ask the vendor to move them out first.',
   'approvals.row.change': 'Edit',
 };

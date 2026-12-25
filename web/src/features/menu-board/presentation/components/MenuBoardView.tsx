@@ -17,6 +17,7 @@ import { LibraryOpenButton, LibrarySheet } from '@/features/item-library/present
 import { BoardNotices } from './BoardNotices';
 import { BoardOverlays } from './BoardOverlays';
 import { GridAddColumn, GridAddItem } from './GridAddSheets';
+import { GridRemoveColumn } from './GridRemoveColumn';
 import { GridRenameColumn } from './GridRenameColumn';
 import { MenuGridView } from './MenuGridView';
 import styles from './board.module.css';
@@ -179,6 +180,7 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
       <GridAddItem state={state} />
       <GridAddColumn state={state} />
       <GridRenameColumn state={state} />
+      <GridRemoveColumn state={state} />
     </div>
   );
 }

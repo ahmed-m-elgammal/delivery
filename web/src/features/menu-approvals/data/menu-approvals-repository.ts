@@ -2,19 +2,18 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   ApprovalError,
   failureFor,
-  parseCatalogEdit,
   parseEdit,
   proposedCategoryIds,
-  type CatalogEditRow,
   type LocalizedText,
   type PendingEdit,
   type PendingEditRow,
 } from '../domain/approvals.ts';
+import { parseCatalogEdit, type CatalogEditRow } from '../domain/catalogEdits.ts';
 
 /**
  * What a decision is about. The kind travels with the id because an item edit
- * and a catalog rename are approved by different functions, and a bare id says
- * nothing about which table it came from.
+ * and a catalog change (a rename, or a removal from 0336) are approved by
+ * different functions, and a bare id says nothing about which table it came from.
  */
 export interface ApprovalTarget {
   id: string;
@@ -69,14 +68,14 @@ export function createSupabaseMenuApprovalsRepository(client: SupabaseClient): M
     },
     async approve({ id, kind }) {
       const { error } =
-        kind === 'catalog'
+        kind === 'catalog' || kind === 'removal'
           ? await client.rpc('approve_category_edit', { p_edit_id: id })
           : await client.rpc('approve_item_edit', { p_edit_id: id });
       if (error) throw new ApprovalError(failureFor(error));
     },
     async reject({ id, kind }) {
       const { error } =
-        kind === 'catalog'
+        kind === 'catalog' || kind === 'removal'
           ? await client.rpc('reject_category_edit', { p_edit_id: id })
           : await client.rpc('reject_item_edit', { p_edit_id: id });
       if (error) throw new ApprovalError(failureFor(error));

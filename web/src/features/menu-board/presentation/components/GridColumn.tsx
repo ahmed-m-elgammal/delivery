@@ -39,6 +39,7 @@ export function GridColumn({
   onAddItem,
   onShowMore,
   onRename,
+  onRemove,
   title: shown,
 }: {
   column: Column;
@@ -53,6 +54,8 @@ export function GridColumn({
   onShowMore: (key: string) => void;
   /** Missing on the column that is not a catalog, and on one with no catalog behind it yet. */
   onRename?: (key: string) => void;
+  /** Asks to remove the catalog behind this column (0336). Missing where there is none. */
+  onRemove?: (key: string) => void;
   /** Overrides the column's own name, for the column that is not a catalog. */
   title?: string;
 }) {
@@ -86,6 +89,11 @@ export function GridColumn({
         {onRename && column.categoryId !== null ? (
           <button type="button" className={styles.renameColumn} onClick={() => onRename(column.key)}>
             {t('menuBoard.rename')}
+          </button>
+        ) : null}
+        {onRemove && column.categoryId !== null ? (
+          <button type="button" className={styles.renameColumn} onClick={() => onRemove(column.key)}>
+            {t('menuBoard.removeColumn')}
           </button>
         ) : null}
         {waiting > 0 ? <Pill tone="primary">{waitingCountText(t, locale, waiting)}</Pill> : null}

@@ -34,6 +34,22 @@ export class MenuError extends Error {
   }
 }
 
+/**
+ * A section removal's refusals (0336). They are their own class because one of
+ * them carries a number: a section that still holds items is refused with the
+ * count, and the vendor's next step ("move 3 items out") depends on it.
+ */
+export class SectionRemovalError extends Error {
+  readonly code: 'hasItems' | 'notAllowed' | 'alreadyPending' | 'gone' | 'failed';
+  /** How many items are still in the section, when that is what refused it. */
+  readonly itemCount: number;
+  constructor(code: SectionRemovalError['code'], itemCount = 0) {
+    super(code);
+    this.code = code;
+    this.itemCount = itemCount;
+  }
+}
+
 export interface MenuQuery {
   vendorId: string;
   categoryId: string | null;
@@ -66,6 +82,12 @@ export interface MenuRepository {
    * table: a catalog rename queued in item_edits would be read as a new item.
    */
   submitCategoryRename(categoryId: string, name: { ar: string; en: string }): Promise<void>;
+  /**
+   * Queues a request to remove one of this vendor's own empty catalogs (0336).
+   * A section that still holds items is refused, and the refusal carries the
+   * count, so the screen can say how many the vendor has to deal with first.
+   */
+  requestSectionRemoval(categoryId: string): Promise<void>;
   /** The item's choices as they are live now, in the order the vendor put them in. */
   itemOptions(itemId: string): Promise<ItemOptionGroup[]>;
   /**
@@ -132,6 +154,24 @@ function categoryFailureFor(error: { code?: string; message?: string }): MenuErr
   if (message.includes('name_taken')) return new MenuError('nameTaken');
   if (message.includes('not_found')) return new MenuError('gone');
   return new MenuError('failed');
+}
+
+/**
+ * The removal door's refusals (0336): 42501 for another shop's section, P0002
+ * for one that is already gone, and P0001 with the reason in the message. The
+ * count of a section that still holds items is read out of that message.
+ */
+function sectionRemovalFailureFor(error: { code?: string; message?: string }): SectionRemovalError {
+  if (error.code === '42501') return new SectionRemovalError('notAllowed');
+  if (error.code === 'P0002') return new SectionRemovalError('gone');
+  // two clicks racing the door: the second insert meets the one-pending-per-
+  // section index before the function's own check can answer
+  if (error.code === '23505') return new SectionRemovalError('alreadyPending');
+  const message = error.message ?? '';
+  const hasItems = /section_removal:has_items:(\d+)/.exec(message);
+  if (hasItems) return new SectionRemovalError('hasItems', Number(hasItems[1]));
+  if (message.includes('already_pending')) return new SectionRemovalError('alreadyPending');
+  return new SectionRemovalError('failed');
 }
 
 /**
@@ -272,6 +312,13 @@ export function createSupabaseMenuRepository(client: SupabaseClient): MenuReposi
         p_name: { ar: name.ar, en: name.en },
       });
       if (error) throw categoryFailureFor(error);
+    },
+
+    async requestSectionRemoval(categoryId) {
+      const { error } = await client.rpc('request_section_removal', {
+        p_category_id: categoryId,
+      });
+      if (error) throw sectionRemovalFailureFor(error);
     },
 
     async pendingNewItems(vendorId) {

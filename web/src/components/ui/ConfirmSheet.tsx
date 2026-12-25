@@ -16,6 +16,7 @@ export function ConfirmSheet({
   cancelLabel,
   confirmTone = 'danger',
   busy = false,
+  confirmDisabled = false,
   onConfirm,
   onCancel,
 }: {
@@ -31,6 +32,11 @@ export function ConfirmSheet({
    */
   confirmTone?: 'danger' | 'primary';
   busy?: boolean;
+  /**
+   * Holds the action while the sheet itself says why it cannot be taken - a
+   * section removal on a section that still holds items. Cancel stays live.
+   */
+  confirmDisabled?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -77,7 +83,7 @@ export function ConfirmSheet({
           <Button variant="secondary" onClick={onCancel} disabled={busy}>
             {cancelLabel}
           </Button>
-          <Button variant={confirmTone} onClick={onConfirm} disabled={busy}>
+          <Button variant={confirmTone} onClick={onConfirm} disabled={busy || confirmDisabled}>
             {confirmLabel}
           </Button>
         </div>
