@@ -56,7 +56,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          if [ "${CONFIRM}" != "${TARGET}" ]; then
+          # production or test, nothing else: an empty target and an empty confirm
+          # compare equal, so the two words cannot be allowed to agree by accident
+          if [ "${TARGET}" != "production" ] && [ "${TARGET}" != "test" ]; then
+            echo '::error::nothing read: target must be production or test.'
+            exit 1
+          fi
+          if [ -z "${CONFIRM}" ] || [ "${CONFIRM}" != "${TARGET}" ]; then
             echo "::error::nothing read: type ${TARGET} in the confirm box."
             exit 1
           fi
@@ -93,7 +99,8 @@ jobs:
           psql "$CONN" -v ON_ERROR_STOP=1 \
             -c "begin read only" \
             -c "\copy (
-              select p.code,
+              select p.id::text as id,
+                     p.code,
                      coalesce(p.photo_key, '') as photo_key,
                      coalesce(s.code, '') as section_code,
                      coalesce(s.name ->> 'en', '') as section_en,

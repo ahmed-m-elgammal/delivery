@@ -11,7 +11,7 @@
 //
 // The CSV is one row per library product, written by the psql step in
 // .github/workflows/library-photos-reconcile.yml:
-//   code,photo_key,section_code,section_en,section_ar,is_active,created_month
+//   id,code,photo_key,section_code,section_en,section_ar,is_active,created_month
 //
 // Env: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, R2_BUCKET (default
 // marketak-menu-photos).
@@ -106,13 +106,14 @@ function readKeys(path) {
   const rows = lines.filter(Boolean).map((line) => {
     const parts = parseCsvLine(line)
     return {
-      code: parts[0] ?? '',
-      key: (parts[1] ?? '').trim(),
-      sectionCode: parts[2] ?? '',
-      sectionEn: parts[3] ?? '',
-      sectionAr: parts[4] ?? '',
-      active: parts[5] === 't' || parts[5] === 'true',
-      month: (parts[6] ?? '').slice(0, 7),
+      id: (parts[0] ?? '').trim(),
+      code: parts[1] ?? '',
+      key: (parts[2] ?? '').trim(),
+      sectionCode: parts[3] ?? '',
+      sectionEn: parts[4] ?? '',
+      sectionAr: parts[5] ?? '',
+      active: parts[6] === 't' || parts[6] === 'true',
+      month: (parts[7] ?? '').slice(0, 7),
     }
   })
   return { header, rows }
@@ -131,34 +132,46 @@ const shelfOf = (row) =>
 
 const { keys: objects, pages } = await listLibraryObjects()
 const { rows } = readKeys(csvPath)
+
+// A reconciliation that read nothing has not reconciled anything. An empty CSV
+// is a wrong project, a renamed column or a filter added later - never a library
+// with no products - and it would otherwise print zero missing and exit 0.
+if (rows.length === 0) fail(`the key file ${csvPath} held no product rows: nothing was reconciled`)
+
 const withKey = rows.filter((row) => row.key !== '')
 const withoutKey = rows.filter((row) => row.key === '')
 
 const missing = withKey.filter((row) => !objects.has(row.key))
+const missingKeys = new Set(missing.map((row) => row.key))
 const referenced = new Set(withKey.map((row) => row.key))
 const extra = [...objects.keys()].filter((key) => !referenced.has(key))
-const shared = group(
-  withKey.filter((row, index, all) => all.findIndex((other) => other.key === row.key) !== index),
-  (row) => row.key,
-)
+const byKey = group(withKey, (row) => row.key)
+const shared = byKey.filter(([, n]) => n > 1)
+const sharedProducts = shared.reduce((sum, [, n]) => sum + n, 0)
 
-// The one key this was opened for, said by name rather than left in a list.
+// The one product this was opened for, said by name rather than left in a list.
+// Its own row decides which of the four things is true: it may not be in the read
+// at all, it may hold no key, its key may have an object behind it, or not.
 const KNOWN = '5798b789-b47e-4f15-848b-9b2516e4f782'
-const knownMissing = missing.filter((row) => row.key.includes(KNOWN))
+const knownRow = rows.find((row) => row.id === KNOWN || row.key.includes(KNOWN))
+const knownState =
+  knownRow === undefined
+    ? 'NOT IN THIS READ (no row for it in the key file)'
+    : knownRow.key === ''
+      ? 'NO KEY AT ALL (the product holds no photo key)'
+      : objects.has(knownRow.key)
+        ? 'key present, object present'
+        : `key present, object MISSING (${knownRow.key})`
 
 console.log(`bucket: ${BUCKET}`)
 console.log(`objects under library/: ${objects.size} (${pages} page(s) listed)`)
 console.log(`library products: ${rows.length}`)
 console.log(`  holding a photo key: ${withKey.length}`)
 console.log(`  holding no key at all: ${withoutKey.length}`)
-console.log(`MISSING objects (a key with nothing behind it): ${missing.length}`)
-console.log(`ORPHAN objects (an object no product points at): ${extra.length}`)
-console.log(`keys two or more products share: ${shared.length}`)
-console.log(
-  knownMissing.length === 0
-    ? `the known one (${KNOWN}): present in the bucket`
-    : `the known one (${KNOWN}): MISSING - ${knownMissing.map((row) => `${row.code} ${row.sectionEn}`).join(', ')}`,
-)
+console.log(`MISSING: ${missingKeys.size} distinct keys with nothing behind them, in ${missing.length} product rows`)
+console.log(`ORPHAN: ${extra.length} objects no product points at`)
+console.log(`products sharing a key with another product: ${sharedProducts} (on ${shared.length} keys)`)
+console.log(`the known product ${KNOWN}: ${knownState}${knownRow ? ` (${knownRow.code}, ${shelfOf(knownRow)})` : ''}`)
 
 if (missing.length) {
   console.log('\nmissing, by shelf:')
@@ -183,10 +196,10 @@ if (extra.length) {
 }
 
 if (shared.length) {
-  console.log('\nkeys more than one product points at:')
+  console.log('\nkeys more than one product points at (product rows on the key):')
   for (const [key, n] of shared) console.log(`  ${String(n).padStart(5)}\t${key}`)
 }
 
 // A non-zero exit when a promise has nothing behind it: the run is red, the
 // report is still the artifact, and nothing was changed either way.
-process.exit(missing.length === 0 && extra.length === 0 ? 0 : 1)
+process.exit(missingKeys.size === 0 && extra.length === 0 ? 0 : 1)
