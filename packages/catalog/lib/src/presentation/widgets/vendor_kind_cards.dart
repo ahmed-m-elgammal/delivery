@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
+import '../home_kind_labels.dart';
 import '../../domain/vendor_kind.dart';
 
 /// Home's browse row: one card per vendor kind, two to a line, the badge on
@@ -38,27 +39,6 @@ class VendorKindCards extends StatelessWidget {
   /// clipping words, so the row caps it and keeps its own sizes.
   static const double maxTextScale = 1.3;
 
-  static String _label(
-    CatalogLocalizations l10n,
-    VendorKind kind,
-    String language,
-  ) => switch (kind.code) {
-    'restaurant' => l10n.kindRestaurants,
-    'market' => l10n.kindMarket,
-    'pharmacy' => l10n.kindPharmacy,
-    'home_food_made' => l10n.kindHomeFoodMade,
-    // a kind this build has no label for yet: the name its own row carries,
-    // which is why a new kind needs no code change to be readable
-    _ => kind.name(language),
-  };
-
-  static String? _subtitle(CatalogLocalizations l10n, VendorKind kind) =>
-      switch (kind.code) {
-        'restaurant' => l10n.kindRestaurantsSubtitle,
-        'market' => l10n.kindMarketSubtitle,
-        _ => null,
-      };
-
   @override
   Widget build(BuildContext context) {
     if (kinds.isEmpty) return const SizedBox.shrink();
@@ -68,8 +48,8 @@ class VendorKindCards extends StatelessWidget {
     final selectedCode = selected?.code;
     Widget card(VendorKind kind) => VendorKindCard(
       kind: kind,
-      label: _label(l10n, kind, language),
-      subtitle: _subtitle(l10n, kind),
+      label: HomeKindLabels.label(l10n, kind, language),
+      subtitle: HomeKindLabels.subtitle(l10n, kind),
       selected: kind.code == selectedCode,
       onTap: tap == null ? null : () => tap(kind),
     );

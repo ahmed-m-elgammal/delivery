@@ -220,9 +220,6 @@ abstract final class AppSize {
   /// Home: side of the icon tile inside a category tile.
   static const double categoryIcon = 40;
 
-  /// Home: logical side of a category photo (168 physical px at 3x).
-  static const double categoryPhoto = 56;
-
   /// Home: logical side of a vendor kind's badge box. The badge art is a
   /// square PNG whose disc is 233 of its 270 px, so a box this size paints a
   /// [vendorKindDisc] disc and leaves the object its natural spill past it.
