@@ -153,17 +153,19 @@ const sharedProducts = shared.reduce((sum, [, n]) => sum + n, 0)
 // Its own row decides which of the four things is true: it may not be in the read
 // at all, it may hold no key, its key may have an object behind it, or not.
 const KNOWN = '5798b789-b47e-4f15-848b-9b2516e4f782'
-// Found by the key it is stored under, not by the product's own id: the folder
-// in the key is the product the import wrote the photo for, and one source photo
-// can be written onto several product codes.
-const knownRows = rows.filter((row) => row.key.includes(KNOWN))
-const knownRow = knownRows[0]
-const knownObject = knownRow ? objects.get(knownRow.key) : undefined
+// The id is the product's own id when the row carries it; the folder is the id
+// the import wrote the photo under, which one source photo can share across
+// several product codes. The id wins when there is one, because that is the
+// product itself; the folder is the fallback for the shared-photo shape.
+const knownById = rows.find((row) => row.id === KNOWN)
+const knownByFolder = rows.filter((row) => row.key.includes(KNOWN))
+const knownRow = knownById ?? knownByFolder[0]
+const knownObject = knownRow && knownRow.key !== '' ? objects.get(knownRow.key) : undefined
 const knownState =
   knownRow === undefined
-    ? 'NOT IN THIS READ (no product row holds a key with that folder)'
+    ? 'NOT IN THIS READ (no product row with that id, and no key under that folder)'
     : knownRow.key === ''
-      ? 'NO KEY AT ALL (the product holds no photo key)'
+      ? `NO KEY AT ALL (product ${knownRow.code} holds no photo key)`
       : knownObject
         ? `key present, object present (${knownObject.size ?? '?'} bytes, uploaded ${knownObject.uploaded ?? 'unknown'})`
         : `key present, object MISSING (${knownRow.key})`
@@ -177,9 +179,10 @@ console.log(`MISSING: ${missingKeys.size} distinct keys with nothing behind them
 console.log(`ORPHAN: ${extra.length} objects no product points at`)
 console.log(`products sharing a key with another product: ${sharedProducts} (on ${shared.length} keys)`)
 console.log(
-  `the known photo folder ${KNOWN}: ${knownState}` +
+  `the known product ${KNOWN}: ${knownState}` +
     (knownRow
-      ? ` - ${knownRows.length} product row(s) point at it, ${knownRow.code} among them, shelf ${shelfOf(knownRow)}`
+      ? ` - matched by ${knownById ? 'its own id' : 'the photo folder'}, ${knownRow.code}, shelf ${shelfOf(knownRow)}` +
+        (knownByFolder.length > 0 ? `; ${knownByFolder.length} product row(s) hold a key under that folder` : '')
       : ''),
 )
 
@@ -200,39 +203,41 @@ if (extra.length) {
   // the folder above an object is the product id the import wrote it under
   const folderOf = (key) => key.split('/')[1] ?? key
   const bytes = extra.reduce((sum, key) => sum + (objects.get(key)?.size ?? 0), 0)
-  const dated = extra.filter((key) => objects.get(key)?.uploaded)
-  // A replaced photo is older than the object its own folder still serves. The
-  // comparison is inside one folder, never across the library, and the newest
-  // object per folder is computed in one pass so this stays linear.
-  const newestInFolder = new Map()
-  const countInFolder = new Map()
+  // A replaced photo is older than the live object its own folder still serves.
+  // "Live" is the newest object in that folder a product still points at - not
+  // the newest object in the folder, which may itself be an orphan. Every orphan
+  // lands in exactly one bucket, and the buckets add up to the total.
+  const liveNewestInFolder = new Map()
   for (const [key, meta] of objects) {
+    if (!referenced.has(key) || !meta.uploaded) continue
     const folder = folderOf(key)
-    countInFolder.set(folder, (countInFolder.get(folder) ?? 0) + 1)
-    if (!meta.uploaded) continue
-    const seen = newestInFolder.get(folder)
-    if (!seen || meta.uploaded > seen) newestInFolder.set(folder, meta.uploaded)
+    const seen = liveNewestInFolder.get(folder)
+    if (!seen || meta.uploaded > seen) liveNewestInFolder.set(folder, meta.uploaded)
   }
-  let olderThanSibling = 0
-  let noSibling = 0
-  let newerOrSame = 0
+  const buckets = { undated: 0, noLiveObject: 0, olderThanLive: 0, newerOrSame: 0 }
   for (const key of extra) {
-    const folder = folderOf(key)
-    if ((countInFolder.get(folder) ?? 0) < 2) {
-      noSibling += 1
+    const mine = objects.get(key)?.uploaded ?? null
+    if (!mine) {
+      buckets.undated += 1
       continue
     }
-    const mine = objects.get(key)?.uploaded ?? null
-    const newest = newestInFolder.get(folder) ?? null
-    if (!mine || !newest) continue
-    if (mine < newest) olderThanSibling += 1
-    else newerOrSame += 1
+    const newestLive = liveNewestInFolder.get(folderOf(key)) ?? null
+    if (!newestLive) {
+      buckets.noLiveObject += 1
+      continue
+    }
+    if (mine < newestLive) buckets.olderThanLive += 1
+    else buckets.newerOrSame += 1
   }
   console.log(`\norphan objects: ${extra.length} in ${group(extra, folderOf).length} folders, ${(bytes / 1024 / 1024).toFixed(1)} MB total`)
   console.log(
-    `  older than the object their folder still serves: ${olderThanSibling}` +
-      ` | newer: ${newerOrSame} | alone in their folder: ${noSibling} | undated: ${extra.length - dated.length}`,
+    `  older than the live object in their folder: ${buckets.olderThanLive}` +
+      ` | newer or same: ${buckets.newerOrSame}` +
+      ` | folder holds no live object: ${buckets.noLiveObject}` +
+      ` | no uploaded date: ${buckets.undated}`,
   )
+  const sum = buckets.olderThanLive + buckets.newerOrSame + buckets.noLiveObject + buckets.undated
+  if (sum !== extra.length) console.log(`  WARNING: the buckets add up to ${sum}, not ${extra.length}`)
   const folders = group(extra, folderOf)
   console.log('\norphan objects, by product folder (folder, count, bytes):')
   for (const [folder, n] of folders.slice(0, 40)) {
