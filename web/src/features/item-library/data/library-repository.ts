@@ -69,9 +69,10 @@ function failureFor(error: { code?: string }): LibraryError {
  * expired, a network that dropped - is not the library's absence, and the entry
  * stays where it is.
  */
-function missingFunction(error: { code?: string; message?: string; status?: number }): boolean {
-  if (error.code === 'PGRST202') return true;
-  if (error.status === 404) return true;
+function missingFunction(error: { code?: string; message?: string }): boolean {
+  // PGRST202 is the schema-cache miss; a bare 404 is the same answer from a
+  // proxy in front of PostgREST
+  if (error.code === 'PGRST202' || error.code === '404') return true;
   const message = error.message ?? '';
   return message.includes('Could not find the function') || message.includes('schema cache');
 }
