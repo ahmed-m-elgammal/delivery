@@ -162,40 +162,6 @@ for (const r of productRows) {
   })
 }
 
-// ---------------------------------------------------------------------------
-// the photos
-// ---------------------------------------------------------------------------
-// The manifest is what makes a second run cheap: it maps a photo file to the
-// object it was already uploaded as. It lives in the bucket beside the photos,
-// not only on the runner, because a timeout or a lost runner would otherwise
-// re-upload all 57,273 files under fresh ids and double every object.
-const MANIFEST_KEY = 'library/manifest.json'
-const manifest = {}
-const saveManifest = () => {
-  mkdirSync(dirname(MANIFEST), { recursive: true })
-  writeFileSync(MANIFEST, JSON.stringify(manifest, null, 0))
-  try {
-    r2('PUT', MANIFEST_KEY, Buffer.from(JSON.stringify(manifest)), 'application/json')
-  } catch (e) {
-    console.error(`manifest: could not write ${MANIFEST_KEY} (${e.message}); the local copy still resumes this run`)
-  }
-}
-async function loadManifest() {
-  if (existsSync(MANIFEST)) Object.assign(manifest, JSON.parse(readFileSync(MANIFEST, 'utf8')))
-  try {
-    const body = r2('GET', MANIFEST_KEY)
-    Object.assign(manifest, JSON.parse(body.toString('utf8')))
-    console.log(`manifest: ${Object.keys(manifest).length} photos already in the bucket`)
-  } catch (e) {
-    // only a genuine 404 is "there is no manifest yet". A 403 or a 500 read as
-    // an empty manifest would re-upload all 57,273 photos under new ids.
-    if (e.status !== 404) {
-      throw new Error(`the bucket would not answer for ${MANIFEST_KEY}: ${e.message}. Nothing was uploaded.`)
-    }
-    console.log('manifest: none in the bucket yet, so this is a first run')
-  }
-}
-
 function uuid() {
   return crypto.randomUUID()
 }
@@ -205,64 +171,157 @@ function photoBytes(photoFile) {
   return readFileSync(join(PHOTO_DIR, photoFile))
 }
 
-// the names the repo's own workflows already use (map-tiles.yml): the two R2
-// secrets and the account id, which is what builds the S3 endpoint
-function r2(method, key, body, contentType = 'image/webp') {
+// Two doors to the same bucket, and the one that is used depends on what the
+// environment holds:
+//
+//   * the Cloudflare API, with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+//     This is the route `wrangler r2 object put --remote` takes under the hood:
+//     one HTTPS PUT per object to
+//     /accounts/<id>/r2/buckets/<bucket>/objects/<key>. Calling it directly
+//     instead of through wrangler is what makes it fast - no node process per
+//     object, and the connections are reused. The token needs "Workers R2
+//     Storage: Edit"; an Object Read & Write token answers 403.
+//   * the S3 API, with R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY, signed by
+//     curl. Kept because map-tiles.yml uses the same pair for its uploads.
+//
+// A door is a pair of calls - put and get - so nothing above has to know which
+// one is in use, and a GET goes out the same way a PUT does.
+const R2_BUCKET_NAME = process.env.R2_BUCKET || 'marketak-menu-photos'
+// the API root is a variable so a test can point it at a local stand-in
+const CF_API = (process.env.CLOUDFLARE_API_BASE || 'https://api.cloudflare.com/client/v4').replace(/\/+$/, '')
+const CONCURRENCY = Number(process.env.LIBRARY_UPLOAD_CONCURRENCY || 12)
+const RETRIES = [0, 1000, 3000]
+
+function cfDoor() {
+  const token = process.env.CLOUDFLARE_API_TOKEN
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID
+  if (!token || !account) return null
+  const base = `${CF_API}/accounts/${account}/r2/buckets/${R2_BUCKET_NAME}/objects`
+  const auth = { Authorization: `Bearer ${token}` }
+  return {
+    name: 'cloudflare api',
+    async put(key, bytes, contentType) {
+      const path = key.split('/').map(encodeURIComponent).join('/')
+      const res = await fetch(`${base}/${path}`, {
+        method: 'PUT', headers: { ...auth, 'Content-Type': contentType }, body: bytes,
+      })
+      if (!res.ok) {
+        const text = (await res.text()).slice(0, 300)
+        const error = new Error(`cloudflare api PUT ${key} answered ${res.status}: ${text}`)
+        error.status = res.status
+        throw error
+      }
+    },
+    async get(key) {
+      const path = key.split('/').map(encodeURIComponent).join('/')
+      const res = await fetch(`${base}/${path}`, { headers: auth })
+      if (!res.ok) {
+        const error = new Error(`cloudflare api GET ${key} answered ${res.status}`)
+        error.status = res.status
+        throw error
+      }
+      return Buffer.from(await res.arrayBuffer())
+    },
+  }
+}
+
+function s3Door() {
   const endpoint = process.env.R2_ENDPOINT
     || (process.env.CLOUDFLARE_ACCOUNT_ID
       ? `https://${process.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com` : '')
-  const bucket = process.env.R2_BUCKET || 'marketak-menu-photos'
   const id = process.env.R2_ACCESS_KEY_ID
   const secret = process.env.R2_SECRET_ACCESS_KEY
-  if (!endpoint || !id || !secret) {
-    throw new Error('R2 is not configured: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and CLOUDFLARE_ACCOUNT_ID (or R2_ENDPOINT) are all required')
+  if (!endpoint || !id || !secret) return null
+  const call = (method, key, body, contentType) => {
+    const url = `${endpoint.replace(/\/+$/, '')}/${R2_BUCKET_NAME}/${key}`
+    const out = join(tmpdir(), `r2-${process.pid}-${Math.random().toString(36).slice(2)}`)
+    const args = [
+      '--silent', '--show-error', '--max-time', '120',
+      '--aws-sigv4', 'aws:amz:auto:s3',
+      '--user', `${id}:${secret}`,
+      '-X', method,
+      '-H', `Content-Type: ${contentType}`,
+      '--output', out,
+      '--write-out', '%{http_code}',
+    ]
+    if (body) args.push('--data-binary', '@-')
+    args.push(url)
+    const code = Number(execFileSync('curl', args, { input: body, stdio: ['pipe', 'pipe', 'pipe'] }).toString().trim())
+    const data = existsSync(out) ? readFileSync(out) : Buffer.alloc(0)
+    if (existsSync(out)) rmSync(out)
+    if (!Number.isFinite(code) || code >= 400) {
+      const error = new Error(`s3 ${method} ${key} answered ${code || 'nothing'}`)
+      error.status = code
+      throw error
+    }
+    return data
   }
-  // the key is in the URL path, never in a header, and never printed
-  const url = `${endpoint.replace(/\/+$/, '')}/${bucket}/${key}`
-  const out = join(tmpdir(), `r2-${process.pid}-${Math.random().toString(36).slice(2)}`)
-  const args = [
-    '--silent', '--show-error', '--max-time', '120',
-    '--aws-sigv4', 'aws:amz:auto:s3',
-    '--user', `${id}:${secret}`,
-    '-X', method,
-    '-H', `Content-Type: ${contentType}`,
-    '--output', out,
-    '--write-out', '%{http_code}',
-    url,
-  ]
-  if (body) args.splice(args.length - 1, 0, '--data-binary', '@-')
-  // the status code is the point: a 404 on the manifest means "no manifest
-  // yet", and anything else means the bucket is not answering and must stop
-  // the run rather than look like a first run
-  const code = Number(execFileSync('curl', args, { input: body, stdio: ['pipe', 'pipe', 'pipe'] }).toString().trim())
-  const data = existsSync(out) ? readFileSync(out) : Buffer.alloc(0)
-  if (existsSync(out)) rmSync(out)
-  if (!Number.isFinite(code) || code >= 400) {
-    const error = new Error(`r2 ${method} ${key} answered ${code || 'nothing'}`)
-    error.status = code
-    throw error
+  return {
+    name: 's3',
+    put: (key, bytes, contentType) => call('PUT', key, bytes, contentType),
+    get: (key) => call('GET', key, null, 'application/json'),
   }
-  return data
 }
 
-const uploadPhoto = (key, bytes) => { r2('PUT', key, bytes) }
-
-// ---------------------------------------------------------------------------
-// the database, through the functions 0327 owns
-// ---------------------------------------------------------------------------
-function connection() {
-  if (process.env.SUPABASE_DB_URL) return process.env.SUPABASE_DB_URL
-  return execFileSync('bash', ['-lc', 'source tools/supabase_conn.sh'], {
-    cwd: REPO, encoding: 'utf8', env: process.env,
-  }).trim()
+// resolved on the first call, not at load: a dry run reads the files and
+// touches nothing, so it must not need a credential to start
+let chosenDoor = null
+function door() {
+  if (!chosenDoor) {
+    chosenDoor = cfDoor() || s3Door()
+    if (!chosenDoor) {
+      throw new Error('no upload door is configured: set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, or R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY')
+    }
+    console.log(`uploads go through the ${chosenDoor.name} door, ${CONCURRENCY} at a time`)
+  }
+  return chosenDoor
 }
 
-const dollars = (value) => `$lib$${JSON.stringify(value)}$lib$`
+// three attempts, a short backoff: one transient 500 at minute eighty of a
+// 57,000-upload run must not end the run, and a PUT is idempotent
+async function withRetry(what, fn) {
+  for (let attempt = 0; attempt < RETRIES.length; attempt += 1) {
+    if (RETRIES[attempt]) await new Promise((r) => setTimeout(r, RETRIES[attempt]))
+    try {
+      return await fn()
+    } catch (e) {
+      // a 404 is an answer, not a hiccup: retrying it only wastes the backoff
+      if (e.status === 404 || attempt === RETRIES.length - 1) throw e
+      console.error(`${what}: ${e.message}, trying again`)
+    }
+  }
+}
 
-function psql(conn, sql) {
-  return execFileSync('psql', [conn, '-v', 'ON_ERROR_STOP=1', '-q', '-t', '-A', '-c', sql], {
-    encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
-  }).trim()
+const uploadOne = (key, bytes) => withRetry(`photo ${key}`, () => door().put(key, bytes, 'image/webp'))
+const fetchOne = (key) => withRetry(`manifest ${key}`, () => door().get(key))
+
+const MANIFEST_KEY = 'library/manifest.json'
+const manifest = {}
+
+async function saveManifest() {
+  mkdirSync(dirname(MANIFEST), { recursive: true })
+  writeFileSync(MANIFEST, JSON.stringify(manifest, null, 0))
+  try {
+    await withRetry(`manifest PUT ${MANIFEST_KEY}`, () => door().put(MANIFEST_KEY, Buffer.from(JSON.stringify(manifest)), 'application/json'))
+  } catch (e) {
+    console.error(`manifest: could not write ${MANIFEST_KEY} (${e.message}); the local copy still resumes this run`)
+  }
+}
+
+async function loadManifest() {
+  if (existsSync(MANIFEST)) Object.assign(manifest, JSON.parse(readFileSync(MANIFEST, 'utf8')))
+  try {
+    const body = await fetchOne(MANIFEST_KEY)
+    Object.assign(manifest, JSON.parse(body.toString('utf8')))
+    console.log(`manifest: ${Object.keys(manifest).length} photos already in the bucket`)
+  } catch (e) {
+    // only a genuine 404 is "there is no manifest yet". A 403 or a 500 read as
+    // an empty manifest would re-upload every photo under new ids.
+    if (e.status !== 404) {
+      throw new Error(`the bucket would not answer for ${MANIFEST_KEY}: ${e.message}. Nothing was uploaded.`)
+    }
+    console.log('manifest: none in the bucket yet, so this is a first run')
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -279,7 +338,7 @@ const summary = {
 }
 
 // A file that parses to nothing is a broken download, not an empty library, and
-// retiring 95,249 rows on the strength of it is the one mistake this script must
+// retiring 95,000 rows on the strength of it is the one mistake this script must
 // never make. This runs before the dry run too, so a bad file is caught early.
 if (products.length === 0) {
   console.error(`refusing: ${PRODUCTS} parsed to zero products`)
@@ -306,60 +365,131 @@ if (process.env.SUPABASE_PROJECT_REF === process.env.SUPABASE_PROD_PROJECT_REF) 
   process.exit(2)
 }
 
-const conn = connection()
 const started = Date.now()
 
-// 1. photos first, so a run that dies has nothing half-written to explain
+// ---------------------------------------------------------------------------
+// the photos: one upload per distinct file, not one per product
+// ---------------------------------------------------------------------------
+// 94,772 products share 56,888 photo files. A queue built from products would
+// upload the same bytes 37,884 times under 37,884 keys; the queue is therefore
+// keyed by the file, and every product that names it gets that one key.
 await loadManifest()
+const keyOfFile = new Map()
+for (const [file, entry] of Object.entries(manifest)) keyOfFile.set(file, entry.key)
+
+const pending = new Map()
+for (const p of products) {
+  if (keyOfFile.has(p.photo_file) || pending.has(p.photo_file)) continue
+  const known = manifest[p.photo_file]
+  // the product id names the folder, so a photo can be joined back to a row
+  const productId = known?.product_id ?? uuid()
+  pending.set(p.photo_file, `library/${productId}/${uuid()}.webp`)
+}
+
+const sample = Number(arg('photos-sample', 0))
+const files = [...pending.keys()]
+const queue = sample > 0 ? files.slice(0, sample) : files
+console.log(`photos: ${files.length} distinct files to upload, ${keyOfFile.size} already in the bucket`
+  + (sample > 0 ? `, stopping after ${queue.length} for this sample run` : ''))
+
+const photoStarted = Date.now()
 let uploaded = 0
 let uploadedBytes = 0
-for (const p of products) {
-  const known = manifest[p.photo_file]
-  const key = known?.key ?? null
-  if (key) { p.photo_key = key; continue }
-  const bytes = photoBytes(p.photo_file)
-  if (!bytes) {
-    throw new Error(`the photo ${p.photo_file} is not on disk; pass --photo-dir or unpack the catalog zip`)
-  }
-  // the product id has to exist before its folder name does, so the key is
-  // written from the code and the row is given that same key
-  const productId = known?.product_id ?? uuid()
-  const photoKey = `library/${productId}/${uuid()}.webp`
-  await uploadPhoto(photoKey, bytes)
-  manifest[p.photo_file] = { product_id: productId, key: photoKey }
-  p.photo_key = photoKey
-  uploaded += 1
-  uploadedBytes += bytes.length
-  if (uploaded % 500 === 0) {
-    saveManifest()
-    console.log(`photos: ${uploaded} uploaded, ${(uploadedBytes / 1e6).toFixed(1)} MB`)
+let next = 0
+
+async function worker() {
+  for (;;) {
+    const i = next
+    next += 1
+    if (i >= queue.length) return
+    const file = queue[i]
+    // read inside the pool, one file at a time per worker: 56,888 photos is
+    // about 1.3 GB and holding them all in memory would be a way to fail at
+    // the end of a long run
+    const bytes = photoBytes(file)
+    if (!bytes) {
+      throw new Error(`the photo ${file} is not on disk; pass --photo-dir or unpack the catalog zip`)
+    }
+    const key = pending.get(file)
+    await uploadOne(key, bytes)
+    manifest[file] = { product_id: key.split('/')[1], key }
+    keyOfFile.set(file, key)
+    uploaded += 1
+    uploadedBytes += bytes.length
+    if (uploaded % 2000 === 0) {
+      await saveManifest()
+      const rate = uploaded / ((Date.now() - photoStarted) / 1000)
+      console.log(`photos: ${uploaded}/${queue.length} uploaded, ${(uploadedBytes / 1e6).toFixed(1)} MB, ${rate.toFixed(1)}/s`)
+    }
   }
 }
-saveManifest()
-for (const p of products) p.photo_key = manifest[p.photo_file].key
-const photoSeconds = (Date.now() - started) / 1000
+
+await Promise.all(Array.from({ length: Math.min(CONCURRENCY, Math.max(queue.length, 1)) }, worker))
+await saveManifest()
+for (const p of products) p.photo_key = keyOfFile.get(p.photo_file) ?? null
+const photoSeconds = (Date.now() - photoStarted) / 1000
+const photoRate = uploaded / Math.max(photoSeconds, 0.001)
+
+if (sample > 0) {
+  // a sample run proves the door and measures the rate; it writes no rows
+  const out = {
+    sample: true, photos_uploaded: uploaded, photo_bytes: uploadedBytes,
+    photo_seconds: Number(photoSeconds.toFixed(1)), photos_per_second: Number(photoRate.toFixed(2)),
+    distinct_files: files.length,
+    projected_seconds_for_the_rest: Math.round((files.length - uploaded) / Math.max(photoRate, 0.001)),
+  }
+  writeFileSync(SUMMARY, JSON.stringify(out, null, 2))
+  console.log(JSON.stringify(out, null, 2))
+  process.exit(0)
+}
+
+
+// ---------------------------------------------------------------------------
+// the database, through the functions 0327 owns
+// ---------------------------------------------------------------------------
+function connection() {
+  if (process.env.SUPABASE_DB_URL) return process.env.SUPABASE_DB_URL
+  return execFileSync('bash', ['-lc', 'source tools/supabase_conn.sh'], {
+    cwd: REPO, encoding: 'utf8', env: process.env,
+  }).trim()
+}
+
+const dollars = (value) => `$lib$${JSON.stringify(value)}$lib$`
+
+// The SQL goes in on stdin, never as an argument: Linux caps one argument at
+// 131,072 bytes, and a batch of 500 real products is about 178,000 while the
+// retire call with every code is over a megabyte. -f - reads the statement from
+// stdin, where there is no such cap.
+function psql(conn, sql) {
+  return execFileSync('psql', [conn, '-v', 'ON_ERROR_STOP=1', '-q', '-t', '-A', '-f', '-'], {
+    input: sql, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+  }).trim()
+}
+
+let conn = null
+const db = () => (conn ??= connection())
 
 // 2. the rows, in batches
-const runId = JSON.parse(psql(conn, `select to_jsonb(library_import_start(${dollars('products.csv')}, ${dollars(sha)}))`))
+const runId = JSON.parse(psql(db(), `select to_jsonb(library_import_start(${dollars('products.csv')}, ${dollars(sha)}))`))
 let added = 0
 let updated = 0
 let unchanged = 0
 for (let i = 0; i < sections.length; i += BATCH) {
   const batch = sections.slice(i, i + BATCH)
-  psql(conn, `select library_import_apply(${dollars(runId)}::uuid, ${dollars(batch)}::jsonb, '[]'::jsonb)`)
+  psql(db(), `select library_import_apply(${dollars(runId)}::uuid, ${dollars(batch)}::jsonb, '[]'::jsonb)`)
 }
 for (let i = 0; i < products.length; i += BATCH) {
   const batch = products.slice(i, i + BATCH).map(({ photo_file, ...rest }) => rest)
-  const out = JSON.parse(psql(conn, `select library_import_apply(${dollars(runId)}::uuid, '[]'::jsonb, ${dollars(batch)}::jsonb)`))
+  const out = JSON.parse(psql(db(), `select library_import_apply(${dollars(runId)}::uuid, '[]'::jsonb, ${dollars(batch)}::jsonb)`))
   added += out.added; updated += out.updated; unchanged += out.unchanged
   if ((i / BATCH) % 20 === 0) console.log(`rows: ${i + batch.length}/${products.length} (added ${added}, updated ${updated}, unchanged ${unchanged})`)
 }
 
 // 3. retire, close, and read the counts back
-const retired = JSON.parse(psql(conn, `select library_import_retire(${dollars(runId)}::uuid, ${dollars(products.map((p) => p.code))}::jsonb, ${dollars(sections.map((s) => s.code))}::jsonb, ${ALLOW_SHRINK})`))
-psql(conn, `select library_import_finish(${dollars(runId)}::uuid, ${dollars({ skipped: stubs + duplicates, photos_uploaded: uploaded, photo_bytes: uploadedBytes })}::jsonb)`)
+const retired = JSON.parse(psql(db(), `select library_import_retire(${dollars(runId)}::uuid, ${dollars(products.map((p) => p.code))}::jsonb, ${dollars(sections.map((s) => s.code))}::jsonb, ${ALLOW_SHRINK})`))
+psql(db(), `select library_import_finish(${dollars(runId)}::uuid, ${dollars({ skipped: stubs + duplicates, photos_uploaded: uploaded, photo_bytes: uploadedBytes })}::jsonb)`)
 
-const counts = psql(conn, `select json_build_object(
+const counts = psql(db(), `select json_build_object(
   'sections', (select count(*) from library_sections),
   'products', (select count(*) from library_products),
   'primary', (select count(*) from library_product_sections where is_primary),
