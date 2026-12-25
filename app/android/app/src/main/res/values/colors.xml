@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand primary #BE123C (docs/design/tokens.json), the crimson the Flutter
-         splash paints, so the launch window and the first frame are one surface
-         instead of a white flash into a crimson splash. -->
-    <color name="launch_background">#FFBE123C</color>
+    <!-- Brand background #FAF6F5 (docs/design/tokens.json, AppColors.background),
+         the cream ground the splash art is drawn on. The launch window paints
+         this under the art and around it, so the window and the first Flutter
+         frame are one surface instead of a white (or crimson) flash. -->
+    <color name="launch_background">#FFFAF6F5</color>
 </resources>
