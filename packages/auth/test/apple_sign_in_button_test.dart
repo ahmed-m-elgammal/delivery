@@ -1,8 +1,8 @@
+import 'package:auth/src/presentation/widgets/apple_logo.dart';
 import 'package:auth/src/presentation/widgets/apple_sign_in_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_ui/shared_ui.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import 'package:auth/auth.dart';
 
@@ -21,20 +21,20 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('idle, it is Apple\'s own button with the localized label', (
+  testWidgets('idle, it is the app\'s own pill with Apple\'s logo and the localized label', (
     tester,
   ) async {
     await pump(tester, AppleSignInButton(onPressed: () {}));
-    expect(find.byType(SignInWithAppleButton), findsOneWidget);
+    // the same pill as the Google row, so the two read in one font
+    expect(find.byType(AppButton), findsOneWidget);
+    expect(find.byType(AppleLogo), findsOneWidget);
     expect(find.text('Continue with Apple'), findsOneWidget);
-    // the app's own pill and drawn glyph are not on the Apple row any more
-    expect(find.byType(AppButton), findsNothing);
   });
 
   testWidgets('tapping it starts the Apple sign-in', (tester) async {
     var taps = 0;
     await pump(tester, AppleSignInButton(onPressed: () => taps++));
-    await tester.tap(find.byType(SignInWithAppleButton));
+    await tester.tap(find.byType(AppButton));
     await tester.pump();
     expect(taps, 1);
   });
@@ -44,7 +44,7 @@ void main() {
   ) async {
     var taps = 0;
     await pump(tester, AppleSignInButton(onPressed: null));
-    await tester.tap(find.byType(SignInWithAppleButton), warnIfMissed: false);
+    await tester.tap(find.byType(AppButton), warnIfMissed: false);
     await tester.pump();
     expect(taps, 0);
   });
@@ -53,7 +53,6 @@ void main() {
     tester,
   ) async {
     await pump(tester, AppleSignInButton(onPressed: null, loading: true));
-    expect(find.byType(SignInWithAppleButton), findsNothing);
     expect(find.byType(AppButton), findsOneWidget);
     expect(find.text('Continue with Apple'), findsNothing);
   });
