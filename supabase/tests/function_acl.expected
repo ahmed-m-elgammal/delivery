@@ -64,6 +64,8 @@ admin_vendor_promos()|authenticated|EXECUTE
 admin_vendor_quality(text)|authenticated|EXECUTE
 admin_vendors_list()|authenticated|EXECUTE
 admin_waive_customer(uuid,bigint,text)|authenticated|EXECUTE
+announcement_reach()|authenticated|EXECUTE
+announcements_sent(integer)|authenticated|EXECUTE
 apply_order_event()|public|EXECUTE
 approve_category_edit(uuid)|authenticated|EXECUTE
 approve_item_edit(uuid)|authenticated|EXECUTE
@@ -73,6 +75,7 @@ audit_order_code(uuid)|authenticated|EXECUTE
 block_append_only()|public|EXECUTE
 branding_reserve_upload()|authenticated|EXECUTE
 calc_rider_earning(bigint,numeric)|public|EXECUTE
+cancel_announcement(uuid)|authenticated|EXECUTE
 cancel_order(uuid,text)|authenticated|EXECUTE
 cancel_rider_request(uuid)|authenticated|EXECUTE
 catalog_group_visible(uuid)|public|EXECUTE
@@ -140,7 +143,7 @@ quote_cart(uuid,jsonb,text)|authenticated|EXECUTE
 redeem_role_code(text)|authenticated|EXECUTE
 refusal_food_piasters(uuid,boolean)|public|EXECUTE
 refusal_payer_for(text,text,text)|public|EXECUTE
-register_device_token(text,text)|authenticated|EXECUTE
+register_device_token(text,text,text)|authenticated|EXECUTE
 reject_category_edit(uuid,text)|authenticated|EXECUTE
 reject_item_edit(uuid,text)|authenticated|EXECUTE
 release_promo_on_cancel()|public|EXECUTE
@@ -171,6 +174,7 @@ save_profile(text,text)|authenticated|EXECUTE
 search_dishes(text,boolean,integer)|anon|EXECUTE
 search_dishes(text,boolean,integer)|authenticated|EXECUTE
 search_norm(text)|public|EXECUTE
+send_announcement(text,text,text,text,text,integer,boolean)|authenticated|EXECUTE
 set_branch_hours(uuid,jsonb)|authenticated|EXECUTE
 set_item_availability(uuid,boolean)|authenticated|EXECUTE
 set_item_photo(uuid,text)|authenticated|EXECUTE
