@@ -71,6 +71,10 @@ class FakePushGateway implements PushGateway {
 /// Records what would be stored.
 class FakeDeviceTokenRegistry implements DeviceTokenRegistry {
   final registered = <String>[];
+
+  /// The language each registration carried, in order: null when the caller
+  /// passed none, which is the old app that has not learned to say.
+  final locales = <String?>[];
   final unregistered = <String>[];
   bool failing = false;
 
@@ -81,7 +85,8 @@ class FakeDeviceTokenRegistry implements DeviceTokenRegistry {
   @override
   Future<bool> register(String token, String platform, {String? locale}) async {
     if (failing) throw Exception('offline');
-    registered.add(locale == null ? '$platform:$token' : '$platform:$token:$locale');
+    registered.add('$platform:$token');
+    locales.add(locale);
     return registers;
   }
 

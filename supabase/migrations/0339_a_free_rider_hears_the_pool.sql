@@ -77,8 +77,13 @@ language sql stable security definer set search_path = public, pg_temp as $$
            < greatest(1, coalesce(setting_num('rider_max_active_claims'), 1)::int)
        and not exists (select 1 from order_parts q
                         where q.order_id = p_order_id and q.rider_id = p_rider)
+       -- a delivered bag is terminal and does not hold the order (0132): the
+       -- bag left behind still reaches the pool, so it must still be pushed
        and not exists (select 1 from order_parts q
-                        where q.order_id = p_order_id and q.rider_id is not null)
+                        join status_steps qs
+                          on qs.flow_code = q.flow_code and qs.code = q.status_code
+                        where q.order_id = p_order_id and q.rider_id is not null
+                          and not qs.is_terminal)
        and exists (select 1 from order_parts p
                     where p.order_id = p_order_id
                       and part_waiting_for_rider(p.fulfilment, p.delivery_mode,
@@ -120,16 +125,24 @@ begin
                                   new.status_code, new.rider_id, new.is_held,
                                   new.needs_preparation)
            and not exists (select 1 from order_parts q
+                            join status_steps qs
+                              on qs.flow_code = q.flow_code
+                             and qs.code = q.status_code
                             where q.order_id = new.order_id
-                              and q.rider_id is not null);
+                              and q.rider_id is not null
+                              and not qs.is_terminal);
 
   if tg_op = 'UPDATE' then
     v_before := part_waiting_for_rider(old.fulfilment, old.delivery_mode,
                                        old.status_code, old.rider_id, old.is_held,
                                        old.needs_preparation)
                 and not exists (select 1 from order_parts q
+                                 join status_steps qs
+                                   on qs.flow_code = q.flow_code
+                                  and qs.code = q.status_code
                                  where q.order_id = old.order_id
-                                   and q.rider_id is not null);
+                                   and q.rider_id is not null
+                                   and not qs.is_terminal);
   end if;
 
   if not v_now or v_before then
@@ -151,7 +164,11 @@ end $$;
 
 drop trigger if exists order_parts_pool_push on order_parts;
 create trigger order_parts_pool_push
-  after insert or update of status_code, rider_id, is_held on order_parts
+  -- every column part_waiting_for_rider reads (0129): a part that becomes
+  -- claimable because it stopped needing preparation, or because it switched to
+  -- platform riders, has to push too
+  after insert or update of status_code, rider_id, is_held, fulfilment,
+    delivery_mode, needs_preparation on order_parts
   for each row execute function enqueue_pool_push();
 
 -- Hand the row to send-push, once, guarded exactly as 0047 guards its own
@@ -188,5 +205,9 @@ create trigger push_dispatches_dispatch
 
 revoke execute on function rider_can_take_order(uuid, uuid) from public, anon, authenticated;
 revoke execute on function pool_push_targets(uuid) from public, anon, authenticated;
+-- send-push calls this by RPC with the service-role key. Without this grant the
+-- call answers 403, the function throws, and every pool dispatch is recorded
+-- and never delivered: the feature would be a silent no-op.
+grant execute on function pool_push_targets(uuid) to service_role;
 revoke execute on function enqueue_pool_push() from public, anon, authenticated;
 revoke execute on function dispatch_push_row() from public, anon, authenticated;

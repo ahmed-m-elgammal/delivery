@@ -133,6 +133,7 @@ part_waiting_for_rider(text,text,text,uuid,boolean)|authenticated|EXECUTE
 part_waiting_for_rider(text,text,text,uuid,boolean,boolean)|authenticated|EXECUTE
 place_order(uuid,jsonb,text,text,text,text)|authenticated|EXECUTE
 platform_account_id()|public|EXECUTE
+pool_push_targets(uuid)|service_role|EXECUTE
 price_cart_promo(text,jsonb,bigint,bigint)|authenticated|EXECUTE
 price_item_line(uuid,uuid[],integer)|anon|EXECUTE
 price_item_line(uuid,uuid[],integer)|authenticated|EXECUTE
