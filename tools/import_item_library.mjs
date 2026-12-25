@@ -350,7 +350,9 @@ async function withRetry(what, fn) {
       if (e.status === 404) throw e
       const next = attempt + 1
       if (e.rateLimited && next < RATE_LIMIT_ATTEMPTS) {
-        console.error(`${what}: ${e.message}, waiting out the window`)
+        const wait = Math.max(0, pausedUntil - Date.now())
+        console.error(`${what}: ${e.message}, waiting ${Math.round(wait / 1000)}s out the window`)
+        if (wait > 0) await sleep(wait)
         continue
       }
       if (next >= RETRIES.length) throw e
@@ -359,10 +361,14 @@ async function withRetry(what, fn) {
   }
 }
 
-const uploadOne = async (key, bytes) => {
-  await pace()
-  return withRetry(`photo ${key}`, () => door().put(key, bytes, 'image/webp'))
-}
+// the gate is inside the attempt, not before the retry loop: a 429 pauses the
+// pool (pausedUntil), and a retry that skipped the gate would go straight back
+// at Cloudflare and burn all forty attempts in the seconds the window lasts
+const uploadOne = (key, bytes) =>
+  withRetry(`photo ${key}`, async () => {
+    await pace()
+    return door().put(key, bytes, 'image/webp')
+  })
 const fetchOne = (key) => withRetry(`manifest ${key}`, () => door().get(key))
 
 const MANIFEST_KEY = 'library/manifest.json'
