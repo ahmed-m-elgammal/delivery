@@ -121,10 +121,17 @@ jobs:
             exit 1
           fi
 
+      # the artifact name cannot carry a slash, and these branches do
+      - name: slug the branch for the artifact name
+        id: slug
+        run: echo "branch=$(printf '%s' "$BRANCH" | tr '/' '-')" >> "$GITHUB_OUTPUT"
+
       - name: keep the dump
         uses: actions/upload-artifact@v4
         with:
-          name: test-project-before-${{ inputs.branch }}
+          # slashes are not legal in an artifact name, and the branches this
+          # applies carry them, so the branch is slugged
+          name: test-project-before-${{ steps.slug.outputs.branch }}
           path: /tmp/test-before.dump
           if-no-files-found: error
           retention-days: 90
