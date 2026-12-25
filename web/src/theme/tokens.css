@@ -111,6 +111,10 @@
      board card */
   --item-photo-size: 72px;
   --item-photo-thumb: 48px;
+  /* the item library's cards: the narrowest a card may be before the sheet
+     wraps to fewer of them. 148px is two to a 390px phone with the sheet's own
+     padding, and the photo above each name stays square. */
+  --library-card-min: 148px;
   --photo-modal-max-width: 1024px;
   --photo-modal-vertical-padding: 128px;
   --photo-modal-image-height: 700px;

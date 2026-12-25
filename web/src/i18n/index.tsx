@@ -43,6 +43,7 @@ import { arFilters } from './ar-filters';
 import { arRefusal } from './ar-refusal';
 import { arBasis } from './ar-basis';
 import { arSettings } from './ar-settings';
+import { arLibrary } from './ar-library';
 import { en } from './en';
 import { enRefresh } from './en-refresh';
 import { enShell } from './en-shell';
@@ -77,6 +78,7 @@ import { enFilters } from './en-filters';
 import { enRefusal } from './en-refusal';
 import { enBasis } from './en-basis';
 import { enSettings } from './en-settings';
+import { enLibrary } from './en-library';
 import { enLists } from './en-lists';
 import { enVendorLogin } from './en-vendor-login';
 import { arVendorLogin } from './ar-vendor-login';
@@ -137,6 +139,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arOptions,
     ...arVendorLogin,
     ...arVendorReset,
+    ...arLibrary,
   },
   en: {
     ...en,
@@ -177,6 +180,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enOptions,
     ...enVendorLogin,
     ...enVendorReset,
+    ...enLibrary,
   },
 };
 interface I18nValue {

@@ -42,6 +42,11 @@
   font-size: var(--text-caption);
 }
 
+.libraryRow {
+  display: flex;
+  justify-content: flex-start;
+}
+
 .searchRow {
   display: flex;
   align-items: flex-end;

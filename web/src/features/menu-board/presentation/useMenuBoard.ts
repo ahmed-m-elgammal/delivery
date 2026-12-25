@@ -18,6 +18,7 @@ import {
   type NewItemForm,
   type NewItemProblem,
 } from '../domain/newItem';
+import { useItemLibrary, type ItemLibraryState } from '@/features/item-library/presentation/useItemLibrary';
 import { useBoardData, type BoardStatus } from './useBoardData';
 import { useBoardEditing, type BoardEditing } from './useBoardEditing';
 
@@ -68,6 +69,8 @@ export interface MenuBoardState extends BoardEditing {
   renameProblem: RenameProblem | null;
   renameBusy: boolean;
   addNotice: AddNotice | null;
+  /** The item library, opened from this board: adding a product that already exists. */
+  library: ItemLibraryState;
   setQuery: (value: string) => void;
   reload: () => void;
   focusColumn: (key: string) => void;
@@ -114,6 +117,7 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
   const [renameProblem, setRenameProblem] = useState<RenameProblem | null>(null);
   const [renameBusy, setRenameBusy] = useState(false);
   const [addNotice, setAddNotice] = useState<AddNotice | null>(null);
+  const library = useItemLibrary(vendorId);
 
   const editing = useBoardEditing({
     vendorId,
@@ -315,6 +319,7 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
     renameProblem,
     renameBusy,
     addNotice,
+    library,
     setQuery,
     reload: data.reload,
     focusColumn,

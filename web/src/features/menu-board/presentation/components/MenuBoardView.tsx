@@ -13,6 +13,7 @@ import { menuLead } from '../../../menu/presentation/plain-menu';
 import { isDropTarget } from '../../domain/board';
 import type { MenuBoardState } from '../useMenuBoard';
 import { MenuActionsBar } from '../../../menu/presentation/components/MenuActionsBar';
+import { LibraryOpenButton, LibrarySheet } from '@/features/item-library/presentation/components/LibrarySheet';
 import { BoardNotices } from './BoardNotices';
 import { BoardOverlays } from './BoardOverlays';
 import { GridAddColumn, GridAddItem } from './GridAddSheets';
@@ -101,6 +102,13 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
         </div>
         <MenuActionsBar onPrices={state.openPrices} />
       </div>
+      {/* The library sits at the top of the board and again beside the add
+          button at the end of the columns: a shop adding an item either types
+          it or takes one that already exists, and on a phone the end of the
+          columns is a sideways scroll away. */}
+      <div className={styles.libraryRow}>
+        <LibraryOpenButton onOpen={state.library.openLibrary} />
+      </div>
       {state.query.trim() !== '' ? <p className={styles.hintSoft}>{t('menuBoard.searchBlocksDrag')}</p> : null}
 
       <BoardNotices state={state} />
@@ -163,6 +171,7 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
       ) : null}
 
       <BoardOverlays state={state} actionsFor={actionsFor} onCloseActions={() => setActionsFor(null)} />
+      {state.library.open ? <LibrarySheet state={state.library} /> : null}
       <GridAddItem state={state} />
       <GridAddColumn state={state} />
       <GridRenameColumn state={state} />

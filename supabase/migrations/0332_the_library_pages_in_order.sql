@@ -1,0 +1,33 @@
+-- 0332: the library's pages are read in the order they are shown.
+--
+-- What was slow. 0329 and 0330 order every page by (search_key, code), and the
+-- two text_pattern_ops indexes on those names cannot serve that order: they
+-- exist to turn "starts with these letters" into a range, and their operator
+-- class is the one that makes that work, not the one that keeps a sort from
+-- happening. So the sheet's opening state - no search, no shelf, which is what
+-- a vendor sees the moment he taps the button - read every active product and
+-- top-N sorted it, with the reader check (is_library_reader, a subquery over
+-- vendor_staff) evaluated per row, to hand back 24 cards. Every "show more"
+-- paid it again.
+--
+-- What this adds. One btree index on (search_key, code) in the default operator
+-- class, which is the order the pages are read in. The first page is then 24
+-- index reads and no sort, and a keyset page after (search_key, code) is a
+-- seek into the same index. Nothing about the search changes: the two
+-- text_pattern_ops indexes still answer a prefix, and this one is not asked to.
+--
+-- It is a read-order index and not a search index, which is why it is a second
+-- index and not a replacement: dropping either of the others would turn a
+-- search into a scan of 94,772 rows.
+--
+-- Measured on a local Postgres with 50,000 synthetic products, the opening page
+-- (no search, no shelf) with and without it, same rows, same query, same
+-- session: without, 47.2 ms - a sequential read of all 50,000 rows and a top-N
+-- heapsort to hand back 24; with, 0.18 ms - an index scan of 24 rows and one
+-- lookup per row into the shelf tables. A second page after a cursor is the
+-- same index scan, seeked, 0.04 ms on the scan node. Not a production
+-- benchmark: the rows are synthetic and the reader check is not in this
+-- measurement.
+
+create index if not exists library_products_page
+  on library_products (search_key, code);

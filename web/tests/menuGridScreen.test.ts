@@ -51,6 +51,36 @@ const items = [
 
 const noop = () => undefined;
 
+// the library sheet is shut on this screen: it opens from its own button, and
+// its own test drives it
+const library = {
+  open: false,
+  query: '',
+  sectionId: null,
+  sections: [],
+  products: [],
+  status: 'loading' as const,
+  more: false,
+  loadingMore: false,
+  tooShort: false,
+  notAllowed: false,
+  adding: null,
+  price: '',
+  addBusy: false,
+  addProblem: null,
+  queued: [],
+  beginAdd: noop,
+  cancelAdd: noop,
+  setPrice: noop,
+  submitAdd: noop,
+  openLibrary: noop,
+  closeLibrary: noop,
+  setQuery: noop,
+  chooseSection: noop,
+  loadMore: noop,
+  retry: noop,
+};
+
 function boardState(over: Record<string, unknown> = {}): State {
   return {
     status: 'ready',
@@ -70,6 +100,7 @@ function boardState(over: Record<string, unknown> = {}): State {
     renameProblem: null,
     renameBusy: false,
     addNotice: null,
+    library,
     drag: null,
     confirm: null,
     sheet: null,
