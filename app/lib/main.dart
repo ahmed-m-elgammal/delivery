@@ -242,9 +242,7 @@ void _openFromPush(PushMessage message) {
   }
   // a held bag opens nothing: the rider side hides it, tracking is not its place (0314)
   if (message.isRiderHeld) return;
-  // an announcement is not about an order, so it has no order to track; the
-  // banner already said what it had to say, and tracking with no order is a
-  // blank screen that looks like a bug
+  // an announcement has no order to track: the banner already said its words
   if (message.isAnnouncement) return;
   _navigatorKey.currentState?.push(AppPageRoute<void>(builder: (_) => _tracking()));
 }
