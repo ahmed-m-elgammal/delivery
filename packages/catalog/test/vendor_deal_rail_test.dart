@@ -119,6 +119,35 @@ void main() {
     expect(first, lessThan(second));
   });
 
+  // The rail draws in both languages, so it gets a golden in each, like every
+  // other widget that does (AGENTS.md rule 3). Both cards have no cover photo
+  // in this frame, which is also the state most shops are in until they upload
+  // one: the golden pins the layout, not a picture.
+  for (final locale in [const Locale('en'), const Locale('ar')]) {
+    testWidgets('golden: the rail at 360 (${locale.languageCode})', (
+      tester,
+    ) async {
+      await _pumpRail(
+        tester,
+        vendors: [
+          _vendor(
+            'a',
+            offerEn: '20% off the whole menu',
+            offerAr: 'خصم 20% على المنيو كله',
+          ),
+          _vendor('b', offerEn: 'Free tahini salad', offerAr: 'سلطة طحينة مجانية'),
+        ],
+        locale: locale,
+      );
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile(
+          'goldens/vendor_deal_rail_${locale.languageCode}.png',
+        ),
+      );
+    });
+  }
+
   testWidgets('a closed shop says when it opens', (tester) async {
     await _pumpRail(
       tester,
