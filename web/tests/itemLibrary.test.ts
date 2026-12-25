@@ -20,6 +20,9 @@ const {
 const { createFixtureLibraryRepository } = await import(
   '../src/features/item-library/data/fixture-library-repository.ts'
 );
+const { createSupabaseLibraryRepository } = await import(
+  '../src/features/item-library/data/library-repository.ts'
+);
 type LibraryProduct = import('../src/features/item-library/domain/library.ts').LibraryProduct;
 
 const library = createFixtureLibraryRepository();
@@ -165,4 +168,34 @@ test('a row with no English name keeps its Arabic one and claims nothing else', 
   // and the name a card shows is never empty, in either language
   assert.equal(libraryName(parsed, 'ar'), 'ملح طعام ١ كجم');
   assert.equal(libraryName(parsed, 'en'), 'ملح طعام ١ كجم');
+});
+
+test('the probe answers "no library here" only when the database says so', async () => {
+  // the one question it reads: does the function exist. Everything else - a
+  // session, a network, a refusal - leaves the entry where it is.
+  const client = (answer: { data?: unknown; error?: unknown }) =>
+    ({ rpc: async () => answer }) as never;
+
+  const absent = createSupabaseLibraryRepository(
+    client({ error: { code: 'PGRST202', message: 'Could not find the function public.library_browse(p_after_code, p_after_key, p_limit, p_query, p_section)' } }),
+  );
+  assert.equal(await absent.probe(), false);
+
+  const absent404 = createSupabaseLibraryRepository(
+    client({ error: { code: '404', message: 'Not found' } }),
+  );
+  assert.equal(await absent404.probe(), false);
+
+  const there = createSupabaseLibraryRepository(client({ data: [] }));
+  assert.equal(await there.probe(), true);
+
+  // a vendor whose session expired, or a caller the library refuses, still has
+  // a library: hiding the entry would be the wrong answer to that
+  const refused = createSupabaseLibraryRepository(
+    client({ error: { code: '42501', message: 'library_browse:not_allowed' } }),
+  );
+  assert.equal(await refused.probe(), true);
+
+  // the demo build is the library, so it always has one
+  assert.equal(await library.probe(), true);
 });

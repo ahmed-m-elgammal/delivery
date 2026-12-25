@@ -106,9 +106,13 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
           button at the end of the columns: a shop adding an item either types
           it or takes one that already exists, and on a phone the end of the
           columns is a sideways scroll away. */}
-      <div className={styles.libraryRow}>
-        <LibraryOpenButton onOpen={state.library.openLibrary} />
-      </div>
+      {/* offered only where the database has the library (probe); a dashboard
+          deployed ahead of its migrations must not show a door onto an error */}
+      {state.library.available ? (
+        <div className={styles.libraryRow}>
+          <LibraryOpenButton onOpen={state.library.openLibrary} />
+        </div>
+      ) : null}
       {state.query.trim() !== '' ? <p className={styles.hintSoft}>{t('menuBoard.searchBlocksDrag')}</p> : null}
 
       <BoardNotices state={state} />

@@ -121,7 +121,9 @@ export function MenuGridView({ state, card }: { state: MenuBoardState; card: Car
             <IconPlus size="sm" />
             <span>{t('menuBoard.addColumn')}</span>
           </Button>
-          <LibraryOpenButton onOpen={state.library.openLibrary} />
+          {state.library.available ? (
+            <LibraryOpenButton onOpen={state.library.openLibrary} />
+          ) : null}
         </div>
       </div>
     </>

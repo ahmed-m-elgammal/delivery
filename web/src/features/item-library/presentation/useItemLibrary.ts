@@ -25,6 +25,12 @@ function problemFor(failure: LibraryFailure): LibraryAddProblem {
 
 export interface ItemLibraryState {
   open: boolean;
+  /**
+   * Whether this database has the library at all (see LibraryRepository.probe).
+   * False hides the entry: a dashboard deployed ahead of its database must not
+   * offer a door that opens on an error.
+   */
+  available: boolean;
   query: string;
   sectionId: string | null;
   sections: LibrarySection[];
@@ -67,6 +73,7 @@ export interface ItemLibraryState {
  */
 export function useItemLibrary(vendorId: string | null): ItemLibraryState {
   const [open, setOpen] = useState(false);
+  const [available, setAvailable] = useState(true);
   const [query, setQuery] = useState('');
   const [settled, setSettled] = useState('');
   const [sectionId, setSectionId] = useState<string | null>(null);
@@ -84,6 +91,23 @@ export function useItemLibrary(vendorId: string | null): ItemLibraryState {
   // every first-page request carries a number, so a slow answer for a search
   // the vendor has already moved past cannot land on top of the current one
   const requestRef = useRef(0);
+
+  // asked once, when the board mounts: the entry is drawn or not drawn long
+  // before anyone opens the sheet
+  useEffect(() => {
+    let live = true;
+    libraryRepository
+      .probe()
+      .then((there) => {
+        if (live) setAvailable(there);
+      })
+      .catch(() => {
+        // a probe that could not be answered is not an absence: leave the entry
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -219,6 +243,7 @@ export function useItemLibrary(vendorId: string | null): ItemLibraryState {
 
   return {
     open,
+    available,
     query,
     sectionId,
     sections,

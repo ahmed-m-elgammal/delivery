@@ -39,6 +39,14 @@ export interface LibraryPage {
 }
 
 export interface LibraryRepository {
+  /**
+   * Whether this database has the library at all. A dashboard build carries the
+   * screen to every environment it is deployed to, and a database that has not
+   * had the migrations yet (production, until the library is rolled out there)
+   * has no library_browse to answer. The entry is offered only where the answer
+   * is yes, so a vendor is never shown a door that opens on an error.
+   */
+  probe(): Promise<boolean>;
   /** The shelves, in the order the import put them in. */
   sections(): Promise<LibrarySection[]>;
   page(query: LibraryQuery): Promise<LibraryPage>;
@@ -53,6 +61,20 @@ export interface LibraryRepository {
 /** 42501 is the refusal the library functions raise for a caller who is not a vendor or an admin. */
 function failureFor(error: { code?: string }): LibraryError {
   return new LibraryError(error.code === '42501' ? 'notAllowed' : 'failed');
+}
+
+/**
+ * PostgREST's answer for a function the database does not have: PGRST202, or a
+ * 404 whose message names the function. Everything else - a session that has
+ * expired, a network that dropped - is not the library's absence, and the entry
+ * stays where it is.
+ */
+function missingFunction(error: { code?: string; message?: string }): boolean {
+  // PGRST202 is the schema-cache miss; a bare 404 is the same answer from a
+  // proxy in front of PostgREST
+  if (error.code === 'PGRST202' || error.code === '404') return true;
+  const message = error.message ?? '';
+  return message.includes('Could not find the function') || message.includes('schema cache');
 }
 
 /**
@@ -82,6 +104,14 @@ function addFailureFor(error: { code?: string; message?: string }): LibraryError
  */
 export function createSupabaseLibraryRepository(client: SupabaseClient): LibraryRepository {
   return {
+    async probe() {
+      // one row, the smallest page the function allows: the question is only
+      // whether the door is there
+      const { error } = await client.rpc('library_browse', { p_limit: 1 });
+      if (!error) return true;
+      return !missingFunction(error);
+    },
+
     async sections() {
       const { data, error } = await client
         .from('library_sections')
