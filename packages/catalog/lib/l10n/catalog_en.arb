@@ -119,26 +119,30 @@
   "@vendorCardOwnRiders": {
     "description": "Vendor card: shown only for a vendor that delivers itself"
   },
-  "categoryRestaurants": "Restaurants",
-  "@categoryRestaurants": {
-    "description": "Home browse tile for the restaurant type"
+  "kindRestaurants": "Restaurants",
+  "@kindRestaurants": {
+    "description": "Home vendor-kind card for the restaurant kind"
   },
-  "categoryRestaurantsSubtitle": "Ready meals",
-  "@categoryRestaurantsSubtitle": {
-    "description": "Home browse tile one-line subtitle"
+  "kindRestaurantsSubtitle": "All restaurants",
+  "@kindRestaurantsSubtitle": {
+    "description": "Home vendor-kind card one-line subtitle"
   },
-  "categoryMarket": "Market",
-  "@categoryMarket": {
-    "description": "Home browse tile: market, supermarket and store merged"
+  "kindMarket": "Market",
+  "@kindMarket": {
+    "description": "Home vendor-kind card: the market, supermarket and store kinds share it"
   },
-  "categoryMarketSubtitle": "Groceries, home",
-  "@categoryMarketSubtitle": {
-    "description": "Home browse tile one-line subtitle"
+  "kindMarketSubtitle": "Groceries",
+  "@kindMarketSubtitle": {
+    "description": "Home vendor-kind card one-line subtitle"
   },
-  "categoryPizza": "Pizza",
-  "categoryCrepes": "Crepes",
-  "categoryFattah": "Fattah",
-  "categoryStarters": "Starters",
+  "kindPharmacy": "Pharmacy",
+  "@kindPharmacy": {
+    "description": "Home vendor-kind card for the pharmacy kind"
+  },
+  "kindHomeFoodMade": "Home Food Made",
+  "@kindHomeFoodMade": {
+    "description": "Home vendor-kind card for the home food made kind"
+  },
   "vendorFeeValue": "{fee} {currency}",
   "@vendorFeeValue": {
     "placeholders": {

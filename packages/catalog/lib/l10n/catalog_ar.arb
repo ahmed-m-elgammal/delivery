@@ -47,14 +47,12 @@
     }
   },
   "vendorCardOwnRiders": "توصيل المتجر",
-  "categoryRestaurants": "مطاعم",
-  "categoryRestaurantsSubtitle": "وجبات جاهزة",
-  "categoryMarket": "ماركت",
-  "categoryMarketSubtitle": "بقالة واحتياجات",
-  "categoryPizza": "بيتزا",
-  "categoryCrepes": "كريب",
-  "categoryFattah": "فتة",
-  "categoryStarters": "مقبلات",
+  "kindRestaurants": "مطاعم",
+  "kindRestaurantsSubtitle": "كل مطاعم مدينتك",
+  "kindMarket": "ماركت",
+  "kindMarketSubtitle": "بقالة وأكثر",
+  "kindPharmacy": "صيدلية",
+  "kindHomeFoodMade": "الأكل البيتي",
   "vendorFeeValue": "{fee} {currency}",
   "@vendorFeeValue": {
     "placeholders": {
