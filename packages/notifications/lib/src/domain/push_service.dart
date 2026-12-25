@@ -22,7 +22,7 @@ class PushService {
   final String platform;
 
   /// The language this phone is showing, ar or en, sent with the token so an
-  /// announcement reaches it in the language it reads (0339).
+  /// announcement reaches it in the language it reads (0338).
   final String Function() _locale;
 
   StreamSubscription<String>? _refreshes;

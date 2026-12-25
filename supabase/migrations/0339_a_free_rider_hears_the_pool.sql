@@ -1,4 +1,4 @@
--- 0338: a free rider hears an order the moment it enters the pool.
+-- 0339: a free rider hears an order the moment it enters the pool.
 --
 -- Ali, 25 Dec 2026: one push to every rider who is free when an order becomes
 -- available - online, on a shift, not already holding an order - and to nobody

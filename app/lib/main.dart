@@ -183,17 +183,8 @@ void main() async {
       _push = riderPush = PushService(
         gateway: FirebasePushGateway(),
         registry: SupabaseDeviceTokenRegistry.initialized(),
-        platform: defaultTargetPlatform == TargetPlatform.iOS
-            ? 'ios'
-            : 'android',
-        // the language this phone reads, sent with the token: an announcement
-        // reaches it in the language it is actually showing (0339)
-        locale: () =>
-            (appLocale.value ?? WidgetsBinding.instance.platformDispatcher.locale)
-                        .languageCode ==
-                    'en'
-                ? 'en'
-                : 'ar',
+        platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+        locale: pushLocaleCode,
       );
       _settingsRepository = settingsRepository(configured: true, push: _push);
       _addressRepository = addressRepository(configured: true);

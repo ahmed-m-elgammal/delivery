@@ -127,3 +127,11 @@ Widget profileTab({
     ],
   ),
 );
+
+/// The language this phone is showing, ar or en, for the push token: an
+/// announcement reaches it in the language it reads (0338).
+String pushLocaleCode() {
+  final locale =
+      appLocale.value ?? WidgetsBinding.instance.platformDispatcher.locale;
+  return locale.languageCode == 'en' ? 'en' : 'ar';
+}

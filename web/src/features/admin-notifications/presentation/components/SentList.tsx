@@ -1,5 +1,6 @@
 'use client';
 
+import { countNoun } from '@/features/admin-ops/domain/counts-copy';
 import { useI18n } from '@/i18n';
 import type { AnnouncementsState } from '../useAnnouncements.ts';
 
@@ -27,9 +28,9 @@ export function SentList({ state }: { state: AnnouncementsState }) {
           <p>
             {t('adminNotifications.sentLine', {
               at: when(row.scheduledFor),
-              count: row.targetCount,
-              sent: row.sentCount ?? 0,
-              dropped: row.droppedCount ?? 0,
+              phones: countNoun(t, locale, row.targetCount, 'phone'),
+              sentPhones: countNoun(t, locale, row.sentCount ?? 0, 'phone'),
+              deadPhones: countNoun(t, locale, row.droppedCount ?? 0, 'deadPhone'),
             })}
           </p>
           <p>

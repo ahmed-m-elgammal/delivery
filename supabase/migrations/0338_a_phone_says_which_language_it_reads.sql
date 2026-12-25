@@ -1,5 +1,8 @@
--- 0339: a phone says which language it reads, so an announcement can reach it
+-- 0338: a phone says which language it reads, so an announcement can reach it
 -- in that language.
+--
+-- This runs before the pool push (0339) because that function reads
+-- device_tokens.locale, and a sql-language body is checked when it is created.
 --
 -- Ali, 25 Dec 2026: custom notifications are written in Arabic and English and
 -- each phone gets the language it reads. The server cannot guess that from the

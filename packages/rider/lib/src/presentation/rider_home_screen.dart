@@ -75,8 +75,7 @@ class RiderHomeScreen extends StatefulWidget {
   /// The open pool a rider claims from (0109). Null: assigned deliveries only.
   final RiderPoolRepository? pool;
 
-  /// The order a tapped pool push named. The section reads the pool and points
-  /// at that card, or says the order has gone.
+  /// The order a tapped pool push named, or null.
   final ValueNotifier<String?>? pushPoolOrder;
 
   /// The bag a tapped push named, opened once the list has it (0133, 0149).

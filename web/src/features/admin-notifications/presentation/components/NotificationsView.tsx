@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Tabs } from '@/components/ui/Tabs';
 import { TextField } from '@/components/ui/TextField';
+import { countNoun } from '@/features/admin-ops/domain/counts-copy';
 import { useI18n } from '@/i18n';
 import { emptyDraft, type AnnouncementDraft } from '../../domain/announcement.ts';
 import type { AnnouncementsState } from '../useAnnouncements.ts';
@@ -29,8 +30,9 @@ export function NotificationsView({
   initialDraft?: AnnouncementDraft;
   initialTab?: 'compose' | 'sent';
 }) {
-  const { t } = useI18n();
-  const [tab, setTab] = useState(initialTab);
+  const { t, locale } = useI18n();
+  const phones = (n: number) => countNoun(t, locale, n, 'phone');
+  const [tab, setTab] = useState<string>(initialTab);
   const [draft, setDraft] = useState<AnnouncementDraft>(initialDraft ?? emptyDraft);
   const [typed, setTyped] = useState('');
 
@@ -65,7 +67,7 @@ export function NotificationsView({
 
       {tab === 'compose' ? (
         <section aria-labelledby={`${TAB_BASE}-tab-compose`} role="tabpanel" id={`${TAB_BASE}-panel-compose`}>
-          <p>{t('adminNotifications.reach', { count: state.reach?.devices ?? 0 })}</p>
+          <p>{t('adminNotifications.reach', { phones: phones(state.reach?.devices ?? 0) })}</p>
           <p>{t('adminNotifications.reachSplit', {
             ar: state.reach?.ar ?? 0,
             en: state.reach?.en ?? 0,
@@ -93,7 +95,7 @@ export function NotificationsView({
             <div>
               <p role="alert">
                 {t('adminNotifications.confirmAsk', {
-                  count: state.outcome?.reach ?? 0,
+                  phones: phones(state.outcome?.reach ?? 0),
                   threshold: state.outcome?.threshold ?? 0,
                 })}
               </p>
@@ -110,7 +112,7 @@ export function NotificationsView({
             <p role="status">
               {t('adminNotifications.written', {
                 at: state.outcome?.scheduledFor ?? '',
-                count: state.outcome?.reach ?? 0,
+                phones: phones(state.outcome?.reach ?? 0),
               })}
             </p>
           ) : null}

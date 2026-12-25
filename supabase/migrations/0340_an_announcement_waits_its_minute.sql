@@ -17,6 +17,10 @@
 -- cancelable until it goes.
 
 alter table push_dispatches add column if not exists attempts int not null default 0;
+-- When the sweep last handed this row to the function. Separate from
+-- started_at on purpose: started_at is the function's claim, and the sweep
+-- filling it would make every claim find nothing to send.
+alter table push_dispatches add column if not exists posted_at timestamptz;
 
 insert into settings (key, value, description) values
   ('push_pool_enabled', 'true'::jsonb,
@@ -203,6 +207,7 @@ declare
   v_url text := (select value #>> '{}' from settings where key = 'push_function_url');
   v_row record;
   v_count int := 0;
+  v_attempts int := 5;
 begin
   if v_url is null or v_url = '' then
     return 0;
@@ -210,13 +215,21 @@ begin
   if to_regprocedure('net.http_post(text,jsonb,jsonb,jsonb,integer)') is null then
     return 0;
   end if;
+
+  -- Give up on a row the function never finished: a crash mid-send leaves the
+  -- same shape as a claim that never landed, and re-posting for ever is worse
+  -- than saying it failed.
+  update push_dispatches
+     set state = 'failed', note = 'never_finished', finished_at = now()
+   where kind = 'announcement' and state = 'pending'
+     and attempts >= v_attempts;
   for v_row in
     select d.id from push_dispatches d
       join announcements a on a.id = d.announcement_id
      where d.kind = 'announcement' and d.state = 'pending'
        and d.scheduled_for <= now()
        and a.canceled_at is null
-       and (d.started_at is null or d.started_at < now() - interval '5 minutes')
+       and (d.posted_at is null or d.posted_at < now() - interval '5 minutes')
      order by d.scheduled_for
      limit 20
   loop
@@ -224,8 +237,10 @@ begin
       execute 'select net.http_post(url := $1, body := $2, '
            || 'headers := ''{"Content-Type": "application/json"}''::jsonb)'
         using v_url, jsonb_build_object('dispatch_id', v_row.id);
+      -- posted_at, not started_at: the claim in the function is a PATCH
+      -- filtered on started_at being empty, so the sweep must leave it empty.
       update push_dispatches
-         set started_at = now(), attempts = attempts + 1
+         set posted_at = now(), attempts = attempts + 1
        where id = v_row.id;
       v_count := v_count + 1;
     exception when others then
