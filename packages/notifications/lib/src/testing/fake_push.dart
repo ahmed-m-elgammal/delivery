@@ -71,9 +71,9 @@ class FakeDeviceTokenRegistry implements DeviceTokenRegistry {
   bool registers = true;
 
   @override
-  Future<bool> register(String token, String platform) async {
+  Future<bool> register(String token, String platform, {String? locale}) async {
     if (failing) throw Exception('offline');
-    registered.add('$platform:$token');
+    registered.add(locale == null ? '$platform:$token' : '$platform:$token:$locale');
     return registers;
   }
 

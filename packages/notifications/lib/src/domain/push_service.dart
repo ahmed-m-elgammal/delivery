@@ -12,13 +12,18 @@ class PushService {
     required this._gateway,
     required this._registry,
     required this.platform,
-  });
+    String Function()? locale,
+  }) : _locale = locale ?? (() => 'ar');
 
   final PushGateway _gateway;
   final DeviceTokenRegistry _registry;
 
   /// `android` or `ios`, as the device_tokens table spells it.
   final String platform;
+
+  /// The language this phone is showing, ar or en, sent with the token so an
+  /// announcement reaches it in the language it reads (0339).
+  final String Function() _locale;
 
   StreamSubscription<String>? _refreshes;
   String? _registered;
@@ -90,7 +95,9 @@ class PushService {
     try {
       // only a token the server actually stored counts as registered, so a
       // guest session does not swallow the token the next real sign-in needs
-      if (await _registry.register(token, platform)) _registered = token;
+      if (await _registry.register(token, platform, locale: _locale())) {
+        _registered = token;
+      }
     } on Exception {
       // offline or signed out: tried again on the next start or refresh
     }

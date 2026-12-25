@@ -54,6 +54,34 @@ class RiderPoolViewModel extends ChangeNotifier {
 
   bool isClaiming(String orderId) => _claiming.contains(orderId);
 
+  /// The order a pool push named, while the section is pointing at it.
+  String? get focusOrderId => _focusOrderId;
+  String? _focusOrderId;
+
+  /// True when the order a push named is no longer open: another rider took
+  /// it, or it was cancelled. The screen says so instead of showing nothing.
+  bool get focusGone => _focusGone;
+  bool _focusGone = false;
+
+  /// A tap on a pool push: read the pool and say whether that order is still
+  /// there. The server's own claim answer is still the only thing that decides
+  /// a claim; this only decides what the screen says.
+  Future<void> focus(String orderId) async {
+    if (_disposed) return;
+    _focusOrderId = orderId;
+    _focusGone = false;
+    notifyListeners();
+    await refresh();
+    if (_disposed) return;
+    if (!orders.any((o) => o.orderId == orderId)) {
+      _focusGone = true;
+      _focusOrderId = null;
+    }
+    notifyListeners();
+  }
+
+
+
   Future<void> start() async {
     _timer ??= Timer.periodic(pollEvery, (_) => refresh());
     await refresh();
@@ -65,6 +93,9 @@ class RiderPoolViewModel extends ChangeNotifier {
   }
 
   Future<void> _read() async {
+    // a fresh read answers the push question again: the note about an order
+    // that had gone is not kept past the next tick
+    _focusGone = false;
     try {
       _snapshot = await pool.load().timeout(AppDuration.listReadTimeout);
       _stale = false;

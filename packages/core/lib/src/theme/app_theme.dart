@@ -135,6 +135,10 @@ abstract final class AppSize {
 
   /// Divider line between list rows.
   static const double hairline = 1;
+
+  /// The ring around a card a push pointed at, thick enough to find at a
+  /// glance without reading as an error.
+  static const double focusRing = 2;
   static const double spinner = 24;
   static const double spinnerStroke = 2;
 

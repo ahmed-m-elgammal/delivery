@@ -29,6 +29,10 @@ class PushMessage {
   /// (0149).
   static const riderReadyType = 'rider_ready';
 
+  /// An order is waiting in the pool and he is free to take it. He does not
+  /// own it yet, so a tap opens the pool card, not one of his own cards.
+  static const riderPoolType = 'rider_pool';
+
   /// The bag on his name is on hold: it is hidden from him and cannot move until
   /// an admin releases it, so he is told not to ride for it (0314).
   static const riderHeldType = 'rider_held';
@@ -47,6 +51,7 @@ class PushMessage {
   bool get isRiderAssigned => type == riderAssignedType;
   bool get isRiderReady => type == riderReadyType;
   bool get isRiderHeld => type == riderHeldType;
+  bool get isRiderPool => type == riderPoolType;
 
   /// The three pushes about a rider's own order (0133, 0149). A tap on one
   /// belongs on the rider side and on that order, whatever side the app was
@@ -93,6 +98,15 @@ class PushMessage {
         if (orderId == null) return null;
         return PushMessage(
           type: riderReadyType,
+          orderId: orderId,
+          partId: partId,
+        );
+      case riderPoolType:
+        // a pool push is about an order he may take, so it is useless without
+        // the order id; the part is not his yet and may be null
+        if (orderId == null) return null;
+        return PushMessage(
+          type: riderPoolType,
           orderId: orderId,
           partId: partId,
         );

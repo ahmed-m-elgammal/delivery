@@ -31,5 +31,6 @@ String pushLine(NotificationsLocalizations l10n, PushMessage message) =>
       PushMessage.riderAssignedType => l10n.pushStatusRiderAssigned,
       PushMessage.riderReadyType => l10n.pushStatusRiderReady,
       PushMessage.riderHeldType => l10n.pushStatusRiderHeld,
+      PushMessage.riderPoolType => l10n.pushBodyNewOrder,
       _ => pushStatusLine(l10n, message.statusCode ?? ''),
     };

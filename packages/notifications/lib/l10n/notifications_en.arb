@@ -68,6 +68,8 @@
     "description": "Push body telling the rider the bag he carries is packed and waiting (0149)."
   },
   "pushStatusRiderHeld": "On hold for now, do not ride to the shop yet",
+  "pushTitleNewOrder": "New order nearby",
+  "pushBodyNewOrder": "Tap to see it and take it",
   "@pushStatusRiderHeld": {
     "description": "Push body telling the rider the bag on his name is on hold, so he does not ride to a shop that will not hand it over (0314)."
   },

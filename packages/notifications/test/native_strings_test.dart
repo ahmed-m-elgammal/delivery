@@ -11,7 +11,7 @@ Map<String, String> _arb(String lang) {
   ) as Map<String, dynamic>;
   return {
     for (final e in json.entries)
-      if (e.key.startsWith(RegExp('pushTitle|pushStatus')))
+      if (e.key.startsWith(RegExp('pushTitle|pushBody|pushStatus')))
         e.key.replaceAllMapped(
           RegExp('[A-Z]'),
           (m) => '_${m[0]!.toLowerCase()}',

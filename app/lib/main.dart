@@ -186,6 +186,14 @@ void main() async {
         platform: defaultTargetPlatform == TargetPlatform.iOS
             ? 'ios'
             : 'android',
+        // the language this phone reads, sent with the token: an announcement
+        // reaches it in the language it is actually showing (0339)
+        locale: () =>
+            (appLocale.value ?? WidgetsBinding.instance.platformDispatcher.locale)
+                        .languageCode ==
+                    'en'
+                ? 'en'
+                : 'ar',
       );
       _settingsRepository = settingsRepository(configured: true, push: _push);
       _addressRepository = addressRepository(configured: true);
@@ -237,7 +245,7 @@ Widget _tracking() => PushPromptHost(
 /// order for the rider home to open, whatever side the app was showing; a
 /// customer push opens the tracking screen, as before.
 void _openFromPush(PushMessage message) {
-  if (message.opensRiderOrder) {
+  if (message.opensRiderOrder || message.isRiderPool) {
     takeRiderPush(message);
     return;
   }
