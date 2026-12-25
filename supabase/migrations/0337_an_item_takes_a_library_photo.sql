@@ -10,12 +10,14 @@
 -- the app builds one URL from it.
 --
 -- What this file changes. menu_photo_key_of_vendor compared the key's second
--- segment to the vendor's id with a cast to uuid, and a key that is neither a
--- menu key nor a library key - "library/not-a-uuid/x.webp" - reached that cast
--- and raised 22P02 instead of the door's own refusal. A vendor typing a bad key
--- (or a client sending one) got a database error where the screen words
--- "invalid". The cast is guarded now: a segment that is not a uuid simply does
--- not match this vendor, and the caller raises its own refusal as before.
+-- segment to the vendor's id with a cast to uuid. The shape check in front of it
+-- accepts [0-9a-f-]{36} per segment, which is not the uuid shape: a key like
+-- menus/------------------------------------/------------------------------------.webp
+-- passes the check and then raises 22P02 on the cast, old and new alike, and a
+-- vendor calling set_item_photo with one gets a database error where the screen
+-- words "invalid". The segment's own shape is checked first now - an explicit
+-- uuid pattern, then the cast - so a key that is not a uuid simply does not
+-- match this vendor and the caller raises its own refusal as before.
 --
 -- What it cannot do. Nothing here reads, writes or copies a picture. An item
 -- holds a reference to a library product's key, so a corrected library photo
@@ -29,10 +31,13 @@ language sql immutable set search_path = public, pg_temp as $$
      and (p_key is null
           -- our photo of a product: the same picture is every vendor's to add
           or library_photo_key_ok(p_key)
-          -- this vendor's own upload. The shape is checked first, so the cast
-          -- only ever sees a uuid: without that guard a key like
-          -- library/not-a-uuid/x.webp raised 22P02 instead of being refused.
-          or (menu_photo_key_ok(p_key) and split_part(p_key, '/', 2)::uuid = p_vendor_id))
+          -- this vendor's own upload. The segment's uuid shape is checked before
+          -- the cast, not after: the key pattern accepts [0-9a-f-]{36}, which a
+          -- segment of thirty-six dashes satisfies, and casting that raised
+          -- 22P02 where the door should refuse.
+          or (split_part(p_key, '/', 2)
+                ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+              and split_part(p_key, '/', 2)::uuid = p_vendor_id))
 $$;
 
 comment on function menu_photo_key_of_vendor(text, uuid) is

@@ -102,4 +102,23 @@ select t_assert(t_0337_err($q$select set_item_photo('00000337-3000-4000-8000-000
                 like 'P0001:vendor_item_photo:invalid_key%',
   'and so is a traversal dressed as one');
 
+-- The two that actually reach the uuid cast: the key pattern accepts
+-- [0-9a-f-]{36} per segment, which thirty-six dashes and thirty-six letters both
+-- satisfy, and casting either raised 22P02 before the shape was checked.
+select t_assert(
+  t_0337_err($q$select set_item_photo('00000337-3000-4000-8000-000000000001',
+    'menus/------------------------------------/------------------------------------.webp')$q$)
+  like 'P0001:vendor_item_photo:invalid_key%',
+  'a menu key of thirty-six dashes is refused as an invalid key, not as 22P02');
+select t_assert(
+  t_0337_err($q$select set_item_photo('00000337-3000-4000-8000-000000000001',
+    'menus/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.webp')$q$)
+  like 'P0001:vendor_item_photo:invalid_key%',
+  'and so is one of thirty-six letters');
+select t_assert(
+  t_0337_err($q$select set_item_photo('00000337-3000-4000-8000-000000000001',
+    'menus/00000337-1000-4000-8000-00000000000/00000337-7000-4000-8000-000000000001.jpg')$q$)
+  like 'P0001:vendor_item_photo:invalid_key%',
+  'and a segment one character short of a uuid');
+
 rollback;
