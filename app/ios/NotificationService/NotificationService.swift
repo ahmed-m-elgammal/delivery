@@ -73,17 +73,22 @@ final class NotificationService: UNNotificationServiceExtension {
         config.timeoutIntervalForRequest = 10
         config.timeoutIntervalForResource = 10
         URLSession(configuration: config).downloadTask(with: url) { location, response, _ in
-            defer { done(nil) }
+            // exactly one call per download: the picture when it arrived, and
+            // nil for every other way this can end
             guard let location,
                   let http = response as? HTTPURLResponse,
                   http.statusCode == 200
-            else { return }
+            else {
+                done(nil)
+                return
+            }
             let type = http.mimeType ?? "image/jpeg"
             let ext = type == "image/png" ? "png" : (type == "image/gif" ? "gif" : "jpg")
             let kept = FileManager.default.temporaryDirectory
                 .appendingPathComponent(UUID().uuidString)
                 .appendingPathExtension(ext)
             guard (try? FileManager.default.moveItem(at: location, to: kept)) != nil else {
+                done(nil)
                 return
             }
             done(kept)

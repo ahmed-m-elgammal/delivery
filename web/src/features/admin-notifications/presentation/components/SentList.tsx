@@ -2,6 +2,7 @@
 
 import { countNoun } from '@/features/admin-ops/domain/counts-copy';
 import { useI18n } from '@/i18n';
+import { formatClock, formatDay } from '@/lib/format.ts';
 import type { AnnouncementsState } from '../useAnnouncements.ts';
 
 /**
@@ -11,10 +12,7 @@ import type { AnnouncementsState } from '../useAnnouncements.ts';
  */
 export function SentList({ state }: { state: AnnouncementsState }) {
   const { t, locale } = useI18n();
-  const when = (iso: string) => {
-    const at = new Date(iso);
-    return Number.isNaN(at.getTime()) ? iso : at.toLocaleString(locale);
-  };
+  const when = (iso: string) => `${formatDay(iso, locale)} ${formatClock(iso, locale)}`;
 
   if (state.loading) return <p role="status">{t('common.loading')}</p>;
   if (state.sent.length === 0) return <p>{t('adminNotifications.sentEmpty')}</p>;

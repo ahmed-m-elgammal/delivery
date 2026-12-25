@@ -85,7 +85,10 @@ class RiderPoolViewModel extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    if (!orders.any((o) => o.orderId == orderId)) {
+    if (orders.any((o) => o.orderId == orderId)) {
+      // still open: keep pointing at it, and drop any earlier note
+      _focusGone = false;
+    } else {
       _focusGone = true;
       _focusOrderId = null;
     }
@@ -105,9 +108,6 @@ class RiderPoolViewModel extends ChangeNotifier {
   }
 
   Future<void> _read() async {
-    // a fresh read answers the push question again: the note about an order
-    // that had gone is not kept past the next tick
-    _focusGone = false;
     try {
       _snapshot = await pool.load().timeout(AppDuration.listReadTimeout);
       _stale = false;

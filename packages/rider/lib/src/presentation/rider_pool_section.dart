@@ -190,7 +190,7 @@ class _Note extends StatelessWidget {
       ),
       child: Text(
         text,
-        key: const Key('rider_pool_note'),
+        key: ValueKey<String>('rider_pool_note_$text'),
         style: style.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
       ),
     );

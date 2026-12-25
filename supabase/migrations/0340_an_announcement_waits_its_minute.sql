@@ -66,6 +66,17 @@ create policy announcements_admin_read on announcements
 
 create index if not exists announcements_recent on announcements (created_at desc);
 
+-- a dispatch that names an announcement names one that exists
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'push_dispatches_announcement_fk') then
+    alter table push_dispatches
+      add constraint push_dispatches_announcement_fk
+      foreign key (announcement_id) references announcements (id) on delete cascade;
+  end if;
+end $$;
+
 -- What the composer shows as reach before anything is written.
 create or replace function announcement_reach() returns jsonb
 language plpgsql stable security definer set search_path = public, pg_temp as $$
@@ -276,6 +287,10 @@ do $$
 begin
   if exists (select 1 from pg_available_extensions where name = 'pg_cron') then
     create extension if not exists pg_cron;
+    -- a re-run must not leave a second job with the same name behind
+    if exists (select 1 from cron.job where jobname = 'announcement-sweep') then
+      perform cron.unschedule('announcement-sweep');
+    end if;
     perform cron.schedule('announcement-sweep', '* * * * *',
                           'select public.dispatch_due_announcements()');
   else

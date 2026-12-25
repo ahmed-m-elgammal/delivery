@@ -50,10 +50,13 @@ export function NotificationsView({
     draft.bodyAr.trim() !== '' &&
     draft.bodyEn.trim() !== '';
   const asking = state.outcome?.needsConfirmation === true;
+  // the confirmation is the reach itself, typed: any non-empty text is not a
+  // confirmation of anything
+  const typedRight = typed.trim() === String(state.outcome?.reach ?? '');
   const written = state.outcome?.announcementId !== undefined;
 
   const send = async () => {
-    await state.send(draft, asking && typed.trim() === String(state.outcome?.reach ?? ''));
+    await state.send(draft, asking && typedRight);
     setTyped('');
   };
 
@@ -125,7 +128,7 @@ export function NotificationsView({
 
           <Button
             variant="primary"
-            disabled={!complete || state.busy || (asking && typed.trim() === '')}
+            disabled={!complete || state.busy || (asking && !typedRight)}
             onClick={send}
           >
             {asking ? t('adminNotifications.confirmSend') : t('adminNotifications.send')}
