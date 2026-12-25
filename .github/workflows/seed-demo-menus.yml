@@ -9,7 +9,7 @@ on:
       action:
         description: seed or remove
         type: choice
-        options: [seed, remove, walk, diag, db48]
+        options: [seed, remove, walk, diag, db48, offers]
         default: seed
 
 permissions:
@@ -47,6 +47,12 @@ jobs:
           WALK_DEMO_PART: ${{ inputs.action == 'walk' && 'yes' || 'no' }}
           DIAG_ORDER: ${{ inputs.action == 'diag' && 'yes' || 'no' }}
         run: tools/seed_real_menu_test.sh
+      - name: seed a few approved offers for the deals rail
+        if: inputs.action == 'offers'
+        run: |
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          CONN="$(source tools/supabase_conn.sh)"
+          psql "$CONN" -v ON_ERROR_STOP=1 --no-psqlrc -f supabase/seed/offers_for_the_rail.sql
       - name: clear the seeded customer's phone and run test 048
         if: inputs.action == 'db48'
         run: |
