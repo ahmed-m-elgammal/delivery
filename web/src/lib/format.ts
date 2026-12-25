@@ -172,6 +172,25 @@ export function formatDecimal(value: number, locale: Locale): string {
 }
 
 /**
+ * A timestamp as the day and the clock it happened, "25 Dec 2026 8:29 PM", or
+ * null when there is no usable moment in it.
+ *
+ * A row can reach a screen with no scheduled_for at all, or with something the
+ * server wrote badly, and a date formatter that throws takes the whole page
+ * down with it: formatDay on a timestamp is the exact way that happened on the
+ * Sent tab (Number('25T18:29:07+00:00') is NaN, and Intl throws RangeError
+ * "Invalid time value"). Screens that show a moment from the database call this
+ * and render their own words when it answers null.
+ */
+export function formatStamp(isoTimestamp: string | null | undefined, locale: Locale): string | null {
+  const iso = (isoTimestamp ?? '').trim();
+  if (iso === '') return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return `${formatDate(localDay(iso), locale)} ${formatClock(iso, locale)}`;
+}
+
+/**
  * The local calendar day of a timestamp, as 'YYYY-MM-DD', for formatDate. A date
  * sliced out of a UTC string can land on the wrong day for anyone east or west
  * of Greenwich, so a screen that shows a day asks for it here.

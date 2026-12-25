@@ -40,7 +40,7 @@ function parseSent(row: Record<string, unknown>): SentAnnouncement {
     bodyEn: text(row.body_en),
     imageUrl: row.image_url ? String(row.image_url) : null,
     targetCount: Number(row.target_count ?? 0),
-    scheduledFor: String(row.scheduled_for),
+    scheduledFor: row.scheduled_for ? String(row.scheduled_for) : '',
     createdAt: String(row.created_at),
     canceledAt: row.canceled_at ? String(row.canceled_at) : null,
     createdBy: row.created_by ? String(row.created_by) : null,
