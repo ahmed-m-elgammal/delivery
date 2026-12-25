@@ -537,6 +537,10 @@ function connection() {
 }
 
 const dollars = (value) => `$lib$${JSON.stringify(value)}$lib$`
+// a plain string, not JSON: dollars() runs JSON.stringify, so a filename or a
+// uuid arrives with its quotes on and Postgres reads them as part of the value
+// (run 51733820197: invalid input syntax for type uuid: ""0981838f-..."")
+const literal = (value) => `$lib$${value}$lib$`
 
 // The SQL goes in on stdin, never as an argument: Linux caps one argument at
 // 131,072 bytes, and a batch of 500 real products is about 178,000 while the
@@ -552,24 +556,24 @@ let conn = null
 const db = () => (conn ??= connection())
 
 // 2. the rows, in batches
-const runId = JSON.parse(psql(db(), `select to_jsonb(library_import_start(${dollars('products.csv')}, ${dollars(sha)}))`))
+const runId = JSON.parse(psql(db(), `select to_jsonb(library_import_start(${literal('products.csv')}, ${literal(sha)}))`))
 let added = 0
 let updated = 0
 let unchanged = 0
 for (let i = 0; i < sections.length; i += BATCH) {
   const batch = sections.slice(i, i + BATCH)
-  psql(db(), `select library_import_apply(${dollars(runId)}::uuid, ${dollars(batch)}::jsonb, '[]'::jsonb)`)
+  psql(db(), `select library_import_apply(${literal(runId)}::uuid, ${dollars(batch)}::jsonb, '[]'::jsonb)`)
 }
 for (let i = 0; i < products.length; i += BATCH) {
   const batch = products.slice(i, i + BATCH).map(({ photo_file, ...rest }) => rest)
-  const out = JSON.parse(psql(db(), `select library_import_apply(${dollars(runId)}::uuid, '[]'::jsonb, ${dollars(batch)}::jsonb)`))
+  const out = JSON.parse(psql(db(), `select library_import_apply(${literal(runId)}::uuid, '[]'::jsonb, ${dollars(batch)}::jsonb)`))
   added += out.added; updated += out.updated; unchanged += out.unchanged
   if ((i / BATCH) % 20 === 0) console.log(`rows: ${i + batch.length}/${products.length} (added ${added}, updated ${updated}, unchanged ${unchanged})`)
 }
 
 // 3. retire, close, and read the counts back
-const retired = JSON.parse(psql(db(), `select library_import_retire(${dollars(runId)}::uuid, ${dollars(products.map((p) => p.code))}::jsonb, ${dollars(sections.map((s) => s.code))}::jsonb, ${ALLOW_SHRINK})`))
-psql(db(), `select library_import_finish(${dollars(runId)}::uuid, ${dollars({ skipped: stubs + duplicates, photos_uploaded: uploaded, photo_bytes: uploadedBytes })}::jsonb)`)
+const retired = JSON.parse(psql(db(), `select library_import_retire(${literal(runId)}::uuid, ${dollars(products.map((p) => p.code))}::jsonb, ${dollars(sections.map((s) => s.code))}::jsonb, ${ALLOW_SHRINK})`))
+psql(db(), `select library_import_finish(${literal(runId)}::uuid, ${dollars({ skipped: stubs + duplicates, photos_uploaded: uploaded, photo_bytes: uploadedBytes })}::jsonb)`)
 
 const counts = psql(db(), `select json_build_object(
   'sections', (select count(*) from library_sections),
