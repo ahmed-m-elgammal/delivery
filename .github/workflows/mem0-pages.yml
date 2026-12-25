@@ -1,13 +1,17 @@
 name: mem0 pages
 
-# Builds mem0/ and publishes it to GitHub Pages.
+# Builds mem0/ from the slices and publishes the result to GitHub Pages.
 #
-# - push to main touching mem0/ -> rebuild and deploy
+# - push to main touching mem0/ -> rebuild and publish
 # - workflow_dispatch -> the same, by hand
 #
-# Nothing else is touched: no app build, no migration, no database.
-# Pages is enabled here on the first run; if it is ever switched off, turn it
-# back on in Settings > Pages > Source: GitHub Actions.
+# How it publishes: the built site is pushed to the `gh-pages` branch, which is
+# what the repository's Pages site serves (https://ahmed-m-elgammal.github.io/delivery/).
+# That branch holds nothing but generated files: never edit it by hand, edit
+# mem0/ and let this run.
+#
+# Nothing else is touched: no app build, no migration, no database, no other
+# workflow.
 
 on:
   push:
@@ -18,16 +22,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: mem0-pages-${{ github.ref }}
+  group: mem0-pages
   cancel-in-progress: false
 
+env:
+  PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -41,11 +46,6 @@ jobs:
         with:
           node-version: '22'
 
-      - name: enable Pages (a no-op once it is on)
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
       - name: build the site from the slices
         run: python3 mem0/build.py
 
@@ -58,29 +58,34 @@ jobs:
             echo "ok $id"
           done
 
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: mem0/site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-
-      - name: prove the page answers
+      - name: publish to the gh-pages branch
         run: |
-          url="${{ steps.deployment.outputs.page_url }}"
+          set -euo pipefail
+          cd mem0/site
+          touch .nojekyll
+          git init -q
+          git checkout -q -b gh-pages
+          git config user.name "mem0 build"
+          git config user.email "mem0@users.noreply.github.com"
+          git add -A
+          git commit -qm "mem0 site: built from ${GITHUB_SHA:0:7}"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: prove the pages answer
+        run: |
           code=000
           for i in $(seq 1 30); do
-            code=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$url") || true
+            code=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$PAGES_URL") || true
             [ "$code" = 200 ] && break
             sleep 10
           done
-          echo "$url -> $code"
-          [ "$code" = 200 ] || exit 1
-          { echo "### mem0"; echo "deployed $url"; } >> "$GITHUB_STEP_SUMMARY"
+          echo "$PAGES_URL -> $code"
+          [ "$code" = 200 ] || { echo "::error::Pages did not answer at $PAGES_URL"; exit 1; }
+          for p in customer.html vendor-admin.html rider-platform.html; do
+            c=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$PAGES_URL$p") || true
+            echo "$PAGES_URL$p -> $c"
+            [ "$c" = 200 ] || exit 1
+          done
+          { echo "### mem0"; echo "published $PAGES_URL"; } >> "$GITHUB_STEP_SUMMARY"
