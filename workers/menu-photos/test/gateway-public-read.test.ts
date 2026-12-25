@@ -237,3 +237,24 @@ test('the menu route serves only the two shapes it owns, and nothing that merely
   assert.equal((await worker.fetch(new Request(`https://w.test/menu/library/${product}/${photo}.webp`), env())).status, 200);
   assert.equal((await worker.fetch(new Request(`https://w.test/menu/${VENDOR}/${menuPhoto}.webp`), env())).status, 200);
 });
+
+test('a malformed escape is a 404, not a 500, and a HEAD answers like a GET', async () => {
+  // decodeURIComponent throws on %zz, and a throw inside the handler was a 500
+  // for a request that simply named nothing. A bad escape is the same answer as
+  // any other address this route does not know.
+  for (const path of ['/menu/%zz', '/library/%zz', '/brand/%zz']) {
+    const response = await worker.fetch(new Request(`https://w.test${path}`), env());
+    assert.equal(response.status, 404, `${path} should be a 404`);
+  }
+  // and a HEAD asks the same question as a GET: the picture is there, and the
+  // answer carries no body
+  const product = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const photo = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  stored.set(`library/${product}/${photo}.webp`, { bytes: new Uint8Array([82, 73, 70, 70]).buffer, type: 'image/webp' });
+  const head = await worker.fetch(new Request(`https://w.test/menu/library/${product}/${photo}.webp`, { method: 'HEAD' }), env());
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get('content-type'), 'image/webp');
+  assert.equal(await head.text(), '');
+  const missing = await worker.fetch(new Request('https://w.test/menu/library/not-a-product/x.webp', { method: 'HEAD' }), env());
+  assert.equal(missing.status, 404);
+});

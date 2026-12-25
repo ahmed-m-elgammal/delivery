@@ -40,8 +40,36 @@ import { deleteItemPhoto, uploadItemPhoto, uploadThumb } from './item-photos.ts'
 import { read, readPublic, upload } from './photos.ts';
 import { translate } from './translate.ts';
 
+/**
+ * The decoded rest of a path, or null when the escape is malformed.
+ *
+ * `decodeURIComponent('/menu/%zz')` throws, and a throw inside the handler is a
+ * 500 for a request that simply named nothing: a bad escape is a 404, the same
+ * answer this route gives to any other address it does not know.
+ */
+function decoded(rest: string): string | null {
+  try {
+    return decodeURIComponent(rest);
+  } catch {
+    return null;
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx?: Ctx): Promise<Response> {
+    // A HEAD asks the same question a GET does and wants only the answer's
+    // shape: whether the picture is there and what it is. Every read route here
+    // is a GET, so a HEAD used to fall through to the 404 and a client probing a
+    // good picture read it as missing. Answer it as a GET and drop the body.
+    if (request.method === 'HEAD') {
+      const response = await handle(new Request(request.url, { method: 'GET', headers: request.headers }), env, ctx);
+      return new Response(null, { status: response.status, headers: response.headers });
+    }
+    return handle(request, env, ctx);
+  },
+};
+
+async function handle(request: Request, env: Env, ctx?: Ctx): Promise<Response> {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(env) });
     const path = new URL(request.url).pathname.replace(/\/+$/, '');
     // one item's own picture, set by hand: stored like a menu photo, with no
@@ -77,7 +105,8 @@ export default {
     // stored object menus/<vendor>/<file>, and only a key the gateway itself
     // would have written is served (photos.ts)
     if (request.method === 'GET' && path.startsWith('/menu/')) {
-      const rest = decodeURIComponent(path.slice('/menu/'.length));
+      const rest = decoded(path.slice('/menu/'.length));
+      if (rest === null) return fail(env, 'not_found', 404);
       // an item added from the library carries a library key, and both apps ask
       // for it on this route because that is how an item's picture is addressed
       // (config.ts, libraryKeyOnMenuPath). Answer it here instead of 404ing the
@@ -91,12 +120,16 @@ export default {
     // reads the same picture of the same product, and a card on a phone draws it
     // before anyone has signed in.
     if (request.method === 'GET' && path.startsWith('/library/')) {
-      return readPublic(env, request, `library/${decodeURIComponent(path.slice('/library/'.length))}`, ctx);
+      const rest = decoded(path.slice('/library/'.length));
+      if (rest === null) return fail(env, 'not_found', 404);
+      return readPublic(env, request, `library/${rest}`, ctx);
     }
     // the customer app's read of a logo or cover: /brand/<vendor>/<file> is the
     // stored object brands/<vendor>/<file>
     if (request.method === 'GET' && path.startsWith('/brand/')) {
-      return readPublic(env, request, `brands/${decodeURIComponent(path.slice('/brand/'.length))}`, ctx);
+      const rest = decoded(path.slice('/brand/'.length));
+      if (rest === null) return fail(env, 'not_found', 404);
+      return readPublic(env, request, `brands/${rest}`, ctx);
     }
     // the owner's own picture, for the confirm and cleanup steps of the
     // dashboard: /branding/<key> is the stored object brands/<vendor>/<file>
@@ -110,5 +143,4 @@ export default {
       return read(env, request, decodeURIComponent(path.slice('/photos/'.length)));
     }
     return fail(env, 'not_found', 404);
-  },
-};
+}
