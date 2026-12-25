@@ -25,6 +25,10 @@ This is rule number one. Nothing overrides it.
 - Every user-visible text comes from localization files (Arabic and English, ARB, one ARB set per feature module). No user-visible string literals in widgets, ViewModels, errors or notifications. Add the key to both languages in the same commit.
 - Allowed outside localization, in a named constants file: route names, JSON and database keys, asset paths, log text, enum codes. These are never shown to users.
 - Push notifications are sent by a server function and carry a status code plus a localization key. The app renders the localized text. No translated sentences are stored or sent from the server.
+- One exception, by Ali on 25 Dec 2026: an announcement written in the admin console at `/admin/notifications`
+  carries words. It stores the Arabic and the English text on the announcement row, and `send-push` sends each
+  phone the language that phone reads, from `device_tokens.locale`. Nothing else may send sentences: an order
+  push still sends keys only, and an announcement can never carry an order's status.
 - Layout must be right-to-left safe: use directional values (`start`/`end`), never `left`/`right`. Test every screen in Arabic and English.
 - Every color, text style, spacing, radius, elevation, duration and icon size comes from the theme or design tokens in `core/theme`. No `Color(0xFF...)`, no `TextStyle(fontSize: ...)`, no magic numbers for spacing in widgets.
 - Light theme only for now (Ali, 3 Dec 2026, Telegram 52079461: "dark mode skip it for now"). Do not build dark theme variants until Ali reopens it; dark mode will then need its own contrast pairs, checked like the light ones.
@@ -87,6 +91,12 @@ multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (sta
   migration 0047 is the only writer of a notifications row, so there is no test-send endpoint and no way to
   send a push that is not a real status change. Testing one means moving a real order's status on a phone that
   has granted notifications; the steps and the traps are in `supabase/functions/send-push/README.md`.
+- Amended by Ali on 25 Dec 2026: the admin console can also send an announcement (`/admin/notifications`), a
+  push that is not an order status change, because he asked for one. It does not loosen the order rule: an
+  order push still exists only because an order changed state, the orders trigger in 0047 is still the only
+  writer of an order's `notifications` row, and there is still no test-send endpoint for order status. An
+  announcement is an `announcements` row plus a `push_dispatches` row of kind announcement, written by
+  `send_announcement` (0340). It has no order and cannot carry a status.
 - Order status is data, not code [MY PICK]: one part per vendor, each with its own status, the order status derived from its parts, every change an append-only event (status, actor, time), and the steps in a config table (code, order, who can set it, customer text key). Never hardcode the step list as an enum in the app, server or dashboards.
 - Riders are normal users with an approved driver role. A rider linked to a vendor takes only that vendor's orders, with no money for Ali.
 

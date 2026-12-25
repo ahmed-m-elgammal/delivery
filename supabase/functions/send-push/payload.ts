@@ -3,6 +3,35 @@
 // up in its own Arabic and English strings, so the text follows the phone's
 // language and nothing translated is stored or sent from here.
 
+export interface Target {
+  token: string;
+  /** The language that phone reads: ar or en. */
+  locale: string;
+}
+
+/** A row of push_dispatches: one batch push the server decided to send. */
+export interface Dispatch {
+  id: string;
+  kind: "pool" | "announcement";
+  type: string;
+  order_id: string | null;
+  part_id: string | null;
+  announcement_id: string | null;
+  state: string;
+  started_at: string | null;
+}
+
+/** An announcement, in both languages, as stored. */
+export interface PendingAnnouncement {
+  id: string;
+  title_ar: string;
+  title_en: string;
+  body_ar: string;
+  body_en: string;
+  image_url: string | null;
+  canceled_at: string | null;
+}
+
 export interface PendingNotification {
   id: string;
   user_id: string;
@@ -93,4 +122,96 @@ export function isDeadToken(status: number, body: unknown): boolean {
     ?.error?.details;
   return Array.isArray(details) &&
     details.some((d) => d?.errorCode === "UNREGISTERED");
+}
+
+/** The pool push: a free rider hears an order he may take. */
+export const POOL_TITLE_KEY = "push_title_new_order";
+export const POOL_BODY_KEY = "push_body_new_order";
+export const POOL_TYPE = "rider_pool";
+
+/**
+ * One FCM message telling a free rider that an order is in the pool. It names
+ * the order and the part, so a tap opens that order and a rider who finds it
+ * taken sees the truth rather than an empty screen. Keys only, as every order
+ * push is (rule 2): the phone renders the words in its own language.
+ */
+export function buildPoolMessage(token: string, orderId: string, partId: string | null) {
+  return {
+    message: {
+      token,
+      data: {
+        type: POOL_TYPE,
+        order_id: orderId,
+        part_id: partId ?? "",
+      },
+      android: {
+        priority: "HIGH",
+        notification: {
+          title_loc_key: POOL_TITLE_KEY,
+          body_loc_key: POOL_BODY_KEY,
+          channel_id: CHANNEL_ID,
+        },
+      },
+      apns: {
+        headers: { "apns-priority": "10", "apns-push-type": "alert" },
+        payload: {
+          aps: {
+            alert: { "title-loc-key": POOL_TITLE_KEY, "loc-key": POOL_BODY_KEY },
+            sound: "default",
+          },
+        },
+      },
+    },
+  };
+}
+
+/**
+ * One FCM message carrying an announcement in the language the phone reads.
+ * This is the one push that carries words, by Ali's amendment to rule 2: both
+ * languages are stored on the row and each phone gets its own. The image, when
+ * there is one, goes as Android's big picture and as the iOS attachment the
+ * notification service extension downloads.
+ */
+export function buildAnnouncementMessage(
+  target: Target,
+  a: PendingAnnouncement,
+  orderId: string | null,
+) {
+  const english = target.locale === "en";
+  const title = english ? a.title_en : a.title_ar;
+  const body = english ? a.body_en : a.body_ar;
+  const image = a.image_url && a.image_url !== "" ? a.image_url : null;
+
+  const notification: Record<string, unknown> = { title, body, channel_id: CHANNEL_ID };
+  if (image) notification.image = image;
+
+  const aps: Record<string, unknown> = {
+    alert: { title, body },
+    sound: "default",
+  };
+  if (image) aps["mutable-content"] = 1;
+
+  return {
+    message: {
+      token: target.token,
+      data: {
+        type: "announcement",
+        announcement_id: a.id,
+        order_id: orderId ?? "",
+      },
+      android: { priority: "HIGH", notification },
+      apns: {
+        headers: { "apns-priority": "10", "apns-push-type": "alert" },
+        payload: { aps },
+        ...(image ? { fcm_options: { image } } : {}),
+      },
+    },
+  };
+}
+
+/** The dispatch id from a request body, or null when it is not one. */
+export function dispatchIdFrom(body: unknown): string | null {
+  if (typeof body !== "object" || body === null) return null;
+  const id = (body as Record<string, unknown>).dispatch_id;
+  return typeof id === "string" && UUID.test(id) ? id : null;
 }
