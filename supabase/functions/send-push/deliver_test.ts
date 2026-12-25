@@ -4,9 +4,9 @@ import {
   bodyKey,
   buildMessage,
   buildPoolMessage,
+  type Dispatch,
   isDeadToken,
   notificationIdFrom,
-  type Dispatch,
   type PendingAnnouncement,
   type PendingNotification,
 } from "./payload.ts";
@@ -232,8 +232,13 @@ Deno.test("a dispatch another call already claimed is not sent again", async () 
 
 Deno.test("each phone gets the announcement in the language it reads", async () => {
   const { store } = fakeDispatchStore({
-    dispatch: { ...poolDispatch, kind: "announcement", type: "announcement",
-      order_id: null, announcement_id: announcement.id },
+    dispatch: {
+      ...poolDispatch,
+      kind: "announcement",
+      type: "announcement",
+      order_id: null,
+      announcement_id: announcement.id,
+    },
     announcement,
     targets: [{ token: "ar-phone", locale: "ar" }, { token: "en-phone", locale: "en" }],
   });
@@ -248,8 +253,13 @@ Deno.test("each phone gets the announcement in the language it reads", async () 
 
 Deno.test("a canceled announcement is not sent", async () => {
   const { store, log } = fakeDispatchStore({
-    dispatch: { ...poolDispatch, kind: "announcement", type: "announcement",
-      order_id: null, announcement_id: announcement.id },
+    dispatch: {
+      ...poolDispatch,
+      kind: "announcement",
+      type: "announcement",
+      order_id: null,
+      announcement_id: announcement.id,
+    },
     announcement: { ...announcement, canceled_at: new Date().toISOString() },
     targets: [{ token: "a", locale: "ar" }],
   });
