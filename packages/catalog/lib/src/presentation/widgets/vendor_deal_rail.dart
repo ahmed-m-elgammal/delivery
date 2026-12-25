@@ -4,9 +4,9 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
 import '../../domain/vendor.dart';
+import '../../domain/vendor_branding.dart';
 import '../vendor_glyph.dart';
 import 'section_header.dart';
-import 'vendor_logo_block.dart';
 
 /// Home's deals rail: one card per shop that carries a live offer.
 ///
@@ -88,6 +88,35 @@ class VendorDealCard extends StatelessWidget {
   /// Card tap; null leaves the card a plain surface.
   final VoidCallback? onTap;
 
+  /// The shop's own food, at the size a rail tile has room for. The cover
+  /// rather than the logo: a rail of glyphs would be the list of names this
+  /// page is being fixed for, and the cover is the picture the card above
+  /// already shows.
+  Widget _picture() {
+    final address = brandingPhotoUrl(vendor.coverKey);
+    final placeholder = AppPhotoPlaceholder(
+      radius: AppRadius.sm,
+      iconSize: AppIconSize.dealLogo,
+      icon: vendorGlyph(vendor.typeCode),
+      muted: vendor.isClosed,
+    );
+    return Opacity(
+      opacity: vendor.isClosed ? AppOpacity.dimmed : 1,
+      child: SizedBox(
+        width: AppSize.dealLogo,
+        height: AppSize.dealLogo,
+        child: address == null
+            ? placeholder
+            : AppImage.network(
+                address,
+                fit: BoxFit.cover,
+                radius: AppRadius.sm,
+                fallback: placeholder,
+              ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
@@ -107,17 +136,7 @@ class VendorDealCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                VendorLogoBlock(
-                  status: vendor.status,
-                  size: AppSize.dealLogo,
-                  iconSize: AppIconSize.dealLogo,
-                  icon: vendorGlyph(vendor.typeCode),
-                  logoKey: vendor.logoKey,
-                  dimmed: closed,
-                  // 40 dp has no room for a pill, and the meta line below says
-                  // when a closed shop opens
-                  showStatus: false,
-                ),
+                _picture(),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
