@@ -52,7 +52,17 @@ export interface ItemLibraryState {
   addProblem: LibraryAddProblem | null;
   /** The codes this session sent for approval, so their cards say so. */
   queued: string[];
+  /**
+   * The item waiting for a picture, or null while the sheet is adding products.
+   * The same sheet serves both: a shop that wants a product and a shop that only
+   * wants the picture are looking at the same library.
+   */
+  photoFor: string | null;
   openLibrary: () => void;
+  /** Opens the sheet to pick a picture for one item; the key comes back here. */
+  openForPhoto: (itemId: string, onPicked: (photoKey: string) => void) => void;
+  /** Takes this product's picture for the item that asked for one. */
+  pickPhoto: (product: LibraryProduct) => void;
   closeLibrary: () => void;
   setQuery: (value: string) => void;
   chooseSection: (id: string | null) => void;
@@ -88,6 +98,8 @@ export function useItemLibrary(vendorId: string | null): ItemLibraryState {
   const [addBusy, setAddBusy] = useState(false);
   const [addProblem, setAddProblem] = useState<LibraryAddProblem | null>(null);
   const [queued, setQueued] = useState<string[]>([]);
+  const [photoFor, setPhotoFor] = useState<string | null>(null);
+  const pickedRef = useRef<((photoKey: string) => void) | null>(null);
   // every first-page request carries a number, so a slow answer for a search
   // the vendor has already moved past cannot land on top of the current one
   const requestRef = useRef(0);
@@ -156,6 +168,8 @@ export function useItemLibrary(vendorId: string | null): ItemLibraryState {
   }, [open, loadFirstPage]);
 
   const openLibrary = useCallback(() => {
+    setPhotoFor(null);
+    pickedRef.current = null;
     setQuery('');
     setSettled('');
     setSectionId(null);
@@ -172,6 +186,36 @@ export function useItemLibrary(vendorId: string | null): ItemLibraryState {
   const closeLibrary = useCallback(() => {
     requestRef.current += 1;
     setOpen(false);
+    setPhotoFor(null);
+    pickedRef.current = null;
+  }, []);
+
+  const openForPhoto = useCallback((itemId: string, onPicked: (photoKey: string) => void) => {
+    // the same fresh browse the add opens with: no search, no shelf, nothing
+    // carried over from the last product someone looked for
+    setQuery('');
+    setSettled('');
+    setSectionId(null);
+    setProducts([]);
+    setMore(false);
+    setNotAllowed(false);
+    setAdding(null);
+    setPrice('');
+    setAddProblem(null);
+    setStatus('loading');
+    pickedRef.current = onPicked;
+    setPhotoFor(itemId);
+    setOpen(true);
+  }, []);
+
+  const pickPhoto = useCallback((product: LibraryProduct) => {
+    if (product.photoKey === '') return;
+    const picked = pickedRef.current;
+    requestRef.current += 1;
+    setOpen(false);
+    setPhotoFor(null);
+    pickedRef.current = null;
+    if (picked) picked(product.photoKey);
   }, []);
 
   const chooseSection = useCallback((id: string | null) => {
@@ -253,7 +297,10 @@ export function useItemLibrary(vendorId: string | null): ItemLibraryState {
     loadingMore,
     tooShort: query.trim() !== '' && !searchReady(query),
     notAllowed,
+    photoFor,
     openLibrary,
+    openForPhoto,
+    pickPhoto,
     closeLibrary,
     setQuery,
     chooseSection,

@@ -33,6 +33,12 @@ export interface ItemPhotoState {
   choose: (file: File) => Promise<void>;
   /** Takes the picture away; the placeholder comes back at once. */
   remove: () => Promise<void>;
+  /**
+   * Points the item at a library product's picture instead of an upload. The
+   * same door writes it (set_item_photo accepts a library key, 0326), so it is
+   * live at once like any other picture, and the item keeps its name and price.
+   */
+  takeFromLibrary: (photoKey: string) => Promise<void>;
 }
 
 /**
@@ -123,6 +129,22 @@ export function useItemPhoto({
     [busy, write],
   );
 
+  const takeFromLibrary = useCallback(
+    async (photoKey: string) => {
+      if (busy) return;
+      setBusy(true);
+      setSaved(false);
+      try {
+        // no upload and no confirm: the picture is already in the bucket, and
+        // the key is one the library itself holds
+        await write(photoKey);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, write],
+  );
+
   const remove = useCallback(async () => {
     if (busy) return;
     setBusy(true);
@@ -142,6 +164,7 @@ export function useItemPhoto({
       saved,
       shownKey: writtenKey ?? item.imageKey,
       choose,
+      takeFromLibrary,
       remove,
     }),
     [busy, error, saved, writtenKey, item.imageKey, choose, remove],

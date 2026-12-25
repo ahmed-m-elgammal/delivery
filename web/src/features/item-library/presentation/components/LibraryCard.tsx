@@ -65,7 +65,15 @@ export function LibraryCard({ product, state }: { product: LibraryProduct; state
           </span>
         )}
 
-        {queued ? (
+        {state.photoFor !== null ? (
+          product.photoKey === '' ? (
+            <p className={styles.cardProblem}>{t('library.noPhoto')}</p>
+          ) : (
+            <Button block onClick={() => state.pickPhoto(product)}>
+              {t('library.usePhoto')}
+            </Button>
+          )
+        ) : queued ? (
           <p className={styles.cardQueued} role="status">
             {t('library.queued')}
           </p>

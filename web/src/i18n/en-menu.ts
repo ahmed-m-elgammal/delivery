@@ -128,6 +128,7 @@ export const enMenu: Record<string, string> = {
   'menuBoard.problemNoChange': 'Nothing changed yet.',
   'menuBoard.dropChips': 'Drop on a category',
 
+  'itemPhoto.fromLibrary': 'Take it from the library',
   'itemPhoto.title': 'Photo',
   'itemPhoto.hint': 'The picture customers see.',
   'itemPhoto.add': 'Add a photo',

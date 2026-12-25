@@ -1,6 +1,8 @@
 // The item library, in a shopkeeper's Arabic: the shelves, the search, and the
 // three-letter rule said the way someone behind a counter would say it.
 export const arLibrary: Record<string, string> = {
+  'library.usePhoto': 'استخدم الصورة دي',
+  'library.noPhoto': 'الصنف ده ملوش صورة في المكتبة.',
   'library.title': 'مكتبة الأصناف',
   'library.hint': 'دوّر على الصنف بالعربي أو بالإنجليزي، أو اختار قسم من الأقسام.',
   'library.open': 'ضيف من المكتبة',

@@ -48,6 +48,7 @@ export function BoardOverlays({
 
       {state.sheet ? (
         <ItemSheet
+          library={state.library}
           sheet={state.sheet}
           busy={state.busy}
           pending={state.sheet.item.pendingEdit}

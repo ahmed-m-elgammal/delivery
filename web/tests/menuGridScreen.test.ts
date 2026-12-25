@@ -55,6 +55,7 @@ const noop = () => undefined;
 // its own test drives it
 const library = {
   open: false,
+  photoFor: null,
   available: true,
   query: '',
   sectionId: null,
@@ -74,6 +75,8 @@ const library = {
   cancelAdd: noop,
   setPrice: noop,
   submitAdd: noop,
+  openForPhoto: noop,
+  pickPhoto: noop,
   openLibrary: noop,
   closeLibrary: noop,
   setQuery: noop,

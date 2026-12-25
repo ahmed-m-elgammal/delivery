@@ -48,6 +48,7 @@ const milk = cheese({
 function state(over: Partial<State> = {}): State {
   return {
     open: true,
+    photoFor: null,
     available: true,
     query: '',
     sectionId: null,
@@ -70,6 +71,8 @@ function state(over: Partial<State> = {}): State {
     cancelAdd: noop,
     setPrice: noop,
     submitAdd: noop,
+    openForPhoto: noop,
+    pickPhoto: noop,
     openLibrary: noop,
     closeLibrary: noop,
     setQuery: noop,
