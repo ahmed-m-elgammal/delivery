@@ -83,7 +83,9 @@ async function handle(request: Request, env: Env, ctx?: Ctx): Promise<Response> 
     }
     // the owner removing a photo it no longer uses, with the thumbnail beside it
     if (request.method === 'DELETE' && path.startsWith('/photos/')) {
-      return deleteItemPhoto(env, request, decodeURIComponent(path.slice('/photos/'.length)));
+      const rest = decoded(path.slice('/photos/'.length));
+      if (rest === null) return fail(env, 'not_found', 404);
+      return deleteItemPhoto(env, request, rest);
     }
     if (request.method === 'POST' && path === '/photos') return upload(env, request);
     // the vendor's own logo or cover: stored like a menu photo, but with no
@@ -134,13 +136,19 @@ async function handle(request: Request, env: Env, ctx?: Ctx): Promise<Response> 
     // the owner's own picture, for the confirm and cleanup steps of the
     // dashboard: /branding/<key> is the stored object brands/<vendor>/<file>
     if (request.method === 'GET' && path.startsWith('/branding/')) {
-      return readBranding(env, request, `brands/${decodeURIComponent(path.slice('/branding/'.length))}`);
+      const rest = decoded(path.slice('/branding/'.length));
+      if (rest === null) return fail(env, 'not_found', 404);
+      return readBranding(env, request, `brands/${rest}`);
     }
     if (request.method === 'DELETE' && path.startsWith('/branding/')) {
-      return deleteBranding(env, request, `brands/${decodeURIComponent(path.slice('/branding/'.length))}`);
+      const rest = decoded(path.slice('/branding/'.length));
+      if (rest === null) return fail(env, 'not_found', 404);
+      return deleteBranding(env, request, `brands/${rest}`);
     }
     if (request.method === 'GET' && path.startsWith('/photos/')) {
-      return read(env, request, decodeURIComponent(path.slice('/photos/'.length)));
+      const rest = decoded(path.slice('/photos/'.length));
+      if (rest === null) return fail(env, 'not_found', 404);
+      return read(env, request, rest);
     }
     return fail(env, 'not_found', 404);
 }

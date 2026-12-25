@@ -258,3 +258,19 @@ test('a malformed escape is a 404, not a 500, and a HEAD answers like a GET', as
   const missing = await worker.fetch(new Request('https://w.test/menu/library/not-a-product/x.webp', { method: 'HEAD' }), env());
   assert.equal(missing.status, 404);
 });
+
+test('a bad escape is a 404 on every route that decodes a path, not only the public ones', async () => {
+  // #829 guarded the three public reads. The same unguarded decode was still on
+  // the signed-in routes, where a malformed escape was a 500 for someone who was
+  // already allowed in: still the same one-line fix, and it will not be fresher
+  // later.
+  for (const [path, method] of [
+    ['/photos/%zz', 'GET'],
+    ['/photos/%zz', 'DELETE'],
+    ['/branding/%zz', 'GET'],
+    ['/branding/%zz', 'DELETE'],
+  ] as const) {
+    const response = await worker.fetch(new Request(`https://w.test${path}`, { method }), env());
+    assert.equal(response.status, 404, `${method} ${path} should be a 404`);
+  }
+});
