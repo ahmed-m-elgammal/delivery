@@ -1,6 +1,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:catalog/catalog.dart';
+import 'package:catalog/src/presentation/home_kind_labels.dart';
 import 'package:catalog/src/presentation/widgets/vendor_kind_cards.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -112,6 +113,33 @@ double _lineHeight(WidgetTester tester, String text) {
 }
 
 void main() {
+
+  // The home-kitchen plan names the kind `home_kitchen`; the app ships
+  // `home_food_made`. A row inserted under either name must wear the same card,
+  // not a neutral disc with no words.
+  test('home_kitchen wears home_food_made\'s label, subtitle and badge', () {
+    const alias = VendorKind(
+      code: 'home_kitchen',
+      codes: ['home_kitchen'],
+      nameAr: 'مطبخ البيت',
+      nameEn: 'Home kitchen',
+    );
+    expect(HomeKindLabels.badgeCode(alias), 'home_food_made');
+    const canonical = VendorKind(
+      code: 'home_food_made',
+      codes: ['home_food_made'],
+      nameAr: 'مطبخ البيت',
+      nameEn: 'Home kitchen',
+    );
+    expect(HomeKindLabels.badgeCode(canonical), 'home_food_made');
+    const pharmacy = VendorKind(
+      code: 'pharmacy',
+      codes: ['pharmacy'],
+      nameAr: 'صيدلية',
+      nameEn: 'Pharmacy',
+    );
+    expect(HomeKindLabels.badgeCode(pharmacy), 'pharmacy');
+  });
   setUpAll(loadBrandFonts);
 
   // The design tester's report: at 360 the title clipped to "Restauran" and
@@ -319,3 +347,4 @@ void main() {
 
 /// The semantics flag reader the repo's other widget tests use.
 bool flag(Object? value) => value is bool ? value : value == Tristate.isTrue;
+
