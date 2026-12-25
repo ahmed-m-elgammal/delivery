@@ -240,10 +240,8 @@ void _openFromPush(PushMessage message) {
     takeRiderPush(message);
     return;
   }
-  // a held bag opens nothing: the rider side hides it, tracking is not its place (0314)
-  if (message.isRiderHeld) return;
-  // an announcement has no order to track: the banner already said its words
-  if (message.isAnnouncement) return;
+  // a held bag opens nothing (0314); an announcement has no order to track
+  if (message.isRiderHeld || message.isAnnouncement) return;
   _navigatorKey.currentState?.push(AppPageRoute<void>(builder: (_) => _tracking()));
 }
 
