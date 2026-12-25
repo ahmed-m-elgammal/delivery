@@ -1,15 +1,18 @@
 name: Item library import
 
-# One run builds the item library in the test project: the migrations that add
-# its tables, then 95,339 products and their photos.
+# One run builds the item library: the migrations that add its tables, then the
+# products and their photos. The target is named in the form - test or
+# production - and the run refuses unless the project it resolves to is exactly
+# that one.
 #
 # Manual only, never on push: this writes 95,339 rows and 57,273 objects, which
 # is not something a branch should do by existing. It is dispatched by hand,
 # with the three file addresses typed into the form, and it refuses to run at all
 # unless the word "test" is typed into the confirm box.
 #
-# The target is the test project and only the test project. It refuses when the
-# resolved project ref is empty or equals production's, which is the same guard
+# The target is named, never inferred. It refuses when the resolved project ref
+# is empty, when a test run resolves to production, and when a production run
+# resolves to anything else - the same guard the script carries. The old rule was
 # tools/import_item_library.mjs carries, applied one step earlier so a
 # misconfigured secret fails before psql is even installed.
 #
@@ -59,11 +62,13 @@ permissions:
   contents: read
 
 # the same group every job that writes to the test project joins, so an apply
-# here and an apply from main queue instead of colliding. A production run is
-# its own group: it must never queue behind a test job, and nothing on the test
-# side should wait for it.
+# here and an apply from main queue instead of colliding. A production run joins
+# it too, on purpose (main, 25 Dec): it queues behind test work rather than
+# running beside it. It writes a different database, so the wait costs minutes
+# and buys the certainty that nothing else is applying migrations while the
+# library is written.
 concurrency:
-  group: ${{ inputs.target == 'production' && 'production-import' || 'marketak-test' }}
+  group: marketak-test
   cancel-in-progress: false
 
 jobs:
@@ -214,10 +219,14 @@ jobs:
         # a sample run writes no rows, so there are no counts to read back
         if: ${{ inputs.photos_sample == '0' }}
         env:
-          # supabase_conn.sh resolves the connection from these two
-          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+          TARGET: ${{ inputs.target }}
+          # supabase_conn.sh resolves the connection from these two, and they
+          # must name the project the import wrote to: a production run that
+          # verified the test project would either fail a good run or pass
+          # without checking anything
+          SUPABASE_PROJECT_REF: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ inputs.target == 'production' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_HOST: ${{ inputs.target == 'production' && vars.SUPABASE_PROD_DB_HOST || vars.SUPABASE_DB_HOST }}
         run: |
           set -euo pipefail
           export PGPASSWORD="${SUPABASE_DB_PASSWORD}"
@@ -235,7 +244,7 @@ jobs:
               'last_run', (select to_jsonb(r) from public.library_import_runs r order by r.started_at desc limit 1)
             )" | tee /tmp/counts.json
           {
-            echo '### What the test project holds now'
+            echo "### What the ${TARGET} project holds now"
             echo '```json'
             cat /tmp/counts.json
             echo '```'
@@ -253,7 +262,7 @@ jobs:
             got="$(jq -r "${held}" /tmp/counts.json)"
             echo "${label}: the run wrote ${want}, the project holds ${got}"
             if [ "${want}" != "${got}" ]; then
-              echo "::error::the test project holds ${got} ${label}, the run wrote ${want}"
+              echo "::error::the ${TARGET} project holds ${got} ${label}, the run wrote ${want}"
               exit 1
             fi
           }

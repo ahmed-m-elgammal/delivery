@@ -441,6 +441,12 @@ if (!process.env.SUPABASE_PROD_PROJECT_REF) {
   process.exit(2)
 }
 const RESOLVED_REF = process.env.SUPABASE_PROJECT_REF
+// an empty ref used to pass the test branch (nothing equals production when you
+// are nothing) and fail later at the connection; it fails here instead
+if (!RESOLVED_REF) {
+  console.error('refusing: SUPABASE_PROJECT_REF is empty, so this run cannot say which project it holds')
+  process.exit(2)
+}
 if (TARGET === 'test' && RESOLVED_REF === process.env.SUPABASE_PROD_PROJECT_REF) {
   console.error('refusing: this run names the test project and the resolved project ref is the production one')
   process.exit(2)
