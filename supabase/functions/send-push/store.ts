@@ -29,10 +29,8 @@ export interface DispatchResult {
 
 const NOTIFICATION_SELECT =
   "id,user_id,order_id,part_id,status_code,text_key,type,delivery_state";
-const DISPATCH_SELECT =
-  "id,kind,type,order_id,part_id,announcement_id,state,started_at";
-const ANNOUNCEMENT_SELECT =
-  "id,title_ar,title_en,body_ar,body_en,image_url,canceled_at";
+const DISPATCH_SELECT = "id,kind,type,order_id,part_id,announcement_id,state,started_at";
+const ANNOUNCEMENT_SELECT = "id,title_ar,title_en,body_ar,body_en,image_url,canceled_at";
 
 export function restStore(url: string, serviceKey: string): Store {
   const headers = {
