@@ -1,0 +1,44 @@
+'use client';
+
+import { useI18n } from '@/i18n';
+import type { AnnouncementsState } from '../useAnnouncements.ts';
+
+/**
+ * Everything written, newest first, with what happened to its push. A row that
+ * was called back says so; a row that went says how many phones took it and how
+ * many tokens the server dropped as dead.
+ */
+export function SentList({ state }: { state: AnnouncementsState }) {
+  const { t, locale } = useI18n();
+  const when = (iso: string) => {
+    const at = new Date(iso);
+    return Number.isNaN(at.getTime()) ? iso : at.toLocaleString(locale);
+  };
+
+  if (state.loading) return <p role="status">{t('common.loading')}</p>;
+  if (state.sent.length === 0) return <p>{t('adminNotifications.sentEmpty')}</p>;
+
+  return (
+    <ul>
+      {state.sent.map((row) => (
+        <li key={row.id}>
+          <p>{locale === 'ar' ? row.titleAr : row.titleEn}</p>
+          <p>{locale === 'ar' ? row.bodyAr : row.bodyEn}</p>
+          <p>
+            {t('adminNotifications.sentLine', {
+              at: when(row.scheduledFor),
+              count: row.targetCount,
+              sent: row.sentCount ?? 0,
+              dropped: row.droppedCount ?? 0,
+            })}
+          </p>
+          <p>
+            {row.canceledAt
+              ? t('adminNotifications.stateCanceled')
+              : t(`adminNotifications.state.${row.state ?? 'pending'}`)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}

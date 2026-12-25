@@ -10,6 +10,10 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
   part_id: 'admin.audit.key.part_id',
   order_id: 'admin.audit.key.order_id',
   reason: 'admin.audit.key.reason',
+  // 0340: an announcement says how many phones it reached and when it goes
+  reach: 'admin.audit.key.reach',
+  scheduled_for: 'admin.audit.key.scheduled_for',
+  image: 'admin.audit.key.image',
   rider_id: 'admin.audit.key.rider_id',
   parts: 'admin.audit.key.parts',
   // 0145: what a settle and a payout write
