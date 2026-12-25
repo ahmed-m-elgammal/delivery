@@ -145,6 +145,11 @@ export function createFixtureLibraryRepository(): LibraryRepository {
   );
 
   return {
+    // the demo build always has a library: it is the fixture itself
+    async probe() {
+      return true;
+    },
+
     async sections() {
       return sections;
     },

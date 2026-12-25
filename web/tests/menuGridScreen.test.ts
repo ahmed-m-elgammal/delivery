@@ -55,6 +55,7 @@ const noop = () => undefined;
 // its own test drives it
 const library = {
   open: false,
+  available: true,
   query: '',
   sectionId: null,
   sections: [],
@@ -202,6 +203,18 @@ test('the two add buttons sit at the end of the columns', () => {
   const ar = render(boardState(), 'ar');
   assert.match(ar, /ضيف صنف/);
   assert.match(ar, /ضيف قسم/);
+});
+
+test('the library entry is offered only where the database has the library', () => {
+  // a dashboard can be deployed ahead of its migrations (production, until the
+  // library is rolled out there): the door must not be there to be tapped
+  const offered = render(boardState(), 'en');
+  assert.match(offered, /Add from the library/);
+  const withheld = render(boardState({ library: { ...library, available: false } }), 'en');
+  assert.doesNotMatch(withheld, /Add from the library/);
+  // and the rest of the board is untouched by the entry's absence
+  assert.match(withheld, /Add item/);
+  assert.match(withheld, /Add column/);
 });
 
 test('an item queued for approval shows in its column, marked as waiting', () => {

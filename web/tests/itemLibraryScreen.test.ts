@@ -48,6 +48,7 @@ const milk = cheese({
 function state(over: Partial<State> = {}): State {
   return {
     open: true,
+    available: true,
     query: '',
     sectionId: null,
     sections: [
