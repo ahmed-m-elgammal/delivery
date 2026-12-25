@@ -19,7 +19,7 @@ export const arLibrary: Record<string, string> = {
   'library.add': 'ضيفه للمنيو',
   'library.priceLabel': 'السعر بتاعك',
   'library.pricePlaceholder': 'بالجنيه',
-  'library.priceHint': 'حوالي {price}',
+  'library.priceHint': 'حوالي {price} جنيه',
   'library.send': 'ابعت للموافقة',
   'library.sending': 'بنبعت…',
   'library.queued': 'اتبعت للموافقة. هيظهر في منيوك لما الإدارة توافق عليه.',

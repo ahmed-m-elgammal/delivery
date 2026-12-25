@@ -120,7 +120,8 @@ begin
                  join unnest(v_words) as q (word)
                    on w.word like replace(replace(replace(q.word, '\', '\\'), '%', '\%'), '_', '\_') || '%'
                 group by w.product_id
-               having count(distinct q.word) = cardinality(v_words)))
+               having count(distinct q.word)
+                      = (select count(distinct w) from unnest(v_words) w)))
      and (p_after_key is null or p_after_code is null
           or (p.search_key, p.code) > (p_after_key, p_after_code))
    order by p.search_key, p.code

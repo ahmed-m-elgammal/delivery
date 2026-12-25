@@ -19,7 +19,7 @@ export const enLibrary: Record<string, string> = {
   'library.add': 'Add to menu',
   'library.priceLabel': 'Your price',
   'library.pricePlaceholder': 'In pounds',
-  'library.priceHint': 'about {price}',
+  'library.priceHint': 'about {price} EGP',
   'library.send': 'Send for approval',
   'library.sending': 'Sending…',
   'library.queued': 'Sent for approval. It shows on your menu once an admin approves it.',
