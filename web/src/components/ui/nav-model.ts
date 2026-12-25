@@ -25,6 +25,7 @@ export const VENDOR_NAV: NavSpec[] = [
   { key: 'menu', labelKey: 'nav.menu', href: '/menu/', ready: true },
   { key: 'hours', labelKey: 'nav.hoursBusy', href: '/hours/', ready: true, tabLabelKey: 'nav.tab.hours' },
   { key: 'promos', labelKey: 'nav.promos', href: '/promos/', ready: true },
+  { key: 'offers', labelKey: 'nav.offers', href: '/offers/', ready: true },
   { key: 'history', labelKey: 'nav.history', href: '/history/', ready: true },
   { key: 'branch', labelKey: 'nav.branch', href: '/branch/', ready: true },
   { key: 'branding', labelKey: 'nav.branding', href: '/branding/', ready: true },

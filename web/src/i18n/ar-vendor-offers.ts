@@ -1,0 +1,37 @@
+// Arabic copy for the offers screen. Mirrors en-vendor-offers.ts; both ship in
+// the same commit (AGENTS.md rule 2).
+export const arVendorOffers: Record<string, string> = {
+  'nav.offers': 'العروض',
+  'offers.title': 'العروض',
+  'offers.formTitle': 'عرض جديد',
+  'offers.formHint':
+    'بالعربي والإنجليزي، ٦٠ حرف لكل واحد. الأدمن بيراجع كل عرض قبل ما يظهر في شريط العروض على شاشة العميل، والعرض بيختفي لوحده لما ينتهي.',
+  'offers.labelEn': 'العرض بالإنجليزي',
+  'offers.labelAr': 'العرض بالعربي',
+  'offers.startsAt': 'يبدأ',
+  'offers.endsAt': 'ينتهي',
+  'offers.submit': 'ابعت للمراجعة',
+  'offers.submitting': 'بيتبعت…',
+  'offers.sent': 'اتبعت. الأدمن بيراجعه قبل ما العميل يشوفه.',
+  'offers.listTitle': 'عروضك',
+  'offers.loading': 'بنحمّل عروضك…',
+  'offers.empty': 'مفيش عروض لسه.',
+  'offers.window': 'بيشتغل',
+  'offers.reviewerNote': 'المراجع',
+  'offers.status.pending': 'مستني المراجعة',
+  'offers.status.live': 'شغال دلوقتي',
+  'offers.status.ended': 'انتهى',
+  'offers.status.rejected': 'مرفوض',
+  'offers.error.labelNeedsBothLanguages': 'اكتب العرض بالعربي والإنجليزي.',
+  'offers.error.labelTooLong': 'خلي كل لغة أقل من ٦٠ حرف.',
+  'offers.error.invalidWindow': 'لازم النهاية تكون بعد البداية.',
+  'offers.error.alreadyOver': 'المدة دي عدت خلاص.',
+  'offers.error.notYourVendor': 'المتجر ده مش بتاعك.',
+  'offers.error.notSignedIn': 'سجّل الدخول تاني عشان تبعت عرض.',
+  'offers.error.oneLiveOfferPerShop':
+    'فيه عرض شغال للمتجر ده. استنى لما ينتهي أو اطلب من الأدمن يوقفه، وبعدين ابعت ده.',
+  'offers.error.alreadyReviewed': 'العرض ده اتراجع خلاص.',
+  'offers.error.onlyAnAdminReviews': 'الأدمن بس هو اللي بيراجع العروض.',
+  'offers.error.notFound': 'العرض ده مش موجود.',
+  'offers.error.failed': 'مش اتبعت. جرّب تاني.',
+};
