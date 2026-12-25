@@ -6,7 +6,8 @@
 // unreadable: a choices proposal with prices, a choices proposal that clears
 // every choice, and one whose option_groups is not a list at all - which must
 // read as "could not be read" and must not be approvable.
-import type { CatalogEditRow, PendingEditRow } from '../domain/approvals';
+import type { PendingEditRow } from '../domain/approvals';
+import type { CatalogEditRow } from '../domain/catalogEdits.ts';
 import type { MenuApprovalsRepository } from './menu-approvals-repository';
 
 const ROWS: PendingEditRow[] = [
@@ -79,19 +80,23 @@ export function createFixtureMenuApprovalsRepository(): MenuApprovalsRepository 
   let renames = [...CATALOG_ROWS];
   return {
     async listPending() {
-      const { parseCatalogEdit, parseEdit } = await import('../domain/approvals');
+      const { parseEdit } = await import('../domain/approvals');
+      const { parseCatalogEdit } = await import('../domain/catalogEdits');
       // one queue, oldest first, exactly as the real read merges the two tables
       return [...rows.map((row) => parseEdit(row)), ...renames.map(parseCatalogEdit)].sort((a, b) =>
         a.submittedAt.localeCompare(b.submittedAt),
       );
     },
     async approve(target) {
-      if (target.kind === 'catalog') renames = renames.filter((row) => row.id !== target.id);
-      else rows = rows.filter((row) => row.id !== target.id);
+      // a rename and a removal are both catalog proposals, and both live here
+      if (target.kind === 'catalog' || target.kind === 'removal') {
+        renames = renames.filter((row) => row.id !== target.id);
+      } else rows = rows.filter((row) => row.id !== target.id);
     },
     async reject(target) {
-      if (target.kind === 'catalog') renames = renames.filter((row) => row.id !== target.id);
-      else rows = rows.filter((row) => row.id !== target.id);
+      if (target.kind === 'catalog' || target.kind === 'removal') {
+        renames = renames.filter((row) => row.id !== target.id);
+      } else rows = rows.filter((row) => row.id !== target.id);
     },
   };
 }

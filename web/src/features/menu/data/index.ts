@@ -26,7 +26,7 @@ export const itemPhotoGateway: ItemPhotoGateway | null =
 /** The public address an item's stored picture is read back from, for previews. */
 export const itemPhotoBaseUrl: string = gatewayUrl ?? '';
 
-export { MenuError } from './menu-repository';
+export { MenuError, SectionRemovalError } from './menu-repository';
 export type { MenuFailure, MenuRepository } from './menu-repository';
 export type { ItemPhotoGateway } from './item-photo-gateway';
 export { ItemPhotoGatewayError } from './item-photo-gateway';

@@ -139,6 +139,9 @@ export function createFixtureMenuRepository(): MenuRepository {
     async submitCategoryRename() {
       // the demo writes nothing: the real door queues a pending category_edits row
     },
+    async requestSectionRemoval() {
+      // the demo writes nothing: the real door queues a pending category_edits row
+    },
     async pendingNewItems() {
       // the demo writes nothing, so nothing is ever waiting for an approval
       return [];

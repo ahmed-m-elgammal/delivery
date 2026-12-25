@@ -9,6 +9,12 @@ import {
 import { parsePricePiasters } from '@/features/menu-import/domain/importRows';
 import { foldMenuText, type MenuCategory } from '@/features/menu/domain/menu';
 import { MenuError, menuRepository } from '@/features/menu/data';
+import {
+  type AddItemState,
+  type AddNotice,
+  type RenameProblem,
+  type RenameState,
+} from '../domain/boardForms';
 import { columnByKey, columnExists, planGrid, type MenuGrid } from '../domain/grid';
 import { withDraftColumn, type DraftColumn, type DraftProblem } from '../domain/draftColumns';
 import {
@@ -21,36 +27,9 @@ import {
 import { useItemLibrary, type ItemLibraryState } from '@/features/item-library/presentation/useItemLibrary';
 import { useBoardData, type BoardStatus } from './useBoardData';
 import { useBoardEditing, type BoardEditing } from './useBoardEditing';
+import { useRemoveColumn, type RemoveColumn } from './useRemoveColumn';
 
-/** What the last add came to, said back to the vendor. Names stay unlocalized so the screen reads them in its language. */
-export type AddNotice =
-  | { kind: 'itemQueued'; nameAr: string; nameEn: string; columnAr: string; columnEn: string; alreadyThere: number }
-  | { kind: 'columnAdded'; nameAr: string; nameEn: string }
-  | { kind: 'renamed'; nameAr: string; nameEn: string }
-  | { kind: 'failed'; code: ImportWriteFailure };
-
-/** The catalog rename form, and the proposal it would queue (0320). */
-export interface RenameState {
-  open: boolean;
-  columnKey: string | null;
-}
-
-export type RenameProblem =
-  | 'nameMissing'
-  | 'alreadyPending'
-  | 'nameTaken'
-  | 'notAllowed'
-  | 'gone'
-  | 'invalid'
-  | 'failed';
-
-export interface AddItemState {
-  open: boolean;
-  /** The column the form is pointed at, so a click on a column's own button needs no second choice. */
-  columnKey: string | null;
-}
-
-export interface MenuBoardState extends BoardEditing {
+export interface MenuBoardState extends BoardEditing, RemoveColumn {
   status: BoardStatus;
   grid: MenuGrid;
   categories: MenuCategory[];
@@ -144,6 +123,14 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
       more: data.more,
     });
   }, [data.categories, data.items, data.pending, data.drafts, data.more, query]);
+
+  const removal = useRemoveColumn({
+    grid,
+    reload: data.reload,
+    onQueued: (nameAr, nameEn) => {
+      setAddNotice({ kind: 'columnRemovalQueued', nameAr, nameEn });
+    },
+  });
 
   const focusColumn = useCallback((key: string) => {
     setFocused(key);
@@ -302,6 +289,7 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
 
   return {
     ...editing,
+    ...removal,
     status: data.status,
     grid,
     categories: data.categories,

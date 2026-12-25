@@ -58,6 +58,7 @@ export function MenuGridView({ state, card }: { state: MenuBoardState; card: Car
             onAddItem={state.openAddItem}
             onShowMore={state.showMore}
             onRename={state.openRename}
+            onRemove={state.openRemoveColumn}
             {...dropProps(focused)}
           />
         </div>
@@ -87,6 +88,7 @@ export function MenuGridView({ state, card }: { state: MenuBoardState; card: Car
             onAddItem={state.openAddItem}
             onShowMore={state.showMore}
             onRename={state.openRename}
+            onRemove={state.openRemoveColumn}
             {...dropProps(column)}
           />
         ))}

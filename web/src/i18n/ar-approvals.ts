@@ -83,5 +83,8 @@ export const arApprovals: Record<string, string> = {
   'approvals.row.choices': 'الاختيارات',
   'approvals.row.choicesBroken': 'اختيارات غير مقروءة',
   'approvals.row.categoryRename': 'تغيير اسم قسم',
+  'approvals.row.categoryRemove': 'شيل قسم',
+  'approvals.removalNote': 'ده بيشيل القسم نفسه. مينفعش يتوافق عليه والقسم فيه أصناف: انقل الأصناف أو شيلها الأول، وبعدها يوافق.',
+  'approvals.error.hasItems': 'القسم ده بقى فيه أصناف من وقت الطلب. ارفض الطلب واطلب من التاجر ينقل الأصناف الأول.',
   'approvals.row.change': 'تعديل',
 };
