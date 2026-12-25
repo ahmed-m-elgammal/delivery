@@ -1,0 +1,86 @@
+name: mem0 pages
+
+# Builds mem0/ and publishes it to GitHub Pages.
+#
+# - push to main touching mem0/ -> rebuild and deploy
+# - workflow_dispatch -> the same, by hand
+#
+# Nothing else is touched: no app build, no migration, no database.
+# Pages is enabled here on the first run; if it is ever switched off, turn it
+# back on in Settings > Pages > Source: GitHub Actions.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mem0/**'
+      - '.github/workflows/mem0-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: mem0-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: enable Pages (a no-op once it is on)
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: build the site from the slices
+        run: python3 mem0/build.py
+
+      - name: every slice has a page
+        run: |
+          test -f mem0/site/index.html || { echo "::error::no index"; exit 1; }
+          for f in mem0/slices/*/slice.json; do
+            id=$(python3 -c "import json;print(json.load(open('$f'))['id'])")
+            test -f "mem0/site/$id.html" || { echo "::error::no page for $id"; exit 1; }
+            echo "ok $id"
+          done
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: mem0/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: prove the page answers
+        run: |
+          url="${{ steps.deployment.outputs.page_url }}"
+          code=000
+          for i in $(seq 1 30); do
+            code=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$url") || true
+            [ "$code" = 200 ] && break
+            sleep 10
+          done
+          echo "$url -> $code"
+          [ "$code" = 200 ] || exit 1
+          { echo "### mem0"; echo "deployed $url"; } >> "$GITHUB_STEP_SUMMARY"

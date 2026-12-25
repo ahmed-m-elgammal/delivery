@@ -1,0 +1,981 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="12174.5" viewBox="0 0 990 12174.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif">
+<title>Marketak: the customer&#8217;s side, end to end</title>
+<desc>One portrait page, a lane per actor (customer, app, database, vendor, rider), 70 numbered steps, each naming the call it makes and the rule with file and line.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3A3A3A"/></marker></defs>
+<rect x="0" y="0" width="990" height="12174.5" fill="#FFFFFF"/>
+<rect x="0" y="0" width="990" height="0" fill="#FFFFFF"/>
+<text x="16" y="40" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="26" font-weight="800" fill="#111111">Marketak · the customer&#8217;s side, end to end</text>
+<text x="16" y="63" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" fill="#444444">Every step names the call it makes and the rule that decides what happens next. The numbers match the numbered walkthrough.</text>
+<text x="16" y="81" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#666666">Code at main 79efd659, 25 Dec 2026 · NNNN:lines = supabase/migrations/NNNN_*.sql · pkg/file.dart:NN = a line in that file</text>
+<text x="16" y="108" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="11" font-weight="700" fill="#333333">LANES</text>
+<rect x="68" y="96" width="14" height="14" rx="3" fill="#E9F1FE" stroke="#1F5FBF" stroke-width="1.1"/>
+<text x="87" y="107" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10.5" fill="#333333">CUSTOMER</text>
+<rect x="151.6" y="96" width="14" height="14" rx="3" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<text x="170.6" y="107" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10.5" fill="#333333">APP (phone)</text>
+<rect x="253.8" y="96" width="14" height="14" rx="3" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<text x="272.8" y="107" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10.5" fill="#333333">DATABASE (Supabase)</text>
+<rect x="405.6" y="96" width="14" height="14" rx="3" fill="#F2ECFF" stroke="#5B3FA8" stroke-width="1.1"/>
+<text x="424.6" y="107" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10.5" fill="#333333">VENDOR</text>
+<rect x="476.8" y="96" width="14" height="14" rx="3" fill="#FFECEF" stroke="#A8324A" stroke-width="1.1"/>
+<text x="495.8" y="107" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10.5" fill="#333333">RIDER</text>
+<rect x="541.8" y="96" width="14" height="14" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<text x="560.8" y="107" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10.5" fill="#333333">a decision</text>
+<rect x="633.8" y="96" width="14" height="14" rx="3" fill="#FFFFFF" stroke="#444444" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="652.8" y="107" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10.5" fill="#333333">what does not exist</text>
+<text x="16" y="126" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10.5" fill="#666666">Read at fit-width for the shape of the journey; pinch to zoom for each call and rule. The Arabic the customer actually reads is collected at the foot of the page.</text>
+<rect x="16" y="146" width="958" height="26" rx="4" fill="#1B1B1B"/>
+<text x="26" y="164" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">0 · OPEN THE APP AND SIGN IN</text>
+<text x="20" y="187" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">CUSTOMER</text>
+<text x="178" y="187" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">APP (PHONE)</text>
+<text x="380" y="187" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">DATABASE (SUPABASE)</text>
+<text x="678" y="187" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">VENDOR</text>
+<text x="832" y="187" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">RIDER</text>
+<line x1="16" y1="191" x2="974" y2="191" stroke="#DDDDDD" stroke-width="1"/>
+<rect x="22.0" y="200.0" width="134.0" height="100.5" rx="8" fill="#E9F1FE" stroke="#1F5FBF" stroke-width="1.1"/>
+<rect x="28.0" y="206.0" width="22" height="15" rx="7.5" fill="#1F5FBF"/>
+<text x="39.0" y="217.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="56.0" y="219.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">Tap the</text>
+<text x="56.0" y="236.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">icon</text>
+<text x="30.0" y="257.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">main()</text>
+<text x="30.0" y="273.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">app/main.dart:104</text>
+<path d="M89.0,193.0 L89.0,198.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="314.5" width="178.0" height="113.5" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="320.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="331.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="214.0" y="334.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Wire every</text>
+<text x="214.0" y="351.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">repository once</text>
+<text x="188.0" y="372.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">SupabaseAuthBackend.</text>
+<text x="188.0" y="385.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">connect(...)</text>
+<text x="188.0" y="401.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">app/main.dart:139</text>
+<path d="M89.0,300.5 L89.0,308.5 L269.0,308.5 L269.0,313.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="442.0" width="178.0" height="113.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="186.0" y="448.0" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="197.0" y="459.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="214.0" y="461.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">A session is</text>
+<text x="214.0" y="478.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">stored?</text>
+<text x="188.0" y="499.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">SplashScreen(</text>
+<text x="188.0" y="512.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">destination: _start())</text>
+<text x="188.0" y="528.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">app/main.dart:347, 303</text>
+<path d="M269.0,428.0 L269.0,441.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="22.0" y="569.5" width="134.0" height="168.0" rx="8" fill="#E9F1FE" stroke="#1F5FBF" stroke-width="1.1"/>
+<rect x="28.0" y="575.5" width="22" height="15" rx="7.5" fill="#1F5FBF"/>
+<text x="39.0" y="586.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="56.0" y="589.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">Sign in</text>
+<text x="56.0" y="606.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">with Google</text>
+<text x="56.0" y="623.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">or Apple</text>
+<text x="30.0" y="644.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">LoginViewModel.</text>
+<text x="30.0" y="657.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">signInWithGoogle()</text>
+<text x="30.0" y="670.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">/</text>
+<text x="30.0" y="683.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">signInWithApple()</text>
+<text x="30.0" y="699.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">auth/login_view_</text>
+<text x="30.0" y="710.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">model.dart:67-69</text>
+<path d="M269.0,555.5 L269.0,563.5 L89.0,563.5 L89.0,568.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="751.5" width="178.0" height="138.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="757.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="768.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="214.0" y="771.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Native sheet,</text>
+<text x="214.0" y="788.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">then a token</text>
+<text x="188.0" y="809.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">SupabaseAuthBackend.</text>
+<text x="188.0" y="822.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">launchOAuth() -&gt;</text>
+<text x="188.0" y="835.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">signInWithIdToken</text>
+<text x="188.0" y="851.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">auth/supabase_auth_backend.</text>
+<text x="188.0" y="862.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:91-160</text>
+<path d="M89.0,737.5 L89.0,745.5 L269.0,745.5 L269.0,750.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="903.5" width="274.0" height="96.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="909.5" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="920.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="416.0" y="923.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">A user row appears</text>
+<text x="390.0" y="944.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">trigger on_auth_user_created -&gt;</text>
+<text x="390.0" y="957.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">create_user_shell()</text>
+<text x="390.0" y="973.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0039:24, 51-52</text>
+<path d="M269.0,889.5 L269.0,897.5 L519.0,897.5 L519.0,902.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="22.0" y="1014.0" width="134.0" height="174.0" rx="8" fill="#E9F1FE" stroke="#1F5FBF" stroke-width="1.1"/>
+<rect x="28.0" y="1020.0" width="22" height="15" rx="7.5" fill="#1F5FBF"/>
+<text x="39.0" y="1031.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="56.0" y="1033.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">Or browse</text>
+<text x="56.0" y="1050.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">as a guest</text>
+<text x="30.0" y="1071.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">LoginViewModel.</text>
+<text x="30.0" y="1084.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">exploreAsGuest()</text>
+<text x="30.0" y="1097.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">-&gt; signInAnonymous</text>
+<text x="30.0" y="1110.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">ly()</text>
+<text x="30.0" y="1126.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">auth/login_view_</text>
+<text x="30.0" y="1138.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">model.dart:71,</text>
+<text x="30.0" y="1149.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">supabase_auth_</text>
+<text x="30.0" y="1161.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">backend.dart:168</text>
+<path d="M519.0,1000.0 L519.0,1008.0 L89.0,1008.0 L89.0,1013.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="1202.0" width="178.0" height="139.5" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="1208.0" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="1219.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">8</text>
+<text x="214.0" y="1221.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Role gate, then</text>
+<text x="214.0" y="1238.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">home</text>
+<text x="188.0" y="1259.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">afterSignIn(isGuest,</text>
+<text x="188.0" y="1272.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">fresh, _home,</text>
+<text x="188.0" y="1285.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">_settingsRepository,</text>
+<text x="188.0" y="1298.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">_login)</text>
+<text x="188.0" y="1314.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">app/main.dart:300-301</text>
+<path d="M89.0,1188.0 L89.0,1196.0 L269.0,1196.0 L269.0,1201.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<path d="M269.0,1341.5 L269.0,1362.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="16" y="1365.5" width="958" height="26" rx="4" fill="#1B1B1B"/>
+<text x="26" y="1383.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">1 · THE ADDRESS AND THE MAP</text>
+<text x="20" y="1406.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">CUSTOMER</text>
+<text x="178" y="1406.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">APP (PHONE)</text>
+<text x="380" y="1406.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">DATABASE (SUPABASE)</text>
+<text x="678" y="1406.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">VENDOR</text>
+<text x="832" y="1406.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">RIDER</text>
+<line x1="16" y1="1410.5" x2="974" y2="1410.5" stroke="#DDDDDD" stroke-width="1"/>
+<rect x="180.0" y="1419.5" width="178.0" height="138.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="1425.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="1436.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">9</text>
+<text x="214.0" y="1439.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Home reads the</text>
+<text x="214.0" y="1456.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">vendors</text>
+<text x="188.0" y="1477.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">catalog_vendor_cards(</text>
+<text x="188.0" y="1490.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">null) +</text>
+<text x="188.0" y="1503.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">from(&#x27;vendor_types&#x27;)</text>
+<text x="188.0" y="1519.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">catalog/supabase_catalog_</text>
+<text x="188.0" y="1530.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">gateway.dart:43, 57</text>
+<path d="M269.0,1412.5 L269.0,1417.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="1571.5" width="178.0" height="151.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="1577.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="1588.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">10</text>
+<text x="214.0" y="1591.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">The header shows</text>
+<text x="214.0" y="1608.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">the address</text>
+<text x="188.0" y="1629.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">from(&#x27;addresses&#x27;).</text>
+<text x="188.0" y="1642.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">select(&#x27;id, label, line,</text>
+<text x="188.0" y="1655.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">phone, is_default, lat,</text>
+<text x="188.0" y="1668.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">lon&#x27;)</text>
+<text x="188.0" y="1684.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">orders/supabase_orders_</text>
+<text x="188.0" y="1695.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">gateway.dart:42-52</text>
+<path d="M269.0,1557.5 L269.0,1570.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="22.0" y="1736.5" width="134.0" height="187.0" rx="8" fill="#E9F1FE" stroke="#1F5FBF" stroke-width="1.1"/>
+<rect x="28.0" y="1742.5" width="22" height="15" rx="7.5" fill="#1F5FBF"/>
+<text x="39.0" y="1753.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">11</text>
+<text x="56.0" y="1756.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">Pick or add</text>
+<text x="56.0" y="1773.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">an address</text>
+<text x="30.0" y="1794.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">HomeViewModel.</text>
+<text x="30.0" y="1807.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">changeAddress() /</text>
+<text x="30.0" y="1820.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">AddressViewModel.</text>
+<text x="30.0" y="1833.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">setPin(),</text>
+<text x="30.0" y="1846.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">useMyLocation()</text>
+<text x="30.0" y="1862.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">catalog/home_view_</text>
+<text x="30.0" y="1873.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">model.dart:184,</text>
+<text x="30.0" y="1885.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/address_view_</text>
+<text x="30.0" y="1896.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">model.dart:187, 199</text>
+<path d="M269.0,1722.5 L269.0,1730.5 L89.0,1730.5 L89.0,1735.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="1937.5" width="178.0" height="158.5" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="1943.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="1954.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">12</text>
+<text x="214.0" y="1957.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Save the address</text>
+<text x="188.0" y="1978.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">add_address(p_line,</text>
+<text x="188.0" y="1991.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_phone, p_lat, p_lon,</text>
+<text x="188.0" y="2004.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_label, p_floor,</text>
+<text x="188.0" y="2017.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_apartment, p_landmark,</text>
+<text x="188.0" y="2030.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_note)</text>
+<text x="188.0" y="2046.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/address_view_model.</text>
+<text x="188.0" y="2057.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:257-268, orders/supaba</text>
+<text x="188.0" y="2069.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">se_orders_gateway.dart:67</text>
+<path d="M89.0,1923.5 L89.0,1931.5 L269.0,1931.5 L269.0,1936.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="2110.0" width="274.0" height="96.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="2116.0" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="2127.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">13</text>
+<text x="416.0" y="2129.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Point given?</text>
+<text x="390.0" y="2150.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">add_address(...) -- p_lat/p_lon may be</text>
+<text x="390.0" y="2163.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">null</text>
+<text x="390.0" y="2179.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0175</text>
+<path d="M269.0,2096.0 L269.0,2104.0 L519.0,2104.0 L519.0,2109.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="2220.5" width="178.0" height="148.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="2226.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="2237.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">14</text>
+<text x="214.0" y="2240.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">The map measures</text>
+<text x="214.0" y="2257.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">from that point</text>
+<text x="188.0" y="2278.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">fetchVendorsForMap(</text>
+<text x="188.0" y="2291.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">nearLat, nearLon)</text>
+<text x="188.0" y="2307.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">catalog/supabase_catalog_</text>
+<text x="188.0" y="2318.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">repository.dart:36-46,</text>
+<text x="188.0" y="2330.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">catalog/home_view_model.</text>
+<text x="188.0" y="2341.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:44, 130</text>
+<path d="M519.0,2206.5 L519.0,2214.5 L269.0,2214.5 L269.0,2219.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<path d="M269.0,2368.5 L269.0,2376.5 L519.0,2376.5 L519.0,2389.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="16" y="2392.5" width="958" height="26" rx="4" fill="#1B1B1B"/>
+<text x="26" y="2410.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">2 · BROWSE VENDORS AND MENUS</text>
+<text x="20" y="2433.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">CUSTOMER</text>
+<text x="178" y="2433.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">APP (PHONE)</text>
+<text x="380" y="2433.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">DATABASE (SUPABASE)</text>
+<text x="678" y="2433.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">VENDOR</text>
+<text x="832" y="2433.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">RIDER</text>
+<line x1="16" y1="2437.5" x2="974" y2="2437.5" stroke="#DDDDDD" stroke-width="1"/>
+<rect x="382.0" y="2446.5" width="274.0" height="113.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="2452.5" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="2463.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">15</text>
+<text x="416.0" y="2466.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Each card says open, busy,</text>
+<text x="416.0" y="2483.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">from-fee</text>
+<text x="390.0" y="2504.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">catalog_vendor_cards(p_vendor_id,</text>
+<text x="390.0" y="2517.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_near_lat, p_near_lon)</text>
+<text x="390.0" y="2533.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0034:55-66</text>
+<path d="M519.0,2439.5 L519.0,2444.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="2574.0" width="274.0" height="83.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="2580.0" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="2591.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">16</text>
+<text x="416.0" y="2593.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Open now?</text>
+<text x="390.0" y="2614.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_is_open(vendor_id, now())</text>
+<text x="390.0" y="2630.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0034:23-44</text>
+<path d="M519.0,2560.0 L519.0,2573.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="2671.5" width="274.0" height="83.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="2677.5" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="2688.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">17</text>
+<text x="416.0" y="2691.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Busy?</text>
+<text x="390.0" y="2712.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_is_busy(vendor_id, now())</text>
+<text x="390.0" y="2728.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0057:35-43</text>
+<path d="M519.0,2657.5 L519.0,2670.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="22.0" y="2769.0" width="134.0" height="188.5" rx="8" fill="#E9F1FE" stroke="#1F5FBF" stroke-width="1.1"/>
+<rect x="28.0" y="2775.0" width="22" height="15" rx="7.5" fill="#1F5FBF"/>
+<text x="39.0" y="2786.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">18</text>
+<text x="56.0" y="2788.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">Open the</text>
+<text x="56.0" y="2805.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">vendor</text>
+<text x="30.0" y="2826.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">catalog_vendor_</text>
+<text x="30.0" y="2839.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">cards(vendor_id) +</text>
+<text x="30.0" y="2852.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_menu(</text>
+<text x="30.0" y="2865.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_id) +</text>
+<text x="30.0" y="2878.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_page_hours(</text>
+<text x="30.0" y="2891.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_id)</text>
+<text x="30.0" y="2907.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">catalog/supabase_</text>
+<text x="30.0" y="2919.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">catalog_repository.</text>
+<text x="30.0" y="2930.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:49-60</text>
+<path d="M519.0,2755.0 L519.0,2763.0 L89.0,2763.0 L89.0,2768.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="2971.5" width="178.0" height="125.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="2977.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="2988.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">19</text>
+<text x="214.0" y="2991.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Menu, sizes and</text>
+<text x="214.0" y="3008.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">choices</text>
+<text x="188.0" y="3029.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">from(&#x27;items&#x27;).select(</text>
+<text x="188.0" y="3042.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">itemColumns)</text>
+<text x="188.0" y="3058.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">catalog/supabase_catalog_</text>
+<text x="188.0" y="3069.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">gateway.dart:20-26, 67-78</text>
+<path d="M89.0,2957.5 L89.0,2965.5 L269.0,2965.5 L269.0,2970.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="3110.5" width="274.0" height="96.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="3116.5" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="3127.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">20</text>
+<text x="416.0" y="3130.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Sold out is live at once</text>
+<text x="390.0" y="3151.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">set_item_availability(item_id,</text>
+<text x="390.0" y="3164.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">available)</text>
+<text x="390.0" y="3180.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0052:66-80</text>
+<path d="M269.0,3096.5 L269.0,3104.5 L519.0,3104.5 L519.0,3109.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="22.0" y="3221.0" width="134.0" height="136.5" rx="8" fill="#E9F1FE" stroke="#1F5FBF" stroke-width="1.1"/>
+<rect x="28.0" y="3227.0" width="22" height="15" rx="7.5" fill="#1F5FBF"/>
+<text x="39.0" y="3238.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">21</text>
+<text x="56.0" y="3240.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">Search for</text>
+<text x="56.0" y="3257.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">a dish</text>
+<text x="30.0" y="3278.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">search_dishes(</text>
+<text x="30.0" y="3291.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">query, open_only)</text>
+<text x="30.0" y="3307.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0078:19, catalog/sup</text>
+<text x="30.0" y="3319.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">abase_dish_search_</text>
+<text x="30.0" y="3330.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">repository.dart:18</text>
+<path d="M519.0,3207.0 L519.0,3215.0 L89.0,3215.0 L89.0,3220.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="3371.5" width="178.0" height="179.5" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="3377.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="3388.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">22</text>
+<text x="214.0" y="3391.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">The item page</text>
+<text x="214.0" y="3408.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">asks what it</text>
+<text x="214.0" y="3425.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">costs</text>
+<text x="188.0" y="3446.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">price_item_line(p_</text>
+<text x="188.0" y="3459.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">variant_id,</text>
+<text x="188.0" y="3472.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_option_ids,</text>
+<text x="188.0" y="3485.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_quantity)</text>
+<text x="188.0" y="3501.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">catalog/supabase_item_</text>
+<text x="188.0" y="3512.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">pricing.dart:20, catalog/it</text>
+<text x="188.0" y="3524.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">em_view_model.dart:200</text>
+<path d="M89.0,3357.5 L89.0,3365.5 L269.0,3365.5 L269.0,3370.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<path d="M269.0,3551.0 L269.0,3559.0 L89.0,3559.0 L89.0,3572.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="16" y="3575.0" width="958" height="26" rx="4" fill="#1B1B1B"/>
+<text x="26" y="3593.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">3 · THE CART</text>
+<text x="20" y="3616.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">CUSTOMER</text>
+<text x="178" y="3616.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">APP (PHONE)</text>
+<text x="380" y="3616.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">DATABASE (SUPABASE)</text>
+<text x="678" y="3616.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">VENDOR</text>
+<text x="832" y="3616.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">RIDER</text>
+<line x1="16" y1="3620.0" x2="974" y2="3620.0" stroke="#DDDDDD" stroke-width="1"/>
+<rect x="22.0" y="3629.0" width="134.0" height="147.0" rx="8" fill="#E9F1FE" stroke="#1F5FBF" stroke-width="1.1"/>
+<rect x="28.0" y="3635.0" width="22" height="15" rx="7.5" fill="#1F5FBF"/>
+<text x="39.0" y="3646.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">23</text>
+<text x="56.0" y="3648.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">Add to cart</text>
+<text x="30.0" y="3669.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">cartRepository.</text>
+<text x="30.0" y="3682.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">addItem(vendor,</text>
+<text x="30.0" y="3695.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">product, options,</text>
+<text x="30.0" y="3708.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">unitPricePiasters,</text>
+<text x="30.0" y="3721.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">quantity)</text>
+<text x="30.0" y="3737.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">catalog/item_view_</text>
+<text x="30.0" y="3749.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">model.dart:173-186</text>
+<path d="M89.0,3622.0 L89.0,3627.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="3790.0" width="178.0" height="125.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="3796.0" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="3807.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">24</text>
+<text x="214.0" y="3809.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">The cart lives on</text>
+<text x="214.0" y="3826.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">the phone</text>
+<text x="188.0" y="3847.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">PrefsCartStore.write()</text>
+<text x="188.0" y="3860.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">-- key &#x27;cart_lines&#x27;</text>
+<text x="188.0" y="3876.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">catalog/persistent_cart_</text>
+<text x="188.0" y="3888.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">repository.dart:56-70</text>
+<path d="M89.0,3776.0 L89.0,3784.0 L269.0,3784.0 L269.0,3789.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="3929.0" width="178.0" height="153.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="186.0" y="3935.0" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="197.0" y="3946.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">25</text>
+<text x="214.0" y="3948.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Next launch:</text>
+<text x="214.0" y="3965.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">still on the</text>
+<text x="214.0" y="3982.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">menu?</text>
+<text x="188.0" y="4003.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">PersistentCartRepository</text>
+<text x="188.0" y="4016.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">.restore(catalog)</text>
+<text x="188.0" y="4032.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">catalog/persistent_cart_</text>
+<text x="188.0" y="4044.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">repository.dart:126-175,</text>
+<text x="188.0" y="4055.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">app/main.dart:165</text>
+<path d="M269.0,3915.0 L269.0,3928.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="4096.5" width="178.0" height="136.5" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="4102.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="4113.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">26</text>
+<text x="214.0" y="4116.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">The cart asks for</text>
+<text x="214.0" y="4133.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">a price</text>
+<text x="188.0" y="4154.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">quote_cart(p_address_id,</text>
+<text x="188.0" y="4167.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_lines, p_fulfilment)</text>
+<text x="188.0" y="4183.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/cart_quote_reader.</text>
+<text x="188.0" y="4194.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:147, orders/supabase_</text>
+<text x="188.0" y="4206.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">orders_gateway.dart:102</text>
+<path d="M269.0,4082.5 L269.0,4095.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="4247.0" width="274.0" height="109.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="4253.0" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="4264.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">27</text>
+<text x="416.0" y="4266.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Quote answered?</text>
+<text x="390.0" y="4287.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">quote_cart -- refusals: no_address,</text>
+<text x="390.0" y="4300.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">no_location, options_invalid,</text>
+<text x="390.0" y="4313.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">option_unavailable</text>
+<text x="390.0" y="4329.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0167:13, 100-140</text>
+<path d="M269.0,4233.0 L269.0,4241.0 L519.0,4241.0 L519.0,4246.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="4370.5" width="178.0" height="138.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="4376.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="4387.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">28</text>
+<text x="214.0" y="4390.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">A burst of taps</text>
+<text x="214.0" y="4407.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">costs one call</text>
+<text x="188.0" y="4428.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">CartQuoteReader.read()</text>
+<text x="188.0" y="4441.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">-- one in flight, last</text>
+<text x="188.0" y="4454.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">one queued</text>
+<text x="188.0" y="4470.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/cart_quote_reader.</text>
+<text x="188.0" y="4481.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:86-118</text>
+<path d="M519.0,4356.5 L519.0,4364.5 L269.0,4364.5 L269.0,4369.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<path d="M269.0,4508.5 L269.0,4516.5 L89.0,4516.5 L89.0,4529.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="16" y="4532.5" width="958" height="26" rx="4" fill="#1B1B1B"/>
+<text x="26" y="4550.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">4 · CHECKOUT</text>
+<text x="20" y="4573.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">CUSTOMER</text>
+<text x="178" y="4573.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">APP (PHONE)</text>
+<text x="380" y="4573.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">DATABASE (SUPABASE)</text>
+<text x="678" y="4573.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">VENDOR</text>
+<text x="832" y="4573.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">RIDER</text>
+<line x1="16" y1="4577.5" x2="974" y2="4577.5" stroke="#DDDDDD" stroke-width="1"/>
+<rect x="22.0" y="4586.5" width="134.0" height="138.0" rx="8" fill="#E9F1FE" stroke="#1F5FBF" stroke-width="1.1"/>
+<rect x="28.0" y="4592.5" width="22" height="15" rx="7.5" fill="#1F5FBF"/>
+<text x="39.0" y="4603.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">29</text>
+<text x="56.0" y="4606.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">Open</text>
+<text x="56.0" y="4623.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">checkout</text>
+<text x="30.0" y="4644.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">CartViewModel(...)</text>
+<text x="30.0" y="4657.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">-- quote, promo,</text>
+<text x="30.0" y="4670.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">address, note</text>
+<text x="30.0" y="4686.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/cart_view_</text>
+<text x="30.0" y="4697.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">model.dart:24-65</text>
+<path d="M89.0,4579.5 L89.0,4584.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="4738.5" width="178.0" height="125.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="4744.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="4755.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">30</text>
+<text x="214.0" y="4758.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Delivery or</text>
+<text x="214.0" y="4775.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">pickup</text>
+<text x="188.0" y="4796.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">setFulfilment(</text>
+<text x="188.0" y="4809.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">Fulfilment.pickup)</text>
+<text x="188.0" y="4825.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/cart_view_model.</text>
+<text x="188.0" y="4836.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:177-185</text>
+<path d="M89.0,4724.5 L89.0,4732.5 L269.0,4732.5 L269.0,4737.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="4877.5" width="274.0" height="95.0" rx="8" fill="#FFF4E3" stroke="#444444" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="388.0" y="4883.5" width="22" height="15" rx="7.5" fill="#444444"/>
+<text x="399.0" y="4894.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">31</text>
+<text x="416.0" y="4897.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">A scheduled time? Not built</text>
+<text x="390.0" y="4918.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">(nothing) -- release_at = now()</text>
+<text x="390.0" y="4934.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0232_order_level_note.sql:294-296,</text>
+<text x="390.0" y="4945.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">docs/open-items.md</text>
+<path d="M269.0,4863.5 L269.0,4871.5 L519.0,4871.5 L519.0,4876.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="4986.5" width="178.0" height="162.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="186.0" y="4992.5" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="197.0" y="5003.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">32</text>
+<text x="214.0" y="5006.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Profile not</text>
+<text x="214.0" y="5023.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">ready?</text>
+<text x="188.0" y="5044.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">profile_status() -&gt;</text>
+<text x="188.0" y="5057.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">save_profile(name,</text>
+<text x="188.0" y="5070.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">phone) +</text>
+<text x="188.0" y="5083.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">add_address(...)</text>
+<text x="188.0" y="5099.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/profile_gate_view_</text>
+<text x="188.0" y="5110.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">model.dart:96-190,</text>
+<text x="188.0" y="5122.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0039_profile.sql:72, 122</text>
+<path d="M519.0,4972.5 L519.0,4980.5 L269.0,4980.5 L269.0,4985.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="5163.0" width="178.0" height="125.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="5169.0" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="5180.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">33</text>
+<text x="214.0" y="5182.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Cash on delivery,</text>
+<text x="214.0" y="5199.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">the only method</text>
+<text x="188.0" y="5220.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">PaymentMethodSection(</text>
+<text x="188.0" y="5233.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">pickup)</text>
+<text x="188.0" y="5249.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/payment_method_</text>
+<text x="188.0" y="5261.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">section.dart:10-14</text>
+<path d="M269.0,5149.0 L269.0,5162.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="5302.0" width="178.0" height="123.5" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="5308.0" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="5319.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">34</text>
+<text x="214.0" y="5321.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">A note for the</text>
+<text x="214.0" y="5338.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">whole order</text>
+<text x="188.0" y="5359.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">setNote(note) -&gt; p_note</text>
+<text x="188.0" y="5375.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/cart_view_model.</text>
+<text x="188.0" y="5387.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:260-263, 0232_order_</text>
+<text x="188.0" y="5398.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">level_note.sql:57-64</text>
+<path d="M269.0,5288.0 L269.0,5301.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="5439.5" width="178.0" height="155.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="5445.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="5456.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">35</text>
+<text x="214.0" y="5459.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">A promo code is</text>
+<text x="214.0" y="5476.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">priced by the</text>
+<text x="214.0" y="5493.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">server</text>
+<text x="188.0" y="5514.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">price_cart_promo(code,</text>
+<text x="188.0" y="5527.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">items, delivery_fee,</text>
+<text x="188.0" y="5540.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_discount)</text>
+<text x="188.0" y="5556.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">promo/supabase_promo_</text>
+<text x="188.0" y="5567.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">repository.dart:24, 0044</text>
+<path d="M269.0,5425.5 L269.0,5438.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="5608.5" width="274.0" height="83.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="5614.5" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="5625.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">36</text>
+<text x="416.0" y="5628.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">The delivery fee</text>
+<text x="390.0" y="5649.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">calc_delivery_fee(legs)</text>
+<text x="390.0" y="5665.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0013:26-95</text>
+<path d="M269.0,5594.5 L269.0,5602.5 L519.0,5602.5 L519.0,5607.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="5706.0" width="274.0" height="108.0" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="5712.0" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="5723.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">37</text>
+<text x="416.0" y="5725.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Minimum order?</text>
+<text x="390.0" y="5746.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">(nothing) -- no minimum exists in the</text>
+<text x="390.0" y="5759.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">code</text>
+<text x="390.0" y="5775.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0010:44-78,</text>
+<text x="390.0" y="5787.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0232_order_level_note.sql:117-127</text>
+<path d="M519.0,5692.0 L519.0,5705.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="5828.0" width="178.0" height="113.5" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="5834.0" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="5845.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">38</text>
+<text x="214.0" y="5847.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">The Place order</text>
+<text x="214.0" y="5864.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">guards</text>
+<text x="188.0" y="5885.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">CheckoutPlacement.</text>
+<text x="188.0" y="5898.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">checkout(...)</text>
+<text x="188.0" y="5914.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/cart_placer.dart:77-95</text>
+<path d="M519.0,5814.0 L519.0,5822.0 L269.0,5822.0 L269.0,5827.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<path d="M269.0,5941.5 L269.0,5962.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="16" y="5965.5" width="958" height="26" rx="4" fill="#1B1B1B"/>
+<text x="26" y="5983.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">5 · WHAT THE DATABASE DECIDES WHEN THE ORDER IS PLACED</text>
+<text x="20" y="6006.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">CUSTOMER</text>
+<text x="178" y="6006.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">APP (PHONE)</text>
+<text x="380" y="6006.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">DATABASE (SUPABASE)</text>
+<text x="678" y="6006.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">VENDOR</text>
+<text x="832" y="6006.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">RIDER</text>
+<line x1="16" y1="6010.5" x2="974" y2="6010.5" stroke="#DDDDDD" stroke-width="1"/>
+<rect x="180.0" y="6019.5" width="178.0" height="183.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="6025.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="6036.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">39</text>
+<text x="214.0" y="6039.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Send the order</text>
+<text x="188.0" y="6060.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">place_order(p_address_</text>
+<text x="188.0" y="6073.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">id, p_lines,</text>
+<text x="188.0" y="6086.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_promo_code,</text>
+<text x="188.0" y="6099.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_fulfilment,</text>
+<text x="188.0" y="6112.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_idempotency_key,</text>
+<text x="188.0" y="6125.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">p_note)</text>
+<text x="188.0" y="6141.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">orders/supabase_orders_</text>
+<text x="188.0" y="6152.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">gateway.dart:125-139,</text>
+<text x="188.0" y="6164.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/cart_placer.</text>
+<text x="188.0" y="6175.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:99-118</text>
+<path d="M269.0,6012.5 L269.0,6017.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="6216.5" width="274.0" height="96.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="6222.5" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="6233.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">40</text>
+<text x="416.0" y="6236.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Is this a retry?</text>
+<text x="390.0" y="6257.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">insert into order_requests ... on</text>
+<text x="390.0" y="6270.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">conflict do nothing</text>
+<text x="390.0" y="6286.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0232:66-86</text>
+<path d="M269.0,6202.5 L269.0,6210.5 L519.0,6210.5 L519.0,6215.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="6327.0" width="274.0" height="109.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="6333.0" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="6344.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">41</text>
+<text x="416.0" y="6346.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Who is asking?</text>
+<text x="390.0" y="6367.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">place_order -- not_signed_in /</text>
+<text x="390.0" y="6380.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">profile_incomplete / blocked /</text>
+<text x="390.0" y="6393.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">outstanding_debt</text>
+<text x="390.0" y="6409.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0232:55-99</text>
+<path d="M519.0,6313.0 L519.0,6326.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="6450.5" width="274.0" height="148.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="6456.5" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="6467.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">42</text>
+<text x="416.0" y="6470.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Is every line buyable?</text>
+<text x="390.0" y="6491.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">place_order_lines(p_lines) -&gt;</text>
+<text x="390.0" y="6504.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">item_not_found / options_invalid /</text>
+<text x="390.0" y="6517.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">option_unavailable /</text>
+<text x="390.0" y="6530.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">weight_item_not_supported /</text>
+<text x="390.0" y="6543.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_unavailable / vendor_closed /</text>
+<text x="390.0" y="6556.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">item_unavailable</text>
+<text x="390.0" y="6572.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0232:129-168</text>
+<path d="M519.0,6436.5 L519.0,6449.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="6613.0" width="274.0" height="96.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="6619.0" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="6630.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">43</text>
+<text x="416.0" y="6632.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">How many vendors?</text>
+<text x="390.0" y="6653.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">too_many_vendors / pickup_one_vendor /</text>
+<text x="390.0" y="6666.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">mixed_delivery_modes</text>
+<text x="390.0" y="6682.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0232:176-193</text>
+<path d="M519.0,6599.0 L519.0,6612.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="6723.5" width="274.0" height="96.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="6729.5" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="6740.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">44</text>
+<text x="416.0" y="6743.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Is the shop taking orders?</text>
+<text x="390.0" y="6764.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">trigger order_parts_busy_guard -&gt;</text>
+<text x="390.0" y="6777.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">place_order:vendor_busy</text>
+<text x="390.0" y="6793.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0057:99-111</text>
+<path d="M519.0,6709.5 L519.0,6722.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="6834.0" width="274.0" height="96.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="6840.0" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="6851.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">45</text>
+<text x="416.0" y="6853.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Distance, when it matters</text>
+<text x="390.0" y="6874.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">st_distance(branch.location,</text>
+<text x="390.0" y="6887.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">address.location) / 1000.0</text>
+<text x="390.0" y="6903.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0232:196-232</text>
+<path d="M519.0,6820.0 L519.0,6833.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="6944.5" width="274.0" height="135.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="6950.5" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="6961.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">46</text>
+<text x="416.0" y="6964.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">The order row</text>
+<text x="390.0" y="6985.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">insert into orders (items_total,</text>
+<text x="390.0" y="6998.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">delivery_fee_total, total_payable,</text>
+<text x="390.0" y="7011.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">fee_formula, settings_snapshot,</text>
+<text x="390.0" y="7024.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">derived_status,</text>
+<text x="390.0" y="7037.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">needs_confirmation_call, note)</text>
+<text x="390.0" y="7053.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0232:235-263</text>
+<path d="M519.0,6930.5 L519.0,6943.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="7094.0" width="274.0" height="135.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="7100.0" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="7111.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">47</text>
+<text x="416.0" y="7113.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">One part per vendor</text>
+<text x="390.0" y="7134.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">insert into order_parts (flow_code,</text>
+<text x="390.0" y="7147.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">status_code, items_total,</text>
+<text x="390.0" y="7160.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">delivery_fee_step, prep_time_min,</text>
+<text x="390.0" y="7173.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">release_at, cancellable_until,</text>
+<text x="390.0" y="7186.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">needs_preparation)</text>
+<text x="390.0" y="7202.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0232:265-301</text>
+<path d="M519.0,7080.0 L519.0,7093.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="7243.5" width="274.0" height="109.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="7249.5" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="7260.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">48</text>
+<text x="416.0" y="7263.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Events, and the auto-accept</text>
+<text x="390.0" y="7284.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">insert into order_events (&#x27;placed&#x27;),</text>
+<text x="390.0" y="7297.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">then &#x27;accepted&#x27; when nothing needs</text>
+<text x="390.0" y="7310.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">preparing</text>
+<text x="390.0" y="7326.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0232:313-325</text>
+<path d="M519.0,7229.5 L519.0,7242.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="7367.0" width="274.0" height="83.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="7373.0" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="7384.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">49</text>
+<text x="416.0" y="7386.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Is the code valid?</text>
+<text x="390.0" y="7407.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">apply_promo_to_order(order_id, code)</text>
+<text x="390.0" y="7423.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0232:327-335</text>
+<path d="M519.0,7353.0 L519.0,7366.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="7464.5" width="274.0" height="109.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="7470.5" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="7481.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">50</text>
+<text x="416.0" y="7484.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Held for a call?</text>
+<text x="390.0" y="7505.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">orders.needs_confirmation_call -&gt;</text>
+<text x="390.0" y="7518.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">order_parts.is_held -&gt;</text>
+<text x="390.0" y="7531.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">admin_confirm_order(order_id, note)</text>
+<text x="390.0" y="7547.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0198:1-60</text>
+<path d="M519.0,7450.5 L519.0,7463.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="7588.0" width="178.0" height="138.0" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="186.0" y="7594.0" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="197.0" y="7605.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">51</text>
+<text x="214.0" y="7607.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Did the total</text>
+<text x="214.0" y="7624.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">move?</text>
+<text x="188.0" y="7645.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">CartPlacedState(</text>
+<text x="188.0" y="7658.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">quotedTotalPiasters,</text>
+<text x="188.0" y="7671.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">totalPiasters)</text>
+<text x="188.0" y="7687.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/cart_placed_state.</text>
+<text x="188.0" y="7699.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:53-63</text>
+<path d="M519.0,7574.0 L519.0,7582.0 L269.0,7582.0 L269.0,7587.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<path d="M269.0,7726.0 L269.0,7734.0 L519.0,7734.0 L519.0,7747.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="16" y="7750.0" width="958" height="26" rx="4" fill="#1B1B1B"/>
+<text x="26" y="7768.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">6 · THE VENDOR</text>
+<text x="20" y="7791.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">CUSTOMER</text>
+<text x="178" y="7791.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">APP (PHONE)</text>
+<text x="380" y="7791.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">DATABASE (SUPABASE)</text>
+<text x="678" y="7791.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">VENDOR</text>
+<text x="832" y="7791.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">RIDER</text>
+<line x1="16" y1="7795.0" x2="974" y2="7795.0" stroke="#DDDDDD" stroke-width="1"/>
+<rect x="382.0" y="7804.0" width="274.0" height="96.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="7810.0" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="7821.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">52</text>
+<text x="416.0" y="7823.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">The shop is told</text>
+<text x="390.0" y="7844.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">trigger order_parts_vendor_notification</text>
+<text x="390.0" y="7857.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">-&gt; enqueue_vendor_order_notification()</text>
+<text x="390.0" y="7873.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0280:40-78</text>
+<path d="M519.0,7797.0 L519.0,7802.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="7914.5" width="274.0" height="108.0" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="7920.5" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="7931.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">53</text>
+<text x="416.0" y="7934.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Nobody answers?</text>
+<text x="390.0" y="7955.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">sweep_vendor_alerts() -- pg_cron, every</text>
+<text x="390.0" y="7968.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">minute</text>
+<text x="390.0" y="7984.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0056_vendor_alert_sweeper.sql:10-50,</text>
+<text x="390.0" y="7995.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0062_vendor_alert_cron.sql:1-16</text>
+<path d="M519.0,7900.5 L519.0,7913.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="680.0" y="8036.5" width="130.0" height="156.5" rx="8" fill="#F2ECFF" stroke="#5B3FA8" stroke-width="1.1"/>
+<rect x="686.0" y="8042.5" width="22" height="15" rx="7.5" fill="#5B3FA8"/>
+<text x="697.0" y="8053.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">54</text>
+<text x="714.0" y="8056.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#3B2870">Accept,</text>
+<text x="714.0" y="8073.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#3B2870">with prep</text>
+<text x="714.0" y="8090.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#3B2870">minutes</text>
+<text x="688.0" y="8111.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_order_</text>
+<text x="688.0" y="8124.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">action(part_id,</text>
+<text x="688.0" y="8137.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">&#x27;accept&#x27;,</text>
+<text x="688.0" y="8150.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">prep_min)</text>
+<text x="688.0" y="8166.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0315:206-222</text>
+<path d="M519.0,8022.5 L519.0,8030.5 L745.0,8030.5 L745.0,8035.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="8207.0" width="274.0" height="96.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="8213.0" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="8224.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">55</text>
+<text x="416.0" y="8226.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Or the shop confirms itself</text>
+<text x="390.0" y="8247.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">trigger order_parts_auto_confirm -&gt;</text>
+<text x="390.0" y="8260.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">auto_confirm_part()</text>
+<text x="390.0" y="8276.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0315:236-298</text>
+<path d="M745.0,8193.0 L745.0,8201.0 L519.0,8201.0 L519.0,8206.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="680.0" y="8317.5" width="130.0" height="126.5" rx="8" fill="#F2ECFF" stroke="#5B3FA8" stroke-width="1.1"/>
+<rect x="686.0" y="8323.5" width="22" height="15" rx="7.5" fill="#5B3FA8"/>
+<text x="697.0" y="8334.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">56</text>
+<text x="714.0" y="8337.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#3B2870">Ready for</text>
+<text x="714.0" y="8354.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#3B2870">the rider</text>
+<text x="688.0" y="8375.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_order_</text>
+<text x="688.0" y="8388.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">action(part_id,</text>
+<text x="688.0" y="8401.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">&#x27;ready&#x27;)</text>
+<text x="688.0" y="8417.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0315:152-191</text>
+<path d="M519.0,8303.5 L519.0,8311.5 L745.0,8311.5 L745.0,8316.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="680.0" y="8458.0" width="130.0" height="126.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="686.0" y="8464.0" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="697.0" y="8475.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">57</text>
+<text x="714.0" y="8477.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#3B2870">Or reject</text>
+<text x="714.0" y="8494.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#3B2870">it</text>
+<text x="688.0" y="8515.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_order_</text>
+<text x="688.0" y="8528.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">action(part_id,</text>
+<text x="688.0" y="8541.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">&#x27;reject&#x27;)</text>
+<text x="688.0" y="8557.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0315:103-117</text>
+<path d="M745.0,8444.0 L745.0,8457.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<path d="M745.0,8584.5 L745.0,8592.5 L519.0,8592.5 L519.0,8605.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="16" y="8608.5" width="958" height="26" rx="4" fill="#1B1B1B"/>
+<text x="26" y="8626.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">7 · THE RIDER</text>
+<text x="20" y="8649.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">CUSTOMER</text>
+<text x="178" y="8649.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">APP (PHONE)</text>
+<text x="380" y="8649.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">DATABASE (SUPABASE)</text>
+<text x="678" y="8649.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">VENDOR</text>
+<text x="832" y="8649.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">RIDER</text>
+<line x1="16" y1="8653.5" x2="974" y2="8653.5" stroke="#DDDDDD" stroke-width="1"/>
+<rect x="382.0" y="8662.5" width="274.0" height="121.0" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="8668.5" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="8679.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">58</text>
+<text x="416.0" y="8682.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">A bag waits for a rider</text>
+<text x="390.0" y="8703.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">part_waiting_for_rider(fulfilment,</text>
+<text x="390.0" y="8716.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">delivery_mode, status_code, rider_id,</text>
+<text x="390.0" y="8729.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">is_held, needs_preparation)</text>
+<text x="390.0" y="8745.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0132:15-66, 0129_stuck_no_prep_claimed_is_</text>
+<text x="390.0" y="8756.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">a_rider_wait.sql:44-60</text>
+<path d="M519.0,8655.5 L519.0,8660.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="834.0" y="8797.5" width="134.0" height="117.5" rx="8" fill="#FFECEF" stroke="#A8324A" stroke-width="1.1"/>
+<rect x="840.0" y="8803.5" width="22" height="15" rx="7.5" fill="#A8324A"/>
+<text x="851.0" y="8814.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">59</text>
+<text x="868.0" y="8817.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#7A2233">The pool</text>
+<text x="868.0" y="8834.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#7A2233">lists</text>
+<text x="868.0" y="8851.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#7A2233">orders</text>
+<text x="842.0" y="8872.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">rider_pool()</text>
+<text x="842.0" y="8888.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0132:15-66</text>
+<path d="M519.0,8783.5 L519.0,8791.5 L901.0,8791.5 L901.0,8796.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="834.0" y="8929.0" width="134.0" height="113.5" rx="8" fill="#FFECEF" stroke="#A8324A" stroke-width="1.1"/>
+<rect x="840.0" y="8935.0" width="22" height="15" rx="7.5" fill="#A8324A"/>
+<text x="851.0" y="8946.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">60</text>
+<text x="868.0" y="8948.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#7A2233">Claim the</text>
+<text x="868.0" y="8965.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#7A2233">order</text>
+<text x="842.0" y="8986.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">rider_claim(order_</text>
+<text x="842.0" y="8999.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">id)</text>
+<text x="842.0" y="9015.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0132:68-160</text>
+<path d="M901.0,8915.0 L901.0,8928.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="834.0" y="9056.5" width="134.0" height="169.5" rx="8" fill="#FFECEF" stroke="#A8324A" stroke-width="1.1"/>
+<rect x="840.0" y="9062.5" width="22" height="15" rx="7.5" fill="#A8324A"/>
+<text x="851.0" y="9073.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">61</text>
+<text x="868.0" y="9076.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#7A2233">Picked up,</text>
+<text x="868.0" y="9093.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#7A2233">on the way,</text>
+<text x="868.0" y="9110.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#7A2233">delivered</text>
+<text x="842.0" y="9131.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">order_events</text>
+<text x="842.0" y="9144.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">(&#x27;picked_up&#x27;,</text>
+<text x="842.0" y="9157.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">&#x27;on_the_way&#x27;,</text>
+<text x="842.0" y="9170.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">&#x27;delivered&#x27;) with</text>
+<text x="842.0" y="9183.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">actor_role &#x27;rider&#x27;</text>
+<text x="842.0" y="9199.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0005:29-54</text>
+<path d="M901.0,9042.5 L901.0,9055.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<path d="M901.0,9226.0 L901.0,9234.0 L269.0,9234.0 L269.0,9247.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="16" y="9250.0" width="958" height="26" rx="4" fill="#1B1B1B"/>
+<text x="26" y="9268.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">8 · WHAT THE CUSTOMER SEES AFTERWARDS</text>
+<text x="20" y="9291.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">CUSTOMER</text>
+<text x="178" y="9291.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">APP (PHONE)</text>
+<text x="380" y="9291.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">DATABASE (SUPABASE)</text>
+<text x="678" y="9291.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">VENDOR</text>
+<text x="832" y="9291.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">RIDER</text>
+<line x1="16" y1="9295.0" x2="974" y2="9295.0" stroke="#DDDDDD" stroke-width="1"/>
+<rect x="180.0" y="9304.0" width="178.0" height="125.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="9310.0" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="9321.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">62</text>
+<text x="214.0" y="9323.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Tracking reads</text>
+<text x="214.0" y="9340.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">the order</text>
+<text x="188.0" y="9361.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">from(&#x27;orders&#x27;).select(_</text>
+<text x="188.0" y="9374.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">orderColumns)</text>
+<text x="188.0" y="9390.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">orders/supabase_orders_</text>
+<text x="188.0" y="9402.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">gateway.dart:165-206</text>
+<path d="M269.0,9297.0 L269.0,9302.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="9443.0" width="178.0" height="134.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="9449.0" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="9460.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">63</text>
+<text x="214.0" y="9462.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">And then listens</text>
+<text x="188.0" y="9483.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">client.channel(</text>
+<text x="188.0" y="9496.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">&#x27;order:$orderId&#x27;).</text>
+<text x="188.0" y="9509.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">onPostgresChanges(</text>
+<text x="188.0" y="9522.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">orders, order_events)</text>
+<text x="188.0" y="9538.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">orders/supabase_order_live_</text>
+<text x="188.0" y="9550.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">updates.dart:22-62</text>
+<path d="M269.0,9429.0 L269.0,9442.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="9591.0" width="274.0" height="96.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="9597.0" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="9608.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">64</text>
+<text x="416.0" y="9610.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">The order status is derived</text>
+<text x="390.0" y="9631.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">apply_order_event() -&gt;</text>
+<text x="390.0" y="9644.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">derive_order_status(order_id)</text>
+<text x="390.0" y="9660.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0026:4-42, 45-88</text>
+<path d="M269.0,9577.0 L269.0,9585.0 L519.0,9585.0 L519.0,9590.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="9701.5" width="178.0" height="138.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="9707.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="9718.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">65</text>
+<text x="214.0" y="9721.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Steps on the</text>
+<text x="214.0" y="9738.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">screen</text>
+<text x="188.0" y="9759.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">from(&#x27;status_steps&#x27;).</text>
+<text x="188.0" y="9772.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">select(...).order(</text>
+<text x="188.0" y="9785.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">&#x27;position&#x27;)</text>
+<text x="188.0" y="9801.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">orders/supabase_orders_</text>
+<text x="188.0" y="9812.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">gateway.dart:208-215</text>
+<path d="M519.0,9687.5 L519.0,9695.5 L269.0,9695.5 L269.0,9700.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="9853.5" width="274.0" height="83.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="9859.5" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="9870.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">66</text>
+<text x="416.0" y="9873.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">The estimate</text>
+<text x="390.0" y="9894.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">order_estimate(order_id)</text>
+<text x="390.0" y="9910.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0220:96-200</text>
+<path d="M269.0,9839.5 L269.0,9847.5 L519.0,9847.5 L519.0,9852.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="9951.0" width="274.0" height="109.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="9957.0" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="9968.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">67</text>
+<text x="416.0" y="9970.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Every change pushes</text>
+<text x="390.0" y="9991.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">trigger orders_status_notification -&gt;</text>
+<text x="390.0" y="10004.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">dispatch_notification() -&gt; send-push -&gt;</text>
+<text x="390.0" y="10017.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">FCM</text>
+<text x="390.0" y="10033.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0047:50-110</text>
+<path d="M519.0,9937.0 L519.0,9950.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="10074.5" width="178.0" height="113.5" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="10080.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="10091.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">68</text>
+<text x="214.0" y="10094.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">A tap opens</text>
+<text x="214.0" y="10111.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">tracking</text>
+<text x="188.0" y="10132.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">_openFromPush(</text>
+<text x="188.0" y="10145.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">PushMessage)</text>
+<text x="188.0" y="10161.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">app/main.dart:239-250</text>
+<path d="M519.0,10060.5 L519.0,10068.5 L269.0,10068.5 L269.0,10073.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<path d="M269.0,10188.0 L269.0,10196.0 L89.0,10196.0 L89.0,10209.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="16" y="10212.0" width="958" height="26" rx="4" fill="#1B1B1B"/>
+<text x="26" y="10230.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">9 · CANCEL, REFUSALS, HISTORY</text>
+<text x="20" y="10253.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">CUSTOMER</text>
+<text x="178" y="10253.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">APP (PHONE)</text>
+<text x="380" y="10253.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">DATABASE (SUPABASE)</text>
+<text x="678" y="10253.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">VENDOR</text>
+<text x="832" y="10253.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#8A8A8A">RIDER</text>
+<line x1="16" y1="10257.0" x2="974" y2="10257.0" stroke="#DDDDDD" stroke-width="1"/>
+<rect x="22.0" y="10266.0" width="134.0" height="170.5" rx="8" fill="#E9F1FE" stroke="#1F5FBF" stroke-width="1.1"/>
+<rect x="28.0" y="10272.0" width="22" height="15" rx="7.5" fill="#1F5FBF"/>
+<text x="39.0" y="10283.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">69</text>
+<text x="56.0" y="10285.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">Cancel</text>
+<text x="56.0" y="10302.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">while the</text>
+<text x="56.0" y="10319.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">window is</text>
+<text x="56.0" y="10336.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#123A75">open</text>
+<text x="30.0" y="10357.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">cancel_order(</text>
+<text x="30.0" y="10370.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">order_id, reason)</text>
+<text x="30.0" y="10386.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">orders/supabase_</text>
+<text x="30.0" y="10398.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">orders_gateway.</text>
+<text x="30.0" y="10409.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:151, 0313:45</text>
+<path d="M89.0,10259.0 L89.0,10264.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="10450.5" width="274.0" height="109.5" rx="3" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.6"/>
+<rect x="388.0" y="10456.5" width="22" height="15" rx="7.5" fill="#B8860B"/>
+<text x="399.0" y="10467.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">70</text>
+<text x="416.0" y="10470.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Can it still be cancelled?</text>
+<text x="390.0" y="10491.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">cancel_order -- not_cancellable /</text>
+<text x="390.0" y="10504.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">vendor_accepted / past_pickup /</text>
+<text x="390.0" y="10517.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">window_closed</text>
+<text x="390.0" y="10533.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0313:100-140</text>
+<path d="M89.0,10436.5 L89.0,10444.5 L519.0,10444.5 L519.0,10449.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="10574.0" width="274.0" height="122.5" rx="8" fill="#FFF4E3" stroke="#A35C00" stroke-width="1.1"/>
+<rect x="388.0" y="10580.0" width="22" height="15" rx="7.5" fill="#A35C00"/>
+<text x="399.0" y="10591.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">71</text>
+<text x="416.0" y="10593.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Refused at the door</text>
+<text x="390.0" y="10614.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">part_outcomes(reason_code,</text>
+<text x="390.0" y="10627.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">fee_piasters, food_piasters,</text>
+<text x="390.0" y="10640.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">returnable_piasters, payer_fee,</text>
+<text x="390.0" y="10653.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">payer_food, payer_returnable)</text>
+<text x="390.0" y="10669.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">0212:128-165</text>
+<path d="M519.0,10560.0 L519.0,10573.0" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="10710.5" width="178.0" height="108.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="10716.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="10727.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">72</text>
+<text x="214.0" y="10730.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">Order again</text>
+<text x="188.0" y="10751.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">ReorderUseCase /</text>
+<text x="188.0" y="10764.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">reorder_use_case.dart</text>
+<text x="188.0" y="10780.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">cart/reorder_use_case.</text>
+<text x="188.0" y="10791.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">dart:1-50</text>
+<path d="M519.0,10696.5 L519.0,10704.5 L269.0,10704.5 L269.0,10709.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="180.0" y="10832.5" width="178.0" height="121.0" rx="8" fill="#E8F6EC" stroke="#1F7A3F" stroke-width="1.1"/>
+<rect x="186.0" y="10838.5" width="22" height="15" rx="7.5" fill="#1F7A3F"/>
+<text x="197.0" y="10849.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">73</text>
+<text x="214.0" y="10852.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#12512A">The history list</text>
+<text x="188.0" y="10873.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">from(&#x27;orders&#x27;).select(..</text>
+<text x="188.0" y="10886.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">.).order(&#x27;placed_at&#x27;).</text>
+<text x="188.0" y="10899.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">limit(20)</text>
+<text x="188.0" y="10915.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">orders/supabase_orders_</text>
+<text x="188.0" y="10926.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">gateway.dart:180-192</text>
+<path d="M269.0,10818.5 L269.0,10831.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="382.0" y="10967.5" width="274.0" height="95.0" rx="8" fill="#FFF4E3" stroke="#444444" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="388.0" y="10973.5" width="22" height="15" rx="7.5" fill="#444444"/>
+<text x="399.0" y="10984.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">74</text>
+<text x="416.0" y="10987.0" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="15.5" font-weight="700" fill="#6B3D00">Order chat: not built</text>
+<text x="390.0" y="11008.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#222222">(no table, no screen, no call)</text>
+<text x="390.0" y="11024.0" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">supabase/migrations/ (no chat table),</text>
+<text x="390.0" y="11035.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#666666">docs/plan-mart-home-kitchen-and-chat-v2.md</text>
+<path d="M269.0,10953.5 L269.0,10961.5 L519.0,10961.5 L519.0,10966.5" fill="none" stroke="#3A3A3A" stroke-width="1.3" marker-end="url(#ah)"/>
+<rect x="16" y="11100.5" width="958" height="26" rx="4" fill="#7A2233"/>
+<text x="26" y="11118.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">WHAT THE CUSTOMER ACTUALLY READS (the app&#8217;s own Arabic)</text>
+<rect x="16" y="11134.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11147.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:vendor_closed</text>
+<text x="24" y="11160.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:101</text>
+<text x="966" y="11155.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">المحل قافل دلوقتي، فالطلب ما اتبعتش. جرّب تاني لما يفتح.</text>
+<rect x="16" y="11168.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11181.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:vendor_busy</text>
+<text x="24" y="11194.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:97</text>
+<text x="966" y="11189.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">المحل مشغول دلوقتي، فالطلب ما اتبعتش. جرّب تاني بعد شوية.</text>
+<rect x="16" y="11202.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11215.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:vendor_unavailable</text>
+<text x="24" y="11228.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:105</text>
+<text x="966" y="11223.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">المحل مش بياخد طلبات دلوقتي، فمافيش حاجة اتبعتت.</text>
+<rect x="16" y="11236.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11249.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:item_unavailable</text>
+<text x="24" y="11262.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:109</text>
+<text x="966" y="11257.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">صنف من اللي اخترته مش متاح دلوقتي. حدّثنا السلة: بص على الأصناف واطلب تاني.</text>
+<rect x="16" y="11270.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11283.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:item_not_found</text>
+<text x="24" y="11296.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:113</text>
+<text x="966" y="11291.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">صنف من اللي اخترته بقى مش موجود في المنيو. حدّثنا السلة: بص على الأصناف واطلب تاني.</text>
+<rect x="16" y="11304.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11317.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:option_unavailable</text>
+<text x="24" y="11330.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:417</text>
+<text x="966" y="11325.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">في اختيار من اختيارات الصنف خلص.</text>
+<rect x="16" y="11338.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11351.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:options_invalid</text>
+<text x="24" y="11364.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:413</text>
+<text x="966" y="11359.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">اختيارات الصنف اتغيرت. راجع الصنف وجرّب تاني.</text>
+<rect x="16" y="11372.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11385.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:address_no_location</text>
+<text x="24" y="11398.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:409</text>
+<text x="966" y="11393.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">العنوان ده من غير نقطة على الخريطة، والتوصيل هنا محسوب بالمسافة. حدد نقطة على الخريطة وجرب تاني.</text>
+<rect x="16" y="11406.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11419.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:address_not_found</text>
+<text x="24" y="11432.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:405</text>
+<text x="966" y="11427.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">العنوان اللي اخترته مش محفوظ خلاص. اختر عنوان تاني.</text>
+<rect x="16" y="11440.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11453.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:too_many_vendors</text>
+<text x="24" y="11466.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:129</text>
+<text x="966" y="11461.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">السلة فيها محلات أكتر من اللي الطلب الواحد بياخدهم. اطلب من محل واحد في المرة.</text>
+<rect x="16" y="11474.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11487.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:mixed_delivery_modes</text>
+<text x="24" y="11500.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:133</text>
+<text x="966" y="11495.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.</text>
+<rect x="16" y="11508.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11521.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:outstanding_debt</text>
+<text x="24" y="11534.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:121</text>
+<text x="966" y="11529.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">عليك مبلغ متأخر، فالطلب ما اتبعتش. سدده مع الدعم وجرّب تاني.</text>
+<rect x="16" y="11542.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11555.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:blocked</text>
+<text x="24" y="11568.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:125</text>
+<text x="966" y="11563.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">الحساب ده مش بيقدر يطلب دلوقتي. كلّم الدعم وإحنا نظبطها.</text>
+<rect x="16" y="11576.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11589.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:weight_item_not_supported</text>
+<text x="24" y="11602.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:117</text>
+<text x="966" y="11597.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">الأصناف اللي بتتوزن لسه مش بتنفع تتطلب من التطبيق. شيل الصنف ده وجرّب تاني.</text>
+<rect x="16" y="11610.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11623.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">place_order:note_too_long</text>
+<text x="24" y="11636.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:491</text>
+<text x="966" y="11631.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">الطلب الخاص طويل أوي. قصّره وجرب تاني.</text>
+<rect x="16" y="11644.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11657.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">(any other refusal)</text>
+<text x="24" y="11670.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:94</text>
+<text x="966" y="11665.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">حصلت مشكلة وإحنا بنبعت طلبك. جرّب تاني.</text>
+<rect x="16" y="11678.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11691.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">total changed while ordering</text>
+<text x="24" y="11704.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">cart_localizations_ar.dart:87</text>
+<text x="966" y="11699.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">الإجمالي اتغيّر وانت بتطلب، فممكن يكون مختلف عن اللي شفته قبل كده.</text>
+<rect x="16" y="11712.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11725.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">step: placed</text>
+<text x="24" y="11738.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">orders_localizations_ar.dart:166</text>
+<text x="966" y="11733.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">اتبعت</text>
+<rect x="16" y="11746.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11759.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">step: accepted</text>
+<text x="24" y="11772.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">orders_localizations_ar.dart:169</text>
+<text x="966" y="11767.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">اتقبل</text>
+<rect x="16" y="11780.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11793.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">step: preparing</text>
+<text x="24" y="11806.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">orders_localizations_ar.dart:172</text>
+<text x="966" y="11801.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">بيتحضّر</text>
+<rect x="16" y="11814.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11827.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">step: ready</text>
+<text x="24" y="11840.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">orders_localizations_ar.dart:175</text>
+<text x="966" y="11835.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">جاهز</text>
+<rect x="16" y="11848.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11861.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">step: picked_up</text>
+<text x="24" y="11874.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">orders_localizations_ar.dart:184</text>
+<text x="966" y="11869.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">الطيار استلمه</text>
+<rect x="16" y="11882.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11895.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">step: on_the_way</text>
+<text x="24" y="11908.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">orders_localizations_ar.dart:187</text>
+<text x="966" y="11903.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">في الطريق</text>
+<rect x="16" y="11916.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11929.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">step: delivered</text>
+<text x="24" y="11942.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">orders_localizations_ar.dart:190</text>
+<text x="966" y="11937.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">اتسلم</text>
+<rect x="16" y="11950.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11963.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">step: cancelled</text>
+<text x="24" y="11976.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">orders_localizations_ar.dart:245</text>
+<text x="966" y="11971.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">اتلغى</text>
+<rect x="16" y="11984.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="11997.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">step: rejected</text>
+<text x="24" y="12010.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">orders_localizations_ar.dart:248</text>
+<text x="966" y="12005.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">اترفض</text>
+<rect x="16" y="12018.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="12031.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">vendor busy pill</text>
+<text x="24" y="12044.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">catalog_localizations_ar.dart:31</text>
+<text x="966" y="12039.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">مشغول</text>
+<rect x="16" y="12052.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="12065.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">estimated time row</text>
+<text x="24" y="12078.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">orders_localizations_ar.dart:163</text>
+<text x="966" y="12073.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">الوقت المتوقع</text>
+<rect x="16" y="12086.5" width="958" height="34" fill="#FAFAFA" stroke="#E6E6E6" stroke-width="0.7"/>
+<text x="24" y="12099.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#222222">payment row</text>
+<text x="24" y="12112.5" font-family="'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="8" fill="#888888">orders_localizations_ar.dart:150</text>
+<text x="966" y="12107.5" font-family="'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', sans-serif" font-size="13" fill="#111111" text-anchor="start" direction="rtl">الدفع عند الاستلام</text>
+<text x="16" y="12144.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Noto Sans', sans-serif" font-size="10" fill="#777777">Drawn from the repository at main; nothing here is a rule the code does not contain. Where a rule is missing (a minimum order, a phone sign-in, an order chat) the drawing says so instead of inventing one.</text>
+</svg>

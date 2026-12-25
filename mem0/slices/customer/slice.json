@@ -1,0 +1,10 @@
+{
+  "id": "customer",
+  "order": 1,
+  "title": "The customer's side",
+  "subtitle": "Sign in, browse, cart, checkout, and the order to the door: the whole path the app walks, and every place it stops short.",
+  "build": ["python3", "gen.py"],
+  "drawing": "customer-journey.svg",
+  "walkthrough": "walkthrough.md",
+  "steps": 74
+}

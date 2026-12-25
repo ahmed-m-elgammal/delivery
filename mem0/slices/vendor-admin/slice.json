@@ -1,0 +1,10 @@
+{
+  "id": "vendor-admin",
+  "order": 2,
+  "title": "The vendor and the admin",
+  "subtitle": "The shop's dashboard and the console behind it: a shop coming alive, the menu queue, the order at the shop, and every way it ends.",
+  "build": ["python3", "build.py"],
+  "drawing": "vendor_admin-flow.svg",
+  "walkthrough": "walkthrough.md",
+  "steps": 44
+}

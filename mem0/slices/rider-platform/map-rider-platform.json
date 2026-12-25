@@ -1,0 +1,546 @@
+{
+  "meta": {
+    "id": "rider-platform-money",
+    "title": "Marketak: the rider side, and the platform under it",
+    "subtitle": "Money runs through every step. Code at main 79efd65, 25 Dec 2026.",
+    "howToEdit": "Add a row to \"steps\"; the renderer lays it out. Nothing is placed by hand.",
+    "width": 440
+  },
+  "lanes": [
+    {
+      "id": "rider",
+      "label": "Rider app",
+      "color": "#1d6fb8"
+    },
+    {
+      "id": "platform",
+      "label": "Platform",
+      "color": "#5b4bb7"
+    },
+    {
+      "id": "money",
+      "label": "Money",
+      "color": "#0f7a5a"
+    },
+    {
+      "id": "customer",
+      "label": "Customer",
+      "color": "#b3601d"
+    },
+    {
+      "id": "vendor",
+      "label": "Vendor",
+      "color": "#a3264b"
+    },
+    {
+      "id": "admin",
+      "label": "Admin",
+      "color": "#44505c"
+    }
+  ],
+  "sections": [
+    {
+      "id": "A",
+      "title": "A · Getting on the road",
+      "note": "Identity, then a shift. No shift, no work."
+    },
+    {
+      "id": "B",
+      "title": "B · Taking work",
+      "note": "The open pool, and one claim that takes every bag."
+    },
+    {
+      "id": "C",
+      "title": "C · Shop, road, door",
+      "note": "Three steps he swipes, one he can hand back, one he can refuse."
+    },
+    {
+      "id": "D",
+      "title": "D · What the delivery writes",
+      "note": "Delivered or refused, the ledger is written once."
+    },
+    {
+      "id": "E",
+      "title": "E · Closing the day",
+      "note": "The shift is the period the cash is settled against."
+    },
+    {
+      "id": "F",
+      "title": "F · The platform underneath",
+      "note": "Rules, services and deploys that hold all of the above."
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "section": "A",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Signs in with Google or Apple",
+      "call": "Supabase Auth sign-in -> users row written on every sign-in",
+      "rule": "Sign-in is Google or Apple only. No email and password exists in the app or the packages.",
+      "ref": "AGENTS.md:60 · supabase/migrations/0191_profile_row_on_every_sign_in.sql"
+    },
+    {
+      "n": 2,
+      "section": "A",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Asks for driver mode",
+      "call": "rpc request_rider_role()",
+      "rule": "Writes a user_roles row for role rider with status requested. The request row and the code field are drawn only while setting rider_self_signup_enabled is on; it ships false.",
+      "ref": "supabase/migrations/0185_rider_lock_order_and_restore_only.sql:29 · 0205_rider_self_signup_switch.sql:21"
+    },
+    {
+      "n": 3,
+      "section": "A",
+      "lane": "admin",
+      "kind": "step",
+      "title": "Approves him on /admin/riders/",
+      "call": "rpc admin_decide_rider(user, 'approve', revision)",
+      "rule": "Three ways in, all the admin's action: approve a request, add a rider by email, or an access code the person redeems. Approval names the revision the admin saw, so a stale Approve changes nothing.",
+      "ref": "supabase/migrations/0186_rider_presence_needs_the_role.sql:84 · AGENTS.md:68"
+    },
+    {
+      "n": 4,
+      "section": "A",
+      "lane": "platform",
+      "kind": "decision",
+      "title": "Role approved?",
+      "rule": "Nothing on this map happens without an approved rider role: every function below checks it. A code grants the rider role and nothing else; no code and no screen can grant admin.",
+      "ref": "0186:84 · 0204_role_codes.sql:119 · AGENTS.md:74",
+      "branch": {
+        "label": "no",
+        "text": "The app stays on the customer side. A rejected request can be asked again after a day; a revoke only by an admin restore.",
+        "ref": "docs/schema-v1.md:24"
+      }
+    },
+    {
+      "n": 5,
+      "section": "A",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Starts a shift",
+      "call": "rpc rider_start_shift()",
+      "rule": "One transaction: opens a shifts row and sets riders.is_online. One open shift per rider, held by a unique index, not by a screen.",
+      "ref": "supabase/migrations/0188_rider_shifts.sql:220-246, index at :59"
+    },
+    {
+      "n": 6,
+      "section": "A",
+      "lane": "platform",
+      "kind": "decision",
+      "title": "A shift already open?",
+      "rule": "A second start is told, not handed a second period. The check and the insert run under a per-rider advisory lock, so two taps queue instead of both passing.",
+      "ref": "0188:230-237",
+      "branch": {
+        "label": "yes",
+        "text": "rider:shift_open. The app shows the refusal; nothing is written.",
+        "ref": "0188:235-237"
+      }
+    },
+    {
+      "n": 7,
+      "section": "A",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Phone reports position every 30 s",
+      "call": "rpc rider_report_location(lat, lng, accuracy_m, fixed_at)",
+      "rule": "One row per rider, upserted in place, no history. Written only while online; a fix worse than 200 m or older than three intervals is dropped; the interval is a setting clamped to 5..300 s.",
+      "ref": "supabase/migrations/0176_rider_location_report.sql:96-157, setting at :70"
+    },
+    {
+      "n": 8,
+      "section": "A",
+      "lane": "platform",
+      "kind": "note",
+      "title": "A dropped fix is an answer, not an error",
+      "call": "answer {stored, reason: offline | poor_accuracy | stale | bad_point}",
+      "rule": "No refusal code, because a rider who just tapped Offline or walked under a bridge has nothing wrong with his screen.",
+      "ref": "0176:43-53, 126-146"
+    },
+    {
+      "n": 9,
+      "section": "B",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Opens the pool",
+      "call": "rpc rider_pool()",
+      "rule": "Orders with a bag waiting for a rider, nearest branch first, no customer name or phone on the card. Carries the cash he would collect, including the order's one delivery fee.",
+      "ref": "supabase/migrations/0109_rider_claim_pool.sql:110-156, card :49-97 · current body 0132:15"
+    },
+    {
+      "n": 10,
+      "section": "B",
+      "lane": "platform",
+      "kind": "decision",
+      "title": "Online, and a platform rider?",
+      "rule": "Online means an open shift and riders.is_online. A rider linked to a vendor is refused as another side, not called offline; a pickup-only or own-rider bag is never in the pool.",
+      "ref": "0109:123-131 · docs/schema-v1.md:95",
+      "branch": {
+        "label": "no",
+        "text": "Empty list, or rider_order:vendor_rider for a shop's own rider. The screen says \"finish your current delivery first\" before a tap when at the cap.",
+        "ref": "0109:126-136"
+      }
+    },
+    {
+      "n": 11,
+      "section": "B",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Takes the order",
+      "call": "rpc rider_claim(order_id)",
+      "rule": "One order goes to one rider: every waiting bag of it, in one conditional UPDATE. A bag taken a microsecond earlier matches nothing, the count comes up short, and the claim is refused rather than half-made.",
+      "ref": "0109:158-255, the claim at :219-232 · current body 0132:68"
+    },
+    {
+      "n": 12,
+      "section": "B",
+      "lane": "platform",
+      "kind": "decision",
+      "title": "At his active-claim cap?",
+      "rule": "Cap is setting rider_max_active_claims, default 1, counted in orders so a two-bag order is one claim. Checked under a per-rider advisory lock taken before any row lock.",
+      "ref": "0109:182-201 · rider_active_claim_count at 0109:102-108",
+      "branch": {
+        "label": "yes",
+        "text": "rider_order:too_many_active. Nothing is written; the pool card already says so before the tap.",
+        "ref": "0109:199-201"
+      }
+    },
+    {
+      "n": 13,
+      "section": "B",
+      "lane": "platform",
+      "kind": "step",
+      "title": "The assignment is recorded and he is told",
+      "call": "dispatch_offers accepted row + audit_log + orders.updated_at -> trigger order_parts_rider_assigned_push",
+      "rule": "A push exists only because an order changed state. The push carries a string key, never a sentence: the phone says \"a new order is yours\" in its own language.",
+      "ref": "0109:235-249 · supabase/migrations/0149_rider_hears_the_two_steps.sql:34-54 · AGENTS.md:85",
+      "ar": "فيه طلب جديد عليك"
+    },
+    {
+      "n": 14,
+      "section": "B",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Reads his cards",
+      "call": "rpc rider_orders() -> rider_card_json(part)",
+      "rule": "The card is the only place customer data leaves for a rider, and the rider filter lives inside it: the part must be assigned to the caller. Cash is items minus both discounts, never the fee.",
+      "ref": "supabase/migrations/0084_rider_order_functions.sql:32-101, cash at :19-27 and :49-53"
+    },
+    {
+      "n": 15,
+      "section": "C",
+      "lane": "vendor",
+      "kind": "step",
+      "title": "Shop marks the bag ready",
+      "call": "insert order_events(status 'ready') -> trigger apply_order_event()",
+      "rule": "The step's own row decides who may set it (set_by_roles) and a terminal part cannot move. The derived order status follows the parts.",
+      "ref": "supabase/migrations/0026_status_event_guards.sql:47-87 · steps seeded 0005_status.sql:29-38"
+    },
+    {
+      "n": 16,
+      "section": "C",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Swipes picked up at the branch",
+      "call": "rpc rider_order_action(part_id, 'picked_up')",
+      "rule": "Only ready -> picked_up. An unknown part and someone else's part answer alike, so ids cannot be probed; the call inserts one order_events row and nothing else.",
+      "ref": "0084:103-143, the step map at :127-134",
+      "ar": "استلمت من الفرع"
+    },
+    {
+      "n": 17,
+      "section": "C",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Swipes on the way",
+      "call": "rpc rider_order_action(part_id, 'on_the_way')",
+      "rule": "Only picked_up -> on_the_way. The customer's tracking line changes with it, from \"the rider picked it up\" to \"on the way\".",
+      "ref": "0084:127-131 · packages/orders/lib/l10n/orders_ar.arb:65,96",
+      "ar": "أنا في الطريق"
+    },
+    {
+      "n": 18,
+      "section": "C",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Hands it back before pickup",
+      "call": "rpc rider_drop_order(part_id)",
+      "rule": "Every open platform bag he holds on the order goes back to the pool in one statement, the accepted offer is marked declined, and no money, status or event is written.",
+      "ref": "supabase/migrations/0155_rider_drop_order.sql:67-172, order-scoped at :30-34, offers at :146-148"
+    },
+    {
+      "n": 19,
+      "section": "C",
+      "lane": "platform",
+      "kind": "decision",
+      "title": "Past the point of no return?",
+      "rule": "Refused once any bag he holds is picked_up or later, or once the order has any ledger row. After pickup the cash is in his hand, so that stays a support call, not a drop.",
+      "ref": "0155:117-124 · Ali's rule quoted at 0155:9-11",
+      "branch": {
+        "label": "yes",
+        "text": "rider_order:after_pickup. The job stays his; support or a refusal are the only ways out.",
+        "ref": "0155:120-124"
+      }
+    },
+    {
+      "n": 20,
+      "section": "C",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Customer refuses at the door",
+      "call": "rpc order_part_outcome(part_id, 'refused', reason_code)",
+      "rule": "One door for rider, admin, vendor and system. The part must be at picked_up or on_the_way, the reason's actors list decides who may say it, and one part holds one live outcome.",
+      "ref": "supabase/migrations/0214_refusal_outcome_function.sql:11-173, checks at :57-91 · reasons 0212:64-84",
+      "ar": "العميل رفض الطلب"
+    },
+    {
+      "n": 21,
+      "section": "C",
+      "lane": "platform",
+      "kind": "decision",
+      "title": "Already recorded by someone else?",
+      "rule": "A second actor is told, never allowed to overwrite the first decision. Fire-once is the partial unique index on part_outcomes plus ledger_entries.outcome_id, not an inference over which rows exist.",
+      "ref": "0214:79-82 · 0212:24-30",
+      "branch": {
+        "label": "yes",
+        "text": "outcome:already_recorded. The first decision's money stands; an admin correction reverses it and rewrites under the same outcome_id.",
+        "ref": "0214:80-82 · 0216"
+      }
+    },
+    {
+      "n": 22,
+      "section": "D",
+      "lane": "money",
+      "kind": "step",
+      "title": "The refusal writes its money",
+      "call": "part_outcomes trigger -> record_refusal_ledger(part, actor, payers, outcome_id)",
+      "rule": "Fee payer comes from the payer map, default customer. Non-returnable food is owed by the customer and the shop is paid in full; returnable food goes back and nobody owes it unless a rule says so. The rider still earns the trip.",
+      "ref": "supabase/migrations/0227_refusal_writer_needs_a_part_at_the_door.sql:31-235, payers 0212:218-229, food split 0212:237-246"
+    },
+    {
+      "n": 23,
+      "section": "D",
+      "lane": "money",
+      "kind": "note",
+      "title": "Only a refusal at the door is a fact",
+      "call": "record_refusal_ledger refuses a part that is not at picked_up / on_the_way",
+      "rule": "Without the check a part still at placed writes the fee, its commission and the food both ways for a bag that never left the shop: 105.00 owed by the customer, 80.00 credited to the shop.",
+      "ref": "0227:1-29, check at :81-85"
+    },
+    {
+      "n": 24,
+      "section": "D",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Swipes delivered",
+      "call": "rpc rider_order_action(part_id, 'delivered')",
+      "rule": "Only on_the_way -> delivered. Proof of delivery today is this swipe and the status event it writes: no photo, no code, no signature anywhere in the rider package.",
+      "ref": "0084:124-141 · packages/rider/lib/l10n/rider_ar.arb:489",
+      "ar": "سلّمت الطلب"
+    },
+    {
+      "n": 25,
+      "section": "D",
+      "lane": "money",
+      "kind": "step",
+      "title": "The ledger writes itself",
+      "call": "trigger order_events_write_ledger -> record_delivery_ledger(order, actor)",
+      "rule": "Same transaction as the event: if the ledger fails, the delivery does not happen. Vendor food due, the cash the rider took at the door, his earning, the platform's commission.",
+      "ref": "supabase/migrations/0060_delivery_ledger_trigger.sql:25-63 · 0105_rider_split_from_settings.sql:7-105"
+    },
+    {
+      "n": 26,
+      "section": "D",
+      "lane": "money",
+      "kind": "note",
+      "title": "The split, in piasters",
+      "call": "calc_commission(fee, pct) = round half up; rider earning = fee - commission",
+      "rule": "On a 25.00 delivery at 25%: platform 6.25, rider 18.75. The rate is the order's settings snapshot, never a vendor's override; the fee itself is charged once per order, by whichever part is delivered first.",
+      "ref": "supabase/migrations/0013_fee_engine.sql:124-133, fee at :26 · 0105:68-80 · snapshot 0045_pickup.sql:202"
+    },
+    {
+      "n": 27,
+      "section": "D",
+      "lane": "platform",
+      "kind": "decision",
+      "title": "Fee already ledgered on this order?",
+      "rule": "The fee, its commission and the rider earning are written once per order. The second delivered bag adds its food and its cash, and no second earning.",
+      "ref": "0105:27, 58-68 · order_fee_ledgered at 0213:77-80",
+      "branch": {
+        "label": "yes",
+        "text": "Cash for this bag is items minus discounts only, with no fee added.",
+        "ref": "0105:58-61"
+      }
+    },
+    {
+      "n": 28,
+      "section": "E",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Ends the shift",
+      "call": "rpc rider_end_shift()",
+      "rule": "Closes the period and takes him offline in one transaction. Refused while a delivery he holds is unfinished. Not refused for unsettled cash: the period is what the cash is handed over against.",
+      "ref": "supabase/migrations/0188_rider_shifts.sql:253-277, decision at :36-48"
+    },
+    {
+      "n": 29,
+      "section": "E",
+      "lane": "platform",
+      "kind": "decision",
+      "title": "A delivery still open?",
+      "rule": "rider_has_active_part counts open parts he holds, and a held bag is not work he can do.",
+      "ref": "0188:263-265 · rider_has_active_part at 0314:41",
+      "branch": {
+        "label": "yes",
+        "text": "rider:active_part. He finishes or hands back first; the same refusal comes from going offline.",
+        "ref": "0188:263-265 · 0186:70-73"
+      }
+    },
+    {
+      "n": 30,
+      "section": "E",
+      "lane": "money",
+      "kind": "step",
+      "title": "The shift's own figures",
+      "call": "shift_money(shift) -> orders, collected, earned, net",
+      "rule": "The one place a period's arithmetic is written: the deliveries it finished and the money the ledger wrote inside it. The rider's card, the admin's list and the settle door all read it.",
+      "ref": "supabase/migrations/0323_shift_money_reads_one_shift.sql:24-41 · sums 0187:15-29"
+    },
+    {
+      "n": 31,
+      "section": "E",
+      "lane": "admin",
+      "kind": "step",
+      "title": "Opens the settlements list",
+      "call": "rpc admin_settlement_accounts('rider')",
+      "rule": "Riders with no vendor only: an own-rider shop carries no money for Ali. Each row offers the newest closed shift with no settlement yet, never a running one.",
+      "ref": "supabase/migrations/0324_settlement_accounts_reads_figures_once.sql:21-74, offered shift at :36-42"
+    },
+    {
+      "n": 32,
+      "section": "E",
+      "lane": "admin",
+      "kind": "step",
+      "title": "Settles that shift",
+      "call": "rpc admin_settle_shift(shift_id, method, note)",
+      "rule": "The amount is the shift's own net, computed on the server; the screen never sends a figure. Positive net is cash handed in; negative is a payout, cash or wallet. One settlement per shift, held by a unique index.",
+      "ref": "supabase/migrations/0322_a_settlement_closes_a_shift.sql:90-147, index at :58, directions at :116-132"
+    },
+    {
+      "n": 33,
+      "section": "E",
+      "lane": "platform",
+      "kind": "decision",
+      "title": "Settleable now?",
+      "rule": "A running period's figures still move, an already settled shift has its row, and a period that came to zero has nothing to settle. The balance check and the insert run under the account's advisory key, shared with hand-ins and payouts.",
+      "ref": "0322:105-114",
+      "branch": {
+        "label": "no",
+        "text": "admin_money:shift_open, shift_settled or nothing_to_settle. The audit row and the settlement are written in the same call, or neither is.",
+        "ref": "0322:111-114, 133-139"
+      }
+    },
+    {
+      "n": 34,
+      "section": "E",
+      "lane": "rider",
+      "kind": "step",
+      "title": "Reads his money",
+      "call": "rpc rider_statement(limit, before) -> rider_money_window",
+      "rule": "One balance: cash he collected is plus, his earning is minus, a settlement walks it back to zero. It is the only money figure the app may read; cash in hand is revoked from every client.",
+      "ref": "supabase/migrations/0187_rider_money_window.sql:15-114 · 0097:50-57 · docs/rider-money-model-v1.md:14-22"
+    },
+    {
+      "n": 35,
+      "section": "E",
+      "lane": "money",
+      "kind": "note",
+      "title": "Two older doors still stand",
+      "call": "admin_settle(...) and admin_payout(...)",
+      "rule": "They settle the whole balance, not a shift: a rider who owes from three periods, an adjustment, a vendor payout. The shift door was added on top of them, not instead of them.",
+      "ref": "supabase/migrations/0145_admin_money_audit.sql:14, 41 · 0322:1-50"
+    },
+    {
+      "n": 36,
+      "section": "F",
+      "lane": "platform",
+      "kind": "step",
+      "title": "Every table is guarded, every total is server-side",
+      "call": "Row Level Security + security-definer functions",
+      "rule": "Totals, fees, promos, dispatch and ledger entries are computed on the server; the app never trusts the client. Money is integer piasters, and the ledger is append-only: a correction is a new row.",
+      "ref": "AGENTS.md:107-108 · supabase/migrations/0008_ledger.sql:4-22"
+    },
+    {
+      "n": 37,
+      "section": "F",
+      "lane": "platform",
+      "kind": "step",
+      "title": "Migrations reach test, never production by themselves",
+      "call": "tools/apply_migrations_supabase.sh via GitHub Actions",
+      "rule": "A push to main applies to the test project; a nightly run re-applies and checks it. Production is a hand-run workflow only, with a drift guard and a database lock.",
+      "ref": ".github/workflows/production-migrate.yml:1-17 · db-nightly.yml:1-10 · AGENTS.md:113"
+    },
+    {
+      "n": 38,
+      "section": "F",
+      "lane": "platform",
+      "kind": "step",
+      "title": "A nightly dump leaves for Cloudflare R2",
+      "call": "db-backup workflow -> db/marketak-<date>.dump.gz, read back and sha256-checked",
+      "rule": "Supabase Free has no automatic backups and the app holds the cash ledger, so the dump is proved before the run is called green.",
+      "ref": ".github/workflows/db-backup.yml:1-16 · AGENTS.md:111"
+    },
+    {
+      "n": 39,
+      "section": "F",
+      "lane": "platform",
+      "kind": "step",
+      "title": "The photo service, on Cloudflare",
+      "call": "POST /photos on marketak-menu-photos -> R2 bucket + MENU_AI binding",
+      "rule": "The dashboard is a static site and cannot hold a key, so the worker checks the vendor's own token, keeps the photo in R2 and asks the menu worker for a draft. It publishes nothing.",
+      "ref": "workers/menu-photos/README.md:6-9 · workers/menu-photos/wrangler.toml:5-34"
+    },
+    {
+      "n": 40,
+      "section": "F",
+      "lane": "platform",
+      "kind": "step",
+      "title": "The AI menu reader",
+      "call": "service binding MENU_AI -> marketak-menu-ai, Workers AI",
+      "rule": "No public address in production: the only way in is the photo gateway's binding. A vendor's daily neuron budget is a variable, not code, because the account's free allowance is shared.",
+      "ref": "workers/menu-ai/wrangler.toml:1-12 · menu-photos/wrangler.toml:16-23"
+    },
+    {
+      "n": 41,
+      "section": "F",
+      "lane": "platform",
+      "kind": "step",
+      "title": "The item library a vendor copies from",
+      "call": "rpc library_browse(...) -> rpc library_add_to_menu(...)",
+      "rule": "95,249 products on 41 shelves, no shop and no price until a vendor adds one at his own price. Only the import writes it, on the service role.",
+      "ref": "supabase/migrations/0325_the_item_library.sql:1-10 · 0329:44 · 0331:34 · import 0327:38"
+    },
+    {
+      "n": 42,
+      "section": "F",
+      "lane": "platform",
+      "kind": "step",
+      "title": "A status change reaches the phone",
+      "call": "notifications row -> dispatch_notification -> send-push -> FCM",
+      "rule": "The row carries a status code and a string key, never a sentence; the phone renders its own language. A dead token is removed by the function.",
+      "ref": "supabase/migrations/0047_push_notifications.sql:50-111 · supabase/functions/send-push/README.md:1-12"
+    },
+    {
+      "n": 43,
+      "section": "F",
+      "lane": "platform",
+      "kind": "step",
+      "title": "Maps and dashboards",
+      "call": "marketak-map-tiles (PMTiles from R2) · marketak-dashboard on Cloudflare Pages",
+      "rule": "Map tiles are one file served by range request; the dashboards are a static export, so no server sits between a dashboard and the database.",
+      "ref": "workers/map-tiles/README.md:1-6 · .github/workflows/web-deploy.yml:1-8"
+    }
+  ]
+}
