@@ -10,7 +10,13 @@ import {
   type LibrarySectionRow,
 } from '../domain/library.ts';
 
-export type LibraryFailure = 'notAllowed' | 'failed';
+export type LibraryFailure =
+  | 'notAllowed'
+  | 'alreadyPending'
+  | 'retired'
+  | 'unknown'
+  | 'priceBad'
+  | 'failed';
 
 export class LibraryError extends Error {
   readonly code: LibraryFailure;
@@ -36,11 +42,36 @@ export interface LibraryRepository {
   /** The shelves, in the order the import put them in. */
   sections(): Promise<LibrarySection[]>;
   page(query: LibraryQuery): Promise<LibraryPage>;
+  /**
+   * Sends one product into the shop's menu as a proposal for an admin. The code
+   * and the price are the whole message: the name, the shelf and the picture
+   * come from the library row on the server (0331).
+   */
+  add(vendorId: string, code: string, pricePiasters: number): Promise<void>;
 }
 
 /** 42501 is the refusal the library functions raise for a caller who is not a vendor or an admin. */
 function failureFor(error: { code?: string }): LibraryError {
   return new LibraryError(error.code === '42501' ? 'notAllowed' : 'failed');
+}
+
+/**
+ * The add door's refusals (0331, 0328): one errcode family with the reason in
+ * the message, so the reason is what the card words. 42501 is "not your shop"
+ * and stays its own sentence; a code the library does not hold and a product we
+ * have withdrawn are two different sentences, because one is a stale screen and
+ * the other is a product we took away.
+ */
+function addFailureFor(error: { code?: string; message?: string }): LibraryError {
+  if (error.code === '42501') return new LibraryError('notAllowed');
+  const message = error.message ?? '';
+  if (message.includes('already_pending')) return new LibraryError('alreadyPending');
+  if (message.includes('product_retired')) return new LibraryError('retired');
+  if (message.includes('unknown_product')) return new LibraryError('unknown');
+  if (message.includes('price_invalid') || message.includes('code_required')) {
+    return new LibraryError('priceBad');
+  }
+  return new LibraryError('failed');
 }
 
 /**
@@ -74,6 +105,15 @@ export function createSupabaseLibraryRepository(client: SupabaseClient): Library
       if (error) throw failureFor(error);
       const products = ((data ?? []) as LibraryRow[]).map(parseLibraryRow);
       return { products, more: products.length === LIBRARY_PAGE_SIZE };
+    },
+
+    async add(vendorId, code, pricePiasters) {
+      const { error } = await client.rpc('library_add_to_menu', {
+        p_vendor_id: vendorId,
+        p_code: code,
+        p_price: pricePiasters,
+      });
+      if (error) throw addFailureFor(error);
     },
   };
 }

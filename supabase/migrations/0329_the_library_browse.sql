@@ -53,6 +53,9 @@ create or replace function library_browse(
   name jsonb,
   photo_key text,
   section_name jsonb,
+  -- the median of the shops that listed it, in piasters: a hint the price
+  -- field shows and never a price anyone is charged (plan assumption 8)
+  price_hint bigint,
   sort_key text
 )
 language plpgsql stable security invoker set search_path = public, pg_temp as $$
@@ -67,7 +70,7 @@ begin
   end if;
 
   return query
-  select p.id, p.code, p.name, p.photo_key, s.name, p.search_key
+  select p.id, p.code, p.name, p.photo_key, s.name, p.price_hint, p.search_key
     from library_products p
     join library_product_sections m on m.product_id = p.id and m.is_primary
     join library_sections s on s.id = m.section_id

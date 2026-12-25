@@ -117,7 +117,7 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
   const [renameProblem, setRenameProblem] = useState<RenameProblem | null>(null);
   const [renameBusy, setRenameBusy] = useState(false);
   const [addNotice, setAddNotice] = useState<AddNotice | null>(null);
-  const library = useItemLibrary();
+  const library = useItemLibrary(vendorId);
 
   const editing = useBoardEditing({
     vendorId,

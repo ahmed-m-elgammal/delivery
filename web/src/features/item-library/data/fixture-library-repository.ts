@@ -10,7 +10,7 @@ import {
   type LibraryProduct,
   type LibrarySection,
 } from '../domain/library.ts';
-import type { LibraryPage, LibraryQuery, LibraryRepository } from './library-repository.ts';
+import { LibraryError, type LibraryPage, type LibraryQuery, type LibraryRepository } from './library-repository.ts';
 
 const SHELVES: Array<[code: string, ar: string, en: string]> = [
   ['water_soft', 'مياه ومشروبات غازية', 'Water & soft drinks'],
@@ -122,6 +122,9 @@ function seed(): LibraryProduct[] {
       photoKey: photoKeyFor(code),
       sectionAr: section?.ar ?? '',
       sectionEn: section?.en ?? '',
+      // a demo hint in the shape the real one has: whole piasters, and a
+      // number a price field can open on
+      priceHint: Math.round((1500 + ((Number(code.slice(-3)) * 137) % 9000)) / 50) * 50,
       sortKey: foldMenuText(`${nameAr} ${nameEn}`),
     };
   }).sort((a, b) => (a.sortKey === b.sortKey ? a.code.localeCompare(b.code) : a.sortKey < b.sortKey ? -1 : 1));
@@ -129,6 +132,9 @@ function seed(): LibraryProduct[] {
 
 export function createFixtureLibraryRepository(): LibraryRepository {
   const products = seed();
+  // what this demo session has already sent for approval, so a second tap
+  // answers the same way the real door does
+  const queued = new Set<string>();
   const sections: LibrarySection[] = SHELVES.map(([, ar, en], index) => ({
     id: `sec-${index}`,
     nameAr: ar,
@@ -169,6 +175,13 @@ export function createFixtureLibraryRepository(): LibraryRepository {
             );
       const page = after.slice(0, LIBRARY_PAGE_SIZE);
       return { products: page, more: after.length > LIBRARY_PAGE_SIZE };
+    },
+
+    async add(_vendorId, code, pricePiasters) {
+      if (!products.some((product) => product.code === code)) throw new LibraryError('unknown');
+      if (pricePiasters < 0) throw new LibraryError('priceBad');
+      if (queued.has(code)) throw new LibraryError('alreadyPending');
+      queued.add(code);
     },
   };
 }

@@ -30,6 +30,7 @@ const cheese = (over: Partial<Product> = {}): Product => ({
   photoKey: 'library/0d9a5c1e-0000-4000-8000-000000000117/0d9a5c1e-1111-4000-8000-000000000117.webp',
   sectionAr: 'أجبان',
   sectionEn: 'Cheese',
+  priceHint: 32000,
   sortKey: 'جبنه رومي قديمه aged romi cheese',
   ...over,
 });
@@ -59,6 +60,15 @@ function state(over: Partial<State> = {}): State {
     loadingMore: false,
     tooShort: false,
     notAllowed: false,
+    adding: null,
+    price: '',
+    addBusy: false,
+    addProblem: null,
+    queued: [],
+    beginAdd: noop,
+    cancelAdd: noop,
+    setPrice: noop,
+    submitAdd: noop,
     openLibrary: noop,
     closeLibrary: noop,
     setQuery: noop,
@@ -132,6 +142,44 @@ test('each state has a way out: nothing found, a failure, and a refusal', () => 
   const refused = sheet({ status: 'error', notAllowed: true, products: [] }, 'ar');
   assert.match(refused, /الحساب ده مش تابع لمحل/);
   assert.equal(/المكتبة ماتحملتش/.test(refused), false, 'a refusal is not a network failure');
+});
+
+test('a card carries the add button, the price field and the queue notice', () => {
+  const button = sheet({}, 'ar');
+  assert.match(button, /ضيفه للمنيو/, 'the card offers to add it');
+  assert.match(sheet({}, 'en'), /Add to my menu/);
+
+  const adding = sheet({ adding: 'LIB-000117', price: '' }, 'ar');
+  assert.match(adding, /السعر بتاعك/, 'the price field is labelled in a shopkeeper\'s words');
+  assert.match(adding, /ابعت للموافقة/, 'and the send is there');
+  assert.match(adding, /إلغاء/, 'with a way out');
+  // the library's own hint is the placeholder, in this language's money
+  const html = markup({ adding: 'LIB-000117', price: '' });
+  assert.match(html, /حوالي/, 'the field opens on the library hint');
+  assert.match(sheet({ adding: 'LIB-000117', price: '' }, 'en'), /Your price/);
+
+  const queued = sheet({ queued: ['LIB-000117'] }, 'ar');
+  assert.match(queued, /اتبعت للموافقة/);
+  assert.match(sheet({ queued: ['LIB-000117'] }, 'en'), /Sent for approval/);
+});
+
+test('each refusal is a sentence a shopkeeper reads, in both languages', () => {
+  const cases: Array<[string, string, string]> = [
+    ['alreadyPending', 'الصنف ده مستني الموافقة خلاص', 'already waiting for approval'],
+    ['retired', 'اتشال من المكتبة', 'taken out of the library'],
+    ['unknown', 'مفيش صنف بالكود ده', 'no product with that code'],
+    ['notAllowed', 'مش تابع للمحل ده', 'not staff of this shop'],
+    ['failed', 'ماتبعتش. جرب تاني', 'did not send'],
+  ];
+  for (const [problem, arabic, english] of cases) {
+    const adding = { adding: 'LIB-000117', price: '4500', addProblem: problem as State['addProblem'] };
+    assert.match(sheet(adding, 'ar'), new RegExp(arabic));
+    assert.match(sheet(adding, 'en'), new RegExp(english));
+  }
+  // a price the box could not read is said on the field, not in a second line
+  const bad = markup({ adding: 'LIB-000117', price: 'abc', addProblem: 'priceBad' });
+  assert.match(bad, /role="alert"/);
+  assert.match(textOf(bad), /اكتب السعر أرقام/);
 });
 
 test('the way in sits beside the menu’s own add buttons, in both languages', () => {

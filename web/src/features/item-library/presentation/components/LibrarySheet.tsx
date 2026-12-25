@@ -65,7 +65,7 @@ export function LibrarySheet({ state }: { state: ItemLibraryState }) {
         ) : (
           <div className={styles.grid}>
             {state.products.map((product) => (
-              <LibraryCard key={product.id} product={product} />
+              <LibraryCard key={product.id} product={product} state={state} />
             ))}
           </div>
         )}

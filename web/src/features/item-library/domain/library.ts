@@ -39,6 +39,8 @@ export interface LibraryProduct {
   photoKey: string;
   sectionAr: string;
   sectionEn: string;
+  /** The median of the shops that listed it, in piasters. A hint, never a price. */
+  priceHint: number | null;
   /** The folded name the row was sorted by; the page cursor carries it back. */
   sortKey: string;
 }
@@ -59,6 +61,7 @@ export interface LibraryRow {
   name: NameJson | null;
   photo_key: string | null;
   section_name: NameJson | null;
+  price_hint: number | string | null;
   sort_key: string;
 }
 
@@ -88,6 +91,7 @@ export function parseLibraryRow(row: LibraryRow): LibraryProduct {
     photoKey: text(row.photo_key),
     sectionAr: text(row.section_name?.ar),
     sectionEn: text(row.section_name?.en),
+    priceHint: row.price_hint === null || row.price_hint === undefined ? null : Number(row.price_hint),
     sortKey: text(row.sort_key),
   };
 }

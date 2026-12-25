@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { parsePricePiasters } from '@/features/menu-import/domain/importRows';
 import { libraryRepository } from '../data';
-import { LibraryError } from '../data/library-repository';
+import { LibraryError, type LibraryFailure } from '../data/library-repository';
 import {
   cursorAfter,
   searchReady,
@@ -14,6 +15,13 @@ import {
 const SEARCH_PAUSE_MS = 300;
 
 export type LibraryStatus = 'loading' | 'ready' | 'error';
+
+/** What the add can come to, said on the card that carried it. */
+export type LibraryAddProblem = 'priceBad' | 'alreadyPending' | 'retired' | 'unknown' | 'notAllowed' | 'failed';
+
+function problemFor(failure: LibraryFailure): LibraryAddProblem {
+  return failure;
+}
 
 export interface ItemLibraryState {
   open: boolean;
@@ -30,12 +38,24 @@ export interface ItemLibraryState {
   tooShort: boolean;
   /** The refusal a vendor can do nothing about, said plainly instead of as an empty list. */
   notAllowed: boolean;
+  /** The product whose price field is open, by code, or null. */
+  adding: string | null;
+  price: string;
+  addBusy: boolean;
+  /** The last add's refusal, said on the card that carried it. */
+  addProblem: LibraryAddProblem | null;
+  /** The codes this session sent for approval, so their cards say so. */
+  queued: string[];
   openLibrary: () => void;
   closeLibrary: () => void;
   setQuery: (value: string) => void;
   chooseSection: (id: string | null) => void;
   loadMore: () => void;
   retry: () => void;
+  beginAdd: (code: string) => void;
+  cancelAdd: () => void;
+  setPrice: (value: string) => void;
+  submitAdd: () => void;
 }
 
 /**
@@ -45,7 +65,7 @@ export interface ItemLibraryState {
  * letters are in the box, and a shelf is a filter that answers at once: picking
  * one is a decision, typing is not.
  */
-export function useItemLibrary(): ItemLibraryState {
+export function useItemLibrary(vendorId: string | null): ItemLibraryState {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [settled, setSettled] = useState('');
@@ -56,6 +76,11 @@ export function useItemLibrary(): ItemLibraryState {
   const [more, setMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [notAllowed, setNotAllowed] = useState(false);
+  const [adding, setAdding] = useState<string | null>(null);
+  const [price, setPrice] = useState('');
+  const [addBusy, setAddBusy] = useState(false);
+  const [addProblem, setAddProblem] = useState<LibraryAddProblem | null>(null);
+  const [queued, setQueued] = useState<string[]>([]);
   // every first-page request carries a number, so a slow answer for a search
   // the vendor has already moved past cannot land on top of the current one
   const requestRef = useRef(0);
@@ -113,6 +138,9 @@ export function useItemLibrary(): ItemLibraryState {
     setProducts([]);
     setMore(false);
     setNotAllowed(false);
+    setAdding(null);
+    setPrice('');
+    setAddProblem(null);
     setStatus('loading');
     setOpen(true);
   }, []);
@@ -154,6 +182,41 @@ export function useItemLibrary(): ItemLibraryState {
     loadFirstPage();
   }, [loadFirstPage]);
 
+  const beginAdd = useCallback((code: string) => {
+    setAdding(code);
+    setPrice('');
+    setAddProblem(null);
+  }, []);
+
+  const cancelAdd = useCallback(() => {
+    setAdding(null);
+    setPrice('');
+    setAddProblem(null);
+  }, []);
+
+  const submitAdd = useCallback(() => {
+    if (adding === null || addBusy || vendorId === null) return;
+    const piasters = parsePricePiasters(price);
+    if (piasters === null) {
+      setAddProblem('priceBad');
+      return;
+    }
+    const code = adding;
+    setAddBusy(true);
+    libraryRepository
+      .add(vendorId, code, piasters)
+      .then(() => {
+        setQueued((current) => (current.includes(code) ? current : [...current, code]));
+        setAdding(null);
+        setPrice('');
+        setAddProblem(null);
+      })
+      .catch((error: unknown) => {
+        setAddProblem(error instanceof LibraryError ? problemFor(error.code) : 'failed');
+      })
+      .finally(() => setAddBusy(false));
+  }, [addBusy, adding, price, vendorId]);
+
   return {
     open,
     query,
@@ -171,5 +234,14 @@ export function useItemLibrary(): ItemLibraryState {
     chooseSection,
     loadMore,
     retry,
+    adding,
+    price,
+    addBusy,
+    addProblem,
+    queued,
+    beginAdd,
+    cancelAdd,
+    setPrice,
+    submitAdd,
   };
 }

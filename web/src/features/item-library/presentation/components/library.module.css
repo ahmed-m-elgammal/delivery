@@ -112,6 +112,41 @@
   line-height: var(--leading-snug);
 }
 
+.addForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-block-start: var(--space-2xs);
+}
+
+.addActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+/* the card has said its piece: it went for approval, and it stays said */
+.cardQueued {
+  margin: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--color-success-soft);
+  color: var(--color-text-primary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-snug);
+}
+
+/* a refusal, said where the button was */
+.cardProblem {
+  margin: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--color-error-soft);
+  color: var(--color-text-primary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-snug);
+}
+
 .moreRow {
   display: flex;
   justify-content: center;

@@ -32,6 +32,7 @@ const product = (over: Partial<LibraryProduct> = {}): LibraryProduct => ({
   photoKey: 'library/0d9a5c1e-0000-4000-8000-000000000117/0d9a5c1e-1111-4000-8000-000000000117.webp',
   sectionAr: 'أجبان',
   sectionEn: 'Cheese',
+  priceHint: 32000,
   sortKey: 'جبنه رومي قديمه aged romi cheese',
   ...over,
 });
@@ -113,6 +114,40 @@ test('a library picture is read from the gateway’s library route, or not at al
   assert.equal(libraryPhotoUrl(key, ''), null);
 });
 
+test('the add sends the code and the price, and a second tap is already pending', async () => {
+  const demo = createFixtureLibraryRepository();
+  await demo.add('vendor-1', 'LIB-000117', 4500);
+  await assert.rejects(() => demo.add('vendor-1', 'LIB-000117', 5000), (error: unknown) => {
+    return error instanceof Error && (error as { code?: string }).code === 'alreadyPending';
+  });
+  await assert.rejects(() => demo.add('vendor-1', 'LIB-999999', 4500), (error: unknown) => {
+    return error instanceof Error && (error as { code?: string }).code === 'unknown';
+  });
+});
+
+test('a product carries the library price hint, and it is a hint', () => {
+  const parsed = parseLibraryRow({
+    id: 'p1',
+    code: 'LIB-000117',
+    name: { ar: 'جبنة رومي قديمة', en: 'Aged romi cheese' },
+    photo_key: null,
+    section_name: { ar: 'أجبان', en: 'Cheese' },
+    price_hint: '32000',
+    sort_key: 'جبنه رومي قديمه aged romi cheese',
+  });
+  assert.equal(parsed.priceHint, 32000);
+  const none = parseLibraryRow({
+    id: 'p2',
+    code: 'LIB-000141',
+    name: { ar: 'ملح طعام ١ كجم' },
+    photo_key: null,
+    section_name: { ar: 'بهارات وتوابل', en: 'Spices & seasoning' },
+    price_hint: null,
+    sort_key: 'ملح طعام ١ كجم',
+  });
+  assert.equal(none.priceHint, null);
+});
+
 test('a row with no English name keeps its Arabic one and claims nothing else', () => {
   const parsed = parseLibraryRow({
     id: 'p1',
@@ -120,6 +155,7 @@ test('a row with no English name keeps its Arabic one and claims nothing else', 
     name: { ar: 'ملح طعام ١ كجم' },
     photo_key: null,
     section_name: { ar: 'بهارات وتوابل', en: 'Spices & seasoning' },
+    price_hint: null,
     sort_key: 'ملح طعام ١ كجم',
   });
   assert.equal(parsed.nameAr, 'ملح طعام ١ كجم');
