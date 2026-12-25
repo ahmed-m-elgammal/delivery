@@ -9,6 +9,7 @@ class AppCard extends StatelessWidget {
     this.padding,
     this.color,
     this.elevation,
+    this.border,
     this.clipBehavior = Clip.none,
     super.key,
   });
@@ -25,6 +26,11 @@ class AppCard extends StatelessWidget {
   /// black borders, tonal filled cards).
   final double? elevation;
 
+  /// Edge colour of a card that needs to read on a background as light as it
+  /// is. Null keeps the theme's card shape untouched; the radius still comes
+  /// from the theme, so a bordered card and a plain one are the same card.
+  final Color? border;
+
   /// Defaults to Clip.none (perf audit 5); pass Clip.antiAlias where a
   /// child actually bleeds past the rounded corners.
   final Clip clipBehavior;
@@ -35,10 +41,12 @@ class AppCard extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(AppSpacing.md),
       child: child,
     );
+    final edge = border;
     return Card(
       clipBehavior: clipBehavior,
       color: color,
       elevation: elevation,
+      shape: edge == null ? null : _shape(context, edge),
       child: onTap == null
           ? content
           : InkWell(
@@ -49,6 +57,18 @@ class AppCard extends StatelessWidget {
               // already carries the name and the tap
               child: Semantics(button: true, child: content),
             ),
+    );
+  }
+
+  /// The theme's own card corners with a hairline edge, so a bordered card is
+  /// the same card the rest of the screen draws, only outlined.
+  ShapeBorder _shape(BuildContext context, Color border) {
+    final shape = Theme.of(context).cardTheme.shape;
+    final side = BorderSide(color: border, width: AppSize.hairline);
+    if (shape is RoundedRectangleBorder) return shape.copyWith(side: side);
+    return RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      side: side,
     );
   }
 }

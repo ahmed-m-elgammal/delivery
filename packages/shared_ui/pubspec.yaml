@@ -16,6 +16,7 @@ dependencies:
 flutter:
   assets:
     - assets/categories/
+    - assets/kinds/
     - assets/brand/
     - assets/lottie/
 

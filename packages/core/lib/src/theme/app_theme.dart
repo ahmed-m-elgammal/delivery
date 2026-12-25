@@ -73,6 +73,25 @@ abstract final class AppColors {
   static const Color warningSoft = Color(0xFFFEF3C7);
   static const Color onWarningSoft = Color(0xFF78350F);
 
+  /// The pastel disc behind each vendor kind's badge. These four are the
+  /// discs the badge art itself paints, kept here so a badge that fails to
+  /// load still draws the right disc instead of a hole (the art is Ali's and
+  /// is never recoloured; these only stand in for it).
+  static const Color kindDiscRestaurant = Color(0xFFF9D3DB);
+  static const Color kindDiscMarket = Color(0xFFD9EFD3);
+  static const Color kindDiscPharmacy = Color(0xFFE3DBF6);
+  static const Color kindDiscHomeFood = Color(0xFFFAE0C6);
+
+  /// The disc for a vendor kind's code, or the neutral tint for a kind this
+  /// build has no disc for yet.
+  static Color kindDisc(String code) => switch (code) {
+    'restaurant' => kindDiscRestaurant,
+    'market' => kindDiscMarket,
+    'pharmacy' => kindDiscPharmacy,
+    'home_food_made' => kindDiscHomeFood,
+    _ => neutralTint,
+  };
+
   /// Material 3 error, kept distinct from brand crimson.
   static const Color error = Color(0xFFB3261E);
   static const Color onError = Color(0xFFFFFFFF);
@@ -203,6 +222,15 @@ abstract final class AppSize {
 
   /// Home: logical side of a category photo (168 physical px at 3x).
   static const double categoryPhoto = 56;
+
+  /// Home: logical side of a vendor kind's badge box. The badge art is a
+  /// square PNG whose disc is 233 of its 270 px, so a box this size paints a
+  /// [vendorKindDisc] disc and leaves the object its natural spill past it.
+  static const double vendorKindBadge = 51;
+
+  /// Home: the disc inside a vendor kind's badge, and what a failed badge
+  /// draws.
+  static const double vendorKindDisc = 44;
 
   /// Vendor page: cover photo height.
   static const double vendorCover = 200;
