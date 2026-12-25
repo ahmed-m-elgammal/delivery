@@ -33,6 +33,10 @@ Vendor _vendor(
   offerEndsAt: offerEndsAt,
 );
 
+/// A fixed instant: the page's sections are asked as of a moment, so the test
+/// never races the wall clock.
+final _now = DateTime.utc(2026, 12, 26, 12);
+
 HomeData _home(List<Vendor> vendors) => HomeData(
   addressEn: '',
   addressAr: '',
@@ -49,7 +53,7 @@ void main() {
       _vendor('a', recentOrders: 5),
       _vendor('b', recentOrders: 3),
       _vendor('c'),
-    ]).sections;
+    ]).sectionsAt(_now);
 
     expect(sections.popular.map((v) => v.id), ['a', 'b']);
     // c was the only shop left, so Open now is the shop nobody has ordered
@@ -64,7 +68,7 @@ void main() {
       _vendor('a', recentOrders: 5, offerEn: '20% off', offerAr: 'خصم 20%', offerEndsAt: end),
       _vendor('b', recentOrders: 3),
       _vendor('c'),
-    ]).sections;
+    ]).sectionsAt(_now);
 
     expect(sections.deals.map((v) => v.id), ['a']);
     expect(sections.popular.map((v) => v.id), ['b']);
@@ -76,7 +80,7 @@ void main() {
     final sections = _home([
       _vendor('a', recentOrders: 5),
       _vendor('b', recentOrders: 3),
-    ]).sections;
+    ]).sectionsAt(_now);
 
     expect(sections.deals, isEmpty);
     expect(sections.popular.map((v) => v.id), ['a', 'b']);
@@ -86,7 +90,7 @@ void main() {
     final sections = _home([
       _vendor('a', offerEn: '20% off', offerEndsAt: DateTime.utc(2026, 12, 30)),
       _vendor('b', offerEn: '10% off', offerAr: 'خصم 10%'),
-    ]).sections;
+    ]).sectionsAt(_now);
 
     expect(sections.deals, isEmpty);
     expect(sections.popular, isEmpty);
@@ -97,11 +101,35 @@ void main() {
     final sections = _home([
       _vendor('a', recentOrders: 5),
       _vendor('quiet', status: VendorStatus.closed),
-    ]).sections;
+    ]).sectionsAt(_now);
 
     expect(sections.popular.map((v) => v.id), ['a']);
     expect(sections.openNow.map((v) => v.id), ['a']);
     expect(sections.closedNow.map((v) => v.id), ['quiet']);
+  });
+
+  test('an offer that has ended since the read is not drawn', () {
+    // the page can sit open past an offer's end; the rail drops the card on the
+    // next build instead of showing a claim that is no longer true
+    final sections = _home([
+      _vendor(
+        'ended',
+        offerEn: '20% off',
+        offerAr: 'خصم 20%',
+        offerEndsAt: DateTime.utc(2026, 12, 26, 11),
+      ),
+      _vendor(
+        'live',
+        offerEn: '10% off',
+        offerAr: 'خصم 10%',
+        offerEndsAt: DateTime.utc(2026, 12, 26, 13),
+      ),
+    ]).sectionsAt(_now);
+
+    expect(sections.deals.map((v) => v.id), ['live']);
+    // and the shop whose offer ended is still a shop, so it lands in the list
+    // below rather than vanishing with its claim
+    expect(sections.openNow.map((v) => v.id), ['ended']);
   });
 
   test('every shop on the page appears exactly once', () {
@@ -112,7 +140,7 @@ void main() {
       _vendor('c', recentOrders: 1),
       _vendor('d'),
       _vendor('e', status: VendorStatus.closed),
-    ]).sections;
+    ]).sectionsAt(_now);
 
     final ids = sections.all.map((v) => v.id).toList();
     expect(ids.toSet(), {'a', 'b', 'c', 'd', 'e'});

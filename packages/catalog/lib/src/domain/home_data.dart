@@ -111,14 +111,27 @@ class HomeData {
   /// Deals first, because the rail sits above the sections. The lists are the
   /// same ones the page always drew ([popularVendors], [openNowVendors],
   /// [closedNowVendors]); this only decides who has already been shown.
-  HomeSections get sections {
+  HomeSections get sections => sectionsAt(DateTime.now());
+
+  /// [sections] as of [at].
+  ///
+  /// The clock is a parameter because the page can sit on a phone for a long
+  /// time: a rail drawn from a read taken before an offer ended would keep
+  /// showing a claim that is no longer true, and this drops it on the next
+  /// build. A test pins the instant instead of racing the wall clock.
+  HomeSections sectionsAt(DateTime at) {
     final shown = <String>{};
     List<Vendor> fresh(List<Vendor> candidates) => [
       for (final vendor in candidates)
         if (shown.add(vendor.id)) vendor,
     ];
     return HomeSections(
-      deals: fresh([for (final vendor in vendors) if (vendor.hasOffer) vendor]),
+      deals: fresh([
+        for (final vendor in vendors)
+          // the read already dropped anything that had ended when it ran; this
+          // is the same rule for a page that has been open since
+          if (vendor.hasOffer && vendor.offerEndsAt!.isAfter(at)) vendor,
+      ]),
       popular: fresh(popularVendors),
       openNow: fresh(openNowVendors),
       closedNow: fresh(closedNowVendors),
