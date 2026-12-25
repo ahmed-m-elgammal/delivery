@@ -26,3 +26,22 @@ select v.slug,
        (select count(*) from items i where i.vendor_id = v.id and i.deleted_at is null and i.created_at > now() - interval '2 days') as added_2d
 from vendors v
 order by v.status, v.slug;
+
+\echo '== devices: who has a phone registered for pushes'
+select u.id,
+       u.phone,
+       u.email,
+       count(dt.id) as tokens,
+       max(dt.last_seen_at) as last_seen,
+       string_agg(dt.platform, ',' order by dt.platform) as platforms
+from users u
+left join device_tokens dt on dt.user_id = u.id
+group by u.id, u.phone, u.email
+order by count(dt.id) desc, max(dt.last_seen_at) desc nulls last
+limit 25;
+
+\echo '== recent notifications and whether they were delivered'
+select n.id, n.user_id, n.kind, n.status, n.created_at, n.sent_at
+from notifications n
+order by n.created_at desc
+limit 10;
