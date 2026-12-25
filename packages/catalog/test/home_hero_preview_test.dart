@@ -1,7 +1,6 @@
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:catalog/src/presentation/widgets/vendor_kind_cards.dart';
-import 'package:core/core.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:orders/orders.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,7 +68,6 @@ void main() {
     });
     await tester.pump();
     final strip = find.byType(VendorKindCards);
-    final bounds = tester.getRect(strip);
     final first = find
         .descendant(of: strip, matching: find.byType(VendorKindBadge))
         .first;

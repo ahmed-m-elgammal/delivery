@@ -60,7 +60,7 @@ void main() {
     ]);
     expect(
       kinds([vendor('d', typeCode: 'store')]).single.codes,
-      ['supermarket', 'store'],
+      ['market', 'supermarket', 'store'],
     );
     // a kind the table does not carry is never invented
     expect(kinds([vendor('e', typeCode: 'pharmacy')]), isEmpty);
