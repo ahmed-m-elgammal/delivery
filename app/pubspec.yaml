@@ -59,7 +59,6 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - assets/lottie/
     # The splash rider: one picture, no words in it, drawn on the cream
     # ground at 1080x2340 (docs/design/splash.md). Both languages read the
     # same art; the copy over it is live text.
