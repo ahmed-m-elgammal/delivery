@@ -152,7 +152,10 @@ const sharedProducts = shared.reduce((sum, [, n]) => sum + n, 0)
 // The one product this was opened for, said by name rather than left in a list.
 // Its own row decides which of the four things is true: it may not be in the read
 // at all, it may hold no key, its key may have an object behind it, or not.
-const KNOWN = '5798b789-b47e-4f15-848b-9b2516e4f782'
+// The folder as the library actually stores it. It was carried as
+// ...9b2516e4f782 for a while - one character out - and every report that said
+// "not in this read" was the wrong id being looked for, not a missing picture.
+const KNOWN = '5798b789-b47e-4f15-848b-9b2516e4b782'
 // The id is the product's own id when the row carries it; the folder is the id
 // the import wrote the photo under, which one source photo can share across
 // several product codes. The id wins when there is one, because that is the
