@@ -21,7 +21,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String activeOrderMeta(String vendors, String items, String payment) {
-    return '$vendors · $items · $payment';
+    return '$vendors · $items  $payment';
   }
 
   @override

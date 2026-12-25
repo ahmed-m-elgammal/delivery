@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
@@ -61,6 +62,24 @@ void main() {
       expect(meta, contains('الدفع\u00A0عند\u00A0الاستلام'));
       // and the separator never ends the line: it is glued to what follows
       expect(meta, isNot(contains('· ')));
+
+      // no separator may begin a line either: a wrapped line that starts with
+      // the bullet reads as a stray dot, which is the defect this branch is
+      // fixing, only moved from the end of one line to the start of the next
+      final paragraph = tester.renderObject<RenderParagraph>(metaFinder);
+      final painter = TextPainter(
+        text: TextSpan(text: meta, style: paragraph.text.style),
+        textDirection: TextDirection.rtl,
+      )..layout(maxWidth: paragraph.size.width);
+      final lines = painter.computeLineMetrics();
+      expect(lines.length, greaterThan(0));
+      for (final line in lines) {
+        final first = painter.getPositionForOffset(Offset(0, line.baseline));
+        final end = (first.offset + 1).clamp(0, meta.length);
+        final char = meta.substring(first.offset, end);
+        expect(char, isNot('·'), reason: 'a line starts with the separator: $meta');
+      }
+      painter.dispose();
 
       // the render Ali reads: the whole card at this width, in Arabic
       await expectLater(

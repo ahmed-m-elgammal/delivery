@@ -9,7 +9,7 @@
     }
   },
   "activeOrderTitle": "طلب #{orderId} · {status}",
-  "activeOrderMeta": "{vendors} · {items} · {payment}",
+  "activeOrderMeta": "{vendors} · {items}  {payment}",
   "track": "تتبع",
   "lastOrderTitle": "طلبك الأخير",
   "lastOrderMeta": "{vendor} · {items} · {total} {currency}",
