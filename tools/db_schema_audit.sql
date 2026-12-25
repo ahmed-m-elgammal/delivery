@@ -205,5 +205,72 @@ select case when to_regclass('auth.users') is null then null
             else 'select count(*) as auth_users from auth.users' end as q
 \gexec
 
+
+\echo
+\echo '== shared photo keys: same product in another size, or different products'
+-- One source photo is written onto every product code that shared it. This asks,
+-- per shared key, whether the products on it have the same base name once the
+-- size and the weight are taken out. Same base = the same product in another
+-- pack; different base = genuinely different products showing one picture, which
+-- is a catalogue question for the owner and not something to fix here.
+with stripped as (
+  select p.photo_key,
+         p.code,
+         btrim(
+           regexp_replace(
+             regexp_replace(
+               lower(coalesce(p.name ->> 'ar', '') || ' ' || coalesce(p.name ->> 'en', '')),
+               '(كجم|كيلو|كيلوجرام|جرام|جم|مل|لتر|ملي|جرامات|كيس|اكياس|أكياس|علبة|علبه|عبوة|قطعة|حبة|حبه|باكيت|كيس|كيلو|kgs|kg|grams|gram|gr|ml|ltr|liters|liter|pcs|pack|pc)', ' ', 'g'),
+             '[0-9]+([.,][0-9]+)?|[[:punct:]]|[×*+]', ' ', 'g'),
+           ' ', 'g') as base
+    from library_products p
+   where p.photo_key is not null
+), per_key as (
+  select photo_key,
+         count(*) as products,
+         count(distinct base) as bases
+    from stripped
+   group by photo_key
+  having count(*) > 1
+)
+select count(*) as shared_keys,
+       count(*) filter (where bases = 1) as same_base_keys,
+       count(*) filter (where bases > 1) as different_base_keys,
+       sum(products) as products_on_shared_keys,
+       sum(products) filter (where bases = 1) as products_same_base,
+       sum(products) filter (where bases > 1) as products_different_base
+  from per_key;
+
+\echo
+\echo '== a sample of shared keys whose products do not share a base name'
+with stripped as (
+  select p.photo_key,
+         p.code,
+         p.name,
+         btrim(
+           regexp_replace(
+             regexp_replace(
+               lower(coalesce(p.name ->> 'ar', '') || ' ' || coalesce(p.name ->> 'en', '')),
+               '(كجم|كيلو|كيلوجرام|جرام|جم|مل|لتر|ملي|جرامات|كيس|اكياس|أكياس|علبة|علبه|عبوة|قطعة|حبة|حبه|باكيت|كيس|كيلو|kgs|kg|grams|gram|gr|ml|ltr|liters|liter|pcs|pack|pc)', ' ', 'g'),
+             '[0-9]+([.,][0-9]+)?|[[:punct:]]|[×*+]', ' ', 'g'),
+           ' ', 'g') as base
+    from library_products p
+   where p.photo_key is not null
+), per_key as (
+  select photo_key, count(*) as products, count(distinct base) as bases
+    from stripped
+   group by photo_key
+  having count(*) > 1
+)
+select s.photo_key,
+       string_agg(distinct s.code, ', ') as codes,
+       string_agg(distinct coalesce(s.name ->> 'ar', s.name ->> 'en'), ' | ') as names
+  from stripped s
+  join per_key k on k.photo_key = s.photo_key
+ where k.bases > 1
+ group by s.photo_key
+ order by s.photo_key
+ limit 15;
+
 \echo
 \echo '== audit complete'
