@@ -160,6 +160,7 @@ class HomeViewModel extends ChangeNotifier {
       _failed = false;
       _staleAt = null;
       await _loadAddress();
+      _emit();
       await _keep(home, readAt);
     } catch (error) {
       _failed = true;
@@ -167,8 +168,8 @@ class HomeViewModel extends ChangeNotifier {
       // a customer with no signal still gets the shops they saw this morning,
       // with their age on screen, instead of a wall that says nothing
       await _fallBackToCache();
+      _emit();
     }
-    _emit();
   }
 
   /// Keeps this read for the next time the signal is gone. A phone that cannot
@@ -213,8 +214,8 @@ class HomeViewModel extends ChangeNotifier {
       _offline = false;
       _staleAt = null;
       await _loadAddress();
-      await _keep(home, readAt);
       _emit();
+      await _keep(home, readAt);
       return true;
     } catch (error) {
       if (_all == null) {

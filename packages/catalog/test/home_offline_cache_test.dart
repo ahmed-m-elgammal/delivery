@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:catalog/src/presentation/home_body.dart';
@@ -41,6 +43,23 @@ class _Addressless extends CatalogRepository {
   @override
   Future<VendorPageData> fetchVendor(String vendorId) =>
       throw const OfflineFailure();
+}
+
+class _PendingHomeCache implements HomeCache {
+  final writeStarted = Completer<void>();
+  final finishWrite = Completer<void>();
+
+  @override
+  Future<CachedHome?> read() async => null;
+
+  @override
+  Future<void> write(HomeData data, DateTime at, {String? addressLine}) {
+    if (!writeStarted.isCompleted) writeStarted.complete();
+    return finishWrite.future;
+  }
+
+  @override
+  Future<void> clear() async {}
 }
 
 /// The failure the app's own offline check recognises.
@@ -115,6 +134,22 @@ void main() {
       expect(offline.addressLine, 'El Salam St, Al Arish');
     },
   );
+
+  test('live home notifies before a local cache write finishes', () async {
+    final cache = _PendingHomeCache();
+    final vm = HomeViewModel(repository: const _Addressless(), cache: cache);
+    var notified = false;
+    vm.addListener(() => notified = true);
+
+    final loading = vm.load();
+    await cache.writeStarted.future;
+    expect(vm.data, isNotNull);
+    expect(notified, isTrue);
+
+    cache.finishWrite.complete();
+    await loading;
+    vm.dispose();
+  });
 
   test('clear removes the saved home and its address line', () async {
     const cache = PrefsHomeCache();
