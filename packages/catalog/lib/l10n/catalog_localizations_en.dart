@@ -43,6 +43,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get navOrders => 'Orders';
 
   @override
+  String get navOrdersLive => 'An order is on its way';
+
+  @override
   String get navProfile => 'Profile';
 
   @override

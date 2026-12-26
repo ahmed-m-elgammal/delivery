@@ -43,6 +43,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get navOrders => 'الطلبات';
 
   @override
+  String get navOrdersLive => 'في طلب في الطريق';
+
+  @override
   String get navProfile => 'حسابي';
 
   @override

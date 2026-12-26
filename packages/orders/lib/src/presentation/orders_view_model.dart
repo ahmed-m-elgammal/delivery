@@ -59,6 +59,11 @@ class OrdersViewModel extends ChangeNotifier {
   /// Active filter chip.
   OrdersFilter get filter => _filter;
 
+  /// Whether an order is live right now, whatever the tab's filter says: the
+  /// Orders tab's dot reads this, so a customer who left the tab on Delivered
+  /// still sees that a bag is moving.
+  bool get hasActiveOrder => _data?.activeOrder != null;
+
   /// The in-flight order, shown unless the Delivered filter is active.
   ActiveOrderSummary? get activeOrder {
     if (_filter == OrdersFilter.delivered) return null;

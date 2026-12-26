@@ -85,6 +85,7 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   int _selectedTab = 0;
+
   bool _failed = false;
   bool _offline = false;
   bool _disposed = false;

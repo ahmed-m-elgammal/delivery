@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'widgets/tab_icon_with_dot.dart';
 import 'package:orders/orders.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -159,10 +161,21 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Dispose only a self-created view model, never an injected one.
   late final bool _ownsVm = widget.viewModel == null;
 
+  /// The Orders tab's view model, held here rather than only inside the tab:
+  /// the tab's dot has to be readable before the tab is ever opened, and the
+  /// tab body takes this same instance so both read one copy of the orders.
+  /// Null for a guest, who has no orders to read.
+  late final OrdersViewModel? _ordersVm =
+      widget.ordersRepository == null || widget.isGuest
+      ? null
+      : OrdersViewModel(repository: widget.ordersRepository!);
+
   @override
   void initState() {
     super.initState();
     _vm.load();
+    // the dot needs the orders read even if the tab is never opened
+    _ordersVm?.load();
     final offers = widget.offerPopup;
     if (offers != null) {
       WidgetsBinding.instance.addPostFrameCallback(
@@ -178,6 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     if (_ownsVm) _vm.dispose();
+    _ordersVm?.dispose();
     super.dispose();
   }
 
@@ -193,9 +207,12 @@ class _HomeScreenState extends State<HomeScreen> {
       height: AppIconSize.headerAction,
       color: color,
     );
+    // (icon, selected icon, label, whether this tab carries the live-order
+    // dot). The flag is on the record rather than a label comparison, so a
+    // second destination that happens to use the same word cannot inherit it.
     final tabs = [
-      (Icons.receipt_long_outlined, Icons.receipt_long, l10n.navOrders),
-      (Icons.person_outline, Icons.person, l10n.navProfile),
+      (Icons.receipt_long_outlined, Icons.receipt_long, l10n.navOrders, true),
+      (Icons.person_outline, Icons.person, l10n.navProfile, false),
     ];
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -227,6 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               OrdersBody(
                 repository: widget.ordersRepository,
+                viewModel: _ordersVm,
                 isGuest: widget.isGuest,
                 onSignIn: widget.onSignIn,
                 onBrowse: () => _vm.selectTab(0),
@@ -267,7 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       bottomNavigationBar: ListenableBuilder(
-        listenable: _vm,
+        listenable: Listenable.merge([_vm, ?_ordersVm]),
         // Ali 84153689: the labels sat in Material's quiet grey. Stated here
         // rather than in the app theme, because the rider shell's own bar is
         // reviewed on its own frames: the selected tab reads as the brand and
@@ -296,9 +314,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 selectedIcon: brandMark(AppColors.onPrimary),
                 label: l10n.navHome,
               ),
-              for (final (icon, selectedIcon, label) in tabs)
+              for (final (icon, selectedIcon, label, carriesDot) in tabs)
                 NavigationDestination(
-                  icon: Icon(icon),
+                  // idea 9: the Orders tab says a bag is moving without being
+                  // opened, read from the orders module's own live order (the
+                  // home read carries none in production). Only the unselected
+                  // tab is marked: on the selected tab the dot sits on the pill
+                  // at about 1.2:1 against it and reads as a smudge, and the
+                  // list in front of the customer already says the same thing.
+                  icon: TabIconWithDot(
+                    icon: icon,
+                    live: carriesDot && (_ordersVm?.hasActiveOrder ?? false),
+                    l10n: l10n,
+                  ),
                   selectedIcon: Icon(selectedIcon),
                   label: label,
                 ),
