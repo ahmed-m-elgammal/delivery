@@ -161,6 +161,20 @@
   overflow: hidden;
 }
 
+/* Opened by a tap: the same run, all of it. The height is only given up when
+   the customer asks for it, which is the trade the clamp makes. */
+.lineNote[data-expanded='true'] {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+  cursor: pointer;
+}
+
+.lineNote[data-expanded='false'] {
+  cursor: pointer;
+}
+
 /* the customer's note for the whole order: a block, because the kitchen reads
    it before it cooks and it must not look like another dish */
 .note {

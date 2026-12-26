@@ -2,6 +2,7 @@
 
 import { Avatar } from '@/components/ui/Avatar';
 import { BidiText } from '@/components/ui/BidiText';
+import { ClampedText } from '@/components/ui/ClampedText';
 import { Button } from '@/components/ui/Button';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Pill } from '@/components/ui/Pill';
@@ -218,13 +219,9 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
                   note: item.note,
                 });
                 return (
-                  <BidiText
-                    key={`${item.nameEn}-${index}`}
-                    className={styles.itemNote}
-                    title={lineText}
-                  >
+                  <ClampedText key={`${item.nameEn}-${index}`} className={styles.itemNote}>
                     {lineText}
-                  </BidiText>
+                  </ClampedText>
                 );
               })}
             </span>

@@ -31,13 +31,10 @@ test('the vendor board card isolates the address, the customer and the dish name
   assert.match(card, /<BidiText>\{locale === 'ar' \? order\.areaAr : order\.areaEn\}<\/BidiText>/);
   assert.match(card, /<BidiText>\{order\.customer\.name\}<\/BidiText>/);
   assert.match(card, /<BidiText>\{line\.text\}<\/BidiText>/);
-  // the customer's notes are free text too, on the line and on the order (0233)
-  // the line note is clamped in the stylesheet, so it carries its whole
-  // sentence in the title as well (the words survive the clamp)
-  assert.match(
-    card,
-    /<BidiText className=\{styles\.lineNote\} title=\{line\.note\}>\s*\{line\.note\}\s*<\/BidiText>/,
-  );
+  // the customer's notes are free text too, on the line and on the order (0233);
+  // the line note is clamped and tap-to-open, and ClampedText draws it through
+  // BidiText, which the next test pins
+  assert.match(card, /<ClampedText className=\{styles\.lineNote\}>\{line\.note\}<\/ClampedText>/);
   assert.match(card, /<BidiText>\{note\}<\/BidiText>/);
   // and it is rendered once, inside that run, not a second time bare
   assert.equal(card.match(/\{locale === 'ar' \? order\.areaAr : order\.areaEn\}/g)?.length, 1);
@@ -52,10 +49,17 @@ test('the admin order card isolates the address, the names, the reason and the i
   assert.match(card, /<BidiText>\{vendorLabel\(row, locale\)\}<\/BidiText>/);
   // the customer's note and each line's note (0233)
   assert.match(card, /<BidiText>\{note\}<\/BidiText>/);
-  assert.match(
-    card,
-    /<BidiText\s+key=\{`\$\{item\.nameEn\}-\$\{index\}`\}\s+className=\{styles\.itemNote\}\s+title=\{lineText\}\s*>\s*\{lineText\}\s*<\/BidiText>/,
-  );
+  assert.match(card, /<ClampedText key=\{`\$\{item\.nameEn\}-\$\{index\}`\} className=\{styles\.itemNote\}>/);
+});
+
+test('the clamped note is still a BidiText run, so it is isolated like the rest', () => {
+  const component = read('components/ui/ClampedText.tsx');
+  // the clamp is a stylesheet; the text itself still goes through BidiText, so a
+  // tap-to-open note cannot lose its isolation on the way
+  assert.match(component, /from '\.\/BidiText'/);
+  assert.match(component, /<BidiText/);
+  assert.match(component, /\{children\}/);
+  assert.doesNotMatch(component, /<span/);
 });
 
 test('the other screens that show a person or a free note isolate them too', () => {

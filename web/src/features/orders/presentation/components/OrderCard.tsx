@@ -1,6 +1,7 @@
 'use client';
 
 import { BidiText } from '@/components/ui/BidiText';
+import { ClampedText } from '@/components/ui/ClampedText';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -133,10 +134,10 @@ export function OrderCard({
                 cannot reorder against the quantity beside it */}
             <BidiText>{line.text}</BidiText>
             {line.note ? (
-              // what the customer asked for on this line: free text, its own run
-              <BidiText className={styles.lineNote} title={line.note}>
-                {line.note}
-              </BidiText>
+              // what the customer asked for on this line: free text, its own
+              // run, clamped to two lines and opened by a tap so a phone can
+              // still read the end of it
+              <ClampedText className={styles.lineNote}>{line.note}</ClampedText>
             ) : null}
           </span>
         ))}
