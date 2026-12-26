@@ -82,7 +82,9 @@ jobs:
           set -euo pipefail
           git status --porcelain | awk '{print $2}' > /tmp/changed.txt
           grep -E '/test/goldens/.*\.png$' /tmp/changed.txt > /tmp/goldens.txt || true
-          grep -vE '/test/goldens/.*\.png$' /tmp/changed.txt > /tmp/other.txt || true
+          grep -E '/lib/l10n/.*_localizations(_[a-z]{2})?\.dart$' /tmp/changed.txt > /tmp/l10n.txt || true
+          grep -vE '/test/goldens/.*\.png$' /tmp/changed.txt \
+            | grep -vE '/lib/l10n/.*_localizations(_[a-z]{2})?\.dart$' > /tmp/other.txt || true
           if [ -s /tmp/other.txt ]; then
             echo '::error::the update changed files that are neither a golden under test/goldens nor a generated localization under lib/l10n:'
             cat /tmp/other.txt
