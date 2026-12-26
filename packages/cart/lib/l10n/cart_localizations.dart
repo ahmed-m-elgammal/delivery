@@ -284,6 +284,15 @@ abstract class CartLocalizations {
   /// A home kitchen's order is her food alone (0344).
   String get orderErrorOneHomeKitchen;
 
+  /// When the order should arrive: now, or a chosen slot (0345).
+  String get scheduleTitle;
+
+  /// The unscheduled choice.
+  String get scheduleNow;
+
+  /// Opens the slot list.
+  String get schedulePick;
+
   /// Checkout refusal place_order:mixed_delivery_modes: vendor fleet and Marketak fleet cannot share one order.
   ///
   /// In en, this message translates to:

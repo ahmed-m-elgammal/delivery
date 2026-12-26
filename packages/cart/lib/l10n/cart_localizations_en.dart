@@ -130,7 +130,18 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get orderErrorOneHomeKitchen =>
       "A home kitchen's order is her food alone. Take the other shop out of the cart, or order from it on its own.";
+
   @override
+  String get scheduleTitle =>
+      'When?';
+
+  @override
+  String get scheduleNow =>
+      'As soon as possible';
+
+  @override
+  String get schedulePick =>
+      'Choose a time';  @override
   String get orderErrorMixedDeliveryModes =>
       'Your cart mixes vendors that deliver differently. Order from one vendor at a time.';
 

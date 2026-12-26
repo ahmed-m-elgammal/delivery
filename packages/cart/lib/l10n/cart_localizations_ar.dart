@@ -132,7 +132,18 @@ class CartLocalizationsAr extends CartLocalizations {
   @override
   String get orderErrorOneHomeKitchen =>
       'طلب الأكل البيتي بيكون لوحده. شيل المحل التاني من السلة، أو اطلب منه لوحده.';
+
   @override
+  String get scheduleTitle =>
+      'متى؟';
+
+  @override
+  String get scheduleNow =>
+      'في أقرب وقت';
+
+  @override
+  String get schedulePick =>
+      'اختار وقت';  @override
   String get orderErrorMixedDeliveryModes =>
       'السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.';
 

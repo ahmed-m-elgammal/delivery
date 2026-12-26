@@ -136,6 +136,18 @@
     "description": "Checkout refusal place_order:blocked: the customer account is blocked."
   },
   "orderErrorTooManyVendors": "Your cart has more vendors than one order can take. Order from one vendor at a time.",
+  "scheduleTitle": "When?",
+  "@scheduleTitle": {
+    "description": "Label of the scheduled-order time row in the cart (0345)."
+  },
+  "scheduleNow": "As soon as possible",
+  "@scheduleNow": {
+    "description": "The default, unscheduled choice in the time row (0345)."
+  },
+  "schedulePick": "Choose a time",
+  "@schedulePick": {
+    "description": "Opens the list of half-hour slots (0345)."
+  },
   "orderErrorOneHomeKitchen": "A home kitchen's order is her food alone. Take the other shop out of the cart, or order from it on its own.",
   "@orderErrorOneHomeKitchen": {
     "description": "Shown when a cart holds a home kitchen and another shop, or another shop and a home kitchen (0344)."

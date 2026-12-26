@@ -19,6 +19,7 @@ import 'widgets/checkout_bar.dart';
 import 'widgets/checkout_help_row.dart';
 import 'widgets/deliver_to_card.dart';
 import 'widgets/fulfilment_choice.dart';
+import 'widgets/schedule_choice.dart';
 import 'widgets/order_summary_card.dart';
 import 'widgets/order_summary_sheet.dart';
 import 'widgets/payment_method_section.dart';
@@ -251,6 +252,12 @@ class _CartScreenState extends State<CartScreen> {
                       ? l10n.pickupBlockedOneVendor
                       : l10n.pickupBlockedNoBranch,
                   onChanged: _viewModel.setFulfilment,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                // when it should arrive (0345): now, or a chosen slot
+                ScheduleChoice(
+                  slot: _viewModel.scheduledFor,
+                  onChanged: _viewModel.setScheduledFor,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 // a pickup order is collected from the branch, so the address
