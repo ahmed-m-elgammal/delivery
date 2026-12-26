@@ -167,7 +167,17 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: dispatch the wallet flow on the same branch
+      # wallet-e2e.yml does not exist on main yet, and `gh workflow run` answers
+      # 404 for a workflow the default branch does not carry, which failed this
+      # job on its last step after a clean apply and a green suite - so a red
+      # run here said nothing about the branch. Ask first and skip when it is
+      # not there: the day the wallet flow lands this dispatches again by itself.
+      - name: dispatch the wallet flow on the same branch, when it exists
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run wallet-e2e.yml --ref "${BRANCH}" --repo "${GITHUB_REPOSITORY}"
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/wallet-e2e.yml" > /dev/null 2>&1; then
+            gh workflow run wallet-e2e.yml --ref "${BRANCH}" --repo "${GITHUB_REPOSITORY}"
+          else
+            echo 'wallet-e2e.yml is not on the default branch: nothing to dispatch (skipped)'
+          fi
