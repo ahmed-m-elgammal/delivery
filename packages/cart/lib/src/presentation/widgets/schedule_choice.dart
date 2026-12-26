@@ -20,6 +20,7 @@ class ScheduleChoice extends StatelessWidget {
   const ScheduleChoice({
     required this.schedule,
     required this.onOpen,
+    this.clock,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class ScheduleChoice extends StatelessWidget {
   /// Told when the picker opens, so the times can be read again: a list drawn
   /// an hour ago may have lost its first half hour.
   final VoidCallback onOpen;
+
+  /// The clock, so a test and a golden can pin it; the device's now otherwise.
+  final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +142,7 @@ class ScheduleChoice extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      _howFar(l10n, chosen),
+                      _howFar(l10n, chosen, (clock ?? DateTime.now)()),
                       textAlign: TextAlign.center,
                       style: theme.titleMedium,
                     ),
@@ -180,9 +184,9 @@ class ScheduleChoice extends StatelessWidget {
   /// Counted from the clock rather than from the step number, because the
   /// server's list is what decides the times: the first step is not always half
   /// an hour away.
-  static String _howFar(CartLocalizations l10n, DateTime? at) {
+  static String _howFar(CartLocalizations l10n, DateTime? at, DateTime now) {
     if (at == null) return l10n.scheduleNow;
-    final minutes = at.difference(DateTime.now()).inMinutes;
+    final minutes = at.difference(now).inMinutes;
     if (minutes < 60) return l10n.scheduleInMinutes(minutes < 1 ? 1 : minutes);
     if (minutes < 24 * 60) return l10n.scheduleInHours(minutes ~/ 60);
     return l10n.scheduleInDays(minutes ~/ (24 * 60));

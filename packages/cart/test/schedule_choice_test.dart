@@ -1,73 +1,105 @@
-import 'package:cart/src/presentation/widgets/schedule_choice.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:cart/cart.dart';
+import 'package:cart/src/presentation/checkout_schedule.dart';
+import 'package:cart/src/presentation/widgets/schedule_choice.dart';
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
+/// The time row in the cart (0352, 0354).
+///
+/// The point of these tests is that the row has no rules of its own: the times
+/// are the ones the server sent, the stepper cannot leave them, and when there
+/// are none the customer is told rather than shown a number the phone invented.
 
-/// The time row in the cart (0345): it says "as soon as possible" until a slot
-/// is chosen, the sheet offers half-hour slots from the floor, and choosing one
-/// hands the time back.
+/// The server, answering with a fixed list.
+class _Slots implements ScheduleSlotSource {
+  _Slots(this.slots);
+
+  final List<DateTime> slots;
+  int calls = 0;
+
+  @override
+  Future<List<DateTime>> scheduleSlots(List<String> vendorIds) async {
+    calls++;
+    return slots;
+  }
+}
+
+/// A read that fails: no times, and the sheet says so.
+class _Failing implements ScheduleSlotSource {
+  @override
+  Future<List<DateTime>> scheduleSlots(List<String> vendorIds) async =>
+      throw StateError('offline');
+}
+
 void main() {
-  final clock = DateTime(2026, 12, 26, 18, 7);
+  // pinned, so the row's "in X minutes" is the same on every run
+  final now = DateTime(2026, 12, 26, 18, 7);
+  final slots = [
+    DateTime(2026, 12, 26, 19, 0),
+    DateTime(2026, 12, 26, 19, 30),
+    DateTime(2026, 12, 26, 20, 0),
+  ];
 
-  Future<void> pumpRow(
+  Future<CheckoutSchedule> pumpRow(
     WidgetTester tester, {
-    required DateTime? slot,
-    required ValueChanged<DateTime?> onChanged,
-  }) => tester.pumpWidget(
-    MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: const [
-        ...CartLocalizations.localizationsDelegates,
-      ],
-      supportedLocales: CartLocalizations.supportedLocales,
-      home: Scaffold(
-        body: Material(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: ScheduleChoice(
-              slot: slot,
-              onChanged: onChanged,
-              clock: () => clock,
+    required ScheduleSlotSource? source,
+    DateTime? chosen,
+  }) async {
+    final schedule = CheckoutSchedule(source: source, onChanged: () {});
+    if (chosen != null) schedule.set(chosen);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [
+          ...CartLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: CartLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Material(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: ScheduleChoice(
+                schedule: schedule,
+                clock: () => now,
+                onOpen: () => schedule.load(const ['vendor-1']),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+    return schedule;
+  }
 
-  testWidgets('it says as soon as possible until a slot is chosen', (
+  testWidgets('it says as soon as possible until a time is chosen', (
     tester,
   ) async {
-    await pumpRow(tester, slot: null, onChanged: (_) {});
+    await pumpRow(tester, source: _Slots(slots));
 
     expect(find.text('As soon as possible'), findsOneWidget);
-    expect(find.text('19:00'), findsNothing);
+    expect(find.text(AppDateFormat.time(slots.first, 'en')), findsNothing);
   });
 
-  testWidgets('a chosen slot is what the row says', (tester) async {
-    await pumpRow(
-      tester,
-      slot: DateTime(2026, 12, 26, 20, 30),
-      onChanged: (_) {},
-    );
+  testWidgets('a chosen time is what the row says, in the app clock format', (
+    tester,
+  ) async {
+    await pumpRow(tester, source: _Slots(slots), chosen: slots[1]);
 
-    expect(find.text('20:30'), findsOneWidget);
+    // 7:30 PM, not a concatenated 19:30
+    expect(find.text('7:30 PM'), findsOneWidget);
+    expect(find.text('19:30'), findsNothing);
     expect(find.text('As soon as possible'), findsNothing);
   });
 
-  testWidgets('the sheet steps in half hours from the floor and hands one back', (
+  testWidgets('the sheet offers the times the server sent, and steps them', (
     tester,
   ) async {
-    DateTime? chosen;
-    await pumpRow(tester, slot: null, onChanged: (slot) => chosen = slot);
-
+    final schedule = await pumpRow(tester, source: _Slots(slots));
     await tester.tap(find.text('As soon as possible'));
     await tester.pumpAndSettle();
 
-    // the default state is still as soon as possible, and minus cannot go
-    // earlier than it
-    expect(find.text('As soon as possible'), findsNWidgets(2));
+    // nothing chosen yet: minus has nowhere to go
     expect(
       tester
           .widget<IconButton>(
@@ -77,41 +109,36 @@ void main() {
       isNull,
     );
 
-    // one step from the floor: 18:07 plus 30 minutes rounds up to 19:00
     await tester.tap(find.widgetWithIcon(IconButton, Icons.add_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('in 30 minutes'), findsOneWidget);
+    expect(schedule.slot, slots[0]);
+    expect(find.text('in 53 minutes'), findsOneWidget);
     expect(find.text('by 7:00 PM'), findsOneWidget);
-    expect(chosen, DateTime(2026, 12, 26, 19, 0));
 
-    // and the next step
     await tester.tap(find.widgetWithIcon(IconButton, Icons.add_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('in 1 hour'), findsOneWidget);
-    expect(chosen, DateTime(2026, 12, 26, 19, 30));
+    expect(schedule.slot, slots[1]);
 
-    // back down to the floor, then back to as soon as possible
+    // back to the first step, then back to "now"
     await tester.tap(find.widgetWithIcon(IconButton, Icons.remove_rounded));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithIcon(IconButton, Icons.remove_rounded));
     await tester.pumpAndSettle();
-    expect(chosen, isNull);
-    expect(find.text('As soon as possible'), findsNWidgets(2));
+    expect(schedule.slot, isNull);
   });
 
-  testWidgets('the plus stops at the window the server takes', (tester) async {
-    await pumpRow(tester, slot: null, onChanged: (_) {});
+  testWidgets('the plus stops at the last time the server sent', (
+    tester,
+  ) async {
+    final schedule = await pumpRow(tester, source: _Slots(slots));
     await tester.tap(find.text('As soon as possible'));
     await tester.pumpAndSettle();
-
-    // seven days of half hours from the floor
-    for (var i = 0; i < 400; i++) {
-      final plus = find.widgetWithIcon(IconButton, Icons.add_rounded);
-      if (tester.widget<IconButton>(plus).onPressed == null) break;
-      await tester.tap(plus);
+    for (var i = 0; i < slots.length; i++) {
+      await tester.tap(find.widgetWithIcon(IconButton, Icons.add_rounded));
       await tester.pump();
     }
     await tester.pumpAndSettle();
+    expect(schedule.slot, slots.last);
     expect(
       tester
           .widget<IconButton>(
@@ -120,19 +147,50 @@ void main() {
           .onPressed,
       isNull,
     );
-    expect(find.textContaining('days'), findsOneWidget);
   });
 
-  testWidgets('a chosen slot is what the sheet opens on', (tester) async {
-    await pumpRow(
-      tester,
-      slot: DateTime(2026, 12, 26, 20, 30),
-      onChanged: (_) {},
-    );
-    await tester.tap(find.text('20:30'));
+  testWidgets('no times to offer says so, and draws no stepper', (
+    tester,
+  ) async {
+    await pumpRow(tester, source: _Slots(const []));
+    await tester.tap(find.text('As soon as possible'));
     await tester.pumpAndSettle();
-    // not a blank control: the value and the clock time are there
-    expect(find.text('in 2 hours'), findsOneWidget);
-    expect(find.text('by 8:30 PM'), findsOneWidget);
+
+    expect(find.byKey(const Key('schedule_unavailable')), findsOneWidget);
+    expect(find.widgetWithIcon(IconButton, Icons.add_rounded), findsNothing);
+  });
+
+  testWidgets('a read that failed says so, and invents nothing', (
+    tester,
+  ) async {
+    final schedule = await pumpRow(tester, source: _Failing());
+    await tester.tap(find.text('As soon as possible'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('schedule_unavailable')), findsOneWidget);
+    expect(schedule.slot, isNull);
+    expect(schedule.failed, isTrue);
+  });
+
+  testWidgets('a time that is gone moves to the nearest one and says so', (
+    tester,
+  ) async {
+    // the customer's 7pm is on offer, then it is not: the list now starts at
+    // 7:30. It used to jump to the last slot of a seven-day list, silently.
+    final schedule = await pumpRow(
+      tester,
+      source: _Slots(slots),
+      chosen: slots[0],
+    );
+    await schedule.load(const ['vendor-1']);
+
+    expect(schedule.slot, slots[0]);
+    expect(schedule.moved, isFalse);
+
+    final later = CheckoutSchedule(source: _Slots(slots.sublist(1)), onChanged: () {});
+    later.set(slots[0]);
+    await later.load(const ['vendor-1']);
+    expect(later.slot, slots[1]);
+    expect(later.moved, isTrue);
   });
 }
