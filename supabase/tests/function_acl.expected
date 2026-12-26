@@ -132,6 +132,7 @@ part_awaits_platform_rider(text,text,text,boolean)|authenticated|EXECUTE
 part_waiting_for_rider(text,text,text,uuid,boolean)|authenticated|EXECUTE
 part_waiting_for_rider(text,text,text,uuid,boolean,boolean)|authenticated|EXECUTE
 place_order(uuid,jsonb,text,text,text,text)|authenticated|EXECUTE
+place_order(uuid,jsonb,text,text,text,text,timestamp with time zone)|authenticated|EXECUTE
 platform_account_id()|public|EXECUTE
 pool_push_targets(uuid)|service_role|EXECUTE
 price_cart_promo(text,jsonb,bigint,bigint)|authenticated|EXECUTE
@@ -172,6 +173,7 @@ riders_online_needs_an_approved_live_rider()|public|EXECUTE
 round_fee(numeric)|public|EXECUTE
 round_half_up(numeric)|public|EXECUTE
 save_profile(text,text)|authenticated|EXECUTE
+schedule_slots(uuid[])|authenticated|EXECUTE
 search_dishes(text,boolean,integer)|anon|EXECUTE
 search_dishes(text,boolean,integer)|authenticated|EXECUTE
 search_norm(text)|public|EXECUTE
@@ -198,11 +200,10 @@ update_vendor_branch(uuid,jsonb,jsonb,text[],integer)|authenticated|EXECUTE
 users_deleted_revokes_roles()|public|EXECUTE
 vendor_board(uuid)|authenticated|EXECUTE
 vendor_board_card(uuid)|authenticated|EXECUTE
-vendor_branch_pin(uuid)|anon|EXECUTE
-vendor_branch_pin(uuid)|authenticated|EXECUTE
 vendor_branches_sync_i18n()|public|EXECUTE
 vendor_busy(uuid)|authenticated|EXECUTE
 vendor_create_promo(uuid,text,text,text,numeric,timestamp with time zone,timestamp with time zone)|authenticated|EXECUTE
+vendor_hides_place(uuid)|public|EXECUTE
 vendor_menu_page(uuid,uuid,text,integer,uuid,integer)|authenticated|EXECUTE
 vendor_notifications(uuid,integer)|authenticated|EXECUTE
 vendor_order_action(uuid,text,integer)|authenticated|EXECUTE
@@ -211,6 +212,8 @@ vendor_page_hours(uuid)|anon|EXECUTE
 vendor_page_hours(uuid)|authenticated|EXECUTE
 vendor_payouts(uuid,integer,bigint)|authenticated|EXECUTE
 vendor_promos_list(uuid)|authenticated|EXECUTE
+vendor_public_branch(uuid)|anon|EXECUTE
+vendor_public_branch(uuid)|authenticated|EXECUTE
 vendor_sales_insights(uuid,text)|authenticated|EXECUTE
 vendor_set_busy(uuid,boolean,integer)|authenticated|EXECUTE
 vendor_set_promo_active(uuid,boolean)|authenticated|EXECUTE
