@@ -45,3 +45,9 @@ select n.id, n.user_id, n.kind, n.status, n.created_at, n.sent_at
 from notifications n
 order by n.created_at desc
 limit 10;
+
+\echo '== library import runs: the SQL suite asserts this table is empty'
+select r.id, r.status, r.created_at, r.finished_at, r.rows_imported, r.started_by
+from library_import_runs r
+order by r.created_at desc
+limit 10;
