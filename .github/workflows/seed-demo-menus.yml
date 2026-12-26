@@ -9,7 +9,7 @@ on:
       action:
         description: seed or remove
         type: choice
-        options: [seed, remove, walk, diag, db48]
+        options: [seed, remove, walk, diag, db48, report]
         default: seed
 
 permissions:
@@ -47,6 +47,14 @@ jobs:
           WALK_DEMO_PART: ${{ inputs.action == 'walk' && 'yes' || 'no' }}
           DIAG_ORDER: ${{ inputs.action == 'diag' && 'yes' || 'no' }}
         run: tools/seed_real_menu_test.sh
+      # read only: the questions the ledger cannot answer, asked of the
+      # project itself (0345 was recorded as applied after psql refused it)
+      - name: report what the test project already carries (read only)
+        if: inputs.action == 'report'
+        run: |
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          CONN="$(source tools/supabase_conn.sh)"
+          psql "$CONN" -v ON_ERROR_STOP=1 --no-psqlrc -f supabase/seed/report_what_is_there.sql
       - name: clear the seeded customer's phone and run test 048
         if: inputs.action == 'db48'
         run: |
