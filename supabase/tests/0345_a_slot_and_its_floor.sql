@@ -86,9 +86,12 @@ create temp table o345 (label text primary key, id uuid, slot timestamptz);
 grant all on o345 to authenticated;
 insert into o345 (label, slot) values ('scheduled', now() + interval '2 hours');
 
-select t_assert(t_msg_0345(format($q$insert into o345 (label, id) select 'scheduled', place_order('fb345100-0000-4000-8000-000000000001',
+-- the row that holds the slot is the row the order id lands on; inserting a
+-- second 'scheduled' row would collide with the primary key before place_order
+-- was ever asked
+select t_assert(t_msg_0345(format($q$update o345 set id = place_order('fb345100-0000-4000-8000-000000000001',
   '[{"variant_id": "fb345500-0000-4000-8000-000000000001", "quantity": 1}]'::jsonb,
-  null, 'delivery', null, null, %L::timestamptz) from o345 where label = 'scheduled' and id is null$q$,
+  null, 'delivery', null, null, %L::timestamptz) where label = 'scheduled' and id is null$q$,
   (select slot from o345 where label = 'scheduled'))) = 'ok',
   'a slot two hours out is taken');
 select t_assert((select scheduled_for from orders where id = (select id from o345 where label = 'scheduled'))
