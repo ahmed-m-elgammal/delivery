@@ -68,9 +68,9 @@ export function ClampedText({
       tabIndex={clamped ? 0 : undefined}
       aria-expanded={clamped ? expanded : undefined}
       // No aria-label: a button's children are presentational in ARIA, so a
-      // label here would replace the note with "Show the full note" and the
-      // customer's words would never be read at all - worse than the plain text
-      // this started as. The name is the note itself: long, but true.
+      // label here would replace the note with a prompt to show it in full, and
+      // the customer's words would never be read at all - worse than the plain
+      // text this started as. The name is the note itself: long, but true.
       onClick={toggle}
       onKeyDown={(event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
