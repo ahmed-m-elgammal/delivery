@@ -1,7 +1,6 @@
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:core/core.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
