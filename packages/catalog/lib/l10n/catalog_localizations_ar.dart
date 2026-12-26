@@ -22,7 +22,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get openNowTitle => 'مفتوح دلوقتي قريب منك';
 
   @override
-  String get closedNowTitle => 'مقفول دلوقتي';
+  String get closedNowTitle => 'مغلق دلوقتي';
 
   @override
   String get statusOpen => 'مفتوح';
@@ -31,7 +31,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get statusBusy => 'مشغول';
 
   @override
-  String get statusClosed => 'مقفل';
+  String get statusClosed => 'مغلق';
 
   @override
   String get currencyEgp => 'ج.م';
@@ -92,28 +92,22 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorCardOwnRiders => 'توصيل المتجر';
 
   @override
-  String get categoryRestaurants => 'مطاعم';
+  String get kindRestaurants => 'مطاعم';
 
   @override
-  String get categoryRestaurantsSubtitle => 'وجبات جاهزة';
+  String get kindRestaurantsSubtitle => 'كل مطاعم مدينتك';
 
   @override
-  String get categoryMarket => 'ماركت';
+  String get kindMarket => 'ماركت';
 
   @override
-  String get categoryMarketSubtitle => 'بقالة واحتياجات';
+  String get kindMarketSubtitle => 'بقالة وأكثر';
 
   @override
-  String get categoryPizza => 'بيتزا';
+  String get kindPharmacy => 'صيدلية';
 
   @override
-  String get categoryCrepes => 'كريب';
-
-  @override
-  String get categoryFattah => 'فتة';
-
-  @override
-  String get categoryStarters => 'مقبلات';
+  String get kindHomeFoodMade => 'الأكل البيتي';
 
   @override
   String vendorFeeValue(Object fee, Object currency) {
