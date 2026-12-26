@@ -164,6 +164,50 @@
   "@scheduleTimeGone": {
     "description": "Shown when the chosen slot dropped out of the server's list and the picker moved to the nearest legal one (0354)."
   },
+  "scheduleEarlier": "Earlier",
+  "@scheduleEarlier": {
+    "description": "Tooltip on the earlier-times button in the schedule picker (0354)."
+  },
+  "scheduleLater": "Later",
+  "@scheduleLater": {
+    "description": "Tooltip on the later-times button in the schedule picker (0354)."
+  },
+  "scheduleBy": "by {time}",
+  "@scheduleBy": {
+    "description": "The chosen slot, as a time of day, under the time wheel (0354).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleInMinutes": "{minutes, plural, one{in 1 minute} other{in {minutes} minutes}}",
+  "@scheduleInMinutes": {
+    "description": "How long until a slot that is under an hour away (0354).",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleInHours": "{hours, plural, one{in 1 hour} other{in {hours} hours}}",
+  "@scheduleInHours": {
+    "description": "How long until a slot that is hours away (0354).",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleInDays": "{days, plural, one{in 1 day} other{in {days} days}}",
+  "@scheduleInDays": {
+    "description": "How long until a slot on a later day (0354).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "deliverToScheduledAt": "Scheduled for {time} today",
   "@deliverToScheduledAt": {
     "description": "The line under the address in the deliver-to card when the order is for a chosen time rather than now (0352). Without it the card kept promising an ASAP arrival over a scheduled order.",

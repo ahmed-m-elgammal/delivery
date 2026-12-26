@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/orders_localizations.dart';
+import '../../../l10n/orders_localizations.dart';
 
 /// When a scheduled order is for (0352).
 ///
