@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../domain/schedule_slot_source.dart';
+import 'package:orders/orders.dart';
 
 /// The slot a scheduled order is for (0352), and the times the server says are
 /// legal for this bag (0354).
