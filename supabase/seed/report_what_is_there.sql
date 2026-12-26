@@ -41,13 +41,14 @@ order by count(dt.id) desc, max(dt.last_seen_at) desc nulls last
 limit 25;
 
 \echo '== recent notifications and whether they were delivered'
-select n.id, n.user_id, n.kind, n.status, n.created_at, n.sent_at
+select n.id, n.user_id, n.type, n.delivery_state, n.created_at, n.sent_at
 from notifications n
 order by n.created_at desc
 limit 10;
 
 \echo '== library import runs: the SQL suite asserts this table is empty'
-select r.id, r.status, r.created_at, r.finished_at, r.rows_imported, r.started_by
+select r.id, r.source_file, r.started_at, r.finished_at,
+       r.products_added, r.products_updated, r.note
 from library_import_runs r
 order by r.created_at desc
 limit 10;

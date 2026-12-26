@@ -30,6 +30,15 @@ end $f$;
 reset role;
 begin;
 
+-- One run row exists for the whole file. The log is a log: once a real import
+-- has run against the project it has rows, so an assertion that the table is
+-- empty only holds on a project nobody has ever used. The permission checks
+-- below are proved against a row the test itself writes, which rolls back with
+-- the rest of this transaction.
+insert into library_import_runs (source_file, sections_written, products_added,
+                                 started_at, finished_at)
+values ('0325-test-import.csv', 2, 5, now() - interval '1 minute', now());
+
 -- 1. the shapes --------------------------------------------------------------
 
 insert into library_sections (code, name, sort_order) values
@@ -244,9 +253,10 @@ select t_assert(t_0325_err($q$select library_import_start('x.csv', null)$q$)
                 like '42501:%',
   'a vendor cannot open an import run');
 
--- the run log is the admin's, not the vendor's
+-- the run log is the admin's, not the vendor's: the row above exists and the
+-- vendor still sees none of it
 select t_assert((select count(*) from library_import_runs) = 0,
-  'a vendor reads no import runs');
+  'a vendor reads no import runs, not even the one that exists');
 
 -- a customer, and a guest: nothing at all
 reset role;
@@ -265,8 +275,9 @@ reset role;
 select t_as_authenticated('fe325000-0000-4000-8000-0000000000f2');
 select t_assert((select count(*) from library_products where code like 'LIB-3250%') = 5,
   'an admin reads the library');
-select t_assert((select count(*) from library_import_runs) = 0,
-  'an admin reads the run log, which is empty until an import runs');
+select t_assert((select count(*) from library_import_runs
+                  where source_file = '0325-test-import.csv') = 1,
+  'an admin reads the run log, and reads the run that exists');
 
 reset role;
 rollback;
