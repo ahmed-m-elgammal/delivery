@@ -12,6 +12,7 @@ import 'package:orders/orders.dart';
 import 'package:profile/profile.dart';
 import 'package:rider/rider.dart';
 import 'package:settings/settings.dart';
+import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
 class _RiderHomeCache implements HomeCache {
@@ -280,7 +281,12 @@ void main() {
     expect(cache.value?.data.vendors, isNotEmpty);
     expect(cache.value?.addressLine, 'El Salam St, Al Arish');
 
-    await tester.tap(find.text('Sign out'));
+    final appBarSignOut = find.descendant(
+      of: find.byType(AppAppBar),
+      matching: find.text('Sign out'),
+    );
+    expect(appBarSignOut, findsOneWidget);
+    await tester.tap(appBarSignOut);
     await tester.pump();
     await tester.pump();
 
