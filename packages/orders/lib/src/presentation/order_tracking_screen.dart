@@ -265,6 +265,34 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ),
             AppBidiText(detail.note!, style: textTheme.bodyMedium),
           ],
+          // When a scheduled order is for (0352). The customer picked this
+          // time, so the screen says it back in the app's own clock format,
+          // never a hand-built string.
+          if (detail.scheduledFor != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                const Icon(
+                  Icons.schedule_rounded,
+                  color: AppColors.primary,
+                  size: AppIconSize.meta,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  l10n.scheduledFor(
+                    AppDateFormat.time(
+                      detail.scheduledFor!.toLocal(),
+                      languageCode,
+                    ),
+                  ),
+                  key: const Key('order_scheduled_for'),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           // the estimate is for an order still moving. The server answers null
           // once every bag is finished, but the screen says so on its own side

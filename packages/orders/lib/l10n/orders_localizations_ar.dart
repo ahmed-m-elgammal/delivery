@@ -152,6 +152,11 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   @override
   String get orderNoteLabel => 'ملاحظتك';
 
+  @override
+  String scheduledFor(String time) {
+    return 'الساعة $time';
+  }
+
   String trackingTitle(String orderId) {
     return 'طلب رقم $orderId';
   }

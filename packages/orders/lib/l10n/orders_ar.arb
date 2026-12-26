@@ -78,6 +78,15 @@
   "@orderNoteLabel": {
     "description": "Label over the note the customer wrote on their order, shown back on the tracking screen"
   },
+  "scheduledFor": "الساعة {time}",
+  "@scheduledFor": {
+    "description": "The time a scheduled order is for, on the tracking screen (0352). The time is the app's own clock format.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "trackingTitle": "طلب رقم {orderId}",
   "helpLabel": "مساعدة",
   "estimatedTimeLabel": "الوقت المتوقع",

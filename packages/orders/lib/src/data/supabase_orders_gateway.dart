@@ -172,6 +172,8 @@ class SupabaseOrdersGateway implements OrdersGateway {
       // the customer's own note for the order (0232): read here so the
       // tracking screen can say back what the kitchen and the rider were told
       'total_payable, payment_method, cancelled_at, cancel_reason, note, '
+      // the slot a scheduled order is for (0352); null for an order for now
+      'scheduled_for, '
       'order_parts(id, vendor_id, flow_code, status_code, items_total, '
       'prep_time_min, accepted_at, cancellable_until, vendors(name), '
       'order_items(variant_id, quantity, unit_price, line_total, options), '

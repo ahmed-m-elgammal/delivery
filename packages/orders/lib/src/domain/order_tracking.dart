@@ -257,6 +257,7 @@ class OrderTrackingDetail {
     required this.cancelWindowMin,
     this.helpWhatsappNumber,
     this.note,
+    this.scheduledFor,
   });
 
   /// Human-facing order number, rendered verbatim (the app's existing
@@ -291,6 +292,11 @@ class OrderTrackingDetail {
   /// the order read so the tracking screen can say it back. Free text, and null
   /// when they wrote nothing - which is every order placed before 0232.
   final String? note;
+
+  /// The slot the customer chose for a scheduled order (`orders.scheduled_for`,
+  /// 0352), on the device's clock. Null is an order placed for now, which is
+  /// every order placed before the picker existed.
+  final DateTime? scheduledFor;
 
   /// When the order was placed: the earliest first event.
   DateTime? get placedAt {

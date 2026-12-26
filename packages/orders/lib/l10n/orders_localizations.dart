@@ -331,6 +331,12 @@ abstract class OrdersLocalizations {
   /// **'Your note'**
   String get orderNoteLabel;
 
+  /// The time a scheduled order is for, on the tracking screen (0352).
+  ///
+  /// In en, this message translates to:
+  /// **'For {time}'**
+  String scheduledFor(String time);
+
   String trackingTitle(String orderId);
 
   /// Help pill on the tracking app bar (tasks 5.13).

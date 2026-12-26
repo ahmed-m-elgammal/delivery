@@ -224,6 +224,15 @@
   "@orderNoteLabel": {
     "description": "Label over the note the customer wrote on their order, shown back on the tracking screen"
   },
+  "scheduledFor": "For {time}",
+  "@scheduledFor": {
+    "description": "The time a scheduled order is for, on the tracking screen (0352). The time is the app's own clock format.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "trackingTitle": "Order #{orderId}",
   "@trackingTitle": {
     "description": "Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).",

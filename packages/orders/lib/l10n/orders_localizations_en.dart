@@ -152,6 +152,11 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   @override
   String get orderNoteLabel => 'Your note';
 
+  @override
+  String scheduledFor(String time) {
+    return 'For $time';
+  }
+
   String trackingTitle(String orderId) {
     return 'Order #$orderId';
   }
