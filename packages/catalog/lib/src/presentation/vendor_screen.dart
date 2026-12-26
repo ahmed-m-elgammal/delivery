@@ -247,7 +247,10 @@ class _VendorScreenState extends State<VendorScreen> {
                   allCount: _vm.productCount == 0 ? null : _vm.productCount,
                 ),
               ),
-              if (_vm.products.isEmpty)
+              // guard on what is drawn, not on what was read: a menu whose
+              // every row is uncategorised has products and no groups, and
+              // guarding on products left it with a bare page and no message
+              if (!_vm.hasRows)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
@@ -255,7 +258,11 @@ class _VendorScreenState extends State<VendorScreen> {
                     // was chosen; on an empty menu the button would point at
                     // the chip already selected
                     child: AppEmptyState(
-                      title: l10n.emptySectionTitle,
+                      // with no section chosen this is not a section that is
+                      // empty, it is a shop with no dishes yet
+                      title: _vm.selectedSectionId == null
+                          ? l10n.emptyMenuTitle
+                          : l10n.emptySectionTitle,
                       actionLabel: _vm.selectedSectionId == null
                           ? null
                           : l10n.emptySectionAction,

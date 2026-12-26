@@ -126,11 +126,15 @@ void main() {
     );
   }
 
-  testWidgets('vendor empty section English', (tester) async {
+  // A shop with a section and nothing in it is not a state the app can hold:
+  // choosing a section that has no rows drops the choice back to All (see
+  // _refilter), so what a customer sees here is the whole menu empty, and that
+  // is the sentence the empty state says. The pictures keep their names.
+  testWidgets('vendor empty menu English', (tester) async {
     await emptySectionPreview(tester, const Locale('en'), 'vendor_empty_en');
   });
 
-  testWidgets('vendor empty section Arabic', (tester) async {
+  testWidgets('vendor empty menu Arabic', (tester) async {
     await emptySectionPreview(tester, const Locale('ar'), 'vendor_empty_ar');
   });
   testWidgets('vendor preview English tablet', (tester) async {
@@ -152,7 +156,7 @@ void main() {
   });
 }
 
-/// A vendor whose "sweets" section has no products, for the
+/// A vendor whose only section has no products, so the menu is empty: for the
 /// empty-section previews.
 class _EmptySectionRepository extends CatalogRepository {
   const _EmptySectionRepository();
