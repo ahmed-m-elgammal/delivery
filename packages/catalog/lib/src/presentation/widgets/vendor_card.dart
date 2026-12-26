@@ -109,13 +109,12 @@ class VendorCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 // three segments - ETA, fee, distance - and the distance is the
                 // one that used to vanish at 320 dp or a large text scale,
-                // silently, with today's line coming back. Two lines hold all
-                // three at 320 dp and 1.5x text; the second is there so the
-                // line wraps rather than truncating.
+                // silently, with today's line coming back. No line cap: at 320
+                // dp and 1.5x text the line wraps to a second and a third line
+                // rather than dropping its last segment, so the card grows and
+                // the number stays.
                 Text(
                   _metaLine(l10n, languageCode),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: metaStyle,
                 ),
                 if (vendor.hasOwnRiders)

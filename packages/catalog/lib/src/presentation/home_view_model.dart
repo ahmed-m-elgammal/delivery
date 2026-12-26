@@ -228,12 +228,14 @@ class HomeViewModel extends ChangeNotifier {
     try {
       final line = await pick();
       if (line == null) return;
-      // the picker moves the app's default address, so the point moves with it:
-      // the header and every card have to be measured from the new one
-      await _readPoint();
+      // the header answers at once: a pick the customer just made should not
+      // wait on a read
       _addressLine = line;
-      final read = await _readHome();
-      _all = read;
+      _emit();
+      // the picker moves the app's default address, so the point moves with it
+      // and every card has to be measured from the new one
+      await _readPoint();
+      _all = await _readHome();
       _emit();
     } on Object {
       // the picker failing is not the home failing: keep what it shows

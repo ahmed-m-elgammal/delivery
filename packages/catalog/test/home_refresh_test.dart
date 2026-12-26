@@ -13,11 +13,16 @@ class _CountingCatalog extends CatalogRepository {
   int homes = 0;
   bool fail = false;
 
+  /// The point each read asked with: a double that accepts the point and drops
+  /// it cannot tell a refresh that re-read the address from one that reused it.
+  final List<(double?, double?)> points = [];
+
   @override
   Future<HomeData> fetchHome({double? nearLat, double? nearLon}) {
     homes++;
+    points.add((nearLat, nearLon));
     if (fail) throw StateError('read failed');
-    return _inner.fetchHome();
+    return _inner.fetchHome(nearLat: nearLat, nearLon: nearLon);
   }
 
   @override

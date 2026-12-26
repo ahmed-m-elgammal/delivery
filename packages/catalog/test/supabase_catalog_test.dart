@@ -10,6 +10,11 @@ class _Gateway implements CatalogGateway {
   final List<Map<String, dynamic>> hours;
   final List<String?> cardRequests = [];
 
+  /// The point each read asked with. Recorded, because a repository that
+  /// accepts the point and drops it before the gateway is the failure this
+  /// catches, and recording only the vendor id cannot see it.
+  final List<(double?, double?)> pointRequests = [];
+
   @override
   Future<List<Map<String, dynamic>>> vendorCards({
     String? vendorId,
@@ -17,6 +22,7 @@ class _Gateway implements CatalogGateway {
     double? nearLon,
   }) async {
     cardRequests.add(vendorId);
+    pointRequests.add((nearLat, nearLon));
     return [
       for (final c in cards)
         if (vendorId == null || c['vendor_id'] == vendorId) c,
@@ -184,6 +190,21 @@ void main() {
     expect(home.vendors.single.categoriesAr, ['مشويات', 'مشروبات']);
     expect(home.promos, isEmpty);
     expect(home.hero, HomeHeroKind.none);
+  });
+
+  test('the home read carries the customer point to the gateway', () async {
+    final gateway = _Gateway(cards: [_card()]);
+    await SupabaseCatalogRepository(gateway).fetchHome(
+      nearLat: 31.21,
+      nearLon: 34.11,
+    );
+    expect(gateway.pointRequests, [(31.21, 34.11)]);
+  });
+
+  test('a home read with no point asks with none', () async {
+    final gateway = _Gateway(cards: [_card()]);
+    await SupabaseCatalogRepository(gateway).fetchHome();
+    expect(gateway.pointRequests, [(null, null)]);
   });
 
   test('an empty catalog is an empty home, not an error', () async {
