@@ -2,6 +2,7 @@ import 'package:catalog/catalog.dart';
 import 'package:catalog/src/presentation/widgets/vendor_card.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:test_harness/test_harness.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +32,9 @@ Vendor _vendor({double? distanceMeters}) => Vendor(
 Widget _host(Vendor vendor, Locale locale, TextDirection direction) =>
     MaterialApp(
       locale: locale,
+      // the brand theme carries the Arabic font as well as the Latin one, so
+      // the Arabic preview is words rather than boxes
+      theme: brandTestTheme(),
       localizationsDelegates: const [
         ...CatalogLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
@@ -73,6 +77,10 @@ class _RecordingCatalog extends CatalogRepository {
 }
 
 void main() {
+  // the previews below are the images sent for review, so they render the real
+  // brand fonts rather than boxes
+  setUpAll(loadBrandFonts);
+
   testWidgets('English: the distance joins the meta line', (tester) async {
     await tester.pumpWidget(
       _host(
@@ -207,6 +215,27 @@ void main() {
     await tester.pump();
     expect(find.text('25-35 دقيقة · 15 ج.م · 800 م'), findsOneWidget);
   });
+
+  for (final (name, locale, direction, meters) in [
+    ('en_before', const Locale('en'), TextDirection.ltr, null),
+    ('en_after', const Locale('en'), TextDirection.ltr, 1200.0),
+    ('ar_before', const Locale('ar'), TextDirection.rtl, null),
+    ('ar_after', const Locale('ar'), TextDirection.rtl, 1200.0),
+  ]) {
+    testWidgets('preview: the card $name', (tester) async {
+      tester.view.physicalSize = const Size(1170, 700);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _host(_vendor(distanceMeters: meters), locale, direction),
+      );
+      await tester.pump();
+      await expectLater(
+        find.byType(VendorCard),
+        matchesGoldenFile('goldens/distance_$name.png'),
+      );
+    });
+  }
 
   for (final (name, locale, direction) in [
     ('English', const Locale('en'), TextDirection.ltr),
