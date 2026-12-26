@@ -20,6 +20,14 @@
   "@closedNowTitle": {
     "description": "Vendor section title for the shops a customer cannot order from right now"
   },
+  "openWhenLastCheckedTitle": "Open when last checked",
+  "@openWhenLastCheckedTitle": {
+    "description": "Offline vendor section title; the cached open status was last confirmed at the shown time"
+  },
+  "closedWhenLastCheckedTitle": "Closed when last checked",
+  "@closedWhenLastCheckedTitle": {
+    "description": "Offline vendor section title; the cached closed status was last confirmed at the shown time"
+  },
   "statusOpen": "Open",
   "@statusOpen": {
     "description": "Vendor status pill"
@@ -137,6 +145,35 @@
       "fee": {},
       "currency": {},
       "distance": {}
+    }
+  },
+  "vendorCardCall": "Call",
+  "@vendorCardCall": {
+    "description": "Home: the call action a card offers when the shops came from the phone and the read failed"
+  },
+  "homeStaleBanner": "No signal. These shops are from {age} ago - prices may have moved.",
+  "@homeStaleBanner": {
+    "description": "Home: the banner over shops kept from an older read",
+    "placeholders": {
+      "age": {}
+    }
+  },
+  "homeStaleAgeMinutes": "{count, plural, =1{a minute} other{{count} minutes}}",
+  "@homeStaleAgeMinutes": {
+    "description": "How old the kept shops are, in minutes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStaleAgeHours": "{count, plural, =1{an hour} other{{count} hours}}",
+  "@homeStaleAgeHours": {
+    "description": "How old the kept shops are, in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
     }
   },
   "vendorCardOwnRiders": "Own riders",

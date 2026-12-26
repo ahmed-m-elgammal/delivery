@@ -27,9 +27,9 @@ void main() {
       await tester.pumpWidget(
         MarketakApp(locale: locale, theme: brandTestTheme()),
       );
-      await precacheImage(
-        const AssetImage('assets/splash/splash_rider.png'),
+      await precacheGoldenImages(
         tester.element(find.byType(Navigator)),
+        const [AssetImage('assets/splash/splash_rider.png')],
       );
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));

@@ -1,11 +1,35 @@
 import 'package:catalog/catalog.dart';
+import 'package:catalog/catalog_testing.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/features/profile/profile_wiring.dart';
 import 'package:mobile/features/rider/rider_wiring.dart';
 import 'package:mobile/main.dart';
+import 'package:notifications/notifications.dart';
+import 'package:orders/orders.dart';
+import 'package:profile/profile.dart';
 import 'package:rider/rider.dart';
+import 'package:settings/settings.dart';
 import 'package:test_harness/test_harness.dart';
+
+class _RiderHomeCache implements HomeCache {
+  CachedHome? value;
+
+  @override
+  Future<CachedHome?> read() async => value;
+
+  @override
+  Future<void> write(HomeData data, DateTime at, {String? addressLine}) async {
+    value = CachedHome(data: data, at: at, addressLine: addressLine);
+  }
+
+  @override
+  Future<void> clear() async {
+    value = null;
+  }
+}
 
 class _NoOrders implements RiderOrdersRepository {
   @override
@@ -195,5 +219,75 @@ void main() {
     expect(find.byType(RiderHomeScreen), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
     expect(store.writes, [RiderSide.rider]);
+  });
+
+  testWidgets('rider sign out clears cached shops and address before login', (
+    tester,
+  ) async {
+    AppMotion.turnOffForTests();
+    addTearDown(AppMotion.turnOnForTests);
+    final data = await tester.runAsync(
+      () => const FakeCatalogRepository().fetchHome(),
+    );
+    final cache = _RiderHomeCache()
+      ..value = CachedHome(
+        data: data!,
+        at: DateTime(2026, 12, 26, 14),
+        addressLine: 'El Salam St, Al Arish',
+      );
+    final settings = settingsRepository(
+      configured: false,
+      push: null,
+      homeCache: cache,
+    );
+    await side(RiderSide.rider);
+    useRiderAccess(_Access(() async => RiderAccess.approved));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        theme: brandTestTheme(),
+        localizationsDelegates: const [
+          ...CatalogLocalizations.localizationsDelegates,
+          ...LocationLocalizations.localizationsDelegates,
+          ...NotificationsLocalizations.localizationsDelegates,
+          ...OrdersLocalizations.localizationsDelegates,
+          ...ProfileLocalizations.localizationsDelegates,
+          ...SettingsLocalizations.localizationsDelegates,
+          ...RiderLocalizations.localizationsDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: const [Locale('en')],
+        home: afterSignIn(
+          false,
+          false,
+          (_, {required isGuest}) => const SizedBox(),
+          settings,
+          () {
+            expect(
+              cache.value,
+              isNull,
+              reason: 'rider sign out clears the cache before login',
+            );
+            return const SizedBox(key: ValueKey('rider-signed-out-login'));
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(RiderHomeScreen), findsOneWidget);
+    expect(cache.value?.data.vendors, isNotEmpty);
+    expect(cache.value?.addressLine, 'El Salam St, Al Arish');
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(cache.value, isNull);
+    expect(
+      find.byKey(const ValueKey('rider-signed-out-login')),
+      findsOneWidget,
+    );
   });
 }

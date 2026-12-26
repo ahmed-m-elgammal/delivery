@@ -39,12 +39,14 @@ void main() {
           home: LoginScreen(onContinue: (_, _) {}, viewModel: vm),
         ),
       );
-      await precacheImage(
-        const AssetImage(
-          'assets/brand/marketak_mark.png',
-          package: 'shared_ui',
-        ),
+      await precacheGoldenImages(
         tester.element(find.byType(Navigator)),
+        const [
+          AssetImage(
+            'assets/brand/marketak_mark.png',
+            package: 'shared_ui',
+          ),
+        ],
       );
       await tester.tap(find.byType(AppButton).first);
       await tester.pump();

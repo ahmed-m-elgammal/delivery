@@ -218,6 +218,12 @@ class HomeBody extends StatelessWidget {
                 child: Column(
                   children: [
                     _header(context, data),
+                    if (vm.showingStale) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      AppStaleBanner(
+                        message: _staleMessage(l10n, vm.staleAt!),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                     HomeSearchBar(
                       onTap: dishSearchRepository == null
@@ -263,16 +269,30 @@ class HomeBody extends StatelessWidget {
                     for (final (title, vendors) in [
                       (l10n.popularTitle, data.popularVendors),
                       (l10n.newVendorsTitle, data.newVendors),
-                      (l10n.openNowTitle, data.openNowVendors),
-                      // a closed shop keeps its place on home and says it is
-                      // closed, instead of vanishing until it opens again
-                      (l10n.closedNowTitle, data.closedNowVendors),
+                      (
+                        vm.showingStale
+                            ? l10n.openWhenLastCheckedTitle
+                            : l10n.openNowTitle,
+                        data.openNowVendors,
+                      ),
+                      // a live closed shop keeps its place on home and says it
+                      // is closed, instead of vanishing until it opens again
+                      (
+                        vm.showingStale
+                            ? l10n.closedWhenLastCheckedTitle
+                            : l10n.closedNowTitle,
+                        data.closedNowVendors,
+                      ),
                     ])
                       VendorSection(
                         title: title,
                         vendors: vendors,
                         onVendorTap: (vendor) =>
                             _openVendor(context, vendor.id),
+                        // with no signal, the cached status is no longer live
+                        // and only the call action remains useful (idea 11)
+                        onCall: vm.showingStale ? onCall : null,
+                        showLiveStatus: !vm.showingStale,
                       ),
                   ],
                 ),
@@ -282,6 +302,16 @@ class HomeBody extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The banner over shops that came from the phone rather than from a read
+  /// that just landed: how old they are, and that a price may have moved.
+  String _staleMessage(CatalogLocalizations l10n, DateTime at) {
+    final age = DateTime.now().toUtc().difference(at.toUtc());
+    final ageText = age.inHours >= 1
+        ? l10n.homeStaleAgeHours(age.inHours)
+        : l10n.homeStaleAgeMinutes(age.inMinutes < 1 ? 1 : age.inMinutes);
+    return l10n.homeStaleBanner(ageText);
   }
 
   /// Pull to refresh: re-read the home data in place, and say so once when

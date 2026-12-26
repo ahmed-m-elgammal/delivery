@@ -128,6 +128,18 @@ abstract class CatalogLocalizations {
   /// **'Closed now'**
   String get closedNowTitle;
 
+  /// Offline vendor section title; the cached open status was last confirmed at the shown time
+  ///
+  /// In en, this message translates to:
+  /// **'Open when last checked'**
+  String get openWhenLastCheckedTitle;
+
+  /// Offline vendor section title; the cached closed status was last confirmed at the shown time
+  ///
+  /// In en, this message translates to:
+  /// **'Closed when last checked'**
+  String get closedWhenLastCheckedTitle;
+
   /// Vendor status pill
   ///
   /// In en, this message translates to:
@@ -258,11 +270,35 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'{etaRange} min · {fee} {currency} · {distance} m'**
   String vendorCardMetaDistanceM(
-    Object etaRange,
-    Object fee,
-    Object currency,
-    Object distance,
+    String etaRange,
+    String fee,
+    String currency,
+    String distance,
   );
+
+  /// Home: the call action a card offers when the shops came from the phone and the read failed
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get vendorCardCall;
+
+  /// Home: the banner over shops kept from an older read
+  ///
+  /// In en, this message translates to:
+  /// **'No signal. These shops are from {age} ago - prices may have moved.'**
+  String homeStaleBanner(Object age);
+
+  /// How old the kept shops are, in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{a minute} other{{count} minutes}}'**
+  String homeStaleAgeMinutes(int count);
+
+  /// How old the kept shops are, in hours
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{an hour} other{{count} hours}}'**
+  String homeStaleAgeHours(int count);
 
   /// Vendor card: shown only for a vendor that delivers itself
   ///

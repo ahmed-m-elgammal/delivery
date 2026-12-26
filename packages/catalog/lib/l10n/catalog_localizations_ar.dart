@@ -25,6 +25,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get closedNowTitle => 'مغلق دلوقتي';
 
   @override
+  String get openWhenLastCheckedTitle => 'كانت مفتوحة آخر مرة';
+
+  @override
+  String get closedWhenLastCheckedTitle => 'كانت مقفولة آخر مرة';
+
+  @override
   String get statusOpen => 'مفتوح';
 
   @override
@@ -103,12 +109,48 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String vendorCardMetaDistanceM(
-    Object etaRange,
-    Object fee,
-    Object currency,
-    Object distance,
+    String etaRange,
+    String fee,
+    String currency,
+    String distance,
   ) {
     return '$etaRange دقيقة · $fee $currency · $distance م';
+  }
+
+  @override
+  String get vendorCardCall => 'اتصل';
+
+  @override
+  String homeStaleBanner(Object age) {
+    return 'مفيش نت. المتاجر دي من $age - الأسعار ممكن تكون اتغيرت.';
+  }
+
+  @override
+  String homeStaleAgeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStaleAgeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعة',
+      many: '$count ساعة',
+      few: '$count ساعات',
+      two: 'ساعتين',
+      one: 'ساعة',
+    );
+    return '$_temp0';
   }
 
   @override

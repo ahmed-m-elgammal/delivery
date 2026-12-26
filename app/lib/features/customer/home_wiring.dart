@@ -129,6 +129,9 @@ Widget customerHome(
     repository: w.catalog,
     dishSearchRepository: w.dishSearch,
     recentSearches: const PrefsRecentSearches(),
+    // the last home read stays on the phone, so a street with no signal still
+    // shows the shops it saw this morning, with their age (idea 11)
+    cache: w.homeCache,
     ordersRepository: w.orders,
     cartRepository: w.cart,
     itemPricing: w.itemPricing,
@@ -195,9 +198,9 @@ Widget customerHome(
         openPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
         riderSelfSignup: riderSelfSignup,
         onSignedOut: () {
-          // the next person to sign in finds neither this cart nor this role
           w.cart.clear();
           clearRiderRole();
+          if (!homeContext.mounted) return;
           Navigator.of(homeContext).pushAndRemoveUntil(
             AppPageRoute<void>(builder: (_) => w.login()),
             (_) => false,
@@ -240,6 +243,7 @@ class CustomerHomeWiring {
     required this.promo,
     required this.reorderLimits,
     required this.onOpenOrder,
+    required this.homeCache,
     this.push,
     this.offerPopup,
     this.orderPlacement,
@@ -267,6 +271,9 @@ class CustomerHomeWiring {
 
   /// A tapped order push, which opens the customer's live order.
   final ValueChanged<PushMessage> onOpenOrder;
+
+  /// On-device home copy, cleared by the settings sign-out hook.
+  final HomeCache homeCache;
 
   /// Login, and the order tracking screen, as the app builds them.
   final Widget Function() login;

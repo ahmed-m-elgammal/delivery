@@ -10,8 +10,10 @@ import '../../l10n/catalog_localizations.dart';
 import '../domain/cart_repository.dart';
 import '../domain/item_pricing.dart';
 import '../domain/catalog_repository.dart';
+import '../domain/home_cache.dart';
 import '../domain/dish_search_repository.dart';
 import '../domain/recent_searches.dart';
+import 'home_cache_wiring.dart';
 import 'home_view_model.dart';
 import 'offer_popup.dart';
 import 'offer_popup_view_model.dart';
@@ -21,7 +23,7 @@ import 'home_body.dart';
 /// 1-home.png): cart is a header icon with a badge, three bottom tabs
 /// (home, orders, profile). Non-home tabs show a placeholder until
 /// their screens land (approved order, Telegram 52201666).
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatefulWidget implements HomeCacheWiringSource {
   const HomeScreen({
     super.key,
     this.repository,
@@ -47,6 +49,7 @@ class HomeScreen extends StatefulWidget {
     this.mapCreditText,
     this.mapTilesUrl = MapEndpoints.tilesUrl,
     this.recentSearches,
+    this.cache,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -54,6 +57,7 @@ class HomeScreen extends StatefulWidget {
 
   /// Data source threaded to the tab bodies and the vendor page. The
   /// composition root injects it (perf audit 6: no hidden defaults).
+  @override
   final CatalogRepository? repository;
 
   /// Data source for the orders tab (OrdersRepository moved to
@@ -103,16 +107,19 @@ class HomeScreen extends StatefulWidget {
   /// The customer's saved address line. The catalog package owns no address
   /// source, so the composition root supplies this; null leaves the header to
   /// whatever the home data carries.
+  @override
   final Future<String?> Function()? addressLoader;
 
   /// Opens the customer's saved addresses from the header and answers the
   /// line they picked (Ali 84150019 point 1). The composition root owns the
   /// sheet and the address book; null leaves the header a plain label.
+  @override
   final Future<String?> Function()? addressPicker;
 
   /// The customer's default address point, read by the composition root for
   /// the map's distances. Null leaves the cards without a distance, which is
   /// what a build with no address point shows.
+  @override
   final Future<LocationFix?> Function()? addressPointLoader;
 
   /// The OpenStreetMap credit line, from the location module's localization.
@@ -122,6 +129,10 @@ class HomeScreen extends StatefulWidget {
 
   /// Uses the configured map archive unless an offline preview supplies one.
   final String mapTilesUrl;
+
+  /// See [HomeCacheWiringSource.cache].
+  @override
+  final HomeCache? cache;
 
   /// Track action on the in-flight order cards (home and orders
   /// tab); the composition root pushes the tracking screen (tasks
@@ -155,14 +166,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final HomeViewModel _vm =
-      widget.viewModel ??
-      HomeViewModel(
-        repository: widget.repository!,
-        addressLoader: widget.addressLoader,
-        addressPicker: widget.addressPicker,
-        addressPointLoader: widget.addressPointLoader,
-      );
+  late final HomeViewModel _vm = widget.viewModel ?? homeCacheWiring(widget);
 
   /// Dispose only a self-created view model, never an injected one.
   late final bool _ownsVm = widget.viewModel == null;

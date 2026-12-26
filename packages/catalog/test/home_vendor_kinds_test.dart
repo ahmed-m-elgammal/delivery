@@ -85,9 +85,9 @@ Future<void> _pumpRow(
     if (!precache) return;
     for (final kind in kinds) {
       try {
-        await precacheImage(
-          AssetImage('assets/kinds/${kind.code}.png', package: 'shared_ui'),
+        await precacheGoldenImages(
           context,
+          [AssetImage('assets/kinds/${kind.code}.png', package: 'shared_ui')],
         );
       } on Object {
         // a kind the repo has no badge for: the card draws its disc instead,
