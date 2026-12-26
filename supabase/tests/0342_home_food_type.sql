@@ -148,9 +148,12 @@ select t_assert((select p.ready_at is null from order_parts p where p.id = (sele
 select t_assert((select string_agg(e.status_code, ',' order by e.id)
                    from order_events e where e.part_id = (select part from o342 where label = 'hers')) = 'placed',
   'only the placement is on the timeline');
+-- the placement event is itself written by the system, so what this holds shut
+-- is that nothing moved past the placement on her behalf
 select t_assert((select count(*) from order_events e
                   where e.part_id = (select part from o342 where label = 'hers')
-                    and e.actor_role = 'system') = 0,
+                    and e.actor_role = 'system'
+                    and e.status_code <> 'placed') = 0,
   'nothing moved it on her behalf');
 select t_assert(not part_waiting_for_rider('delivery', 'platform_riders',
                   (select p.status_code from order_parts p where p.id = (select part from o342 where label = 'hers')),
