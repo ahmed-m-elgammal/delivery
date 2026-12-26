@@ -62,6 +62,7 @@ class RiderOrder {
     this.orderStatus,
     this.orderCashPiasters,
     this.note,
+    this.scheduledFor,
   });
 
   factory RiderOrder.fromJson(Map<String, dynamic> json) => RiderOrder(
@@ -69,6 +70,7 @@ class RiderOrder {
     number: (json['number'] ?? '') as String,
     status: (json['status'] ?? '') as String,
     readyAt: AppInstant.parse(json['ready_at']),
+    scheduledFor: AppInstant.parse(json['scheduled_for']),
     vendorNameAr: (json['vendor_name_ar'] ?? '') as String,
     vendorNameEn:
         (json['vendor_name_en'] ?? json['vendor_name_ar'] ?? '') as String,
@@ -104,6 +106,10 @@ class RiderOrder {
 
   final String partId;
   final String number;
+
+  /// The slot a scheduled order is for (0356), on the device's clock. Null is
+  /// an order for now, which is every order placed before the picker existed.
+  final DateTime? scheduledFor;
 
   /// The order this bag belongs to (0161). Null on a server older than that
   /// migration: the app then cannot prove two bags are one order, so it keeps
