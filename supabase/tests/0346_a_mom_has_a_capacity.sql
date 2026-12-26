@@ -80,6 +80,9 @@ grant all on s346 to authenticated;
 -- refuses it, so this file went red every night for a reason that was not a
 -- defect. When fewer than two legal slots are left today the capacity
 -- assertions below have nothing to place, and they say so out loud.
+-- schedule_slots answers for a signed-in caller, so the grid is read as the
+-- customer; the per-call helper below sets its own claims for each placement.
+select t_as_authenticated('fb346000-0000-4000-8000-000000000001');
 insert into s346
 select case when rn = 1 then 'slot_a' else 'slot_b' end, slot
   from (select s.slot, row_number() over (order by s.slot) as rn
