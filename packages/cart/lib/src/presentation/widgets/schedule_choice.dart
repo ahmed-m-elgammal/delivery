@@ -187,6 +187,10 @@ class ScheduleChoice extends StatelessWidget {
   static String _howFar(CartLocalizations l10n, DateTime? at, DateTime now) {
     if (at == null) return l10n.scheduleNow;
     final minutes = at.difference(now).inMinutes;
+    // Half an hour is said as half an hour, not as "30 minutes", and an ICU
+    // plural cannot carry an =30 case, so it is its own key. Ninety minutes
+    // reads as "in 1 hour" here, so it needs no equivalent.
+    if (minutes == 30) return l10n.scheduleInHalfHour;
     if (minutes < 60) return l10n.scheduleInMinutes(minutes < 1 ? 1 : minutes);
     if (minutes < 24 * 60) return l10n.scheduleInHours(minutes ~/ 60);
     return l10n.scheduleInDays(minutes ~/ (24 * 60));

@@ -4,6 +4,7 @@ import 'package:cart/src/presentation/widgets/schedule_choice.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orders/orders.dart';
 
 /// The time row in the cart (0352, 0354).
 ///

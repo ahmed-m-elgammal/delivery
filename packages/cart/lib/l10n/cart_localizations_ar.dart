@@ -66,11 +66,6 @@ class CartLocalizationsAr extends CartLocalizations {
   }
 
   @override
-  String freeCancelScheduledNote(String minutes) {
-    return 'إلغاء مجاني لحد $minutes دقيقة قبل المعاد اللي اخترته';
-  }
-
-  @override
   String placeOrder(String total) {
     return 'أكّد الطلب · $total';
   }
@@ -135,6 +130,85 @@ class CartLocalizationsAr extends CartLocalizations {
       'السلة فيها محلات أكتر من اللي الطلب الواحد بياخدهم. اطلب من محل واحد في المرة.';
 
   @override
+  String get orderErrorSlotFull => 'الوقت ده اتاخد. اختار وقت تاني.';
+
+  @override
+  String get orderErrorDayFull => 'اليوم ده كامل. جرّب يوم تاني.';
+
+  @override
+  String get scheduleTitle => 'متى؟';
+
+  @override
+  String get scheduleNow => 'في أقرب وقت';
+
+  @override
+  String get scheduleChecking => 'بنجيب الأوقات المتاحة عند المحل...';
+
+  @override
+  String get scheduleUnavailable =>
+      'المحل مش بياخد طلبات مجدولة دلوقتي. تقدر تطلب للوقت الحالي، أو تجرب تاني بعد شوية.';
+
+  @override
+  String get scheduleTimeGone =>
+      'الوقت ده بقى مش متاح، فاخترنا أقرب وقت. تقدر تغيّره من تحت.';
+
+  @override
+  String get scheduleEarlier => 'أبكر';
+
+  @override
+  String get scheduleLater => 'أحدث';
+
+  @override
+  String scheduleBy(String time) {
+    return 'الساعة $time';
+  }
+
+  @override
+  String scheduleInMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'بعد $minutes دقيقة',
+      many: 'بعد $minutes دقيقة',
+      few: 'بعد $minutes دقايق',
+      two: 'بعد دقيقتين',
+      one: 'بعد دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scheduleInHalfHour => 'بعد نص ساعة';
+
+  @override
+  String scheduleInHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'بعد $hours ساعة',
+      many: 'بعد $hours ساعة',
+      few: 'بعد $hours ساعات',
+      two: 'بعد ساعتين',
+      one: 'بعد ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scheduleInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بعد $days يوم',
+      many: 'بعد $days يوم',
+      few: 'بعد $days أيام',
+      two: 'بعد يومين',
+      one: 'بعد يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String deliverToScheduledAt(String time) {
     return 'مجدول $time النهاردة';
   }
@@ -156,52 +230,6 @@ class CartLocalizationsAr extends CartLocalizations {
       'الوقت ده بعد النهاردة. الطلب المجدول بيكون في نفس اليوم، فاختار وقت أقرب.';
 
   @override
-  @override
-  String get orderErrorSlotFull =>
-      'الوقت ده اتاخد. اختار وقت تاني.';
-
-  @override
-  String get orderErrorDayFull =>
-      'اليوم ده كامل. جرّب يوم تاني.';
-
-  String get scheduleTitle =>
-      'متى؟';
-
-  @override
-  String get scheduleNow =>
-      'في أقرب وقت';
-
-  @override
-  String get scheduleChecking =>
-      'بنجيب الأوقات المتاحة عند المحل...';
-
-  @override
-  String get scheduleUnavailable =>
-      'المحل مش بياخد طلبات مجدولة دلوقتي. تقدر تطلب للوقت الحالي، أو تجرب تاني بعد شوية.';
-
-  @override
-  String get scheduleTimeGone =>
-      'الوقت ده بقى مش متاح، فاخترنا أقرب وقت. تقدر تغيّره من تحت.';
-
-  @override
-  String scheduleInMinutes(int minutes) =>
-      minutes == 30 ? 'بعد نص ساعة' : 'بعد $minutes دقيقة';
-
-  @override
-  String scheduleInHours(int hours) =>
-      hours == 1 ? 'بعد ساعة' : 'بعد $hours ساعات';
-
-  @override
-  String scheduleInDays(int days) => days == 1 ? 'بعد يوم' : 'بعد $days أيام';
-
-  @override
-  String scheduleBy(String time) => 'الساعة $time';
-
-  @override
-  String get scheduleEarlier => 'أبكر';
-
-  @override
-  String get scheduleLater => 'أحدث';  @override
   String get orderErrorMixedDeliveryModes =>
       'السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.';
 
@@ -391,7 +419,8 @@ class CartLocalizationsAr extends CartLocalizations {
       'العنوان ده من غير نقطة على الخريطة. الطيار مش هيقدر يحدد بابك وهيتصل بيك لما يوصل.';
 
   @override
-  String get addressCityOnlyHint => 'لقينا المدينة بس في المكان ده. اكتب اسم الشارع.';
+  String get addressCityOnlyHint =>
+      'لقينا المدينة بس في المكان ده. اكتب اسم الشارع.';
 
   @override
   String get profileNeedsName => 'اكتب اسمك عشان تكمّل.';
@@ -537,6 +566,11 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get paymentMethodTitle => 'طريقة الدفع';
+
+  @override
+  String freeCancelScheduledNote(String minutes) {
+    return 'إلغاء مجاني لحد $minutes دقيقة قبل المعاد اللي اخترته';
+  }
 
   @override
   String get placeOrderPlain => 'أكّد الطلب';

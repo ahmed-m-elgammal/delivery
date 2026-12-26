@@ -190,6 +190,10 @@
       }
     }
   },
+  "scheduleInHalfHour": "in half an hour",
+  "@scheduleInHalfHour": {
+    "description": "How long until a slot half an hour away (0354). Its own key because ICU plurals take no =30 case."
+  },
   "scheduleInHours": "{hours, plural, one{in 1 hour} other{in {hours} hours}}",
   "@scheduleInHours": {
     "description": "How long until a slot that is hours away (0354).",
