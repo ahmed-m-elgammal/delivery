@@ -8,6 +8,7 @@ import '../domain/cart_repository.dart';
 import '../domain/dish_hit.dart';
 import '../domain/dish_hit_group.dart';
 import '../domain/dish_search_repository.dart';
+import '../domain/recent_searches.dart';
 import '../domain/search_category.dart';
 import '../domain/vendor.dart';
 import 'search_view_model.dart';
@@ -26,6 +27,7 @@ class SearchScreen extends StatefulWidget {
     this.cart,
     this.onViewCart,
     this.viewModel,
+    this.recent,
     super.key,
   });
 
@@ -40,6 +42,10 @@ class SearchScreen extends StatefulWidget {
   /// Test hook; null creates the default view model.
   final SearchViewModel? viewModel;
 
+  /// Where the last few searches are kept (idea 10). Null leaves the block out,
+  /// which is what a build with nowhere to keep them should show.
+  final RecentSearches? recent;
+
   @override
   State<SearchScreen> createState() => _SearchScreenState();
 }
@@ -47,9 +53,19 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   late final SearchViewModel _vm =
       widget.viewModel ??
-      SearchViewModel(repository: widget.repository, vendors: widget.vendors);
+      SearchViewModel(
+        repository: widget.repository,
+        vendors: widget.vendors,
+        recent: widget.recent,
+      );
   late final _queryField = TextEditingController(text: _vm.query);
   final _queryFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _vm.loadRecent();
+  }
 
   @override
   void dispose() {
@@ -98,6 +114,12 @@ class _SearchScreenState extends State<SearchScreen> {
                     onChanged: _vm.setQuery,
                   ),
                   const SizedBox(height: AppSpacing.sm),
+                  if (_vm.recentSearches.isNotEmpty &&
+                      !_vm.hasQuery &&
+                      !_vm.loading) ...[
+                    _recent(l10n),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                   AppChip(
                     label: l10n.searchOpenNow,
                     selected: _vm.openOnly,
@@ -134,6 +156,41 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
     );
   }
+
+  /// The last few words this phone remembers (idea 10): one tap to run one
+  /// again, and a Clear that forgets them. Shown only while the field is empty,
+  /// because a customer reading results is not choosing a word.
+  Widget _recent(CatalogLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.searchRecentTitle,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          AppButton(
+            kind: AppButtonKind.text,
+            label: l10n.searchRecentClear,
+            onPressed: _vm.clearRecent,
+          ),
+        ],
+      ),
+      AppChipRow(
+        labels: _vm.recentSearches,
+        onSelected: (index) {
+          final word = _vm.recentSearches[index];
+          _queryField.text = word;
+          _queryFocus.unfocus();
+          _vm.useRecent(word);
+        },
+      ),
+    ],
+  );
 
   Widget _body(
     CatalogLocalizations l10n,

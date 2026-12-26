@@ -8,6 +8,7 @@ import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/dish_search_repository.dart';
 import '../domain/item_pricing.dart';
+import '../domain/recent_searches.dart';
 import '../domain/promo.dart';
 import '../domain/home_data.dart';
 import 'home_promo_tap.dart';
@@ -34,6 +35,7 @@ class HomeBody extends StatelessWidget {
     this.onTrackOrder,
     this.onApplyPromoCode,
     this.dishSearchRepository,
+    this.recentSearches,
     this.onCall,
     this.onWhatsApp,
     this.itemPricing,
@@ -45,6 +47,9 @@ class HomeBody extends StatelessWidget {
   final HomeViewModel vm;
 
   final DishSearchRepository? dishSearchRepository;
+
+  /// Threaded to the search screen, which keeps the last few words there.
+  final RecentSearches? recentSearches;
 
   /// Threaded to the vendor page on card tap.
   final CatalogRepository repository;
@@ -93,6 +98,7 @@ class HomeBody extends StatelessWidget {
           cart: cartRepository?.cart,
           onViewCart: onViewCart,
           onOpenVendor: (id) => _openVendor(context, id),
+          recent: recentSearches,
         ),
       ),
     );
