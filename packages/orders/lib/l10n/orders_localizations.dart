@@ -321,22 +321,22 @@ abstract class OrdersLocalizations {
   /// **'cash on delivery'**
   String get paymentCashOnDelivery;
 
-  /// Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).
-  ///
-  /// In en, this message translates to:
-  /// **'Order #{orderId}'**
   /// Label over the note the customer wrote on their order, shown back on the tracking screen
   ///
   /// In en, this message translates to:
   /// **'Your note'**
   String get orderNoteLabel;
 
-  /// The time a scheduled order is for, on the tracking screen (0352).
+  /// The time a scheduled order is for, on the tracking screen (0352). The time is the app's own clock format.
   ///
   /// In en, this message translates to:
   /// **'For {time}'**
   String scheduledFor(String time);
 
+  /// Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{orderId}'**
   String trackingTitle(String orderId);
 
   /// Help pill on the tracking app bar (tasks 5.13).
@@ -429,12 +429,6 @@ abstract class OrdersLocalizations {
   /// **'Not available once every vendor accepts or the cancel time is over'**
   String get cancelUnavailable;
 
-  /// Cancel row explainer for a scheduled order whose window has closed (0360).
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel is closed: the free-cancel time for this order has passed'**
-  String get cancelUnavailableScheduled;
-
   /// Call button on the order screens (tasks 5.13); dials the dashboard's support number.
   ///
   /// In en, this message translates to:
@@ -483,11 +477,17 @@ abstract class OrdersLocalizations {
   /// **'Available for {minutes} min after you order, until the vendor accepts'**
   String cancelAvailableHint(String minutes);
 
-  /// Cancel row explainer for a scheduled order (0360).
+  /// Cancel row explainer for a scheduled order (0360): the free cancel runs to the time shown, not five minutes from placing.
   ///
   /// In en, this message translates to:
   /// **'Free cancel until {time}, whatever the shop has done with it'**
   String cancelAvailableUntil(String time);
+
+  /// Cancel row explainer for a scheduled order whose window has closed (0360).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel is closed: the free-cancel time for this order has passed'**
+  String get cancelUnavailableScheduled;
 
   /// Cancel confirmation title.
   ///

@@ -157,6 +157,7 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
     return 'For $time';
   }
 
+  @override
   String trackingTitle(String orderId) {
     return 'Order #$orderId';
   }
@@ -208,10 +209,6 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
       'Not available once every vendor accepts or the cancel time is over';
 
   @override
-  String get cancelUnavailableScheduled =>
-      'Cancel is closed: the free-cancel time for this order has passed';
-
-  @override
   String get supportCall => 'Call us';
 
   @override
@@ -259,6 +256,10 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String cancelAvailableUntil(String time) {
     return 'Free cancel until $time, whatever the shop has done with it';
   }
+
+  @override
+  String get cancelUnavailableScheduled =>
+      'Cancel is closed: the free-cancel time for this order has passed';
 
   @override
   String get cancelConfirmTitle => 'Cancel this order?';
