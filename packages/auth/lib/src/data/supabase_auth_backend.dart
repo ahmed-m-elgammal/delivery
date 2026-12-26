@@ -45,7 +45,18 @@ class SupabaseAuthBackend implements AuthBackend {
     required String url,
     required String publishableKey,
   }) async {
-    await sb.Supabase.initialize(url: url, publishableKey: publishableKey);
+    await sb.Supabase.initialize(
+      url: url,
+      publishableKey: publishableKey,
+      // Every read in the app goes through this client, so the deadline is set
+      // once, here. Without it PostgREST has no timeout at all and retries
+      // three times (1+2+4 seconds of backoff): a stalled read never returns,
+      // and the first frame waits on it.
+      postgrestOptions: const sb.PostgrestClientOptions(
+        requestTimeout: Duration(seconds: 8),
+        retryCount: 1,
+      ),
+    );
     const webClientId = AuthConfig.googleWebClientId;
     final native =
         defaultTargetPlatform == TargetPlatform.android &&
