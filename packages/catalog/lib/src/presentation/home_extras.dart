@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:orders/orders.dart';
 
@@ -37,9 +38,6 @@ class HomeExtras {
   bool _started = false;
   bool _disposed = false;
 
-  /// The orders read is one round trip on a screen that is already usable, so
-  /// it is given a bound rather than the session.
-  static const Duration _readTimeout = Duration(seconds: 8);
 
   int? _cartItemCount;
   bool _cartLive = false;
@@ -61,6 +59,12 @@ class HomeExtras {
 
   /// True once the orders read has answered, whether or not it found an order.
   bool get ordersRead => _ordersRead;
+
+  /// Whether any of this has something to say yet. The home only rebuilds
+  /// itself around these values when it does: a home with no cart and no orders
+  /// read hands back the very HomeData it holds, so nothing that compares it
+  /// sees a new object every time it asks.
+  bool get hasValues => _cartLive || _ordersRead;
 
   /// Starts following the cart and reads the orders once. Safe to call twice.
   Future<void> start() async {
@@ -115,7 +119,7 @@ class HomeExtras {
       // the view model's own load: it returns at once when it already has the
       // orders, and the bound is kept here because this is the screen that has
       // to keep drawing either way
-      await orders.load().timeout(_readTimeout);
+      await orders.load().timeout(AppDuration.homeExtrasRead);
       if (_disposed) return;
       final data = orders.data;
       _activeOrder = data?.activeOrder;

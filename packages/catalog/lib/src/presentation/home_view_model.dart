@@ -133,6 +133,7 @@ class HomeViewModel extends ChangeNotifier {
   HomeData? get data {
     final all = _all;
     if (all == null) return null;
+    if (!_extras.hasValues) return all.filteredTo(_selectedKind);
     final merged = all.withExtras(
       cartItemCount: _extras.cartItemCount ?? all.cartItemCount,
       activeOrder: _extras.ordersRead ? _extras.activeOrder : all.activeOrder,
