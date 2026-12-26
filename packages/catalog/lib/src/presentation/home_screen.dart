@@ -147,6 +147,15 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  /// The Orders tab's view model, held once by the screen: the tab body takes
+  /// this same instance, and the home's two order cards read it, so one open of
+  /// the home makes one orders read rather than two that can disagree. Created
+  /// on first use, disposed with the screen.
+  late final OrdersViewModel? _ordersVm =
+      widget.ordersRepository == null || widget.isGuest
+      ? null
+      : OrdersViewModel(repository: widget.ordersRepository!);
+
   late final HomeViewModel _vm =
       widget.viewModel ??
       HomeViewModel(
@@ -167,6 +176,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _vm.load();
+    // the dot and the cards read this one, so it is loaded once here rather
+    // than waiting for the tab to be opened
+    _ordersVm?.load();
     final offers = widget.offerPopup;
     if (offers != null) {
       WidgetsBinding.instance.addPostFrameCallback(
@@ -182,6 +194,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     if (_ownsVm) _vm.dispose();
+    _ordersVm?.dispose();
     super.dispose();
   }
 
@@ -231,6 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               OrdersBody(
                 repository: widget.ordersRepository,
+                viewModel: _ordersVm,
                 isGuest: widget.isGuest,
                 onSignIn: widget.onSignIn,
                 onBrowse: () => _vm.selectTab(0),
