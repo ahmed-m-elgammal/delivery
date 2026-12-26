@@ -241,6 +241,8 @@ class _VendorScreenState extends State<VendorScreen> {
                   sections: _vm.sections,
                   selectedId: _vm.selectedSectionId,
                   onSelect: _vm.selectSection,
+                  counts: _vm.sectionCounts,
+                  allCount: _vm.productCount,
                 ),
               ),
               if (_vm.products.isEmpty)

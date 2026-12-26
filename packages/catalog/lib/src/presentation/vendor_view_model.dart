@@ -26,6 +26,11 @@ class VendorViewModel extends ChangeNotifier {
   List<Product> _products = const [];
   List<MenuSectionGroup> _groups = const [];
   List<MenuSection> _sections = const [];
+
+  /// How many items each section holds, and how many the whole menu holds.
+  /// Counted once per load and per refresh, never per build.
+  Map<String, int> _sectionCounts = const {};
+  int _productCount = 0;
   bool _failed = false;
   bool _offline = false;
   bool _disposed = false;
@@ -88,6 +93,14 @@ class VendorViewModel extends ChangeNotifier {
   /// that opens an empty page, so it is left out (gap list 1.1).
   List<MenuSection> get sections => _sections;
 
+  /// The number each section chip prints, by section id (26 Dec 2026: a chip
+  /// says how much is behind it). A section with nothing in it is already left
+  /// out of [sections], so every chip has a count.
+  Map<String, int> get sectionCounts => _sectionCounts;
+
+  /// What the All chip prints: every item the page can sell.
+  int get productCount => _productCount;
+
   void _refilter() {
     final data = _data;
     var id = _selectedSectionId;
@@ -95,8 +108,18 @@ class VendorViewModel extends ChangeNotifier {
       _products = const [];
       _groups = const [];
       _sections = const [];
+      _sectionCounts = const {};
+      _productCount = 0;
       return;
     }
+    // counts are the whole menu's, not the chosen section's: a chip's number
+    // must not change because another chip is selected
+    _productCount = data.products.length;
+    final counts = <String, int>{};
+    for (final product in data.products) {
+      counts.update(product.sectionId, (count) => count + 1, ifAbsent: () => 1);
+    }
+    _sectionCounts = counts;
     _sections = [
       for (final section in data.sections)
         if (data.products.any((p) => p.sectionId == section.id)) section,

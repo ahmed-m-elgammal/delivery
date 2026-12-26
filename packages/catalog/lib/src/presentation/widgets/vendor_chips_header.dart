@@ -12,11 +12,18 @@ class VendorChipsHeader extends SliverPersistentHeaderDelegate {
     required this.sections,
     required this.selectedId,
     required this.onSelect,
+    this.counts = const {},
+    this.allCount,
   });
 
   final List<MenuSection> sections;
   final String? selectedId;
   final ValueChanged<String?> onSelect;
+
+  /// What each chip prints beside its name, and what All prints: the menu the
+  /// page has already loaded, counted in the view model.
+  final Map<String, int> counts;
+  final int? allCount;
 
   @override
   double get minExtent => AppSize.chipsHeader;
@@ -38,6 +45,8 @@ class VendorChipsHeader extends SliverPersistentHeaderDelegate {
           sections: sections,
           selectedId: selectedId,
           onSelect: onSelect,
+          counts: counts,
+          allCount: allCount,
         ),
       ),
     );
@@ -47,5 +56,7 @@ class VendorChipsHeader extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(VendorChipsHeader oldDelegate) =>
       oldDelegate.selectedId != selectedId ||
       oldDelegate.sections != sections ||
-      oldDelegate.onSelect != onSelect;
+      oldDelegate.onSelect != onSelect ||
+      oldDelegate.allCount != allCount ||
+      !identical(oldDelegate.counts, counts);
 }
