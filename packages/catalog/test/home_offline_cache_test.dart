@@ -6,6 +6,7 @@ import 'package:catalog/src/data/home_cache_json.dart';
 import 'package:catalog/src/presentation/home_body.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orders/orders.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Idea 11 (26 Dec 2026): with no signal, home keeps the shops it last read,
@@ -100,9 +101,24 @@ HomeData _home() => HomeData(
   addressEn: 'El Salam St',
   addressAr: 'شارع السلام',
   cartItemCount: 2,
-  activeOrder: null,
+  activeOrder: const ActiveOrderSummary(
+    displayId: '1042',
+    statusCode: 'preparing',
+    vendorCount: 1,
+    itemCount: 2,
+    payment: PaymentMethod.cashOnDelivery,
+  ),
   lastOrder: null,
-  promos: const [],
+  promos: const [
+    Promo(
+      badgeEn: 'Offer',
+      badgeAr: 'عرض',
+      titleEn: 'Lunch deal',
+      titleAr: 'عرض الغداء',
+      subtitleEn: 'Save on lunch',
+      subtitleAr: 'وفر في الغداء',
+    ),
+  ],
   vendorKinds: const [
     VendorKind(
       code: 'restaurant',

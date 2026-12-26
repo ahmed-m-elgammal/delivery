@@ -14,6 +14,7 @@ class InMemorySettingsRepository implements SettingsRepository {
     String languageCode = 'en',
     String accountName = 'Ahmed Hassan',
     String accountPhone = '+20 100 123 4567',
+    this.afterSignOut,
   }) : _name = guest ? null : accountName,
        _phone = guest ? null : accountPhone,
        _data = SettingsData(
@@ -24,6 +25,9 @@ class InMemorySettingsRepository implements SettingsRepository {
        );
 
   final bool guest;
+
+  /// Runs the same device cleanup hook as the configured repository.
+  final Future<void> Function()? afterSignOut;
 
   /// Makes every write throw, for the error path.
   bool failActions;
@@ -85,6 +89,7 @@ class InMemorySettingsRepository implements SettingsRepository {
   @override
   Future<void> signOut() async {
     _check();
+    await afterSignOut?.call();
     signOutCount++;
   }
 
@@ -92,5 +97,6 @@ class InMemorySettingsRepository implements SettingsRepository {
   Future<void> deleteAccount() async {
     _check();
     deleteCount++;
+    await afterSignOut?.call();
   }
 }

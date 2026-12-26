@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/features/customer/home_wiring.dart';
+import 'package:mobile/features/profile/profile_wiring.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:notifications/notifications.dart';
 import 'package:notifications/notifications_testing.dart';
@@ -14,7 +15,6 @@ import 'package:profile/profile.dart';
 import 'package:profile/profile_testing.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
-import 'package:settings/settings_testing.dart';
 
 /// Test cache lets the sign-out flow verify its clear without a platform plugin.
 class _MemoryHomeCache implements HomeCache {
@@ -52,7 +52,11 @@ CustomerHomeWiring _wiring({
       orders: InMemoryOrdersRepository(),
       cart: InMemoryCartRepository(),
       itemPricing: null,
-      settings: InMemorySettingsRepository(),
+      settings: settingsRepository(
+        configured: false,
+        push: null,
+        homeCache: homeCache ?? const PrefsHomeCache(),
+      ),
       addresses: InMemoryAddressRepository(),
       login: login ?? () => const SizedBox(),
       tracking: () => const SizedBox(),
@@ -189,7 +193,17 @@ void main() {
     await _pumpHome(
       tester,
       isGuest: false,
-      wiring: _wiring(homeCache: cache),
+      wiring: _wiring(
+        homeCache: cache,
+        login: () {
+          expect(
+            cache.value,
+            isNull,
+            reason: 'the cache is cleared before the login route is built',
+          );
+          return const SizedBox(key: ValueKey('signed-out-login-route'));
+        },
+      ),
     );
     await tester.tap(find.text('Profile').last);
     await tester.pumpAndSettle();

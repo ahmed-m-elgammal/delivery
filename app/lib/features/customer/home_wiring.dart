@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:catalog/catalog.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
@@ -200,10 +198,7 @@ Widget customerHome(
         openPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
         riderSelfSignup: riderSelfSignup,
         onSignedOut: () {
-          // Clearing the phone-only snapshot is best effort; a plugin or disk
-          // error must not strand a signed-out customer on this screen.
           w.cart.clear();
-          unawaited(w.homeCache.clear().catchError((Object _) {}));
           clearRiderRole();
           if (!homeContext.mounted) return;
           Navigator.of(homeContext).pushAndRemoveUntil(
@@ -277,7 +272,7 @@ class CustomerHomeWiring {
   /// A tapped order push, which opens the customer's live order.
   final ValueChanged<PushMessage> onOpenOrder;
 
-  /// On-device home copy, cleared with the cart at sign-out.
+  /// On-device home copy, cleared by the settings sign-out hook.
   final HomeCache homeCache;
 
   /// Login, and the order tracking screen, as the app builds them.

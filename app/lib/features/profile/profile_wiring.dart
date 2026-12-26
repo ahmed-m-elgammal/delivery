@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:catalog/catalog.dart';
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
@@ -27,6 +30,7 @@ Future<void> loadSavedLanguage() async {
 SettingsRepository settingsRepository({
   required bool configured,
   required PushService? push,
+  HomeCache homeCache = const PrefsHomeCache(),
 }) => configured
     ? SupabaseSettingsRepository.initialized(
         applyNotifications: ({required enabled}) async {
@@ -41,9 +45,24 @@ SettingsRepository settingsRepository({
         },
         readNotifications: () async =>
             await push?.permission() == PushPermission.granted,
-        afterSignOut: () async => push?.signOut(),
+        afterSignOut: () async {
+          _clearHomeCache(homeCache);
+          await push?.signOut();
+        },
       )
-    : InMemorySettingsRepository();
+    : InMemorySettingsRepository(
+        afterSignOut: () async => _clearHomeCache(homeCache),
+      );
+
+/// Forget the phone-only home snapshot without making a session transition wait
+/// on storage. A failed clear must not hold navigation either.
+void _clearHomeCache(HomeCache cache) {
+  try {
+    unawaited(cache.clear().catchError((Object _) {}));
+  } on Object {
+    // A synchronous storage failure is best effort too.
+  }
+}
 
 /// Saved addresses behind one seam, created once at startup (same rule).
 AddressRepository addressRepository({required bool configured}) => configured
