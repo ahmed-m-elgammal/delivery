@@ -1,9 +1,10 @@
 import '../domain/home_data.dart';
 import '../domain/vendor.dart';
+import '../domain/vendor_kind.dart';
 
 /// The home read as plain JSON, so the phone can keep it between launches
 /// (idea 11). Only what the offline home draws is written: the address line,
-/// the cart badge and the shops. Promos and the order cards are not kept.
+/// cart badge, browse row and shops. Promos and the order cards are not kept.
 abstract final class HomeCacheJson {
   /// The stored form of one home read.
   static Map<String, dynamic> encode(
@@ -16,6 +17,9 @@ abstract final class HomeCacheJson {
     'addressEn': data.addressEn,
     'addressAr': data.addressAr,
     'cartItemCount': data.cartItemCount,
+    'vendorKinds': [
+      for (final kind in data.vendorKinds) vendorKindToJson(kind),
+    ],
     'vendors': [for (final vendor in data.vendors) vendorToJson(vendor)],
   };
 
@@ -28,6 +32,7 @@ abstract final class HomeCacheJson {
     if (at == null) return null;
     final rows = stored['vendors'];
     if (rows is! List) return null;
+    final kindRows = stored['vendorKinds'];
     return (
       HomeData(
         addressEn: '${stored['addressEn'] ?? ''}',
@@ -36,6 +41,7 @@ abstract final class HomeCacheJson {
         activeOrder: null,
         lastOrder: null,
         promos: const [],
+        vendorKinds: _vendorKindsFromJson(kindRows),
         vendors: [
           for (final row in rows)
             if (row is Map) vendorFromJson(row),
@@ -43,6 +49,49 @@ abstract final class HomeCacheJson {
       ),
       at,
       stored['addressLine'] is String ? stored['addressLine'] as String : null,
+    );
+  }
+
+  /// One browse card as JSON.
+  static Map<String, dynamic> vendorKindToJson(VendorKind kind) => {
+    'code': kind.code,
+    'codes': kind.codes,
+    'nameEn': kind.nameEn,
+    'nameAr': kind.nameAr,
+  };
+
+  /// Browse cards back from their last home read. Ignore malformed or older
+  /// rows rather than turning an unreadable cache into an offline failure.
+  static List<VendorKind> _vendorKindsFromJson(Object? value) {
+    if (value is! List) return const [];
+    final kinds = <VendorKind>[];
+    for (final row in value) {
+      if (row is! Map) continue;
+      final kind = vendorKindFromJson(row);
+      if (kind != null) kinds.add(kind);
+    }
+    return kinds;
+  }
+
+  /// One browse card back from its last home read.
+  static VendorKind? vendorKindFromJson(Map<dynamic, dynamic> row) {
+    final code = row['code'];
+    final codes = row['codes'];
+    final nameEn = row['nameEn'];
+    final nameAr = row['nameAr'];
+    if (code is! String ||
+        code.isEmpty ||
+        codes is! List ||
+        codes.any((value) => value is! String) ||
+        nameEn is! String ||
+        nameAr is! String) {
+      return null;
+    }
+    return VendorKind(
+      code: code,
+      codes: [for (final value in codes) value as String],
+      nameEn: nameEn,
+      nameAr: nameAr,
     );
   }
 

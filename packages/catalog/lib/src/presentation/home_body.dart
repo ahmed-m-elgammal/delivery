@@ -273,9 +273,10 @@ class HomeBody extends StatelessWidget {
                         vendors: vendors,
                         onVendorTap: (vendor) =>
                             _openVendor(context, vendor.id),
-                        // with no signal, the card's one useful action is the
-                        // phone (idea 11)
+                        // with no signal, the cached status is no longer live
+                        // and only the call action remains useful (idea 11)
                         onCall: vm.showingStale ? onCall : null,
+                        showLiveStatus: !vm.showingStale,
                       ),
                   ],
                 ),

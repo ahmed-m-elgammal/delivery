@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
+import 'package:catalog/src/data/home_cache_json.dart';
 import 'package:catalog/src/presentation/home_body.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +38,15 @@ class _Addressless extends CatalogRepository {
         activeOrder: null,
         lastOrder: null,
         promos: const [],
-        vendors: [_vendor()],
+        vendorKinds: const [
+      VendorKind(
+        code: 'restaurant',
+        codes: ['restaurant'],
+        nameEn: 'Restaurants',
+        nameAr: 'مطاعم',
+      ),
+    ],
+    vendors: [_vendor()],
       );
 
   @override
@@ -115,6 +124,22 @@ void main() {
     // the parts an offline home must not invent
     expect(kept.data.promos, isEmpty);
     expect(kept.data.activeOrder, isNull);
+    expect(kept.data.vendorKinds.single.code, 'restaurant');
+    expect(kept.data.vendorKinds.single.codes, ['restaurant']);
+  });
+
+  test('an older or malformed browse row does not break cache decoding', () {
+    final decoded = HomeCacheJson.decode({
+      'at': '2026-12-26T14:00:00.000',
+      'vendors': [],
+      'vendorKinds': [
+        null,
+        {'code': 'restaurant', 'codes': 'restaurant'},
+      ],
+    });
+
+    expect(decoded, isNotNull);
+    expect(decoded!.$1.vendorKinds, isEmpty);
   });
 
   test(

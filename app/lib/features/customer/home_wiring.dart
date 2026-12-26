@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catalog/catalog.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
@@ -22,22 +24,30 @@ import '../profile/profile_wiring.dart';
 import '../rider/rider_wiring.dart';
 import 'address_autofill.dart';
 
-/// Opens a branch number in the dialer when the card has a number.
+/// Opens the branch's number in the dialer. The vendor page only offers the
+/// button when the branch has a phone, so the link always has a number.
 Future<void> callNumber(String phone) async {
   final uri = telUri(phone);
   if (uri == null) return;
   await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
 }
 
-/// Opens the branch's number in WhatsApp; the link opens the app if installed.
+/// Opens the branch's number in WhatsApp; the web link opens the app when it
+/// is installed and the browser when it is not.
 Future<void> messageNumber(String phone) async {
   final uri = whatsAppUri(phone);
   if (uri == null) return;
   await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
 }
 
-/// Home address picker, shared with checkout so both use the same default.
-/// Returns null when dismissed.
+/// The home header's address selector (Ali 84150019 point 1: the address comes
+/// first because the delivery fee and the vendor list hang off it).
+///
+/// The sheet lists the customer's saved addresses, the same sheet checkout
+/// opens, and the pick is saved as their default. That is what keeps home,
+/// checkout and profile on one address instead of three separate picks.
+/// Answers the line to show in the header, or null when the customer
+/// dismissed the sheet.
 Future<String?> pickHomeAddress(
   BuildContext context,
   CustomerHomeWiring w,
@@ -244,10 +254,11 @@ Widget customerHome(
         openTerms: () => openLegal(homeContext, LegalDocument.terms),
         openPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
         riderSelfSignup: riderSelfSignup,
-        onSignedOut: () async {
-          // the next person to sign in finds neither this cart nor this role
+        onSignedOut: () {
+          // Clearing the phone-only snapshot is best effort; a plugin or disk
+          // error must not strand a signed-out customer on this screen.
           w.cart.clear();
-          await w.homeCache.clear();
+          unawaited(w.homeCache.clear().catchError((Object _) {}));
           clearRiderRole();
           if (!homeContext.mounted) return;
           Navigator.of(homeContext).pushAndRemoveUntil(
@@ -292,6 +303,7 @@ class CustomerHomeWiring {
     required this.promo,
     required this.reorderLimits,
     required this.onOpenOrder,
+    required this.homeCache,
     this.push,
     this.offerPopup,
     this.orderPlacement,
@@ -299,7 +311,6 @@ class CustomerHomeWiring {
     this.support = const SupportContacts.none(),
     this.checkoutPolicy = CheckoutPolicy.unknown,
     this.onOpenLink,
-    this.homeCache = const PrefsHomeCache(),
   });
 
   final CatalogRepository catalog;

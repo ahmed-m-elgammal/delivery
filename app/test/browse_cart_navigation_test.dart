@@ -55,6 +55,7 @@ void main() {
         promo: const FakePromoRepository(),
         reorderLimits: ReorderLimits.oneVendor,
         onOpenOrder: (_) {},
+        homeCache: const PrefsHomeCache(),
         orderPlacement: _ConfiguredCheckout(),
       );
       await tester.pumpWidget(

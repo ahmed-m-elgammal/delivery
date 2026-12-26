@@ -19,6 +19,7 @@ import 'package:settings/settings_testing.dart';
 /// Test cache lets the sign-out flow verify its clear without a platform plugin.
 class _MemoryHomeCache implements HomeCache {
   CachedHome? value;
+  bool failClear = false;
 
   @override
   Future<CachedHome?> read() async => value;
@@ -30,6 +31,7 @@ class _MemoryHomeCache implements HomeCache {
 
   @override
   Future<void> clear() async {
+    if (failClear) throw StateError('device storage unavailable');
     value = null;
   }
 }
@@ -188,6 +190,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(cache.value, isNull);
+  });
+
+  testWidgets('a cache clear failure does not hold the signed-out customer', (
+    tester,
+  ) async {
+    final cache = _MemoryHomeCache()..failClear = true;
+    await _pumpHome(
+      tester,
+      isGuest: false,
+      wiring: _wiring(homeCache: cache),
+    );
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Explore as guest'), findsOneWidget);
   });
 
   testWidgets('a build with no push service hosts the home and asks nothing', (

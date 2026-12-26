@@ -93,7 +93,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String homeStaleBanner(Object age) {
-    return 'No signal. These shops are from $age - prices may have moved.';
+    return 'No signal. These shops are from $age ago - prices may have moved.';
   }
 
   @override

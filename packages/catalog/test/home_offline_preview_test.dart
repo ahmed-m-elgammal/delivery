@@ -36,6 +36,20 @@ void main() {
         activeOrder: null,
         lastOrder: null,
         promos: const [],
+        vendorKinds: const [
+          VendorKind(
+            code: 'restaurant',
+            codes: ['restaurant'],
+            nameEn: 'Restaurants',
+            nameAr: 'مطاعم',
+          ),
+          VendorKind(
+            code: 'market',
+            codes: ['market', 'grocery'],
+            nameEn: 'Market',
+            nameAr: 'ماركت',
+          ),
+        ],
         vendors: const [
           Vendor(
             id: 'abu-tarek',
@@ -96,6 +110,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    final l10n = CatalogLocalizations.of(tester.element(find.byType(HomeBody)));
+    expect(find.text(l10n.statusOpen), findsNothing);
+    expect(find.text(l10n.statusBusy), findsNothing);
+    expect(find.text(l10n.statusClosed), findsNothing);
     await expectLater(
       find.byType(HomeBody),
       matchesGoldenFile('goldens/$name.png'),

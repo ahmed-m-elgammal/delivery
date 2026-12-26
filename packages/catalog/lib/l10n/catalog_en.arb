@@ -119,7 +119,7 @@
   "@vendorCardCall": {
     "description": "Home: the call action a card offers when the shops came from the phone and the read failed"
   },
-  "homeStaleBanner": "No signal. These shops are from {age} - prices may have moved.",
+  "homeStaleBanner": "No signal. These shops are from {age} ago - prices may have moved.",
   "@homeStaleBanner": {
     "description": "Home: the banner over shops kept from an older read",
     "placeholders": {

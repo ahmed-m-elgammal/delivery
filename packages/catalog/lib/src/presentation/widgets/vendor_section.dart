@@ -13,6 +13,7 @@ class VendorSection extends StatelessWidget {
     required this.vendors,
     required this.onVendorTap,
     this.onCall,
+    this.showLiveStatus = true,
     super.key,
   });
 
@@ -22,6 +23,9 @@ class VendorSection extends StatelessWidget {
 
   /// Threaded to the cards; only the offline home passes one (idea 11).
   final ValueChanged<String>? onCall;
+
+  /// Cached status can be hours old, so offline cards hide the live badge.
+  final bool showLiveStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +49,7 @@ class VendorSection extends StatelessWidget {
               vendor: vendor,
               onTap: () => onVendorTap(vendor),
               onCall: onCall,
+              showLiveStatus: showLiveStatus,
             ),
           ),
       ],
