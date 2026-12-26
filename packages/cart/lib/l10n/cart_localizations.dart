@@ -185,6 +185,12 @@ abstract class CartLocalizations {
   /// **'{minutes, plural, =1{Free cancel for 1 minute, or until the vendor accepts.} other{Free cancel for {minutes} minutes, or until the vendor accepts.}}'**
   String freeCancelNote(int minutes);
 
+  /// The free-cancel promise for a scheduled cart (0352, 0360).
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancel until {minutes} minutes before the time you chose'**
+  String freeCancelScheduledNote(String minutes);
+
   /// Place order button with the grand total (tasks 5.9).
   ///
   /// In en, this message translates to:
@@ -280,6 +286,10 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Your cart has more vendors than one order can take. Order from one vendor at a time.'**
   String get orderErrorTooManyVendors;
+
+  /// The deliver-to card's second line when the order is for a chosen time
+  /// rather than now (0352).
+  String deliverToScheduledAt(String time);
 
   /// A home kitchen's order is her food alone (0344).
   String get orderErrorOneHomeKitchen;

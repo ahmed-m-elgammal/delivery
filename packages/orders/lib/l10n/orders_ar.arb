@@ -131,6 +131,8 @@
   "stepCancelled": "اتلغى",
   "stepRejected": "اترفض",
   "cancelAvailableHint": "متاح {minutes} د من وقت الطلب، لحد ما المحل يقبل",
+  "cancelAvailableUntil": "تقدر تلغي مجانًا لحد {time}، مهما كان المحل عمل إيه",
+  "cancelUnavailableScheduled": "مش ممكن تلغي دلوقتي: وقت الإلغاء المجاني للطلب ده عدّى",
   "cancelConfirmTitle": "تلغي الطلب؟",
   "cancelConfirmBody": "الطلب كله هيتلغي، لكل المحلات.",
   "cancelConfirmYes": "إلغاء الطلب",

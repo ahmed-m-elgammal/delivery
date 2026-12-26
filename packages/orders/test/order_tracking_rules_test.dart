@@ -73,6 +73,43 @@ void main() {
       );
     });
 
+    test('a scheduled order stays cancellable after the shop accepts it, '
+        'until its own window', () {
+      // 0360: cancel_order no longer refuses a scheduled order the moment every
+      // part is accepted. The mom accepts a 7pm order at 11am because her board
+      // invites her to, and that tap must not take the free cancel the server
+      // promised until an hour before the slot. The app reads the server's own
+      // cancellable_until, so the two sides cannot disagree.
+      final slot = DateTime(2025, 12, 3, 23);
+      final until = slot.subtract(const Duration(hours: 1));
+      final detail = trackingDetail(
+        [
+          partTracking(
+            ['placed', 'accepted'],
+            cancellableUntil: until,
+          ),
+        ],
+        scheduledFor: slot,
+      );
+      expect(detail.cancelDeadline, until);
+      expect(
+        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
+        isTrue,
+      );
+      expect(detail.cancelAvailable(until.add(const Duration(minutes: 1))),
+          isFalse);
+    });
+
+    test('an order for now still closes at acceptance', () {
+      final detail = trackingDetail([
+        partTracking(['placed', 'accepted']),
+      ]);
+      expect(
+        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
+        isFalse,
+      );
+    });
+
     test('a server acceptance is not the vendor taking the order, but the '
         'order still reads as accepted', () {
       final part = partTracking(['placed', 'accepted'], systemAccept: true);

@@ -66,6 +66,11 @@ class CartLocalizationsAr extends CartLocalizations {
   }
 
   @override
+  String freeCancelScheduledNote(String minutes) {
+    return 'إلغاء مجاني لحد $minutes دقيقة قبل المعاد اللي اخترته';
+  }
+
+  @override
   String placeOrder(String total) {
     return 'أكّد الطلب · $total';
   }
@@ -128,6 +133,11 @@ class CartLocalizationsAr extends CartLocalizations {
   @override
   String get orderErrorTooManyVendors =>
       'السلة فيها محلات أكتر من اللي الطلب الواحد بياخدهم. اطلب من محل واحد في المرة.';
+
+  @override
+  String deliverToScheduledAt(String time) {
+    return 'مجدول $time النهاردة';
+  }
 
   @override
   String get orderErrorOneHomeKitchen =>

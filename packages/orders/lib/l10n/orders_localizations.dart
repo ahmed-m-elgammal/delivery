@@ -429,6 +429,12 @@ abstract class OrdersLocalizations {
   /// **'Not available once every vendor accepts or the cancel time is over'**
   String get cancelUnavailable;
 
+  /// Cancel row explainer for a scheduled order whose window has closed (0360).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel is closed: the free-cancel time for this order has passed'**
+  String get cancelUnavailableScheduled;
+
   /// Call button on the order screens (tasks 5.13); dials the dashboard's support number.
   ///
   /// In en, this message translates to:
@@ -476,6 +482,12 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'Available for {minutes} min after you order, until the vendor accepts'**
   String cancelAvailableHint(String minutes);
+
+  /// Cancel row explainer for a scheduled order (0360).
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancel until {time}, whatever the shop has done with it'**
+  String cancelAvailableUntil(String time);
 
   /// Cancel confirmation title.
   ///

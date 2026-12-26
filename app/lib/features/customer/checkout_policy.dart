@@ -11,10 +11,19 @@ import 'package:orders/orders.dart';
 /// keep.
 Future<CheckoutPolicy> readCheckoutPolicy(SupabaseOrdersGateway gateway) async {
   try {
-    final settings = await gateway.publicSettings(const ['cancel_window_min']);
+    final settings = await gateway.publicSettings(const [
+      'cancel_window_min',
+      'scheduled_free_cancel_before_min',
+    ]);
     final minutes = settings['cancel_window_min'];
+    final forSlot = settings['scheduled_free_cancel_before_min'];
     if (minutes is num && minutes > 0) {
-      return CheckoutPolicy(cancelWindowMinutes: minutes.toInt());
+      return CheckoutPolicy(
+        cancelWindowMinutes: minutes.toInt(),
+        scheduledFreeCancelMinutes: forSlot is num && forSlot > 0
+            ? forSlot.toInt()
+            : null,
+      );
     }
     return CheckoutPolicy.unknown;
   } on Exception {

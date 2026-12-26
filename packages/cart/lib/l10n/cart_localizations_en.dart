@@ -63,6 +63,11 @@ class CartLocalizationsEn extends CartLocalizations {
   }
 
   @override
+  String freeCancelScheduledNote(String minutes) {
+    return 'Free cancel until $minutes minutes before the time you chose';
+  }
+
+  @override
   String placeOrder(String total) {
     return 'Place order · $total';
   }
@@ -126,6 +131,11 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get orderErrorTooManyVendors =>
       'Your cart has more vendors than one order can take. Order from one vendor at a time.';
+
+  @override
+  String deliverToScheduledAt(String time) {
+    return 'Scheduled for $time today';
+  }
 
   @override
   String get orderErrorOneHomeKitchen =>

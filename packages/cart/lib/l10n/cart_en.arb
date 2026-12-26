@@ -164,6 +164,15 @@
   "@scheduleTimeGone": {
     "description": "Shown when the chosen slot dropped out of the server's list and the picker moved to the nearest legal one (0354)."
   },
+  "deliverToScheduledAt": "Scheduled for {time} today",
+  "@deliverToScheduledAt": {
+    "description": "The line under the address in the deliver-to card when the order is for a chosen time rather than now (0352). Without it the card kept promising an ASAP arrival over a scheduled order.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "orderErrorOneHomeKitchen": "A home kitchen's order is her food alone. Take the other shop out of the cart, or order from it on its own.",
   "orderErrorPickupHomeKitchen": "Home food is delivered, not collected. Switch to delivery, or order from a shop that offers pickup.",
   "@orderErrorPickupHomeKitchen": {
@@ -589,6 +598,15 @@
   "paymentMethodTitle": "Payment method",
   "@paymentMethodTitle": {
     "description": "Section title above the payment method."
+  },
+  "freeCancelScheduledNote": "Free cancel until {minutes} minutes before the time you chose",
+  "@freeCancelScheduledNote": {
+    "description": "The free-cancel promise for a scheduled cart (0352, 0360): the window counts back from the chosen time, so the plain five-minute note would be a promise the server does not keep.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
   },
   "freeCancelNote": "{minutes, plural, =1{Free cancel for 1 minute, or until the vendor accepts.} other{Free cancel for {minutes} minutes, or until the vendor accepts.}}",
   "@freeCancelNote": {

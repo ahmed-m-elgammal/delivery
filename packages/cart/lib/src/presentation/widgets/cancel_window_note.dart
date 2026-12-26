@@ -11,15 +11,30 @@ import '../../../l10n/cart_localizations.dart';
 /// could not read it promises nothing rather than repeating a constant the
 /// server might not honour.
 class CancelWindowNote extends StatelessWidget {
-  const CancelWindowNote({required this.windowMinutes, super.key});
+  const CancelWindowNote({
+    required this.minutes,
+    this.scheduled = false,
+    super.key,
+  });
 
   /// Minutes the customer may cancel for free, as the setting holds them.
-  final int windowMinutes;
+  final int minutes;
+
+  /// True for an order placed for a later time: the window then counts back
+  /// from the chosen time (0352), so the note says so instead of promising a
+  /// window from the tap that would be gone five minutes after placing.
+  final bool scheduled;
 
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
     final theme = Theme.of(context).textTheme;
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final text = scheduled
+        ? l10n.freeCancelScheduledNote(
+            AppNumberFormat.integer(minutes, languageCode),
+          )
+        : l10n.freeCancelNote(minutes);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -39,7 +54,7 @@ class CancelWindowNote extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              l10n.freeCancelNote(windowMinutes),
+              text,
               style: theme.bodySmall?.copyWith(color: AppColors.onPrimarySoft),
             ),
           ),

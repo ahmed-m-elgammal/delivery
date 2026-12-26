@@ -238,6 +238,8 @@ class _CartScreenState extends State<CartScreen> {
           final pickup = _viewModel.pickup;
           final vendor = _viewModel.parts.first.vendor;
           final summary = _viewModel.summary;
+          final cancel =
+              summary.cancelPromise(scheduled: _viewModel.scheduledFor != null);
           final help = vendorHelpActions(
             parts: _viewModel.parts,
             open: widget.onOpenLink,
@@ -278,6 +280,7 @@ class _CartScreenState extends State<CartScreen> {
                         _viewModel.selectedAddress?.line ?? widget.addressLine,
                     addressLabel: _viewModel.selectedAddress?.label,
                     etaLine: widget.etaLine,
+                    scheduledFor: _viewModel.scheduledFor,
                     onChange: _viewModel.canPickAddress ? _changeAddress : null,
                   ),
                 const SizedBox(height: AppSpacing.md),
@@ -318,9 +321,12 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 PaymentMethodSection(pickup: pickup),
-                if (summary.cancelWindowMinutes != null) ...[
+                if (cancel != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  CancelWindowNote(windowMinutes: summary.cancelWindowMinutes!),
+                  CancelWindowNote(
+                    minutes: cancel.minutes,
+                    scheduled: cancel.scheduled,
+                  ),
                 ],
                 const SizedBox(height: AppSpacing.md),
                 CheckoutHelpRow(onCall: help.call, onWhatsApp: help.whatsApp),

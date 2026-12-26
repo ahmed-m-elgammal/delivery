@@ -363,6 +363,19 @@
       }
     }
   },
+  "cancelAvailableUntil": "Free cancel until {time}, whatever the shop has done with it",
+  "@cancelAvailableUntil": {
+    "description": "Cancel row explainer for a scheduled order (0360): the free cancel runs to the time shown, not five minutes from placing.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelUnavailableScheduled": "Cancel is closed: the free-cancel time for this order has passed",
+  "@cancelUnavailableScheduled": {
+    "description": "Cancel row explainer for a scheduled order whose window has closed (0360)."
+  },
   "cancelConfirmTitle": "Cancel this order?",
   "@cancelConfirmTitle": {
     "description": "Cancel confirmation title."

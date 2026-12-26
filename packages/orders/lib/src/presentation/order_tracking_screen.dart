@@ -322,6 +322,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               available: _viewModel.cancelAvailable,
               cancelling: _viewModel.cancelling,
               windowMinutes: detail.cancelWindowMin,
+              scheduledUntil: detail.scheduledFor == null
+                  ? null
+                  : detail.cancelDeadline,
               failed: _viewModel.cancelFailed,
               onCancel: () => _confirmCancel(l10n),
             ),

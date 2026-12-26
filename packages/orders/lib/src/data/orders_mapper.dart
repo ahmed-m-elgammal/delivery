@@ -236,6 +236,7 @@ abstract final class OrdersMapper {
             flow: flow((part['flow_code'] as String?) ?? '', steps),
             refusal: _refusal(part['part_outcomes']),
             acceptedAt: _date(part['accepted_at']),
+            cancellableUntil: _date(part['cancellable_until']),
             events: [
               for (final e in events)
                 if (e is Map && e['part_id'] == part['id'])
