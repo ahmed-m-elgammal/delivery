@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
@@ -53,7 +54,7 @@ class SupabaseAuthBackend implements AuthBackend {
       // three times (1+2+4 seconds of backoff): a stalled read never returns,
       // and the first frame waits on it.
       postgrestOptions: const sb.PostgrestClientOptions(
-        requestTimeout: Duration(seconds: 8),
+        requestTimeout: AppDuration.backendRequest,
         retryCount: 1,
       ),
     );

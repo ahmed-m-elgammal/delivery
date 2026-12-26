@@ -82,12 +82,15 @@ class _SplashScreenState extends State<SplashScreen> {
     // outer strip fades into the page instead of ending on a visible seam.
     return ShaderMask(
       blendMode: BlendMode.dstIn,
+      // mask stops, not brand colours: the gradient says how much of the art
+      // survives at each edge, so white is "all of it" and transparent is
+      // "none of it" whatever the theme is
       shaderCallback: (bounds) => const LinearGradient(
         colors: [
-          Color(0x00FFFFFF),
-          Color(0xFFFFFFFF),
-          Color(0xFFFFFFFF),
-          Color(0x00FFFFFF),
+          Colors.transparent,
+          Colors.white,
+          Colors.white,
+          Colors.transparent,
         ],
         stops: [0, 0.03, 0.97, 1],
       ).createShader(bounds),
