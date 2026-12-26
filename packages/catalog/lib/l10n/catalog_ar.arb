@@ -46,6 +46,10 @@
       "currency": {}
     }
   },
+  "vendorCardCall": "اتصل",
+  "homeStaleBanner": "مفيش نت. المتاجر دي من {age} - الأسعار ممكن تكون اتغيرت.",
+  "homeStaleAgeMinutes": "{count, plural, =1{دقيقة} =2{دقيقتين} few{{count} دقايق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "homeStaleAgeHours": "{count, plural, =1{ساعة} =2{ساعتين} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
   "vendorCardOwnRiders": "توصيل المتجر",
   "categoryRestaurants": "مطاعم",
   "categoryRestaurantsSubtitle": "وجبات جاهزة",

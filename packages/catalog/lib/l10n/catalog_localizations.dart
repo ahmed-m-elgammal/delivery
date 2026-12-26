@@ -236,6 +236,30 @@ abstract class CatalogLocalizations {
   /// **'{etaRange} min · {fee} {currency}'**
   String vendorCardMeta(Object etaRange, Object fee, Object currency);
 
+  /// Home: the call action a card offers when the shops came from the phone and the read failed
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get vendorCardCall;
+
+  /// Home: the banner over shops kept from an older read
+  ///
+  /// In en, this message translates to:
+  /// **'No signal. These shops are from {age} - prices may have moved.'**
+  String homeStaleBanner(Object age);
+
+  /// How old the kept shops are, in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{a minute} other{{count} minutes}}'**
+  String homeStaleAgeMinutes(int count);
+
+  /// How old the kept shops are, in hours
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{an hour} other{{count} hours}}'**
+  String homeStaleAgeHours(int count);
+
   /// Vendor card: shown only for a vendor that delivers itself
   ///
   /// In en, this message translates to:

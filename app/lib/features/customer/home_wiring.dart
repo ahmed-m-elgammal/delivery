@@ -184,6 +184,9 @@ Widget customerHome(
   final home = HomeScreen(
     repository: w.catalog,
     dishSearchRepository: w.dishSearch,
+    // the last home read stays on the phone, so a street with no signal still
+    // shows the shops it saw this morning, with their age (idea 11)
+    cache: const PrefsHomeCache(),
     ordersRepository: w.orders,
     cartRepository: w.cart,
     itemPricing: w.itemPricing,

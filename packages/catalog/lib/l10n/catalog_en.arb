@@ -115,6 +115,35 @@
       "currency": {}
     }
   },
+  "vendorCardCall": "Call",
+  "@vendorCardCall": {
+    "description": "Home: the call action a card offers when the shops came from the phone and the read failed"
+  },
+  "homeStaleBanner": "No signal. These shops are from {age} - prices may have moved.",
+  "@homeStaleBanner": {
+    "description": "Home: the banner over shops kept from an older read",
+    "placeholders": {
+      "age": {}
+    }
+  },
+  "homeStaleAgeMinutes": "{count, plural, =1{a minute} other{{count} minutes}}",
+  "@homeStaleAgeMinutes": {
+    "description": "How old the kept shops are, in minutes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStaleAgeHours": "{count, plural, =1{an hour} other{{count} hours}}",
+  "@homeStaleAgeHours": {
+    "description": "How old the kept shops are, in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vendorCardOwnRiders": "Own riders",
   "@vendorCardOwnRiders": {
     "description": "Vendor card: shown only for a vendor that delivers itself"

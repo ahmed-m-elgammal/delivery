@@ -212,6 +212,12 @@ class HomeBody extends StatelessWidget {
                 child: Column(
                   children: [
                     _header(context, data),
+                    if (vm.showingStale) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      AppStaleBanner(
+                        message: _staleMessage(l10n, vm.staleAt!),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                     HomeSearchBar(
                       onTap: dishSearchRepository == null
@@ -267,6 +273,9 @@ class HomeBody extends StatelessWidget {
                         vendors: vendors,
                         onVendorTap: (vendor) =>
                             _openVendor(context, vendor.id),
+                        // with no signal, the card's one useful action is the
+                        // phone (idea 11)
+                        onCall: vm.showingStale ? onCall : null,
                       ),
                   ],
                 ),
@@ -276,6 +285,16 @@ class HomeBody extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The banner over shops that came from the phone rather than from a read
+  /// that just landed: how old they are, and that a price may have moved.
+  String _staleMessage(CatalogLocalizations l10n, DateTime at) {
+    final age = DateTime.now().difference(at);
+    final ageText = age.inHours >= 1
+        ? l10n.homeStaleAgeHours(age.inHours)
+        : l10n.homeStaleAgeMinutes(age.inMinutes < 1 ? 1 : age.inMinutes);
+    return l10n.homeStaleBanner(ageText);
   }
 
   /// Pull to refresh: re-read the home data in place, and say so once when

@@ -89,6 +89,42 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   }
 
   @override
+  String get vendorCardCall => 'اتصل';
+
+  @override
+  String homeStaleBanner(Object age) {
+    return 'مفيش نت. المتاجر دي من $age - الأسعار ممكن تكون اتغيرت.';
+  }
+
+  @override
+  String homeStaleAgeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStaleAgeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعة',
+      many: '$count ساعة',
+      few: '$count ساعات',
+      two: 'ساعتين',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get vendorCardOwnRiders => 'توصيل المتجر';
 
   @override

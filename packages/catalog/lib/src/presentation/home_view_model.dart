@@ -3,6 +3,7 @@ import 'package:location/location.dart';
 import 'package:core/core.dart';
 
 import '../domain/catalog_repository.dart';
+import '../domain/home_cache.dart';
 import '../domain/home_category.dart';
 import '../domain/home_data.dart';
 import '../domain/vendor.dart';
@@ -15,6 +16,7 @@ class HomeViewModel extends ChangeNotifier {
     this.addressLoader,
     this.addressPicker,
     this.addressPointLoader,
+    this.cache,
   });
 
   final CatalogRepository _repository;
@@ -42,6 +44,22 @@ class HomeViewModel extends ChangeNotifier {
   /// what the vendor map measures distances from, and null means the map shows
   /// none rather than measuring from zero.
   final Future<LocationFix?> Function()? addressPointLoader;
+
+  /// Where the last read is kept, so a customer with no signal still sees the
+  /// shops they saw this morning (idea 11). Null leaves the offline screen as
+  /// it is today: an error and a retry.
+  final HomeCache? cache;
+
+  /// When the shops on screen were read, when they came from the cache. Null
+  /// when they are this session's own read.
+  DateTime? _staleAt;
+
+  /// The moment the shops on screen were read, if they are not fresh.
+  DateTime? get staleAt => _staleAt;
+
+  /// True when the list is the phone's copy rather than a read that just
+  /// landed. The screen says so, with its age, instead of pretending.
+  bool get showingStale => _staleAt != null;
 
   /// The customer's own point once it has been read.
   LocationFix? _customerPoint;
@@ -137,14 +155,48 @@ class HomeViewModel extends ChangeNotifier {
     }
     if (_all != null) return;
     try {
-      _all = await _repository.fetchHome();
+      final home = await _repository.fetchHome();
+      _all = home;
       _failed = false;
+      _staleAt = null;
+      await _keep(home);
       await _loadAddress();
     } catch (error) {
       _failed = true;
       _offline = isOfflineFailure(error);
+      // a customer with no signal still gets the shops they saw this morning,
+      // with their age on screen, instead of a wall that says nothing
+      await _fallBackToCache();
     }
     _emit();
+  }
+
+  /// Keeps this read for the next time the signal is gone. A phone that cannot
+  /// write loses nothing it had: the customer still has the live screen.
+  Future<void> _keep(HomeData home) async {
+    final store = cache;
+    if (store == null) return;
+    try {
+      await store.write(home, DateTime.now());
+    } on Object {
+      // a cache that cannot be written is not a home that failed
+    }
+  }
+
+  /// The last read, when the live one failed. No cache means the screen keeps
+  /// the error state it always had.
+  Future<void> _fallBackToCache() async {
+    final store = cache;
+    if (store == null) return;
+    try {
+      final kept = await store.read();
+      if (kept == null) return;
+      _all = kept.data;
+      _staleAt = kept.at;
+      _failed = false;
+    } on Object {
+      // an unreadable cache is the same as no cache
+    }
   }
 
   /// Pull to refresh: re-read the home data in place, keeping what the
@@ -153,9 +205,12 @@ class HomeViewModel extends ChangeNotifier {
   /// screen that already has data leaves that data on screen.
   Future<bool> refresh() async {
     try {
-      _all = await _repository.fetchHome();
+      final home = await _repository.fetchHome();
+      _all = home;
       _failed = false;
       _offline = false;
+      _staleAt = null;
+      await _keep(home);
       await _loadAddress();
       _emit();
       return true;

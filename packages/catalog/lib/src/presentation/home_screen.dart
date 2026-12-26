@@ -8,6 +8,7 @@ import '../../l10n/catalog_localizations.dart';
 import '../domain/cart_repository.dart';
 import '../domain/item_pricing.dart';
 import '../domain/catalog_repository.dart';
+import '../domain/home_cache.dart';
 import '../domain/dish_search_repository.dart';
 import 'home_view_model.dart';
 import 'offer_popup.dart';
@@ -43,6 +44,7 @@ class HomeScreen extends StatefulWidget {
     this.addressPointLoader,
     this.mapCreditText,
     this.mapTilesUrl = MapEndpoints.tilesUrl,
+    this.cache,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -115,6 +117,11 @@ class HomeScreen extends StatefulWidget {
   /// Uses the configured map archive unless an offline preview supplies one.
   final String mapTilesUrl;
 
+  /// Where the last home read is kept, so a phone with no signal still shows the
+  /// shops it saw this morning, with their age on screen (idea 11). Null leaves
+  /// the offline screen as it was: an error and a retry.
+  final HomeCache? cache;
+
   /// Track action on the in-flight order cards (home and orders
   /// tab); the composition root pushes the tracking screen (tasks
   /// 5.12). Guests never see it: their orders tab is a sign-in
@@ -154,6 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
         addressLoader: widget.addressLoader,
         addressPicker: widget.addressPicker,
         addressPointLoader: widget.addressPointLoader,
+        cache: widget.cache,
       );
 
   /// Dispose only a self-created view model, never an injected one.

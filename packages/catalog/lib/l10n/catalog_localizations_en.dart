@@ -89,6 +89,36 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   }
 
   @override
+  String get vendorCardCall => 'Call';
+
+  @override
+  String homeStaleBanner(Object age) {
+    return 'No signal. These shops are from $age - prices may have moved.';
+  }
+
+  @override
+  String homeStaleAgeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: 'a minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStaleAgeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: 'an hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get vendorCardOwnRiders => 'Own riders';
 
   @override

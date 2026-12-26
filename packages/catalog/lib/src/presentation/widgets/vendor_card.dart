@@ -13,9 +13,19 @@ import 'vendor_logo_block.dart';
 /// and the opening time for a closed vendor. No rating (ratings are not
 /// built) and no promo pill: the approved card carries neither.
 class VendorCard extends StatelessWidget {
-  const VendorCard({required this.vendor, this.onTap, super.key});
+  const VendorCard({
+    required this.vendor,
+    this.onTap,
+    this.onCall,
+    super.key,
+  });
 
   final Vendor vendor;
+
+  /// Dials the shop. Offered only where a card would otherwise have nothing to
+  /// do about a read that failed - the offline home (idea 11) - so a customer
+  /// with no signal can still call the shop they can see.
+  final ValueChanged<String>? onCall;
 
   /// Card tap; the home body pushes the vendor page.
   final VoidCallback? onTap;
@@ -91,6 +101,15 @@ class VendorCard extends StatelessWidget {
                 ),
                 if (vendor.hasOwnRiders)
                   Text(l10n.vendorCardOwnRiders, style: metaStyle),
+                if (onCall != null && vendor.branchPhones.isNotEmpty)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AppButton(
+                      kind: AppButtonKind.text,
+                      label: l10n.vendorCardCall,
+                      onPressed: () => onCall!(vendor.branchPhones.first),
+                    ),
+                  ),
                 // a closed vendor says when it opens (tasks 5.5)
                 if (closed)
                   Text(
