@@ -281,7 +281,9 @@ begin
     'placed',
     -- Q27: a flagged customer's order waits for a confirmation call
     v_user.is_flagged,
-    v_note)
+    v_note,
+    -- the slot they chose, null for an order for now (0345)
+    v_slot)
   returning id into v_order;
 
   foreach v_vendor in array v_vendors loop
