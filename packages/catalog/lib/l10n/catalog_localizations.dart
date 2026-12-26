@@ -128,15 +128,13 @@ abstract class CatalogLocalizations {
   /// **'Closed now'**
   String get closedNowTitle;
 
-  /// Offline vendor section title; cached open status was last confirmed at
-  /// the shown time.
+  /// Offline vendor section title; the cached open status was last confirmed at the shown time
   ///
   /// In en, this message translates to:
   /// **'Open when last checked'**
   String get openWhenLastCheckedTitle;
 
-  /// Offline vendor section title; cached closed status was last confirmed at
-  /// the shown time.
+  /// Offline vendor section title; the cached closed status was last confirmed at the shown time
   ///
   /// In en, this message translates to:
   /// **'Closed when last checked'**
@@ -266,10 +264,10 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'{etaRange} min · {fee} {currency} · {distance} m'**
   String vendorCardMetaDistanceM(
-    Object etaRange,
-    Object fee,
-    Object currency,
-    Object distance,
+    String etaRange,
+    String fee,
+    String currency,
+    String distance,
   );
 
   /// Home: the call action a card offers when the shops came from the phone and the read failed

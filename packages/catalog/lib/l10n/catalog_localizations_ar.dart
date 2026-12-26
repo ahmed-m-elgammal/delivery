@@ -106,10 +106,10 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String vendorCardMetaDistanceM(
-    Object etaRange,
-    Object fee,
-    Object currency,
-    Object distance,
+    String etaRange,
+    String fee,
+    String currency,
+    String distance,
   ) {
     return '$etaRange دقيقة · $fee $currency · $distance م';
   }
