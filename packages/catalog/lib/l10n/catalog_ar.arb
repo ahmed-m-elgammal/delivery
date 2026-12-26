@@ -346,5 +346,23 @@
   "itemAddNamed": "أضف {item} إلى السلة",
   "itemAddAnotherNamed": "أضف {item} آخر",
   "itemRemoveOneNamed": "احذف واحداً من {item}",
-  "backAction": "رجوع"
+  "backAction": "رجوع",
+  "vendorCardClosesAt": "يقفل {time}",
+  "@vendorCardClosesAt": {
+    "description": "Arabic: when an open shop shuts.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorCardClosingSoon": "فاضل {minutes} دقيقة",
+  "@vendorCardClosingSoon": {
+    "description": "Arabic: an open shop whose shutters are close.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  }
 }

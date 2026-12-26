@@ -652,5 +652,23 @@
   "backAction": "Back",
   "@backAction": {
     "description": "Vendor page: names the cover back arrow for a screen reader and on a long press."
+  },
+  "vendorCardClosesAt": "Closes {time}",
+  "@vendorCardClosesAt": {
+    "description": "Vendor card: when an open shop shuts, on a card that is not yet closing soon.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorCardClosingSoon": "{minutes} min left",
+  "@vendorCardClosingSoon": {
+    "description": "Vendor card: an open shop whose shutters are close, from the closing_soon_minutes setting.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -852,6 +852,18 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get backAction;
+
+  /// Vendor card: when an open shop shuts, on a card that is not yet closing soon.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes {time}'**
+  String vendorCardClosesAt(String time);
+
+  /// Vendor card: an open shop whose shutters are close, from the closing_soon_minutes setting.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min left'**
+  String vendorCardClosingSoon(String minutes);
 }
 
 class _CatalogLocalizationsDelegate
