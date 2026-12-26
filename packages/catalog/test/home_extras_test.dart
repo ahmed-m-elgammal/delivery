@@ -160,7 +160,7 @@ void main() {
   });
 
   test('a failed orders read leaves the home up and the cards as they were', () async {
-    final model = vm(orders: ordersOver(const FailingOrders()));
+    final model = vm(orders: ordersOver(FailingOrders()));
     await model.load();
     final before = model.data!.activeOrder;
     final beforeLast = model.data!.lastOrder;
