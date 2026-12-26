@@ -372,6 +372,21 @@
   overflow: hidden;
 }
 
+/* the opened state, the same rule the vendor's card carries: the component sets
+   data-expanded on the clamped note, and without this the tap would set the
+   attribute and the clamp would never lift, so the note would stay at two lines
+   and the tap would look broken. */
+.itemNote[data-expanded='true'] {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+}
+
+.itemNote[data-expanded='false'] {
+  cursor: pointer;
+}
+
 .note {
   display: flex;
   flex-direction: column;
