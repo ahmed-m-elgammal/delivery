@@ -257,6 +257,10 @@ class OrderTrackingDetail {
     required this.cancelWindowMin,
     this.helpWhatsappNumber,
     this.note,
+    this.itemsTotalPiasters = 0,
+    this.deliveryFeePiasters = 0,
+    this.discountPiasters = 0,
+    this.paymentMethod,
   });
 
   /// Human-facing order number, rendered verbatim (the app's existing
@@ -291,6 +295,32 @@ class OrderTrackingDetail {
   /// the order read so the tracking screen can say it back. Free text, and null
   /// when they wrote nothing - which is every order placed before 0232.
   final String? note;
+
+  /// The order's items total (`orders.items_total`), integer piasters: the
+  /// server's number, shown on the cash card as its own line and never derived
+  /// by subtracting the delivery fee from the total.
+  final int itemsTotalPiasters;
+
+  /// The delivery fee the order was placed with (`orders.delivery_fee_total`).
+  final int deliveryFeePiasters;
+
+  /// The order's own discount (`orders.discount_total`), 0 when none applied.
+  final int discountPiasters;
+
+  /// How the order is paid (`orders.payment_method`). v1 places cash only
+  /// (AGENTS.md rule 6); a read from before the column was filled answers
+  /// null, and [isCashOnDelivery] treats that as cash, which is what it was.
+  final String? paymentMethod;
+
+  /// Whether the read carried a money breakdown to draw. A caller that built a
+  /// detail by hand without one - a fixture, a preview - gets no breakdown rows
+  /// rather than three rows of zero.
+  bool get hasMoneyBreakdown =>
+      itemsTotalPiasters > 0 || deliveryFeePiasters > 0 || discountPiasters > 0;
+
+  /// Cash at the door is the only method the app has, so the card that asks for
+  /// it is drawn on every order that still has money to collect.
+  bool get isCashOnDelivery => paymentMethod == null || paymentMethod == 'cash';
 
   /// When the order was placed: the earliest first event.
   DateTime? get placedAt {

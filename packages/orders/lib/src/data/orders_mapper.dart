@@ -222,6 +222,12 @@ abstract final class OrdersMapper {
       vendorCount: parts.length,
       itemCount: _itemCount(parts),
       totalPiasters: _piasters(order['total_payable']),
+      // the money the door asks for, line by line (0006): the server's own
+      // numbers, so the cash card never builds one out of another
+      itemsTotalPiasters: _piasters(order['items_total']),
+      deliveryFeePiasters: _piasters(order['delivery_fee_total']),
+      discountPiasters: _piasters(order['discount_total']),
+      paymentMethod: order['payment_method'] as String?,
       // the customer's own note (0232), blank read as none
       note: _reason(order['note']),
       parts: [
