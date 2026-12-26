@@ -52,3 +52,11 @@ select r.id, r.source_file, r.started_at, r.finished_at,
 from library_import_runs r
 order by r.created_at desc
 limit 10;
+
+\echo '== vendor_offers: is RLS on, and which policies answer'
+select c.relrowsecurity as rls_on, c.relforcerowsecurity as forced
+from pg_class c where c.oid = 'public.vendor_offers'::regclass;
+select p.polname, p.polcmd,
+       pg_get_expr(p.polqual, p.polrelid) as using_expr,
+       p.polroles::regrole[] as roles
+from pg_policy p where p.polrelid = 'public.vendor_offers'::regclass;
