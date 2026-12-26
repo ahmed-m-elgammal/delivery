@@ -11,6 +11,7 @@ import '../domain/cart_repository.dart';
 import '../domain/item_pricing.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/dish_search_repository.dart';
+import '../domain/recent_searches.dart';
 import 'home_view_model.dart';
 import 'offer_popup.dart';
 import 'offer_popup_view_model.dart';
@@ -45,6 +46,7 @@ class HomeScreen extends StatefulWidget {
     this.addressPointLoader,
     this.mapCreditText,
     this.mapTilesUrl = MapEndpoints.tilesUrl,
+    this.recentSearches,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -85,6 +87,10 @@ class HomeScreen extends StatefulWidget {
 
   /// Dish search behind the search bar; null leaves the bar inert.
   final DishSearchRepository? dishSearchRepository;
+
+  /// Where the search screen keeps the customer's last few words (idea 10).
+  /// Null leaves its block out.
+  final RecentSearches? recentSearches;
 
   /// Call action on the vendor page, with the branch's number; the
   /// composition root opens the dialer. Null leaves the button out.
@@ -236,6 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTrackOrder: widget.onTrackOrder,
                 onApplyPromoCode: widget.onApplyPromoCode,
                 dishSearchRepository: widget.dishSearchRepository,
+                recentSearches: widget.recentSearches,
                 onCall: widget.onCall,
                 onWhatsApp: widget.onWhatsApp,
                 customerPoint: _vm.customerPoint,

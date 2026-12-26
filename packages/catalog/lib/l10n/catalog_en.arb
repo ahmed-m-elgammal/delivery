@@ -275,6 +275,14 @@
   "@searchDishesHint": {
     "description": "Dish search screen."
   },
+  "searchRecentTitle": "Recent",
+  "@searchRecentTitle": {
+    "description": "Search: the heading over the last few words this phone remembers"
+  },
+  "searchRecentClear": "Clear",
+  "@searchRecentClear": {
+    "description": "Search: forgets the remembered words"
+  },
   "searchOpenNow": "Open now",
   "@searchOpenNow": {
     "description": "Dish search screen."
