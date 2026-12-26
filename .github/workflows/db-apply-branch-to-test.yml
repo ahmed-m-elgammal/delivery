@@ -56,7 +56,11 @@ jobs:
           fi
           case "${BRANCH}" in
             wallet-cash-payments) ;;
-            *) echo "refusing: ${BRANCH} is not on the allowlist (wallet-cash-payments)"; exit 1 ;;
+            # the pharmacy kind (0341): its end-to-end proof is a shop created by
+            # hand in the console, and the console can only offer the kind once
+            # the row is in the test project. One migration, no data.
+            feat/pharmacy-vendor-kind-01maszq) ;;
+            *) echo "refusing: ${BRANCH} is not on the allowlist (wallet-cash-payments, feat/pharmacy-vendor-kind-01maszq)"; exit 1 ;;
           esac
           if [ -z "${SUPABASE_PROJECT_REF}" ] || [ -z "${SUPABASE_DB_PASSWORD}" ]; then
             echo 'refusing: SUPABASE_PROJECT_REF and SUPABASE_DB_PASSWORD must both be set'
