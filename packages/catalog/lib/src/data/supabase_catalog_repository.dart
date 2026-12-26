@@ -24,6 +24,7 @@ class SupabaseCatalogRepository extends CatalogRepository {
       nearLat: nearLat,
       nearLon: nearLon,
     );
+    final vendors = _vendors(cards, types);
     return HomeData(
       addressEn: '',
       addressAr: '',
@@ -31,7 +32,10 @@ class SupabaseCatalogRepository extends CatalogRepository {
       activeOrder: null,
       lastOrder: null,
       promos: const [],
-      vendors: _vendors(cards, types),
+      vendors: vendors,
+      // the browse row is the same read's answer: which kinds have a shop
+      // open right now, in the backend's own order
+      vendorKinds: CatalogMapper.vendorKinds(types, vendors),
     );
   }
 

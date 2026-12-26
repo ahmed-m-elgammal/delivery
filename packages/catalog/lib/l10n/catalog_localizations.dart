@@ -264,53 +264,41 @@ abstract class CatalogLocalizations {
   /// **'Own riders'**
   String get vendorCardOwnRiders;
 
-  /// Home browse tile for the restaurant type
+  /// Home vendor-kind card for the restaurant kind
   ///
   /// In en, this message translates to:
   /// **'Restaurants'**
-  String get categoryRestaurants;
+  String get kindRestaurants;
 
-  /// Home browse tile one-line subtitle
+  /// Home vendor-kind card one-line subtitle
   ///
   /// In en, this message translates to:
-  /// **'Ready meals'**
-  String get categoryRestaurantsSubtitle;
+  /// **'All restaurants'**
+  String get kindRestaurantsSubtitle;
 
-  /// Home browse tile: market, supermarket and store merged
+  /// Home vendor-kind card: the market, supermarket and store kinds share it
   ///
   /// In en, this message translates to:
   /// **'Market'**
-  String get categoryMarket;
+  String get kindMarket;
 
-  /// Home browse tile one-line subtitle
+  /// Home vendor-kind card one-line subtitle
   ///
   /// In en, this message translates to:
-  /// **'Groceries, home'**
-  String get categoryMarketSubtitle;
+  /// **'Groceries'**
+  String get kindMarketSubtitle;
 
-  /// No description provided for @categoryPizza.
+  /// Home vendor-kind card for the pharmacy kind
   ///
   /// In en, this message translates to:
-  /// **'Pizza'**
-  String get categoryPizza;
+  /// **'Pharmacy'**
+  String get kindPharmacy;
 
-  /// No description provided for @categoryCrepes.
+  /// Home vendor-kind card for the home food made kind
   ///
   /// In en, this message translates to:
-  /// **'Crepes'**
-  String get categoryCrepes;
-
-  /// No description provided for @categoryFattah.
-  ///
-  /// In en, this message translates to:
-  /// **'Fattah'**
-  String get categoryFattah;
-
-  /// No description provided for @categoryStarters.
-  ///
-  /// In en, this message translates to:
-  /// **'Starters'**
-  String get categoryStarters;
+  /// **'Home Food Made'**
+  String get kindHomeFoodMade;
 
   /// No description provided for @vendorFeeValue.
   ///
