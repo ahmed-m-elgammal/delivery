@@ -47,12 +47,37 @@ void main() {
     expect(await store.load(), ['falafel', 'koshary', 'bakery', 'crepe']);
   });
 
-  test('a word typed a letter at a time is one entry', () async {
+  test('a searched word is kept even when a later one starts with it', () async {
+    // a search runs when the customer pauses, so a word that was actually
+    // searched is a search of its own: "shaw" and "shawarma" are two chips
     const store = PrefsRecentSearches();
     await store.record('shaw');
-    await store.record('shawar');
     await store.record('shawarma');
-    expect(await store.load(), ['shawarma']);
+    expect(await store.load(), ['shawarma', 'shaw']);
+  });
+
+  test('two different words that start alike are both kept', () async {
+    const store = PrefsRecentSearches();
+    await store.record('pizza');
+    await store.record('pizzeria');
+    expect(await store.load(), ['pizzeria', 'pizza']);
+  });
+
+  test('two different words that start alike stay separate in either order', () async {
+    const store = PrefsRecentSearches();
+    await store.record('pizzeria');
+    await store.record('pizza');
+    expect(await store.load(), ['pizza', 'pizzeria']);
+  });
+
+  test('a longer search that continues the older one folds into it', () async {
+    const store = PrefsRecentSearches();
+    await store.record('shawarma');
+    await store.record('shawarma sandwich');
+    expect(await store.load(), ['shawarma sandwich']);
+    await store.record('crepe');
+    await store.record('crepe-extra');
+    expect(await store.load(), ['crepe-extra', 'shawarma sandwich']);
   });
 
   test('the same word again moves to the front without doubling', () async {

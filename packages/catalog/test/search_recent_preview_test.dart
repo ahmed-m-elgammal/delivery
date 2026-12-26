@@ -18,8 +18,14 @@ void main() {
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
     const store = PrefsRecentSearches();
+    // the words a customer reading this language would actually have searched:
+    // an Arabic screenshot full of English words proves the geometry and
+    // nothing about how an Arabic word sits in a chip
+    final words = locale.languageCode == 'ar'
+        ? ['كشري', 'مخبز', 'كريب', 'شاورما']
+        : ['koshary', 'bakery', 'crepe', 'shawarma'];
     await tester.runAsync(() async {
-      for (final word in ['koshary', 'bakery', 'crepe', 'shawarma']) {
+      for (final word in words) {
         await store.record(word);
       }
     });

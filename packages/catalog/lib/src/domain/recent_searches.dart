@@ -1,10 +1,11 @@
 /// The last few words the customer searched, kept on this phone alone
 /// (idea 10, 26 Dec 2026).
 ///
-/// Device only, on purpose: nothing is sent anywhere, no account holds it, and
-/// a reinstall starts empty. The catalog owns no server table for this and must
-/// not grow one - the words are a convenience for the next visit, not a record
-/// of the customer.
+/// Device only, on purpose: nothing is sent to us, and the catalog owns no
+/// server table for this and must not grow one - the words are a convenience
+/// for the next visit, not a record of the customer. They live in the phone's
+/// own preferences, so they go where the phone's backup goes: an Android backup
+/// can carry them to a new phone, and clearing the app's data clears them.
 abstract interface class RecentSearches {
   /// How many words are kept: four chips is what fits above the categories.
   static const int keep = 4;
@@ -14,8 +15,11 @@ abstract interface class RecentSearches {
 
   /// Adds [query] as the newest word and answers the list as it now stands.
   ///
-  /// A word the customer is still typing replaces the shorter one it starts
-  /// with, so one search typed a letter at a time is one entry, not four.
+  /// A longer search that continues an older word replaces it - "shawarma",
+  /// then "shawarma sandwich", is one search being narrowed - so a customer who
+  /// types a word in pieces does not fill the list with its beginnings. Two
+  /// different words that happen to start the same way ("pizza", "pizzeria")
+  /// are both kept.
   Future<List<String>> record(String query);
 
   /// Forgets every word.

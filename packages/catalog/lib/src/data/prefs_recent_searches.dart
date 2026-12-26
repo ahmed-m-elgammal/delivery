@@ -23,9 +23,13 @@ class PrefsRecentSearches implements RecentSearches {
     final lower = word.toLowerCase();
     final kept = [
       for (final entry in [...?prefs.getStringList(_key)])
-        // the same word, or the beginning of the word being typed now: one
-        // search, not two
-        if (entry.toLowerCase() != lower && !lower.startsWith(entry.toLowerCase()))
+        // the same word, or a longer search that continues this one: one
+        // search, not two. A word that merely starts the same way is a
+        // different search - "pizza" and "pizzeria" are both kept - so the
+        // fold needs the space or the hyphen that a continuation has.
+        if (entry.toLowerCase() != lower &&
+            !lower.startsWith('${entry.toLowerCase()} ') &&
+            !lower.startsWith('${entry.toLowerCase()}-'))
           entry,
     ]..insert(0, word);
     final trimmed = kept.take(RecentSearches.keep).toList();
