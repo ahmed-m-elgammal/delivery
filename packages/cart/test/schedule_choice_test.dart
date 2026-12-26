@@ -34,12 +34,14 @@ class _Failing implements ScheduleSlotSource {
 }
 
 void main() {
-  // pinned, so the row's "in X minutes" is the same on every run
-  final now = DateTime(2026, 12, 26, 18, 7);
+  // pinned, so the row's "in X minutes" is the same on every run. The date is
+  // in the future on purpose: CheckoutSchedule refuses a slot that is not after
+  // now(), so a pinned date the clock has already passed turns these red.
+  final now = DateTime(2031, 12, 26, 18, 7);
   final slots = [
-    DateTime(2026, 12, 26, 19, 0),
-    DateTime(2026, 12, 26, 19, 30),
-    DateTime(2026, 12, 26, 20, 0),
+    DateTime(2031, 12, 26, 19, 0),
+    DateTime(2031, 12, 26, 19, 30),
+    DateTime(2031, 12, 26, 20, 0),
   ];
 
   Future<CheckoutSchedule> pumpRow(
