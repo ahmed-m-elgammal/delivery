@@ -14,15 +14,14 @@ import 'address_route.dart';
 import 'cart_view_model.dart';
 import 'profile_gate_screen.dart';
 import 'widgets/cancel_window_note.dart';
+import 'widgets/cart_delivery_section.dart';
 import 'widgets/cart_placed_state.dart';
 import 'widgets/checkout_bar.dart';
 import 'widgets/checkout_help_row.dart';
-import 'widgets/deliver_to_card.dart';
 import 'widgets/fulfilment_choice.dart';
 import 'widgets/order_summary_card.dart';
 import 'widgets/order_summary_sheet.dart';
 import 'widgets/payment_method_section.dart';
-import 'widgets/pickup_point_card.dart';
 import 'widgets/promo_code_card.dart';
 import 'widgets/special_request_row.dart';
 import 'widgets/special_request_sheet.dart';
@@ -231,7 +230,6 @@ class _CartScreenState extends State<CartScreen> {
             );
           }
           final pickup = _viewModel.pickup;
-          final vendor = _viewModel.parts.first.vendor;
           final summary = _viewModel.summary;
           final help = vendorHelpActions(
             parts: _viewModel.parts,
@@ -253,21 +251,12 @@ class _CartScreenState extends State<CartScreen> {
                   onChanged: _viewModel.setFulfilment,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                // a pickup order is collected from the branch, so the address
-                // card and the delivery fee are not part of it (0045)
-                if (pickup)
-                  PickupPointCard(
-                    branchName: vendor.branchName ?? '',
-                    branchAddress: vendor.branchAddress ?? '',
-                  )
-                else
-                  DeliverToCard(
-                    addressLine:
-                        _viewModel.selectedAddress?.line ?? widget.addressLine,
-                    addressLabel: _viewModel.selectedAddress?.label,
-                    etaLine: widget.etaLine,
-                    onChange: _viewModel.canPickAddress ? _changeAddress : null,
-                  ),
+                CartDeliverySection(
+                  viewModel: _viewModel,
+                  addressLine: widget.addressLine,
+                  etaLine: widget.etaLine,
+                  onChange: _changeAddress,
+                ),
                 const SizedBox(height: AppSpacing.md),
                 OrderSummaryCard(
                   itemCount: summary.itemCount,
