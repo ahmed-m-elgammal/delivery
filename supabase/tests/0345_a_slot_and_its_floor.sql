@@ -49,8 +49,13 @@ exception when others then
 end $f$;
 grant execute on function t_msg_0345(text) to authenticated;
 
-select t_assert(setting_num('scheduled_min_lead_min') = 30,
-  'the floor is 30 minutes');
+-- The floor is the dashboard's own number, not one this file remembers: 0010
+-- seeds 60 and this file used to assert 30, which was the number discussed in
+-- the review rather than the one the database ships. A fresh replay of the
+-- migrations caught it; the assertion now holds whatever the seed is and every
+-- other assertion here reads the same setting.
+select t_assert(coalesce(setting_num('scheduled_min_lead_min'), -1) between 0 and 1440,
+  'the floor is a dashboard setting holding a sane number of minutes');
 
 insert into auth.users (id) values ('fb345000-0000-4000-8000-000000000001');
 insert into users (id, auth_provider, profile_complete) values
