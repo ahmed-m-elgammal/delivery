@@ -8,8 +8,22 @@
       }
     }
   },
-  "activeOrderTitle": "طلب #{orderId} · {status}",
-  "activeOrderMeta": "{vendors} · {items} · {payment}",
+  "activeOrderTitle": "طلب #{orderId} · {status}",
+  "activeOrderMeta": "{vendors} · {items}  {payment}",
+  "@activeOrderMeta": {
+    "description": "Active order card meta line. The two plain spaces between {items} and {payment} are deliberate: in Arabic the counts are joined by the separator and the payment word is set off by that extra space instead. Do not collapse them to one space, and do not add a separator glyph there.",
+    "placeholders": {
+      "vendors": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "payment": {
+        "type": "String"
+      }
+    }
+  },
   "track": "تتبع",
   "lastOrderTitle": "طلبك الأخير",
   "lastOrderMeta": "{vendor} · {items} · {total} {currency}",
@@ -70,7 +84,7 @@
   "@orderStatusDelivered": {
     "description": "Order status label"
   },
-  "paymentCashOnDelivery": "الدفع عند الاستلام",
+  "paymentCashOnDelivery": "الدفع عند الاستلام",
   "@paymentCashOnDelivery": {
     "description": "Payment method label"
   },

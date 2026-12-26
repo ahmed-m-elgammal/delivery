@@ -9,6 +9,7 @@ import '../domain/product.dart';
 import '../domain/promo.dart';
 import '../domain/vendor.dart';
 import '../domain/vendor_page_data.dart';
+import 'catalog_mapper.dart';
 
 /// Fixture-backed repository until the catalog backend is wired.
 /// Fixtures mirror wireframe 1-home so the screens render
@@ -157,8 +158,17 @@ class FakeCatalogRepository extends CatalogRepository {
             ),
       promos: _promos,
       vendors: _vendors,
+      vendorKinds: CatalogMapper.vendorKinds(_vendorTypes, _vendors),
     ),
   );
+
+  /// The `vendor_types` rows the fake backend serves, in the table's order.
+  static const _vendorTypes = [
+    {'code': 'restaurant', 'name': {'ar': 'مطعم', 'en': 'Restaurant'}},
+    {'code': 'market', 'name': {'ar': 'ماركت', 'en': 'Market'}},
+    {'code': 'supermarket', 'name': {'ar': 'سوبر ماركت', 'en': 'Supermarket'}},
+    {'code': 'store', 'name': {'ar': 'محل', 'en': 'Store'}},
+  ];
 
   static const _sections = [
     MenuSection(id: 'popular', nameEn: 'Popular', nameAr: 'الأكثر طلبًا'),

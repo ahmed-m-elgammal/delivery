@@ -73,6 +73,25 @@ abstract final class AppColors {
   static const Color warningSoft = Color(0xFFFEF3C7);
   static const Color onWarningSoft = Color(0xFF78350F);
 
+  /// The pastel disc behind each vendor kind's badge. These four are the
+  /// discs the badge art itself paints, kept here so a badge that fails to
+  /// load still draws the right disc instead of a hole (the art is Ali's and
+  /// is never recoloured; these only stand in for it).
+  static const Color kindDiscRestaurant = Color(0xFFF9D3DB);
+  static const Color kindDiscMarket = Color(0xFFD9EFD3);
+  static const Color kindDiscPharmacy = Color(0xFFE3DBF6);
+  static const Color kindDiscHomeFood = Color(0xFFFAE0C6);
+
+  /// The disc for a vendor kind's code, or the neutral tint for a kind this
+  /// build has no disc for yet.
+  static Color kindDisc(String code) => switch (code) {
+    'restaurant' => kindDiscRestaurant,
+    'market' => kindDiscMarket,
+    'pharmacy' => kindDiscPharmacy,
+    'home_food_made' => kindDiscHomeFood,
+    _ => neutralTint,
+  };
+
   /// Material 3 error, kept distinct from brand crimson.
   static const Color error = Color(0xFFB3261E);
   static const Color onError = Color(0xFFFFFFFF);
@@ -142,9 +161,6 @@ abstract final class AppSize {
   static const double spinner = 24;
   static const double spinnerStroke = 2;
 
-  /// Splash: side of the square holding the mark plus Lottie accent.
-  static const double splashArt = 300;
-
   /// Cart: height of the dashed map placeholder (wireframe 3-checkout).
   static const double mapPlaceholder = 120;
 
@@ -154,23 +170,11 @@ abstract final class AppSize {
   /// off a short screen.
   static const double loginFailureLine = 132;
 
-  /// Splash: side of the white Speed M mark inside the art square.
-  static const double splashMark = 168;
-
-  /// Scale from a brand-mark box ([splashMark], [loginMark]) to the width
-  /// the trimmed marketak_mark.png renders at, so the glyph keeps the
-  /// size the old 1024px canvas gave: the glyph filled 582px of the
-  /// 1024px canvas; the trimmed 288px asset carries it in its center
-  /// 266px.
+  /// Scale from a brand-mark box ([loginMark]) to the width the trimmed
+  /// marketak_mark.png renders at, so the glyph keeps the size the old
+  /// 1024px canvas gave: the glyph filled 582px of the 1024px canvas; the
+  /// trimmed 288px asset carries it in its center 266px.
   static const double brandMarkScale = (582 / 1024) / (266 / 288);
-
-  /// Offset of the glyph's center from the canvas center in the original
-  /// 1024px brand-mark artwork (glyph center at 495.5, 487.5). The
-  /// trimmed asset re-centers the glyph; the splash renders it in a
-  /// centered stack, so it shifts by this fraction of its mark box to
-  /// keep the approved placement.
-  static const double brandMarkCenterDx = (495.5 - 512) / 1024;
-  static const double brandMarkCenterDy = (487.5 - 512) / 1024;
 
   /// Login: side of the white badge holding the brand mark.
   static const double loginBadge = 92;
@@ -201,8 +205,14 @@ abstract final class AppSize {
   /// Home: side of the icon tile inside a category tile.
   static const double categoryIcon = 40;
 
-  /// Home: logical side of a category photo (168 physical px at 3x).
-  static const double categoryPhoto = 56;
+  /// Home: logical side of a vendor kind's badge box. The badge art is a
+  /// square PNG whose disc is 233 of its 270 px, so a box this size paints a
+  /// [vendorKindDisc] disc and leaves the object its natural spill past it.
+  static const double vendorKindBadge = 51;
+
+  /// Home: the disc inside a vendor kind's badge, and what a failed badge
+  /// draws.
+  static const double vendorKindDisc = 44;
 
   /// Vendor page: cover photo height.
   static const double vendorCover = 200;
@@ -279,6 +289,32 @@ abstract final class AppOpacity {
 
 abstract final class AppFontWeights {
   static const FontWeight emphasis = FontWeight.bold;
+}
+
+/// Type families for the one surface that sets its own face: the splash
+/// copy. Brand v1 names Cairo Bold as the wordmark face in both scripts and
+/// leaves the app-wide UI font as Ali's open decision, so Cairo is bundled
+/// for the splash alone and the rest of the app keeps the platform default.
+/// Sizes and line heights still come from the theme's text styles; these
+/// tokens carry only the family and the weight.
+abstract final class AppTypography {
+  /// The bundled Cairo family (app/assets/fonts/Cairo-Bold.ttf, OFL).
+  static const String brandFamily = 'Cairo';
+
+  /// Splash headline: two centred lines, the accent word in crimson.
+  static const TextStyle splashDisplay = TextStyle(
+    fontFamily: brandFamily,
+    fontWeight: AppFontWeights.emphasis,
+    height: 1.26,
+    letterSpacing: -0.2,
+  );
+
+  /// Splash subtitle: the one supporting line under the headline.
+  static const TextStyle splashSubtitle = TextStyle(
+    fontFamily: brandFamily,
+    fontWeight: AppFontWeights.emphasis,
+    height: 1.4,
+  );
 }
 
 abstract final class AppTheme {

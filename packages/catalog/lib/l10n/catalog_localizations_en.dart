@@ -92,28 +92,22 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get vendorCardOwnRiders => 'Own riders';
 
   @override
-  String get categoryRestaurants => 'Restaurants';
+  String get kindRestaurants => 'Restaurants';
 
   @override
-  String get categoryRestaurantsSubtitle => 'Ready meals';
+  String get kindRestaurantsSubtitle => 'All restaurants';
 
   @override
-  String get categoryMarket => 'Market';
+  String get kindMarket => 'Market';
 
   @override
-  String get categoryMarketSubtitle => 'Groceries, home';
+  String get kindMarketSubtitle => 'Groceries';
 
   @override
-  String get categoryPizza => 'Pizza';
+  String get kindPharmacy => 'Pharmacy';
 
   @override
-  String get categoryCrepes => 'Crepes';
-
-  @override
-  String get categoryFattah => 'Fattah';
-
-  @override
-  String get categoryStarters => 'Starters';
+  String get kindHomeFoodMade => 'Home Food Made';
 
   @override
   String vendorFeeValue(Object fee, Object currency) {

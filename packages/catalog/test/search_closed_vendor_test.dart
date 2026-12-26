@@ -105,6 +105,6 @@ void main() {
   testWidgets('the Arabic list says the state once as well', (tester) async {
     await _search(tester, const Locale('ar'), (_) {});
     expect(find.text('مفتوح'), findsOneWidget);
-    expect(find.text('مقفل'), findsOneWidget);
+    expect(find.text('مغلق'), findsOneWidget);
   });
 }

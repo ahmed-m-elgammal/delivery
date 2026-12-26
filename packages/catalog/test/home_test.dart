@@ -19,7 +19,8 @@ void main() {
     expect(data.activeOrder, isNotNull);
     expect(data.lastOrder, isNotNull);
     expect(data.promos, isNotEmpty);
-    expect(vm.browseTiles, [HomeCategory.restaurants, HomeCategory.market]);
+    // the row is the read's answer: which kinds have a shop open right now
+    expect(vm.vendorKinds.map((kind) => kind.code), ['restaurant', 'market']);
     expect(data.vendors, isNotEmpty);
   });
 
