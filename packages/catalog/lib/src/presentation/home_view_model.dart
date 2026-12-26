@@ -156,11 +156,12 @@ class HomeViewModel extends ChangeNotifier {
     if (_all != null) return;
     try {
       final home = await _repository.fetchHome();
+      final readAt = DateTime.now().toUtc();
       _all = home;
       _failed = false;
       _staleAt = null;
-      await _keep(home);
       await _loadAddress();
+      await _keep(home, readAt);
     } catch (error) {
       _failed = true;
       _offline = isOfflineFailure(error);
@@ -173,11 +174,11 @@ class HomeViewModel extends ChangeNotifier {
 
   /// Keeps this read for the next time the signal is gone. A phone that cannot
   /// write loses nothing it had: the customer still has the live screen.
-  Future<void> _keep(HomeData home) async {
+  Future<void> _keep(HomeData home, DateTime readAt) async {
     final store = cache;
     if (store == null) return;
     try {
-      await store.write(home, DateTime.now());
+      await store.write(home, readAt, addressLine: _addressLine);
     } on Object {
       // a cache that cannot be written is not a home that failed
     }
@@ -192,6 +193,7 @@ class HomeViewModel extends ChangeNotifier {
       final kept = await store.read();
       if (kept == null) return;
       _all = kept.data;
+      _addressLine = kept.addressLine;
       _staleAt = kept.at;
       _failed = false;
     } on Object {
@@ -206,12 +208,13 @@ class HomeViewModel extends ChangeNotifier {
   Future<bool> refresh() async {
     try {
       final home = await _repository.fetchHome();
+      final readAt = DateTime.now().toUtc();
       _all = home;
       _failed = false;
       _offline = false;
       _staleAt = null;
-      await _keep(home);
       await _loadAddress();
+      await _keep(home, readAt);
       _emit();
       return true;
     } catch (error) {

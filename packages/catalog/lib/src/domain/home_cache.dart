@@ -9,9 +9,13 @@ import 'home_data.dart';
 /// moved on are worse than a blank space, and the screen that draws this says
 /// how old it is rather than pretending to be fresh.
 class CachedHome {
-  const CachedHome({required this.data, required this.at});
+  const CachedHome({required this.data, required this.at, this.addressLine});
 
   final HomeData data;
+
+  /// The separately loaded delivery address line, when the composition root
+  /// has one. The live catalog read does not own this field.
+  final String? addressLine;
 
   /// When the read that produced [data] landed.
   final DateTime at;
@@ -31,7 +35,7 @@ abstract interface class HomeCache {
   Future<CachedHome?> read();
 
   /// Keeps this read as the newest one.
-  Future<void> write(HomeData data, DateTime at);
+  Future<void> write(HomeData data, DateTime at, {String? addressLine});
 
   /// Forgets it, for a sign-out that must not leave the last customer's town on
   /// the phone.

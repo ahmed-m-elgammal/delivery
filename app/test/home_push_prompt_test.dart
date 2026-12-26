@@ -16,26 +16,46 @@ import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
 import 'package:settings/settings_testing.dart';
 
+/// Test cache lets the sign-out flow verify its clear without a platform plugin.
+class _MemoryHomeCache implements HomeCache {
+  CachedHome? value;
+
+  @override
+  Future<CachedHome?> read() async => value;
+
+  @override
+  Future<void> write(HomeData data, DateTime at, {String? addressLine}) async {
+    value = CachedHome(data: data, at: at, addressLine: addressLine);
+  }
+
+  @override
+  Future<void> clear() async {
+    value = null;
+  }
+}
+
 /// The Home is where a signed-in customer who browses actually is. Until this
 /// host wrapped it, the ask lived only on order tracking and in Settings, so a
 /// customer who signed in and never ordered was never asked, no token was ever
 /// registered, and the backend had nothing to send to (docs/decisions-log.md:230,
 /// corrected 17 Dec 2026).
-CustomerHomeWiring _wiring({PushService? push}) => CustomerHomeWiring(
-  catalog: const FakeCatalogRepository(),
-  dishSearch: const FakeDishSearchRepository(),
-  orders: InMemoryOrdersRepository(),
-  cart: InMemoryCartRepository(),
-  itemPricing: null,
-  settings: InMemorySettingsRepository(),
-  addresses: InMemoryAddressRepository(),
-  login: () => const SizedBox(),
-  tracking: () => const SizedBox(),
-  promo: const FakePromoRepository(),
-  reorderLimits: ReorderLimits.oneVendor,
-  onOpenOrder: (_) {},
-  push: push,
-);
+CustomerHomeWiring _wiring({PushService? push, HomeCache? homeCache}) =>
+    CustomerHomeWiring(
+      catalog: const FakeCatalogRepository(),
+      dishSearch: const FakeDishSearchRepository(),
+      orders: InMemoryOrdersRepository(),
+      cart: InMemoryCartRepository(),
+      itemPricing: null,
+      settings: InMemorySettingsRepository(),
+      addresses: InMemoryAddressRepository(),
+      login: () => const SizedBox(),
+      tracking: () => const SizedBox(),
+      promo: const FakePromoRepository(),
+      reorderLimits: ReorderLimits.oneVendor,
+      onOpenOrder: (_) {},
+      push: push,
+      homeCache: homeCache ?? const PrefsHomeCache(),
+    );
 
 Future<void> _pumpHome(
   WidgetTester tester, {
@@ -143,6 +163,31 @@ void main() {
     expect(find.text('Order updates'), findsNothing);
     expect(gateway.requests, 0);
     expect(registry.registered, isEmpty);
+  });
+
+  testWidgets('sign out clears the offline home cache before login', (
+    tester,
+  ) async {
+    final cache = _MemoryHomeCache()
+      ..value = CachedHome(
+        data: await const FakeCatalogRepository().fetchHome(),
+        at: DateTime(2026, 12, 26, 14),
+        addressLine: 'El Salam St, Al Arish',
+      );
+    await _pumpHome(
+      tester,
+      isGuest: false,
+      wiring: _wiring(homeCache: cache),
+    );
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sign out').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out').last);
+    await tester.pumpAndSettle();
+
+    expect(cache.value, isNull);
   });
 
   testWidgets('a build with no push service hosts the home and asks nothing', (

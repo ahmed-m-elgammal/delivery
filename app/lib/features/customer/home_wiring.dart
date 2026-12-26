@@ -22,30 +22,22 @@ import '../profile/profile_wiring.dart';
 import '../rider/rider_wiring.dart';
 import 'address_autofill.dart';
 
-/// Opens the branch's number in the dialer. The vendor page only offers the
-/// button when the branch has a phone, so the link always has a number.
+/// Opens a branch number in the dialer when the card has a number.
 Future<void> callNumber(String phone) async {
   final uri = telUri(phone);
   if (uri == null) return;
   await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
 }
 
-/// Opens the branch's number in WhatsApp; the web link opens the app when it
-/// is installed and the browser when it is not.
+/// Opens the branch's number in WhatsApp; the link opens the app if installed.
 Future<void> messageNumber(String phone) async {
   final uri = whatsAppUri(phone);
   if (uri == null) return;
   await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
 }
 
-/// The home header's address selector (Ali 84150019 point 1: the address comes
-/// first because the delivery fee and the vendor list hang off it).
-///
-/// The sheet lists the customer's saved addresses, the same sheet checkout
-/// opens, and the pick is saved as their default. That is what keeps home,
-/// checkout and profile on one address instead of three separate picks.
-/// Answers the line to show in the header, or null when the customer
-/// dismissed the sheet.
+/// Home address picker, shared with checkout so both use the same default.
+/// Returns null when dismissed.
 Future<String?> pickHomeAddress(
   BuildContext context,
   CustomerHomeWiring w,
@@ -186,7 +178,7 @@ Widget customerHome(
     dishSearchRepository: w.dishSearch,
     // the last home read stays on the phone, so a street with no signal still
     // shows the shops it saw this morning, with their age (idea 11)
-    cache: const PrefsHomeCache(),
+    cache: w.homeCache,
     ordersRepository: w.orders,
     cartRepository: w.cart,
     itemPricing: w.itemPricing,
@@ -252,10 +244,12 @@ Widget customerHome(
         openTerms: () => openLegal(homeContext, LegalDocument.terms),
         openPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
         riderSelfSignup: riderSelfSignup,
-        onSignedOut: () {
+        onSignedOut: () async {
           // the next person to sign in finds neither this cart nor this role
           w.cart.clear();
+          await w.homeCache.clear();
           clearRiderRole();
+          if (!homeContext.mounted) return;
           Navigator.of(homeContext).pushAndRemoveUntil(
             AppPageRoute<void>(builder: (_) => w.login()),
             (_) => false,
@@ -305,6 +299,7 @@ class CustomerHomeWiring {
     this.support = const SupportContacts.none(),
     this.checkoutPolicy = CheckoutPolicy.unknown,
     this.onOpenLink,
+    this.homeCache = const PrefsHomeCache(),
   });
 
   final CatalogRepository catalog;
@@ -325,6 +320,9 @@ class CustomerHomeWiring {
 
   /// A tapped order push, which opens the customer's live order.
   final ValueChanged<PushMessage> onOpenOrder;
+
+  /// On-device home copy, cleared with the cart at sign-out.
+  final HomeCache homeCache;
 
   /// Login, and the order tracking screen, as the app builds them.
   final Widget Function() login;

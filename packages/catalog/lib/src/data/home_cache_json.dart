@@ -6,8 +6,13 @@ import '../domain/vendor.dart';
 /// the cart badge and the shops. Promos and the order cards are not kept.
 abstract final class HomeCacheJson {
   /// The stored form of one home read.
-  static Map<String, dynamic> encode(HomeData data, DateTime at) => {
+  static Map<String, dynamic> encode(
+    HomeData data,
+    DateTime at, {
+    String? addressLine,
+  }) => {
     'at': at.toIso8601String(),
+    'addressLine': addressLine,
     'addressEn': data.addressEn,
     'addressAr': data.addressAr,
     'cartItemCount': data.cartItemCount,
@@ -17,7 +22,7 @@ abstract final class HomeCacheJson {
   /// The home read back, or null when the stored form is not one this build
   /// understands. A cache that cannot be read is not an error: the customer
   /// simply gets the offline screen without shops.
-  static (HomeData, DateTime)? decode(Object? stored) {
+  static (HomeData, DateTime, String?)? decode(Object? stored) {
     if (stored is! Map) return null;
     final at = DateTime.tryParse('${stored['at'] ?? ''}');
     if (at == null) return null;
@@ -37,6 +42,7 @@ abstract final class HomeCacheJson {
         ],
       ),
       at,
+      stored['addressLine'] is String ? stored['addressLine'] as String : null,
     );
   }
 

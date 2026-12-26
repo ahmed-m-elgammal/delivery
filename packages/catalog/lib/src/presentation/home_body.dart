@@ -290,7 +290,7 @@ class HomeBody extends StatelessWidget {
   /// The banner over shops that came from the phone rather than from a read
   /// that just landed: how old they are, and that a price may have moved.
   String _staleMessage(CatalogLocalizations l10n, DateTime at) {
-    final age = DateTime.now().difference(at);
+    final age = DateTime.now().toUtc().difference(at.toUtc());
     final ageText = age.inHours >= 1
         ? l10n.homeStaleAgeHours(age.inHours)
         : l10n.homeStaleAgeMinutes(age.inMinutes < 1 ? 1 : age.inMinutes);

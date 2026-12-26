@@ -23,6 +23,25 @@ class _Offline extends CatalogRepository {
       throw const OfflineFailure();
 }
 
+class _Addressless extends CatalogRepository {
+  const _Addressless();
+
+  @override
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) => HomeData(
+        addressEn: '',
+        addressAr: '',
+        cartItemCount: 0,
+        activeOrder: null,
+        lastOrder: null,
+        promos: const [],
+        vendors: [_vendor()],
+      );
+
+  @override
+  Future<VendorPageData> fetchVendor(String vendorId) =>
+      throw const OfflineFailure();
+}
+
 /// The failure the app's own offline check recognises.
 class OfflineFailure implements Exception {
   const OfflineFailure();
@@ -76,6 +95,35 @@ void main() {
     // the parts an offline home must not invent
     expect(kept.data.promos, isEmpty);
     expect(kept.data.activeOrder, isNull);
+  });
+
+  test(
+    'a separately loaded address stays with the shops for offline home',
+    () async {
+      const cache = PrefsHomeCache();
+      final live = HomeViewModel(
+        repository: const _Addressless(),
+        addressLoader: () async => 'El Salam St, Al Arish',
+        cache: cache,
+      );
+      await live.load();
+      expect((await cache.read())?.addressLine, 'El Salam St, Al Arish');
+
+      final offline = HomeViewModel(repository: const _Offline(), cache: cache);
+      await offline.load();
+      expect(offline.addressLine, 'El Salam St, Al Arish');
+    },
+  );
+
+  test('clear removes the saved home and its address line', () async {
+    const cache = PrefsHomeCache();
+    await cache.write(
+      _home(),
+      DateTime(2026, 12, 26, 14),
+      addressLine: 'El Salam St',
+    );
+    await cache.clear();
+    expect(await cache.read(), isNull);
   });
 
   test('a read that lands is kept for the next time the signal goes', () async {
