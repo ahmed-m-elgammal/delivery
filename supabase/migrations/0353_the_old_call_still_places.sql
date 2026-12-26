@@ -9,7 +9,7 @@
 -- create or replace, so it is also correct on a project that still has the old
 -- function in place.
 
-create or replace function public.place_order(create function public.place_order(
+create or replace function public.place_order(
   p_address_id uuid,
   p_lines jsonb,
   p_promo_code text default null,
