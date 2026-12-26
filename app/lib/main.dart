@@ -3,10 +3,8 @@ import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart'
-    show kReleaseMode, TargetPlatform, defaultTargetPlatform;
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:help/help.dart';
 import 'package:legal/legal.dart';
 import 'package:location/location.dart';
@@ -24,7 +22,7 @@ import 'features/profile/profile_wiring.dart';
 import 'features/rider/rider_self_signup.dart';
 import 'features/rider/rider_wiring.dart';
 import 'features/splash/splash_screen.dart';
-import 'firebase_options.dart';
+import 'features/startup/crash_reporting.dart';
 import 'features/customer/home_wiring.dart';
 import 'features/customer/checkout_policy.dart';
 import 'features/customer/reorder_limits.dart';
@@ -100,46 +98,17 @@ AuthGateway? _authGateway;
 RestoredSession? _restoredSession;
 
 void main() async {
+  final startupClock = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // Uncaught Dart errors go to Crashlytics, release builds only, so a dev run
-  // never fills the dashboard (docs/crashlytics.md). The key is the only thing
-  // sent about the build: test, live and demo builds share one Firebase app.
-  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
-    kReleaseMode,
-  );
-  if (kReleaseMode) {
-    FirebaseCrashlytics.instance.setCustomKey(
-      'backend',
-      _supabaseUrl.isEmpty ? 'demo' : 'live',
-    );
-    FlutterError.onError = (details) {
-      FlutterError.presentError(details);
-      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
-    };
-    WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
-    };
-    // a read the orders feature had to swallow still reaches the dashboard:
-    // the tracking screen keeps its status and loses only the sentence, and a
-    // backend that never got the estimate migration is a fault to see, not a
-    // line that quietly never appears
-    OrdersDiagnostics.reporter = (error, stack, reason) {
-      FirebaseCrashlytics.instance.recordError(
-        error,
-        stack,
-        reason: reason,
-        fatal: false,
-      );
-    };
-  }
+  // crash reporting starts if it can; the app starts either way
+  await startCrashReporting(backend: _supabaseUrl.isEmpty ? 'demo' : 'live');
   if (_supabaseUrl.isNotEmpty && _supabasePublishableKey.isNotEmpty) {
     try {
       final gateway = await SupabaseAuthBackend.connect(
         url: _supabaseUrl,
         publishableKey: _supabasePublishableKey,
       );
+      startupTick(startupClock, 'auth client');
       _authGateway = gateway;
       _restoredSession = gateway.restoredSession;
       // the client is up: orders read and place on the backend, behind the
@@ -164,17 +133,22 @@ void main() async {
       // the live menu each launch
       final cart = PersistentCartRepository(store: PrefsCartStore());
       await cart.restore(_catalogRepository);
+      startupTick(startupClock, 'cart restored');
       _cartRepository = cart;
       // a promo code is priced by the backend, never on the device
       _promoRepository = SupabasePromoRepository.initialized();
       // the area the app serves is a setting (0054), not app copy
       _serviceArea = await readServiceArea(ordersGateway);
+      startupTick(startupClock, 'service area');
       // the number behind the order screens' Call and WhatsApp controls
       _supportContacts = await readSupportContacts(ordersGateway);
+      startupTick(startupClock, 'support contacts');
       // how many vendors Order again may put back in the cart
       _reorderLimits = await readReorderLimits(ordersGateway);
+      startupTick(startupClock, 'reorder limits');
       // the free-cancel window checkout promises (setting, never a constant)
       _checkoutPolicy = await readCheckoutPolicy(ordersGateway);
+      startupTick(startupClock, 'checkout policy');
       _offerPopup = OfferPopupViewModel(
         SupabaseOfferRepository.initialized(),
         seen: PrefsSeenOffers(),
@@ -192,6 +166,7 @@ void main() async {
       // the switch that decides whether the Account section offers the
       // become-a-rider row at all (0204); off unless the backend says so
       riderSelfSignup = await readRiderSelfSignup(ordersGateway);
+      startupTick(startupClock, 'rider self signup');
       riderOpenLink = await riderDialer();
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
@@ -200,6 +175,10 @@ void main() async {
     }
   }
   await loadSavedLanguage();
+  startupTick(startupClock, 'saved language');
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    startupTick(startupClock, 'first frame');
+  });
   runApp(const MarketakApp());
 }
 
