@@ -137,13 +137,6 @@ language sql stable security definer set search_path = public, pg_temp as $$
          -- time zone still shows the opening time the vendor means
          case when not oo.open_now then n.at at time zone 'Africa/Cairo' end
            as next_open_local,
-         case when oo.open_now then cc.at end as closes_at,
-         case when oo.open_now then cc.at at time zone 'Africa/Cairo' end
-           as closes_local,
-         coalesce(oo.open_now and cc.at is not null
-                  and cc.at <= c.ts
-                     + make_interval(mins => coalesce(setting_num('closing_soon_minutes'), 60)::int),
-                  false) as closing_soon,
          pr.minutes as prep_time_min,
          setting_num('base_delivery_fee')::bigint as from_fee,
          coalesce(po.n, 0) as recent_orders,
@@ -168,7 +161,16 @@ language sql stable security definer set search_path = public, pg_temp as $$
               else st_distance(
                      br.location,
                      st_setsrid(st_makepoint(p_near_lon, p_near_lat), 4326)::geography)
-         end as distance_m
+         end as distance_m,
+         -- the three appended columns sit last here too: RETURNS TABLE matches
+         -- by position, so the select must agree with the declaration's order
+         case when oo.open_now then cc.at end as closes_at,
+         case when oo.open_now then cc.at at time zone 'Africa/Cairo' end
+           as closes_local,
+         coalesce(oo.open_now and cc.at is not null
+                  and cc.at <= c.ts
+                     + make_interval(mins => coalesce(setting_num('closing_soon_minutes'), 60)::int),
+                  false) as closing_soon
     from vendors v
     left join lateral (
       select b.id, b.name, b.address, b.phones, b.location
