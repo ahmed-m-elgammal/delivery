@@ -40,6 +40,10 @@ String checkoutFailureText(
     'place_order:outstanding_debt' => l10n.orderErrorOutstandingDebt,
     'place_order:blocked' => l10n.orderErrorBlocked,
     'place_order:too_many_vendors' => l10n.orderErrorTooManyVendors,
+    // 0344: a home kitchen's bag shares with no other shop, said here as the
+    // quote says it and as placement refuses it
+    'place_order:one_home_kitchen' => l10n.orderErrorOneHomeKitchen,
+    'quote_cart:one_home_kitchen' => l10n.orderErrorOneHomeKitchen,
     'place_order:mixed_delivery_modes' => l10n.orderErrorMixedDeliveryModes,
     'place_order:not_signed_in' => l10n.orderErrorNotSignedIn,
     'place_order:profile_incomplete' => l10n.orderErrorProfileIncomplete,

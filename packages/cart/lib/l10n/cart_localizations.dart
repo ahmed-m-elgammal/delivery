@@ -281,6 +281,9 @@ abstract class CartLocalizations {
   /// **'Your cart has more vendors than one order can take. Order from one vendor at a time.'**
   String get orderErrorTooManyVendors;
 
+  /// A home kitchen's order is her food alone (0344).
+  String get orderErrorOneHomeKitchen;
+
   /// Checkout refusal place_order:mixed_delivery_modes: vendor fleet and Marketak fleet cannot share one order.
   ///
   /// In en, this message translates to:

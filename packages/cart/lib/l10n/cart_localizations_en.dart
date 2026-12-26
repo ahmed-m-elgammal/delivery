@@ -128,6 +128,9 @@ class CartLocalizationsEn extends CartLocalizations {
       'Your cart has more vendors than one order can take. Order from one vendor at a time.';
 
   @override
+  String get orderErrorOneHomeKitchen =>
+      "A home kitchen's order is her food alone. Take the other shop out of the cart, or order from it on its own.";
+  @override
   String get orderErrorMixedDeliveryModes =>
       'Your cart mixes vendors that deliver differently. Order from one vendor at a time.';
 

@@ -130,6 +130,9 @@ class CartLocalizationsAr extends CartLocalizations {
       'السلة فيها محلات أكتر من اللي الطلب الواحد بياخدهم. اطلب من محل واحد في المرة.';
 
   @override
+  String get orderErrorOneHomeKitchen =>
+      'طلب الأكل البيتي بيكون لوحده. شيل المحل التاني من السلة، أو اطلب منه لوحده.';
+  @override
   String get orderErrorMixedDeliveryModes =>
       'السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.';
 
