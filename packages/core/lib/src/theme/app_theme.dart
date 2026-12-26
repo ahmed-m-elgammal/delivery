@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_switch_theme.dart';
+
 /// Design tokens (AGENTS.md rule 2): every color, text style, spacing,
 /// radius and duration comes from here, never hardcoded in widgets.
 /// Brand palette v2 (docs/design/tokens.json, crimson family, light
@@ -342,5 +344,6 @@ abstract final class AppTheme {
       outlineVariant: AppColors.border,
       surfaceContainerHighest: AppColors.neutralTint,
     ),
+    switchTheme: appSwitchTheme,
   );
 }

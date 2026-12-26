@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_notifications.dart';
@@ -80,7 +81,7 @@ class _RiderNotificationsRowState extends State<RiderNotificationsRow> {
           ? l10n.riderNotificationsBlockedHint
           : l10n.riderNotificationsHint,
       onTap: _busy ? null : () => _set(!_enabled),
-      trailing: Switch(value: _enabled, onChanged: _busy ? null : _set),
+      trailing: AppSwitch(value: _enabled, onChanged: _busy ? null : _set),
     );
   }
 }
