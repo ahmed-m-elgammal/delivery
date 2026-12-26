@@ -284,6 +284,15 @@ abstract class CartLocalizations {
   /// A home kitchen's order is her food alone (0344).
   String get orderErrorOneHomeKitchen;
 
+  /// A home kitchen's food is delivered, never collected (0352, 0359).
+  String get orderErrorPickupHomeKitchen;
+
+  /// The chosen time is inside the floor (0351).
+  String get orderErrorSlotTooSoon;
+
+  /// The chosen time is not today (0351).
+  String get orderErrorSlotTooFar;
+
   /// The chosen slot is full for that vendor (0346).
   String get orderErrorSlotFull;
 

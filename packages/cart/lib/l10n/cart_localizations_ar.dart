@@ -134,6 +134,18 @@ class CartLocalizationsAr extends CartLocalizations {
       'طلب الأكل البيتي بيكون لوحده. شيل المحل التاني من السلة، أو اطلب منه لوحده.';
 
   @override
+  String get orderErrorPickupHomeKitchen =>
+      'الأكل البيتي بيتوصّل، مش بيتاخد من عندها. حوّل للتوصيل، أو اطلب من محل فيه استلام.';
+
+  @override
+  String get orderErrorSlotTooSoon =>
+      'الوقت ده قريب أوي دلوقتي. اختار وقت بعد كده - المحل محتاج وقت يجهّز.';
+
+  @override
+  String get orderErrorSlotTooFar =>
+      'الوقت ده بعد النهاردة. الطلب المجدول بيكون في نفس اليوم، فاختار وقت أقرب.';
+
+  @override
   @override
   String get orderErrorSlotFull =>
       'الوقت ده اتاخد. اختار وقت تاني.';

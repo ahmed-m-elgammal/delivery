@@ -165,6 +165,18 @@
     "description": "Shown when the chosen slot dropped out of the server's list and the picker moved to the nearest legal one (0354)."
   },
   "orderErrorOneHomeKitchen": "A home kitchen's order is her food alone. Take the other shop out of the cart, or order from it on its own.",
+  "orderErrorPickupHomeKitchen": "Home food is delivered, not collected. Switch to delivery, or order from a shop that offers pickup.",
+  "@orderErrorPickupHomeKitchen": {
+    "description": "Shown when a cart with a home kitchen asks for pickup (0352, 0359): collecting would reveal where she cooks."
+  },
+  "orderErrorSlotTooSoon": "That time is too soon now. Pick a later one - the shop needs a little notice.",
+  "@orderErrorSlotTooSoon": {
+    "description": "Checkout refusal place_order:slot_too_soon: the chosen time is inside scheduled_min_lead_min (0351)."
+  },
+  "orderErrorSlotTooFar": "That time is past tonight. A scheduled order is for today only, so pick an earlier one.",
+  "@orderErrorSlotTooFar": {
+    "description": "Checkout refusal place_order:slot_too_far: the chosen time is not today in Africa/Cairo (0351, rules-v1 Q32)."
+  },
   "@orderErrorOneHomeKitchen": {
     "description": "Shown when a cart holds a home kitchen and another shop, or another shop and a home kitchen (0344)."
   },

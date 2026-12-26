@@ -132,6 +132,18 @@ class CartLocalizationsEn extends CartLocalizations {
       "A home kitchen's order is her food alone. Take the other shop out of the cart, or order from it on its own.";
 
   @override
+  String get orderErrorPickupHomeKitchen =>
+      'Home food is delivered, not collected. Switch to delivery, or order from a shop that offers pickup.';
+
+  @override
+  String get orderErrorSlotTooSoon =>
+      'That time is too soon now. Pick a later one - the shop needs a little notice.';
+
+  @override
+  String get orderErrorSlotTooFar =>
+      'That time is past tonight. A scheduled order is for today only, so pick an earlier one.';
+
+  @override
   @override
   String get orderErrorSlotFull =>
       'That time is taken. Choose another one.';
