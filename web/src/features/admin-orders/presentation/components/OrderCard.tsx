@@ -211,16 +211,22 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
               the item list above stays one readable sentence */}
           {row.itemPreview.some((item) => item.note) ? (
             <span className={styles.itemNotes}>
-              {row.itemPreview.map((item, index) =>
-                item.note ? (
-                  <BidiText key={`${item.nameEn}-${index}`} className={styles.itemNote}>
-                    {t('admin.orders.itemLineNote', {
-                      name: previewName(item, locale),
-                      note: item.note,
-                    })}
+              {row.itemPreview.map((item, index) => {
+                if (!item.note) return null;
+                const lineText = t('admin.orders.itemLineNote', {
+                  name: previewName(item, locale),
+                  note: item.note,
+                });
+                return (
+                  <BidiText
+                    key={`${item.nameEn}-${index}`}
+                    className={styles.itemNote}
+                    title={lineText}
+                  >
+                    {lineText}
                   </BidiText>
-                ) : null,
-              )}
+                );
+              })}
             </span>
           ) : null}
         </div>

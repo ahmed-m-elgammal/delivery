@@ -52,7 +52,10 @@ test('the admin order card isolates the address, the names, the reason and the i
   assert.match(card, /<BidiText>\{vendorLabel\(row, locale\)\}<\/BidiText>/);
   // the customer's note and each line's note (0233)
   assert.match(card, /<BidiText>\{note\}<\/BidiText>/);
-  assert.match(card, /<BidiText key=\{`\$\{item\.nameEn\}-\$\{index\}`\} className=\{styles\.itemNote\}>/);
+  assert.match(
+    card,
+    /<BidiText\s+key=\{`\$\{item\.nameEn\}-\$\{index\}`\}\s+className=\{styles\.itemNote\}\s+title=\{lineText\}\s*>\s*\{lineText\}\s*<\/BidiText>/,
+  );
 });
 
 test('the other screens that show a person or a free note isolate them too', () => {

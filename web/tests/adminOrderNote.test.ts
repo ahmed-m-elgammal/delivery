@@ -3,6 +3,7 @@
 // through admin_order_json (0233). The admin takes the complaint, so the words
 // are on the card instead of in a database console.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createElement } from 'react';
 import './harness/register.mjs';
@@ -88,6 +89,33 @@ test('a line note rides on that line, in the item summary', () => {
   );
   // admin.orders.itemLineNote names the line the note belongs to
   assert.match(html, /Pizza: no olives/);
+});
+
+test('a 500-character line note stays in its title while the dishes remain', () => {
+  const long = 'No onions, extra bread, and please '.repeat(20).slice(0, 500);
+  assert.equal(long.length, 500);
+  const html = markup(
+    row({
+      itemPreview: [
+        { nameAr: 'فراخ مشوية', nameEn: 'Grilled chicken', quantity: 2, note: long },
+        { nameAr: 'بطاطس', nameEn: 'Fries', quantity: 1 },
+      ],
+    }),
+  );
+  const lineText = `Grilled chicken: ${long}`;
+  assert.ok(html.includes(lineText));
+  assert.ok(html.includes(`title="${lineText}"`));
+  assert.match(html, /Grilled chicken/);
+  assert.match(html, /Fries/);
+
+  const css = readFileSync(
+    new URL('../src/features/admin-orders/presentation/components/order-card.module.css', import.meta.url),
+    'utf8',
+  );
+  const start = css.indexOf('.itemNote {');
+  const rule = css.slice(start, css.indexOf('}', start));
+  assert.match(rule, /-webkit-line-clamp:\s*2/);
+  assert.match(rule, /overflow:\s*hidden/);
 });
 
 test('no note and a blank note both leave the card without a note block', () => {
