@@ -15,11 +15,13 @@ abstract interface class RecentSearches {
 
   /// Adds [query] as the newest word and answers the list as it now stands.
   ///
-  /// A longer search that continues an older word replaces it - "shawarma",
-  /// then "shawarma sandwich", is one search being narrowed - so a customer who
-  /// types a word in pieces does not fill the list with its beginnings. Two
-  /// different words that happen to start the same way ("pizza", "pizzeria")
-  /// are both kept.
+  /// A longer search that continues an older word with a space or a hyphen
+  /// replaces it - "shawarma", then "shawarma sandwich", is one search being
+  /// narrowed - so a customer who types a phrase in pieces does not fill the
+  /// list with its beginnings. A longer word that only starts with an older one
+  /// ("pizza", then "pizzeria") is its own search and both are kept, so a stray
+  /// prefix chip is possible; it is one tap to reuse, and that is better than
+  /// dropping a search the customer actually made.
   Future<List<String>> record(String query);
 
   /// Forgets every word.
