@@ -241,16 +241,34 @@ class _VendorScreenState extends State<VendorScreen> {
                   sections: _vm.sections,
                   selectedId: _vm.selectedSectionId,
                   onSelect: _vm.selectSection,
+                  counts: _vm.sectionCounts,
+                  // a menu with nothing to draw says nothing rather than
+                  // "All 0", which reads like an invitation to an empty page
+                  allCount: _vm.productCount == 0 ? null : _vm.productCount,
                 ),
               ),
-              if (_vm.products.isEmpty)
+              // guard on what is drawn, not on what was read: a menu whose
+              // every row is uncategorised has products and no groups, and
+              // guarding on products left it with a bare page and no message
+              if (!_vm.hasRows)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
+                    // the way back to All is only a way back when a section
+                    // was chosen; on an empty menu the button would point at
+                    // the chip already selected
                     child: AppEmptyState(
-                      title: l10n.emptySectionTitle,
-                      actionLabel: l10n.emptySectionAction,
-                      onAction: () => _vm.selectSection(null),
+                      // with no section chosen this is not a section that is
+                      // empty, it is a shop with no dishes yet
+                      title: _vm.selectedSectionId == null
+                          ? l10n.emptyMenuTitle
+                          : l10n.emptySectionTitle,
+                      actionLabel: _vm.selectedSectionId == null
+                          ? null
+                          : l10n.emptySectionAction,
+                      onAction: _vm.selectedSectionId == null
+                          ? null
+                          : () => _vm.selectSection(null),
                     ),
                   ),
                 )

@@ -94,6 +94,7 @@
   "cartBarLabel": "{count, plural, =1{منتج واحد} =2{منتجين} few{{countText} منتجات} many{{countText} منتج} other{{countText} منتج}} · {total} {currency}",
   "viewCart": "شوف السلة",
   "emptySectionTitle": "القسم ده فاضي لسه",
+  "emptyMenuTitle": "المحل ده لسه مفيش فيه حاجة تتطلب",
   "emptySectionAction": "شوف المنيو كله",
   "filterAll": "الكل",
   "guestProfileTitle": "سجّل الدخول عشان تشوف حسابك",

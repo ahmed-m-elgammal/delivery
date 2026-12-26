@@ -17,10 +17,20 @@ class MenuSectionChips extends StatefulWidget {
     required this.sections,
     required this.selectedId,
     required this.onSelect,
+    this.counts = const {},
+    this.allCount,
     super.key,
   });
 
   final List<MenuSection> sections;
+
+  /// How many items each section holds, by section id. A section missing from
+  /// the map prints its name alone, which is what every chip did before the
+  /// counts (26 Dec 2026).
+  final Map<String, int> counts;
+
+  /// What the All chip prints; null leaves it a bare word.
+  final int? allCount;
 
   /// Null means All.
   final String? selectedId;
@@ -89,6 +99,7 @@ class _MenuSectionChipsState extends State<MenuSectionChips> {
       return AppChip(
         key: _keyFor(id),
         label: label,
+        count: id == _allKey ? widget.allCount : widget.counts[id],
         selected: selected,
         // the pill behind the selected chip is its fill, so no chip paints
         // one; every chip takes the same padding so nothing shifts

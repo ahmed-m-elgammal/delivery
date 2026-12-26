@@ -365,6 +365,12 @@ abstract class CatalogLocalizations {
   /// **'Nothing in this section yet'**
   String get emptySectionTitle;
 
+  /// The whole menu is empty, with no section chosen: nothing on this page is a section with nothing in it, the shop simply has no dishes yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop has nothing to order yet'**
+  String get emptyMenuTitle;
+
   /// Vendor menu empty section action
   ///
   /// In en, this message translates to:

@@ -175,6 +175,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get emptySectionTitle => 'Nothing in this section yet';
 
   @override
+  String get emptyMenuTitle => 'This shop has nothing to order yet';
+
+  @override
   String get emptySectionAction => 'Browse the whole menu';
 
   @override

@@ -178,6 +178,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get emptySectionTitle => 'القسم ده فاضي لسه';
 
   @override
+  String get emptyMenuTitle => 'المحل ده لسه مفيش فيه حاجة تتطلب';
+
+  @override
   String get emptySectionAction => 'شوف المنيو كله';
 
   @override

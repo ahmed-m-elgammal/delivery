@@ -216,6 +216,10 @@
   "@emptySectionTitle": {
     "description": "Vendor menu empty section title"
   },
+  "emptyMenuTitle": "This shop has nothing to order yet",
+  "@emptyMenuTitle": {
+    "description": "The whole menu is empty, with no section chosen: nothing on this page is a section with nothing in it, the shop simply has no dishes yet."
+  },
   "emptySectionAction": "Browse the whole menu",
   "@emptySectionAction": {
     "description": "Vendor menu empty section action"
