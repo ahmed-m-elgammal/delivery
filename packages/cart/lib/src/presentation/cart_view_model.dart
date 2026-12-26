@@ -170,8 +170,12 @@ class CartViewModel extends ChangeNotifier {
   bool get pickup => _fulfilment == Fulfilment.pickup;
 
   /// Pickup collects from one branch (0045) that has a branch to collect from.
+  /// A home kitchen has none to offer (0342, 0343): collecting would print the
+  /// street she cooks in, so the choice is not there at all.
   bool get pickupAvailable =>
-      parts.length <= 1 && (parts.isEmpty || parts.first.vendor.hasBranch);
+      parts.length <= 1 &&
+      (parts.isEmpty ||
+          (parts.first.vendor.hasBranch && !parts.first.vendor.isHomeKitchen));
 
   /// Delivery or pickup choice callback. An unavailable pickup is ignored, so
   void setFulfilment(Fulfilment value) {

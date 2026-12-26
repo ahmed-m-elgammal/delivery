@@ -65,6 +65,20 @@ void main() {
       expect(actions.whatsApp, isNull);
     });
 
+    test('a home kitchen has no number to call', () {
+      // her phones are hers (0343): the row would dial the kitchen
+      final actions = vendorHelpActions(
+        parts: [
+          _part(_homeKitchen),
+        ],
+        open: (_) {},
+        message: 'hi',
+      );
+
+      expect(actions.call, isNull);
+      expect(actions.whatsApp, isNull);
+    });
+
     test('a mobile gets Call and WhatsApp', () {
       final opened = <Uri>[];
       final actions = vendorHelpActions(
@@ -86,6 +100,29 @@ void main() {
 
 CartVendorPart _part(Vendor vendor) =>
     CartVendorPart(vendor: vendor, lines: const []);
+
+/// A home kitchen with her own number on the branch: the help row must not
+/// dial it (0343).
+const _homeKitchen = Vendor(
+  id: 'mom',
+  nameEn: 'Umm Ahmed',
+  nameAr: 'أم أحمد',
+  typeEn: 'Home Food',
+  typeAr: 'الأكل البيتي',
+  typeCode: 'home_kitchen',
+  etaMinMinutes: 35,
+  etaMaxMinutes: 35,
+  deliveryFeePiasters: 1000,
+  status: VendorStatus.open,
+  hoursLineEn: 'Open now',
+  hoursLineAr: 'مفتوح دلوقتي',
+  categoriesEn: [],
+  categoriesAr: [],
+  fleet: DeliveryFleet.marketak,
+  branchName: 'home',
+  branchAddress: 'Her street 4, Flat 12',
+  branchPhones: ['01034300001'],
+);
 
 Vendor _vendor(String id, List<String> phones) => Vendor(
   id: id,
