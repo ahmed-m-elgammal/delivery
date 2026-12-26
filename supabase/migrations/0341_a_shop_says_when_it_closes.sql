@@ -10,6 +10,12 @@
 -- function's return type changes, so it is dropped and recreated and the grants
 -- are reissued, exactly as 0228 did.
 
+-- the rule the settings screen checks a new value against (0049), because every
+-- seeded setting has one: one minute to one day
+insert into setting_rules (key, kind, min_value, max_value, options, nullable) values
+  ('closing_soon_minutes', 'int', 1, 1440, null, false)
+on conflict (key) do nothing;
+
 insert into settings (key, value, description)
 values ('closing_soon_minutes', '60'::jsonb,
         'Minutes before a shop closes that its card starts saying how long is left')
