@@ -1,30 +1,19 @@
--- 0345: a real release time, and a floor under it.
+-- 0352: one call, one function, whatever the arity.
 --
--- Ali's decision, 26 Dec 2026: a home kitchen takes orders for later today, at
--- least 30 minutes ahead. The skeleton has been in the schema since 0006 and
--- nothing wrote it: orders.scheduled_for and order_parts.release_at exist, the
--- four settings are seeded, and place_order wrote now() with a comment saying
--- scheduled orders were not built (0232:295).
+-- The arities are disjoint: seven arguments (this file) carry the slot and have no
+-- defaults, the six-argument hand-off (0353) keeps the defaults and fills the slot
+-- with null, so a call matches exactly one. The app sends all seven named.
 --
--- This is 5a and only 5a: the chosen time and the floor. No slot grid, no cap.
---
---   * place_order gains p_scheduled_for. Null is an ordinary ASAP order and
---     every existing caller keeps its behaviour, including an older build.
---   * the floor is scheduled_min_lead_min, and the seed becomes 30 (his number);
---     a slot closer than that is refused place_order:slot_too_soon, and more
---     than a week out is refused place_order:slot_too_far.
---   * the "is she open" guard now asks about the slot, not about now: a mom who
---     is closed at 10am and cooking at 7pm must not be refused at checkout.
---   * order_parts.release_at becomes the slot minus scheduled_vendor_release_min,
---     which is the clock the vendor alert (0056) and the accept deadline (0050)
---     already count from, so those land correctly with no further change.
---
--- The old six-argument form is dropped rather than overloaded: two would make a
--- six-argument call ambiguous and the old one would win as the exact match.
+-- This is the whole placement: the floor and the same day (0351), the slot on the
+-- order, the release clock and the free-cancel window counted from it, a scheduled
+-- order never marked ready at placement, and her food never collected. It replaces
+-- 0345, 0347 and 0350, which split one function three ways; dropping is required
+-- because create or replace cannot add or remove a default.
 
 drop function if exists public.place_order(uuid, jsonb, text, text, text, text);
+drop function if exists public.place_order(uuid, jsonb, text, text, text, text, timestamptz);
 
-CREATE OR REPLACE FUNCTION public.place_order(p_address_id uuid, p_lines jsonb, p_promo_code text DEFAULT NULL::text, p_fulfilment text DEFAULT 'delivery'::text, p_idempotency_key text DEFAULT NULL::text, p_note text DEFAULT NULL::text, p_scheduled_for timestamptz DEFAULT NULL::text::timestamptz)
+create function public.place_order(p_address_id uuid, p_lines jsonb, p_promo_code text, p_fulfilment text, p_idempotency_key text, p_note text, p_scheduled_for timestamptz )
  RETURNS uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -64,21 +53,14 @@ begin
   if v_uid is null then
     raise exception using errcode = 'P0001', message = 'place_order:not_signed_in';
   end if;
-  -- the request is free text with a technical cap, checked before the retry
-  -- lookup below and so before the first write: a long note must not leave an
-  -- order_requests row pointing at an order that was never written. The cost is
-  -- that a retry carrying an over-long note is refused rather than answered.
+  -- free text with a technical cap, checked before the retry lookup and so
+  -- before the first write: a long note never leaves an order_requests row.
   v_note := nullif(btrim(coalesce(p_note, '')), '');
   if v_note is not null and length(v_note) > 500 then
     raise exception using errcode = 'P0001', message = 'place_order:note_too_long';
   end if;
-  -- A retried checkout lands on the order it already placed, before every
-  -- other validation and before any write: a retry answers even if the address,
-  -- the profile or the menu changed since, and the loser of a simultaneous pair
-  -- must not redeem a promo or write a ledger row on its way out. The insert IS
-  -- the decision, not a read-then-write: the primary key lets exactly one of two
-  -- simultaneous calls insert, and the other blocks on the index until the
-  -- winner commits, then returns its order. Only the note check runs ahead.
+  -- A retried checkout lands on the order it already placed, before any other
+  -- validation: the insert is the decision, and the loser returns the winner's.
   v_key := nullif(btrim(coalesce(p_idempotency_key, '')), '');
   if v_key is not null then
     if length(v_key) > 100 then
@@ -120,8 +102,7 @@ begin
     end if;
   end if;
 
-  -- shape: a non-empty array of {variant_id, quantity 1..100, note?}. The
-  -- cap of 100 is a technical guard, not a business limit.
+  -- shape: {variant_id, quantity 1..100, note?}; 100 is a technical guard.
   begin
     if jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0
        or jsonb_array_length(p_lines) > 200 then
@@ -135,16 +116,12 @@ begin
     raise exception using errcode = 'P0001', message = 'place_order:invalid_lines';
   end;
 
-  -- Resolve the lines ONCE. Every read below uses this one snapshot, so the
-  -- order total, the part totals and the item lines cannot disagree even if a
-  -- price changes while the function runs.
+  -- Resolve the lines ONCE: every read below uses this one snapshot.
   select coalesce(jsonb_agg(to_jsonb(r) order by r.first_pos), '[]'::jsonb)
     into v_lines from place_order_lines(p_lines) r;
-  -- the same variant sent twice is merged, so check the merged quantity too
   if exists (select 1 from jsonb_to_recordset(v_lines) as q(qty int) where q.qty > 100) then
     raise exception using errcode = 'P0001', message = 'place_order:invalid_lines';
   end if;
-  -- a note is free text; 500 characters is a technical guard, not a business limit
   if exists (select 1 from jsonb_to_recordset(v_lines) as n(note text) where length(n.note) > 500) then
     raise exception using errcode = 'P0001', message = 'place_order:note_too_long';
   end if;
@@ -153,9 +130,8 @@ begin
     if not v_r.found then
       raise exception using errcode = 'P0001', message = 'place_order:item_not_found';
     end if;
-    -- the customer's own choices are judged before anything else about the
-    -- item: a selection this item does not sell is a different refusal from a
-    -- dish that ran out (0163 option_selection)
+    -- the customer's choices are judged first: a selection this item does not
+    -- sell is a different refusal from a dish that ran out (0163)
     if v_r.options_error is not null then
       raise exception using errcode = 'P0001',
         message = 'place_order:' || case when v_r.options_error = 'option_unavailable'
@@ -164,17 +140,9 @@ begin
     if v_r.by_weight then
       raise exception using errcode = 'P0001', message = 'place_order:weight_item_not_supported';
     end if;
-    if p_scheduled_for is not null then
-    -- a slot has to be a real one: at least the floor ahead, and inside the
-    -- hours of every shop in the bag at that time, not at the moment of placing
-    if p_scheduled_for < now() + make_interval(mins => coalesce(setting_num('scheduled_min_lead_min'), 30)::int) then
-      raise exception using errcode = 'P0001', message = 'place_order:slot_too_soon';
-    end if;
-    if p_scheduled_for > now() + interval '7 days' then
-      raise exception using errcode = 'P0001', message = 'place_order:slot_too_far';
-    end if;
-    v_slot := p_scheduled_for;
-  end if;
+    -- the slot rules live in place_order_slot (0351): the floor, the same day
+    -- and nothing after midnight
+    v_slot := place_order_slot(p_scheduled_for);
   if not v_r.vendor_active then
       raise exception using errcode = 'P0001', message = 'place_order:vendor_unavailable';
     end if;
@@ -189,8 +157,7 @@ begin
     end if;
   end loop;
 
-  -- Q48/Q49, per part from the same snapshot the prices came from. A missing
-  -- item row counts as needing preparation: the safe side is that it waits.
+  -- Q48/Q49, per part; a missing item row counts as needing preparation.
   select coalesce(array_agg(distinct l.vendor_id), '{}'::uuid[])
     into v_prep_vendors
     from jsonb_populate_recordset(null::order_line_row, v_lines) as l
@@ -198,6 +165,13 @@ begin
    where coalesce(i.needs_preparation, true);
 
   v_n := coalesce(array_length(v_vendors, 1), 0);
+  -- Ali's rule, 26 Dec 2026: her food is delivered. Collecting it would print
+  -- the street she cooks in (0343), so pickup from her is refused here and in
+  -- the quote (0354).
+  if v_pickup and exists (select 1 from unnest(v_vendors) as hv(v)
+                           where vendor_is_home_kitchen(hv.v)) then
+    raise exception using errcode = 'P0001', message = 'place_order:pickup_home_kitchen';
+  end if;
   if v_n > 1 and (not coalesce(setting_bool('multi_vendor_cart_enabled'), false)
                   or v_n > coalesce(setting_num('max_vendors_per_cart'), 1)) then
     raise exception using errcode = 'P0001', message = 'place_order:too_many_vendors';
@@ -212,15 +186,12 @@ begin
     raise exception using errcode = 'P0001', message = 'place_order:mixed_delivery_modes';
   end if;
 
-  -- delivery fee legs, one per vendor in cart order. Distances are needed only
-  -- when a setting makes them matter (per-distance mode or a delivery range);
-  -- the flat fee never reads them.
+  -- fee legs, one per vendor in cart order; the flat fee reads no distance.
   v_need_distance := not v_pickup and (
                      coalesce(setting_text('delivery_fee_mode'), 'flat') = 'per_distance'
                      or setting_num('delivery_range_km') is not null);
   foreach v_vendor in array v_vendors loop
-    -- Known limitation: the vendor's oldest active branch, not the nearest.
-    -- Fine while every vendor has one branch; revisit when branches multiply.
+    -- the vendor's oldest active branch, not the nearest.
     select * into v_branch from vendor_branches
      where vendor_id = v_vendor and is_active order by created_at, id limit 1;
     if not found then
@@ -247,8 +218,7 @@ begin
       jsonb_build_object('distance_km', v_dist, 'gap_km', v_gap));
   end loop;
   if v_pickup then
-    -- nothing is delivered, so there is no fee and no distance is read
-    -- no fee formula applies to a pickup order
+    -- nothing is delivered, so no fee and no distance; no formula applies
     v_fee := jsonb_build_object('fee_piasters', 0, 'formula', null,
                                 'out_of_range', false, 'mode', 'flat');
   else
@@ -281,7 +251,9 @@ begin
     'placed',
     -- Q27: a flagged customer's order waits for a confirmation call
     v_user.is_flagged,
-    v_note)
+    v_note,
+    -- the slot they chose, null for an order for now (0345)
+    v_slot)
   returning id into v_order;
 
   foreach v_vendor in array v_vendors loop
@@ -289,7 +261,7 @@ begin
     select * into v_branch from vendor_branches
      where vendor_id = v_vendor and is_active order by created_at, id limit 1;
     select delivery_mode into v_mode from vendors where id = v_vendor;
-    -- audit only: this part's position fee (the fee is charged once, on the order)
+    -- audit only: this part's position fee; the fee is charged once, on the order
     if v_pickup then
       -- nothing is delivered, so no part carries a fee step
       v_step_fee := 0;
@@ -313,12 +285,16 @@ begin
            case when v_pickup or v_mode = 'own_riders' then null
              else coalesce(max(l.commission_pct_override), setting_num('commission_pct')) end,
            -- a scheduled order releases before its slot, and the vendor alert and
-           -- accept deadline count from this (0050, 0056); an ASAP order releases now
+           -- accept deadline count from this (0050, 0056)
            v_branch.prep_time_min,
            case when v_slot is null then now()
                 else v_slot - make_interval(mins => coalesce(setting_num('scheduled_vendor_release_min'), 60)::int)
            end,
-           now() + make_interval(mins => v_cancel_min::int),
+           -- Q29: free cancel until scheduled_free_cancel_before_min before the
+           -- slot, not five minutes from the tap; an order for now keeps its window
+           case when v_slot is null then now() + make_interval(mins => v_cancel_min::int)
+                else v_slot - make_interval(mins => coalesce(setting_num('scheduled_free_cancel_before_min'), 60)::int)
+           end,
            (v_vendor = any (v_prep_vendors))
       from jsonb_populate_recordset(null::order_line_row, v_lines) as l where l.vendor_id = v_vendor
     returning id into v_part;
@@ -331,15 +307,14 @@ begin
       from jsonb_populate_recordset(null::order_line_row, v_lines) as l
      where l.vendor_id = v_vendor order by l.first_pos;
 
-    -- every status change is an append-only event; the trigger derives the
-    -- order status from the parts
+    -- every status change is an append-only event; the trigger derives the status
     insert into order_events (order_id, part_id, status_code, actor_id, actor_role, meta)
     values (v_order, v_part, 'placed', v_uid, 'system',
             jsonb_build_object('source', 'place_order'));
 
-    -- Q14: nothing to prepare, so the system accepts at placement and dispatch
-    -- can start now. A held order (Q27) waits for the admin: is_held is set here.
-    if not (v_vendor = any (v_prep_vendors))
+    -- Q14: nothing to prepare, so the system accepts at placement; a held order
+    -- (Q27) waits. A scheduled one is never readied at placement (0356).
+    if v_slot is null and not (v_vendor = any (v_prep_vendors))
        and not (select p.is_held from order_parts p where p.id = v_part) then
       insert into order_events (order_id, part_id, status_code, actor_id, actor_role, meta)
       values (v_order, v_part, 'accepted', null, 'system',
@@ -358,8 +333,7 @@ begin
   end if;
 
   if v_key is null then
-    -- an old app build sends no key and keeps working; this row is how we see
-    -- how often that still happens
+    -- an old build sends no key; this row is how we see how often that happens
     insert into audit_log (actor_id, action, table_name, row_id, diff)
     values (v_uid, 'place_order_without_idempotency_key', 'orders', v_order::text,
             jsonb_build_object('source', 'place_order'));
@@ -369,17 +343,8 @@ begin
 end;
 $function$;
 
-
 revoke execute on function public.place_order(uuid, jsonb, text, text, text, text, timestamptz) from public;
-do $g$ begin
-  if exists (select 1 from pg_roles where rolname = 'authenticated') then
-    execute 'grant execute on function public.place_order(uuid, jsonb, text, text, text, text, timestamptz) to authenticated';
-  end if;
-end $g$;
-
--- the seed was 60; his number is 30. Only the untouched seed is moved, so a
--- value an admin has already set stays.
-update settings
-   set value = '30'::jsonb
- where key = 'scheduled_min_lead_min'
-   and value = '60'::jsonb;
+do $$
+begin
+  execute 'grant execute on function public.place_order(uuid, jsonb, text, text, text, text, timestamptz) to authenticated';
+end $$;
