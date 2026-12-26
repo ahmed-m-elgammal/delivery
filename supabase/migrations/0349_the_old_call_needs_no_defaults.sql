@@ -12,6 +12,12 @@
 -- that names six arguments matches it exactly, a call with fewer only fits the
 -- seven-argument function, and neither is ambiguous. 0348 stays as recorded;
 -- this replaces what it created.
+--
+-- The drop is what makes that possible: create or replace cannot take a default
+-- away from a parameter that already has one, so the shim 0348 made has to go
+-- before this one can be made. Nothing else calls it, and it is a hand-off.
+
+drop function if exists public.place_order(uuid, jsonb, text, text, text, text);
 
 create or replace function public.place_order(
   p_address_id uuid,
