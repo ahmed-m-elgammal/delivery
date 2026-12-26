@@ -34,6 +34,10 @@ class HomeViewModel extends ChangeNotifier {
   /// leaves both cards to the home data.
   final OrdersRepository? orders;
 
+  /// Whether the orders read has answered, so the view can reserve the hero's
+  /// height instead of letting the cards push the list down when they land.
+  bool get ordersRead => _extras.ordersRead;
+
   /// The badge and the two order cards. They are not in the home read - the
   /// cart and the orders are other modules' state - so they are read beside it
   /// and never in front of the first frame. See [HomeExtras].
@@ -234,6 +238,9 @@ class HomeViewModel extends ChangeNotifier {
       _offline = false;
       await _loadAddress();
       _emit();
+      // a pull to refresh is a request for fresh cards too, not only fresh
+      // vendors
+      unawaited(_extras.refreshOrders());
       return true;
     } catch (error) {
       if (_all == null) {
