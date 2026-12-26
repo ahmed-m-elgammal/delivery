@@ -164,6 +164,12 @@ abstract class CatalogLocalizations {
   /// **'Orders'**
   String get navOrders;
 
+  /// Spoken label for the dot on the Orders tab while an order is live
+  ///
+  /// In en, this message translates to:
+  /// **'An order is on its way'**
+  String get navOrdersLive;
+
   /// Bottom navigation profile tab
   ///
   /// In en, this message translates to:

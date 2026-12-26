@@ -75,6 +75,13 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   int _selectedTab = 0;
+
+  /// Whether a bag is moving right now: the same in-flight order the home card
+  /// draws (idea 9, 26 Dec 2026). The Orders tab carries a dot while this is
+  /// true, so a customer doing nothing still sees that something is on its way.
+  /// Read from every vendor, not from the narrowed list, because the order is
+  /// the customer's and not a category's.
+  bool get hasLiveOrder => _all?.activeOrder != null;
   bool _failed = false;
   bool _offline = false;
   bool _disposed = false;

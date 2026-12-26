@@ -181,6 +181,26 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  /// Whether this tab carries the live-order dot: only Orders, and only while
+  /// the same in-flight order the home card draws is there.
+  bool _liveDot(String label, CatalogLocalizations l10n) =>
+      label == l10n.navOrders && _vm.hasLiveOrder;
+
+  /// A tab's icon, with the small dot the Orders tab carries while a bag is
+  /// moving (idea 9, 26 Dec 2026). The dot is the same badge the cart uses, and
+  /// it carries a spoken label so the state is not colour alone for a customer
+  /// on a screen reader.
+  Widget _tabIcon(
+    IconData icon, {
+    required bool live,
+    required CatalogLocalizations l10n,
+  }) {
+    if (!live) return Icon(icon);
+    return AppBadge(
+      child: Semantics(label: l10n.navOrdersLive, child: Icon(icon)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
@@ -194,7 +214,11 @@ class _HomeScreenState extends State<HomeScreen> {
       color: color,
     );
     final tabs = [
-      (Icons.receipt_long_outlined, Icons.receipt_long, l10n.navOrders),
+      (
+        Icons.receipt_long_outlined,
+        Icons.receipt_long,
+        l10n.navOrders,
+      ),
       (Icons.person_outline, Icons.person, l10n.navProfile),
     ];
     return Scaffold(
@@ -298,8 +322,19 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               for (final (icon, selectedIcon, label) in tabs)
                 NavigationDestination(
-                  icon: Icon(icon),
-                  selectedIcon: Icon(selectedIcon),
+                  // idea 9: the Orders tab says a bag is moving without being
+                  // opened. Read here, inside the builder that listens to the
+                  // view model, so the dot appears when the order does.
+                  icon: _tabIcon(
+                    icon,
+                    live: _liveDot(label, l10n),
+                    l10n: l10n,
+                  ),
+                  selectedIcon: _tabIcon(
+                    selectedIcon,
+                    live: _liveDot(label, l10n),
+                    l10n: l10n,
+                  ),
                   label: label,
                 ),
             ],
