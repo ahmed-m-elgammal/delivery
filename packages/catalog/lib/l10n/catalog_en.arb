@@ -20,6 +20,14 @@
   "@closedNowTitle": {
     "description": "Vendor section title for the shops a customer cannot order from right now"
   },
+  "openWhenLastCheckedTitle": "Open when last checked",
+  "@openWhenLastCheckedTitle": {
+    "description": "Offline vendor section title; the cached open status was last confirmed at the shown time"
+  },
+  "closedWhenLastCheckedTitle": "Closed when last checked",
+  "@closedWhenLastCheckedTitle": {
+    "description": "Offline vendor section title; the cached closed status was last confirmed at the shown time"
+  },
   "statusOpen": "Open",
   "@statusOpen": {
     "description": "Vendor status pill"

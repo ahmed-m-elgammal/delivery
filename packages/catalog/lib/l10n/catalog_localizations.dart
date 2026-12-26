@@ -128,6 +128,20 @@ abstract class CatalogLocalizations {
   /// **'Closed now'**
   String get closedNowTitle;
 
+  /// Offline vendor section title; cached open status was last confirmed at
+  /// the shown time.
+  ///
+  /// In en, this message translates to:
+  /// **'Open when last checked'**
+  String get openWhenLastCheckedTitle;
+
+  /// Offline vendor section title; cached closed status was last confirmed at
+  /// the shown time.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed when last checked'**
+  String get closedWhenLastCheckedTitle;
+
   /// Vendor status pill
   ///
   /// In en, this message translates to:

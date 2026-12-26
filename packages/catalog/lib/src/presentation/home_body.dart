@@ -263,10 +263,20 @@ class HomeBody extends StatelessWidget {
                     for (final (title, vendors) in [
                       (l10n.popularTitle, data.popularVendors),
                       (l10n.newVendorsTitle, data.newVendors),
-                      (l10n.openNowTitle, data.openNowVendors),
-                      // a closed shop keeps its place on home and says it is
-                      // closed, instead of vanishing until it opens again
-                      (l10n.closedNowTitle, data.closedNowVendors),
+                      (
+                        vm.showingStale
+                            ? l10n.openWhenLastCheckedTitle
+                            : l10n.openNowTitle,
+                        data.openNowVendors,
+                      ),
+                      // a live closed shop keeps its place on home and says it
+                      // is closed, instead of vanishing until it opens again
+                      (
+                        vm.showingStale
+                            ? l10n.closedWhenLastCheckedTitle
+                            : l10n.closedNowTitle,
+                        data.closedNowVendors,
+                      ),
                     ])
                       VendorSection(
                         title: title,

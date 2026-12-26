@@ -25,6 +25,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get closedNowTitle => 'مغلق دلوقتي';
 
   @override
+  String get openWhenLastCheckedTitle => 'كانت مفتوحة آخر مرة';
+
+  @override
+  String get closedWhenLastCheckedTitle => 'كانت مقفولة آخر مرة';
+
+  @override
   String get statusOpen => 'مفتوح';
 
   @override

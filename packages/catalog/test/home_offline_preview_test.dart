@@ -85,6 +85,23 @@ void main() {
             fleet: DeliveryFleet.marketak,
             branchPhones: ['0100 765 4321'],
           ),
+          Vendor(
+            id: 'closed-restaurant',
+            nameEn: 'Closed Restaurant',
+            nameAr: 'مطعم مقفول',
+            typeEn: 'Restaurant',
+            typeAr: 'مطعم',
+            typeCode: 'restaurant',
+            etaMinMinutes: 20,
+            etaMaxMinutes: 30,
+            deliveryFeePiasters: 1000,
+            status: VendorStatus.closed,
+            hoursLineEn: 'Opens 7:00 AM',
+            hoursLineAr: 'يفتح ٧ صباحًا',
+            categoriesEn: ['Grills'],
+            categoriesAr: ['مشويات'],
+            fleet: DeliveryFleet.marketak,
+          ),
         ],
       ),
       DateTime.now().subtract(const Duration(hours: 2)),
@@ -114,6 +131,10 @@ void main() {
     expect(find.text(l10n.statusOpen), findsNothing);
     expect(find.text(l10n.statusBusy), findsNothing);
     expect(find.text(l10n.statusClosed), findsNothing);
+    expect(find.text(l10n.openWhenLastCheckedTitle), findsOneWidget);
+    expect(find.text(l10n.closedWhenLastCheckedTitle), findsOneWidget);
+    expect(find.text(l10n.openNowTitle), findsNothing);
+    expect(find.text(l10n.closedNowTitle), findsNothing);
     await expectLater(
       find.byType(HomeBody),
       matchesGoldenFile('goldens/$name.png'),
