@@ -30,9 +30,9 @@ class HomeViewModel extends ChangeNotifier {
   /// The cart, for the header badge. Null leaves the count to the home data.
   final CartRepository? cart;
 
-  /// The customer's orders, for the active-order and last-order cards. Null
-  /// leaves both cards to the home data.
-  final OrdersRepository? orders;
+  /// The Orders tab's view model, shared with the tab and the dot: one read of
+  /// the orders for the whole home. Null leaves both cards to the home data.
+  final OrdersViewModel? orders;
 
   /// Whether the orders read has answered, so the view can reserve the hero's
   /// height instead of letting the cards push the list down when they land.

@@ -102,16 +102,20 @@ class FailingOrders implements OrdersRepository {
   Future<void> cancelOrder() async {}
 }
 
-HomeViewModel vm({OrdersRepository? orders, CartRepository? cart}) =>
+HomeViewModel vm({OrdersViewModel? orders, CartRepository? cart}) =>
     HomeViewModel(
       repository: const FakeCatalogRepository(),
       orders: orders,
       cart: cart,
     );
 
+OrdersViewModel ordersOver(OrdersRepository repository) =>
+    OrdersViewModel(repository: repository);
+
 void main() {
   test('the vendors draw before the orders are read', () async {
-    final orders = SlowOrders(const MarkedOrders());
+    final slow = SlowOrders(const MarkedOrders());
+    final orders = ordersOver(slow);
     final model = vm(orders: orders);
     await model.load();
     // first frame: the home is there, and the order cards are not, because the
@@ -121,7 +125,8 @@ void main() {
     // orders read is open, and the last-order card is whatever the home read
     // carried
     expect(model.data!.activeOrder?.displayId, isNot(MarkedOrders.marker));
-    orders.gate.complete();
+    expect(model.ordersRead, isFalse);
+    slow.gate.complete();
     await Future<void>.delayed(Duration.zero);
     // and when it lands, both cards are the orders module's
     expect(model.data!.activeOrder?.displayId, MarkedOrders.marker);
@@ -130,11 +135,11 @@ void main() {
   });
 
   test('the last-order card is the newest past order', () async {
-    final orders = InMemoryOrdersRepository();
-    final model = vm(orders: orders);
+    final repository = InMemoryOrdersRepository();
+    final model = vm(orders: ordersOver(repository));
     await model.load();
     await Future<void>.delayed(Duration.zero);
-    final past = (await orders.fetchOrders()).pastOrders.first;
+    final past = (await repository.fetchOrders()).pastOrders.first;
     expect(model.data!.lastOrder!.vendorNameEn, past.vendorNameEn);
     expect(model.data!.lastOrder!.itemCount, past.itemCount);
     expect(model.data!.lastOrder!.totalPiasters, past.totalPiasters);
@@ -155,7 +160,7 @@ void main() {
   });
 
   test('a failed orders read leaves the home up and the cards as they were', () async {
-    final model = vm(orders: FailingOrders());
+    final model = vm(orders: ordersOver(const FailingOrders()));
     await model.load();
     final before = model.data!.activeOrder;
     final beforeLast = model.data!.lastOrder;
@@ -165,6 +170,9 @@ void main() {
     expect(model.data, isNotNull);
     expect(identical(model.data!.activeOrder, before), isTrue);
     expect(identical(model.data!.lastOrder, beforeLast), isTrue);
+    // the shared view model has no data to give, so the cards stay pending and
+    // the eight second bound is what ends the wait rather than a wrong answer
+    expect(model.ordersRead, isFalse);
     model.dispose();
   });
 
@@ -172,7 +180,7 @@ void main() {
     // PromoRepository prices a code; it cannot list promos, so the live
     // repository has nothing to fill this from and the row stays empty there.
     // This pins that the view model adds none of its own.
-    final model = vm(orders: InMemoryOrdersRepository());
+    final model = vm(orders: ordersOver(InMemoryOrdersRepository()));
     await model.load();
     await Future<void>.delayed(Duration.zero);
     final own = await const FakeCatalogRepository().fetchHome();

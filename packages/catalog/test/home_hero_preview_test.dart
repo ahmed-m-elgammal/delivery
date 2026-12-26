@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:catalog/src/presentation/widgets/vendor_kind_cards.dart';
@@ -99,6 +101,11 @@ void main() {
       find.byType(Scaffold),
       matchesGoldenFile('goldens/$name.png'),
     );
+    // the pending preview holds a read that never answers, and the extras bound
+    // that wait at eight seconds: let the bound fire so the test does not end
+    // with a timer still pending
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pump();
   }
 
   const tablet = Size(2502, 2532);
@@ -110,10 +117,15 @@ void main() {
   // newcomer: nothing ordered, so the hero is the promo. returning: a delivered
   // order and nothing live, so the hero is the last-order card. live: a bag on
   // the way, so the hero is the active-order card.
+  // pending: the orders read is still open when the frame is captured, so the
+  // hero shows the slot it reserves. This is the state the reviewer measured -
+  // the list used to sit 100 to 110 px higher here than a moment later - and it
+  // is the one visual state of the feature that had no picture.
   final scenarios = <(FakeCustomer, String, OrdersRepository)>[
     (FakeCustomer.newcomer, 'newcomer', const NoOrders()),
     (FakeCustomer.returning, 'returning', const DeliveredOnce()),
     (FakeCustomer.live, 'live', InMemoryOrdersRepository()),
+    (FakeCustomer.live, 'pending', const NeverAnswers()),
   ];
 
   for (final (customer, tag, orders) in scenarios) {
@@ -194,4 +206,26 @@ class DeliveredOnce implements OrdersRepository {
 
   @override
   Future<void> cancelOrder() async {}
+}
+
+/// An orders read that never answers, for the preview of the reserved slot.
+class NeverAnswers implements OrdersRepository {
+  const NeverAnswers();
+
+  @override
+  Future<OrdersData> fetchOrders() => Completer<OrdersData>().future;
+
+  @override
+  ValueListenable<int> get revision => ValueNotifier<int>(0);
+
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
+      Completer<ActiveOrderSummary>().future;
+
+  @override
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking() =>
+      Completer<OrderTrackingDetail?>().future;
+
+  @override
+  Future<void> cancelOrder() => Completer<void>().future;
 }

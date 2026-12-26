@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:orders/orders.dart';
 
+import 'package:orders/orders.dart' show ActiveOrderSummary, LastOrderSummary, PastOrderSummary;
+
 import '../domain/cart_repository.dart';
 
 /// The home's live extras: the cart badge and the two order cards.
@@ -22,9 +24,12 @@ class HomeExtras {
   /// The cart, for the badge. Null leaves the count to the home data.
   final CartRepository? cart;
 
-  /// The customer's orders, for the two cards. Null leaves both to the home
-  /// data.
-  final OrdersRepository? orders;
+  /// The Orders tab's view model, shared with the tab and with the tab's dot so
+  /// the home does not fire a second identical orders read: one view model, one
+  /// read, and no way for the dot and the cards to disagree. It follows the
+  /// repository's revision itself, which is what keeps the cards from going
+  /// stale. Null leaves both cards to the home data.
+  final OrdersViewModel? orders;
 
   /// Called when any of this changes, so the home redraws with what it has.
   final VoidCallback onChanged;
@@ -72,16 +77,17 @@ class HomeExtras {
     if (orders == null) return;
     // the home tab stays alive across tab switches, so a single read would
     // still show "nothing on its way" to a customer who ordered after it
-    // opened, and a delivered order's card would stay up. The profile's
-    // LastOrderDate listens to the same revision for the same reason.
-    orders.revision.addListener(_onOrdersChanged);
+    // opened, and a delivered order's card would stay up. The view model is
+    // what follows orders.revision (see OrdersViewModel), so following it here
+    // is enough and the second read never happens.
+    orders.addListener(_onOrdersChanged);
     await _readOrders();
   }
 
   void dispose() {
     _disposed = true;
     cart?.cart.removeListener(_onCartChanged);
-    orders?.revision.removeListener(_onOrdersChanged);
+    orders?.removeListener(_onOrdersChanged);
   }
 
   /// Pull to refresh: the customer asked for fresh data, so the cards are read
@@ -90,7 +96,14 @@ class HomeExtras {
 
   void _onOrdersChanged() {
     if (_disposed) return;
-    unawaited(_readOrders());
+    // the view model already has the orders it just fetched, so this is a read
+    // of its state, not another round trip
+    final data = orders?.data;
+    if (data == null) return;
+    _activeOrder = data.activeOrder;
+    _lastOrder = lastFrom(data.pastOrders);
+    _ordersRead = true;
+    onChanged();
   }
 
   /// One orders read. A read that fails or never answers leaves the cards as
@@ -99,11 +112,15 @@ class HomeExtras {
     final orders = this.orders;
     if (orders == null) return;
     try {
-      final data = await orders.fetchOrders().timeout(_readTimeout);
+      // the view model's own load: it returns at once when it already has the
+      // orders, and the bound is kept here because this is the screen that has
+      // to keep drawing either way
+      await orders.load().timeout(_readTimeout);
       if (_disposed) return;
-      _activeOrder = data.activeOrder;
-      _lastOrder = lastFrom(data.pastOrders);
-      _ordersRead = true;
+      final data = orders.data;
+      _activeOrder = data?.activeOrder;
+      _lastOrder = lastFrom(data?.pastOrders ?? const []);
+      _ordersRead = data != null;
       onChanged();
     } on TimeoutException {
       // a hung read must not leave the hero reserved forever: nothing is known
