@@ -99,16 +99,40 @@ AuthGateway? _authGateway;
 /// app opens on home with it instead of the login screen.
 RestoredSession? _restoredSession;
 
+/// Startup timing, console only. The splash hang is a startup question, so
+/// each step of main() reports the milliseconds it took to reach. Nothing here
+/// reaches the screen.
+void _startupTick(Stopwatch clock, String step) {
+  debugPrint('startup: ${clock.elapsedMilliseconds} ms at $step');
+}
+
 void main() async {
+  final startupClock = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // Uncaught Dart errors go to Crashlytics, release builds only, so a dev run
-  // never fills the dashboard (docs/crashlytics.md). The key is the only thing
-  // sent about the build: test, live and demo builds share one Firebase app.
-  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
-    kReleaseMode,
-  );
-  if (kReleaseMode) {
+  // Firebase is not the app: if it will not start, the app still has to. A
+  // throw here used to end main() before runApp was reached, and the phone sat
+  // on the launch mark with no error and no screen.
+  var crashReporting = true;
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (error, stack) {
+    crashReporting = false;
+    debugPrint(
+      'startup: Firebase did not start, carrying on without crash reporting: '
+      '$error\n$stack',
+    );
+  }
+  if (crashReporting) {
+    // Uncaught Dart errors go to Crashlytics, release builds only, so a dev run
+    // never fills the dashboard (docs/crashlytics.md). The key is the only thing
+    // sent about the build: test, live and demo builds share one Firebase app.
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+      kReleaseMode,
+    );
+  }
+  if (crashReporting && kReleaseMode) {
     FirebaseCrashlytics.instance.setCustomKey(
       'backend',
       _supabaseUrl.isEmpty ? 'demo' : 'live',
@@ -140,6 +164,7 @@ void main() async {
         url: _supabaseUrl,
         publishableKey: _supabasePublishableKey,
       );
+      _startupTick(startupClock, 'auth client');
       _authGateway = gateway;
       _restoredSession = gateway.restoredSession;
       // the client is up: orders read and place on the backend, behind the
@@ -164,17 +189,22 @@ void main() async {
       // the live menu each launch
       final cart = PersistentCartRepository(store: PrefsCartStore());
       await cart.restore(_catalogRepository);
+      _startupTick(startupClock, 'cart restored');
       _cartRepository = cart;
       // a promo code is priced by the backend, never on the device
       _promoRepository = SupabasePromoRepository.initialized();
       // the area the app serves is a setting (0054), not app copy
       _serviceArea = await readServiceArea(ordersGateway);
+      _startupTick(startupClock, 'service area');
       // the number behind the order screens' Call and WhatsApp controls
       _supportContacts = await readSupportContacts(ordersGateway);
+      _startupTick(startupClock, 'support contacts');
       // how many vendors Order again may put back in the cart
       _reorderLimits = await readReorderLimits(ordersGateway);
+      _startupTick(startupClock, 'reorder limits');
       // the free-cancel window checkout promises (setting, never a constant)
       _checkoutPolicy = await readCheckoutPolicy(ordersGateway);
+      _startupTick(startupClock, 'checkout policy');
       _offerPopup = OfferPopupViewModel(
         SupabaseOfferRepository.initialized(),
         seen: PrefsSeenOffers(),
@@ -192,6 +222,7 @@ void main() async {
       // the switch that decides whether the Account section offers the
       // become-a-rider row at all (0204); off unless the backend says so
       riderSelfSignup = await readRiderSelfSignup(ordersGateway);
+      _startupTick(startupClock, 'rider self signup');
       riderOpenLink = await riderDialer();
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
@@ -200,6 +231,10 @@ void main() async {
     }
   }
   await loadSavedLanguage();
+  _startupTick(startupClock, 'saved language');
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    _startupTick(startupClock, 'first frame');
+  });
   runApp(const MarketakApp());
 }
 
