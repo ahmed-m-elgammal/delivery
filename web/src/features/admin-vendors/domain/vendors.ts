@@ -51,7 +51,15 @@ export function telHref(phone: string): string {
 }
 
 export type VendorType = AdminVendor['typeCode'];
-export const VENDOR_TYPES: VendorType[] = ['restaurant', 'market', 'supermarket', 'store'];
+/** The fallback list, used only when the type read fails; the form reads
+ * vendor_types at run time, which is where a new type really comes from. */
+export const VENDOR_TYPES: VendorType[] = [
+  'restaurant',
+  'market',
+  'supermarket',
+  'store',
+  'home_kitchen',
+];
 
 /** What the admin types to add a vendor. It starts as a draft. */
 export interface NewVendor {

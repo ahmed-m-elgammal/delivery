@@ -56,7 +56,11 @@ jobs:
           fi
           case "${BRANCH}" in
             wallet-cash-payments) ;;
-            *) echo "refusing: ${BRANCH} is not on the allowlist (wallet-cash-payments)"; exit 1 ;;
+            # Home food (0342): the type row and the auto-confirm guard have to
+            # exist in the test project before a mom can be created there. Test
+            # project only, dump first, the same as every other run.
+            feat/home-kitchen) ;;
+            *) echo "refusing: ${BRANCH} is not on the allowlist (wallet-cash-payments, feat/home-kitchen)"; exit 1 ;;
           esac
           if [ -z "${SUPABASE_PROJECT_REF}" ] || [ -z "${SUPABASE_DB_PASSWORD}" ]; then
             echo 'refusing: SUPABASE_PROJECT_REF and SUPABASE_DB_PASSWORD must both be set'
@@ -117,10 +121,15 @@ jobs:
             exit 1
           fi
 
+      # the artifact name cannot carry a slash, and these branches do
+      - name: slug the branch for the artifact name
+        id: slug
+        run: echo "branch=$(printf '%s' "$BRANCH" | tr '/' '-')" >> "$GITHUB_OUTPUT"
+
       - name: keep the dump
         uses: actions/upload-artifact@v4
         with:
-          name: test-project-before-${{ inputs.branch }}
+          name: test-project-before-${{ steps.slug.outputs.branch }}
           path: /tmp/test-before.dump
           if-no-files-found: error
           retention-days: 90
