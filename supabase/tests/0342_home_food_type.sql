@@ -132,8 +132,14 @@ insert into o342 (label, id) select 'hers', place_order('fb342100-0000-4000-8000
   '[{"variant_id": "fb342500-0000-4000-8000-000000000001", "quantity": 1}]'::jsonb);
 reset role;
 update o342 o set part = p.id from order_parts p where p.order_id = o.id;
-set constraints all immediate;
-set constraints all deferred;
+-- only the automatic path is forced here. The suite runs every file in one
+-- transaction, so `all` would also fire a deferred check an earlier file left
+-- pending (a library product waiting for its shelf) and fail for a reason that
+-- has nothing to do with this file.
+set constraints order_parts_auto_confirm immediate;
+set constraints order_parts_auto_confirm_released immediate;
+set constraints order_parts_auto_confirm deferred;
+set constraints order_parts_auto_confirm_released deferred;
 
 select t_assert((select p.status_code from order_parts p where p.id = (select part from o342 where label = 'hers')) = 'placed',
   'her order waits for her at placed');
@@ -157,8 +163,14 @@ insert into o342 (label, id) select 'restaurant', place_order('fb342100-0000-400
   '[{"variant_id": "fb342500-0000-4000-8000-000000000002", "quantity": 1}]'::jsonb);
 reset role;
 update o342 o set part = p.id from order_parts p where p.order_id = o.id and o.label = 'restaurant';
-set constraints all immediate;
-set constraints all deferred;
+-- only the automatic path is forced here. The suite runs every file in one
+-- transaction, so `all` would also fire a deferred check an earlier file left
+-- pending (a library product waiting for its shelf) and fail for a reason that
+-- has nothing to do with this file.
+set constraints order_parts_auto_confirm immediate;
+set constraints order_parts_auto_confirm_released immediate;
+set constraints order_parts_auto_confirm deferred;
+set constraints order_parts_auto_confirm_released deferred;
 select t_assert((select p.status_code from order_parts p where p.id = (select part from o342 where label = 'restaurant')) = 'ready',
   'a restaurant on auto still confirms itself, so the guard is the type and not the feature');
 
