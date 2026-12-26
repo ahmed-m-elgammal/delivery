@@ -9,7 +9,7 @@ on:
       action:
         description: seed or remove
         type: choice
-        options: [seed, remove, walk, diag, db48, offers, report]
+        options: [seed, remove, walk, diag, db48, offers, report, suite]
         default: seed
 
 permissions:
@@ -47,6 +47,16 @@ jobs:
           WALK_DEMO_PART: ${{ inputs.action == 'walk' && 'yes' || 'no' }}
           DIAG_ORDER: ${{ inputs.action == 'diag' && 'yes' || 'no' }}
         run: tools/seed_real_menu_test.sh
+      # The same suite the apply workflow runs as its step 10, on its own: a
+      # test that needs fixing can be proved in minutes instead of waiting for
+      # a dump, the migrations and the wallet flow again. It writes nothing:
+      # the suite runs in one transaction and rolls back.
+      - name: run the SQL suite against the test project
+        if: inputs.action == 'suite'
+        env:
+          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+        run: tools/run_db_tests_supabase.sh
+
       - name: report what the test project already carries (read only)
         if: inputs.action == 'report'
         run: |
