@@ -31,7 +31,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get statusBusy => 'مشغول';
 
   @override
-  String get statusClosed => 'مقفل';
+  String get statusClosed => 'مغلق';
 
   @override
   String get currencyEgp => 'ج.م';

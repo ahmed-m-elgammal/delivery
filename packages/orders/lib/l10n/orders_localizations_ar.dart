@@ -16,12 +16,12 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String activeOrderTitle(String orderId, String status) {
-    return 'طلب #$orderId · $status';
+    return 'طلب #$orderId · $status';
   }
 
   @override
   String activeOrderMeta(String vendors, String items, String payment) {
-    return '$vendors · $items · $payment';
+    return '$vendors · $items  $payment';
   }
 
   @override
@@ -147,11 +147,12 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get orderStatusDelivered => 'اتسلمت';
 
   @override
-  String get paymentCashOnDelivery => 'الدفع عند الاستلام';
+  String get paymentCashOnDelivery => 'الدفع عند الاستلام';
 
   @override
   String get orderNoteLabel => 'ملاحظتك';
 
+  @override
   String trackingTitle(String orderId) {
     return 'طلب رقم $orderId';
   }
