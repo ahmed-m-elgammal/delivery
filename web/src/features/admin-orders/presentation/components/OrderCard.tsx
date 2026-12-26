@@ -219,7 +219,12 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
                   note: item.note,
                 });
                 return (
-                  <ClampedText key={`${item.nameEn}-${index}`} className={styles.itemNote}>
+                  <ClampedText
+                    key={`${item.nameEn}-${index}`}
+                    className={styles.itemNote}
+                    showLabel={t('order.noteShowFull')}
+                    hideLabel={t('order.noteHide')}
+                  >
                     {lineText}
                   </ClampedText>
                 );

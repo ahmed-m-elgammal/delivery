@@ -90,6 +90,8 @@ export const en: Record<string, string> = {
   'order.pickupAtBranch': 'Pickup, paid at the branch',
   // the customer's own words on the order (0232) and on a line (0006)
   'order.note': 'Customer note',
+  'order.noteShowFull': 'Show the full note',
+  'order.noteHide': 'Hide the note',
   'order.acceptedAt': 'Accepted {time} · prep {minutes} min',
   'order.rider': 'Rider: {name}',
   'order.riderAssigned': 'assigned {minutes} min ago',

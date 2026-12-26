@@ -23,9 +23,14 @@ import { BidiText } from './BidiText';
 export function ClampedText({
   children,
   className,
+  showLabel,
+  hideLabel,
 }: {
   children: ReactNode;
   className?: string;
+  /** Short accessible names: the note itself can be 500 characters. */
+  showLabel: string;
+  hideLabel: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -42,9 +47,15 @@ export function ClampedText({
 
   useEffect(() => {
     measure();
-    if (typeof window === 'undefined') return;
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    const element = ref.current;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    // the element's own box, not the window: a webfont swapping in or a panel
+    // opening re-clamps the note without any resize event, and both directions
+    // are wrong if the check does not run - a note that clamps after mount stays
+    // plain and unreachable, and one that stops clamping keeps a dead control
+    const observer = new ResizeObserver(() => measure());
+    observer.observe(element);
+    return () => observer.disconnect();
   }, [measure, children]);
 
   const toggle = useCallback(() => {
@@ -61,6 +72,7 @@ export function ClampedText({
       role={clamped ? 'button' : undefined}
       tabIndex={clamped ? 0 : undefined}
       aria-expanded={clamped ? expanded : undefined}
+      aria-label={clamped ? (expanded ? hideLabel : showLabel) : undefined}
       onClick={toggle}
       onKeyDown={(event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;

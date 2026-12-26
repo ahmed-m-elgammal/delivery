@@ -90,6 +90,8 @@ export const ar: Record<string, string> = {
   'order.pickupAtBranch': 'استلام من المحل، الدفع هناك',
   // كلام العميل على الطلب (0232) وعلى الصنف (0006)
   'order.note': 'ملاحظة العميل',
+  'order.noteShowFull': 'اعرض الملاحظة كاملة',
+  'order.noteHide': 'اخفِ الملاحظة',
   'order.acceptedAt': 'اتقبل {time} · التحضير {minutes} د',
   'order.rider': 'الطيار: {name}',
   'order.riderAssigned': 'اتحدد قبل {minutes} د',

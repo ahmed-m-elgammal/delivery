@@ -29,10 +29,10 @@ export const BidiText = forwardRef<
 >(function BidiText({ children, className, ...rest }, ref) {
   return (
     <span
+      {...rest}
       ref={ref}
       dir="auto"
       className={className ? `${styles.isolate} ${className}` : styles.isolate}
-      {...rest}
     >
       {children}
     </span>

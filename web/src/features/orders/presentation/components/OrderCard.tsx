@@ -137,7 +137,13 @@ export function OrderCard({
               // what the customer asked for on this line: free text, its own
               // run, clamped to two lines and opened by a tap so a phone can
               // still read the end of it
-              <ClampedText className={styles.lineNote}>{line.note}</ClampedText>
+              <ClampedText
+                className={styles.lineNote}
+                showLabel={t('order.noteShowFull')}
+                hideLabel={t('order.noteHide')}
+              >
+                {line.note}
+              </ClampedText>
             ) : null}
           </span>
         ))}
