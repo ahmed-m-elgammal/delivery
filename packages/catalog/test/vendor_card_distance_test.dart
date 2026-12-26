@@ -1,10 +1,8 @@
 import 'package:catalog/catalog.dart';
-import 'package:catalog/src/presentation/home_view_model.dart';
 import 'package:catalog/src/presentation/widgets/vendor_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_ui/shared_ui.dart';
 
 /// Idea 7 (26 Dec 2026): the shop card's meta line carries the distance when
 /// the app knows where the customer is, and reads exactly as it does today

@@ -71,7 +71,8 @@ class _Menu implements CatalogRepository {
   bool fails = false;
 
   @override
-  Future<HomeData> fetchHome() async => throw UnimplementedError();
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) async =>
+      throw UnimplementedError();
 
   @override
   Future<List<Vendor>> fetchVendorsForMap({double? nearLat, double? nearLon}) =>

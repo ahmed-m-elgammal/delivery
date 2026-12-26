@@ -64,8 +64,8 @@ class _NoPromoRepository extends CatalogRepository {
   final CatalogRepository inner;
 
   @override
-  Future<HomeData> fetchHome() async {
-    final d = await inner.fetchHome();
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) async {
+    final d = await inner.fetchHome(nearLat: nearLat, nearLon: nearLon);
     return HomeData(
       addressEn: d.addressEn,
       addressAr: d.addressAr,
