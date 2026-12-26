@@ -58,6 +58,7 @@ class _Gateway implements OrdersGateway {
     Fulfilment fulfilment = Fulfilment.delivery,
     String? idempotencyKey,
     String? note,
+    DateTime? scheduledFor,
   }) async {
     placeCalls++;
     if (placeFailure != null) throw placeFailure!;

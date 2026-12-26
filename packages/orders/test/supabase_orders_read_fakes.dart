@@ -174,6 +174,7 @@ class _Gateway implements OrdersGateway {
     Fulfilment fulfilment = Fulfilment.delivery,
     String? idempotencyKey,
     String? note,
+    DateTime? scheduledFor,
   }) async {
     sentLines.add(lines);
     return 'f8000000-0000-4000-8000-000000000001';

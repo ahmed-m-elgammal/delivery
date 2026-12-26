@@ -124,6 +124,7 @@ class SupabaseOrderPlacement
       fulfilment: request.fulfilment,
       idempotencyKey: request.idempotencyKey,
       note: request.note,
+      scheduledFor: request.scheduledFor,
     );
   }
 

@@ -45,6 +45,7 @@ class _Gateway implements OrdersGateway {
     String? idempotencyKey,
     required String? addressId,
     String? note,
+    DateTime? scheduledFor,
   }) async => 'f8000000-0000-4000-8000-000000000001';
 
   @override

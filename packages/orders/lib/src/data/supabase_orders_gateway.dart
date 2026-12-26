@@ -120,6 +120,7 @@ class SupabaseOrdersGateway implements OrdersGateway {
     Fulfilment fulfilment = Fulfilment.delivery,
     String? idempotencyKey,
     String? note,
+    DateTime? scheduledFor,
   }) async {
     try {
       final id = await _client.rpc(
@@ -134,6 +135,9 @@ class SupabaseOrdersGateway implements OrdersGateway {
           'p_idempotency_key': idempotencyKey,
           // the customer's words for the whole order (0232), never a line's
           'p_note': (note ?? '').trim().isEmpty ? null : note,
+          // the slot they chose (0345); null is an order for now, and the
+          // server keeps the floor and writes the release clock
+          'p_scheduled_for': scheduledFor?.toUtc().toIso8601String(),
         },
       );
       return id as String;

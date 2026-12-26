@@ -50,6 +50,7 @@ abstract interface class OrdersGateway {
     Fulfilment fulfilment = Fulfilment.delivery,
     String? idempotencyKey,
     String? note,
+    DateTime? scheduledFor,
   });
 
   /// `cancel_order` (0036): the server re-checks the window and acceptance.

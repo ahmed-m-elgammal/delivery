@@ -151,6 +151,30 @@ void main() {
       expect(vm.pickup, isFalse);
     });
 
+    test('the slot the customer chose is what the order carries', () async {
+      final orders = InMemoryOrdersRepository();
+      final vm = await build(InMemoryCartRepository.fixture(), orders);
+      addTearDown(vm.dispose);
+
+      final slot = DateTime.now().add(const Duration(hours: 2));
+      vm.setScheduledFor(slot);
+      await pumpEventQueue();
+      expect(vm.scheduledFor, slot);
+
+      await vm.placeOrder();
+      expect(orders.lastPlacedOrder?.scheduledFor, slot);
+    });
+
+    test('a slot in the past is not a slot', () async {
+      final orders = InMemoryOrdersRepository();
+      final vm = await build(InMemoryCartRepository.fixture(), orders);
+      addTearDown(vm.dispose);
+
+      vm.setScheduledFor(DateTime.now().subtract(const Duration(minutes: 5)));
+      await pumpEventQueue();
+      expect(vm.scheduledFor, isNull);
+    });
+
     test('a home kitchen is not collected from, even with a branch', () async {
       final cart = InMemoryCartRepository(
         seed: [

@@ -164,6 +164,20 @@ class CartViewModel extends ChangeNotifier {
     _repricePromo();
   }
 
+  /// The slot the customer chose for a scheduled order (0345), or null for an
+  /// order placed for now. The picker sets it; the server owns the floor.
+  DateTime? get scheduledFor => _scheduledFor;
+  DateTime? _scheduledFor;
+
+  /// The picker's one write. A slot in the past is not a slot, so it is
+  /// refused here as well as by the server's floor.
+  void setScheduledFor(DateTime? slot) {
+    if (slot == _scheduledFor) return;
+    if (slot != null && !slot.isAfter(DateTime.now())) return;
+    _scheduledFor = slot;
+    _emit();
+  }
+
   /// Delivered to the address, or collected from the branch (0045).
   Fulfilment get fulfilment => _fulfilment;
 
@@ -334,6 +348,7 @@ class CartViewModel extends ChangeNotifier {
       fulfilment: _fulfilment,
       idempotencyKey: _checkoutKey.current,
       addressId: _address.selected?.id,
+      scheduledFor: _scheduledFor,
     ),
     empty: isEmpty,
     refreshing: _refresher.refreshing,
