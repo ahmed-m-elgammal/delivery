@@ -17,7 +17,12 @@ void main() {
   setUpAll(loadBrandFonts);
 
   const size = Size(1170, 4200);
-  final slot = DateTime(2026, 12, 26, 20, 30);
+  // A slot has to be after now: CheckoutSchedule.set refuses one that is not
+  // (checkout_schedule.dart:78). A pinned instant stops being a slot the moment
+  // the clock passes it, which is what this file did on 26 Dec at 20:30 - the
+  // slot was refused, scheduledFor stayed null and the cart drew the plain
+  // five-minute note. Two hours out, so the test cannot expire.
+  final slot = DateTime.now().add(const Duration(hours: 2));
 
   CartViewModel viewModelOf(WidgetTester tester) =>
       tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;

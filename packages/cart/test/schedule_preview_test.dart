@@ -26,7 +26,14 @@ void main() {
   setUpAll(loadBrandFonts);
 
   const size = Size(1170, 4200);
-  final slot = DateTime(2026, 12, 26, 20, 30);
+  // The cart refuses a slot that is not after now (checkout_schedule.dart:78),
+  // so a pinned instant is a slot only until the clock passes it: on 26 Dec
+  // this constant stopped being one at 20:30 and the two cart frames silently
+  // lost their chosen time. The time of day stays 20:30 so the frames read the
+  // same on every run; the day moves on only once today's 20:30 has gone.
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day, 20, 30);
+  final slot = today.isAfter(now) ? today : today.add(const Duration(days: 1));
 
   CartViewModel viewModelOf(WidgetTester tester) =>
       tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
