@@ -127,14 +127,7 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> load() async {
     // the point travels with the address: both are the same row, and the map
     // cannot measure anything without it
-    final point = addressPointLoader;
-    if (point != null) {
-      try {
-        _customerPoint = await point();
-      } on Object {
-        _customerPoint = null;
-      }
-    }
+    await _readPoint();
     if (_all != null) return;
     try {
       _all = await _readHome();
@@ -145,6 +138,26 @@ class HomeViewModel extends ChangeNotifier {
       _offline = isOfflineFailure(error);
     }
     _emit();
+  }
+
+  /// Ask the address book where the customer is now.
+  ///
+  /// The point is the row the address line comes from, so it moves when the
+  /// address does: reading it once at first load left every card measuring from
+  /// the place the customer had chosen at sign-up, while the header said the
+  /// new one. A loader that fails or is missing means no point, which means no
+  /// distance rather than a distance from somewhere nobody chose.
+  Future<void> _readPoint() async {
+    final point = addressPointLoader;
+    if (point == null) {
+      _customerPoint = null;
+      return;
+    }
+    try {
+      _customerPoint = await point();
+    } on Object {
+      _customerPoint = null;
+    }
   }
 
   /// The home read, measured from the customer's own point when the address
@@ -162,6 +175,9 @@ class HomeViewModel extends ChangeNotifier {
   /// screen that already has data leaves that data on screen.
   Future<bool> refresh() async {
     try {
+      // the customer may have moved since the last read, so the point is asked
+      // for again before anything is measured from it
+      await _readPoint();
       _all = await _readHome();
       _failed = false;
       _offline = false;
@@ -196,7 +212,12 @@ class HomeViewModel extends ChangeNotifier {
     try {
       final line = await pick();
       if (line == null) return;
+      // the picker moves the app's default address, so the point moves with it:
+      // the header and every card have to be measured from the new one
+      await _readPoint();
       _addressLine = line;
+      final read = await _readHome();
+      _all = read;
       _emit();
     } on Object {
       // the picker failing is not the home failing: keep what it shows

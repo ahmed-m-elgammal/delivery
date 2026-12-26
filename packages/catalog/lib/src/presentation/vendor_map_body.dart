@@ -82,10 +82,7 @@ class _VendorMapBodyState extends State<VendorMapBody> {
   /// plan.
   Map<String, PinLabelSlot> _slots = const {};
   final _labelWidths = <String, double>{};
-  late final VendorMapViewModel _viewModel = VendorMapViewModel(
-    repository: widget.repository,
-    customerPoint: widget.customerPoint,
-  );
+  late VendorMapViewModel _viewModel = _newViewModel();
   late final MapLoad _load = MapLoad(
     open: widget.openArchive ?? MapArchive.open,
     readStyle: widget.readStyle ?? MapTheme.loadStyle,
@@ -105,6 +102,28 @@ class _VendorMapBodyState extends State<VendorMapBody> {
     super.didChangeDependencies();
     if (widget.tilesUrl.isEmpty) return;
     _load.readStyle(Localizations.localeOf(context).languageCode);
+  }
+
+  VendorMapViewModel _newViewModel() => VendorMapViewModel(
+    repository: widget.repository,
+    customerPoint: widget.customerPoint,
+  );
+
+  @override
+  void didUpdateWidget(VendorMapBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // the customer moved: the map measures from the same point the cards do, so
+    // the pins have to be read again from the new one rather than keeping the
+    // distances they were drawn with
+    if (oldWidget.customerPoint?.latitude == widget.customerPoint?.latitude &&
+        oldWidget.customerPoint?.longitude == widget.customerPoint?.longitude) {
+      return;
+    }
+    _viewModel.removeListener(_onChanged);
+    _viewModel.dispose();
+    _viewModel = _newViewModel();
+    _viewModel.addListener(_onChanged);
+    _viewModel.load();
   }
 
   @override
