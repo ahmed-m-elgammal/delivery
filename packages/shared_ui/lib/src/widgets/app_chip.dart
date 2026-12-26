@@ -110,21 +110,33 @@ class AppChip extends StatelessWidget {
           )
         : null;
     if (count == null) return Text(label, style: labelStyle);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(label, style: labelStyle),
-        const SizedBox(width: AppSpacing.xs),
-        Text(
-          AppNumberFormat.integer(
-            count,
-            Localizations.localeOf(context).languageCode,
+    // one chip, one thing for a screen reader to read: "مشاوي 3", not the word
+    // and the number as two separate nodes
+    return MergeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: labelStyle),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            AppNumberFormat.integer(
+              count,
+              Localizations.localeOf(context).languageCode,
+            ),
+            style: textTheme.labelMedium?.copyWith(
+              // A painted chip owns its colours, so the count takes the same
+              // one its label does. A filled [ChoiceChip] does not read
+              // [labelColor] at all: Material inverts its label when it is
+              // selected, and a colour set here would fight that and leave a
+              // grey number on a crimson chip. So no colour is set for it, and
+              // the count inverts with the label.
+              color: painted
+                  ? labelColor ?? AppColors.textSecondary
+                  : null,
+            ),
           ),
-          style: textTheme.labelMedium?.copyWith(
-            color: labelColor ?? AppColors.textSecondary,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

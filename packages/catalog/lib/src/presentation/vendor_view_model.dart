@@ -27,8 +27,9 @@ class VendorViewModel extends ChangeNotifier {
   List<MenuSectionGroup> _groups = const [];
   List<MenuSection> _sections = const [];
 
-  /// How many items each section holds, and how many the whole menu holds.
-  /// Counted once per load and per refresh, never per build.
+  /// How many rows each section holds, and how many the list will draw.
+  /// Recomputed whenever the page re-filters: on load, on a refresh and on
+  /// every chip tap, never on a build.
   Map<String, int> _sectionCounts = const {};
   int _productCount = 0;
   bool _failed = false;
@@ -98,7 +99,11 @@ class VendorViewModel extends ChangeNotifier {
   /// out of [sections], so every chip has a count.
   Map<String, int> get sectionCounts => _sectionCounts;
 
-  /// What the All chip prints: every item the page can sell.
+  /// What the All chip prints: the rows the list will draw, which is the sum
+  /// over the sections it shows - not every product in the read. An item with
+  /// no category belongs to no section, is drawn nowhere, and must not be
+  /// counted here; a number that disagrees with the rows below it is worse than
+  /// no number at all.
   int get productCount => _productCount;
 
   void _refilter() {
@@ -114,7 +119,6 @@ class VendorViewModel extends ChangeNotifier {
     }
     // counts are the whole menu's, not the chosen section's: a chip's number
     // must not change because another chip is selected
-    _productCount = data.products.length;
     final counts = <String, int>{};
     for (final product in data.products) {
       counts.update(product.sectionId, (count) => count + 1, ifAbsent: () => 1);
@@ -124,6 +128,10 @@ class VendorViewModel extends ChangeNotifier {
       for (final section in data.sections)
         if (data.products.any((p) => p.sectionId == section.id)) section,
     ];
+    // the rows the list draws: exactly the sections it shows, summed. A row in
+    // no section is drawn nowhere, so it is not counted (0032 leaves an item's
+    // category null when its proposal names none, so this is reachable).
+    _productCount = _sections.fold(0, (sum, s) => sum + (counts[s.id] ?? 0));
     // a refresh can empty the section the customer is looking at
     if (id != null && !_sections.any((s) => s.id == id)) {
       _selectedSectionId = null;

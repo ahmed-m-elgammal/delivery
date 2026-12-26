@@ -242,17 +242,26 @@ class _VendorScreenState extends State<VendorScreen> {
                   selectedId: _vm.selectedSectionId,
                   onSelect: _vm.selectSection,
                   counts: _vm.sectionCounts,
-                  allCount: _vm.productCount,
+                  // a menu with nothing to draw says nothing rather than
+                  // "All 0", which reads like an invitation to an empty page
+                  allCount: _vm.productCount == 0 ? null : _vm.productCount,
                 ),
               ),
               if (_vm.products.isEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
+                    // the way back to All is only a way back when a section
+                    // was chosen; on an empty menu the button would point at
+                    // the chip already selected
                     child: AppEmptyState(
                       title: l10n.emptySectionTitle,
-                      actionLabel: l10n.emptySectionAction,
-                      onAction: () => _vm.selectSection(null),
+                      actionLabel: _vm.selectedSectionId == null
+                          ? null
+                          : l10n.emptySectionAction,
+                      onAction: _vm.selectedSectionId == null
+                          ? null
+                          : () => _vm.selectSection(null),
                     ),
                   ),
                 )
