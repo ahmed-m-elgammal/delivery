@@ -27,6 +27,8 @@ class Vendor {
     required this.fleet,
     this.typeCode,
     this.opensAt,
+    this.closesAt,
+    this.closesSoon = false,
     this.recentOrders = 0,
     this.isNew = false,
     this.promoEn,
@@ -56,6 +58,27 @@ class Vendor {
   /// When a closed vendor next opens, from the backend's hours. A card
   /// formats it itself; fixtures leave it null and use [hoursLineEn].
   final DateTime? opensAt;
+
+  /// When an open shop closes, as Cairo wall-clock time (the server sends the
+  /// same instant the vendor means, `closes_local`, 0341). Null for a closed
+  /// shop - its card says when it opens instead.
+  final DateTime? closesAt;
+
+  /// The server's own answer to "is the shutter close enough to say so",
+  /// computed from the `closing_soon_minutes` setting (0341). The card draws its
+  /// minutes-left line on this and not on a threshold of its own, so the number
+  /// lives in one place.
+  final bool closesSoon;
+
+  /// Whole minutes until this shop closes, from [now]; null when there is no
+  /// closing time, and never negative - a clock that has run past the closing
+  /// time reads zero rather than counting backwards.
+  int? minutesUntilClose(DateTime now) {
+    final closes = closesAt;
+    if (closes == null) return null;
+    final minutes = closes.difference(now).inMinutes;
+    return minutes < 0 ? 0 : minutes;
+  }
 
   final int etaMinMinutes;
   final int etaMaxMinutes;

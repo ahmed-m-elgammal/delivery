@@ -13,9 +13,14 @@ import 'vendor_logo_block.dart';
 /// and the opening time for a closed vendor. No rating (ratings are not
 /// built) and no promo pill: the approved card carries neither.
 class VendorCard extends StatelessWidget {
-  const VendorCard({required this.vendor, this.onTap, super.key});
+  const VendorCard({required this.vendor, this.onTap, this.now, super.key});
 
   final Vendor vendor;
+
+  /// The clock the "min left" line counts from; tests pin it. A card that
+  /// closes soon is the only one that reads it, and an ordinary card never
+  /// rebuilds on a timer.
+  final DateTime? now;
 
   /// Card tap; the home body pushes the vendor page.
   final VoidCallback? onTap;
@@ -33,6 +38,10 @@ class VendorCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
     final closed = vendor.isClosed;
+    // how long is left, only when the server said the shutters are close
+    final closingIn = !closed && vendor.closesSoon
+        ? vendor.minutesUntilClose(now ?? DateTime.now())
+        : null;
     final tags = vendor.tags(languageCode);
     final metaStyle = textTheme.bodySmall?.copyWith(
       color: AppColors.textSecondary,
@@ -91,6 +100,16 @@ class VendorCard extends StatelessWidget {
                 ),
                 if (vendor.hasOwnRiders)
                   Text(l10n.vendorCardOwnRiders, style: metaStyle),
+                // an open shop about to shut says how long is left: the same
+                // line a closed one uses to say when it opens, so the customer
+                // who reads the card at 10:45 knows what he is walking into
+                if (closingIn != null)
+                  Text(
+                    l10n.vendorCardClosingSoon(
+                      AppNumberFormat.integer(closingIn, languageCode),
+                    ),
+                    style: metaStyle?.copyWith(color: AppColors.primary),
+                  ),
                 // a closed vendor says when it opens (tasks 5.5)
                 if (closed)
                   Text(

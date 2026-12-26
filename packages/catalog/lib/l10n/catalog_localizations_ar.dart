@@ -467,4 +467,14 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get backAction => 'رجوع';
+
+  @override
+  String vendorCardClosesAt(String time) {
+    return 'يقفل $time';
+  }
+
+  @override
+  String vendorCardClosingSoon(String minutes) {
+    return 'فاضل $minutes دقيقة';
+  }
 }
