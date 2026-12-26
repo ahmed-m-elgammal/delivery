@@ -363,6 +363,13 @@
   font-size: var(--text-caption);
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
+  /* the same two-line clamp the vendor's card uses: a long note shortens, the
+     order does not */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 .note {

@@ -134,7 +134,9 @@ export function OrderCard({
             <BidiText>{line.text}</BidiText>
             {line.note ? (
               // what the customer asked for on this line: free text, its own run
-              <BidiText className={styles.lineNote}>{line.note}</BidiText>
+              <BidiText className={styles.lineNote} title={line.note}>
+                {line.note}
+              </BidiText>
             ) : null}
           </span>
         ))}

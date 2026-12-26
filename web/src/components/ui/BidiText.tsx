@@ -21,12 +21,23 @@ import styles from './bidi-text.module.css';
 export function BidiText({
   children,
   className,
+  title,
 }: {
   children: ReactNode;
   className?: string;
+  /**
+   * The whole sentence, when the element clamps it. A clamped note is still the
+   * customer's words and a reader on a pointer device should be able to see all
+   * of them without the card growing.
+   */
+  title?: string;
 }) {
   return (
-    <span dir="auto" className={className ? `${styles.isolate} ${className}` : styles.isolate}>
+    <span
+      dir="auto"
+      className={className ? `${styles.isolate} ${className}` : styles.isolate}
+      title={title}
+    >
       {children}
     </span>
   );

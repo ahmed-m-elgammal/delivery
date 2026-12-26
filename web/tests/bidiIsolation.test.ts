@@ -32,7 +32,12 @@ test('the vendor board card isolates the address, the customer and the dish name
   assert.match(card, /<BidiText>\{order\.customer\.name\}<\/BidiText>/);
   assert.match(card, /<BidiText>\{line\.text\}<\/BidiText>/);
   // the customer's notes are free text too, on the line and on the order (0233)
-  assert.match(card, /<BidiText className=\{styles\.lineNote\}>\{line\.note\}<\/BidiText>/);
+  // the line note is clamped in the stylesheet, so it carries its whole
+  // sentence in the title as well (the words survive the clamp)
+  assert.match(
+    card,
+    /<BidiText className=\{styles\.lineNote\} title=\{line\.note\}>\s*\{line\.note\}\s*<\/BidiText>/,
+  );
   assert.match(card, /<BidiText>\{note\}<\/BidiText>/);
   // and it is rendered once, inside that run, not a second time bare
   assert.equal(card.match(/\{locale === 'ar' \? order\.areaAr : order\.areaEn\}/g)?.length, 1);
