@@ -2,7 +2,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
-import 'package:catalog/src/presentation/widgets/category_tiles.dart';
+import 'package:catalog/src/presentation/widgets/vendor_kind_cards.dart';
 import 'package:catalog/src/presentation/widgets/home_header.dart';
 import 'package:catalog/src/presentation/widgets/menu_item_row.dart';
 import 'package:core/core.dart';
@@ -71,13 +71,31 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('a category tile is a button and keeps its label', (tester) async {
+  testWidgets('a kind card is a button and keeps its label', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(
       tester,
-      CategoryTiles(
-        tiles: const [HomeCategory.restaurants, HomeCategory.market],
-        selected: HomeCategory.restaurants,
+      VendorKindCards(
+        kinds: const [
+          VendorKind(
+            code: 'restaurant',
+            codes: ['restaurant'],
+            nameEn: 'Restaurant',
+            nameAr: 'مطعم',
+          ),
+          VendorKind(
+            code: 'market',
+            codes: ['market'],
+            nameEn: 'Market',
+            nameAr: 'ماركت',
+          ),
+        ],
+        selected: const VendorKind(
+          code: 'restaurant',
+          codes: ['restaurant'],
+          nameEn: 'Restaurant',
+          nameAr: 'مطعم',
+        ),
         onTap: (_) {},
       ),
     );
