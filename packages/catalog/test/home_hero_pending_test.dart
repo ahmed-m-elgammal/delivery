@@ -14,6 +14,11 @@ import 'package:test_harness/test_harness.dart';
 /// No preview covers this state - the preview harness resolves the orders read
 /// before it captures, and a preview that drew the same thing as another would
 /// look like coverage without being any. This measures it instead.
+///
+/// Two things that cost a run each while writing it: the fake catalog resolves
+/// after AppDuration.medium, so fetching it inside the test body hangs the test
+/// and it has to go through tester.runAsync; and AppSize lives in core, not in
+/// material_ui or shared_ui.
 void main() {
   setUpAll(loadBrandFonts);
 
