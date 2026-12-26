@@ -85,13 +85,20 @@ declare
   v_order uuid;
   v_part uuid;
   v_window timestamptz;
+  v_answer text;
 begin
+  -- The LAST slot of today, not the first. A slot inside the free-cancel window
+  -- has its cancellable_until in the past the moment the order is placed, so
+  -- the first slot offered at 19:20 (20:00) carries a window that closed at
+  -- 19:00 and cancel_order refuses it for the window, not for acceptance. That
+  -- is the rule working; the assertion needs a slot whose window is still open.
   select s.slot into v_slot
     from schedule_slots(array['fb360200-0000-4000-8000-00000000000a'::uuid]) s
-   order by s.slot limit 1;
+   order by s.slot desc limit 1;
 
-  if v_slot is null then
-    raise notice '0360: no slot left today (run after the last half hour), scheduled-cancel assertions SKIPPED';
+  if v_slot is null
+     or v_slot - make_interval(mins => coalesce(setting_num('scheduled_free_cancel_before_min'), 60)::int) <= now() then
+    raise notice '0360: no slot left today whose free-cancel window is still open, scheduled-cancel assertions SKIPPED';
     return;
   end if;
 
@@ -114,8 +121,10 @@ begin
                      where part_id = v_part and status_code = 'accepted') = 1,
     'the shop has accepted it');
 
-  perform t_assert(t_ms(format('select cancel_order(%L::uuid)', v_order)) = 'ok',
-    'and the customer can still cancel, because for a scheduled order the window is the clock');
+  v_answer := t_ms(format('select cancel_order(%L::uuid)', v_order));
+  perform t_assert(v_answer = 'ok',
+    'and the customer can still cancel, because for a scheduled order the window is the clock (answer: '
+    || v_answer || ')');
   perform t_assert((select cancelled_at is not null from orders where id = v_order),
     'the order is actually cancelled');
 end $sched$;
@@ -125,6 +134,7 @@ do $now$
 declare
   v_order uuid;
   v_part uuid;
+  v_answer text;
 begin
   v_order := place_order('fb360100-0000-4000-8000-000000000001',
     '[{"variant_id": "fb360500-0000-4000-8000-000000000001", "quantity": 1}]'::jsonb,
@@ -133,8 +143,9 @@ begin
   perform set_config('role', current_setting('t.owner0360'), false);
   perform order_part_advance(v_part, 'accept', null, gen_random_uuid(), 'vendor_staff', null);
   perform set_config('role', 'authenticated', false);
-  perform t_assert(t_ms(format('select cancel_order(%L::uuid)', v_order)) = 'cancel_order:vendor_accepted',
-    'an order for now is still locked once the shop accepts it');
+  v_answer := t_ms(format('select cancel_order(%L::uuid)', v_order));
+  perform t_assert(v_answer = 'cancel_order:vendor_accepted',
+    'an order for now is still locked once the shop accepts it (answer: ' || v_answer || ')');
 end $now$;
 
 rollback;
