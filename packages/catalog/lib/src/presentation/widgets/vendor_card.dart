@@ -40,6 +40,16 @@ class VendorCard extends StatelessWidget {
     );
     final distance = vendor.distanceMeters;
     if (distance == null) return l10n.vendorCardMeta(eta, fee, l10n.currencyEgp);
+    // under a kilometre the kilometre formatter prints "0.0", which reads as a
+    // value that failed rather than as a shop across the street
+    if (distance < 1000) {
+      return l10n.vendorCardMetaDistanceM(
+        eta,
+        fee,
+        l10n.currencyEgp,
+        AppNumberFormat.metres(distance, languageCode),
+      );
+    }
     return l10n.vendorCardMetaDistance(
       eta,
       fee,
@@ -97,9 +107,14 @@ class VendorCard extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.xs),
+                // three segments - ETA, fee, distance - and the distance is the
+                // one that used to vanish at 320 dp or a large text scale,
+                // silently, with today's line coming back. Two lines hold all
+                // three at 320 dp and 1.5x text; the second is there so the
+                // line wraps rather than truncating.
                 Text(
                   _metaLine(l10n, languageCode),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: metaStyle,
                 ),

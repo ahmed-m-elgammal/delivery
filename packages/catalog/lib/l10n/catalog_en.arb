@@ -116,6 +116,16 @@
     }
   },
   "vendorCardMetaDistance": "{etaRange} min · {fee} {currency} · {distance} km",
+  "vendorCardMetaDistanceM": "{etaRange} min · {fee} {currency} · {distance} m",
+  "@vendorCardMetaDistanceM": {
+    "description": "Vendor card: the one meta line, with how far the shop is when it is under a kilometre",
+    "placeholders": {
+      "etaRange": {"type": "String"},
+      "fee": {"type": "String"},
+      "currency": {"type": "String"},
+      "distance": {"type": "String"}
+    }
+  },
   "@vendorCardMetaDistance": {
     "description": "Vendor card: the one meta line, with how far the shop is from the customer when the app knows their point",
     "placeholders": {

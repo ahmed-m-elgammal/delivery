@@ -15,9 +15,19 @@ class HomeViewModel extends ChangeNotifier {
     this.addressLoader,
     this.addressPicker,
     this.addressPointLoader,
+    this.coverage = MapCoverage.northSinai,
   });
 
   final CatalogRepository _repository;
+
+  /// The ground the app serves, the same box the map refuses to pin outside.
+  ///
+  /// A saved address outside it is a real address and the header says so, but
+  /// no distance is measured from it: the fee and the ETA beside the number are
+  /// not distance-based, and a card reading "25-35 min · 15 EGP · 320 km" is a
+  /// number nobody can act on. The map already refuses to draw there, so the
+  /// list refuses to measure there, from one box rather than two.
+  final MapCoverage coverage;
 
   /// The customer's saved address line, read by the composition root (the
   /// catalog package has no address source of its own). Null when the build
@@ -164,10 +174,16 @@ class HomeViewModel extends ChangeNotifier {
   /// book gave one: every card then carries the same distance the map shows,
   /// from the same column. No point, no distance, and the card says nothing
   /// rather than measuring from a place nobody chose.
-  Future<HomeData> _readHome() => _repository.fetchHome(
-    nearLat: _customerPoint?.latitude,
-    nearLon: _customerPoint?.longitude,
-  );
+  Future<HomeData> _readHome() {
+    final point = _customerPoint;
+    final served =
+        point != null &&
+        coverage.covers(lat: point.latitude, lon: point.longitude);
+    return _repository.fetchHome(
+      nearLat: served ? point.latitude : null,
+      nearLon: served ? point.longitude : null,
+    );
+  }
 
   /// Pull to refresh: re-read the home data in place, keeping what the
   /// customer already sees (no skeleton, no error screen). Returns false

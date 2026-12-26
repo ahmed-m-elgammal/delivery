@@ -47,6 +47,16 @@
     }
   },
   "vendorCardMetaDistance": "{etaRange} دقيقة · {fee} {currency} · {distance} كم",
+  "vendorCardMetaDistanceM": "{etaRange} دقيقة · {fee} {currency} · {distance} م",
+  "@vendorCardMetaDistanceM": {
+    "description": "Vendor card: the one meta line, with how far the shop is when it is under a kilometre",
+    "placeholders": {
+      "etaRange": {"type": "String"},
+      "fee": {"type": "String"},
+      "currency": {"type": "String"},
+      "distance": {"type": "String"}
+    }
+  },
   "@vendorCardMetaDistance": {
     "placeholders": {
       "etaRange": {},

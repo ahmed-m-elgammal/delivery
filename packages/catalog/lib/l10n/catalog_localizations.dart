@@ -247,6 +247,17 @@ abstract class CatalogLocalizations {
     Object distance,
   );
 
+  /// Vendor card: the one meta line, with how far the shop is when it is under a kilometre
+  ///
+  /// In en, this message translates to:
+  /// **'{etaRange} min · {fee} {currency} · {distance} m'**
+  String vendorCardMetaDistanceM(
+    Object etaRange,
+    Object fee,
+    Object currency,
+    Object distance,
+  );
+
   /// Vendor card: shown only for a vendor that delivers itself
   ///
   /// In en, this message translates to:

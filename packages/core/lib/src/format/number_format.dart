@@ -53,6 +53,15 @@ abstract final class AppNumberFormat {
   static String kilometres(double meters, String locale) =>
       digitsOf((meters / 1000).toStringAsFixed(1), locale);
 
+  /// A distance under a kilometre, in whole metres ("800"). The unit word is
+  /// the caller's localized one and is never part of this string.
+  ///
+  /// The kilometre formatter below prints "0.0" for anything under fifty
+  /// metres, and a card that says "0.0 km" reads as a value that failed to
+  /// load rather than as a shop across the street.
+  static String metres(double meters, String locale) =>
+      digitsOf(meters.round().toString(), locale);
+
   static String _digits(String text, String locale) => digitsOf(text, locale);
 }
 
