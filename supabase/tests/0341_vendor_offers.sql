@@ -82,12 +82,17 @@ select t_assert(
     where vendor_id = 'fb340000-0000-4000-8000-00000000000a')
   = 'f3410000-0000-4000-8000-000000000002',
   'the row records who submitted it');
+-- audit_log is the admin's to read (policy audit_log_admin), so the trail is
+-- asked for as the admin, and the vendor takes the session back afterwards for
+-- the refusals below
+select t_as_authenticated('f3410000-0000-4000-8000-000000000001');
 select t_assert(
   (select count(*) from audit_log
     where action = 'vendor_offer_submitted'
       and row_id = (select id::text from vendor_offers
                      where vendor_id = 'fb340000-0000-4000-8000-00000000000a')) = 1,
-  'the submission is in the audit trail');
+  'the submission is in the audit trail, and an admin reads it');
+select t_as_authenticated('f3410000-0000-4000-8000-000000000002');
 
 -- ---- what the vendor door refuses --------------------------------------
 select t_assert(
