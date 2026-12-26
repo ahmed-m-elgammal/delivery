@@ -161,3 +161,5 @@ set constraints all immediate;
 set constraints all deferred;
 select t_assert((select p.status_code from order_parts p where p.id = (select part from o342 where label = 'restaurant')) = 'ready',
   'a restaurant on auto still confirms itself, so the guard is the type and not the feature');
+
+rollback;

@@ -104,3 +104,5 @@ select t_assert(t_msg_0344($q$select quote_cart('fb344100-0000-4000-8000-0000000
 select t_assert(t_msg_0344($q$select place_order('fb344100-0000-4000-8000-000000000001',
   '[{"variant_id": "fb344500-0000-4000-8000-000000000001", "quantity": 1}]'::jsonb)$q$) <> 'place_order:one_home_kitchen',
   'and her own order is placed');
+
+rollback;

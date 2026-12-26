@@ -104,3 +104,5 @@ select t_assert((select p.release_at from order_parts p
 select t_assert(t_msg_0345($q$select place_order('fb345100-0000-4000-8000-000000000001',
   '[{"variant_id": "fb345500-0000-4000-8000-000000000001", "quantity": 1}]'::jsonb)$q$) <> 'place_order:slot_too_soon',
   'an order with no slot is placed as it always was');
+
+rollback;
