@@ -89,6 +89,13 @@ class VendorViewModel extends ChangeNotifier {
   /// renders (MVVM audit A2). Empty sections drop out.
   List<MenuSectionGroup> get groups => _groups;
 
+  /// Whether the list has a row to draw. The rows are the products inside the
+  /// groups, not the groups and not the products on their own: a menu whose
+  /// every row is uncategorised has products and no groups, and a chosen
+  /// section with nothing in it has a group and no rows. Both draw nothing, and
+  /// the screen must say so rather than show a bare page.
+  bool get hasRows => _groups.any((group) => group.products.isNotEmpty);
+
   /// The sections the page can show, in menu order: a section whose products
   /// are all hidden (weight items, an item with no variants) would be a chip
   /// that opens an empty page, so it is left out (gap list 1.1).
