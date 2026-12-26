@@ -37,6 +37,7 @@ class CartScreen extends StatefulWidget {
     required this.ordersRepository,
     this.catalog,
     this.quoteSource,
+    this.scheduleSource,
     this.orderPlacement,
     this.addressBook,
     this.locationService,
@@ -68,6 +69,9 @@ class CartScreen extends StatefulWidget {
   /// Who prices the order (0079, 0167); null on a build without one, which then
   /// cannot price an order and cannot place one either.
   final CartQuoteSource? quoteSource;
+
+  /// Who answers the times a scheduled order can be for (0354).
+  final ScheduleSlotSource? scheduleSource;
 
   /// How an address is saved, when the customer has none.
   final OrderPlacement? orderPlacement;
@@ -130,6 +134,7 @@ class _CartScreenState extends State<CartScreen> {
           ordersRepository: widget.ordersRepository,
           catalog: widget.catalog,
           quoteSource: widget.quoteSource,
+          scheduleSource: widget.scheduleSource,
           addressBook: widget.addressBook,
           policy: widget.policy,
         );
@@ -253,10 +258,11 @@ class _CartScreenState extends State<CartScreen> {
                   onChanged: _viewModel.setFulfilment,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                // when it should arrive (0345): now, or a chosen slot
+                // when it should arrive (0352): now, or a time the server
+                // offers for this bag (0354)
                 ScheduleChoice(
-                  slot: _viewModel.scheduledFor,
-                  onChanged: _viewModel.setScheduledFor,
+                  schedule: _viewModel.schedule,
+                  onOpen: _viewModel.loadScheduleSlots,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 // a pickup order is collected from the branch, so the address

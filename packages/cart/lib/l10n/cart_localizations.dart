@@ -296,8 +296,15 @@ abstract class CartLocalizations {
   /// The unscheduled choice.
   String get scheduleNow;
 
-  /// Opens the slot list.
-  String get schedulePick;
+  /// Shown while schedule_slots answers (0354).
+  String get scheduleChecking;
+
+  /// No times to offer, or the read failed: the app never invents a time.
+  String get scheduleUnavailable;
+
+  /// The chosen time dropped out of the list and the picker moved to the
+  /// nearest legal one (0354).
+  String get scheduleTimeGone;
 
   /// How long from now a chosen slot is, in minutes (0345).
   String scheduleInMinutes(int minutes);

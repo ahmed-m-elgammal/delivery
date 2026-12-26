@@ -150,8 +150,16 @@ class CartLocalizationsAr extends CartLocalizations {
       'في أقرب وقت';
 
   @override
-  String get schedulePick =>
-      'اختار وقت';
+  String get scheduleChecking =>
+      'بنجيب الأوقات المتاحة عند المحل...';
+
+  @override
+  String get scheduleUnavailable =>
+      'المحل مش بياخد طلبات مجدولة دلوقتي. تقدر تطلب للوقت الحالي، أو تجرب تاني بعد شوية.';
+
+  @override
+  String get scheduleTimeGone =>
+      'الوقت ده بقى مش متاح، فاخترنا أقرب وقت. تقدر تغيّره من تحت.';
 
   @override
   String scheduleInMinutes(int minutes) =>

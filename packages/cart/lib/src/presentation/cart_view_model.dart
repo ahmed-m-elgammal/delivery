@@ -27,8 +27,9 @@ class CartViewModel extends ChangeNotifier {
     CatalogRepository? catalog,
     CartQuoteSource? quoteSource,
     AddressBook? addressBook,
+    ScheduleSlotSource? scheduleSource,
     this.policy = CheckoutPolicy.unknown,
-  }) {
+  }) : _scheduleSource = scheduleSource {
     _cartRepository.parts.addListener(_onCartChanged);
     _placement = CheckoutPlacement(
       orders: _ordersRepository,
@@ -70,7 +71,6 @@ class CartViewModel extends ChangeNotifier {
   /// What the backend's settings say about checkout (the free-cancel window).
   final CheckoutPolicy policy;
 
-  /// The live-menu read behind [refreshParts].
   late final CartRefresher _refresher;
 
   /// The fee the server will charge (0079).
@@ -79,8 +79,20 @@ class CartViewModel extends ChangeNotifier {
   /// The code applied to the cart, priced by the backend.
   late final CartPromo _promo;
 
-  /// The slot a scheduled order is for (0352).
-  late final CheckoutSchedule _schedule = CheckoutSchedule(onChanged: _emit);
+  /// Who answers the times a scheduled order can be for (0354); null on a
+  /// build with no backend, which cannot schedule and does not pretend to.
+  final ScheduleSlotSource? _scheduleSource;
+
+  /// The slot a scheduled order is for (0352), and the times on offer.
+  late final CheckoutSchedule _schedule = CheckoutSchedule(
+    source: _scheduleSource,
+    onChanged: _emit,
+  );
+
+  /// Asks the server which times this bag can be ordered for. Called when the
+  /// picker opens, so a list drawn an hour ago is not drawn again.
+  Future<void> loadScheduleSlots() =>
+      _schedule.load([for (final part in parts) part.vendor.id]);
 
   /// Placing the order, and what the server said about it.
   late final CheckoutPlacement _placement;
@@ -164,8 +176,8 @@ class CartViewModel extends ChangeNotifier {
     _repricePromo();
   }
 
-  /// The slot the customer chose for a scheduled order (0352), or null for an
-  /// order placed for now. The picker sets it; the server owns the floor.
+  /// The chosen time, and the times the server offers for this bag (0354).
+  CheckoutSchedule get schedule => _schedule;
   DateTime? get scheduledFor => _schedule.slot;
 
   void setScheduledFor(DateTime? slot) => _schedule.set(slot);
@@ -204,12 +216,10 @@ class CartViewModel extends ChangeNotifier {
 
   bool get quoteReading => _quoteReader.reading;
 
-  /// The last price read failed; Place order stays disabled.
   bool get quoteFailed => _quoteReader.failed;
 
   void retryQuote() => _readQuote();
 
-  /// The numbers and lines the summary draws, from the quote and the settings.
   CheckoutSummary get summary => CheckoutSummary(
     parts: parts,
     quote: quote,
@@ -217,13 +227,10 @@ class CartViewModel extends ChangeNotifier {
     policy: policy,
   );
 
-  /// The applied promo and what the backend says it is worth
   PromoPrice? get appliedPromo => _promo.applied;
 
-  /// A code is being validated; the Apply button shows loading.
   bool get promoApplying => _promo.applying;
 
-  /// The last entered code failed validation; the view
   bool get promoInvalid => _promo.invalid;
 
   /// Apply: empty input is ignored, a new code replaces the applied one.
@@ -241,13 +248,10 @@ class CartViewModel extends ChangeNotifier {
     );
   }
 
-  /// Typing after an invalid attempt clears the error.
   void promoTextChanged() => _promo.textChanged();
 
-  /// Remove button on the applied promo row.
   void removePromo() => _promo.remove();
 
-  /// The addresses this order could go to, the default first.
   List<CustomerAddress> get addresses => _address.addresses;
 
   /// The address this order goes to, or null when the customer has none saved.
@@ -257,7 +261,6 @@ class CartViewModel extends ChangeNotifier {
 
   bool get addressesFailed => _address.failed;
 
-  /// A backend to read the address list from, so the picker can open.
   bool get canPickAddress => _address.canPick;
 
   /// Picks the address: the fee and the code are priced again for it.
@@ -276,7 +279,6 @@ class CartViewModel extends ChangeNotifier {
     _cartRepository.setQuantity(vendorId, productId, quantity);
   }
 
-  /// The cart is re-reading the live menu; Place order waits.
   bool get refreshing => _refresher.refreshing;
 
   bool get linesChanged => _refresher.linesChanged;
@@ -285,10 +287,8 @@ class CartViewModel extends ChangeNotifier {
   Future<void> refreshParts({bool force = false}) =>
       _refresher.refresh(force: force);
 
-  /// The order is being placed; the button shows loading.
   bool get placing => _placement.placing;
 
-  /// The just-placed order, or null before placement.
   ActiveOrderSummary? get placedOrder => _placement.placed;
 
   /// The total checkout showed when the order was sent.
@@ -303,7 +303,6 @@ class CartViewModel extends ChangeNotifier {
   /// The customer has no delivery address yet: the view offers the address screen.
   bool get needsAddress => _placement.needsAddress;
 
-  /// The profile is not ready: the view offers the profile gate.
   bool get needsProfile => !pickup && _placement.needsProfile;
 
   /// The order went through: the cart is spent and the note and code go with it.

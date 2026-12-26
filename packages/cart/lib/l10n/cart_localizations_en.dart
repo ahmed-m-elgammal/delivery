@@ -148,8 +148,16 @@ class CartLocalizationsEn extends CartLocalizations {
       'As soon as possible';
 
   @override
-  String get schedulePick =>
-      'Choose a time';
+  String get scheduleChecking =>
+      'Checking the times this shop can take...';
+
+  @override
+  String get scheduleUnavailable =>
+      'This shop is not taking scheduled orders right now. You can order for now, or try again in a little while.';
+
+  @override
+  String get scheduleTimeGone =>
+      'That time is no longer available, so we picked the nearest one. You can change it below.';
 
   @override
   String scheduleInMinutes(int minutes) => 'in $minutes minutes';

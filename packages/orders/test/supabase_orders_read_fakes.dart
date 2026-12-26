@@ -76,6 +76,9 @@ Map<String, dynamic> _part({
 };
 
 class _Gateway implements OrdersGateway {
+
+  @override
+  Future<List<dynamic>> scheduleSlots(List<String> vendorIds) async => const [];
   @override
   Future<Map<String, dynamic>> quoteCart({
     required List<Map<String, dynamic>> lines,

@@ -94,6 +94,19 @@ class SupabaseOrdersGateway implements OrdersGateway {
   }
 
   @override
+  Future<List<dynamic>> scheduleSlots(List<String> vendorIds) async {
+    try {
+      final rows = await _client.rpc(
+        'schedule_slots',
+        params: {'p_vendor_ids': vendorIds},
+      );
+      return (rows as List?) ?? const [];
+    } on PostgrestException catch (e) {
+      throw _failure(e.message);
+    }
+  }
+
+  @override
   Future<Map<String, dynamic>> quoteCart({
     required List<Map<String, dynamic>> lines,
     required String fulfilment,

@@ -152,9 +152,17 @@
   "@scheduleNow": {
     "description": "The default, unscheduled choice in the time row (0345)."
   },
-  "schedulePick": "Choose a time",
-  "@schedulePick": {
-    "description": "Opens the list of half-hour slots (0345)."
+  "scheduleChecking": "Checking the times this shop can take...",
+  "@scheduleChecking": {
+    "description": "Shown in the time sheet while schedule_slots answers (0354)."
+  },
+  "scheduleUnavailable": "This shop is not taking scheduled orders right now. You can order for now, or try again in a little while.",
+  "@scheduleUnavailable": {
+    "description": "Shown when schedule_slots has no times to offer, or could not be reached (0354). The app never invents a time."
+  },
+  "scheduleTimeGone": "That time is no longer available, so we picked the nearest one. You can change it below.",
+  "@scheduleTimeGone": {
+    "description": "Shown when the chosen slot dropped out of the server's list and the picker moved to the nearest legal one (0354)."
   },
   "orderErrorOneHomeKitchen": "A home kitchen's order is her food alone. Take the other shop out of the cart, or order from it on its own.",
   "@orderErrorOneHomeKitchen": {

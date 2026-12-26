@@ -37,6 +37,9 @@ abstract interface class OrdersGateway {
   /// The fee and total the server would charge for these lines (0079), for the
   /// address the order will go to: the one checkout picked, or the customer's
   /// default when it names none.
+  /// The times this bag can be ordered for (0354), as the server's own answer.
+  Future<List<dynamic>> scheduleSlots(List<String> vendorIds);
+
   Future<Map<String, dynamic>> quoteCart({
     required List<Map<String, dynamic>> lines,
     required String fulfilment,

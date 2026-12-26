@@ -35,6 +35,9 @@ void main() {
 
 /// Places, then answers the follow-up read with nothing.
 class _Gateway implements OrdersGateway {
+
+  @override
+  Future<List<dynamic>> scheduleSlots(List<String> vendorIds) async => const [];
   const _Gateway();
 
   @override
