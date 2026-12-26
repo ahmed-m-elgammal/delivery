@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
 import '../../domain/vendor.dart';
+import '../vendor_kind_glyph.dart';
 import 'vendor_logo_block.dart';
 
 /// One vendor on the home list, in the layout Ali approved on the home
@@ -19,13 +20,6 @@ class VendorCard extends StatelessWidget {
 
   /// Card tap; the home body pushes the vendor page.
   final VoidCallback? onTap;
-
-  /// The glyph for a vendor with no logo yet, by vendor type. Logos stay
-  /// placeholders until vendor upload exists (Ali 84213502).
-  static IconData _logoIcon(String? typeCode) => switch (typeCode) {
-    'restaurant' => Icons.restaurant_rounded,
-    _ => Icons.storefront_rounded,
-  };
 
   /// The card's one meta line: prep time, delivery fee, and - when the app
   /// knows where the customer is - how far the shop is. The distance is the
@@ -77,7 +71,10 @@ class VendorCard extends StatelessWidget {
             status: vendor.status,
             size: AppSize.vendorTile,
             iconSize: AppIconSize.vendorTile,
-            icon: _logoIcon(vendor.typeCode),
+            // logos stay placeholders until vendor upload exists (Ali
+            // 84213502); the glyph is the kind's, from one place, so the card
+            // and the page it opens agree (0341)
+            icon: vendorKindGlyph(vendor.typeCode),
             logoKey: vendor.logoKey,
             dimmed: closed,
             cornerBadge: true,

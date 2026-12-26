@@ -41,9 +41,13 @@ What is deliberately **not** in this list:
   Guideline 2.3.7 forbids packing metadata with other apps' names, and Apple
   removes them.
 - `free`, `cheap`, `discount`, `offer`, `sale` — pricing words, 2.3.7.
-- `pharmacy`, `medicine` — the app has no pharmacy and sells no medicine
-  (`docs/spec-v3.1.md`, non-goals). A keyword the app cannot serve is a
-  rejection, not a ranking.
+- `medicine` — the app sells no medicine, and that has not changed: a
+  pharmacy sells health products only (`docs/spec-v3.1.md`, non-goals). A
+  keyword the app cannot serve is a rejection, not a ranking.
+- `pharmacy` — the kind exists in the app from 26 Dec 2026, but no pharmacy is
+  live in El Arish yet, so the word would promise a shop the app cannot open.
+  It costs 9 bytes with its comma and fits beside the 84 above. Add it here on
+  the day the first pharmacy opens; the field can be changed without a build.
 
 ## Promotional text (170 characters)
 

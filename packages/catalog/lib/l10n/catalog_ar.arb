@@ -72,6 +72,7 @@
   "kindMarket": "ماركت",
   "kindMarketSubtitle": "بقالة وأكثر",
   "kindPharmacy": "صيدلية",
+  "kindPharmacySubtitle": "منتجات صحية",
   "kindHomeFoodMade": "الأكل البيتي",
   "vendorFeeValue": "{fee} {currency}",
   "@vendorFeeValue": {
@@ -87,6 +88,8 @@
     "description": "Vendor page info card: the vendor delivers with its own riders."
   },
   "vendorFleetMarketak": "التوصيل بعربيات ماركتك",
+  "pharmacyNoticeTitle": "منتجات صحية فقط",
+  "pharmacyNoticeBody": "لا تُباع الأدوية هنا.",
   "@vendorFleetMarketak": {
     "description": "Vendor page info card: Marketak fleet delivers."
   },

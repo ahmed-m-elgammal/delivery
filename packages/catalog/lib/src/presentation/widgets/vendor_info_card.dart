@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
 import '../../domain/vendor_page_data.dart';
+import '../vendor_kind_glyph.dart';
 import 'vendor_hours_block.dart';
 import 'vendor_logo_block.dart';
 import 'vendor_pill.dart';
@@ -62,6 +63,9 @@ class VendorInfoCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
               VendorLogoBlock(
                 status: vendor.status,
+                // the same glyph the home card drew: a pharmacy's page is not
+                // a storefront (0341)
+                icon: vendorKindGlyph(vendor.typeCode),
                 logoKey: vendor.logoKey,
               ),
             ],

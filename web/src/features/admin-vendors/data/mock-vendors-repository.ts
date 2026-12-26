@@ -82,11 +82,14 @@ export const adminVendorsRepository: AdminVendorsRepository = {
     return Promise.resolve();
   },
   // The types a real build reads from vendor_types, with the names that table
-  // holds (0003).
+  // holds (0003, and 0341 for the pharmacy). A demo build is where a change is
+  // looked at before the database has it, so a kind missing here is a kind
+  // nobody can try.
   types: () =>
     Promise.resolve([
       { code: 'restaurant', nameAr: 'مطعم', nameEn: 'Restaurant' },
       { code: 'market', nameAr: 'ماركت', nameEn: 'Market' },
+      { code: 'pharmacy', nameAr: 'صيدلية', nameEn: 'Pharmacy' },
       { code: 'supermarket', nameAr: 'سوبر ماركت', nameEn: 'Supermarket' },
       { code: 'store', nameAr: 'محل', nameEn: 'Store' },
     ]),
