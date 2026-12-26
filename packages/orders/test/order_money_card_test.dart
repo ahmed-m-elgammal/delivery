@@ -297,8 +297,3 @@ void main() {
     expect(find.text('ادفع لما تستلم من الفرع'), findsOneWidget);
   });
 }
-
-// The guard fix was force-pushed as a head GitHub never checked: it created no
-// check run, and a second, empty commit changed no paths, so ci.yml's paths
-// filter had nothing to match either. This comment is the file change that lets
-// CI run on the code that is actually up.
