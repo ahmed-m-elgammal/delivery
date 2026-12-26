@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'widgets/tab_icon_with_dot.dart';
 import 'package:orders/orders.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -193,21 +195,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  /// A tab's icon, with the small dot the Orders tab carries while a bag is
-  /// moving (idea 9, 26 Dec 2026). The dot is the same badge the cart uses, and
-  /// it carries a spoken label so the state is not colour alone for a customer
-  /// on a screen reader.
-  Widget _tabIcon(
-    IconData icon, {
-    required bool live,
-    required CatalogLocalizations l10n,
-  }) {
-    if (!live) return Icon(icon);
-    return AppBadge(
-      child: Semantics(label: l10n.navOrdersLive, child: Icon(icon)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
@@ -335,8 +322,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   // tab is marked: on the selected tab the dot sits on the pill
                   // at about 1.2:1 against it and reads as a smudge, and the
                   // list in front of the customer already says the same thing.
-                  icon: _tabIcon(
-                    icon,
+                  icon: TabIconWithDot(
+                    icon: icon,
                     live: carriesDot && (_ordersVm?.hasActiveOrder ?? false),
                     l10n: l10n,
                   ),
