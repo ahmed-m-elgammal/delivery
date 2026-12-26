@@ -34,7 +34,10 @@ test('the vendor board card isolates the address, the customer and the dish name
   // the customer's notes are free text too, on the line and on the order (0233);
   // the line note is clamped and tap-to-open, and ClampedText draws it through
   // BidiText, which the next test pins
-  assert.match(card, /<ClampedText[\s\S]{0,200}?className=\{styles\.lineNote\}/);
+  assert.match(
+    card,
+    /<ClampedText className=\{styles\.lineNote\}>\s*\{line\.note\}\s*<\/ClampedText>/,
+  );
   assert.match(card, /<BidiText>\{note\}<\/BidiText>/);
   // and it is rendered once, inside that run, not a second time bare
   assert.equal(card.match(/\{locale === 'ar' \? order\.areaAr : order\.areaEn\}/g)?.length, 1);
@@ -49,7 +52,10 @@ test('the admin order card isolates the address, the names, the reason and the i
   assert.match(card, /<BidiText>\{vendorLabel\(row, locale\)\}<\/BidiText>/);
   // the customer's note and each line's note (0233)
   assert.match(card, /<BidiText>\{note\}<\/BidiText>/);
-  assert.match(card, /<ClampedText[\s\S]{0,200}?className=\{styles\.itemNote\}/);
+  assert.match(
+    card,
+    /<ClampedText\s+key=\{`\$\{item\.nameEn\}-\$\{index\}`\}\s+className=\{styles\.itemNote\}\s*>\s*\{lineText\}\s*<\/ClampedText>/,
+  );
 });
 
 test('the clamped note is still a BidiText run, so it is isolated like the rest', () => {

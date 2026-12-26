@@ -34,29 +34,20 @@ test('the note is a button only while it is clamped, and says when it is open', 
   assert.match(component, /role=\{clamped \? 'button' : undefined\}/);
   assert.match(component, /tabIndex=\{clamped \? 0 : undefined\}/);
   assert.match(component, /aria-expanded=\{clamped \? expanded : undefined\}/);
-  assert.match(component, /aria-label=\{clamped \? \(expanded \? hideLabel : showLabel\) : undefined\}/);
+
   // the tap and the keyboard both go through the same toggle
   assert.match(component, /onClick=\{toggle\}/);
   assert.match(component, /event\.key !== 'Enter' && event\.key !== ' '/);
 });
 
-test('both boards hand the note short words to be announced with', () => {
-  for (const card of [
-    'features/orders/presentation/components/OrderCard.tsx',
-    'features/admin-orders/presentation/components/OrderCard.tsx',
-  ]) {
-    const source = read(card);
-    assert.match(source, /showLabel=\{t\('order\.noteShowFull'\)\}/);
-    assert.match(source, /hideLabel=\{t\('order\.noteHide'\)\}/);
-  }
-});
-
-test('the note words exist in both languages', () => {
-  for (const language of ['en', 'ar']) {
-    const dictionary = read(`i18n/${language}.ts`);
-    assert.match(dictionary, /'order\.noteShowFull':/);
-    assert.match(dictionary, /'order\.noteHide':/);
-  }
+test('the note is announced as the note, not as a label', () => {
+  const component = read('components/ui/ClampedText.tsx');
+  // A button's children are presentational in ARIA, so an aria-label would
+  // replace the customer's words with "Show the full note" and the note would
+  // never be read at all. The name has to stay the text itself.
+  assert.doesNotMatch(component, /aria-label=/);
+  assert.match(component, /\{children\}/);
+  assert.match(component, /aria-expanded=\{clamped \? expanded : undefined\}/);
 });
 
 test('a caller cannot take the bidi direction back from BidiText', () => {

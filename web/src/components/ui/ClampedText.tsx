@@ -23,14 +23,9 @@ import { BidiText } from './BidiText';
 export function ClampedText({
   children,
   className,
-  showLabel,
-  hideLabel,
 }: {
   children: ReactNode;
   className?: string;
-  /** Short accessible names: the note itself can be 500 characters. */
-  showLabel: string;
-  hideLabel: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -72,7 +67,10 @@ export function ClampedText({
       role={clamped ? 'button' : undefined}
       tabIndex={clamped ? 0 : undefined}
       aria-expanded={clamped ? expanded : undefined}
-      aria-label={clamped ? (expanded ? hideLabel : showLabel) : undefined}
+      // No aria-label: a button's children are presentational in ARIA, so a
+      // label here would replace the note with "Show the full note" and the
+      // customer's words would never be read at all - worse than the plain text
+      // this started as. The name is the note itself: long, but true.
       onClick={toggle}
       onKeyDown={(event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
