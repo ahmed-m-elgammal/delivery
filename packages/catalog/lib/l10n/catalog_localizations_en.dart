@@ -256,6 +256,12 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get searchDishesHint => 'Search a dish or a vendor';
 
   @override
+  String get searchRecentTitle => 'Recent';
+
+  @override
+  String get searchRecentClear => 'Clear';
+
+  @override
   String get searchOpenNow => 'Open now';
 
   @override

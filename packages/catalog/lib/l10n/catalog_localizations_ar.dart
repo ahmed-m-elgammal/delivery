@@ -264,6 +264,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get searchDishesHint => 'ابحث عن طبق أو مطعم';
 
   @override
+  String get searchRecentTitle => 'آخر بحث';
+
+  @override
+  String get searchRecentClear => 'امسح';
+
+  @override
   String get searchOpenNow => 'مفتوح الآن';
 
   @override

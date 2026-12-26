@@ -129,6 +129,8 @@
   "@searchDishesHint": {
     "description": "Dish search screen."
   },
+  "searchRecentTitle": "آخر بحث",
+  "searchRecentClear": "امسح",
   "searchOpenNow": "مفتوح الآن",
   "@searchOpenNow": {
     "description": "Dish search screen."

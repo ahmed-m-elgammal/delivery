@@ -485,6 +485,18 @@ abstract class CatalogLocalizations {
   /// **'Search a dish or a vendor'**
   String get searchDishesHint;
 
+  /// Search: the heading over the last few words this phone remembers
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get searchRecentTitle;
+
+  /// Search: forgets the remembered words
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchRecentClear;
+
   /// Dish search screen.
   ///
   /// In en, this message translates to:

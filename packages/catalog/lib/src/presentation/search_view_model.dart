@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/dish_hit.dart';
 import '../domain/dish_hit_group.dart';
 import '../domain/dish_search_repository.dart';
+import '../domain/recent_searches.dart';
 import '../domain/search_category.dart';
 import '../domain/vendor.dart';
 
@@ -17,11 +18,23 @@ class SearchViewModel extends ChangeNotifier {
     required this.repository,
     this.vendors = const [],
     this.delay = AppDuration.medium,
+    this.recent,
   });
 
   final DishSearchRepository repository;
   final Duration delay;
   final List<Vendor> vendors;
+
+  /// Where the last few searches are kept, when the build has somewhere to keep
+  /// them (idea 10). Null leaves the search screen without the block: a build
+  /// with no store shows nothing rather than pretending to remember.
+  final RecentSearches? recent;
+
+  List<String> _recentSearches = const [];
+
+  /// The last few words the customer searched, newest first, and only the ones
+  /// a search actually ran for.
+  List<String> get recentSearches => _recentSearches;
 
   String _query = '';
   String? _selectedCategory;
@@ -82,6 +95,53 @@ class SearchViewModel extends ChangeNotifier {
 
   void retry() => _schedule(immediately: true);
 
+  /// Reads the words kept on this phone. Called once by the screen.
+  Future<void> loadRecent() async {
+    final store = recent;
+    if (store == null) return;
+    try {
+      _recentSearches = await store.load();
+    } on Object {
+      // a list of words that cannot be read is not a search that failed
+      _recentSearches = const [];
+    }
+    _emit();
+  }
+
+  /// Runs one of the kept words again, as if it had just been typed.
+  void useRecent(String word) {
+    _selectedCategory = null;
+    _query = word.trim();
+    _schedule(immediately: true);
+  }
+
+  /// Forgets every kept word.
+  Future<void> clearRecent() async {
+    final store = recent;
+    if (store == null) return;
+    _recentSearches = const [];
+    _emit();
+    try {
+      await store.clear();
+    } on Object {
+      // nothing to tell the customer: the block is already gone
+    }
+  }
+
+  /// Keeps the word a search just ran for. Called from the run itself, so a
+  /// letter typed and paused on is not a search; the store folds a word the
+  /// customer is still typing into the one it started as.
+  Future<void> _remember(String word) async {
+    final store = recent;
+    if (store == null) return;
+    try {
+      _recentSearches = await store.record(word);
+      _emit();
+    } on Object {
+      // remembering is a convenience; a phone that cannot write loses nothing
+    }
+  }
+
   void _schedule({bool immediately = false}) {
     _timer?.cancel();
     _ticket++;
@@ -105,6 +165,7 @@ class SearchViewModel extends ChangeNotifier {
       if (ticket != _ticket) return;
       _results = hits;
       _groups = groupDishHits(hits);
+      _remember(_query);
     } on Object {
       if (ticket != _ticket) return;
       _results = const [];
