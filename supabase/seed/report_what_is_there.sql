@@ -50,7 +50,7 @@ limit 10;
 select r.id, r.source_file, r.started_at, r.finished_at,
        r.products_added, r.products_updated, r.note
 from library_import_runs r
-order by r.created_at desc
+order by r.started_at desc
 limit 10;
 
 \echo '== vendor_offers: is RLS on, and which policies answer'
