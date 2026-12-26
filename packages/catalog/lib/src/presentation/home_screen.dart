@@ -151,6 +151,8 @@ class _HomeScreenState extends State<HomeScreen> {
       widget.viewModel ??
       HomeViewModel(
         repository: widget.repository!,
+        cart: widget.cartRepository,
+        orders: widget.ordersRepository,
         addressLoader: widget.addressLoader,
         addressPicker: widget.addressPicker,
         addressPointLoader: widget.addressPointLoader,

@@ -1,6 +1,7 @@
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:catalog/src/presentation/widgets/vendor_kind_cards.dart';
+import 'package:flutter/foundation.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:orders/orders.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +23,7 @@ void main() {
     String name, {
     // tablet previews pass 2502 px wide (834 logical, Ali 52780749)
     required FakeCustomer customer,
+    required OrdersRepository orders,
     Size size = const Size(1170, 2532),
   }) async {
     tester.view.physicalSize = size;
@@ -42,7 +44,7 @@ void main() {
           supportedLocales: CatalogLocalizations.supportedLocales,
           home: HomeScreen(
             repository: FakeCatalogRepository(customer: customer),
-            ordersRepository: InMemoryOrdersRepository(),
+            ordersRepository: orders,
           ),
         ),
       );
@@ -101,10 +103,20 @@ void main() {
 
   const tablet = Size(2502, 2532);
 
-  for (final (customer, tag) in [
-    (FakeCustomer.returning, 'returning'),
-    (FakeCustomer.newcomer, 'newcomer'),
-  ]) {
+  // The orders each preview passes have to match the customer it draws: the
+  // hero is chosen from them, so a preview that hands every scenario the live
+  // fixture paints a newcomer with an order on its way.
+  //
+  // newcomer: nothing ordered, so the hero is the promo. returning: a delivered
+  // order and nothing live, so the hero is the last-order card. live: a bag on
+  // the way, so the hero is the active-order card.
+  final scenarios = <(FakeCustomer, String, OrdersRepository)>[
+    (FakeCustomer.newcomer, 'newcomer', const NoOrders()),
+    (FakeCustomer.returning, 'returning', const DeliveredOnce()),
+    (FakeCustomer.live, 'live', InMemoryOrdersRepository()),
+  ];
+
+  for (final (customer, tag, orders) in scenarios) {
     for (final lang in ['en', 'ar']) {
       testWidgets('home hero $tag $lang', (tester) async {
         await preview(
@@ -112,6 +124,7 @@ void main() {
           Locale(lang),
           'home_hero_${tag}_$lang',
           customer: customer,
+          orders: orders,
         );
       });
       testWidgets('home hero $tag $lang tablet', (tester) async {
@@ -120,9 +133,65 @@ void main() {
           Locale(lang),
           'home_hero_${tag}_tablet_$lang',
           customer: customer,
+          orders: orders,
           size: tablet,
         );
       });
     }
   }
+}
+
+/// A customer who has ordered nothing: no live order, no history.
+class NoOrders implements OrdersRepository {
+  const NoOrders();
+
+  @override
+  Future<OrdersData> fetchOrders() async =>
+      const OrdersData(activeOrder: null, pastOrders: []);
+
+  @override
+  ValueListenable<int> get revision => ValueNotifier<int>(0);
+
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) async =>
+      throw StateError('a preview does not place orders');
+
+  @override
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking() async => null;
+
+  @override
+  Future<void> cancelOrder() async {}
+}
+
+/// A returning customer: one delivered order and nothing live, which is the
+/// state the last-order hero exists for.
+class DeliveredOnce implements OrdersRepository {
+  const DeliveredOnce();
+
+  @override
+  Future<OrdersData> fetchOrders() async => OrdersData(
+    activeOrder: null,
+    pastOrders: [
+      PastOrderSummary(
+        vendorNameEn: 'Abu Tarek',
+        vendorNameAr: 'أبو طارق',
+        date: DateTime(2025, 11, 12),
+        itemCount: 2,
+        totalPiasters: 9500,
+      ),
+    ],
+  );
+
+  @override
+  ValueListenable<int> get revision => ValueNotifier<int>(0);
+
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) async =>
+      throw StateError('a preview does not place orders');
+
+  @override
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking() async => null;
+
+  @override
+  Future<void> cancelOrder() async {}
 }
