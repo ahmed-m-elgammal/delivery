@@ -250,6 +250,28 @@ abstract class CatalogLocalizations {
   /// **'{etaRange} min · {fee} {currency}'**
   String vendorCardMeta(Object etaRange, Object fee, Object currency);
 
+  /// Vendor card: the one meta line, with how far the shop is from the customer when the app knows their point
+  ///
+  /// In en, this message translates to:
+  /// **'{etaRange} min · {fee} {currency} · {distance} km'**
+  String vendorCardMetaDistance(
+    Object etaRange,
+    Object fee,
+    Object currency,
+    Object distance,
+  );
+
+  /// Vendor card: the one meta line, with how far the shop is when it is under a kilometre
+  ///
+  /// In en, this message translates to:
+  /// **'{etaRange} min · {fee} {currency} · {distance} m'**
+  String vendorCardMetaDistanceM(
+    Object etaRange,
+    Object fee,
+    Object currency,
+    Object distance,
+  );
+
   /// Home: the call action a card offers when the shops came from the phone and the read failed
   ///
   /// In en, this message translates to:
@@ -259,7 +281,7 @@ abstract class CatalogLocalizations {
   /// Home: the banner over shops kept from an older read
   ///
   /// In en, this message translates to:
-  /// **'No signal. These shops are from {age} - prices may have moved.'**
+  /// **'No signal. These shops are from {age} ago - prices may have moved.'**
   String homeStaleBanner(Object age);
 
   /// How old the kept shops are, in minutes

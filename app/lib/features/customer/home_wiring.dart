@@ -14,7 +14,6 @@ import 'package:promo/promo.dart';
 import 'package:settings/settings.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../checkout/pending_promo.dart';
 import '../checkout/service_area.dart';
 import '../legal/legal_wiring.dart';
@@ -23,6 +22,7 @@ import '../profile/last_order_date.dart';
 import '../profile/profile_wiring.dart';
 import '../rider/rider_wiring.dart';
 import 'address_autofill.dart';
+import 'home_cart_opener.dart';
 
 /// Opens the branch's number in the dialer. The vendor page only offers the
 /// button when the branch has a phone, so the link always has a number.
@@ -120,68 +120,12 @@ Widget customerHome(
   void trackOrder() =>
       Navigator.of(homeContext)
           .push(AppPageRoute<void>(builder: (_) => w.tracking()));
-  var cartOpening = false;
-  Future<void> openCart({VoidCallback? onBrowse}) async {
-    if (cartOpening) return;
-    cartOpening = true;
-    try {
-      // Ali 52467270: every cart entry routes guests to
-      // sign-in first
-      if (isGuest) {
-        await signIn();
-        return;
-      }
-      final l10n = AppLocalizations.of(homeContext);
-      // a configured build shows the address the order goes to
-      final addressLine = w.orderPlacement == null
-          ? l10n.checkoutAddressLine
-          : await defaultAddressLine(w.addresses) ?? l10n.checkoutNoAddress;
-      if (!homeContext.mounted) return;
-      await Navigator.of(homeContext).push(
-        AppPageRoute<void>(
-          builder: (cartContext) => CartScreen(
-            cartRepository: w.cart,
-            promoRepository: w.promo,
-            ordersRepository: w.orders,
-            catalog: w.catalog,
-            quoteSource: w.orderPlacement is CartQuoteSource
-                ? w.orderPlacement as CartQuoteSource
-                : null,
-            orderPlacement: w.orderPlacement,
-            addressBook: w.orderPlacement is AddressBook
-                ? w.orderPlacement as AddressBook
-                : null,
-            autofill: addressAutofill(),
-            locationService: w.orderPlacement == null
-                ? null
-                : const GeolocatorLocationService(),
-            onBrowseVendors: onBrowse == null
-                ? null
-                : () {
-                    onBrowse();
-                    Navigator.of(cartContext).pop();
-                  },
-            initialPromoCode: takePendingPromoCode(),
-            addressLine: addressLine,
-            onOpenLink: w.onOpenLink,
-            policy: w.checkoutPolicy,
-            etaLine: serviceAreaLine(
-              w.serviceArea,
-              Localizations.localeOf(homeContext).languageCode,
-              AppLocalizations.of(homeContext),
-            ),
-            // replace the cart so Back from tracking lands
-            // on home, not on an empty cart
-            onTrackOrder: () => Navigator.of(
-              cartContext,
-            ).pushReplacement(AppPageRoute<void>(builder: (_) => w.tracking())),
-          ),
-        ),
-      );
-    } finally {
-      cartOpening = false;
-    }
-  }
+  final cartOpener = HomeCartOpener(
+    w,
+    homeContext: homeContext,
+    isGuest: isGuest,
+    signIn: signIn,
+  );
 
   final home = HomeScreen(
     repository: w.catalog,
@@ -229,7 +173,7 @@ Widget customerHome(
             .showSnackBar(SnackBar(content: Text(told)));
       }
       if (result.isEmpty) return;
-      await openCart(onBrowse: openBrowse);
+      await cartOpener.open(onBrowse: openBrowse);
     },
     offerPopup: w.offerPopup,
     // the Order history subtitle needs the customer's newest past order; the
@@ -268,7 +212,7 @@ Widget customerHome(
         },
       ),
     ),
-    onViewCart: openCart,
+    onViewCart: cartOpener.open,
   );
   final hosted = PushHost(
     service: w.push,

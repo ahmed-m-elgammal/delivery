@@ -48,6 +48,25 @@
       "currency": {}
     }
   },
+  "vendorCardMetaDistance": "{etaRange} دقيقة · {fee} {currency} · {distance} كم",
+  "vendorCardMetaDistanceM": "{etaRange} دقيقة · {fee} {currency} · {distance} م",
+  "@vendorCardMetaDistanceM": {
+    "description": "Vendor card: the one meta line, with how far the shop is when it is under a kilometre",
+    "placeholders": {
+      "etaRange": {"type": "String"},
+      "fee": {"type": "String"},
+      "currency": {"type": "String"},
+      "distance": {"type": "String"}
+    }
+  },
+  "@vendorCardMetaDistance": {
+    "placeholders": {
+      "etaRange": {},
+      "fee": {},
+      "currency": {},
+      "distance": {}
+    }
+  },
   "vendorCardCall": "اتصل",
   "homeStaleBanner": "مفيش نت. المتاجر دي من {age} - الأسعار ممكن تكون اتغيرت.",
   "homeStaleAgeMinutes": "{count, plural, =1{دقيقة} =2{دقيقتين} few{{count} دقايق} many{{count} دقيقة} other{{count} دقيقة}}",

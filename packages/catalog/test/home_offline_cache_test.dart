@@ -82,6 +82,7 @@ Vendor _vendor({List<String> phones = const ['0100 123 4567']}) => Vendor(
   nameAr: 'مطعم أبو طارق',
   typeEn: 'Restaurant',
   typeAr: 'مطعم',
+  typeCode: 'restaurant',
   etaMinMinutes: 25,
   etaMaxMinutes: 35,
   deliveryFeePiasters: 1500,
@@ -102,6 +103,14 @@ HomeData _home() => HomeData(
   activeOrder: null,
   lastOrder: null,
   promos: const [],
+  vendorKinds: const [
+    VendorKind(
+      code: 'restaurant',
+      codes: ['restaurant'],
+      nameEn: 'Restaurants',
+      nameAr: 'مطاعم',
+    ),
+  ],
   vendors: [_vendor()],
 );
 
