@@ -1,17 +1,24 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:location/location.dart';
 import 'package:core/core.dart';
+import 'package:orders/orders.dart';
 
+import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/home_data.dart';
 import '../domain/vendor_kind.dart';
 import '../domain/vendor.dart';
+import 'home_extras.dart';
 
 /// Home screen state. The view renders this and forwards events; no
 /// business logic or navigation lives in the view.
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel({
     required this._repository,
+    this.cart,
+    this.orders,
     this.addressLoader,
     this.addressPicker,
     this.addressPointLoader,
@@ -19,6 +26,26 @@ class HomeViewModel extends ChangeNotifier {
   });
 
   final CatalogRepository _repository;
+
+  /// The cart, for the header badge. Null leaves the count to the home data.
+  final CartRepository? cart;
+
+  /// The Orders tab's view model, shared with the tab and the dot: one read of
+  /// the orders for the whole home. Null leaves both cards to the home data.
+  final OrdersViewModel? orders;
+
+  /// Whether the orders read has answered, so the view can reserve the hero's
+  /// height instead of letting the cards push the list down when they land.
+  bool get ordersRead => _extras.ordersRead;
+
+  /// The badge and the two order cards. They are not in the home read - the
+  /// cart and the orders are other modules' state - so they are read beside it
+  /// and never in front of the first frame. See [HomeExtras].
+  late final HomeExtras _extras = HomeExtras(
+    cart: cart,
+    orders: orders,
+    onChanged: _emit,
+  );
 
   /// The ground the app serves, the same box the map refuses to pin outside.
   ///
@@ -93,6 +120,7 @@ class HomeViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _extras.dispose();
     super.dispose();
   }
 
@@ -103,7 +131,17 @@ class HomeViewModel extends ChangeNotifier {
 
   /// The home to render: every vendor, or only the chosen kind's vendors.
   /// Null while the first load is in flight.
-  HomeData? get data => _all?.filteredTo(_selectedKind);
+  HomeData? get data {
+    final all = _all;
+    if (all == null) return null;
+    if (!_extras.hasValues) return all.filteredTo(_selectedKind);
+    final merged = all.withExtras(
+      cartItemCount: _extras.cartItemCount ?? all.cartItemCount,
+      activeOrder: _extras.ordersRead ? _extras.activeOrder : all.activeOrder,
+      lastOrder: _extras.ordersRead ? _extras.lastOrder : all.lastOrder,
+    );
+    return merged.filteredTo(_selectedKind);
+  }
 
   List<Vendor> get searchVendors => _all?.vendors ?? const [];
 
@@ -148,6 +186,9 @@ class HomeViewModel extends ChangeNotifier {
       _offline = isOfflineFailure(error);
     }
     _emit();
+    // the vendors are on screen before any of this starts: the badge and the
+    // order cards arrive a moment later rather than holding up the first frame
+    unawaited(_extras.start());
   }
 
   /// Ask the address book where the customer is now.
@@ -199,6 +240,9 @@ class HomeViewModel extends ChangeNotifier {
       _offline = false;
       await _loadAddress();
       _emit();
+      // a pull to refresh is a request for fresh cards too, not only fresh
+      // vendors
+      unawaited(_extras.refreshOrders());
       return true;
     } catch (error) {
       if (_all == null) {

@@ -159,6 +159,10 @@ class _HomeScreenState extends State<HomeScreen> {
       widget.viewModel ??
       HomeViewModel(
         repository: widget.repository!,
+        cart: widget.cartRepository,
+        // the same view model the Orders tab and its dot use, so the home reads
+        // the orders once
+        orders: _ordersVm,
         addressLoader: widget.addressLoader,
         addressPicker: widget.addressPicker,
         addressPointLoader: widget.addressPointLoader,

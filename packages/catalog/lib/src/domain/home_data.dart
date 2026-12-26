@@ -59,6 +59,25 @@ class HomeData {
   /// The same home narrowed to one kind's vendors, or itself when no card is
   /// chosen. The row itself is read from every vendor, so narrowing the list
   /// never takes away the card that would undo it.
+  /// The same home with the live extras filled in: the cart badge count and the
+  /// two order cards. The vendor read cannot carry them - the cart and the
+  /// orders are other modules' - so they arrive after it and land here, and the
+  /// home draws its vendors first rather than waiting for them.
+  HomeData withExtras({
+    required int cartItemCount,
+    required ActiveOrderSummary? activeOrder,
+    required LastOrderSummary? lastOrder,
+  }) => HomeData(
+    addressEn: addressEn,
+    addressAr: addressAr,
+    cartItemCount: cartItemCount,
+    activeOrder: activeOrder,
+    lastOrder: lastOrder,
+    promos: promos,
+    vendors: vendors,
+    vendorKinds: vendorKinds,
+  );
+
   HomeData filteredTo(VendorKind? kind) {
     if (kind == null) return this;
     return HomeData(

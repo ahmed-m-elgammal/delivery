@@ -13,12 +13,17 @@ import 'promo_card.dart';
 class HomeHero extends StatelessWidget {
   const HomeHero({
     required this.data,
+    this.pending = false,
     this.onTrackOrder,
     this.promoTap,
     super.key,
   });
 
   final HomeData data;
+
+  /// True while the orders read is still open: the hero keeps the height a card
+  /// needs so the list below it does not move when the card arrives.
+  final bool pending;
 
   /// Track action on the active order card.
   final VoidCallback? onTrackOrder;
@@ -51,10 +56,28 @@ class HomeHero extends StatelessWidget {
       ),
       HomeHeroKind.none => null,
     };
-    if (card == null) return const SizedBox.shrink();
+    if (card == null) {
+      if (!pending) return const SizedBox.shrink();
+      // reserved, not drawn: the same slot the card will take
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.md),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSize.promoCard),
+          child: const SizedBox(width: double.infinity),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md),
-      child: SizedBox(width: double.infinity, child: card),
+      child: SizedBox(
+        width: double.infinity,
+        child: pending
+            ? ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSize.promoCard),
+                child: card,
+              )
+            : card,
+      ),
     );
   }
 }

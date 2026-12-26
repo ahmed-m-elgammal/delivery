@@ -226,6 +226,11 @@ class HomeBody extends StatelessWidget {
                     ),
                     HomeHero(
                       data: data,
+                      // while the orders read is open the hero keeps its space:
+                      // the card that lands is taller than nothing, and the
+                      // list moving under the customer's thumb after the first
+                      // frame is the kind of jump nobody can undo
+                      pending: !vm.ordersRead,
                       onTrackOrder: onTrackOrder,
                       promoTap: (promo) => _promoTap(context, promo),
                     ),
