@@ -69,7 +69,10 @@ Future<void> pumpCart(
                 ? _NoAddressOrdersRepository()
                 : InMemoryOrdersRepository(),
             addressBook: addressBook,
-            policy: const CheckoutPolicy(cancelWindowMinutes: 5),
+            policy: const CheckoutPolicy(
+              cancelWindowMinutes: 5,
+              scheduledFreeCancelMinutes: 60,
+            ),
           );
           if (note != null) vm.setNote(note);
           return vm;
@@ -82,9 +85,16 @@ Future<void> pumpCart(
         locationService: locationService,
         addressBook: addressBook,
         onOpenLink: onOpenLink,
-        // the dashboard's window, so the previews show the line a configured
-        // build draws
-        policy: const CheckoutPolicy(cancelWindowMinutes: 5),
+        // the dashboard's windows, so the previews show the lines a configured
+        // build draws: cancel_window_min for an order for now, and
+        // scheduled_free_cancel_before_min - 60 as 0010 seeds it - for one with
+        // a chosen time. Without the second, promise(scheduled: true) is null
+        // and the scheduled frames draw no free-cancel line at all, which is
+        // the unread-setting state rather than the shipped one.
+        policy: const CheckoutPolicy(
+          cancelWindowMinutes: 5,
+          scheduledFreeCancelMinutes: 60,
+        ),
         addressLine: locale.languageCode == 'ar'
             ? 'شارع السلام، عمارة 12، الدور 3'
             : 'El Salam St, building 12, floor 3',
