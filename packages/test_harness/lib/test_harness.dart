@@ -10,9 +10,23 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart'
+    show BuildContext, ImageProvider, precacheImage;
 import 'package:material_ui/material_ui.dart';
 
 bool _fontsLoaded = false;
+
+/// Prevents an asset preview from capturing whatever a previous test left in
+/// Flutter's image cache, which made the Arabic offline frame draw badges that
+/// the English frame did not.
+Future<void> precacheGoldenImages(
+  BuildContext context,
+  Iterable<ImageProvider<Object>> images,
+) async {
+  for (final image in images) {
+    await precacheImage(image, context);
+  }
+}
 
 /// Loads Roboto (Latin), Noto Sans Arabic and Cairo (the splash face) from
 /// this package's fonts.

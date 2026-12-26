@@ -96,12 +96,14 @@ void main() {
           );
           final context = tester.element(find.byType(HomeScreen));
           final l10n = CatalogLocalizations.of(context);
-          await precacheImage(
-            const AssetImage(
-              'assets/brand/marketak_icon.png',
-              package: 'shared_ui',
-            ),
+          await precacheGoldenImages(
             context,
+            const [
+              AssetImage(
+                'assets/brand/marketak_icon.png',
+                package: 'shared_ui',
+              ),
+            ],
           );
           await Future<void>.delayed(AppDuration.medium * 2);
           await tester.pump();

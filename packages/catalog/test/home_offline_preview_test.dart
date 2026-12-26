@@ -123,6 +123,19 @@ void main() {
         ),
       ),
     );
+    await tester.runAsync(() async {
+      await precacheGoldenImages(
+        tester.element(find.byType(HomeBody)),
+        const [
+          AssetImage(
+            'assets/brand/marketak_icon.png',
+            package: 'shared_ui',
+          ),
+          AssetImage('assets/kinds/restaurant.png', package: 'shared_ui'),
+          AssetImage('assets/kinds/market.png', package: 'shared_ui'),
+        ],
+      );
+    });
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
