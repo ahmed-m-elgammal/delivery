@@ -2,14 +2,21 @@ name: DB apply a branch to the test project
 
 # Manual only, and the only workflow that applies a branch's migrations to the
 # marketak-test project. It exists for one situation: a branch whose end-to-end
-# proof needs tables and functions that only reach the test project after a
-# merge (the wallet flow, 0237 to 0247).
+# proof needs a table or function that only reaches the test project after a
+# merge. The pharmacy kind (0341) is the one live case: the admin console offers
+# only the vendor kinds in vendor_types, so the shop cannot be created by hand
+# until that row is there.
 #
 # The order is the point. The dump is the first thing that runs and the job stops
 # if it fails or comes back suspiciously small; the artifact is uploaded before a
 # single migration is applied, so a failed apply still leaves a file to restore
 # from. Then the branch's migrations, then the SQL suite against the project
-# itself, then the wallet flow, in one job with no partial states.
+# itself, in one job with no partial states.
+#
+# What it will not do: run a branch that brings more than the one migration the
+# allowlist names, or one that edits tools/ or .github/. The allowlist names a
+# branch, and a branch can be force-pushed after it was reviewed; these two
+# assertions are what make the review binding on the code the job executes.
 #
 # What 6 Dec taught: an uncontrolled apply from a pull request changed the
 # database every other run depended on. This is the opposite shape - dispatched
@@ -53,13 +60,16 @@ jobs:
             echo 'no branch named: this job never runs by accident'
             exit 1
           fi
+          # wallet-cash-payments is retired: the assertion below requires exactly
+          # one migration, 0341, which that arm can never satisfy, and its own
+          # last step dispatched a workflow that does not exist. Leaving the name
+          # in the list would offer a dispatch that can only fail.
           case "${BRANCH}" in
-            wallet-cash-payments) ;;
             # the pharmacy kind (0341): its end-to-end proof is a shop created by
             # hand in the console, and the console can only offer the kind once
             # the row is in the test project. One migration, no data.
             feat/pharmacy-vendor-kind-01maszq) ;;
-            *) echo "refusing: ${BRANCH} is not on the allowlist (wallet-cash-payments, feat/pharmacy-vendor-kind-01maszq)"; exit 1 ;;
+            *) echo "refusing: ${BRANCH} is not on the allowlist (feat/pharmacy-vendor-kind-01maszq)"; exit 1 ;;
           esac
           if [ -z "${SUPABASE_PROJECT_REF}" ] || [ -z "${SUPABASE_DB_PASSWORD}" ]; then
             echo 'refusing: SUPABASE_PROJECT_REF and SUPABASE_DB_PASSWORD must both be set'
