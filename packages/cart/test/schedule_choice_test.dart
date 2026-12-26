@@ -89,8 +89,10 @@ void main() {
   ) async {
     await pumpRow(tester, source: _Slots(slots), chosen: slots[1]);
 
-    // 7:30 PM, not a concatenated 19:30
-    expect(find.text('7:30 PM'), findsOneWidget);
+    // 7:30 PM, not a concatenated 19:30. The separator intl emits before PM is
+    // a narrow no-break space (U+202F), not a plain space, so the literal here
+    // carries it too - a plain space finds nothing and looks like a missing row.
+    expect(find.text('7:30\u202fPM'), findsOneWidget);
     expect(find.text('19:30'), findsNothing);
     expect(find.text('As soon as possible'), findsNothing);
   });
@@ -116,7 +118,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(schedule.slot, slots[0]);
     expect(find.text('in 53 minutes'), findsOneWidget);
-    expect(find.text('by 7:00 PM'), findsOneWidget);
+    expect(find.text('by 7:00\u202fPM'), findsOneWidget);
 
     await tester.tap(find.widgetWithIcon(IconButton, Icons.add_rounded));
     await tester.pumpAndSettle();
