@@ -1,3 +1,10 @@
+-- NOTE (26 Dec 2026): this file is frozen exactly as marketak-test recorded it,
+-- and it carries a bug: the orders insert below lists scheduled_for in its
+-- columns and not in its values, so place_order raises for every caller. It is
+-- not fixed here because the ledger never re-applies a recorded file and a
+-- changed file blocks the whole apply (drift). 0347 carries the corrected
+-- function and repairs the project; a fresh project applies this file and then
+-- 0347 in the same run, so the broken version never serves.
 -- 0345: a real release time, and a floor under it.
 --
 -- Ali's decision, 26 Dec 2026: a home kitchen takes orders for later today, at
@@ -281,9 +288,7 @@ begin
     'placed',
     -- Q27: a flagged customer's order waits for a confirmation call
     v_user.is_flagged,
-    v_note,
-    -- the slot they chose, null for an order for now (0345)
-    v_slot)
+    v_note)
   returning id into v_order;
 
   foreach v_vendor in array v_vendors loop
