@@ -27,7 +27,8 @@ class _Addressless extends CatalogRepository {
   const _Addressless();
 
   @override
-  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) => HomeData(
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) async =>
+      HomeData(
         addressEn: '',
         addressAr: '',
         cartItemCount: 0,

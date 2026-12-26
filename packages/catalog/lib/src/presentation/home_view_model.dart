@@ -4,8 +4,8 @@ import 'package:core/core.dart';
 
 import '../domain/catalog_repository.dart';
 import '../domain/home_cache.dart';
-import '../domain/home_category.dart';
 import '../domain/home_data.dart';
+import '../domain/vendor_kind.dart';
 import '../domain/vendor.dart';
 
 /// Home screen state. The view renders this and forwards events; no
@@ -67,7 +67,7 @@ class HomeViewModel extends ChangeNotifier {
   LocationFix? get customerPoint => _customerPoint;
 
   HomeData? _all;
-  HomeCategory? _selectedCategory;
+  VendorKind? _selectedKind;
 
   /// Whether the home is showing the map instead of the vendor list. Both are
   /// the same vendors from the same read; this only says which one is on
@@ -108,25 +108,24 @@ class HomeViewModel extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  /// The home to render: every vendor, or only the chosen tile's vendors.
+  /// The home to render: every vendor, or only the chosen kind's vendors.
   /// Null while the first load is in flight.
-  HomeData? get data => _all?.filteredTo(_selectedCategory);
+  HomeData? get data => _all?.filteredTo(_selectedKind);
 
   List<Vendor> get searchVendors => _all?.vendors ?? const [];
 
-  /// The browse tiles, read from every vendor so choosing one never takes
-  /// the other off the screen; a tile with nothing open under it is not
-  /// drawn at all (Ali 84150019, points 2 and 4).
-  List<HomeCategory> get browseTiles =>
-      HomeCategory.tilesFor(_all?.vendors ?? const []);
+  /// The browse row: the kinds the read says have a vendor open right now,
+  /// in the backend's order. Read from the whole home, so choosing one never
+  /// takes the other cards off the screen.
+  List<VendorKind> get vendorKinds => _all?.vendorKinds ?? const [];
 
-  /// The tile narrowing the list right now; null shows every vendor.
-  HomeCategory? get selectedCategory => _selectedCategory;
+  /// The kind narrowing the list right now; null shows every vendor.
+  VendorKind? get selectedKind => _selectedKind;
 
-  /// A tile tap narrows the list to that tile's vendors; tapping the tile
+  /// A card tap narrows the list to that kind's vendors; tapping the card
   /// already in force clears the filter.
-  void selectCategory(HomeCategory category) {
-    _selectedCategory = _selectedCategory == category ? null : category;
+  void selectKind(VendorKind kind) {
+    _selectedKind = _selectedKind?.code == kind.code ? null : kind;
     _emit();
   }
 

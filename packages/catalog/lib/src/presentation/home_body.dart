@@ -15,12 +15,12 @@ import 'home_view_model.dart';
 import 'search_screen.dart';
 import 'vendor_map_body.dart';
 import 'vendor_screen.dart';
-import 'widgets/category_tiles.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_hero.dart';
 import 'widgets/home_search_bar.dart';
 import 'widgets/home_skeleton.dart';
 import 'widgets/promo_carousel.dart';
+import 'widgets/vendor_kind_cards.dart';
 import 'widgets/vendor_section.dart';
 
 /// The Home tab: header, search bar, hero, promos and vendor sections.
@@ -237,10 +237,10 @@ class HomeBody extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: AppSpacing.md),
-                    CategoryTiles(
-                      tiles: vm.browseTiles,
-                      selected: vm.selectedCategory,
-                      onTap: vm.selectCategory,
+                    VendorKindCards(
+                      kinds: vm.vendorKinds,
+                      selected: vm.selectedKind,
+                      onTap: vm.selectKind,
                     ),
                   ],
                 ),

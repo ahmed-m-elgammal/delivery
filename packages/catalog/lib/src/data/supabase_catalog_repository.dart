@@ -21,6 +21,7 @@ class SupabaseCatalogRepository extends CatalogRepository {
   Future<HomeData> fetchHome() async {
     final types = await _gateway.vendorTypes();
     final cards = await _gateway.vendorCards();
+    final vendors = _vendors(cards, types);
     return HomeData(
       addressEn: '',
       addressAr: '',
@@ -28,7 +29,10 @@ class SupabaseCatalogRepository extends CatalogRepository {
       activeOrder: null,
       lastOrder: null,
       promos: const [],
-      vendors: _vendors(cards, types),
+      vendors: vendors,
+      // the browse row is the same read's answer: which kinds have a shop
+      // open right now, in the backend's own order
+      vendorKinds: CatalogMapper.vendorKinds(types, vendors),
     );
   }
 

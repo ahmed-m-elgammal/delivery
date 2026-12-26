@@ -21,5 +21,21 @@
   "@checkoutNoAddress": {
     "description": "Checkout address line on a configured build when the customer has no saved address."
   },
-  "legalRetry": "حاول مرة أخرى"
+  "legalRetry": "حاول مرة أخرى",
+  "splashHeadlineLead": "",
+  "@splashHeadlineLead": {
+    "description": "Splash: the run of the headline before the accent word. Empty in Arabic, whose first line is the accent word alone."
+  },
+  "splashHeadlineAccent": "ماركتك",
+  "@splashHeadlineAccent": {
+    "description": "Splash: the one word of the headline set in brand crimson, closing the first line."
+  },
+  "splashHeadlineTail": "عند بابك",
+  "@splashHeadlineTail": {
+    "description": "Splash: the second line of the headline, in the body text colour."
+  },
+  "splashSubtitle": "أكل، بقالة وأكثر، في دقائق",
+  "@splashSubtitle": {
+    "description": "Splash: the one supporting line under the headline, naming what the app delivers and how fast."
+  }
 }

@@ -184,6 +184,9 @@ void main() {
     expect(home.vendors.single.categoriesAr, ['مشويات', 'مشروبات']);
     expect(home.promos, isEmpty);
     expect(home.hero, HomeHeroKind.none);
+    // the seam the widget draws from: the real repository turns the
+    // vendor_types row into the row's kinds, so home never invents one
+    expect(home.vendorKinds.map((k) => k.code), ['restaurant']);
   });
 
   test('an empty catalog is an empty home, not an error', () async {

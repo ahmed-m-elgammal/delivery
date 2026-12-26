@@ -59,7 +59,10 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - assets/lottie/
+    # The splash rider: one picture, no words in it, drawn on the cream
+    # ground at 1080x2340 (docs/design/splash.md). Both languages read the
+    # same art; the copy over it is live text.
+    - assets/splash/
     # Shorebird reads its app id from this file at runtime, so it ships with
     # the app (docs/ota-updates.md).
     - shorebird.yaml
@@ -67,6 +70,12 @@ flutter:
   # own font family ("Noto Sans Regular"), so the family has to exist in the
   # app or the map draws no names at all. Noto Sans is OFL (assets/fonts).
   fonts:
+    # The wordmark face (docs/design/brand-v1.md), bundled for the splash copy
+    # only; the rest of the app keeps the platform UI font.
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
     - family: Noto Sans Regular
       fonts:
         - asset: assets/fonts/NotoSans-Regular.ttf
