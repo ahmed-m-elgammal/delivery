@@ -15,9 +15,19 @@ class HomeViewModel extends ChangeNotifier {
     this.addressLoader,
     this.addressPicker,
     this.addressPointLoader,
+    this.coverage = MapCoverage.northSinai,
   });
 
   final CatalogRepository _repository;
+
+  /// The ground the app serves, the same box the map refuses to pin outside.
+  ///
+  /// A saved address outside it is a real address and the header says so, but
+  /// no distance is measured from it: the fee and the ETA beside the number are
+  /// not distance-based, and a card reading "25-35 min · 15 EGP · 320 km" is a
+  /// number nobody can act on. The map already refuses to draw there, so the
+  /// list refuses to measure there, from one box rather than two.
+  final MapCoverage coverage;
 
   /// The customer's saved address line, read by the composition root (the
   /// catalog package has no address source of its own). Null when the build
@@ -126,17 +136,10 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> load() async {
     // the point travels with the address: both are the same row, and the map
     // cannot measure anything without it
-    final point = addressPointLoader;
-    if (point != null) {
-      try {
-        _customerPoint = await point();
-      } on Object {
-        _customerPoint = null;
-      }
-    }
+    await _readPoint();
     if (_all != null) return;
     try {
-      _all = await _repository.fetchHome();
+      _all = await _readHome();
       _failed = false;
       await _loadAddress();
     } catch (error) {
@@ -146,13 +149,51 @@ class HomeViewModel extends ChangeNotifier {
     _emit();
   }
 
+  /// Ask the address book where the customer is now.
+  ///
+  /// The point is the row the address line comes from, so it moves when the
+  /// address does: reading it once at first load left every card measuring from
+  /// the place the customer had chosen at sign-up, while the header said the
+  /// new one. A loader that fails or is missing means no point, which means no
+  /// distance rather than a distance from somewhere nobody chose.
+  Future<void> _readPoint() async {
+    final point = addressPointLoader;
+    if (point == null) {
+      _customerPoint = null;
+      return;
+    }
+    try {
+      _customerPoint = await point();
+    } on Object {
+      _customerPoint = null;
+    }
+  }
+
+  /// The home read, measured from the customer's own point when the address
+  /// book gave one: every card then carries the same distance the map shows,
+  /// from the same column. No point, no distance, and the card says nothing
+  /// rather than measuring from a place nobody chose.
+  Future<HomeData> _readHome() {
+    final point = _customerPoint;
+    final served =
+        point != null &&
+        coverage.covers(lat: point.latitude, lon: point.longitude);
+    return _repository.fetchHome(
+      nearLat: served ? point.latitude : null,
+      nearLon: served ? point.longitude : null,
+    );
+  }
+
   /// Pull to refresh: re-read the home data in place, keeping what the
   /// customer already sees (no skeleton, no error screen). Returns false
   /// when the read failed, so the view can say so once; a failure on a
   /// screen that already has data leaves that data on screen.
   Future<bool> refresh() async {
     try {
-      _all = await _repository.fetchHome();
+      // the customer may have moved since the last read, so the point is asked
+      // for again before anything is measured from it
+      await _readPoint();
+      _all = await _readHome();
       _failed = false;
       _offline = false;
       await _loadAddress();
@@ -186,7 +227,14 @@ class HomeViewModel extends ChangeNotifier {
     try {
       final line = await pick();
       if (line == null) return;
+      // the header answers at once: a pick the customer just made should not
+      // wait on a read
       _addressLine = line;
+      _emit();
+      // the picker moves the app's default address, so the point moves with it
+      // and every card has to be measured from the new one
+      await _readPoint();
+      _all = await _readHome();
       _emit();
     } on Object {
       // the picker failing is not the home failing: keep what it shows

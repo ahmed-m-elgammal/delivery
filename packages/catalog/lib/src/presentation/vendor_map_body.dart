@@ -9,6 +9,7 @@ import '../../l10n/catalog_localizations.dart';
 import 'vendor_map_card.dart';
 import 'vendor_map_label_planner.dart';
 import 'vendor_map_pin.dart';
+import 'widgets/vendor_map_pieces.dart';
 import 'vendor_map_view_model.dart';
 
 /// Where the customer's shops are, and what Google Maps cannot tell them.
@@ -82,10 +83,7 @@ class _VendorMapBodyState extends State<VendorMapBody> {
   /// plan.
   Map<String, PinLabelSlot> _slots = const {};
   final _labelWidths = <String, double>{};
-  late final VendorMapViewModel _viewModel = VendorMapViewModel(
-    repository: widget.repository,
-    customerPoint: widget.customerPoint,
-  );
+  late VendorMapViewModel _viewModel = _newViewModel();
   late final MapLoad _load = MapLoad(
     open: widget.openArchive ?? MapArchive.open,
     readStyle: widget.readStyle ?? MapTheme.loadStyle,
@@ -105,6 +103,28 @@ class _VendorMapBodyState extends State<VendorMapBody> {
     super.didChangeDependencies();
     if (widget.tilesUrl.isEmpty) return;
     _load.readStyle(Localizations.localeOf(context).languageCode);
+  }
+
+  VendorMapViewModel _newViewModel() => VendorMapViewModel(
+    repository: widget.repository,
+    customerPoint: widget.customerPoint,
+  );
+
+  @override
+  void didUpdateWidget(VendorMapBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // the customer moved: the map measures from the same point the cards do, so
+    // the pins have to be read again from the new one rather than keeping the
+    // distances they were drawn with
+    if (oldWidget.customerPoint?.latitude == widget.customerPoint?.latitude &&
+        oldWidget.customerPoint?.longitude == widget.customerPoint?.longitude) {
+      return;
+    }
+    _viewModel.removeListener(_onChanged);
+    _viewModel.dispose();
+    _viewModel = _newViewModel();
+    _viewModel.addListener(_onChanged);
+    _viewModel.load();
   }
 
   @override
@@ -204,7 +224,7 @@ class _VendorMapBodyState extends State<VendorMapBody> {
                 top: AppSpacing.md,
                 start: AppSpacing.md,
                 end: AppSpacing.md,
-                child: _UnplacedNote(count: _viewModel.unplaced, l10n: l10n),
+                child: UnplacedNote(count: _viewModel.unplaced, l10n: l10n),
               ),
             if (_viewModel.selected != null) ...[
               PositionedDirectional(
@@ -254,13 +274,9 @@ class _VendorMapBodyState extends State<VendorMapBody> {
   /// The widget for one pin, told whether its name may draw.
   Widget _pin(MapPin pin, bool labelled) {
     final vendor = _viewModel.pinned.firstWhere((v) => v.id == pin.id);
-    return VendorMapPin(
-      label: vendor.name(Localizations.localeOf(context).languageCode),
-      closed: vendor.isClosed,
+    return VendorMapMarker(
+      vendor: vendor,
       selected: _viewModel.selected?.id == vendor.id,
-      // the plan decides where the name goes, and a pin outside the plan is a
-      // bare dot - the chosen pin is in the plan too, first, rather than
-      // drawing its name over everything else
       slot: labelled ? _slots[pin.id] : null,
       labelWidth: _labelWidths[pin.id] ?? _pinWidth,
     );
@@ -316,29 +332,5 @@ class _VendorMapBodyState extends State<VendorMapBody> {
       textScaler: MediaQuery.textScalerOf(context),
     )..layout(maxWidth: _pinWidth - 8);
     return painter.width + 8;
-  }
-}
-
-class _UnplacedNote extends StatelessWidget {
-  const _UnplacedNote({required this.count, required this.l10n});
-
-  final int count;
-  final CatalogLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Text(
-          l10n.vendorMapUnplaced(count),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ),
-    );
   }
 }

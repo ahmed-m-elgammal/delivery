@@ -47,6 +47,21 @@ abstract final class AppNumberFormat {
     });
   }
 
+  /// A distance in metres as the cards print it: one decimal of a kilometre
+  /// ("1.2"), which is the precision the vendor map already shows. The unit
+  /// word is the caller's localized one and is never part of this string.
+  static String kilometres(double meters, String locale) =>
+      digitsOf((meters / 1000).toStringAsFixed(1), locale);
+
+  /// A distance under a kilometre, in whole metres ("800"). The unit word is
+  /// the caller's localized one and is never part of this string.
+  ///
+  /// The kilometre formatter below prints "0.0" for anything under fifty
+  /// metres, and a card that says "0.0 km" reads as a value that failed to
+  /// load rather than as a shop across the street.
+  static String metres(double meters, String locale) =>
+      digitsOf(meters.round().toString(), locale);
+
   static String _digits(String text, String locale) => digitsOf(text, locale);
 }
 

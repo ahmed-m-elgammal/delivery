@@ -36,7 +36,7 @@ class _Menu extends CatalogRepository {
   const _Menu();
 
   @override
-  Future<HomeData> fetchHome() async => throw UnimplementedError();
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) async => throw UnimplementedError();
 
   @override
   Future<VendorPageData> fetchVendor(String vendorId) async => VendorPageData(

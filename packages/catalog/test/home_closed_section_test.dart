@@ -116,7 +116,7 @@ class _StubCatalog extends CatalogRepository {
   final List<Vendor> vendors;
 
   @override
-  Future<HomeData> fetchHome() async => HomeData(
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) async => HomeData(
     addressEn: '',
     addressAr: '',
     cartItemCount: 0,
