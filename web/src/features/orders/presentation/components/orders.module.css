@@ -180,6 +180,17 @@
   font-size: var(--text-caption);
 }
 
+/* When a scheduled order is for (0352): the one line the kitchen plans around,
+   so it reads in the brand colour and sits above the card's meta line. */
+.scheduledFor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-primary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
 .customerLine {
   color: var(--color-text-primary);
   font-size: var(--text-caption);

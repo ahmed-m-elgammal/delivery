@@ -22,6 +22,8 @@ export interface RawCard {
   total_piasters: number | string;
   placed_at: string;
   accept_deadline_at: string | null;
+  /** orders.scheduled_for (0352): the slot the customer chose, null for now. */
+  scheduled_for?: string | null;
   accepted_at: string | null;
   prep_minutes: number | null;
   needs_preparation?: boolean | null;
@@ -139,6 +141,7 @@ export function parseCard(raw: RawCard): VendorOrder {
     note: text(raw.note) || null,
     placedAt: raw.placed_at,
     acceptDeadlineAt: raw.accept_deadline_at,
+    scheduledFor: raw.scheduled_for ?? null,
     acceptedAt: raw.accepted_at,
     prepMinutes: raw.prep_minutes,
     needsPreparation: raw.needs_preparation !== false,

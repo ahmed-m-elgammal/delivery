@@ -150,6 +150,18 @@ export function OrderCard({
         </p>
       ) : null}
 
+      {order.scheduledFor ? (
+        // a scheduled order says when it is for, above everything else on the
+        // card: "confirm by 18:02" with no "for 19:00" anywhere is the line the
+        // kitchen cannot work from (0352)
+        <span className={styles.scheduledFor}>
+          <IconClock size="sm" />{' '}
+          {t('order.scheduledFor', {
+            time: formatClock(order.scheduledFor, locale),
+          })}
+        </span>
+      ) : null}
+
       <span className={styles.cardMeta}>
         {isPickup ? t('order.pickupAtBranch') : t('order.cashOnDelivery')} ·{' '}
         {/* the delivery address is free text and often Latin, so it is its own

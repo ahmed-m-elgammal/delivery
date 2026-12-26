@@ -71,6 +71,8 @@ export interface VendorOrder {
   placedAt: string;
   /** ISO deadline for accepting. Null once the order is accepted or rejected. */
   acceptDeadlineAt: string | null;
+  /** The slot a scheduled order is for (0352); null for an order for now. */
+  scheduledFor: string | null;
   acceptedAt: string | null;
   prepMinutes: number | null;
   /**
