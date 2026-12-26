@@ -11,6 +11,7 @@ import 'order_labels.dart';
 import 'order_tracking_view_model.dart';
 import 'widgets/cancel_row.dart';
 import 'widgets/part_tabs.dart';
+import 'widgets/order_money_card.dart';
 import 'widgets/part_timeline.dart';
 import 'widgets/tracking_part_card.dart';
 import 'widgets/tracking_skeleton.dart';
@@ -310,15 +311,14 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           const SizedBox(height: AppSpacing.md),
           PartTimeline(part: selected),
           const SizedBox(height: AppSpacing.md),
-          AppCard(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(l10n.itemsAndTotal, style: textTheme.titleSmall),
-                ),
-                Text(total, style: textTheme.titleSmall),
-              ],
-            ),
+          // What the order costs and how it gets paid (cash at the door): the
+          // breakdown the server priced, the cash to have ready and the change
+          // back. Every number on it is the server's.
+          OrderMoneyCard(
+            detail: detail,
+            options: _viewModel.cashOptions,
+            selected: _viewModel.selectedCash,
+            onSelect: _viewModel.selectCash,
           ),
           const SizedBox(height: AppSpacing.sm),
           // A finished order (delivered, cancelled, rejected) has nothing

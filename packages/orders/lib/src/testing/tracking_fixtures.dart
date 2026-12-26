@@ -65,7 +65,13 @@ OrderTrackingDetail wireframeTracking() {
     displayId: '1042',
     vendorCount: 2,
     itemCount: 3,
-    totalPiasters: 24125,
+    // the door's money: the two bags' items (160 + 81.25), the delivery fee
+    // and the order's own discount, which is the total the screen shows
+    totalPiasters: 26250,
+    itemsTotalPiasters: 24125,
+    deliveryFeePiasters: 2625,
+    discountPiasters: 500,
+    paymentMethod: 'cash',
     etaEn: 'About 25 min',
     etaAr: 'حوالي 25 دقيقة',
     cancelWindowMin: 5,
@@ -125,6 +131,10 @@ OrderTrackingDetail deliveredTracking() {
     vendorCount: wireframe.vendorCount,
     itemCount: wireframe.itemCount,
     totalPiasters: wireframe.totalPiasters,
+    itemsTotalPiasters: wireframe.itemsTotalPiasters,
+    deliveryFeePiasters: wireframe.deliveryFeePiasters,
+    discountPiasters: wireframe.discountPiasters,
+    paymentMethod: wireframe.paymentMethod,
     cancelWindowMin: wireframe.cancelWindowMin,
     parts: [
       for (final part in wireframe.parts)
@@ -150,6 +160,10 @@ OrderTrackingDetail placedTracking(
   vendorCount: order.vendorCount,
   itemCount: order.itemCount,
   totalPiasters: order.totalPiasters,
+  // a placed order's own lines: the items are the total here, because a
+  // PlacedOrder carries no fee of its own
+  itemsTotalPiasters: order.totalPiasters,
+  paymentMethod: 'cash',
   etaEn: 'About 25 min',
   etaAr: 'حوالي 25 دقيقة',
   cancelWindowMin: 5,
@@ -176,6 +190,10 @@ OrderTrackingDetail cancelledTracking(
   vendorCount: detail.vendorCount,
   itemCount: detail.itemCount,
   totalPiasters: detail.totalPiasters,
+  itemsTotalPiasters: detail.itemsTotalPiasters,
+  deliveryFeePiasters: detail.deliveryFeePiasters,
+  discountPiasters: detail.discountPiasters,
+  paymentMethod: detail.paymentMethod,
   etaEn: detail.etaEn,
   etaAr: detail.etaAr,
   cancelWindowMin: detail.cancelWindowMin,

@@ -152,6 +152,7 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   @override
   String get orderNoteLabel => 'Your note';
 
+  @override
   String trackingTitle(String orderId) {
     return 'Order #$orderId';
   }
@@ -318,4 +319,36 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String partRefusedCharged(String amount) {
     return 'You were charged $amount for this part.';
   }
+
+  @override
+  String get cashAtTheDoorTitle => 'Cash at the door';
+
+  @override
+  String get cashItemsLabel => 'Items';
+
+  @override
+  String get cashDeliveryLabel => 'Delivery';
+
+  @override
+  String get cashDiscountLabel => 'Discount';
+
+  @override
+  String get cashPayingWith => 'Paying with';
+
+  @override
+  String get cashExact => 'Exact';
+
+  @override
+  String cashHaveExact(String amount) {
+    return 'Have $amount ready, exact.';
+  }
+
+  @override
+  String cashHaveReady(String cash, String change) {
+    return 'Have $cash ready. You get $change back.';
+  }
+
+  @override
+  String get cashCheckBag =>
+      'Check the bag before you pay. Missing or wrong? Refuse that item and don\'t pay for it.';
 }

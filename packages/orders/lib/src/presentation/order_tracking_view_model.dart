@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:core/core.dart';
 
+import '../domain/cash_at_the_door.dart';
 import '../domain/order_live_updates.dart';
 import '../domain/order_tracking.dart';
 import '../domain/orders_repository.dart';
@@ -40,6 +41,7 @@ class OrderTrackingViewModel extends ChangeNotifier {
   bool _cancelFailed = false;
   bool _disposed = false;
   int _selectedPart = 0;
+  int _selectedCash = 0;
   Timer? _windowTimer;
 
   @override
@@ -90,6 +92,32 @@ class OrderTrackingViewModel extends ChangeNotifier {
 
   /// First load. Called once by the view; after it, status updates arrive
   /// from the live subscription on the customer's own order.
+  /// How this order can be paid in cash at the door, from the server's total.
+  ///
+  /// The screen draws the breakdown and the change; which amounts are worth
+  /// offering is a money rule, so it lives here and in the domain, not in the
+  /// widget.
+  List<CashPaymentOption> get cashOptions {
+    final detail = _detail;
+    if (detail == null) return const [];
+    return CashAtTheDoor.optionsFor(detail.totalPiasters);
+  }
+
+  /// The cash option the customer picked, or the first one. Null when the
+  /// order has no total to pay.
+  CashPaymentOption? get selectedCash {
+    final options = cashOptions;
+    if (options.isEmpty) return null;
+    return options[_selectedCash.clamp(0, options.length - 1)];
+  }
+
+  /// Picks a cash option; the change line follows it.
+  void selectCash(int index) {
+    if (index == _selectedCash) return;
+    _selectedCash = index;
+    _emit();
+  }
+
   Future<void> load() async {
     if (_loaded) return;
     await _refetch();

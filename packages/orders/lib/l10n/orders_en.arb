@@ -456,5 +456,54 @@
         "type": "String"
       }
     }
+  },
+  "cashAtTheDoorTitle": "Cash at the door",
+  "@cashAtTheDoorTitle": {
+    "description": "The tracking card that says what cash to have ready for the rider."
+  },
+  "cashItemsLabel": "Items",
+  "@cashItemsLabel": {
+    "description": "The order's items total on the cash card."
+  },
+  "cashDeliveryLabel": "Delivery",
+  "@cashDeliveryLabel": {
+    "description": "The delivery fee on the cash card."
+  },
+  "cashDiscountLabel": "Discount",
+  "@cashDiscountLabel": {
+    "description": "The order's own discount on the cash card."
+  },
+  "cashPayingWith": "Paying with",
+  "@cashPayingWith": {
+    "description": "Label over the row of cash amounts the customer might hand over."
+  },
+  "cashExact": "Exact",
+  "@cashExact": {
+    "description": "The chip for paying the exact total, so no change comes back."
+  },
+  "cashHaveExact": "Have {amount} ready, exact.",
+  "@cashHaveExact": {
+    "description": "The cash line when the customer pays the exact total.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashHaveReady": "Have {cash} ready. You get {change} back.",
+  "@cashHaveReady": {
+    "description": "The cash line: the amount to have ready and the change back.",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "cashCheckBag": "Check the bag before you pay. Missing or wrong? Refuse that item and don't pay for it.",
+  "@cashCheckBag": {
+    "description": "The line that tells the customer to check the bag before paying the rider."
   }
 }

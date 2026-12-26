@@ -178,5 +178,54 @@
         "type": "String"
       }
     }
+  },
+  "cashAtTheDoorTitle": "الكاش عند الباب",
+  "@cashAtTheDoorTitle": {
+    "description": "Arabic: the tracking card that says what cash to have ready."
+  },
+  "cashItemsLabel": "المنتجات",
+  "@cashItemsLabel": {
+    "description": "Arabic: the order's items total on the cash card."
+  },
+  "cashDeliveryLabel": "التوصيل",
+  "@cashDeliveryLabel": {
+    "description": "Arabic: the delivery fee on the cash card."
+  },
+  "cashDiscountLabel": "الخصم",
+  "@cashDiscountLabel": {
+    "description": "Arabic: the order's own discount on the cash card."
+  },
+  "cashPayingWith": "هتدفع بـ",
+  "@cashPayingWith": {
+    "description": "Arabic: label over the row of cash amounts."
+  },
+  "cashExact": "مظبوط",
+  "@cashExact": {
+    "description": "Arabic: the chip for paying the exact total."
+  },
+  "cashHaveExact": "خلي {amount} مظبوطة.",
+  "@cashHaveExact": {
+    "description": "Arabic: the cash line when the customer pays the exact total.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashHaveReady": "خلي {cash} جاهزة. هيرجعلك {change}.",
+  "@cashHaveReady": {
+    "description": "Arabic: the amount to have ready and the change back.",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "cashCheckBag": "اتأكد من الشنطة قبل ما تدفع. حاجة ناقصة أو غلط؟ ارفضها ومتدفعش عنها.",
+  "@cashCheckBag": {
+    "description": "Arabic: check the bag before paying the rider."
   }
 }
