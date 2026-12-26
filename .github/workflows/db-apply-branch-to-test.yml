@@ -29,7 +29,6 @@ on:
 
 permissions:
   contents: read
-  actions: write
 
 concurrency:
   group: marketak-test
@@ -66,7 +65,14 @@ jobs:
             echo 'refusing: SUPABASE_PROJECT_REF and SUPABASE_DB_PASSWORD must both be set'
             exit 1
           fi
-          if [ -n "${SUPABASE_PROD_PROJECT_REF}" ] && [ "${SUPABASE_PROJECT_REF}" = "${SUPABASE_PROD_PROJECT_REF}" ]; then
+          # fail closed: an empty production ref used to skip this check, so a
+          # project whose secret was never set could not be told apart from the
+          # production one and the job went ahead
+          if [ -z "${SUPABASE_PROD_PROJECT_REF}" ]; then
+            echo 'refusing: SUPABASE_PROD_PROJECT_REF is not set, so this job cannot prove it is not production'
+            exit 1
+          fi
+          if [ "${SUPABASE_PROJECT_REF}" = "${SUPABASE_PROD_PROJECT_REF}" ]; then
             echo 'refusing: SUPABASE_PROJECT_REF equals the production project ref'
             exit 1
           fi
@@ -98,6 +104,32 @@ jobs:
           git log --oneline -1
           git rev-parse HEAD
 
+      # The allowlist names a branch, and a branch can be force-pushed after it
+      # was reviewed. These two assertions turn the comment above into an
+      # invariant: this branch may bring exactly one migration and no code. A
+      # branch that later grows a second migration, or edits tools/ or the
+      # workflows, stops here instead of running it with an account-level token.
+      - name: the branch brings one migration and no code
+        run: |
+          set -euo pipefail
+          migrations="$(git diff --name-only origin/main...HEAD -- supabase/migrations)"
+          echo "migrations this branch adds or changes:"
+          printf '%s\n' "${migrations}"
+          if [ "${migrations}" != "supabase/migrations/0341_a_pharmacy_is_a_kind.sql" ]; then
+            echo 'refusing: this branch must bring exactly supabase/migrations/0341_a_pharmacy_is_a_kind.sql'
+            exit 1
+          fi
+          # the job exports an account-level token and then runs the branch's own
+          # scripts, so the ref guard protects the commands and not the code they
+          # execute. Write access to the branch already implies write access to
+          # main, so this is not an escalation - it is closing a second channel.
+          code="$(git diff --name-only origin/main...HEAD -- tools .github)"
+          if [ -n "${code}" ]; then
+            echo 'refusing: this branch changes tools/ or .github/, which this job would then execute:'
+            printf '%s\n' "${code}"
+            exit 1
+          fi
+
       - name: install psql
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
 
@@ -121,13 +153,26 @@ jobs:
             exit 1
           fi
 
-      - name: keep the dump
+      # One day, not ninety. This is a full dump of the test project: orders,
+      # profiles, phone numbers, on a public repository. It exists to be
+      # restored from in the hour after a bad apply, and that hour is all it
+      # needs. The table of contents is kept longer because it is the part
+      # someone reads to see what was there.
+      - name: keep the dump for the rest of the day
         uses: actions/upload-artifact@v4
         with:
           name: test-project-before-${{ inputs.branch }}
           path: /tmp/test-before.dump
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 1
+
+      - name: keep the dump's table of contents for the record
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-project-before-${{ inputs.branch }}-toc
+          path: /tmp/test-before.toc
+          if-no-files-found: error
+          retention-days: 30
 
       - name: apply the branch's migrations to the test project
         run: tools/apply_migrations_supabase.sh
@@ -161,8 +206,3 @@ jobs:
           path: /tmp/wallet-functions.txt
           if-no-files-found: error
           retention-days: 90
-
-      - name: dispatch the wallet flow on the same branch
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run wallet-e2e.yml --ref "${BRANCH}" --repo "${GITHUB_REPOSITORY}"
