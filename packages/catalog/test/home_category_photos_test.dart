@@ -32,7 +32,7 @@ class _FeaturedCatalogue extends FakeCatalogRepository {
   const _FeaturedCatalogue();
 
   @override
-  Future<HomeData> fetchHome() async {
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) async {
     final home = await super.fetchHome();
     return HomeData(
       addressEn: home.addressEn,

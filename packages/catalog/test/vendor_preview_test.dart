@@ -173,5 +173,5 @@ class _EmptySectionRepository extends CatalogRepository {
   }
 
   @override
-  Future<HomeData> fetchHome() => throw UnimplementedError();
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) => throw UnimplementedError();
 }

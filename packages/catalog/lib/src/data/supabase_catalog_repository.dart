@@ -18,9 +18,12 @@ class SupabaseCatalogRepository extends CatalogRepository {
   final CatalogGateway _gateway;
 
   @override
-  Future<HomeData> fetchHome() async {
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) async {
     final types = await _gateway.vendorTypes();
-    final cards = await _gateway.vendorCards();
+    final cards = await _gateway.vendorCards(
+      nearLat: nearLat,
+      nearLon: nearLon,
+    );
     return HomeData(
       addressEn: '',
       addressAr: '',

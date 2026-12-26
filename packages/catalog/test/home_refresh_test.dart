@@ -14,7 +14,7 @@ class _CountingCatalog extends CatalogRepository {
   bool fail = false;
 
   @override
-  Future<HomeData> fetchHome() {
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) {
     homes++;
     if (fail) throw StateError('read failed');
     return _inner.fetchHome();

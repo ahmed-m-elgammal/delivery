@@ -13,7 +13,7 @@ class _Repo extends CatalogRepository {
   double? askedLon;
 
   @override
-  Future<HomeData> fetchHome() async => throw UnimplementedError();
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) async => throw UnimplementedError();
 
   @override
   Future<VendorPageData> fetchVendor(String vendorId) async =>

@@ -236,6 +236,17 @@ abstract class CatalogLocalizations {
   /// **'{etaRange} min · {fee} {currency}'**
   String vendorCardMeta(Object etaRange, Object fee, Object currency);
 
+  /// Vendor card: the one meta line, with how far the shop is from the customer when the app knows their point
+  ///
+  /// In en, this message translates to:
+  /// **'{etaRange} min · {fee} {currency} · {distance} km'**
+  String vendorCardMetaDistance(
+    Object etaRange,
+    Object fee,
+    Object currency,
+    Object distance,
+  );
+
   /// Vendor card: shown only for a vendor that delivers itself
   ///
   /// In en, this message translates to:

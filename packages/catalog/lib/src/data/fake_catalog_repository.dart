@@ -131,7 +131,8 @@ class FakeCatalogRepository extends CatalogRepository {
   ];
 
   @override
-  Future<HomeData> fetchHome() => Future.delayed(
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) =>
+      Future.delayed(
     AppDuration.medium,
     () => HomeData(
       addressEn: 'El Salam St, Al Arish',

@@ -137,7 +137,7 @@ class HomeViewModel extends ChangeNotifier {
     }
     if (_all != null) return;
     try {
-      _all = await _repository.fetchHome();
+      _all = await _readHome();
       _failed = false;
       await _loadAddress();
     } catch (error) {
@@ -147,13 +147,22 @@ class HomeViewModel extends ChangeNotifier {
     _emit();
   }
 
+  /// The home read, measured from the customer's own point when the address
+  /// book gave one: every card then carries the same distance the map shows,
+  /// from the same column. No point, no distance, and the card says nothing
+  /// rather than measuring from a place nobody chose.
+  Future<HomeData> _readHome() => _repository.fetchHome(
+    nearLat: _customerPoint?.latitude,
+    nearLon: _customerPoint?.longitude,
+  );
+
   /// Pull to refresh: re-read the home data in place, keeping what the
   /// customer already sees (no skeleton, no error screen). Returns false
   /// when the read failed, so the view can say so once; a failure on a
   /// screen that already has data leaves that data on screen.
   Future<bool> refresh() async {
     try {
-      _all = await _repository.fetchHome();
+      _all = await _readHome();
       _failed = false;
       _offline = false;
       await _loadAddress();
