@@ -41,7 +41,11 @@ class _MemoryHomeCache implements HomeCache {
 /// customer who signed in and never ordered was never asked, no token was ever
 /// registered, and the backend had nothing to send to (docs/decisions-log.md:230,
 /// corrected 17 Dec 2026).
-CustomerHomeWiring _wiring({PushService? push, HomeCache? homeCache}) =>
+CustomerHomeWiring _wiring({
+  PushService? push,
+  HomeCache? homeCache,
+  Widget Function()? login,
+}) =>
     CustomerHomeWiring(
       catalog: const FakeCatalogRepository(),
       dishSearch: const FakeDishSearchRepository(),
@@ -50,7 +54,7 @@ CustomerHomeWiring _wiring({PushService? push, HomeCache? homeCache}) =>
       itemPricing: null,
       settings: InMemorySettingsRepository(),
       addresses: InMemoryAddressRepository(),
-      login: () => const SizedBox(),
+      login: login ?? () => const SizedBox(),
       tracking: () => const SizedBox(),
       promo: const FakePromoRepository(),
       reorderLimits: ReorderLimits.oneVendor,
@@ -170,9 +174,15 @@ void main() {
   testWidgets('sign out clears the offline home cache before login', (
     tester,
   ) async {
+    // FakeCatalogRepository resolves after AppDuration.medium. Await it outside
+    // the widget test's fake clock, so the seed is ready before pumping the
+    // home.
+    final data = await tester.runAsync(
+      () => const FakeCatalogRepository().fetchHome(),
+    );
     final cache = _MemoryHomeCache()
       ..value = CachedHome(
-        data: await const FakeCatalogRepository().fetchHome(),
+        data: data!,
         at: DateTime(2026, 12, 26, 14),
         addressLine: 'El Salam St, Al Arish',
       );
@@ -199,7 +209,10 @@ void main() {
     await _pumpHome(
       tester,
       isGuest: false,
-      wiring: _wiring(homeCache: cache),
+      wiring: _wiring(
+        homeCache: cache,
+        login: () => const SizedBox(key: ValueKey('signed-out-login-route')),
+      ),
     );
     await tester.tap(find.text('Profile').last);
     await tester.pumpAndSettle();
@@ -208,7 +221,10 @@ void main() {
     await tester.tap(find.text('Sign out').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Explore as guest'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('signed-out-login-route')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a build with no push service hosts the home and asks nothing', (
