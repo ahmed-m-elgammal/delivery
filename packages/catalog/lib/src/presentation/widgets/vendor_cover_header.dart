@@ -6,6 +6,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../../l10n/catalog_localizations.dart';
 import '../../domain/cart_repository.dart';
 import '../../domain/vendor_branding.dart';
+import '../vendor_kind_glyph.dart';
 
 /// Full-bleed cover with circular white overlay buttons: back on the
 /// start side, the cart with its badge on the end side.
@@ -19,6 +20,7 @@ class VendorCoverHeader extends StatelessWidget {
     this.scale = 1,
     this.onViewCart,
     this.coverKey,
+    this.typeCode,
     super.key,
   });
 
@@ -34,12 +36,20 @@ class VendorCoverHeader extends StatelessWidget {
   /// with no photo service) draws the placeholder band this header always had.
   final String? coverKey;
 
+  /// vendors.type_code: which glyph the placeholder band draws when there is no
+  /// cover. Null on a caller that does not know it, and the band then draws the
+  /// storefront it drew before (0341).
+  final String? typeCode;
+
   @override
   Widget build(BuildContext context) {
     final cover = brandingPhotoUrl(coverKey);
-    const placeholder = AppPhotoPlaceholder(
+    // the band says the same thing the logo tile does: a pharmacy's page is
+    // not a storefront (0341)
+    final placeholder = AppPhotoPlaceholder(
       radius: 0,
       iconSize: AppIconSize.stateScreen,
+      icon: vendorKindGlyph(typeCode),
     );
     return SizedBox(
       height: AppSize.vendorCover,

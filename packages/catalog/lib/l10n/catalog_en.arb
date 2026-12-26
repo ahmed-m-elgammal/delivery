@@ -163,6 +163,10 @@
   "@kindPharmacy": {
     "description": "Home vendor-kind card for the pharmacy kind"
   },
+  "kindPharmacySubtitle": "Health products",
+  "@kindPharmacySubtitle": {
+    "description": "Home vendor-kind card one-line subtitle"
+  },
   "kindHomeFoodMade": "Home Food Made",
   "@kindHomeFoodMade": {
     "description": "Home vendor-kind card for the home food made kind"
@@ -183,6 +187,14 @@
   "vendorFleetMarketak": "Delivered by Marketak riders",
   "@vendorFleetMarketak": {
     "description": "Vendor page info card: Marketak fleet delivers."
+  },
+  "pharmacyNoticeTitle": "Health products only",
+  "@pharmacyNoticeTitle": {
+    "description": "Vendor page: the heading of the notice a pharmacy's page carries above its menu"
+  },
+  "pharmacyNoticeBody": "No medicines are sold here.",
+  "@pharmacyNoticeBody": {
+    "description": "Vendor page: the sentence under that heading - what the shop does not sell"
   },
   "menuAll": "All",
   "@menuAll": {

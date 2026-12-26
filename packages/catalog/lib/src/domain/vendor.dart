@@ -147,6 +147,15 @@ class Vendor {
   /// Type label in the active locale.
   String type(String languageCode) => languageCode == 'ar' ? typeAr : typeEn;
 
+  /// True for a pharmacy, the one kind whose page carries a line about what the
+  /// shop sells. The rule that line states - health products only, never a
+  /// medicine - is Ali's (26 Dec 2026). The line itself is a builder pick of
+  /// the same day, flagged for him and not yet his decision. The kind is data
+  /// (`vendor_types`); this is the one place the app asks whether a vendor is a
+  /// pharmacy, so the page and any later reader ask it here rather than
+  /// comparing a code again.
+  bool get isPharmacy => typeCode == 'pharmacy';
+
   /// Hours line in the active locale.
   String hoursLine(String languageCode) =>
       languageCode == 'ar' ? hoursLineAr : hoursLineEn;

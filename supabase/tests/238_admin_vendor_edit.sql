@@ -174,8 +174,11 @@ select t_assert(t_ms($q$select admin_edit_vendor(
 select t_assert(t_ms($q$select admin_edit_vendor(
     'fb238100-0000-4000-8000-00000000000a', '{"ar": "اسم", "en": "Name"}', 'store', 'by_helicopter')$q$)
   = 'vendor:bad_delivery_mode', 'a delivery mode that is not one of the two is refused');
+-- the type named here has to be one the table does not hold. It used to be
+-- 'pharmacy', which became a real kind in 0341 (26 Dec 2026), so the example is
+-- now a code nothing inserts.
 select t_assert(t_ms($q$select admin_edit_vendor(
-    'fb238100-0000-4000-8000-00000000000a', '{"ar": "اسم", "en": "Name"}', 'pharmacy', 'platform_riders')$q$)
+    'fb238100-0000-4000-8000-00000000000a', '{"ar": "اسم", "en": "Name"}', 'not_a_type', 'platform_riders')$q$)
   = 'vendor:bad_type', 'a type that is not in vendor_types is refused');
 select t_assert(t_ms($q$select admin_edit_vendor(
     'fb238999-0000-4000-8000-0000000000ff', '{"ar": "اسم", "en": "Name"}', 'store', 'platform_riders')$q$)
