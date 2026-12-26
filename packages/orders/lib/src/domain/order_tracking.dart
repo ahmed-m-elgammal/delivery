@@ -35,6 +35,12 @@ abstract final class OrderStepCodes {
   static const onTheWay = 'on_the_way';
 }
 
+/// The flows the config names (`flows.code`, 0005).
+abstract final class OrderFlows {
+  /// The customer collects from the branch instead of a rider coming.
+  static const pickup = 'pickup';
+}
+
 /// A step's kind (`status_steps.kind`).
 enum OrderStepKind { normal, cancel, reject }
 
@@ -120,9 +126,14 @@ class OrderPartTracking {
     required this.totalPiasters,
     required this.flow,
     required this.events,
+    this.flowCode = '',
     this.acceptedAt,
     this.refusal,
   });
+
+  /// The part's flow (`order_parts.flow_code`): `pickup` when the customer
+  /// collects, a delivery flow otherwise.
+  final String flowCode;
 
   /// Vendor names are backend content and arrive localized.
   final String vendorNameEn;
@@ -312,15 +323,39 @@ class OrderTrackingDetail {
   /// null, and [isCashOnDelivery] treats that as cash, which is what it was.
   final String? paymentMethod;
 
+  /// Cash is the only method v1 takes (AGENTS.md rule 6, and 0006 constrains
+  /// `payment_method` to 'cash'), so the card that asks for cash at the door is
+  /// drawn on the fact and not on the assumption. A read from before the column
+  /// was filled answers null, which is cash - it was the only thing it could be.
+  /// The day a second method lands, this is the one line that keeps the cash
+  /// card off it.
+  bool get isCashOnDelivery => paymentMethod == null || paymentMethod == 'cash';
+
   /// Whether the read carried a money breakdown to draw. A caller that built a
   /// detail by hand without one - a fixture, a preview - gets no breakdown rows
   /// rather than three rows of zero.
   bool get hasMoneyBreakdown =>
       itemsTotalPiasters > 0 || deliveryFeePiasters > 0 || discountPiasters > 0;
 
-  /// Cash at the door is the only method the app has, so the card that asks for
-  /// it is drawn on every order that still has money to collect.
-  bool get isCashOnDelivery => paymentMethod == null || paymentMethod == 'cash';
+  /// The customer collects this order from the branch: no rider is coming, so
+  /// nothing here is paid "at the door".
+  bool get isPickup =>
+      parts.isNotEmpty &&
+      parts.every((part) => part.flowCode == OrderFlows.pickup);
+
+  /// Whether one rider collects for the whole order - the only case where "have
+  /// this cash ready at the door" is a true sentence.
+  ///
+  /// Two conditions, and both are needed. One part, because the money at the
+  /// door is the part's own `cash_to_collect_piasters` (0101): one amount per
+  /// bag, and null for a bag whose part is still in flight while another is
+  /// delivered, so an order total said as cash-ready on a two-vendor order is a
+  /// number no rider will ask for. And not a pickup, because a pickup part is
+  /// one part with no rider at all - "at the door" would be a door nobody comes
+  /// to.
+  ///
+  /// Do not "fix" this by printing the total anyway.
+  bool get oneBagAtTheDoor => parts.length == 1 && !isPickup;
 
   /// When the order was placed: the earliest first event.
   DateTime? get placedAt {

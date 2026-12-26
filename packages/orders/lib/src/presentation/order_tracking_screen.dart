@@ -5,16 +5,9 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/orders_localizations.dart';
 import '../domain/order_live_updates.dart';
-import '../domain/order_tracking.dart';
 import '../domain/orders_repository.dart';
-import 'order_labels.dart';
+import 'order_tracking_body.dart';
 import 'order_tracking_view_model.dart';
-import 'widgets/cancel_row.dart';
-import 'widgets/part_tabs.dart';
-import 'widgets/order_money_card.dart';
-import 'widgets/part_timeline.dart';
-import 'widgets/tracking_part_card.dart';
-import 'widgets/tracking_skeleton.dart';
 
 /// Order tracking screen (wireframe 4-tracking, tasks 5.12): big
 /// status line, meta, estimate, one card per vendor part, vendor tabs
@@ -149,202 +142,15 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 ),
             ],
           ),
-          body: _body(context, l10n, detail, call: call, help: help),
+          body: OrderTrackingBody(
+            detail: detail,
+            viewModel: _viewModel,
+            call: call,
+            help: help,
+            onCancel: () => _confirmCancel(l10n),
+          ),
         );
       },
-    );
-  }
-
-  Widget _body(
-    BuildContext context,
-    OrdersLocalizations l10n,
-    OrderTrackingDetail? detail, {
-    VoidCallback? call,
-    VoidCallback? help,
-  }) {
-    if (_viewModel.failed) {
-      return AppErrorState(
-        message: _viewModel.offline ? l10n.offlineError : l10n.loadError,
-        art: _viewModel.offline ? AppStateArt.offline : AppStateArt.error,
-        retryLabel: l10n.retry,
-        onRetry: _viewModel.retry,
-      );
-    }
-    if (_viewModel.isEmpty || (detail != null && detail.parts.isEmpty)) {
-      return AppEmptyState(
-        title: l10n.trackingEmptyTitle,
-        message: l10n.trackingEmptyMessage,
-        actionLabel: l10n.trackingEmptyAction,
-        onAction: () => Navigator.of(context).maybePop(),
-      );
-    }
-    // Deliberately not behind AppSkeletonGate, unlike the other skeletons:
-    // this screen shows a live window rather than a fetch, so holding the
-    // placeholder would misrepresent how fresh the data is.
-    if (detail == null) return const TrackingSkeleton();
-    final languageCode = Localizations.localeOf(context).languageCode;
-    final textTheme = Theme.of(context).textTheme;
-    final selected = detail.parts[_viewModel.selectedPart];
-    final total = l10n.moneyAmount(
-      AppNumberFormat.egpFromPiasters(detail.totalPiasters, languageCode),
-      l10n.currencyEgp,
-    );
-    return AppContentWidth(
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          // the delivered beat: the success art plays once and rests. The
-          // slot stays in the tree either way, so the headline below keeps
-          // its element (and its cross-fade) when the art appears.
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: detail.allDelivered ? AppSpacing.sm : 0.0,
-            ),
-            child: detail.allDelivered
-                ? const Center(child: AppStateArtView(art: AppStateArt.success))
-                : const SizedBox.shrink(),
-          ),
-          // the headline cross-fades when the order moves to a new step.
-          // The default layout centers its stack child, which would nudge
-          // the headline off the start edge; keep it where the text was.
-          AnimatedSwitcher(
-            duration: AppMotion.resolve(context, AppMotion.statusCrossFade),
-            layoutBuilder: (current, previous) => Stack(
-              alignment: AlignmentDirectional.centerStart,
-              children: [...previous, ?current],
-            ),
-            // live region, keyed on the wrapper so it still cross-fades
-            child: Semantics(
-              key: ValueKey(detail.headlinePart.currentStep.code),
-              container: true,
-              liveRegion: true,
-              child: Text(
-                trackingStepLabel(l10n, detail.headlinePart.currentStep),
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: AppFontWeights.emphasis,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.activeOrderMeta(
-              vendorCountText(l10n, detail.vendorCount, languageCode),
-              itemCountText(l10n, detail.itemCount, languageCode),
-              total,
-            ),
-            style: textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          // The headline above names one bag, and which one is a decision
-          // (headlinePart): a refused bag leads. Saying whose bag it is keeps
-          // that decision on the screen - and with two bags refused it is the
-          // only thing that says which food is not coming.
-          if (detail.headlineNamesOneBag) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.headlineBagNote(
-                detail.headlinePart.vendorName(languageCode),
-              ),
-              key: const Key('order_headline_bag'),
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-          // What the customer asked for, said back to them (0232). The
-          // tracking screen is where they check what the kitchen and the rider
-          // were told, so it is their words and not a summary of them.
-          if (detail.note != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.orderNoteLabel,
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            AppBidiText(detail.note!, style: textTheme.bodyMedium),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          // the estimate is for an order still moving. The server answers null
-          // once every bag is finished, but the screen says so on its own side
-          // too: a line about a delivered order is a line nobody should draw.
-          if (!detail.isOver && detail.eta(languageCode) != null) ...[
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.estimatedTimeLabel,
-                      style: textTheme.bodyMedium,
-                    ),
-                  ),
-                  Text(
-                    detail.eta(languageCode)!,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          for (final part in detail.parts) ...[
-            TrackingPartCard(part: part),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          if (detail.parts.length > 1)
-            PartTabs(
-              labels: [
-                for (final part in detail.parts) part.vendorName(languageCode),
-              ],
-              selected: _viewModel.selectedPart,
-              onSelected: _viewModel.selectPart,
-            ),
-          const SizedBox(height: AppSpacing.md),
-          PartTimeline(part: selected),
-          const SizedBox(height: AppSpacing.md),
-          // What the order costs and how it gets paid (cash at the door): the
-          // breakdown the server priced, the cash to have ready and the change
-          // back. Every number on it is the server's.
-          OrderMoneyCard(
-            detail: detail,
-            options: _viewModel.cashOptions,
-            selected: _viewModel.selectedCash,
-            onSelect: _viewModel.selectCash,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          // A finished order (delivered, cancelled, rejected) has nothing
-          // left to cancel, so the row is not there at all: the headline
-          // above already says where the order ended. Leaving it in put
-          // "Not available once every vendor accepts or the cancel time is
-          // over" on the only line of a cancelled order.
-          if (!detail.isOver)
-            CancelRow(
-              available: _viewModel.cancelAvailable,
-              cancelling: _viewModel.cancelling,
-              windowMinutes: detail.cancelWindowMin,
-              failed: _viewModel.cancelFailed,
-              onCancel: () => _confirmCancel(l10n),
-            ),
-          const SizedBox(height: AppSpacing.md),
-          // Call and WhatsApp reach the same number the dashboard sets; a
-          // row with neither action draws nothing at all
-          AppContactActions(
-            callLabel: l10n.supportCall,
-            whatsAppLabel: l10n.supportWhatsApp,
-            onCall: call,
-            onWhatsApp: help,
-          ),
-        ],
-      ),
     );
   }
 }

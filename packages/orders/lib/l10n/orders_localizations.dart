@@ -639,23 +639,29 @@ abstract class OrdersLocalizations {
   /// **'Exact'**
   String get cashExact;
 
-  /// The cash line when the customer pays the exact total.
-  ///
-  /// In en, this message translates to:
-  /// **'Have {amount} ready, exact.'**
-  String cashHaveExact(String amount);
-
-  /// The cash line: the amount to have ready and the change back.
-  ///
-  /// In en, this message translates to:
-  /// **'Have {cash} ready. You get {change} back.'**
-  String cashHaveReady(String cash, String change);
-
   /// The line that tells the customer to check the bag before paying the rider.
   ///
   /// In en, this message translates to:
   /// **'Check the bag before you pay. Missing or wrong? Refuse that item and don\'t pay for it.'**
   String get cashCheckBag;
+
+  /// The cash line: the note the customer hands over. It names no change.
+  ///
+  /// In en, this message translates to:
+  /// **'Have {amount} ready.'**
+  String cashHaveAmount(String amount);
+
+  /// The tracking card for a pickup order: paid at the branch.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash at the branch'**
+  String get cashAtBranchTitle;
+
+  /// The line under a pickup order's total.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay when you collect your order'**
+  String get cashPayAtBranch;
 }
 
 class _OrdersLocalizationsDelegate

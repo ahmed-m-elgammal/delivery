@@ -238,6 +238,7 @@ abstract final class OrdersMapper {
             itemCount: _itemCount([part]),
             totalPiasters: _piasters(part['items_total']),
             flow: flow((part['flow_code'] as String?) ?? '', steps),
+            flowCode: (part['flow_code'] as String?) ?? '',
             refusal: _refusal(part['part_outcomes']),
             acceptedAt: _date(part['accepted_at']),
             events: [

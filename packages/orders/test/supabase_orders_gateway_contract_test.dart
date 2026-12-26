@@ -86,7 +86,13 @@ void main() {
     expect(detail.discountPiasters, 0);
     expect(detail.paymentMethod, 'cash');
     expect(detail.hasMoneyBreakdown, isTrue);
-    expect(detail.isCashOnDelivery, isTrue);
+    // two vendors: two riders collect, so no single amount is "cash at the door"
+    expect(detail.oneBagAtTheDoor, isFalse);
+    expect(detail.isPickup, isFalse);
+    expect(
+      detail.parts.every((part) => part.flowCode == 'delivery_platform'),
+      isTrue,
+    );
     expect(detail.parts, hasLength(2));
 
     final grill = detail.parts.first;

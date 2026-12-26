@@ -8,22 +8,32 @@
 /// and nothing is added up from a subtotal.
 library;
 
-/// One way to pay a total in cash: what is handed over and what comes back.
+/// One way to pay a total in cash: the note the customer hands over.
+///
+/// There is no change figure here, on purpose. Change is the rider's own float
+/// at the door, the app never learns it, and a number this card printed would be
+/// a promise the system cannot keep. The card says what to have ready and stops
+/// there.
 class CashPaymentOption {
-  const CashPaymentOption({
-    required this.cashPiasters,
-    required this.changePiasters,
-    required this.isExact,
-  });
+  const CashPaymentOption({required this.cashPiasters, required this.isExact});
 
-  /// What the customer hands the rider, in integer piasters.
+  /// What the customer hands over, in integer piasters.
   final int cashPiasters;
 
-  /// What the rider hands back: [cashPiasters] less the order's total.
-  final int changePiasters;
-
-  /// The total itself, so nothing comes back.
+  /// The total itself, to the piaster.
   final bool isExact;
+
+  /// Value equality: the view model builds the list once per build and the
+  /// widget asks which entry is chosen, so two entries for the same amount must
+  /// be the same entry. Without this the chosen chip never drew as chosen.
+  @override
+  bool operator ==(Object other) =>
+      other is CashPaymentOption &&
+      other.cashPiasters == cashPiasters &&
+      other.isExact == isExact;
+
+  @override
+  int get hashCode => Object.hash(cashPiasters, isExact);
 }
 
 /// The cash options for an order total.
@@ -35,30 +45,20 @@ abstract final class CashAtTheDoor {
   /// The ways to pay [totalPiasters] in cash: the exact amount first, then the
   /// next fifty and the next hundred above it.
   ///
-  /// An option that gives no change is not offered - the exact amount already
-  /// says the same thing once - so a total that is already round offers the
-  /// exact amount alone. A total of zero or less is nothing to pay, and has no
-  /// options at all rather than a chip for zero.
+  /// An amount that is already the total is not offered twice, so a total that
+  /// is already a round fifty or hundred offers the exact amount alone. A total
+  /// of zero or less is nothing to pay, and has no options at all rather than a
+  /// chip for zero.
   static List<CashPaymentOption> optionsFor(int totalPiasters) {
     if (totalPiasters <= 0) return const [];
     final options = <CashPaymentOption>[
-      CashPaymentOption(
-        cashPiasters: totalPiasters,
-        changePiasters: 0,
-        isExact: true,
-      ),
+      CashPaymentOption(cashPiasters: totalPiasters, isExact: true),
     ];
     for (final step in const [stepFiftyPiasters, stepHundredPiasters]) {
       final rounded = _roundUp(totalPiasters, step);
       if (rounded == totalPiasters) continue;
       if (options.any((option) => option.cashPiasters == rounded)) continue;
-      options.add(
-        CashPaymentOption(
-          cashPiasters: rounded,
-          changePiasters: rounded - totalPiasters,
-          isExact: false,
-        ),
-      );
+      options.add(CashPaymentOption(cashPiasters: rounded, isExact: false));
     }
     return options;
   }

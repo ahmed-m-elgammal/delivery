@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orders/orders.dart';
 
-/// The cash rules behind the tracking card: which amounts are worth offering
-/// for an order total, and what comes back from each.
+/// The cash rules behind the tracking card: which notes are worth offering for
+/// an order total.
 ///
-/// The total is always the server's (`orders.total_payable`). These tests pin
-/// the arithmetic around it, never a price.
+/// The total is always the server's (`orders.total_payable`). These tests pin the
+/// rounding around it, never a price - and never a change figure, because the app
+/// does not know the rider's float and must not promise one.
 void main() {
   group('cash options for a total', () {
     test('240 EGP offers the exact amount, the next fifty and the next '
@@ -13,14 +14,12 @@ void main() {
       final options = CashAtTheDoor.optionsFor(24000);
 
       expect(options.map((o) => o.cashPiasters), [24000, 25000, 30000]);
-      expect(options.map((o) => o.changePiasters), [0, 1000, 6000]);
       expect(options.map((o) => o.isExact), [true, false, false]);
     });
 
     test('a total that is already a round hundred offers the exact amount '
         'alone', () {
-      // a chip that hands back nothing is the exact chip said twice, so a total
-      // that is already the next fifty or the next hundred adds neither
+      // an amount that is the total already is the exact chip said twice
       for (final total in [20000, 30000, 10000, 40000]) {
         final options = CashAtTheDoor.optionsFor(total);
         expect(options, hasLength(1), reason: '$total piasters');
@@ -30,11 +29,10 @@ void main() {
     });
 
     test('a total that is a round fifty keeps the next hundred', () {
-      // 250 is already a fifty, so no fifty chip is added - but 300 still
-      // gives fifty back and is worth offering
+      // 250 is already a fifty, so no fifty chip is added - but 300 is a note
+      // a customer might hand over
       final options = CashAtTheDoor.optionsFor(25000);
       expect(options.map((o) => o.cashPiasters), [25000, 30000]);
-      expect(options.last.changePiasters, 5000);
     });
 
     test('no option ever asks for less than the total', () {
@@ -49,27 +47,6 @@ void main() {
       }
     });
 
-    test('every option but the exact one brings change back', () {
-      for (var total = 1; total <= 50000; total += 137) {
-        for (final option in CashAtTheDoor.optionsFor(total)) {
-          if (option.isExact) {
-            expect(option.cashPiasters, total);
-            expect(option.changePiasters, 0);
-            continue;
-          }
-          expect(option.changePiasters, greaterThan(0), reason: 'total $total');
-        }
-      }
-    });
-
-    test('the change is the total taken off the cash handed over', () {
-      for (var total = 1; total <= 50000; total += 137) {
-        for (final option in CashAtTheDoor.optionsFor(total)) {
-          expect(option.changePiasters, option.cashPiasters - total);
-        }
-      }
-    });
-
     test('two options never ask for the same cash twice', () {
       for (var total = 1; total <= 50000; total += 137) {
         final cashes = CashAtTheDoor.optionsFor(
@@ -77,6 +54,17 @@ void main() {
         ).map((o) => o.cashPiasters).toList();
         expect(cashes.toSet(), hasLength(cashes.length), reason: 'total $total');
       }
+    });
+
+    test('the same amount is the same option, so a chip can draw as chosen', () {
+      // the view model builds the list and the widget asks which entry is
+      // chosen; without value equality that question answered -1 and the chip
+      // never lit up
+      const one = CashPaymentOption(cashPiasters: 25000, isExact: false);
+      const two = CashPaymentOption(cashPiasters: 25000, isExact: false);
+      expect(one, two);
+      expect(one.hashCode, two.hashCode);
+      expect(one, isNot(const CashPaymentOption(cashPiasters: 25000, isExact: true)));
     });
 
     test('nothing to pay has no options at all', () {

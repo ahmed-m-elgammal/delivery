@@ -339,16 +339,17 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get cashExact => 'Exact';
 
   @override
-  String cashHaveExact(String amount) {
-    return 'Have $amount ready, exact.';
-  }
-
-  @override
-  String cashHaveReady(String cash, String change) {
-    return 'Have $cash ready. You get $change back.';
-  }
-
-  @override
   String get cashCheckBag =>
       'Check the bag before you pay. Missing or wrong? Refuse that item and don\'t pay for it.';
+
+  @override
+  String cashHaveAmount(String amount) {
+    return 'Have $amount ready.';
+  }
+
+  @override
+  String get cashAtBranchTitle => 'Cash at the branch';
+
+  @override
+  String get cashPayAtBranch => 'Pay when you collect your order';
 }

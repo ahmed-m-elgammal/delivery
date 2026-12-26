@@ -344,16 +344,17 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get cashExact => 'مظبوط';
 
   @override
-  String cashHaveExact(String amount) {
-    return 'خلي $amount مظبوطة.';
-  }
-
-  @override
-  String cashHaveReady(String cash, String change) {
-    return 'خلي $cash جاهزة. هيرجعلك $change.';
-  }
-
-  @override
   String get cashCheckBag =>
       'اتأكد من الشنطة قبل ما تدفع. حاجة ناقصة أو غلط؟ ارفضها ومتدفعش عنها.';
+
+  @override
+  String cashHaveAmount(String amount) {
+    return 'خلي $amount جاهزة.';
+  }
+
+  @override
+  String get cashAtBranchTitle => 'كاش في الفرع';
+
+  @override
+  String get cashPayAtBranch => 'ادفع لما تستلم من الفرع';
 }

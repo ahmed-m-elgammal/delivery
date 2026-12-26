@@ -481,29 +481,25 @@
   "@cashExact": {
     "description": "The chip for paying the exact total, so no change comes back."
   },
-  "cashHaveExact": "Have {amount} ready, exact.",
-  "@cashHaveExact": {
-    "description": "The cash line when the customer pays the exact total.",
+  "cashCheckBag": "Check the bag before you pay. Missing or wrong? Refuse that item and don't pay for it.",
+  "@cashCheckBag": {
+    "description": "The line that tells the customer to check the bag before paying the rider."
+  },
+  "cashHaveAmount": "Have {amount} ready.",
+  "@cashHaveAmount": {
+    "description": "The cash line: the note the customer hands over. It names no change.",
     "placeholders": {
       "amount": {
         "type": "String"
       }
     }
   },
-  "cashHaveReady": "Have {cash} ready. You get {change} back.",
-  "@cashHaveReady": {
-    "description": "The cash line: the amount to have ready and the change back.",
-    "placeholders": {
-      "cash": {
-        "type": "String"
-      },
-      "change": {
-        "type": "String"
-      }
-    }
+  "cashAtBranchTitle": "Cash at the branch",
+  "@cashAtBranchTitle": {
+    "description": "The tracking card for a pickup order: paid at the branch."
   },
-  "cashCheckBag": "Check the bag before you pay. Missing or wrong? Refuse that item and don't pay for it.",
-  "@cashCheckBag": {
-    "description": "The line that tells the customer to check the bag before paying the rider."
+  "cashPayAtBranch": "Pay when you collect your order",
+  "@cashPayAtBranch": {
+    "description": "The line under a pickup order's total."
   }
 }
