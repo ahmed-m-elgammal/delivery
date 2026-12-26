@@ -10,8 +10,6 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart'
-    show BuildContext, ImageProvider, precacheImage;
 import 'package:material_ui/material_ui.dart';
 
 bool _fontsLoaded = false;
