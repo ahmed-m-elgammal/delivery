@@ -56,7 +56,7 @@ void main() {
     expect(find.text('As soon as possible'), findsNothing);
   });
 
-  testWidgets('the sheet offers the half-hour slots and hands one back', (
+  testWidgets('the sheet steps in half hours from the floor and hands one back', (
     tester,
   ) async {
     DateTime? chosen;
@@ -65,29 +65,74 @@ void main() {
     await tester.tap(find.text('As soon as possible'));
     await tester.pumpAndSettle();
 
-    // 18:07 plus the 30 minute floor rounds up to 19:00
-    expect(find.text('19:00'), findsOneWidget);
-    expect(find.text('19:30'), findsOneWidget);
-
-    await tester.tap(find.text('19:30'));
-    await tester.pumpAndSettle();
-
-    expect(chosen, DateTime(2026, 12, 26, 19, 30));
-  });
-
-  testWidgets('choosing as soon as possible clears the slot', (tester) async {
-    DateTime? chosen = DateTime(2026, 12, 26, 19, 30);
-    await pumpRow(
-      tester,
-      slot: DateTime(2026, 12, 26, 19, 30),
-      onChanged: (slot) => chosen = slot,
+    // the default state is still as soon as possible, and minus cannot go
+    // earlier than it
+    expect(find.text('As soon as possible'), findsNWidgets(2));
+    expect(
+      tester
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, Icons.remove_rounded),
+          )
+          .onPressed,
+      isNull,
     );
 
-    await tester.tap(find.text('19:30'));
+    // one step from the floor: 18:07 plus 30 minutes rounds up to 19:00
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.add_rounded));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('As soon as possible').last);
+    expect(find.text('in 30 minutes'), findsOneWidget);
+    expect(find.text('by 7:00 PM'), findsOneWidget);
+    expect(chosen, DateTime(2026, 12, 26, 19, 0));
+
+    // and the next step
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.add_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('in 1 hour'), findsOneWidget);
+    expect(chosen, DateTime(2026, 12, 26, 19, 30));
+
+    // back down to the floor, then back to as soon as possible
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.remove_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.remove_rounded));
+    await tester.pumpAndSettle();
+    expect(chosen, isNull);
+    expect(find.text('As soon as possible'), findsNWidgets(2));
+  });
+
+  testWidgets('the plus stops at the window the server takes', (tester) async {
+    await pumpRow(tester, slot: null, onChanged: (_) {});
+    await tester.tap(find.text('As soon as possible'));
     await tester.pumpAndSettle();
 
-    expect(chosen, isNull);
+    // seven days of half hours from the floor
+    for (var i = 0; i < 400; i++) {
+      final plus = find.widgetWithIcon(IconButton, Icons.add_rounded);
+      if (tester.widget<IconButton>(plus).onPressed == null) break;
+      await tester.tap(plus);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, Icons.add_rounded),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(find.textContaining('days'), findsOneWidget);
+  });
+
+  testWidgets('a chosen slot is what the sheet opens on', (tester) async {
+    await pumpRow(
+      tester,
+      slot: DateTime(2026, 12, 26, 20, 30),
+      onChanged: (_) {},
+    );
+    await tester.tap(find.text('20:30'));
+    await tester.pumpAndSettle();
+    // not a blank control: the value and the clock time are there
+    expect(find.text('in 2 hours'), findsOneWidget);
+    expect(find.text('by 8:30 PM'), findsOneWidget);
   });
 }

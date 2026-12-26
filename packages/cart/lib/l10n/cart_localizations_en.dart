@@ -149,7 +149,25 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get schedulePick =>
-      'Choose a time';  @override
+      'Choose a time';
+
+  @override
+  String scheduleInMinutes(int minutes) => 'in $minutes minutes';
+
+  @override
+  String scheduleInHours(int hours) => hours == 1 ? 'in 1 hour' : 'in $hours hours';
+
+  @override
+  String scheduleInDays(int days) => days == 1 ? 'in 1 day' : 'in $days days';
+
+  @override
+  String scheduleBy(String time) => 'by $time';
+
+  @override
+  String get scheduleEarlier => 'Earlier';
+
+  @override
+  String get scheduleLater => 'Later';  @override
   String get orderErrorMixedDeliveryModes =>
       'Your cart mixes vendors that deliver differently. Order from one vendor at a time.';
 

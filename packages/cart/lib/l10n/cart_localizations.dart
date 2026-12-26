@@ -299,6 +299,24 @@ abstract class CartLocalizations {
   /// Opens the slot list.
   String get schedulePick;
 
+  /// How long from now a chosen slot is, in minutes (0345).
+  String scheduleInMinutes(int minutes);
+
+  /// The same, in whole hours.
+  String scheduleInHours(int hours);
+
+  /// The same, in whole days.
+  String scheduleInDays(int days);
+
+  /// The clock time the order lands at, under the value.
+  String scheduleBy(String time);
+
+  /// The minus on the time control: one half hour earlier.
+  String get scheduleEarlier;
+
+  /// The plus on the time control: one half hour later.
+  String get scheduleLater;
+
   /// Checkout refusal place_order:mixed_delivery_modes: vendor fleet and Marketak fleet cannot share one order.
   ///
   /// In en, this message translates to:

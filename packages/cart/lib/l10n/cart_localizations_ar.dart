@@ -151,7 +151,27 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get schedulePick =>
-      'اختار وقت';  @override
+      'اختار وقت';
+
+  @override
+  String scheduleInMinutes(int minutes) =>
+      minutes == 30 ? 'بعد نص ساعة' : 'بعد $minutes دقيقة';
+
+  @override
+  String scheduleInHours(int hours) =>
+      hours == 1 ? 'بعد ساعة' : 'بعد $hours ساعات';
+
+  @override
+  String scheduleInDays(int days) => days == 1 ? 'بعد يوم' : 'بعد $days أيام';
+
+  @override
+  String scheduleBy(String time) => 'الساعة $time';
+
+  @override
+  String get scheduleEarlier => 'أبكر';
+
+  @override
+  String get scheduleLater => 'أحدث';  @override
   String get orderErrorMixedDeliveryModes =>
       'السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.';
 

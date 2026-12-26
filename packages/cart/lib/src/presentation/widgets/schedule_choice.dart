@@ -53,91 +53,118 @@ class ScheduleChoice extends StatelessWidget {
 
   Future<void> _pick(BuildContext context, CartLocalizations l10n) async {
     final now = (clock ?? DateTime.now)();
-    final slots = scheduleSlots(now: now, floor: floor);
-    final chosen = slot;
-    // the sheet: a title and a close, then the slots as one tight list, with
-    // the chosen one marked so reopening it is never a blank list
-    final offered = [
-      for (final at in slots) at,
-      // a slot chosen before this list was drawn is still the customer's
-      // choice, so it is shown rather than silently dropped
-      if (chosen != null && !slots.contains(chosen)) chosen,
-    ]..sort();
-    final answer = await showModalBottomSheet<Object?>(
+    // the window the server takes: a slot from the floor to seven days out
+    final slots = scheduleSlots(now: now, floor: floor, within: _window);
+    if (slots.isEmpty) return;
+    var index = slot == null ? -1 : slots.indexOf(slot!);
+    // a slot chosen before this list was drawn is still the customer's choice;
+    // keep it rather than silently showing something else
+    if (slot != null && index < 0) index = slots.length - 1;
+
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 4),
-              child: Row(
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) {
+          void move(int next) {
+            setSheetState(() => index = next);
+            onChanged(next < 0 ? null : slots[next]);
+          }
+
+          final chosen = index < 0 ? null : slots[index];
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Text(
-                      l10n.scheduleTitle,
-                      style: Theme.of(sheetContext).textTheme.titleMedium,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.scheduleTitle,
+                          style: Theme.of(sheetContext).textTheme.titleMedium,
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        tooltip: MaterialLocalizations.of(
+                          sheetContext,
+                        ).closeButtonTooltip,
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded),
-                    tooltip: MaterialLocalizations.of(
-                      sheetContext,
-                    ).closeButtonTooltip,
-                    onPressed: () => Navigator.of(sheetContext).pop(),
+                  const SizedBox(height: 8),
+                  // one control: minus, how long from now with the clock time
+                  // under it, plus. Half-hour steps, floored, and never past
+                  // the window the server accepts.
+                  Row(
+                    children: [
+                      IconButton.filledTonal(
+                        icon: const Icon(Icons.remove_rounded),
+                        tooltip: l10n.scheduleEarlier,
+                        onPressed: index <= -1 ? null : () => move(index - 1),
+                      ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text(
+                              _howFar(
+                                l10n,
+                                index < 0 ? null : 30 * (index + 1),
+                              ),
+                              textAlign: TextAlign.center,
+                              style: Theme.of(sheetContext).textTheme.titleMedium,
+                            ),
+                            if (chosen != null)
+                              Text(
+                                l10n.scheduleBy(
+                                  MaterialLocalizations.of(sheetContext)
+                                      .formatTimeOfDay(
+                                        TimeOfDay.fromDateTime(chosen),
+                                      ),
+                                ),
+                                textAlign: TextAlign.center,
+                                style: Theme.of(sheetContext).textTheme.bodySmall
+                                    ?.copyWith(color: AppColors.textSecondary),
+                              ),
+                          ],
+                        ),
+                      ),
+                      IconButton.filledTonal(
+                        icon: const Icon(Icons.add_rounded),
+                        tooltip: l10n.scheduleLater,
+                        onPressed: index >= slots.length - 1
+                            ? null
+                            : () => move(index + 1),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                children: [
-                  _slot(
-                    sheetContext,
-                    label: l10n.scheduleNow,
-                    chosen: chosen == null,
-                    onTap: () => Navigator.of(sheetContext).pop(_now),
-                  ),
-                  for (final at in offered)
-                    _slot(
-                      sheetContext,
-                      label: _time(at),
-                      chosen: chosen == at,
-                      onTap: () => Navigator.of(sheetContext).pop(at),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
-    if (answer == null) return;
-    onChanged(identical(answer, _now) ? null : answer as DateTime);
   }
 
-  /// One choice in the sheet: a tight row, and a check on the one in force.
-  static Widget _slot(
-    BuildContext context, {
-    required String label,
-    required bool chosen,
-    required VoidCallback onTap,
-  }) => ListTile(
-    dense: true,
-    visualDensity: VisualDensity.compact,
-    contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 0),
-    title: Text(label),
-    selected: chosen,
-    trailing: chosen ? const Icon(Icons.check_rounded, size: 20) : null,
-    onTap: onTap,
-  );
+  /// The value the control reads: as soon as possible, or how long from now.
+  ///
+  /// Counted in half hours from the floor rather than from the wall clock, so
+  /// the first step reads "in 30 minutes" even when the floor rounds it to a
+  /// clock time 53 minutes away.
+  static String _howFar(CartLocalizations l10n, int? minutes) {
+    if (minutes == null) return l10n.scheduleNow;
+    if (minutes < 60) return l10n.scheduleInMinutes(minutes);
+    if (minutes < 24 * 60) return l10n.scheduleInHours(minutes ~/ 60);
+    return l10n.scheduleInDays(minutes ~/ (24 * 60));
+  }
 
-  /// A sentinel for "as soon as possible", so a null pop (dismissed sheet) and
-  /// the unscheduled choice cannot be confused.
-  static const Object _now = Object();
+  /// The server's window for a scheduled order (0345 refuses past seven days).
+  static const Duration _window = Duration(days: 7);
 
   static String _time(DateTime at) {
     final hour = at.hour.toString().padLeft(2, '0');
