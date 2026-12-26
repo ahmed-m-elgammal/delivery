@@ -321,16 +321,16 @@ abstract class OrdersLocalizations {
   /// **'cash on delivery'**
   String get paymentCashOnDelivery;
 
-  /// Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).
-  ///
-  /// In en, this message translates to:
-  /// **'Order #{orderId}'**
   /// Label over the note the customer wrote on their order, shown back on the tracking screen
   ///
   /// In en, this message translates to:
   /// **'Your note'**
   String get orderNoteLabel;
 
+  /// Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{orderId}'**
   String trackingTitle(String orderId);
 
   /// Help pill on the tracking app bar (tasks 5.13).
@@ -602,6 +602,66 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'You were charged {amount} for this part.'**
   String partRefusedCharged(String amount);
+
+  /// The tracking card that says what cash to have ready for the rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash at the door'**
+  String get cashAtTheDoorTitle;
+
+  /// The order's items total on the cash card.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get cashItemsLabel;
+
+  /// The delivery fee on the cash card.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get cashDeliveryLabel;
+
+  /// The order's own discount on the cash card.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get cashDiscountLabel;
+
+  /// Label over the row of cash amounts the customer might hand over.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying with'**
+  String get cashPayingWith;
+
+  /// The chip for paying the exact total, so no change comes back.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact'**
+  String get cashExact;
+
+  /// The line that tells the customer to check the bag before paying the rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the bag before you pay. Missing or wrong? Refuse that item and don\'t pay for it.'**
+  String get cashCheckBag;
+
+  /// The cash line: the note the customer hands over. It names no change.
+  ///
+  /// In en, this message translates to:
+  /// **'Have {amount} ready.'**
+  String cashHaveAmount(String amount);
+
+  /// The tracking card for a pickup order: paid at the branch.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash at the branch'**
+  String get cashAtBranchTitle;
+
+  /// The line under a pickup order's total.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay when you collect your order'**
+  String get cashPayAtBranch;
 }
 
 class _OrdersLocalizationsDelegate

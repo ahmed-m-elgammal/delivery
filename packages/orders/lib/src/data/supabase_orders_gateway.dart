@@ -164,7 +164,7 @@ class SupabaseOrdersGateway implements OrdersGateway {
   /// order read, its status events.
   static const _orderColumns =
       'id, derived_status, parts_delivered, placed_at, items_total, '
-      'delivery_fee_total, '
+      'delivery_fee_total, discount_total, '
       // the customer's own note for the order (0232): read here so the
       // tracking screen can say back what the kitchen and the rider were told
       'total_payable, payment_method, cancelled_at, cancel_reason, note, '

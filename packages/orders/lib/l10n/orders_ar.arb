@@ -192,5 +192,50 @@
         "type": "String"
       }
     }
+  },
+  "cashAtTheDoorTitle": "الكاش عند الباب",
+  "@cashAtTheDoorTitle": {
+    "description": "Arabic: the tracking card that says what cash to have ready."
+  },
+  "cashItemsLabel": "المنتجات",
+  "@cashItemsLabel": {
+    "description": "Arabic: the order's items total on the cash card."
+  },
+  "cashDeliveryLabel": "التوصيل",
+  "@cashDeliveryLabel": {
+    "description": "Arabic: the delivery fee on the cash card."
+  },
+  "cashDiscountLabel": "الخصم",
+  "@cashDiscountLabel": {
+    "description": "Arabic: the order's own discount on the cash card."
+  },
+  "cashPayingWith": "هتدفع بـ",
+  "@cashPayingWith": {
+    "description": "Arabic: label over the row of cash amounts."
+  },
+  "cashExact": "مظبوط",
+  "@cashExact": {
+    "description": "Arabic: the chip for paying the exact total."
+  },
+  "cashCheckBag": "اتأكد من الشنطة قبل ما تدفع. حاجة ناقصة أو غلط؟ ارفضها ومتدفعش عنها.",
+  "@cashCheckBag": {
+    "description": "Arabic: check the bag before paying the rider."
+  },
+  "cashHaveAmount": "خلي {amount} جاهزة.",
+  "@cashHaveAmount": {
+    "description": "Arabic: the note the customer hands over. It names no change.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashAtBranchTitle": "كاش في الفرع",
+  "@cashAtBranchTitle": {
+    "description": "The tracking card for a pickup order: paid at the branch."
+  },
+  "cashPayAtBranch": "ادفع لما تستلم من الفرع",
+  "@cashPayAtBranch": {
+    "description": "The line under a pickup order's total."
   }
 }

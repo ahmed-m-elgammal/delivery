@@ -52,6 +52,10 @@
   "@navOrders": {
     "description": "Bottom navigation orders tab"
   },
+  "navOrdersLive": "An order is on its way",
+  "@navOrdersLive": {
+    "description": "Spoken label for the dot on the Orders tab while an order is live"
+  },
   "navProfile": "Profile",
   "@navProfile": {
     "description": "Bottom navigation profile tab"
