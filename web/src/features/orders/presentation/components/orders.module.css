@@ -150,6 +150,29 @@
   font-size: var(--text-caption);
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
+  /* The mom reads this board on a phone, one-handed, mid-cook: a note that
+     grows without limit pushes the dishes off the card, and the dishes are the
+     order. Two lines and an ellipsis, with the whole sentence in the element's
+     title, so the words are there and the card keeps its height. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Opened by a tap: the same run, all of it. The height is only given up when
+   the customer asks for it, which is the trade the clamp makes. */
+.lineNote[data-expanded='true'] {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+  cursor: pointer;
+}
+
+.lineNote[data-expanded='false'] {
+  cursor: pointer;
 }
 
 /* the customer's note for the whole order: a block, because the kitchen reads
