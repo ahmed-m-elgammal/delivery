@@ -1,10 +1,8 @@
 import 'package:cart/src/presentation/widgets/schedule_choice.dart';
-import 'package:flutter/material.dart' hide Material;
-import 'package:material_ui/material_ui.dart' show Material;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cart/cart.dart';
 
-import 'cart_test_pump.dart';
 
 /// The time row in the cart (0345): it says "as soon as possible" until a slot
 /// is chosen, the sheet offers half-hour slots from the floor, and choosing one

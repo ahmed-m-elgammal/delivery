@@ -43,6 +43,9 @@ String checkoutFailureText(
     // 0344: a home kitchen's bag shares with no other shop, said here as the
     // quote says it and as placement refuses it
     'place_order:one_home_kitchen' => l10n.orderErrorOneHomeKitchen,
+    // 0346: her slot or her day is full
+    'place_order:slot_full' => l10n.orderErrorSlotFull,
+    'place_order:day_full' => l10n.orderErrorDayFull,
     'quote_cart:one_home_kitchen' => l10n.orderErrorOneHomeKitchen,
     'place_order:mixed_delivery_modes' => l10n.orderErrorMixedDeliveryModes,
     'place_order:not_signed_in' => l10n.orderErrorNotSignedIn,

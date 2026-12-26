@@ -284,6 +284,12 @@ abstract class CartLocalizations {
   /// A home kitchen's order is her food alone (0344).
   String get orderErrorOneHomeKitchen;
 
+  /// The chosen slot is full for that vendor (0346).
+  String get orderErrorSlotFull;
+
+  /// The vendor is fully booked that day (0346).
+  String get orderErrorDayFull;
+
   /// When the order should arrive: now, or a chosen slot (0345).
   String get scheduleTitle;
 

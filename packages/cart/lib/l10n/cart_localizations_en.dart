@@ -132,6 +132,14 @@ class CartLocalizationsEn extends CartLocalizations {
       "A home kitchen's order is her food alone. Take the other shop out of the cart, or order from it on its own.";
 
   @override
+  @override
+  String get orderErrorSlotFull =>
+      'That time is taken. Choose another one.';
+
+  @override
+  String get orderErrorDayFull =>
+      'Fully booked for that day. Try another day.';
+
   String get scheduleTitle =>
       'When?';
 

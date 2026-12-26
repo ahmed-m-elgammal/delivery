@@ -136,6 +136,14 @@
     "description": "Checkout refusal place_order:blocked: the customer account is blocked."
   },
   "orderErrorTooManyVendors": "Your cart has more vendors than one order can take. Order from one vendor at a time.",
+  "orderErrorSlotFull": "That time is taken. Choose another one.",
+  "@orderErrorSlotFull": {
+    "description": "The vendor's capacity for that slot is full (0346)."
+  },
+  "orderErrorDayFull": "Fully booked for that day. Try another day.",
+  "@orderErrorDayFull": {
+    "description": "The vendor's capacity for that day is full (0346)."
+  },
   "scheduleTitle": "When?",
   "@scheduleTitle": {
     "description": "Label of the scheduled-order time row in the cart (0345)."

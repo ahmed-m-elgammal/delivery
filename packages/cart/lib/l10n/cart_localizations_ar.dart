@@ -134,6 +134,14 @@ class CartLocalizationsAr extends CartLocalizations {
       'طلب الأكل البيتي بيكون لوحده. شيل المحل التاني من السلة، أو اطلب منه لوحده.';
 
   @override
+  @override
+  String get orderErrorSlotFull =>
+      'الوقت ده اتاخد. اختار وقت تاني.';
+
+  @override
+  String get orderErrorDayFull =>
+      'اليوم ده كامل. جرّب يوم تاني.';
+
   String get scheduleTitle =>
       'متى؟';
 
