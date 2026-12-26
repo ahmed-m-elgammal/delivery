@@ -64,6 +64,7 @@ export class MockOrdersRepository implements OrdersRepository {
       ...order,
       status: 'preparing',
       acceptDeadlineAt: null,
+      scheduledFor: null,
       acceptedAt: new Date(this.now()).toISOString(),
       prepMinutes: vendorSettings.defaultPrepMinutes,
     }));

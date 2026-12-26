@@ -19,4 +19,8 @@ select t_assert(setting_text('delivery_fee_rounding') = 'down', 'fee rounds down
 select t_assert(setting_num('delivery_range_km') is null, 'no range value until Q3');
 select t_assert((select count(*) from status_steps where flow_code = 'delivery_platform') >= 9,
   'default delivery steps seeded');
-select t_assert((select count(*) from vendor_types) = 4, 'four vendor types seeded');
+-- the four the app started with, not "exactly four": a new store type is a row
+-- (0342 adds home food), and this check is that the seeds are there
+select t_assert((select count(*) from vendor_types
+                  where code in ('restaurant', 'market', 'supermarket', 'store')) = 4,
+  'the four seeded vendor types are there');

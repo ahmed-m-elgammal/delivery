@@ -153,6 +153,10 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get orderNoteLabel => 'ملاحظتك';
 
   @override
+  String scheduledFor(String time) {
+    return 'الساعة $time';
+  }
+
   String trackingTitle(String orderId) {
     return 'طلب رقم $orderId';
   }
@@ -204,6 +208,10 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
       'مش متاح بعد ما كل المحلات تقبل أو لما وقت الإلغاء يخلص';
 
   @override
+  String get cancelUnavailableScheduled =>
+      'مش ممكن تلغي دلوقتي: وقت الإلغاء المجاني للطلب ده عدّى';
+
+  @override
   String get supportCall => 'اتصل بنا';
 
   @override
@@ -251,6 +259,11 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   @override
   String cancelAvailableHint(String minutes) {
     return 'متاح $minutes د من وقت الطلب، لحد ما المحل يقبل';
+  }
+
+  @override
+  String cancelAvailableUntil(String time) {
+    return 'تقدر تلغي مجانًا لحد $time، مهما كان المحل عمل إيه';
   }
 
   @override

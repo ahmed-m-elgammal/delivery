@@ -15,6 +15,7 @@ class DeliverToCard extends StatelessWidget {
   const DeliverToCard({
     required this.addressLine,
     required this.etaLine,
+    this.scheduledFor,
     this.addressLabel,
     this.onChange,
     super.key,
@@ -28,6 +29,13 @@ class DeliverToCard extends StatelessWidget {
   /// governorate the backend names); null when it names neither, and the card
   /// then draws no line rather than a place nobody set.
   final String? etaLine;
+
+  /// The time the customer scheduled this order for; null when it is for now.
+  ///
+  /// When it is set the card says the chosen time instead of the ASAP estimate:
+  /// an order for 7pm that still reads "35-45 min" under the address is the
+  /// card arguing with the time row right above it.
+  final DateTime? scheduledFor;
 
   /// The customer's name for the place (Home, Work); null when they left it
   /// blank or there is nothing to name.
@@ -43,6 +51,15 @@ class DeliverToCard extends StatelessWidget {
     final l10n = CartLocalizations.of(context);
     final label = addressLabel;
     final onChange = this.onChange;
+    final scheduled = scheduledFor;
+    final secondLine = scheduled == null
+        ? etaLine
+        : l10n.deliverToScheduledAt(
+            AppDateFormat.time(
+              scheduled.toLocal(),
+              Localizations.localeOf(context).languageCode,
+            ),
+          );
     final caption = theme.labelSmall?.copyWith(
       color: AppColors.textSecondary,
       letterSpacing: 0.5,
@@ -78,10 +95,10 @@ class DeliverToCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 AppBidiText(addressLine, style: theme.titleMedium),
-                if (etaLine != null) ...[
+                if (secondLine != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    etaLine!,
+                    secondLine,
                     style: theme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
                     ),

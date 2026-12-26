@@ -40,6 +40,20 @@ String checkoutFailureText(
     'place_order:outstanding_debt' => l10n.orderErrorOutstandingDebt,
     'place_order:blocked' => l10n.orderErrorBlocked,
     'place_order:too_many_vendors' => l10n.orderErrorTooManyVendors,
+    // 0344: a home kitchen's bag shares with no other shop, said here as the
+    // quote says it and as placement refuses it
+    'place_order:one_home_kitchen' => l10n.orderErrorOneHomeKitchen,
+    // 0346: her slot or her day is full
+    'place_order:slot_full' => l10n.orderErrorSlotFull,
+    'place_order:day_full' => l10n.orderErrorDayFull,
+    'quote_cart:one_home_kitchen' => l10n.orderErrorOneHomeKitchen,
+    // 0359: her food is delivered, never collected - refused by the quote
+    // before checkout and by place_order at the last tap
+    'quote_cart:pickup_home_kitchen' => l10n.orderErrorPickupHomeKitchen,
+    'place_order:pickup_home_kitchen' => l10n.orderErrorPickupHomeKitchen,
+    // 0351: the chosen time is inside the floor or past midnight
+    'place_order:slot_too_soon' => l10n.orderErrorSlotTooSoon,
+    'place_order:slot_too_far' => l10n.orderErrorSlotTooFar,
     'place_order:mixed_delivery_modes' => l10n.orderErrorMixedDeliveryModes,
     'place_order:not_signed_in' => l10n.orderErrorNotSignedIn,
     'place_order:profile_incomplete' => l10n.orderErrorProfileIncomplete,

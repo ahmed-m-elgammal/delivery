@@ -353,6 +353,7 @@
   "riderItemsSection": "الأصناف",
   "riderJobPickups": "{count, plural, =1{استلام واحد} =2{استلامين} few{{count} استلامات} many{{count} استلامًا} other{{count} استلام}}",
   "riderJobPickupsAgo": "{pickups} · {ago}",
+  "riderScheduledFor": "مجدول الساعة {time}",
   "riderLanguageArabic": "العربية",
   "riderLanguageEnglish": "English",
   "riderLanguageSection": "اللغة",

@@ -92,6 +92,15 @@
   "@orderNoteLabel": {
     "description": "Label over the note the customer wrote on their order, shown back on the tracking screen"
   },
+  "scheduledFor": "الساعة {time}",
+  "@scheduledFor": {
+    "description": "The time a scheduled order is for, on the tracking screen (0352). The time is the app's own clock format.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "trackingTitle": "طلب رقم {orderId}",
   "helpLabel": "مساعدة",
   "estimatedTimeLabel": "الوقت المتوقع",
@@ -122,6 +131,8 @@
   "stepCancelled": "اتلغى",
   "stepRejected": "اترفض",
   "cancelAvailableHint": "متاح {minutes} د من وقت الطلب، لحد ما المحل يقبل",
+  "cancelAvailableUntil": "تقدر تلغي مجانًا لحد {time}، مهما كان المحل عمل إيه",
+  "cancelUnavailableScheduled": "مش ممكن تلغي دلوقتي: وقت الإلغاء المجاني للطلب ده عدّى",
   "cancelConfirmTitle": "تلغي الطلب؟",
   "cancelConfirmBody": "الطلب كله هيتلغي، لكل المحلات.",
   "cancelConfirmYes": "إلغاء الطلب",

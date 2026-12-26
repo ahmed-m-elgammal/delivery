@@ -16,6 +16,27 @@ void main() {
       CartLocalizations.delegate.load(Locale(code));
 
   group('checkoutFailureText', () {
+    test('one_home_kitchen is said the same way from the quote and from '
+        'placement', () async {
+      final en = await load('en');
+      final ar = await load('ar');
+      for (final code in [
+        'place_order:one_home_kitchen',
+        'quote_cart:one_home_kitchen',
+      ]) {
+        expect(
+          checkoutFailureText(en, code: code, needsAddress: false),
+          en.orderErrorOneHomeKitchen,
+        );
+        expect(
+          checkoutFailureText(ar, code: code, needsAddress: false),
+          ar.orderErrorOneHomeKitchen,
+        );
+      }
+      expect(en.orderErrorOneHomeKitchen, isNot(en.orderPlaceFailed));
+      expect(ar.orderErrorOneHomeKitchen, isNot(ar.orderPlaceFailed));
+    });
+
     test('vendor_busy says the vendor is busy, in both languages', () async {
       final en = await load('en');
       final ar = await load('ar');

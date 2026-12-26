@@ -281,6 +281,120 @@ abstract class CartLocalizations {
   /// **'Your cart has more vendors than one order can take. Order from one vendor at a time.'**
   String get orderErrorTooManyVendors;
 
+  /// The vendor's capacity for that slot is full (0346).
+  ///
+  /// In en, this message translates to:
+  /// **'That time is taken. Choose another one.'**
+  String get orderErrorSlotFull;
+
+  /// The vendor's capacity for that day is full (0346).
+  ///
+  /// In en, this message translates to:
+  /// **'Fully booked for that day. Try another day.'**
+  String get orderErrorDayFull;
+
+  /// Label of the scheduled-order time row in the cart (0345).
+  ///
+  /// In en, this message translates to:
+  /// **'When?'**
+  String get scheduleTitle;
+
+  /// The default, unscheduled choice in the time row (0345).
+  ///
+  /// In en, this message translates to:
+  /// **'As soon as possible'**
+  String get scheduleNow;
+
+  /// Shown in the time sheet while schedule_slots answers (0354).
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the times this shop can take...'**
+  String get scheduleChecking;
+
+  /// Shown when schedule_slots has no times to offer, or could not be reached (0354). The app never invents a time.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop is not taking scheduled orders right now. You can order for now, or try again in a little while.'**
+  String get scheduleUnavailable;
+
+  /// Shown when the chosen slot dropped out of the server's list and the picker moved to the nearest legal one (0354).
+  ///
+  /// In en, this message translates to:
+  /// **'That time is no longer available, so we picked the nearest one. You can change it below.'**
+  String get scheduleTimeGone;
+
+  /// Tooltip on the earlier-times button in the schedule picker (0354).
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get scheduleEarlier;
+
+  /// Tooltip on the later-times button in the schedule picker (0354).
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get scheduleLater;
+
+  /// The chosen slot, as a time of day, under the time wheel (0354).
+  ///
+  /// In en, this message translates to:
+  /// **'by {time}'**
+  String scheduleBy(String time);
+
+  /// How long until a slot that is under an hour away (0354).
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, one{in 1 minute} other{in {minutes} minutes}}'**
+  String scheduleInMinutes(int minutes);
+
+  /// How long until a slot half an hour away (0354). Its own key because ICU plurals take no =30 case.
+  ///
+  /// In en, this message translates to:
+  /// **'in half an hour'**
+  String get scheduleInHalfHour;
+
+  /// How long until a slot that is hours away (0354).
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, one{in 1 hour} other{in {hours} hours}}'**
+  String scheduleInHours(int hours);
+
+  /// How long until a slot on a later day (0354).
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{in 1 day} other{in {days} days}}'**
+  String scheduleInDays(int days);
+
+  /// The line under the address in the deliver-to card when the order is for a chosen time rather than now (0352). Without it the card kept promising an ASAP arrival over a scheduled order.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for {time} today'**
+  String deliverToScheduledAt(String time);
+
+  /// Shown when a cart holds a home kitchen and another shop, or another shop and a home kitchen (0344).
+  ///
+  /// In en, this message translates to:
+  /// **'A home kitchen\'s order is her food alone. Take the other shop out of the cart, or order from it on its own.'**
+  String get orderErrorOneHomeKitchen;
+
+  /// Shown when a cart with a home kitchen asks for pickup (0352, 0359): collecting would reveal where she cooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Home food is delivered, not collected. Switch to delivery, or order from a shop that offers pickup.'**
+  String get orderErrorPickupHomeKitchen;
+
+  /// Checkout refusal place_order:slot_too_soon: the chosen time is inside scheduled_min_lead_min (0351).
+  ///
+  /// In en, this message translates to:
+  /// **'That time is too soon now. Pick a later one - the shop needs a little notice.'**
+  String get orderErrorSlotTooSoon;
+
+  /// Checkout refusal place_order:slot_too_far: the chosen time is not today in Africa/Cairo (0351, rules-v1 Q32).
+  ///
+  /// In en, this message translates to:
+  /// **'That time is past tonight. A scheduled order is for today only, so pick an earlier one.'**
+  String get orderErrorSlotTooFar;
+
   /// Checkout refusal place_order:mixed_delivery_modes: vendor fleet and Marketak fleet cannot share one order.
   ///
   /// In en, this message translates to:
@@ -844,6 +958,12 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Payment method'**
   String get paymentMethodTitle;
+
+  /// The free-cancel promise for a scheduled cart (0352, 0360): the window counts back from the chosen time, so the plain five-minute note would be a promise the server does not keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancel until {minutes} minutes before the time you chose'**
+  String freeCancelScheduledNote(String minutes);
 
   /// Place order button while there is no price to show.
   ///

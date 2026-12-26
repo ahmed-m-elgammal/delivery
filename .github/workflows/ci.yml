@@ -49,6 +49,12 @@ jobs:
         run: tools/check_secrets.sh
       - name: module dependencies and cycles
         run: python3 tools/check_module_deps.py
+      - name: every import, export and part directive points at a file that exists
+        # The compiler asks this question too, but only once a head reaches CI:
+        # 39248124 imported a file that never existed and all 53 cart tests
+        # failed to load on it. Paths, not symbols - the compiler still owns the
+        # rest.
+        run: python3 tools/check_imports.py
       - name: no hardcoded user-visible strings or colors
         run: tools/check_hardcoded_strings.sh
       - name: every settings key is read, or marked not live with a reason
@@ -479,6 +485,35 @@ jobs:
           run_check 'packages/orders Cairo order time' "$log_dir/packages_orders.log" bash tools/check_order_display_time_cairo.sh
 
           run_check 'packages/catalog menu photo address with the release define' "$log_dir/packages_catalog.log" bash tools/check_menu_photo_define.sh
+
+      - name: committed localizations are what gen-l10n produces
+        # Every package with an l10n.yaml regenerates its localizations from the
+        # ARBs on each build, so a hand edit to the generated files cannot
+        # outlive one: six picker strings lived only there, the build dropped
+        # them, and the widget called methods that no longer existed. This asks
+        # gen-l10n what the files should be and diffs. It lives here because it
+        # is the one job with a Flutter toolchain; the checks job stays cheap.
+        shell: bash
+        run: |
+          set -uo pipefail
+          failed=0
+          for d in packages/*/ app/; do
+            [ -f "$d/l10n.yaml" ] || continue
+            echo "===== $d gen-l10n ====="
+            if ! (cd "$d" && flutter gen-l10n); then
+              echo "::error::$d: gen-l10n failed"
+              failed=1
+              continue
+            fi
+            if [ -n "$(git status --porcelain -- "$d/lib/l10n")" ]; then
+              echo "::error::$d: the committed localizations are not what gen-l10n produces"
+              git status --porcelain -- "$d/lib/l10n"
+              git --no-pager diff --stat -- "$d/lib/l10n"
+              git --no-pager diff -- "$d/lib/l10n" | head -60
+              failed=1
+            fi
+          done
+          exit $failed
 
       - name: upload Flutter test logs
         if: always()

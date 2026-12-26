@@ -132,6 +132,11 @@ class Vendor {
   /// True when the customer can collect from this vendor.
   bool get hasBranch => (branchName ?? '').isNotEmpty;
 
+  /// A home kitchen (0342): her food is delivered, and her place is hers
+  /// (0343). The cart offers no pickup for her and the help row has no number
+  /// of hers to call.
+  bool get isHomeKitchen => typeCode == 'home_kitchen';
+
   /// Delivery estimate text: one number when both bounds match (no
   /// address yet: prep time only), a range otherwise.
   String get etaText => etaMinMinutes == etaMaxMinutes

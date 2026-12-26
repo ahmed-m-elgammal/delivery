@@ -38,6 +38,10 @@ class RiderJob {
   /// How many pickups are left on this order: one per open bag.
   int get pickupCount => parts.length;
 
+  /// The slot this order is for (0356), or null for an order for now. Every bag
+  /// of one order carries the same slot, so the first one answers for the card.
+  DateTime? get scheduledFor => parts.first.scheduledFor;
+
   /// The step the card leads with: the order's least advanced open bag as the
   /// server worked it out. Falls back to the first bag's own step when the
   /// server did not send an order-level one.

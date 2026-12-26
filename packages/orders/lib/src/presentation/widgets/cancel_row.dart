@@ -12,6 +12,7 @@ class CancelRow extends StatelessWidget {
     required this.available,
     required this.cancelling,
     required this.windowMinutes,
+    this.scheduledUntil,
     required this.failed,
     required this.onCancel,
     super.key,
@@ -24,6 +25,12 @@ class CancelRow extends StatelessWidget {
   final bool cancelling;
   final int windowMinutes;
 
+  /// The instant the free cancel ends, for an order placed for a later time.
+  /// The row then promises the time itself ("until 6:00 PM") instead of a
+  /// window counted from placement, which for a 7pm order placed at 11am would
+  /// name a moment five minutes after the tap.
+  final DateTime? scheduledUntil;
+
   /// The last cancel call failed: show the inline error.
   final bool failed;
   final VoidCallback onCancel;
@@ -33,6 +40,7 @@ class CancelRow extends StatelessWidget {
     final l10n = OrdersLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
+    final until = scheduledUntil;
 
     // Closed: the reason leads and the action is not named at all. A grey
     // card titled "Cancel order" with nothing to tap is what made a state
@@ -40,7 +48,9 @@ class CancelRow extends StatelessWidget {
     if (!available && !cancelling) {
       return AppCard(
         child: Text(
-          l10n.cancelUnavailable,
+          until == null
+              ? l10n.cancelUnavailable
+              : l10n.cancelUnavailableScheduled,
           style: textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
         ),
       );
@@ -51,9 +61,13 @@ class CancelRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.cancelAvailableHint(
-              AppNumberFormat.integer(windowMinutes, languageCode),
-            ),
+            until == null
+                ? l10n.cancelAvailableHint(
+                    AppNumberFormat.integer(windowMinutes, languageCode),
+                  )
+                : l10n.cancelAvailableUntil(
+                    AppDateFormat.time(until.toLocal(), languageCode),
+                  ),
             style: textTheme.bodySmall?.copyWith(
               color: AppColors.textSecondary,
             ),

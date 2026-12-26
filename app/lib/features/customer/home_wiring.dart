@@ -145,6 +145,9 @@ Widget customerHome(
             quoteSource: w.orderPlacement is CartQuoteSource
                 ? w.orderPlacement as CartQuoteSource
                 : null,
+            scheduleSource: w.orderPlacement is ScheduleSlotSource
+                ? w.orderPlacement as ScheduleSlotSource
+                : null,
             orderPlacement: w.orderPlacement,
             addressBook: w.orderPlacement is AddressBook
                 ? w.orderPlacement as AddressBook

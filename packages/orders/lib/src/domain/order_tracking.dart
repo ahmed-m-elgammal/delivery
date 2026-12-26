@@ -121,6 +121,7 @@ class OrderPartTracking {
     required this.flow,
     required this.events,
     this.acceptedAt,
+    this.cancellableUntil,
     this.refusal,
   });
 
@@ -150,6 +151,12 @@ class OrderPartTracking {
   /// app reads the same column rather than inferring acceptance from the event
   /// list - that inference is what drifted from the server once already (0120).
   final DateTime? acceptedAt;
+
+  /// `order_parts.cancellable_until`, the instant the server will stop accepting
+  /// a cancel. It is the column cancel_order reads, so the app reads it too
+  /// instead of recomputing a window: for a scheduled order it is an hour before
+  /// the slot (0352), for an order for now it is the window from placement.
+  final DateTime? cancellableUntil;
 
   /// The events in the order they happened. The list arrives in arrival
   /// order, which is not always the order things happened (a retried event can
@@ -257,6 +264,7 @@ class OrderTrackingDetail {
     required this.cancelWindowMin,
     this.helpWhatsappNumber,
     this.note,
+    this.scheduledFor,
   });
 
   /// Human-facing order number, rendered verbatim (the app's existing
@@ -292,6 +300,11 @@ class OrderTrackingDetail {
   /// when they wrote nothing - which is every order placed before 0232.
   final String? note;
 
+  /// The slot the customer chose for a scheduled order (`orders.scheduled_for`,
+  /// 0352), on the device's clock. Null is an order placed for now, which is
+  /// every order placed before the picker existed.
+  final DateTime? scheduledFor;
+
   /// When the order was placed: the earliest first event.
   DateTime? get placedAt {
     DateTime? earliest;
@@ -307,6 +320,18 @@ class OrderTrackingDetail {
   /// When free cancel ends by the clock (placed + window), or null
   /// when the placed time is unknown.
   DateTime? get cancelDeadline {
+    // The server's own column first: it is what cancel_order compares against,
+    // and for a scheduled order it is the slot minus the free-cancel window
+    // rather than five minutes from the tap (0352, 0360). The earliest part
+    // speaks for the order, because the whole order cancels together.
+    DateTime? server;
+    for (final part in parts) {
+      final until = part.cancellableUntil;
+      if (until != null && (server == null || until.isBefore(server))) {
+        server = until;
+      }
+    }
+    if (server != null) return server.toLocal();
     final placed = placedAt;
     if (placed == null) return null;
     // The window is minutes on the clock, so it counts from the device's
@@ -423,6 +448,11 @@ class OrderTrackingDetail {
     if (deadline == null || !now.isBefore(deadline)) return false;
     final open = parts.where((p) => !p.isStopped);
     if (open.any((p) => p.isWithRider)) return false;
+    // A scheduled order is cancellable until its own window whatever the shop
+    // has done with it: the mom accepts a 7pm order at 11am because the board
+    // invites her to, and that tap is not the customer losing a window the
+    // server keeps (0360). An order for now keeps the acceptance rule.
+    if (scheduledFor != null) return true;
     return open.any((p) => !p.hasAccepted);
   }
 

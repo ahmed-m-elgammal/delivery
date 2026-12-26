@@ -224,6 +224,8 @@ abstract final class OrdersMapper {
       totalPiasters: _piasters(order['total_payable']),
       // the customer's own note (0232), blank read as none
       note: _reason(order['note']),
+      // the slot they chose (0352), null for an order placed for now
+      scheduledFor: _date(order['scheduled_for']),
       parts: [
         for (final part in parts)
           OrderPartTracking(
@@ -234,6 +236,7 @@ abstract final class OrdersMapper {
             flow: flow((part['flow_code'] as String?) ?? '', steps),
             refusal: _refusal(part['part_outcomes']),
             acceptedAt: _date(part['accepted_at']),
+            cancellableUntil: _date(part['cancellable_until']),
             events: [
               for (final e in events)
                 if (e is Map && e['part_id'] == part['id'])

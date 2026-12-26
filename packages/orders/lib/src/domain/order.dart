@@ -18,7 +18,12 @@ class PlacedOrder {
     this.fulfilment = Fulfilment.delivery,
     this.idempotencyKey,
     this.addressId,
+    this.scheduledFor,
   });
+
+  /// The slot the customer chose, when they chose one (0345). Null is an
+  /// ordinary order, placed for now, and the server releases it immediately.
+  final DateTime? scheduledFor;
 
   /// One part per vendor (schema-v1).
   final int vendorCount;

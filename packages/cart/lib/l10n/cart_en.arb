@@ -136,6 +136,107 @@
     "description": "Checkout refusal place_order:blocked: the customer account is blocked."
   },
   "orderErrorTooManyVendors": "Your cart has more vendors than one order can take. Order from one vendor at a time.",
+  "orderErrorSlotFull": "That time is taken. Choose another one.",
+  "@orderErrorSlotFull": {
+    "description": "The vendor's capacity for that slot is full (0346)."
+  },
+  "orderErrorDayFull": "Fully booked for that day. Try another day.",
+  "@orderErrorDayFull": {
+    "description": "The vendor's capacity for that day is full (0346)."
+  },
+  "scheduleTitle": "When?",
+  "@scheduleTitle": {
+    "description": "Label of the scheduled-order time row in the cart (0345)."
+  },
+  "scheduleNow": "As soon as possible",
+  "@scheduleNow": {
+    "description": "The default, unscheduled choice in the time row (0345)."
+  },
+  "scheduleChecking": "Checking the times this shop can take...",
+  "@scheduleChecking": {
+    "description": "Shown in the time sheet while schedule_slots answers (0354)."
+  },
+  "scheduleUnavailable": "This shop is not taking scheduled orders right now. You can order for now, or try again in a little while.",
+  "@scheduleUnavailable": {
+    "description": "Shown when schedule_slots has no times to offer, or could not be reached (0354). The app never invents a time."
+  },
+  "scheduleTimeGone": "That time is no longer available, so we picked the nearest one. You can change it below.",
+  "@scheduleTimeGone": {
+    "description": "Shown when the chosen slot dropped out of the server's list and the picker moved to the nearest legal one (0354)."
+  },
+  "scheduleEarlier": "Earlier",
+  "@scheduleEarlier": {
+    "description": "Tooltip on the earlier-times button in the schedule picker (0354)."
+  },
+  "scheduleLater": "Later",
+  "@scheduleLater": {
+    "description": "Tooltip on the later-times button in the schedule picker (0354)."
+  },
+  "scheduleBy": "by {time}",
+  "@scheduleBy": {
+    "description": "The chosen slot, as a time of day, under the time wheel (0354).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleInMinutes": "{minutes, plural, one{in 1 minute} other{in {minutes} minutes}}",
+  "@scheduleInMinutes": {
+    "description": "How long until a slot that is under an hour away (0354).",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleInHalfHour": "in half an hour",
+  "@scheduleInHalfHour": {
+    "description": "How long until a slot half an hour away (0354). Its own key because ICU plurals take no =30 case."
+  },
+  "scheduleInHours": "{hours, plural, one{in 1 hour} other{in {hours} hours}}",
+  "@scheduleInHours": {
+    "description": "How long until a slot that is hours away (0354).",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleInDays": "{days, plural, one{in 1 day} other{in {days} days}}",
+  "@scheduleInDays": {
+    "description": "How long until a slot on a later day (0354).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "deliverToScheduledAt": "Scheduled for {time} today",
+  "@deliverToScheduledAt": {
+    "description": "The line under the address in the deliver-to card when the order is for a chosen time rather than now (0352). Without it the card kept promising an ASAP arrival over a scheduled order.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderErrorOneHomeKitchen": "A home kitchen's order is her food alone. Take the other shop out of the cart, or order from it on its own.",
+  "orderErrorPickupHomeKitchen": "Home food is delivered, not collected. Switch to delivery, or order from a shop that offers pickup.",
+  "@orderErrorPickupHomeKitchen": {
+    "description": "Shown when a cart with a home kitchen asks for pickup (0352, 0359): collecting would reveal where she cooks."
+  },
+  "orderErrorSlotTooSoon": "That time is too soon now. Pick a later one - the shop needs a little notice.",
+  "@orderErrorSlotTooSoon": {
+    "description": "Checkout refusal place_order:slot_too_soon: the chosen time is inside scheduled_min_lead_min (0351)."
+  },
+  "orderErrorSlotTooFar": "That time is past tonight. A scheduled order is for today only, so pick an earlier one.",
+  "@orderErrorSlotTooFar": {
+    "description": "Checkout refusal place_order:slot_too_far: the chosen time is not today in Africa/Cairo (0351, rules-v1 Q32)."
+  },
+  "@orderErrorOneHomeKitchen": {
+    "description": "Shown when a cart holds a home kitchen and another shop, or another shop and a home kitchen (0344)."
+  },
   "@orderErrorTooManyVendors": {
     "description": "Checkout refusal place_order:too_many_vendors: max_vendors_per_cart is exceeded."
   },
@@ -545,6 +646,15 @@
   "paymentMethodTitle": "Payment method",
   "@paymentMethodTitle": {
     "description": "Section title above the payment method."
+  },
+  "freeCancelScheduledNote": "Free cancel until {minutes} minutes before the time you chose",
+  "@freeCancelScheduledNote": {
+    "description": "The free-cancel promise for a scheduled cart (0352, 0360): the window counts back from the chosen time, so the plain five-minute note would be a promise the server does not keep.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
   },
   "freeCancelNote": "{minutes, plural, =1{Free cancel for 1 minute, or until the vendor accepts.} other{Free cancel for {minutes} minutes, or until the vendor accepts.}}",
   "@freeCancelNote": {

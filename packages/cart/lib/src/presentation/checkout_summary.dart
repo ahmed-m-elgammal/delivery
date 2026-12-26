@@ -56,6 +56,11 @@ class CheckoutSummary {
   /// build could not read the setting, and the screen then promises nothing.
   int? get cancelWindowMinutes => policy.cancelWindowMinutes;
 
+  /// The free-cancel promise to print, or null when this build must print
+  /// none: the scheduled window under a chosen time, the plain one otherwise.
+  CancelPromise? cancelPromise({required bool scheduled}) =>
+      policy.promise(scheduled: scheduled);
+
   /// The order's lines, ready to draw: the customer's cart line, the server's
   /// price for it, and the words for it in [lang]. Quote lines come back in
   /// cart order (0167), so the two lists line up index for index.

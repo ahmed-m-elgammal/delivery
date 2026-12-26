@@ -77,14 +77,14 @@ class SupabaseCatalogGateway implements CatalogGateway {
         .eq('vendor_id', vendorId)
         .order('sort_order');
     // oldest branch first, the order place_order picks a pickup branch in
-    // (0046), so the page and the order cannot name different branches
-    final branches = await _client
-        .from('vendor_branches')
-        .select('address, address_i18n, phones')
-        .eq('vendor_id', vendorId)
-        .eq('is_active', true)
-        .order('created_at')
-        .order('id');
+    // (0046), so the page and the order cannot name different branches. The
+    // read is the function, not the table (0343): it answers a home kitchen's
+    // name and prep time and null for her address and phones, so the page
+    // cannot print her place even by accident.
+    final branches = await _client.rpc(
+      'vendor_public_branch',
+      params: {'p_vendor_id': vendorId},
+    );
     return VendorMenuRows(
       categories: categories,
       items: items,

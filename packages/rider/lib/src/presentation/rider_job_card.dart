@@ -112,6 +112,18 @@ class RiderJobCard extends StatelessWidget {
                   ),
             style: muted,
           ),
+          // when a scheduled order is for (0356): the rider knows before he
+          // rides out that this bag is for 7pm, not for now
+          if (job.scheduledFor != null) ...[
+            Text(
+              l10n.riderScheduledFor(
+                AppDateFormat.time(job.scheduledFor!.toLocal(), locale),
+              ),
+              key: const Key('rider_job_scheduled_for'),
+              style: muted?.copyWith(color: AppColors.primary),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           const SizedBox(height: AppSpacing.sm),
           // The order's fee, once for the card: it is the order's, not a bag's,
           // so it does not belong on a row. Where a row's own figure already

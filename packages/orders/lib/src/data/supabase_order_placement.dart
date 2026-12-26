@@ -1,15 +1,33 @@
+import 'package:core/core.dart';
+
 import '../domain/address_book.dart';
 import '../domain/cart_quote.dart';
 import '../domain/order_placement.dart';
+import '../domain/schedule_slot_source.dart';
 import 'orders_gateway.dart';
 
 /// The ordering path on the backend (0035, 0036), behind [OrderPlacement] so
 /// the cart and the tracking screen never touch rows or RPC names.
 class SupabaseOrderPlacement
-    implements OrderPlacement, CartQuoteSource, AddressBook {
+    implements
+        OrderPlacement,
+        CartQuoteSource,
+        AddressBook,
+        ScheduleSlotSource {
   SupabaseOrderPlacement(this._gateway);
 
   final OrdersGateway _gateway;
+
+  @override
+  Future<List<DateTime>> scheduleSlots(List<String> vendorIds) async {
+    final rows = await _gateway.scheduleSlots(vendorIds);
+    final slots = <DateTime>[];
+    for (final row in rows) {
+      final at = AppInstant.parse(row);
+      if (at != null) slots.add(at);
+    }
+    return slots;
+  }
 
   @override
   Future<List<CustomerAddress>> addresses() async {
@@ -124,6 +142,7 @@ class SupabaseOrderPlacement
       fulfilment: request.fulfilment,
       idempotencyKey: request.idempotencyKey,
       note: request.note,
+      scheduledFor: request.scheduledFor,
     );
   }
 

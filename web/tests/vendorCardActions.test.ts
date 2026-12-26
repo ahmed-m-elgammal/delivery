@@ -23,6 +23,7 @@ function order(overrides: Partial<VendorOrder> = {}): VendorOrder {
     areaAr: 'شارع السلام',
     areaEn: 'El Salam St',
     placedAt: '2026-12-04T08:00:00Z',
+    scheduledFor: null,
     acceptDeadlineAt: '2026-12-04T08:02:00Z',
     acceptedAt: null,
     prepMinutes: null,

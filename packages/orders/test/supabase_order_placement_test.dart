@@ -3,6 +3,9 @@ import 'package:orders/orders.dart';
 
 /// Records what the placement asked the backend for.
 class _Gateway implements OrdersGateway {
+
+  @override
+  Future<List<dynamic>> scheduleSlots(List<String> vendorIds) async => const [];
   @override
   Future<Map<String, dynamic>> quoteCart({
     required List<Map<String, dynamic>> lines,
@@ -58,6 +61,7 @@ class _Gateway implements OrdersGateway {
     Fulfilment fulfilment = Fulfilment.delivery,
     String? idempotencyKey,
     String? note,
+    DateTime? scheduledFor,
   }) async {
     placeCalls++;
     if (placeFailure != null) throw placeFailure!;
