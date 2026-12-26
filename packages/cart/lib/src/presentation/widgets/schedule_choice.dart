@@ -55,23 +55,62 @@ class ScheduleChoice extends StatelessWidget {
     final now = (clock ?? DateTime.now)();
     final slots = scheduleSlots(now: now, floor: floor);
     final chosen = slot;
+    // the sheet: a title and a close, then the slots as one tight list, with
+    // the chosen one marked so reopening it is never a blank list
+    final offered = [
+      for (final at in slots) at,
+      // a slot chosen before this list was drawn is still the customer's
+      // choice, so it is shown rather than silently dropped
+      if (chosen != null && !slots.contains(chosen)) chosen,
+    ]..sort();
     final answer = await showModalBottomSheet<Object?>(
       context: context,
       builder: (sheetContext) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ListTile(
-              title: Text(l10n.scheduleNow),
-              selected: chosen == null,
-              onTap: () => Navigator.of(sheetContext).pop(_now),
-            ),
-            for (final at in slots)
-              ListTile(
-                title: Text(_time(at)),
-                selected: chosen == at,
-                onTap: () => Navigator.of(sheetContext).pop(at),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.scheduleTitle,
+                      style: Theme.of(sheetContext).textTheme.titleMedium,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    tooltip: MaterialLocalizations.of(
+                      sheetContext,
+                    ).closeButtonTooltip,
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                  ),
+                ],
               ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                children: [
+                  _slot(
+                    sheetContext,
+                    label: l10n.scheduleNow,
+                    chosen: chosen == null,
+                    onTap: () => Navigator.of(sheetContext).pop(_now),
+                  ),
+                  for (final at in offered)
+                    _slot(
+                      sheetContext,
+                      label: _time(at),
+                      chosen: chosen == at,
+                      onTap: () => Navigator.of(sheetContext).pop(at),
+                    ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -79,6 +118,22 @@ class ScheduleChoice extends StatelessWidget {
     if (answer == null) return;
     onChanged(identical(answer, _now) ? null : answer as DateTime);
   }
+
+  /// One choice in the sheet: a tight row, and a check on the one in force.
+  static Widget _slot(
+    BuildContext context, {
+    required String label,
+    required bool chosen,
+    required VoidCallback onTap,
+  }) => ListTile(
+    dense: true,
+    visualDensity: VisualDensity.compact,
+    contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 0),
+    title: Text(label),
+    selected: chosen,
+    trailing: chosen ? const Icon(Icons.check_rounded, size: 20) : null,
+    onTap: onTap,
+  );
 
   /// A sentinel for "as soon as possible", so a null pop (dismissed sheet) and
   /// the unscheduled choice cannot be confused.
