@@ -1,8 +1,8 @@
 import 'package:orders/orders.dart';
 
-import 'home_category.dart';
 import 'promo.dart';
 import 'vendor.dart';
+import 'vendor_kind.dart';
 
 /// Which single card leads the home screen (tasks 5.1).
 enum HomeHeroKind { activeOrder, lastOrder, promo, none }
@@ -21,6 +21,7 @@ class HomeData {
     required this.lastOrder,
     required this.promos,
     required this.vendors,
+    this.vendorKinds = const [],
   });
 
   final String addressEn;
@@ -33,6 +34,11 @@ class HomeData {
   final LastOrderSummary? lastOrder;
   final List<Promo> promos;
   final List<Vendor> vendors;
+
+  /// Home's browse row: the vendor kinds that have at least one vendor open,
+  /// in the backend table's own order. The read supplies it, so the row can
+  /// never offer a kind with nothing behind it.
+  final List<VendorKind> vendorKinds;
 
   /// The one hero card: a live order first, then the last-order info
   /// card for a returning customer, then the first promo for a new
@@ -50,12 +56,11 @@ class HomeData {
   List<Promo> get carouselPromos =>
       hero == HomeHeroKind.promo ? promos.skip(1).toList() : promos;
 
-  /// The same home narrowed to one browse tile's vendors, or itself when no
-  /// tile is chosen. The tiles themselves come from the view model over
-  /// every vendor, so narrowing the list never takes away the tile that
-  /// would undo it.
-  HomeData filteredTo(HomeCategory? category) {
-    if (category == null) return this;
+  /// The same home narrowed to one kind's vendors, or itself when no card is
+  /// chosen. The row itself is read from every vendor, so narrowing the list
+  /// never takes away the card that would undo it.
+  HomeData filteredTo(VendorKind? kind) {
+    if (kind == null) return this;
     return HomeData(
       addressEn: addressEn,
       addressAr: addressAr,
@@ -63,9 +68,10 @@ class HomeData {
       activeOrder: activeOrder,
       lastOrder: lastOrder,
       promos: promos,
+      vendorKinds: vendorKinds,
       vendors: [
         for (final vendor in vendors)
-          if (category.covers(vendor)) vendor,
+          if (kind.covers(vendor)) vendor,
       ],
     );
   }
