@@ -75,9 +75,16 @@ insert into item_variants (id, item_id, label, price) values
 
 create temp table s346 (name text primary key, at timestamptz);
 grant all on s346 to authenticated;
-insert into s346 values
-  ('slot_a', now() + interval '3 hours'),
-  ('slot_b', now() + interval '5 hours');
+-- Two half hours from the server's own list, never now() + N hours: a slot
+-- three hours out is tomorrow in Cairo after 21:00 and the same-day rule
+-- refuses it, so this file went red every night for a reason that was not a
+-- defect. When fewer than two legal slots are left today the capacity
+-- assertions below have nothing to place, and they say so out loud.
+insert into s346
+select case when rn = 1 then 'slot_a' else 'slot_b' end, slot
+  from (select s.slot, row_number() over (order by s.slot) as rn
+          from schedule_slots(array['fb346200-0000-4000-8000-00000000000a'::uuid]) s) q
+ where rn <= 2;
 
 -- one call per placement, so each answer can be read
 create or replace function t_place_0346(p_user uuid, p_address uuid, p_variant uuid, p_slot timestamptz)
@@ -99,34 +106,43 @@ begin
 end $f$;
 grant execute on function t_place_0346(uuid, uuid, uuid, timestamptz) to authenticated;
 
--- ---- two fit in the slot, the third does not ----------------------------
-select t_assert(t_place_0346('fb346000-0000-4000-8000-000000000001',
-  'fb346100-0000-4000-8000-000000000001', 'fb346500-0000-4000-8000-000000000001',
-  (select at from s346 where name = 'slot_a')) = 'ok',
-  'her first order in a slot is taken');
-select t_assert(t_place_0346('fb346000-0000-4000-8000-000000000002',
-  'fb346100-0000-4000-8000-000000000002', 'fb346500-0000-4000-8000-000000000001',
-  (select at from s346 where name = 'slot_a')) = 'ok',
-  'her second order in the same slot is taken');
-select t_assert(t_place_0346('fb346000-0000-4000-8000-000000000001',
-  'fb346100-0000-4000-8000-000000000001', 'fb346500-0000-4000-8000-000000000001',
-  (select at from s346 where name = 'slot_a')) = 'place_order:slot_full',
-  'the third order in that slot is refused, because her slot takes two');
+do $cap$
+begin
+  if (select count(*) from s346) < 2 then
+    raise notice '0346: fewer than two legal slots are left today, capacity assertions SKIPPED';
+    return;
+  end if;
 
--- ---- and the day runs out before the slot does --------------------------
-select t_assert(t_place_0346('fb346000-0000-4000-8000-000000000001',
-  'fb346100-0000-4000-8000-000000000001', 'fb346500-0000-4000-8000-000000000001',
-  (select at from s346 where name = 'slot_b')) = 'ok',
-  'a third order in the day, in another slot, is taken');
-select t_assert(t_place_0346('fb346000-0000-4000-8000-000000000002',
-  'fb346100-0000-4000-8000-000000000002', 'fb346500-0000-4000-8000-000000000001',
-  (select at from s346 where name = 'slot_b')) = 'place_order:day_full',
-  'the fourth is refused, because her day takes three');
+  -- ---- two fit in the slot, the third does not ----------------------------
+  perform t_assert(t_place_0346('fb346000-0000-4000-8000-000000000001',
+    'fb346100-0000-4000-8000-000000000001', 'fb346500-0000-4000-8000-000000000001',
+    (select at from s346 where name = 'slot_a')) = 'ok',
+    'her first order in a slot is taken');
+  perform t_assert(t_place_0346('fb346000-0000-4000-8000-000000000002',
+    'fb346100-0000-4000-8000-000000000002', 'fb346500-0000-4000-8000-000000000001',
+    (select at from s346 where name = 'slot_a')) = 'ok',
+    'her second order in the same slot is taken');
+  perform t_assert(t_place_0346('fb346000-0000-4000-8000-000000000001',
+    'fb346100-0000-4000-8000-000000000001', 'fb346500-0000-4000-8000-000000000001',
+    (select at from s346 where name = 'slot_a')) = 'place_order:slot_full',
+    'the third order in that slot is refused, because her slot takes two');
 
--- ---- no numbers, no cap -------------------------------------------------
-select t_assert(t_place_0346('fb346000-0000-4000-8000-000000000001',
-  'fb346100-0000-4000-8000-000000000001', 'fb346500-0000-4000-8000-000000000002',
-  (select at from s346 where name = 'slot_a')) = 'ok',
-  'a mom with no numbers takes another order in a slot that is full for the other');
+  -- ---- and the day runs out before the slot does --------------------------
+  perform t_assert(t_place_0346('fb346000-0000-4000-8000-000000000001',
+    'fb346100-0000-4000-8000-000000000001', 'fb346500-0000-4000-8000-000000000001',
+    (select at from s346 where name = 'slot_b')) = 'ok',
+    'a third order in the day, in another slot, is taken');
+  perform t_assert(t_place_0346('fb346000-0000-4000-8000-000000000002',
+    'fb346100-0000-4000-8000-000000000002', 'fb346500-0000-4000-8000-000000000001',
+    (select at from s346 where name = 'slot_b')) = 'place_order:day_full',
+    'the fourth is refused, because her day takes three');
+
+  -- ---- no numbers, no cap -------------------------------------------------
+  perform t_assert(t_place_0346('fb346000-0000-4000-8000-000000000001',
+    'fb346100-0000-4000-8000-000000000001', 'fb346500-0000-4000-8000-000000000002',
+    (select at from s346 where name = 'slot_a')) = 'ok',
+    'a mom with no numbers takes another order in a slot that is full for the other');
+
+end $cap$;
 
 rollback;
