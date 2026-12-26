@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 class AppChip extends StatelessWidget {
   const AppChip({
     required this.label,
+    this.count,
     this.selected = false,
     this.onSelected,
     this.filled = true,
@@ -14,6 +15,13 @@ class AppChip extends StatelessWidget {
   });
 
   final String label;
+
+  /// How many things the chip stands for, when the chip filters a list that
+  /// knows its own size (the menu section chips, 26 Dec 2026). Null draws the
+  /// label alone, which is what every other chip in the app does. The number is
+  /// set apart from the label in the theme's smaller label style, so it reads as
+  /// a count and not as part of the word.
+  final int? count;
   final bool selected;
   final ValueChanged<bool>? onSelected;
 
@@ -36,7 +44,7 @@ class AppChip extends StatelessWidget {
   Widget build(BuildContext context) {
     if (filled) {
       return ChoiceChip(
-        label: Text(label),
+        label: _label(context, painted: false),
         selected: selected,
         onSelected: onSelected,
         // No checkmark: the chosen chip inverts its fill (brand crimson with
@@ -50,7 +58,6 @@ class AppChip extends StatelessWidget {
         labelPadding: dense ? EdgeInsets.zero : null,
       );
     }
-    final textTheme = Theme.of(context).textTheme;
     return Semantics(
       // a painted chip is not a ChoiceChip, so it loses the selected and button
       // semantics Material gave the filled one for free
@@ -80,16 +87,44 @@ class AppChip extends StatelessWidget {
               ),
               color: selected ? Colors.transparent : AppColors.surface,
             ),
-            child: Text(
-              label,
-              style: textTheme.labelLarge?.copyWith(
-                color: labelColor ?? AppColors.textPrimary,
-                fontWeight: selected ? AppFontWeights.emphasis : null,
-              ),
-            ),
+            child: _label(context, painted: true),
           ),
         ),
       ),
+    );
+  }
+
+  /// The label, with its count beside it when the chip carries one.
+  ///
+  /// [painted] is the chip that draws its own text: that one keeps the label
+  /// style it always had. The filled [ChoiceChip] is left without a style, so
+  /// Material's own label style still applies and a chip with no count is
+  /// exactly the chip it was before counts existed.
+  Widget _label(BuildContext context, {required bool painted}) {
+    final count = this.count;
+    final textTheme = Theme.of(context).textTheme;
+    final labelStyle = painted
+        ? textTheme.labelLarge?.copyWith(
+            color: labelColor ?? AppColors.textPrimary,
+            fontWeight: selected ? AppFontWeights.emphasis : null,
+          )
+        : null;
+    if (count == null) return Text(label, style: labelStyle);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: labelStyle),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          AppNumberFormat.integer(
+            count,
+            Localizations.localeOf(context).languageCode,
+          ),
+          style: textTheme.labelMedium?.copyWith(
+            color: labelColor ?? AppColors.textSecondary,
+          ),
+        ),
+      ],
     );
   }
 }
