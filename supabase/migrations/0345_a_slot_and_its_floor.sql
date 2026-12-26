@@ -367,6 +367,7 @@ begin
 
   return v_order;
 end;
+$function$;
 
 
 revoke execute on function public.place_order(uuid, jsonb, text, text, text, text, timestamptz) from public;
