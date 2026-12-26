@@ -5,6 +5,7 @@ import 'package:orders/orders.dart';
 import 'package:promo/promo.dart';
 
 import 'checkout_note.dart';
+import 'checkout_schedule.dart';
 import 'checkout_summary.dart';
 import '../domain/checkout_policy.dart';
 import 'cart_placer.dart';
@@ -17,9 +18,7 @@ import 'checkout_failure_text.dart';
 import 'placed_order_for.dart';
 
 /// Cart screen state: the view renders this and forwards events; no business
-/// logic or navigation lives in the view. All money is integer piasters (the
-/// repo money rule); the view formats with AppNumberFormat.egpFromPiasters,
-/// never ad hoc.
+/// logic or navigation lives in the view. Money is integer piasters throughout.
 class CartViewModel extends ChangeNotifier {
   CartViewModel({
     required this._cartRepository,
@@ -80,6 +79,9 @@ class CartViewModel extends ChangeNotifier {
   /// The code applied to the cart, priced by the backend.
   late final CartPromo _promo;
 
+  /// The slot a scheduled order is for (0352).
+  late final CheckoutSchedule _schedule = CheckoutSchedule(onChanged: _emit);
+
   /// Placing the order, and what the server said about it.
   late final CheckoutPlacement _placement;
 
@@ -108,6 +110,7 @@ class CartViewModel extends ChangeNotifier {
     _address.removeListener(_onAddressChanged);
     _note.removeListener(_emit);
     _address.dispose();
+    _schedule.dispose();
     super.dispose();
   }
 
@@ -128,12 +131,11 @@ class CartViewModel extends ChangeNotifier {
 
   /// A cart change moves the totals, so an applied code has to be priced
   void _onCartChanged() {
-    // a changed cart is a different checkout, so a retry is not answered with
-    // an order for the cart as it was before
+    // a changed cart is a different checkout, so a retry must not be answered
+    // with an order for the cart as it was before
     _checkoutKey.reset();
-    // pickup collects from one branch: a cart that grew a second vendor can no
-    // longer be collected, so the screen falls back to delivery instead of
-    // sending an order the backend will refuse
+    // pickup collects from one branch: a cart that grew a second vendor falls
+    // back to delivery rather than sending an order the backend will refuse
     if (!pickupAvailable) _fulfilment = Fulfilment.delivery;
     _emit();
     _readQuote();
@@ -146,17 +148,15 @@ class CartViewModel extends ChangeNotifier {
     _quoteReader.read(parts, _fulfilment, addressId: _quotedAddressId);
   }
 
-  /// Re-prices the applied code after the fee, the cart or the address moved.
   void _repricePromo() {
     final fee = quote?.deliveryFeePiasters;
     if (fee == null) return;
     repriceAppliedPromo(_promo, parts: parts, deliveryFeePiasters: fee);
   }
 
-  /// The address the order goes to moved: the fee is priced for a different
-  /// Only a pick that actually changed counts: the book also emits when it
-  /// starts and finishes reading, and re-pricing for those threw away the
-  /// quote the customer was looking at, three times over on open.
+  /// The address moved. Only a pick that actually changed counts: the book also
+  /// emits when it starts and finishes reading, and re-pricing for those threw
+  /// away the quote the customer was looking at.
   void _onAddressChanged() {
     _emit();
     if (_address.selected?.id == _quotedAddressId) return;
@@ -164,34 +164,25 @@ class CartViewModel extends ChangeNotifier {
     _repricePromo();
   }
 
-  /// The slot the customer chose for a scheduled order (0345), or null for an
+  /// The slot the customer chose for a scheduled order (0352), or null for an
   /// order placed for now. The picker sets it; the server owns the floor.
-  DateTime? get scheduledFor => _scheduledFor;
-  DateTime? _scheduledFor;
+  DateTime? get scheduledFor => _schedule.slot;
 
-  /// The picker's one write. A slot in the past is not a slot, so it is
-  /// refused here as well as by the server's floor.
-  void setScheduledFor(DateTime? slot) {
-    if (slot == _scheduledFor) return;
-    if (slot != null && !slot.isAfter(DateTime.now())) return;
-    _scheduledFor = slot;
-    _emit();
-  }
+  void setScheduledFor(DateTime? slot) => _schedule.set(slot);
 
   /// Delivered to the address, or collected from the branch (0045).
   Fulfilment get fulfilment => _fulfilment;
 
   bool get pickup => _fulfilment == Fulfilment.pickup;
 
-  /// Pickup collects from one branch (0045) that has a branch to collect from.
-  /// A home kitchen has none to offer (0342, 0343): collecting would print the
-  /// street she cooks in, so the choice is not there at all.
+  /// Pickup collects from one branch (0045); a home kitchen offers none, because
+  /// collecting would print the street she cooks in (0342, 0343).
   bool get pickupAvailable =>
       parts.length <= 1 &&
       (parts.isEmpty ||
           (parts.first.vendor.hasBranch && !parts.first.vendor.isHomeKitchen));
 
-  /// Delivery or pickup choice callback. An unavailable pickup is ignored, so
+  /// Delivery or pickup; an unavailable pickup is ignored.
   void setFulfilment(Fulfilment value) {
     if (value == _fulfilment) return;
     if (value == Fulfilment.pickup && !pickupAvailable) return;
@@ -300,8 +291,7 @@ class CartViewModel extends ChangeNotifier {
   /// The just-placed order, or null before placement.
   ActiveOrderSummary? get placedOrder => _placement.placed;
 
-  /// The total checkout showed when the order was sent; the success state
-  /// names it when the server's own total differs.
+  /// The total checkout showed when the order was sent.
   int? get placedQuotedTotalPiasters => _placement.placedQuotedTotal;
 
   /// True when the last placement attempt failed; the view shows an
@@ -310,8 +300,7 @@ class CartViewModel extends ChangeNotifier {
   /// The backend's own refusal code, so the view says what went wrong.
   String? get placementFailureCode => _placement.failureCode;
 
-  /// True when the order could not be placed because the customer has no
-  /// delivery address yet: the view then offers the address screen instead of
+  /// The customer has no delivery address yet: the view offers the address screen.
   bool get needsAddress => _placement.needsAddress;
 
   /// The profile is not ready: the view offers the profile gate.
@@ -322,6 +311,7 @@ class CartViewModel extends ChangeNotifier {
     // a re-price still in flight must not resurrect the used code
     _promo.clear();
     _note.clear();
+    _schedule.clear();
     _refresher.clear();
     _cartRepository.clear();
   }
@@ -348,7 +338,7 @@ class CartViewModel extends ChangeNotifier {
       fulfilment: _fulfilment,
       idempotencyKey: _checkoutKey.current,
       addressId: _address.selected?.id,
-      scheduledFor: _scheduledFor,
+      scheduledFor: _schedule.slot,
     ),
     empty: isEmpty,
     refreshing: _refresher.refreshing,

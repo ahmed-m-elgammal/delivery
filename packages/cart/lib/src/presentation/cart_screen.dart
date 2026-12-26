@@ -24,7 +24,7 @@ import 'widgets/order_summary_card.dart';
 import 'widgets/order_summary_sheet.dart';
 import 'widgets/payment_method_section.dart';
 import 'widgets/pickup_point_card.dart';
-import 'widgets/promo_code_card.dart';
+import 'widgets/promo_section.dart';
 import 'widgets/special_request_row.dart';
 import 'widgets/special_request_sheet.dart';
 
@@ -202,7 +202,6 @@ class _CartScreenState extends State<CartScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
-    final lang = Localizations.localeOf(context).languageCode;
     return Scaffold(
       appBar: AppAppBar(title: l10n.checkoutTitle),
       body: AnimatedBuilder(
@@ -295,26 +294,10 @@ class _CartScreenState extends State<CartScreen> {
                   onRetry: _viewModel.retryQuote,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                PromoCodeCard(
+                PromoSection(
+                  viewModel: _viewModel,
                   controller: _promoController,
-                  applying: _viewModel.promoApplying,
-                  invalid: _viewModel.promoInvalid,
-                  appliedCode: _viewModel.appliedPromo?.code,
-                  appliedDescription: _viewModel.appliedPromo == null
-                      ? null
-                      : l10n.promoDiscountLine(
-                          AppNumberFormat.egpFromPiasters(
-                            _viewModel.appliedPromo!.discountTotalPiasters,
-                            lang,
-                          ),
-                        ),
                   canApply: summary.deliveryPiasters != null,
-                  onApply: () => _viewModel.applyPromo(_promoController.text),
-                  onRemove: () {
-                    _viewModel.removePromo();
-                    _promoController.clear();
-                  },
-                  onTextChanged: _viewModel.promoTextChanged,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SpecialRequestRow(

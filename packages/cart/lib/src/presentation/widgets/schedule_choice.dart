@@ -53,8 +53,15 @@ class ScheduleChoice extends StatelessWidget {
 
   Future<void> _pick(BuildContext context, CartLocalizations l10n) async {
     final now = (clock ?? DateTime.now)();
-    // the window the server takes: a slot from the floor to seven days out
-    final slots = scheduleSlots(now: now, floor: floor, within: _window);
+    // the window the server takes (0351): from the floor to midnight tonight,
+    // because a scheduled order is for today (rules-v1 Q32). The shop's own
+    // hours come from schedule_slots (0354) when the picker reads them.
+    final midnight = DateTime(now.year, now.month, now.day + 1);
+    final slots = scheduleSlots(
+      now: now,
+      floor: floor,
+      within: midnight.difference(now),
+    );
     if (slots.isEmpty) return;
     var index = slot == null ? -1 : slots.indexOf(slot!);
     // a slot chosen before this list was drawn is still the customer's choice;
@@ -96,7 +103,7 @@ class ScheduleChoice extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   // one control: minus, how long from now with the clock time
                   // under it, plus. Half-hour steps, floored, and never past
                   // the window the server accepts.
@@ -162,9 +169,6 @@ class ScheduleChoice extends StatelessWidget {
     if (minutes < 24 * 60) return l10n.scheduleInHours(minutes ~/ 60);
     return l10n.scheduleInDays(minutes ~/ (24 * 60));
   }
-
-  /// The server's window for a scheduled order (0345 refuses past seven days).
-  static const Duration _window = Duration(days: 7);
 
   static String _time(DateTime at) {
     final hour = at.hour.toString().padLeft(2, '0');

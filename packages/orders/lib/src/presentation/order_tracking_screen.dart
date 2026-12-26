@@ -11,7 +11,9 @@ import 'order_labels.dart';
 import 'order_tracking_view_model.dart';
 import 'widgets/cancel_row.dart';
 import 'widgets/part_tabs.dart';
+import 'widgets/estimate_row.dart';
 import 'widgets/part_timeline.dart';
+import 'widgets/scheduled_for_line.dart';
 import 'widgets/tracking_part_card.dart';
 import 'widgets/tracking_skeleton.dart';
 
@@ -265,32 +267,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ),
             AppBidiText(detail.note!, style: textTheme.bodyMedium),
           ],
-          // When a scheduled order is for (0352). The customer picked this
-          // time, so the screen says it back in the app's own clock format,
-          // never a hand-built string.
+          // when a scheduled order is for (0352)
           if (detail.scheduledFor != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                const Icon(
-                  Icons.schedule_rounded,
-                  color: AppColors.primary,
-                  size: AppIconSize.meta,
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  l10n.scheduledFor(
-                    AppDateFormat.time(
-                      detail.scheduledFor!.toLocal(),
-                      languageCode,
-                    ),
-                  ),
-                  key: const Key('order_scheduled_for'),
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.primary,
-                  ),
-                ),
-              ],
+            ScheduledForLine(
+              at: detail.scheduledFor!,
+              languageCode: languageCode,
             ),
           ],
           const SizedBox(height: AppSpacing.md),
@@ -298,28 +280,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           // once every bag is finished, but the screen says so on its own side
           // too: a line about a delivered order is a line nobody should draw.
           if (!detail.isOver && detail.eta(languageCode) != null) ...[
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.estimatedTimeLabel,
-                      style: textTheme.bodyMedium,
-                    ),
-                  ),
-                  Text(
-                    detail.eta(languageCode)!,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
+            EstimateRow(
+              label: l10n.estimatedTimeLabel,
+              value: detail.eta(languageCode)!,
             ),
             const SizedBox(height: AppSpacing.md),
           ],
