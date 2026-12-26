@@ -156,9 +156,14 @@ select t_assert(
   'the card carries when the offer ends');
 
 -- ---- one live claim per shop -------------------------------------------
+-- vendor_offers has read policies only: the two functions are the doors a
+-- client writes through, so the rows this file needs for its own setup are
+-- written by the session owner and then the roles come back
+reset role;
 insert into vendor_offers (vendor_id, label, starts_at, ends_at) values
   ('fb340000-0000-4000-8000-00000000000a', '{"ar": "جديد", "en": "new"}',
    now(), now() + interval '3 days');
+select t_as_authenticated('f3410000-0000-4000-8000-000000000001');
 select t_assert(
   t_msg_0341($q$select review_vendor_offer(
       (select id from vendor_offers
@@ -167,8 +172,10 @@ select t_assert(
   'a shop cannot carry two live claims');
 
 -- ---- a rejected claim, and an approved one past its window -------------
+select t_as_authenticated('f3410000-0000-4000-8000-000000000003');
 select submit_vendor_offer('fb340000-0000-4000-8000-00000000000b',
   '{"ar": "عرض", "en": "deal"}', now(), now() + interval '1 day');
+select t_as_authenticated('f3410000-0000-4000-8000-000000000001');
 select review_vendor_offer(
   (select id from vendor_offers
     where vendor_id = 'fb340000-0000-4000-8000-00000000000b' and status = 'pending'), false);
@@ -177,6 +184,7 @@ select t_assert(
     where vendor_id = 'fb340000-0000-4000-8000-00000000000b') is null,
   'a rejected claim never reaches the app');
 
+reset role;
 insert into vendor_offers (vendor_id, label, starts_at, ends_at, status) values
   ('fb340000-0000-4000-8000-00000000000b', '{"ar": "قديم", "en": "old"}',
    now() - interval '3 days', now() - interval '1 day', 'approved');
@@ -186,6 +194,7 @@ select t_assert(
   'an approved offer past its end is not shown');
 
 -- a reviewed row cannot be reviewed twice
+select t_as_authenticated('f3410000-0000-4000-8000-000000000001');
 select t_assert(
   t_msg_0341($q$select review_vendor_offer(
       (select id from vendor_offers
@@ -194,6 +203,7 @@ select t_assert(
   'an approved claim cannot be approved again');
 
 -- ---- a customer cannot read the table itself ---------------------------
+reset role;
 grant select on vendor_offers to anon;
 select t_as_anon();
 select t_assert((select count(*) from vendor_offers) = 0,
