@@ -49,6 +49,12 @@ create or replace function t_as_anon() returns void
 language plpgsql as $f$
 begin
   perform set_config('request.jwt.claims', '{"role":"anon"}', false);
+  -- and the single claim the other helper set, or a guest assertion still
+  -- answers as the last signed-in user: auth.uid() reads this one first, so a
+  -- guest that followed an admin saw every row the admin could. The nil uuid
+  -- is a valid uuid that belongs to no user, which is what a guest is.
+  perform set_config('request.jwt.claim.sub',
+                     '00000000-0000-0000-0000-000000000000', false);
   perform set_config('role', 'anon', false);
 end $f$;
 
