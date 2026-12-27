@@ -32,6 +32,8 @@ abstract final class CatalogMapper {
     // Cairo wall-clock time from the backend, parsed as is: no time zone
     // conversion, so a phone in another zone shows the same opening time.
     final nextOpen = DateTime.tryParse('${row['next_open_local'] ?? ''}');
+    // when an open shop shuts, in the same Cairo wall-clock shape as nextOpen
+    final closes = DateTime.tryParse('${row['closes_local'] ?? ''}');
     return Vendor(
       id: row['vendor_id'] as String,
       nameEn: text(row['name'], 'en'),
@@ -52,6 +54,8 @@ abstract final class CatalogMapper {
       hoursLineEn: '',
       hoursLineAr: '',
       opensAt: isOpen ? null : nextOpen,
+      closesAt: isOpen ? closes : null,
+      closesSoon: isOpen && (row['closing_soon'] as bool? ?? false),
       categoriesEn: _names(categoryNames, 'en'),
       categoriesAr: _names(categoryNames, 'ar'),
       fleet: row['delivery_mode'] == 'own_riders'
