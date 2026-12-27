@@ -160,6 +160,11 @@ class InMemoryCartRepository implements CartRepository {
 
   @override
   void clear() {
+    // the saved time goes with the lines, exactly as the persistent cart does
+    // (its clear() drops both): a double that kept a slot the real one drops
+    // would let a test pass over a cart that hands a stale time to the next
+    // shop
+    _savedSlot = null;
     if (_parts.value.isEmpty) return;
     _parts.value = const [];
     _syncSnapshot();
