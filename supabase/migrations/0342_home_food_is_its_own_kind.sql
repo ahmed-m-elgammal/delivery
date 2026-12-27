@@ -19,10 +19,14 @@
 --     trigger, and keeps it true even if the trigger is ever dropped.
 --
 -- 0341 is the vendor offers migration on another branch; this one takes 0342 so
--- the two can land in either order without a duplicate number.
+-- the two can land in either order without a duplicate number. 0341's header
+-- still says home_kitchen has no migration of its own - that was true when it
+-- was written and is not any more; it is left alone because it is applied.
 
+-- 6, not 5: 0341 puts store at 5 on a database that has never seen this row,
+-- and two kinds on one number come back in whichever order Postgres likes.
 insert into vendor_types (code, name, sort_order) values
-  ('home_kitchen', '{"ar": "الأكل البيتي", "en": "Home Food"}', 5)
+  ('home_kitchen', '{"ar": "الأكل البيتي", "en": "Home Food"}', 6)
 on conflict (code) do nothing;
 
 create or replace function a_home_kitchen_is_never_on_auto_confirm()

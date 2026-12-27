@@ -58,6 +58,17 @@ select t_assert((select is_active from vendor_types where code = 'home_kitchen')
 select t_assert((select sort_order from vendor_types where code = 'home_kitchen') > 4,
   'it sorts after the four the app started with');
 
+-- The tie check has to run after the last migration that touches this table.
+-- 0341 asserts it too, but 0341 runs before this row exists, so on a fresh
+-- database it passes over the one collision this repo can produce: 0341 moves
+-- store to 5, and a home_kitchen inserted at 5 would share it. Two kinds on one
+-- number come back in whichever order Postgres likes, so Market and Home Food
+-- could swap between two loads of the home.
+select t_assert(not exists (
+    select 1 from vendor_types where is_active
+     group by sort_order having count(*) > 1
+  ), 'no two active kinds share a sort order');
+
 -- ---- the flag ------------------------------------------------------------
 insert into auth.users (id) values
   ('fb342000-0000-4000-8000-000000000001'),
