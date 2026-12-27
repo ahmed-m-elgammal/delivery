@@ -31,8 +31,10 @@ const pharmacyKind = VendorKind(
   nameAr: 'صيدلية',
 );
 const homeFoodKind = VendorKind(
+  // the card's code is the mapped one; `codes` are the table's, because that
+  // is what covers() compares against a vendor's raw typeCode
   code: 'home_food_made',
-  codes: ['home_food_made'],
+  codes: ['home_kitchen'],
   nameEn: 'Home food made',
   nameAr: 'الأكل البيتي',
 );
