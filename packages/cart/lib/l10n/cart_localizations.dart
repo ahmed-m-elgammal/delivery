@@ -1036,6 +1036,36 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Remove one {item}'**
   String cartLineRemoveOne(String item);
+
+  /// The control that empties the whole cart (Ali, 27 Dec).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearCart;
+
+  /// The question before the whole cart is emptied.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty the cart?'**
+  String get emptyCartConfirmTitle;
+
+  /// Confirms emptying the whole cart.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get emptyCartConfirmAction;
+
+  /// Leaves the cart exactly as it was.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// The question under the title; the count is the units in the cart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items will be removed.'**
+  String emptyCartConfirmBody(int count);
 }
 
 class _CartLocalizationsDelegate

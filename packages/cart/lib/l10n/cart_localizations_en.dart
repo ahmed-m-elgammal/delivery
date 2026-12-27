@@ -602,4 +602,21 @@ class CartLocalizationsEn extends CartLocalizations {
   String cartLineRemoveOne(String item) {
     return 'Remove one $item';
   }
+
+  @override
+  String get clearCart => 'Clear all';
+
+  @override
+  String get emptyCartConfirmTitle => 'Empty the cart?';
+
+  @override
+  String get emptyCartConfirmAction => 'Empty';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String emptyCartConfirmBody(int count) {
+    return '$count items will be removed.';
+  }
 }

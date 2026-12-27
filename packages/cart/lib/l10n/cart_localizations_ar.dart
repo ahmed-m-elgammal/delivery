@@ -605,4 +605,21 @@ class CartLocalizationsAr extends CartLocalizations {
   String cartLineRemoveOne(String item) {
     return 'احذف واحداً من $item';
   }
+
+  @override
+  String get clearCart => 'إفراغ السلة';
+
+  @override
+  String get emptyCartConfirmTitle => 'إفراغ السلة؟';
+
+  @override
+  String get emptyCartConfirmAction => 'إفراغ';
+
+  @override
+  String get cancelAction => 'إلغاء';
+
+  @override
+  String emptyCartConfirmBody(int count) {
+    return 'سيتم حذف $count عنصر من السلة.';
+  }
 }
