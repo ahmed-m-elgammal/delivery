@@ -42,6 +42,11 @@ class HomeViewModel extends ChangeNotifier {
   /// height instead of letting the cards push the list down when they land.
   bool get ordersRead => _extras.ordersRead;
 
+  /// True once the orders read is over, however it went. The hero keeps its
+  /// height until then and lets it go after, so a failed read cannot leave a
+  /// blank slot under the search bar on the offline home.
+  bool get ordersSettled => _extras.ordersSettled;
+
   /// The badge and the two order cards. They are not in the home read - the
   /// cart and the orders are other modules' state - so they are read beside it
   /// and never in front of the first frame. See [HomeExtras].

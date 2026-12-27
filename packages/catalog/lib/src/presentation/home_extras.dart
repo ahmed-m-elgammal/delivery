@@ -43,6 +43,7 @@ class HomeExtras {
   ActiveOrderSummary? _activeOrder;
   LastOrderSummary? _lastOrder;
   bool _ordersRead = false;
+  bool _ordersSettled = false;
 
   /// The badge count once the cart has been read; null means "not read yet",
   /// which leaves the home data's own number alone.
@@ -57,6 +58,15 @@ class HomeExtras {
 
   /// True once the orders read has answered, whether or not it found an order.
   bool get ordersRead => _ordersRead;
+
+  /// True once the orders read has finished, however it finished. The hero
+  /// keeps its height only while this is false: a read that failed is over,
+  /// and leaving the slot reserved for it drew a blank gap under the search
+  /// bar for as long as the phone stayed offline - the one state this home
+  /// exists for. Kept apart from [ordersRead] because that flag says the
+  /// extras own the cards, which a failed read must not claim: the home
+  /// read's own order card stays up when the orders module cannot answer.
+  bool get ordersSettled => _ordersSettled;
 
   /// Whether any of this has something to say yet. The home only rebuilds
   /// itself around these values when it does: a home with no cart and no orders
@@ -76,7 +86,11 @@ class HomeExtras {
       onChanged();
     }
     final orders = this.orders;
-    if (orders == null) return;
+    if (orders == null) {
+      // no orders module at all: nothing is coming, so nothing is pending
+      _ordersSettled = true;
+      return;
+    }
     // the home tab stays alive across tab switches, so a single read would
     // still show "nothing on its way" to a customer who ordered after it
     // opened, and a delivered order's card would stay up. The view model is
@@ -105,6 +119,7 @@ class HomeExtras {
     _activeOrder = data.activeOrder;
     _lastOrder = lastFrom(data.pastOrders);
     _ordersRead = true;
+    _ordersSettled = true;
     onChanged();
   }
 
@@ -122,13 +137,8 @@ class HomeExtras {
       final data = orders.data;
       _activeOrder = data?.activeOrder;
       _lastOrder = lastFrom(data?.pastOrders ?? const []);
-      // the read finished, which is the question this flag answers - not
-      // whether it brought anything back. OrdersViewModel swallows a failed
-      // fetch and answers with no data, so "data == null" here means a read
-      // that failed or found nothing; both are answers, and a pending hero
-      // keeps its height, so treating them as unanswered drew a blank gap
-      // under the search bar for as long as the phone stayed offline
-      _ordersRead = true;
+      _ordersRead = data != null;
+      _ordersSettled = true;
       onChanged();
     } on TimeoutException {
       // a hung read must not leave the hero reserved forever: nothing is known
@@ -137,6 +147,7 @@ class HomeExtras {
       _activeOrder = null;
       _lastOrder = null;
       _ordersRead = true;
+      _ordersSettled = true;
       onChanged();
     } on Object {
       // the order cards are a convenience: a read that failed shows none, and
@@ -147,6 +158,7 @@ class HomeExtras {
       _activeOrder = null;
       _lastOrder = null;
       _ordersRead = true;
+      _ordersSettled = true;
       onChanged();
     }
   }

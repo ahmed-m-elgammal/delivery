@@ -236,7 +236,7 @@ class HomeBody extends StatelessWidget {
                       // the card that lands is taller than nothing, and the
                       // list moving under the customer's thumb after the first
                       // frame is the kind of jump nobody can undo
-                      pending: !vm.ordersRead,
+                      pending: !vm.ordersSettled,
                       onTrackOrder: onTrackOrder,
                       promoTap: (promo) => _promoTap(context, promo),
                     ),
