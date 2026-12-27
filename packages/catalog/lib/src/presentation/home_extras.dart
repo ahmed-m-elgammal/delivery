@@ -133,7 +133,15 @@ class HomeExtras {
       _ordersRead = true;
       onChanged();
     } on Object {
-      // the order cards are a convenience: a read that failed shows none
+      // the order cards are a convenience: a read that failed shows none, and
+      // it is still an answer - a failed read that left the hero reserved
+      // would keep a blank gap under the search bar for as long as the phone
+      // stayed offline, which is the one state this home exists for
+      if (_disposed) return;
+      _activeOrder = null;
+      _lastOrder = null;
+      _ordersRead = true;
+      onChanged();
     }
   }
 

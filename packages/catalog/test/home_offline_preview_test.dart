@@ -1,9 +1,35 @@
 import 'package:catalog/catalog.dart';
 import 'package:catalog/src/presentation/home_body.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orders/orders.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:test_harness/test_harness.dart';
+
+/// The orders read with no signal: it fails, the way a phone with no bars does.
+/// Without this seam the home has no orders read at all, which is a state no
+/// phone reaches - and it leaves the hero reserved, drawing a blank gap under
+/// the search bar in the frame.
+class _NoOrders implements OrdersRepository {
+  const _NoOrders();
+
+  @override
+  Future<OrdersData> fetchOrders() async => throw StateError('no signal');
+
+  @override
+  ValueListenable<int> get revision => ValueNotifier<int>(0);
+
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) async =>
+      throw StateError('no signal');
+
+  @override
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking() async => null;
+
+  @override
+  Future<void> cancelOrder() async {}
+}
 
 /// The offline home (idea 11) in both languages: the shops the phone kept, the
 /// banner that says how old they are, and Call on each card.
@@ -106,7 +132,11 @@ void main() {
       ),
       DateTime.now().subtract(const Duration(hours: 2)),
     );
-    final vm = HomeViewModel(repository: const _Offline(), cache: cache);
+    final vm = HomeViewModel(
+      repository: const _Offline(),
+      cache: cache,
+      orders: OrdersViewModel(repository: const _NoOrders()),
+    );
     await vm.load();
     await tester.pumpWidget(
       MaterialApp(

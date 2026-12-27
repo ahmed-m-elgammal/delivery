@@ -170,9 +170,12 @@ void main() {
     expect(model.data, isNotNull);
     expect(identical(model.data!.activeOrder, before), isTrue);
     expect(identical(model.data!.lastOrder, beforeLast), isTrue);
-    // the shared view model has no data to give, so the cards stay pending and
-    // the eight second bound is what ends the wait rather than a wrong answer
-    expect(model.ordersRead, isFalse);
+    // a read that failed is still an answer: no card, and no reserved slot
+    // left waiting for one. A pending hero keeps its height, so leaving this
+    // false is what put a blank gap under the search bar on the offline home
+    expect(model.ordersRead, isTrue);
+    expect(model.data!.activeOrder, isNull);
+    expect(model.data!.lastOrder, isNull);
     model.dispose();
   });
 
