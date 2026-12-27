@@ -1064,8 +1064,20 @@ abstract class CartLocalizations {
   /// The question under the title; the count is the units in the cart.
   ///
   /// In en, this message translates to:
-  /// **'{count} items will be removed.'**
+  /// **'{count, plural, =1{1 item will be removed.} other{{count} items will be removed.}}'**
   String emptyCartConfirmBody(int count);
+
+  /// The cart could not be written to the device, so the copy on the phone is out of date.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone could not save the cart. It may come back next time.'**
+  String get cartNotSavedOnDevice;
+
+  /// Writes the cart to the device again after a failed write.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get cartNotSavedRetry;
 }
 
 class _CartLocalizationsDelegate

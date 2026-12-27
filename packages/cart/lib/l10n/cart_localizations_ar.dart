@@ -620,6 +620,22 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String emptyCartConfirmBody(int count) {
-    return 'سيتم حذف $count عنصر من السلة.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيتم حذف $count صنف من السلة.',
+      many: 'سيتم حذف $count صنفًا من السلة.',
+      few: 'سيتم حذف $count أصناف من السلة.',
+      two: 'سيتم حذف صنفين من السلة.',
+      one: 'سيتم حذف صنف واحد من السلة.',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get cartNotSavedOnDevice =>
+      'مقدرناش نحفظ السلة على الموبايل. ممكن ترجع تاني في المرة الجاية.';
+
+  @override
+  String get cartNotSavedRetry => 'جرب تاني';
 }

@@ -617,6 +617,19 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String emptyCartConfirmBody(int count) {
-    return '$count items will be removed.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items will be removed.',
+      one: '1 item will be removed.',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get cartNotSavedOnDevice =>
+      'This phone could not save the cart. It may come back next time.';
+
+  @override
+  String get cartNotSavedRetry => 'Try again';
 }
