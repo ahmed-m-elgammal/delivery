@@ -13,7 +13,6 @@ import 'cart_clear.dart';
 import 'cart_placer.dart';
 import 'cart_promo.dart';
 import 'cart_promo_flow.dart';
-import 'cart_promo_repricing.dart';
 import 'cart_quote_reader.dart';
 import 'cart_refresher.dart';
 import 'checkout_address_view_model.dart';
@@ -57,7 +56,7 @@ class CartViewModel extends ChangeNotifier {
     _promo = CartPromo(repository: _promoRepository, onChanged: _emit);
     _promoFlow = CartPromoFlow(
       promo: _promo,
-      lines: () => promoLinesFor(parts),
+      parts: () => parts,
       deliveryFee: () => quote?.deliveryFeePiasters,
     );
     _clear = CartClear(
@@ -169,11 +168,7 @@ class CartViewModel extends ChangeNotifier {
     _quoteReader.read(parts, _fulfilment, addressId: _quotedAddressId);
   }
 
-  void _repricePromo() {
-    final fee = quote?.deliveryFeePiasters;
-    if (fee == null) return;
-    repriceAppliedPromo(_promo, parts: parts, deliveryFeePiasters: fee);
-  }
+  void _repricePromo() => _promoFlow.reprice();
 
   /// The address moved. Only a pick that actually changed counts: the book also
   /// emits when it starts and finishes reading, and re-pricing for those threw
@@ -312,7 +307,9 @@ class CartViewModel extends ChangeNotifier {
 
   /// The order went through: the cart is spent and the note and code go with it.
   void _orderPlaced() {
-    // a re-price still in flight must not resurrect the used code
+    // a re-price still in flight must not resurrect the used code, and a code
+    // still waiting for a price must not land on the next cart
+    _promoFlow.dropPending();
     _clear.clear();
   }
 

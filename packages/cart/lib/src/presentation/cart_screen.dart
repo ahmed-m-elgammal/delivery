@@ -287,7 +287,7 @@ class _CartScreenState extends State<CartScreen> {
                   lang: lang,
                   onAddMoreItems: widget.onAddMoreItems,
                 ),
-                const CartPaymentSection(),
+                CartPaymentSection(pickup: pickup),
               ],
             ),
           );
