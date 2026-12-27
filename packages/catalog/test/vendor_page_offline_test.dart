@@ -51,7 +51,7 @@ void main() {
 
   test('the detail line names the read and the cause it wrapped', () async {
     final vm = _vm(
-      const VendorPageReadFailure('card', StateError('not listed')),
+      VendorPageReadFailure('card', StateError('not listed')),
     );
     await vm.load();
     // the test build carries SHOW_LOAD_DETAILS; this test asserts the wording
