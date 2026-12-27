@@ -142,6 +142,7 @@ class _VendorScreenState extends State<VendorScreen> {
               child: AppErrorState(
                 message: _vm.offline ? l10n.offlineError : l10n.loadError,
                 art: _vm.offline ? AppStateArt.offline : AppStateArt.error,
+                detail: _vm.errorDetail,
                 retryLabel: l10n.retry,
                 onRetry: _vm.retry,
               ),

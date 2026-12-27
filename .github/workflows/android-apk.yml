@@ -206,7 +206,8 @@ jobs:
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
-            --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL"
+            --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
+            --dart-define=SHOW_LOAD_DETAILS=true
       - name: check each split APK exists and is signed with the CI key
         run: |
           APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"

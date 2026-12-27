@@ -3,6 +3,7 @@ import '../domain/catalog_repository.dart';
 import '../domain/home_data.dart';
 import '../domain/product.dart';
 import '../domain/vendor.dart';
+import '../domain/vendor_page_read_failure.dart';
 import '../domain/vendor_page_data.dart';
 import 'catalog_mapper.dart';
 
@@ -58,13 +59,32 @@ class SupabaseCatalogRepository extends CatalogRepository {
     // card comes first because an unlisted vendor fails here; the other three
     // reads then go out together, so a cold open pays for the slowest of them
     // rather than for their sum (the hours read was a fourth serial trip)
-    final cards = await _gateway.vendorCards(vendorId: vendorId);
+    final List<Map<String, dynamic>> cards;
+    try {
+      cards = await _gateway.vendorCards(vendorId: vendorId);
+    } catch (error) {
+      // the card is the page: no card, no name, no fee, nothing to draw
+      throw VendorPageReadFailure('card', error);
+    }
     if (cards.isEmpty) throw StateError('vendor $vendorId is not listed');
-    final typesFuture = _gateway.vendorTypes();
+    // the extras answer [] rather than failing the page: a shop whose type
+    // list, branch or hours read failed still has a menu to order from
+    final typesFuture = _gateway.vendorTypes().catchError(
+      (Object _) => <Map<String, dynamic>>[],
+    );
     final menuFuture = _gateway.vendorMenu(vendorId);
-    final hoursFuture = _gateway.vendorHours(vendorId);
+    final hoursFuture = _gateway.vendorHours(vendorId).catchError(
+      (Object _) => <Map<String, dynamic>>[],
+    );
     final types = await typesFuture;
-    final rows = await menuFuture;
+    final VendorMenuRows rows;
+    try {
+      rows = await menuFuture;
+    } catch (error) {
+      // the menu is the page too: categories and items are what a customer
+      // came for
+      throw VendorPageReadFailure('menu', error);
+    }
     // the same branch whose address and phone the page shows; every read orders
     // by creation then id, the rule place_order picks a pickup branch by (0035)
     final hoursRows = await hoursFuture;

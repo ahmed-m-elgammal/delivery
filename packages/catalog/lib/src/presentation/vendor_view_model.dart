@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:core/core.dart';
 
@@ -6,6 +8,14 @@ import '../domain/catalog_repository.dart';
 import '../domain/menu_section_group.dart';
 import '../domain/product.dart';
 import '../domain/vendor_page_data.dart';
+import '../domain/vendor_page_read_failure.dart';
+
+/// Whether the error screen names the failure instead of only apologising.
+/// A build-time switch, because the sentence a customer should read and the
+/// sentence a person diagnosing the app needs are not the same one: the test
+/// APKs carry `--dart-define=SHOW_LOAD_DETAILS=true` so a screenshot from a
+/// phone says which read failed and how, and a shipped build leaves it off.
+const showLoadDetails = bool.fromEnvironment('SHOW_LOAD_DETAILS');
 
 /// Vendor page state, including the in-progress fixture cart: the add
 /// button updates the bottom bar for real. The view renders this and
@@ -34,6 +44,11 @@ class VendorViewModel extends ChangeNotifier {
   int _productCount = 0;
   bool _failed = false;
   bool _offline = false;
+
+  /// The failure behind the error state, kept rather than dropped: without it
+  /// the screen can only repeat one sentence for every cause, which is what
+  /// made the 27 Dec shop-page fault unreadable from the outside.
+  Object? _error;
   bool _disposed = false;
 
   /// The cart the page writes to; the expanded item block adds its lines here.
@@ -73,6 +88,24 @@ class VendorViewModel extends ChangeNotifier {
 
   /// True when the last load failed (view shows the error state).
   bool get failed => _failed;
+
+  /// The error behind [failed], or null.
+  Object? get error => _error;
+
+  /// A short line under the error, naming what failed and how - only when the
+  /// build asked for it (see [showLoadDetails]).
+  String? get errorDetail {
+    final error = _error;
+    if (!showLoadDetails || error == null) return null;
+    final read = error is VendorPageReadFailure ? error.read : 'page';
+    final cause = error is VendorPageReadFailure ? error.cause : error;
+    final kind = cause is TimeoutException
+        ? 'timed out'
+        : isOfflineFailure(cause)
+            ? 'no connection'
+            : cause.runtimeType.toString();
+    return '$read: $kind';
+  }
 
   /// True when the last failure was a connection failure, so the screen
   /// shows the offline state instead of the generic error (tasks 5.21).
@@ -166,9 +199,11 @@ class VendorViewModel extends ChangeNotifier {
     try {
       _data = await _repository.fetchVendor(vendorId);
       _failed = false;
+      _error = null;
       _refilter();
     } catch (error) {
       _failed = true;
+      _error = error;
       _offline = isOfflineFailure(error);
     }
     _emit();
@@ -178,6 +213,7 @@ class VendorViewModel extends ChangeNotifier {
   Future<void> retry() async {
     _failed = false;
     _offline = false;
+    _error = null;
     _data = null;
     _emit();
     await load();
@@ -190,6 +226,7 @@ class VendorViewModel extends ChangeNotifier {
       _data = await _repository.fetchVendor(vendorId);
       _failed = false;
       _offline = false;
+      _error = null;
       _refilter();
     } catch (error) {
       // keep what is on screen; a failed pull only flips the flags
