@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
+import 'support/kind_row.dart';
 
 void main() {
   setUpAll(loadBrandFonts);
