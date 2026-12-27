@@ -1,5 +1,5 @@
 import 'package:core/core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The Speed M brand mark, tinted like any nav icon (Ali 52472429: the Home
 /// tab is the brand mark, Talabat-style).
