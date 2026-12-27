@@ -70,7 +70,7 @@ class _SlowOrders extends InMemoryOrdersRepository {
 const _phone = Size(1170, 2532);
 
 void main() {
-  test('clearing takes every line, the code and the saved time with it', () async {
+  test('clearing takes every line, the code, the note and the saved time', () async {
     final cart = InMemoryCartRepository.fixture();
     final vm = _vm(cart);
     await pumpEventQueue();
@@ -78,6 +78,14 @@ void main() {
 
     await cart.saveSlot(DateTime(2026, 12, 27, 20, 30));
     expect(cart.savedSlot, isNotNull);
+
+    // the code and the note are what the clear also promises to take: without
+    // them applied here the test asserted the lines and nothing else
+    await vm.applyPromo(FakePromoRepository.deliveryCode);
+    vm.setNote('Ring the bell');
+    await pumpEventQueue();
+    expect(vm.appliedPromo, isNotNull);
+    expect(vm.note, 'Ring the bell');
 
     vm.clearCart();
     await pumpEventQueue();
@@ -87,6 +95,8 @@ void main() {
     expect(cart.cart.value.itemCount, 0);
     // the next shop must not inherit the time this cart was for
     expect(cart.savedSlot, isNull);
+    expect(vm.appliedPromo, isNull);
+    expect(vm.note, isEmpty);
     vm.dispose();
   });
 
@@ -204,8 +214,9 @@ void main() {
     await tester.tap(find.text('إفراغ السلة').first);
     await tester.pumpAndSettle();
     expect(find.text('إفراغ السلة؟'), findsOneWidget);
-    // the count is pluralised, not dropped into one fixed sentence
-    expect(find.textContaining('سيتم حذف'), findsOneWidget);
+    // the fixture holds two items, so this is the dual form: asserting the
+    // whole sentence is what keeps a regression to a fixed "عنصر" from passing
+    expect(find.text('سيتم حذف صنفين من السلة.'), findsOneWidget);
     expect(find.text('إلغاء'), findsOneWidget);
   });
 
