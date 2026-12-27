@@ -253,6 +253,15 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   }
 
   @override
+  String cancelAvailableUntil(String time) {
+    return 'Free cancel until $time, whatever the shop has done with it';
+  }
+
+  @override
+  String get cancelUnavailableScheduled =>
+      'Cancel is closed: the free-cancel time for this order has passed';
+
+  @override
   String get cancelConfirmTitle => 'Cancel this order?';
 
   @override
