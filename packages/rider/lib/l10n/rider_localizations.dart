@@ -713,7 +713,10 @@ abstract class RiderLocalizations {
   /// **'{pickups} · {ago}'**
   String riderJobPickupsAgo(String pickups, String ago);
 
-  /// The job card line that says when a scheduled order is for (0356).
+  /// The job card line that says when a scheduled order is for (0356). The time is the app own clock format.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for {time}'**
   String riderScheduledFor(String time);
 
   /// Language option, written in its own language
