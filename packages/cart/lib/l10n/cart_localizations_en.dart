@@ -258,16 +258,10 @@ class CartLocalizationsEn extends CartLocalizations {
   String get cashOnlyNote => 'Cash only. No card, no online payment.';
 
   @override
-  String get supportTitle => 'Need help?';
-
-  @override
   String get supportCall => 'Call us';
 
   @override
   String get supportWhatsApp => 'WhatsApp us';
-
-  @override
-  String get supportWhatsAppMessage => 'Hi, I need help with my order';
 
   @override
   String get emptyCartTitle => 'Your cart is empty';
@@ -562,12 +556,6 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get placeOrderPlain => 'Place order';
-
-  @override
-  String get vendorCall => 'Call the shop';
-
-  @override
-  String get vendorWhatsApp => 'WhatsApp the shop';
 
   @override
   String get orderErrorProfileIncomplete =>

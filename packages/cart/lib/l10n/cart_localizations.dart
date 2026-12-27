@@ -467,12 +467,6 @@ abstract class CartLocalizations {
   /// **'Cash only. No card, no online payment.'**
   String get cashOnlyNote;
 
-  /// Footer help line above the Call and WhatsApp buttons (tasks 5.13: help always reachable).
-  ///
-  /// In en, this message translates to:
-  /// **'Need help?'**
-  String get supportTitle;
-
   /// Footer Call button; dials the dashboard's support number.
   ///
   /// In en, this message translates to:
@@ -484,12 +478,6 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'WhatsApp us'**
   String get supportWhatsApp;
-
-  /// Prefilled WhatsApp text from the cart, before the order has a number (rules-v1 6.2).
-  ///
-  /// In en, this message translates to:
-  /// **'Hi, I need help with my order'**
-  String get supportWhatsAppMessage;
 
   /// Empty cart state title (Ali 52390653: designed empty states).
   ///
@@ -976,18 +964,6 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Place order'**
   String get placeOrderPlain;
-
-  /// Help row: call the shop.
-  ///
-  /// In en, this message translates to:
-  /// **'Call the shop'**
-  String get vendorCall;
-
-  /// Help row: WhatsApp the shop.
-  ///
-  /// In en, this message translates to:
-  /// **'WhatsApp the shop'**
-  String get vendorWhatsApp;
 
   /// Checkout refusal place_order:profile_incomplete.
   ///

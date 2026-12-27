@@ -266,16 +266,10 @@ class CartLocalizationsAr extends CartLocalizations {
   String get cashOnlyNote => 'كاش بس. مفيش كارت ولا دفع أونلاين.';
 
   @override
-  String get supportTitle => 'محتاج مساعدة؟';
-
-  @override
   String get supportCall => 'اتصل بنا';
 
   @override
   String get supportWhatsApp => 'كلمنا واتساب';
-
-  @override
-  String get supportWhatsAppMessage => 'أهلاً، محتاج مساعدة في طلبي';
 
   @override
   String get emptyCartTitle => 'سلتك فاضية';
@@ -566,12 +560,6 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get placeOrderPlain => 'أكّد الطلب';
-
-  @override
-  String get vendorCall => 'اتصل بالمحل';
-
-  @override
-  String get vendorWhatsApp => 'واتساب المحل';
 
   @override
   String get orderErrorProfileIncomplete =>
