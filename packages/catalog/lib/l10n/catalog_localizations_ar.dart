@@ -376,11 +376,6 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorDaySat => 'السبت';
 
   @override
-  String callNumber(String number) {
-    return 'اتصل $number';
-  }
-
-  @override
   String vendorClosedTomorrow(String time) {
     return 'مغلق حتى الغد $time';
   }

@@ -368,11 +368,6 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get vendorDaySat => 'Saturday';
 
   @override
-  String callNumber(String number) {
-    return 'Call $number';
-  }
-
-  @override
   String vendorClosedTomorrow(String time) {
     return 'Closed until tomorrow $time';
   }

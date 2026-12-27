@@ -689,12 +689,6 @@ abstract class CatalogLocalizations {
   /// **'Saturday'**
   String get vendorDaySat;
 
-  /// Vendor page: the Call button when the page lists more than one number, so it names the one it dials
-  ///
-  /// In en, this message translates to:
-  /// **'Call {number}'**
-  String callNumber(String number);
-
   /// Vendor page: a closure that ends tomorrow
   ///
   /// In en, this message translates to:
