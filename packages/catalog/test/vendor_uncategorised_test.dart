@@ -3,7 +3,6 @@ import 'package:catalog/catalog_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
-import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
 /// A menu whose rows belong to no section at all.
@@ -17,7 +16,8 @@ class _UncategorisedRepository extends CatalogRepository {
   const _UncategorisedRepository();
 
   @override
-  Future<HomeData> fetchHome() => const FakeCatalogRepository().fetchHome();
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) =>
+      const FakeCatalogRepository().fetchHome();
 
   @override
   Future<VendorPageData> fetchVendor(String vendorId) async {
