@@ -2,7 +2,7 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/cart_localizations.dart';
-import 'cart_view_model.dart';
+import '../cart_view_model.dart';
 import 'order_summary_card.dart';
 import 'order_summary_sheet.dart';
 import 'promo_code_card.dart';

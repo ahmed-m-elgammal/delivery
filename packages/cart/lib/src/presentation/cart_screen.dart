@@ -18,6 +18,7 @@ import 'widgets/cart_order_section.dart';
 import 'widgets/cart_payment_section.dart';
 import 'widgets/cart_placed_state.dart';
 import 'widgets/cart_schedule_section.dart';
+import 'widgets/checkout_help_row.dart';
 import 'widgets/checkout_bar.dart';
 import 'widgets/fulfilment_choice.dart';
 
