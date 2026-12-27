@@ -202,6 +202,9 @@ class HomeViewModel extends ChangeNotifier {
       _failed = false;
       _staleAt = null;
       await _loadAddress();
+      // the cards are on screen before the cache write starts: a slow disk
+      // must not hold up the first frame (home_offline_cache_test)
+      _emit();
       await _keep(home, readAt);
     } catch (error) {
       _failed = true;
@@ -209,8 +212,8 @@ class HomeViewModel extends ChangeNotifier {
       // a customer with no signal still gets the shops they saw this morning,
       // with their age on screen, instead of a wall that says nothing
       await _fallBackToCache();
+      _emit();
     }
-    _emit();
     // the vendors are on screen before any of this starts: the badge and the
     // order cards arrive a moment later rather than holding up the first frame
     unawaited(_extras.start());
