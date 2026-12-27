@@ -77,7 +77,6 @@ class HomeCartOpener {
                   },
             initialPromoCode: takePendingPromoCode(),
             addressLine: addressLine,
-            onOpenLink: w.onOpenLink,
             policy: w.checkoutPolicy,
             etaLine: serviceAreaLine(
               w.serviceArea,

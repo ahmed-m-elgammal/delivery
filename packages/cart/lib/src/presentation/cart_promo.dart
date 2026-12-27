@@ -103,6 +103,10 @@ class CartPromo {
   void remove() {
     if (_applied == null) return;
     _token++;
+    // an apply still in flight is now an answer for a code this cart no longer
+    // has: it returns on the token and never reaches the line below, so the
+    // flag is cleared here or the Apply button stays loading for the session
+    _applying = false;
     _applied = null;
     _invalid = false;
     onChanged();
@@ -112,6 +116,8 @@ class CartPromo {
   /// must not resurrect it.
   void clear() {
     _token++;
+    // same as remove(): a token mismatch returns before the flag is lowered
+    _applying = false;
     _applied = null;
     _invalid = false;
   }
@@ -120,6 +126,7 @@ class CartPromo {
   /// still shows is not real: drop it and show the code as rejected.
   void reject() {
     _token++;
+    _applying = false;
     _applied = null;
     _invalid = true;
   }

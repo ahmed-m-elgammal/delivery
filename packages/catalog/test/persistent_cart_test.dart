@@ -5,11 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 class _MemoryStore implements CartStore {
   String? value;
 
+  /// When true every write fails, the way a full disk does.
+  bool failing = false;
+
   @override
   Future<String?> read() async => value;
 
   @override
-  Future<void> write(String? json) async => value = json;
+  Future<void> write(String? json) async {
+    if (failing) throw StateError('the disk is full');
+    value = json;
+  }
 }
 
 void main() {
@@ -44,6 +50,28 @@ void main() {
     final again = PersistentCartRepository(store: store);
     await again.restore(catalog);
     expect(again.cart.value.itemCount, 0);
+  });
+
+  test('a clear that could not reach the device says so, and can be retried', () async {
+    // the lines are gone from the screen either way. What did not happen is the
+    // device copy, and without saying so the cart the customer emptied comes
+    // back on the next launch with nothing on screen to explain it
+    final store = _MemoryStore();
+    final cart = await filled(store);
+    final saved = store.value;
+    store.failing = true;
+    cart.clear();
+    await Future<void>.delayed(Duration.zero);
+    expect(cart.cart.value.itemCount, 0);
+    expect(store.value, saved);
+    expect(cart.storeFailure.value, isA<StateError>());
+
+    // the retry writes the empty cart the moment the device takes it
+    store.failing = false;
+    cart.clear();
+    await Future<void>.delayed(Duration.zero);
+    expect(store.value, isNull);
+    expect(cart.storeFailure.value, isNull);
   });
 
   test('items that are gone from the menu are dropped', () async {

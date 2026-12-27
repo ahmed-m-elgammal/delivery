@@ -48,7 +48,6 @@ void main() {
       const Locale('en'),
       empty: false,
       size: size,
-      onOpenLink: (_) {},
       clock: () => clock,
     );
     viewModelOf(tester).setScheduledFor(slot);
@@ -65,7 +64,6 @@ void main() {
       const Locale('ar'),
       empty: false,
       size: size,
-      onOpenLink: (_) {},
       clock: () => clock,
     );
     viewModelOf(tester).setScheduledFor(slot);

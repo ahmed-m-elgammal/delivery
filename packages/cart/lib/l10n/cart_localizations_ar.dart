@@ -266,16 +266,10 @@ class CartLocalizationsAr extends CartLocalizations {
   String get cashOnlyNote => 'كاش بس. مفيش كارت ولا دفع أونلاين.';
 
   @override
-  String get supportTitle => 'محتاج مساعدة؟';
-
-  @override
   String get supportCall => 'اتصل بنا';
 
   @override
   String get supportWhatsApp => 'كلمنا واتساب';
-
-  @override
-  String get supportWhatsAppMessage => 'أهلاً، محتاج مساعدة في طلبي';
 
   @override
   String get emptyCartTitle => 'سلتك فاضية';
@@ -568,12 +562,6 @@ class CartLocalizationsAr extends CartLocalizations {
   String get placeOrderPlain => 'أكّد الطلب';
 
   @override
-  String get vendorCall => 'اتصل بالمحل';
-
-  @override
-  String get vendorWhatsApp => 'واتساب المحل';
-
-  @override
   String get orderErrorProfileIncomplete =>
       'ملفك لسه مش كامل، فالطلب ما اتبعتش. ضيف اسمك ورقم موبايلك وجرب تاني.';
 
@@ -605,4 +593,37 @@ class CartLocalizationsAr extends CartLocalizations {
   String cartLineRemoveOne(String item) {
     return 'احذف واحداً من $item';
   }
+
+  @override
+  String get clearCart => 'إفراغ السلة';
+
+  @override
+  String get emptyCartConfirmTitle => 'إفراغ السلة؟';
+
+  @override
+  String get emptyCartConfirmAction => 'إفراغ';
+
+  @override
+  String get cancelAction => 'إلغاء';
+
+  @override
+  String emptyCartConfirmBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيتم حذف $count صنف من السلة.',
+      many: 'سيتم حذف $count صنفًا من السلة.',
+      few: 'سيتم حذف $count أصناف من السلة.',
+      two: 'سيتم حذف صنفين من السلة.',
+      one: 'سيتم حذف صنف واحد من السلة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cartNotSavedOnDevice =>
+      'مقدرناش نحفظ السلة على الموبايل. ممكن ترجع تاني في المرة الجاية.';
+
+  @override
+  String get cartNotSavedRetry => 'جرب تاني';
 }

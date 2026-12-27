@@ -96,10 +96,8 @@
   "cartCheckingAvailability": "بنتأكد من الأسعار والإتاحة...",
   "cartLinesUpdated": "السلة اتغيّرت: فيه أسعار أو أصناف مش زي ما كانت. بص على الأصناف قبل ما تطلب.",
   "cashOnlyNote": "كاش بس. مفيش كارت ولا دفع أونلاين.",
-  "supportTitle": "محتاج مساعدة؟",
   "supportCall": "اتصل بنا",
   "supportWhatsApp": "كلمنا واتساب",
-  "supportWhatsAppMessage": "أهلاً، محتاج مساعدة في طلبي",
   "emptyCartTitle": "سلتك فاضية",
   "emptyCartMessage": "اتفرج على المحلات اللي حواليك وضيف للسلة.",
   "browseVendors": "اتفرج على المحلات",
@@ -305,8 +303,6 @@
   "paymentMethodTitle": "طريقة الدفع",
   "freeCancelUntilAccepted": "تقدر تلغي مجانًا لحد ما المحل يقبل",
   "placeOrderPlain": "أكّد الطلب",
-  "vendorCall": "اتصل بالمحل",
-  "vendorWhatsApp": "واتساب المحل",
   "orderErrorProfileIncomplete": "ملفك لسه مش كامل، فالطلب ما اتبعتش. ضيف اسمك ورقم موبايلك وجرب تاني.",
   "orderErrorInvalidFulfilment": "مش واضح إذا الطلب توصيل ولا استلام. اختار واحد وجرب تاني.",
   "orderErrorInvalidLines": "في حاجة في سلتك مقدرناش نقراها. راجع الأصناف وأكّد الطلب تاني.",
@@ -314,5 +310,25 @@
   "orderErrorInvalidIdempotencyKey": "المحاولة دي ما اتبعتتش. أكّد الطلب تاني.",
   "orderErrorPickupOneVendor": "الاستلام من محل واحد بس. سلتك فيها أكتر من محل.",
   "cartLineAddAnother": "أضف {item} آخر",
-  "cartLineRemoveOne": "احذف واحداً من {item}"
+  "cartLineRemoveOne": "احذف واحداً من {item}",
+  "clearCart": "إفراغ السلة",
+  "@clearCart": {},
+  "emptyCartConfirmTitle": "إفراغ السلة؟",
+  "@emptyCartConfirmTitle": {},
+  "emptyCartConfirmAction": "إفراغ",
+  "@emptyCartConfirmAction": {},
+  "cancelAction": "إلغاء",
+  "@cancelAction": {},
+  "emptyCartConfirmBody": "{count, plural, =1{سيتم حذف صنف واحد من السلة.} =2{سيتم حذف صنفين من السلة.} few{سيتم حذف {count} أصناف من السلة.} many{سيتم حذف {count} صنفًا من السلة.} other{سيتم حذف {count} صنف من السلة.}}",
+  "@emptyCartConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartNotSavedOnDevice": "مقدرناش نحفظ السلة على الموبايل. ممكن ترجع تاني في المرة الجاية.",
+  "@cartNotSavedOnDevice": {},
+  "cartNotSavedRetry": "جرب تاني",
+  "@cartNotSavedRetry": {}
 }

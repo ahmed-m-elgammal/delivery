@@ -50,6 +50,18 @@ class CheckoutPlacement {
   /// instead of one generic line. Null when nothing was refused.
   String? get failureCode => _failureCode;
 
+  /// The cart this refusal was about is gone: forget it.
+  ///
+  /// A refusal is about one attempt at one cart. Left standing, it came back as
+  /// the failure line over the next cart the customer built - a shop's refusal
+  /// shown above Place order for an order nobody tried to place (QA, 28 Dec).
+  void clearFailure() {
+    if (!_failed && _failureCode == null) return;
+    _failed = false;
+    _failureCode = null;
+    onChanged();
+  }
+
   /// The just-placed order, or null before placement; the view swaps to the
   /// success state (the tracking screen is a later slice, tasks 5.12).
   ActiveOrderSummary? get placed => _placed;
