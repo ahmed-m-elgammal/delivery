@@ -1,3 +1,5 @@
+import 'package:core/core.dart';
+
 import '../domain/catalog_gateway.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/home_data.dart';
@@ -69,13 +71,15 @@ class SupabaseCatalogRepository extends CatalogRepository {
     if (cards.isEmpty) throw StateError('vendor $vendorId is not listed');
     // the extras answer [] rather than failing the page: a shop whose type
     // list, branch or hours read failed still has a menu to order from
-    final typesFuture = _gateway.vendorTypes().catchError(
-      (Object _) => <Map<String, dynamic>>[],
-    );
+    final typesFuture = _gateway
+        .vendorTypes()
+        .timeout(AppDuration.pageExtrasRead)
+        .catchError((Object _) => <Map<String, dynamic>>[]);
     final menuFuture = _gateway.vendorMenu(vendorId);
-    final hoursFuture = _gateway.vendorHours(vendorId).catchError(
-      (Object _) => <Map<String, dynamic>>[],
-    );
+    final hoursFuture = _gateway
+        .vendorHours(vendorId)
+        .timeout(AppDuration.pageExtrasRead)
+        .catchError((Object _) => <Map<String, dynamic>>[]);
     final types = await typesFuture;
     final VendorMenuRows rows;
     try {
@@ -85,7 +89,7 @@ class SupabaseCatalogRepository extends CatalogRepository {
       // came for
       throw VendorPageReadFailure('menu', error);
     }
-    // the same branch whose address and phone the page shows; every read orders
+    // the same branch whose address the page shows; every read orders
     // by creation then id, the rule place_order picks a pickup branch by (0035)
     final hoursRows = await hoursFuture;
     final hoursRow = hoursRows.isEmpty ? null : hoursRows.first;
@@ -95,15 +99,14 @@ class SupabaseCatalogRepository extends CatalogRepository {
     final plainAddress = (branch?['address'] as String?)?.trim() ?? '';
     final addressEn = CatalogMapper.text(branch?['address_i18n'], 'en');
     final addressAr = CatalogMapper.text(branch?['address_i18n'], 'ar');
-    final phones = [
-      for (final phone in (branch?['phones'] as List?) ?? const [])
-        if (phone is String && phone.trim().isNotEmpty) phone.trim(),
-    ];
     return VendorPageData(
       vendor: _vendors(cards, types).first,
       addressEn: addressEn.isEmpty ? plainAddress : addressEn,
       addressAr: addressAr.isEmpty ? plainAddress : addressAr,
-      phones: phones,
+      // the branch read is optional but not invisible: when it failed the page
+      // says the address could not be loaded, not that the vendor has none
+      branchUnavailable: rows.branchError != null,
+      branchError: rows.branchError,
       sections: [
         for (final c in rows.categories)
           MenuSection(

@@ -248,14 +248,15 @@ void main() {
         ),
       );
       final page = await repo.fetchVendor('v1');
+      // the page carries the address only: the branch's number stays with the
+      // vendor and the admin (Ali, 27 Dec), so nothing here reads a phone
       expect(page.addressAr, 'شارع السلام');
-      expect(page.phone, '0100 123 4567');
       expect(page.sections.single.nameEn, 'Pizza');
       expect(page.products.single.id, 'v1');
     },
   );
 
-  test('the week, every number and a running closure reach the page', () async {
+  test('the week and a running closure reach the page', () async {
     final repo = SupabaseCatalogRepository(
       _Gateway(
         cards: [_card()],
@@ -290,7 +291,6 @@ void main() {
     // the Arabic line the vendor wrote, not the one `address` column
     expect(page.addressAr, 'شارع السلام');
     expect(page.addressEn, 'El Salam St');
-    expect(page.phones, ['0100 123 4567', '068 333 4444']);
     expect(page.hours, hasLength(2));
     expect(page.closure?.endsAt, '18:30');
     expect(page.closure?.reason('ar'), 'عيد');

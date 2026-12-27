@@ -10,7 +10,6 @@ import 'package:orders/orders.dart';
 import 'package:profile/profile.dart';
 import 'package:promo/promo.dart';
 import 'package:settings/settings.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../checkout/pending_promo.dart';
 import '../checkout/service_area.dart';
@@ -21,22 +20,6 @@ import '../profile/profile_wiring.dart';
 import '../rider/rider_wiring.dart';
 import 'address_autofill.dart';
 import 'home_cart_opener.dart';
-
-/// Opens the branch's number in the dialer. The vendor page only offers the
-/// button when the branch has a phone, so the link always has a number.
-Future<void> callNumber(String phone) async {
-  final uri = telUri(phone);
-  if (uri == null) return;
-  await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
-}
-
-/// Opens the branch's number in WhatsApp; the web link opens the app when it
-/// is installed and the browser when it is not.
-Future<void> messageNumber(String phone) async {
-  final uri = whatsAppUri(phone);
-  if (uri == null) return;
-  await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
-}
 
 /// The home header's address selector (Ali 84150019 point 1: the address comes
 /// first because the delivery fee and the vendor list hang off it).
@@ -139,8 +122,6 @@ Widget customerHome(
     onSignIn: signIn,
     onTrackOrder: trackOrder,
     onApplyPromoCode: (code) => pendingPromoCode.value = code,
-    onCall: callNumber,
-    onWhatsApp: messageNumber,
     addressLoader: () => defaultAddressLine(w.addresses),
     addressPointLoader: () => defaultAddressPoint(w.addresses),
     // the map half of the home: the same vendors as pins, with the credit the

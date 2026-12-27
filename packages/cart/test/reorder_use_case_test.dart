@@ -68,7 +68,6 @@ VendorPageData _menu(Vendor vendor, Product product) => VendorPageData(
   vendor: vendor,
   addressEn: 'El Salam St',
   addressAr: 'شارع السلام',
-  phones: const ['0100 123 4567'],
   sections: const [],
   products: [product],
 );
@@ -121,7 +120,6 @@ void main() {
         vendor: _vendorOne,
         addressEn: '1 Street',
         addressAr: 'شارع ١',
-        phones: ['0100'],
         sections: [
           MenuSection(id: 'popular', nameEn: 'Popular', nameAr: 'الأكثر'),
         ],

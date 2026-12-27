@@ -49,8 +49,6 @@ void main() {
             // the catalog package holds no platform call, so the app passes
             // these: without them the still shows a page with no Call button,
             // which is not a screen a customer can see
-            onCall: (_) {},
-            onWhatsApp: (_) {},
           ),
         ),
       );
@@ -103,8 +101,6 @@ void main() {
           home: VendorScreen(
             vendorId: 'abu-tarek',
             viewModel: vm,
-            onCall: (_) {},
-            onWhatsApp: (_) {},
           ),
         ),
       );
@@ -168,7 +164,6 @@ class _EmptySectionRepository extends CatalogRepository {
       vendor: base.vendor,
       addressEn: base.addressEn,
       addressAr: base.addressAr,
-      phones: base.phones,
       sections: const [
         MenuSection(id: 'sweets', nameEn: 'Sweets', nameAr: 'حلويات'),
       ],

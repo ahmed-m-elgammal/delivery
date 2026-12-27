@@ -1,3 +1,20 @@
+/// Whether a build names the failure instead of only apologising.
+/// A build-time switch, because the sentence a customer should read and the
+/// sentence a person diagnosing the app needs are not the same one: the test
+/// APKs carry `--dart-define=SHOW_LOAD_DETAILS=true` so a screenshot from a
+/// phone says which read failed and how, and a shipped build leaves it off.
+const showLoadDetails = bool.fromEnvironment('SHOW_LOAD_DETAILS');
+
+/// One line naming a read failure: which read, the exception's own type and
+/// what it said. A Postgrest exception carries its code and message in that
+/// text, so a screenshot names the failing call and why it failed without
+/// anyone guessing.
+String readFailureDetail(String read, Object cause) {
+  final said = cause.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+  final short = said.length > 150 ? '${said.substring(0, 150)}...' : said;
+  return '$read read - ${cause.runtimeType}: $short';
+}
+
 /// Which read on the shop page failed, and the error behind it.
 ///
 /// The page makes five reads: the card, the types, the menu (its categories

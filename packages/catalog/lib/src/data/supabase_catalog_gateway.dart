@@ -85,18 +85,24 @@ class SupabaseCatalogGateway implements CatalogGateway {
     // failed still lists its items, so it answers no branch rather than
     // failing the page (27 Dec: every shop died on one failed read)
     List<Map<String, dynamic>> branches;
+    Object? branchError;
     try {
       branches = await _client.rpc(
         'vendor_public_branch',
         params: {'p_vendor_id': vendorId},
       );
-    } catch (_) {
+    } catch (error) {
+      // kept, not swallowed: the page shows this branch's address, so a failed
+      // read has to reach the screen as a failed read rather than as a vendor
+      // with no address
       branches = const [];
+      branchError = error;
     }
     return VendorMenuRows(
       categories: categories,
       items: items,
       branches: branches,
+      branchError: branchError,
     );
   }
 

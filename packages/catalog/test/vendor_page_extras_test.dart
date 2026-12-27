@@ -8,11 +8,21 @@ import 'package:flutter_test/flutter_test.dart';
 /// extra that fails costs its own line and nothing else, and a read the page
 /// cannot do without fails as itself, named.
 class _Gateway implements CatalogGateway {
-  _Gateway({this.failCards = false, this.failMenu = false, this.failHours = false});
+  _Gateway({
+    this.failCards = false,
+    this.failMenu = false,
+    this.failHours = false,
+    this.failTypes = false,
+    this.branchError,
+  });
 
   final bool failCards;
   final bool failMenu;
   final bool failHours;
+  final bool failTypes;
+
+  /// What the branch read threw, when the test wants it to have failed.
+  final Object? branchError;
 
   @override
   Future<List<Map<String, dynamic>>> vendorCards({
@@ -39,17 +49,25 @@ class _Gateway implements CatalogGateway {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> vendorTypes() async => const [
-    {
-      'code': 'restaurant',
-      'name': {'ar': 'مطعم', 'en': 'Restaurant'},
-    },
-  ];
+  Future<List<Map<String, dynamic>>> vendorTypes() async {
+    if (failTypes) throw StateError('the type read failed');
+    return const [
+      {
+        'code': 'restaurant',
+        'name': {'ar': 'مطعم', 'en': 'Restaurant'},
+      },
+    ];
+  }
 
   @override
   Future<VendorMenuRows> vendorMenu(String vendorId) async {
     if (failMenu) throw StateError('the menu read failed');
-    return const VendorMenuRows(categories: [], items: [], branches: []);
+    return VendorMenuRows(
+      categories: const [],
+      items: const [],
+      branches: const [],
+      branchError: branchError,
+    );
   }
 
   @override
@@ -66,6 +84,27 @@ void main() {
     ).fetchVendor('v1');
     expect(page.vendor.nameEn, 'A Shop');
     expect(page.hours, isEmpty);
+  });
+
+  test('a shop whose type read failed still opens, without its categories', () async {
+    // the type list only labels the card: a shop with no label still has a name
+    // and a menu, and taking the page down for it is how one slow read turns
+    // into "couldn't load" on every shop
+    final page = await SupabaseCatalogRepository(
+      _Gateway(failTypes: true),
+    ).fetchVendor('v1');
+    expect(page.vendor.nameEn, 'A Shop');
+    expect(page.vendor.categories('en'), isEmpty);
+  });
+
+  test('a branch read that failed reaches the page as a failed read', () async {
+    final page = await SupabaseCatalogRepository(
+      _Gateway(branchError: StateError('the branch read failed')),
+    ).fetchVendor('v1');
+    // the address is missing because the read failed, not because the vendor
+    // has none, and the page has to be able to say which
+    expect(page.branchUnavailable, isTrue);
+    expect(page.branchError, isA<StateError>());
   });
 
   test('a menu that failed is a page failure, and it says it was the menu', () async {

@@ -30,6 +30,7 @@ class VendorMenuRows {
     required this.categories,
     required this.items,
     required this.branches,
+    this.branchError,
   });
 
   /// `categories`: id, name, sort_order.
@@ -43,4 +44,9 @@ class VendorMenuRows {
 
   /// Active `vendor_branches`: address, phones.
   final List<Map<String, dynamic>> branches;
+
+  /// What the branch read threw, when it threw. Kept rather than dropped: the
+  /// page shows the branch's address, and a read that failed must say so
+  /// instead of letting the page print "no address" as a fact (27 Dec).
+  final Object? branchError;
 }

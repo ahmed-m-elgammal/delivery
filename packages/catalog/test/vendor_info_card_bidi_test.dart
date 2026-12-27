@@ -28,7 +28,6 @@ void main() {
       ),
       addressEn: '12 Nile St, Giza',
       addressAr: '12 Nile St, Giza',
-      phones: ['0100 123 4567'],
       sections: [],
       products: [],
     );

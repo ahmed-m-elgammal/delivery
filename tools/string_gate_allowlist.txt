@@ -7,4 +7,4 @@ packages/shared_ui/lib/src/widgets/price_label.dart|\$amount \$currency
 # The shop page's diagnostic line (SHOW_LOAD_DETAILS): the failing read's name,
 # the exception's own type and its message. It is a composed diagnostic, not
 # copy - it must not be translated, and a shipped build never draws it.
-packages/catalog/lib/src/presentation/vendor_view_model.dart|read - \$\{cause\.runtimeType\}
+packages/catalog/lib/src/domain/vendor_page_read_failure.dart|read - \$\{cause\.runtimeType\}

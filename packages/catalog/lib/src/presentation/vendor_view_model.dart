@@ -8,12 +8,9 @@ import '../domain/product.dart';
 import '../domain/vendor_page_data.dart';
 import '../domain/vendor_page_read_failure.dart';
 
-/// Whether the error screen names the failure instead of only apologising.
-/// A build-time switch, because the sentence a customer should read and the
-/// sentence a person diagnosing the app needs are not the same one: the test
-/// APKs carry `--dart-define=SHOW_LOAD_DETAILS=true` so a screenshot from a
-/// phone says which read failed and how, and a shipped build leaves it off.
-const showLoadDetails = bool.fromEnvironment('SHOW_LOAD_DETAILS');
+// the switch and the one-line account live with the failure type, so the page
+// body can name a failed read without importing this view model
+export '../domain/vendor_page_read_failure.dart' show showLoadDetails;
 
 /// Vendor page state, including the in-progress fixture cart: the add
 /// button updates the bottom bar for real. The view renders this and
@@ -95,15 +92,18 @@ class VendorViewModel extends ChangeNotifier {
   String? get errorDetail {
     final error = _error;
     if (!showLoadDetails || error == null) return null;
-    final read = error is VendorPageReadFailure ? error.read : 'page';
-    final cause = error is VendorPageReadFailure ? error.cause : error;
-    // the read, the exception's own type, and what it said - a Postgrest
-    // exception carries its code and message in that text, so a screenshot
-    // names the failing call and why it failed without anyone guessing
-    final said = cause.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
-    final short = said.length > 150 ? '${said.substring(0, 150)}...' : said;
-    return '$read read - ${cause.runtimeType}: $short';
+    return error is VendorPageReadFailure
+        ? readFailureDetail(error.read, error.cause)
+        : readFailureDetail('page', error);
   }
+
+  /// The failure itself, not the wrapper around it. The offline check matches
+  /// the exception types a dead connection throws, and the page wraps those in
+  /// a [VendorPageReadFailure] so it can name the read: handing the wrapper
+  /// over made every offline failure look generic and left the offline screen
+  /// unreachable (review, 27 Dec).
+  static Object _readCause(Object error) =>
+      error is VendorPageReadFailure ? error.cause : error;
 
   /// True when the last failure was a connection failure, so the screen
   /// shows the offline state instead of the generic error (tasks 5.21).
@@ -202,7 +202,7 @@ class VendorViewModel extends ChangeNotifier {
     } catch (error) {
       _failed = true;
       _error = error;
-      _offline = isOfflineFailure(error);
+      _offline = isOfflineFailure(_readCause(error));
     }
     _emit();
   }
@@ -229,7 +229,7 @@ class VendorViewModel extends ChangeNotifier {
     } catch (error) {
       // keep what is on screen; a failed pull only flips the flags
       _failed = _data == null;
-      _offline = isOfflineFailure(error);
+      _offline = isOfflineFailure(_readCause(error));
     }
     _emit();
   }

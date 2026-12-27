@@ -42,8 +42,6 @@ class HomeScreen extends StatefulWidget implements HomeCacheWiringSource {
     this.profileTabBuilder,
     this.guestLegal,
     this.dishSearchRepository,
-    this.onCall,
-    this.onWhatsApp,
     this.addressLoader,
     this.addressPicker,
     this.addressPointLoader,
@@ -96,14 +94,6 @@ class HomeScreen extends StatefulWidget implements HomeCacheWiringSource {
   /// Where the search screen keeps the customer's last few words (idea 10).
   /// Null leaves its block out.
   final RecentSearches? recentSearches;
-
-  /// Call action on the vendor page, with the branch's number; the
-  /// composition root opens the dialer. Null leaves the button out.
-  final ValueChanged<String>? onCall;
-
-  /// WhatsApp action on the vendor page, with the branch's number; the
-  /// composition root opens `wa.me`. Null leaves the button out.
-  final ValueChanged<String>? onWhatsApp;
 
   /// The customer's saved address line. The catalog package owns no address
   /// source, so the composition root supplies this; null leaves the header to
@@ -241,8 +231,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 onApplyPromoCode: widget.onApplyPromoCode,
                 dishSearchRepository: widget.dishSearchRepository,
                 recentSearches: widget.recentSearches,
-                onCall: widget.onCall,
-                onWhatsApp: widget.onWhatsApp,
                 customerPoint: _vm.customerPoint,
                 mapCreditText: widget.mapCreditText,
                 mapTilesUrl: widget.mapTilesUrl,

@@ -86,7 +86,6 @@ class _Menu implements CatalogRepository {
       vendor: _vendor,
       addressEn: '',
       addressAr: '',
-      phones: const [],
       sections: const [],
       products: products,
     );
