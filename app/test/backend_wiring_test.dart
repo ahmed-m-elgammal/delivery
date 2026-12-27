@@ -1,7 +1,7 @@
 import 'package:auth/auth.dart';
 import 'package:cart/cart.dart';
-import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:help/help.dart';
 import 'package:mobile/features/checkout/service_area.dart';
@@ -74,6 +74,29 @@ void main() {
     expect(result.riderSelfSignup, isFalse);
     expect(reports, hasLength(1));
     expect(reports.single.error, isA<StateError>());
+    expect(reports.single.fatal, isFalse);
+  });
+
+  test('a failure while the services are built is guarded too', () async {
+    final reports = <({Object error, bool fatal})>[];
+    final result = await wireBackend(
+      // the live one: FirebasePushGateway reads FirebaseMessaging.instance, which
+      // throws FirebaseException when Firebase never started
+      prepare: () => throw FirebaseException(
+        plugin: 'core',
+        code: 'no-app',
+        message: "No Firebase App '[DEFAULT]' has been created",
+      ),
+      reportError: (error, stack, {required fatal}) async {
+        reports.add((error: error, fatal: fatal));
+      },
+    );
+
+    expect(result.gateway, isA<UnavailableAuthGateway>());
+    expect(result.services, isNull);
+    expect(result.restoredSession, isNull);
+    expect(reports, hasLength(1));
+    expect(reports.single.error, isA<FirebaseException>());
     expect(reports.single.fatal, isFalse);
   });
 }
