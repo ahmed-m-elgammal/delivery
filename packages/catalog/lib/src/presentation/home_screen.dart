@@ -18,6 +18,7 @@ import 'home_view_model.dart';
 import 'offer_popup.dart';
 import 'offer_popup_view_model.dart';
 import 'home_body.dart';
+import 'widgets/brand_mark.dart';
 
 /// Customer home screen matching the agreed wireframe (docs/wireframes/
 /// 1-home.png): cart is a header icon with a badge, three bottom tabs
@@ -210,15 +211,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
-    // Ali 52472429: the Home tab icon is the Speed M brand mark
-    // (Talabat-style brand home tab), tinted like any nav icon.
-    Widget brandMark(Color color) => Image.asset(
-      'assets/brand/marketak_mark.png',
-      package: 'shared_ui',
-      width: AppIconSize.headerAction,
-      height: AppIconSize.headerAction,
-      color: color,
-    );
     // (icon, selected icon, label, whether this tab carries the live-order
     // dot). The flag is on the record rather than a label comparison, so a
     // second destination that happens to use the same word cannot inherit it.
@@ -323,8 +315,8 @@ class _HomeScreenState extends State<HomeScreen> {
             },
             destinations: [
               NavigationDestination(
-                icon: brandMark(AppColors.textSecondary),
-                selectedIcon: brandMark(AppColors.onPrimary),
+                icon: const BrandMarkIcon(color: AppColors.textSecondary),
+                selectedIcon: const BrandMarkIcon(color: AppColors.onPrimary),
                 label: l10n.navHome,
               ),
               for (final (icon, selectedIcon, label, carriesDot) in tabs)
