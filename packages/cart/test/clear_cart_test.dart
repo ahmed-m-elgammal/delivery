@@ -224,14 +224,21 @@ void main() {
     expect(cleared, 0);
   });
 
-  testWidgets('the summary keeps its title on one line', (tester) async {
-    // the first cut put Clear all in the title row, and on a 390pt phone the
-    // title wrapped into "Order Summary (2" and "items)"
+  testWidgets('Clear all is not in the summary title row', (tester) async {
+    // the first cut put it there and the title had to wrap around it on a 390pt
+    // phone ("Order Summary (2" / "items)"). The card's own frame shows the
+    // result; this pins the structure that made it happen.
     await pumpCart(tester, const Locale('en'), empty: false, size: _phone);
-    final title = find.textContaining('Order Summary');
-    expect(title, findsOneWidget);
-    final box = tester.getSize(title);
-    // one line of titleMedium at this width is well under 32pt; two lines is not
-    expect(box.height, lessThan(32));
+    final titleRow = find
+        .ancestor(
+          of: find.textContaining('Order Summary'),
+          matching: find.byType(Row),
+        )
+        .first;
+    expect(
+      find.descendant(of: titleRow, matching: find.byType(ClearCartButton)),
+      findsNothing,
+    );
+    expect(find.byType(ClearCartButton), findsNWidgets(2));
   });
 }
