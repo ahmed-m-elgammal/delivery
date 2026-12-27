@@ -5,10 +5,10 @@
 -- one shuts, so home can only say "Open" for a shop that closes in ten minutes.
 -- Two columns fix that, and one setting says how near "closing soon" is.
 --
--- The signature and every existing column are unchanged; the two new columns are
--- appended last so a caller reading by position keeps its positions. The
--- function's return type changes, so it is dropped and recreated and the grants
--- are reissued, exactly as 0228 did.
+-- The signature and every existing column are unchanged; the three new columns
+-- are appended last so a caller reading by position keeps its positions. Both
+-- functions' return types change, so both are dropped and recreated and the
+-- grants reissued, exactly as 0228 did.
 
 -- the rule the settings screen checks a new value against (0049), because every
 -- seeded setting has one: one minute to one day
@@ -21,9 +21,13 @@ values ('closing_soon_minutes', '60'::jsonb,
         'Minutes before a shop closes that its card starts saying how long is left')
 on conflict (key) do nothing;
 
-drop function if exists catalog_vendor_cards(uuid, double precision, double precision);
+-- 0343 put the card behind catalog_vendor_cards_place and made catalog_vendor_cards
+-- a wrapper that answers null for a home kitchen's address, phones and point.
+-- The new columns therefore go on the place function, and the wrapper is
+-- rewritten below to pass them through and keep hiding her place.
+drop function if exists catalog_vendor_cards_place(uuid, double precision, double precision);
 
-create function catalog_vendor_cards(
+create function catalog_vendor_cards_place(
   p_vendor_id uuid default null,
   -- the customer's own point, for the distance each pin shows. Null means
   -- no distance, which is what the home list asks for.
@@ -193,5 +197,84 @@ language sql stable security definer set search_path = public, pg_temp as $$
      and (p_vendor_id is null or v.id = p_vendor_id)
    order by v.created_at, v.id
 $$;
+revoke execute on function catalog_vendor_cards_place(uuid, double precision, double precision) from public;
+do $g$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    execute 'revoke execute on function catalog_vendor_cards_place(uuid, double precision, double precision) from anon';
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    execute 'revoke execute on function catalog_vendor_cards_place(uuid, double precision, double precision) from authenticated';
+  end if;
+end $g$;
+
+-- The card every customer read already goes through (0343): every field a
+-- customer browses by, null for the five that say where she cooks, and the
+-- three closing columns passed straight through in the order declared above.
+drop function if exists catalog_vendor_cards(uuid, double precision, double precision);
+
+create function catalog_vendor_cards(
+  p_vendor_id uuid default null,
+  p_near_lat double precision default null,
+  p_near_lon double precision default null
+)
+returns table (
+  vendor_id uuid,
+  type_code text,
+  name jsonb,
+  description jsonb,
+  logo_key text,
+  cover_key text,
+  delivery_mode text,
+  is_busy boolean,
+  is_open boolean,
+  next_open_at timestamptz,
+  next_open_local timestamp,
+  prep_time_min int,
+  from_fee bigint,
+  recent_orders bigint,
+  is_new boolean,
+  category_names jsonb,
+  branch_id uuid,
+  branch_name text,
+  branch_address text,
+  branch_phones text[],
+  lat double precision,
+  lon double precision,
+  distance_m double precision,
+  closes_at timestamptz,
+  closes_local timestamp,
+  closing_soon boolean
+)
+language sql stable security definer set search_path = public, pg_temp as $$
+  select
+    c.vendor_id,
+    c.type_code,
+    c.name,
+    c.description,
+    c.logo_key,
+    c.cover_key,
+    c.delivery_mode,
+    c.is_busy,
+    c.is_open,
+    c.next_open_at,
+    c.next_open_local,
+    c.prep_time_min,
+    c.from_fee,
+    c.recent_orders,
+    c.is_new,
+    c.category_names,
+    c.branch_id,
+    c.branch_name,
+    case when c.type_code = 'home_kitchen' then null else c.branch_address end as branch_address,
+    case when c.type_code = 'home_kitchen' then null else c.branch_phones end as branch_phones,
+    case when c.type_code = 'home_kitchen' then null else c.lat end as lat,
+    case when c.type_code = 'home_kitchen' then null else c.lon end as lon,
+    case when c.type_code = 'home_kitchen' then null else c.distance_m end as distance_m,
+    c.closes_at,
+    c.closes_local,
+    c.closing_soon
+  from catalog_vendor_cards_place(p_vendor_id, p_near_lat, p_near_lon) c
+$$;
+
 revoke execute on function catalog_vendor_cards(uuid, double precision, double precision) from public;
 grant execute on function catalog_vendor_cards(uuid, double precision, double precision) to anon, authenticated;
