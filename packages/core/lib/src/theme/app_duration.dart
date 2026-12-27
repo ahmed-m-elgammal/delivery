@@ -19,6 +19,15 @@ abstract final class AppDuration {
   /// this window or is dropped rather than inserted under a reader.
   static const Duration optionalRead = Duration(milliseconds: 400);
 
+  /// How long the shop page waits for the reads it can draw without: the
+  /// vendor's type list and its opening hours. They go out together with the
+  /// menu, so this caps what a stalled one adds rather than what the page
+  /// waits for in the ordinary case, and it sits below [backendRequest] so a
+  /// read that never answers cannot be the reason a page takes the client's
+  /// whole deadline. Above a cold round trip on a phone, so a merely slow link
+  /// still shows the categories and the week.
+  static const Duration pageExtrasRead = Duration(seconds: 5);
+
   /// How long a sign-in waits for the browser round trip.
   static const Duration signInWait = Duration(minutes: 2);
 

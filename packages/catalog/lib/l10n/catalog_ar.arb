@@ -19,8 +19,6 @@
   "loadError": "حصلت مشكلة في التحميل. جرّب تاني.",
   "offlineError": "مفيش نت. اتأكد من الاتصال.",
   "retry": "جرّب تاني",
-  "call": "اتصل",
-  "whatsapp": "واتساب",
   "vendorPageMeta": "{etaRange} دقيقة · توصيل {fee} {currency}",
   "vendorCardEta": "{etaRange} دقيقة",
   "@vendorCardEta": {
@@ -68,7 +66,6 @@
       "distance": {}
     }
   },
-  "vendorCardCall": "اتصل",
   "homeStaleBanner": "مفيش نت. المتاجر دي من {age} - الأسعار ممكن تكون اتغيرت.",
   "homeStaleAgeMinutes": "{count, plural, =1{دقيقة} =2{دقيقتين} few{{count} دقايق} many{{count} دقيقة} other{{count} دقيقة}}",
   "homeStaleAgeHours": "{count, plural, =1{ساعة} =2{ساعتين} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
@@ -170,13 +167,13 @@
   "@searchRetry": {
     "description": "Dish search screen."
   },
-  "vendorNoContact": "لا يوجد رقم تواصل لهذا المتجر",
-  "@vendorNoContact": {
-    "description": "Vendor page: shown where Call and WhatsApp would be, for a branch with no number the app can dial"
-  },
   "vendorNoAddress": "العنوان غير متاح",
   "@vendorNoAddress": {
     "description": "Vendor page: shown where the branch's address belongs, when the branch has not set one. Customer words, never the internal note the field may hold"
+  },
+  "vendorAddressUnavailable": "تعذر تحميل العنوان",
+  "@vendorAddressUnavailable": {
+    "description": "Vendor page: shown where the branch's address belongs when the read that carries it failed. Not the same as the vendor having no address"
   },
   "vendorHoursTitle": "ساعات العمل",
   "@vendorHoursTitle": {
@@ -283,24 +280,6 @@
   "vendorDaySat": "السبت",
   "@vendorDaySat": {
     "description": "Weekday name, the server's day 6"
-  },
-  "callNumber": "اتصل {number}",
-  "@callNumber": {
-    "description": "Vendor page: the Call button when the page lists more than one number, so it names the one it dials",
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "whatsappNumber": "واتساب {number}",
-  "@whatsappNumber": {
-    "description": "Vendor page: the WhatsApp button when the page lists more than one number",
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
   },
   "vendorClosedTomorrow": "مغلق حتى الغد {time}",
   "@vendorClosedTomorrow": {

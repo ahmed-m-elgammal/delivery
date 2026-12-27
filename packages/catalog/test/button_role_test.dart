@@ -172,8 +172,6 @@ void main() {
             repository: const _MenuWithOptions(),
             cartRepository: InMemoryCartRepository(),
             pricing: const PreviewPricing(),
-            onCall: (_) {},
-            onWhatsApp: (_) {},
           ),
         ),
       );
@@ -214,7 +212,6 @@ class _MenuWithOptions extends CatalogRepository {
       vendor: base.vendor,
       addressEn: base.addressEn,
       addressAr: base.addressAr,
-      phones: base.phones,
       sections: base.sections,
       products: [previewShawarma, ...base.products],
     );

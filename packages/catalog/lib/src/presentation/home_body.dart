@@ -36,8 +36,6 @@ class HomeBody extends StatelessWidget {
     this.onApplyPromoCode,
     this.dishSearchRepository,
     this.recentSearches,
-    this.onCall,
-    this.onWhatsApp,
     this.itemPricing,
     this.customerPoint,
     this.mapCreditText,
@@ -70,12 +68,6 @@ class HomeBody extends StatelessWidget {
 
   /// Code promo tapped; see [HomeScreen.onApplyPromoCode].
   final ValueChanged<String>? onApplyPromoCode;
-
-  /// Call action on the vendor page; see [HomeScreen.onCall].
-  final ValueChanged<String>? onCall;
-
-  /// WhatsApp action on the vendor page; see [HomeScreen.onWhatsApp].
-  final ValueChanged<String>? onWhatsApp;
 
   /// The customer's own point, for the map's distances. Null opens the map on
   /// the nearest shop and shows no distances, which is the honest picture when
@@ -112,8 +104,6 @@ class HomeBody extends StatelessWidget {
           repository: repository,
           cartRepository: cartRepository,
           onViewCart: onViewCart,
-          onCall: onCall,
-          onWhatsApp: onWhatsApp,
           pricing: itemPricing,
         ),
       ),
@@ -296,7 +286,6 @@ class HomeBody extends StatelessWidget {
                             _openVendor(context, vendor.id),
                         // with no signal, the cached status is no longer live
                         // and only the call action remains useful (idea 11)
-                        onCall: vm.showingStale ? onCall : null,
                         showLiveStatus: !vm.showingStale,
                       ),
                   ],

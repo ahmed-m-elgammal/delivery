@@ -16,7 +16,7 @@ void main() {
     expect(vm.failed, isFalse);
     final data = vm.data!;
     expect(data.vendor.id, 'abu-tarek');
-    expect(data.phone, '0100 123 4567');
+    expect(data.branchUnavailable, isFalse);
     // Ali 52401086 info block: categories line + who delivers
     expect(data.vendor.fleet, DeliveryFleet.vendor);
     expect(data.vendor.categories('en'), 'Falafel - Grills - Tagines - Meals');

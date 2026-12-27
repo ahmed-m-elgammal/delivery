@@ -148,7 +148,6 @@ void main() {
           body: HomeBody(
             vm: vm,
             repository: const _Offline(),
-            onCall: (_) {},
           ),
         ),
       ),

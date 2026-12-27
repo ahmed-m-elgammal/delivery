@@ -38,6 +38,7 @@ export 'src/domain/recent_searches.dart';
 export 'src/domain/vendor.dart';
 export 'src/domain/vendor_kind.dart';
 export 'src/domain/vendor_page_data.dart';
+export 'src/domain/vendor_page_read_failure.dart';
 export 'src/presentation/home_screen.dart';
 export 'src/presentation/home_view_model.dart';
 export 'src/presentation/offer_popup.dart';

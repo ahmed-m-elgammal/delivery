@@ -26,7 +26,6 @@ class _UncategorisedRepository extends CatalogRepository {
       vendor: base.vendor,
       addressEn: base.addressEn,
       addressAr: base.addressAr,
-      phones: base.phones,
       // a section exists, and none of the rows is in it
       sections: const [MenuSection(id: 'grills', nameEn: 'Grills', nameAr: 'مشاوي')],
       products: const [
@@ -68,8 +67,6 @@ void main() {
         home: VendorScreen(
           vendorId: 'abu-tarek',
           viewModel: vm,
-          onCall: (_) {},
-          onWhatsApp: (_) {},
         ),
       ),
     );

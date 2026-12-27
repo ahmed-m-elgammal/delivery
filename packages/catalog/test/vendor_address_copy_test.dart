@@ -5,21 +5,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 
 /// What the vendor page says where the address belongs, in both languages:
-/// the branch's own address with no note of ours in it, or one honest line in
-/// customer words when the branch has not set one.
+/// the branch's own address with none of our note in it, one honest line in
+/// customer words when the branch has not set one, and a third line when the
+/// read that carries the address failed.
+///
+/// The page shows the address only. The customer app carries no phone line and
+/// no Call or WhatsApp button since Ali's 27 Dec decision; the number stays
+/// with the vendor and the admin.
 class _AddressRepository extends FakeCatalogRepository {
   const _AddressRepository({
     this.addressEn = '',
     this.addressAr = '',
-    this.phones,
+    this.branchUnavailable = false,
   });
 
   final String addressEn;
   final String addressAr;
 
-  /// Null keeps the fixture's number; an empty list is a branch whose seeded
-  /// phone was taken out, which is what production's seed now writes.
-  final List<String>? phones;
+  /// True when the branch read failed: the page then has no address to show,
+  /// and says that instead of saying the vendor has none.
+  final bool branchUnavailable;
 
   @override
   Future<VendorPageData> fetchVendor(String vendorId) async {
@@ -28,7 +33,8 @@ class _AddressRepository extends FakeCatalogRepository {
       vendor: base.vendor,
       addressEn: addressEn,
       addressAr: addressAr,
-      phones: phones ?? base.phones,
+      branchUnavailable: branchUnavailable,
+      branchError: branchUnavailable ? StateError('the branch read failed') : null,
       sections: base.sections,
       products: base.products,
       hours: base.hours,
@@ -40,7 +46,7 @@ Future<void> _open(
   WidgetTester tester,
   Locale locale,
   String addressEn, {
-  List<String>? phones,
+  bool branchUnavailable = false,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -56,11 +62,9 @@ Future<void> _open(
         repository: _AddressRepository(
           addressEn: addressEn,
           addressAr: addressEn,
-          phones: phones,
+          branchUnavailable: branchUnavailable,
         ),
         cartRepository: InMemoryCartRepository.fixture(),
-        onCall: (_) {},
-        onWhatsApp: (_) {},
       ),
     ),
   );
@@ -85,7 +89,6 @@ void main() {
   testWidgets('a branch with no address says so in English', (tester) async {
     await _open(tester, const Locale('en'), '');
     expect(find.text('Address not available'), findsOneWidget);
-    expect(find.text(''), findsNothing);
   });
 
   testWidgets('a branch with no address says so in Arabic', (tester) async {
@@ -93,15 +96,32 @@ void main() {
     expect(find.text('العنوان غير متاح'), findsOneWidget);
   });
 
-  testWidgets('a branch the seed left without a phone has no dial target', (
+  testWidgets('a failed branch read says the address could not be loaded', (
     tester,
   ) async {
-    // the seed no longer stores a number for the four demo branches: a page
-    // that says there is no contact is right, a page that dials a stranger is
-    // not, so nothing here may be tappable
-    await _open(tester, const Locale('en'), 'El Salam St, Al Arish', phones: []);
+    await _open(tester, const Locale('en'), '', branchUnavailable: true);
+    expect(find.text('Address could not be loaded'), findsOneWidget);
+    // not the same sentence as a vendor who has set no address: the page
+    // knows its read failed, and saying otherwise is what Ali's phone showed
+    expect(find.text('Address not available'), findsNothing);
+  });
+
+  testWidgets('a failed branch read says so in Arabic too', (tester) async {
+    await _open(tester, const Locale('ar'), '', branchUnavailable: true);
+    expect(find.text('تعذر تحميل العنوان'), findsOneWidget);
+    expect(find.text('العنوان غير متاح'), findsNothing);
+  });
+
+  testWidgets('the page shows the address and never the shop number', (
+    tester,
+  ) async {
+    // the fixture branch has numbers stored; the customer page must not print
+    // one, and must offer no Call or WhatsApp to reach it
+    await _open(tester, const Locale('en'), 'El Salam St, Al Arish');
+    expect(find.text('El Salam St, Al Arish'), findsOneWidget);
+    expect(find.text('0100 123 4567'), findsNothing);
     expect(find.text('Call'), findsNothing);
     expect(find.text('WhatsApp'), findsNothing);
-    expect(find.text('This vendor has no contact number'), findsOneWidget);
+    expect(find.text('This vendor has no contact number'), findsNothing);
   });
 }

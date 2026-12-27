@@ -81,14 +81,28 @@ class SupabaseCatalogGateway implements CatalogGateway {
     // read is the function, not the table (0343): it answers a home kitchen's
     // name and prep time and null for her address and phones, so the page
     // cannot print her place even by accident.
-    final branches = await _client.rpc(
-      'vendor_public_branch',
-      params: {'p_vendor_id': vendorId},
-    );
+    // the branch line is an extra, not the menu: a shop whose branch read
+    // failed still lists its items, so it answers no branch rather than
+    // failing the page (27 Dec: every shop died on one failed read)
+    List<Map<String, dynamic>> branches;
+    Object? branchError;
+    try {
+      branches = await _client.rpc(
+        'vendor_public_branch',
+        params: {'p_vendor_id': vendorId},
+      );
+    } catch (error) {
+      // kept, not swallowed: the page shows this branch's address, so a failed
+      // read has to reach the screen as a failed read rather than as a vendor
+      // with no address
+      branches = const [];
+      branchError = error;
+    }
     return VendorMenuRows(
       categories: categories,
       items: items,
       branches: branches,
+      branchError: branchError,
     );
   }
 

@@ -17,18 +17,12 @@ class VendorCard extends StatelessWidget {
   const VendorCard({
     required this.vendor,
     this.onTap,
-    this.onCall,
     this.showLiveStatus = true,
     this.now,
     super.key,
   });
 
   final Vendor vendor;
-
-  /// Dials the shop. Offered only where a card would otherwise have nothing to
-  /// do about a read that failed - the offline home (idea 11) - so a customer
-  /// with no signal can still call the shop they can see.
-  final ValueChanged<String>? onCall;
 
   /// The clock the "min left" line counts from; tests pin it. A card that
   /// closes soon is the only one that reads it, and an ordinary card never
@@ -151,15 +145,6 @@ class VendorCard extends StatelessWidget {
                       AppNumberFormat.integer(closingIn, languageCode),
                     ),
                     style: metaStyle?.copyWith(color: AppColors.primary),
-                  ),
-                if (onCall != null && vendor.branchPhones.isNotEmpty)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: AppButton(
-                      kind: AppButtonKind.text,
-                      label: l10n.vendorCardCall,
-                      onPressed: () => onCall!(vendor.branchPhones.first),
-                    ),
                   ),
                 // a closed vendor says when it opens (tasks 5.5)
                 if (closed)

@@ -78,7 +78,6 @@ class _GatedMenu implements CatalogRepository {
       vendor: _vendor,
       addressEn: '',
       addressAr: '',
-      phones: const [],
       sections: const [],
       products: const [_shawarma, _falafel],
     );
@@ -272,7 +271,6 @@ VendorPageData _pageFor(Vendor vendor, Product product) => VendorPageData(
   vendor: vendor,
   addressEn: '',
   addressAr: '',
-  phones: const [],
   sections: const [],
   products: [product],
 );

@@ -51,8 +51,6 @@ Widget vendorScreen(Locale locale) => MaterialApp(
     vendorId: 'abu-tarek',
     repository: const FakeCatalogRepository(),
     cartRepository: InMemoryCartRepository.fixture(),
-    onCall: (_) {},
-    onWhatsApp: (_) {},
   ),
 );
 

@@ -3,10 +3,11 @@ import 'package:catalog/src/presentation/widgets/vendor_info_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The vendor card's address and phone rows, on the Arabic screen. A Latin
-/// address there otherwise reverses, and the phone number jumps with it.
+/// The vendor card's address row, on the Arabic screen: a Latin address there
+/// otherwise reverses. The card has no phone row since Ali's 27 Dec decision,
+/// so there is no number here to keep in order.
 void main() {
-  testWidgets('in Arabic a Latin address and phone keep their own order', (
+  testWidgets('in Arabic a Latin address keeps its own order', (
     tester,
   ) async {
     const data = VendorPageData(
@@ -28,7 +29,6 @@ void main() {
       ),
       addressEn: '12 Nile St, Giza',
       addressAr: '12 Nile St, Giza',
-      phones: ['0100 123 4567'],
       sections: [],
       products: [],
     );
@@ -47,14 +47,10 @@ void main() {
       Directionality.of(tester.element(find.byType(VendorInfoCard))),
       TextDirection.rtl,
     );
-    // the address and the number are their own rows now, and each keeps its
-    // own left-to-right order inside the Arabic card
+    // the address is its own row and keeps its own left-to-right order inside
+    // the Arabic card
     expect(
       tester.widget<Text>(find.text('12 Nile St, Giza')).textDirection,
-      TextDirection.ltr,
-    );
-    expect(
-      tester.widget<Text>(find.text('0100 123 4567')).textDirection,
       TextDirection.ltr,
     );
   });

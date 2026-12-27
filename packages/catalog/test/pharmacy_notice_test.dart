@@ -42,7 +42,6 @@ class _Repository extends FakeCatalogRepository {
       ),
       addressEn: base.addressEn,
       addressAr: base.addressAr,
-      phones: base.phones,
       sections: base.sections,
       products: base.products,
       hours: base.hours,

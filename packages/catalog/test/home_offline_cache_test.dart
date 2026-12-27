@@ -254,7 +254,7 @@ void main() {
     expect(vm.showingStale, isFalse);
   });
 
-  testWidgets('the offline home carries the banner and a way to call', (
+  testWidgets('the offline home carries the banner and no dial target', (
     tester,
   ) async {
     const cache = PrefsHomeCache();
@@ -264,7 +264,6 @@ void main() {
     );
     final vm = HomeViewModel(repository: const _Offline(), cache: cache);
     await vm.load();
-    String? dialled;
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: CatalogLocalizations.localizationsDelegates,
@@ -273,7 +272,6 @@ void main() {
           body: HomeBody(
             vm: vm,
             repository: const FakeCatalogRepository(),
-            onCall: (number) => dialled = number,
           ),
         ),
       ),
@@ -286,9 +284,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Abu Tarek Restaurant'), findsWidgets);
-    await tester.ensureVisible(find.text('Call').first);
-    await tester.tap(find.text('Call').first);
-    await tester.pump();
-    expect(dialled, '0100 123 4567');
+    // the customer app shows the shop's address, never its number: an offline
+    // card offers no Call (Ali, 27 Dec)
+    expect(find.text('Call'), findsNothing);
   });
 }
