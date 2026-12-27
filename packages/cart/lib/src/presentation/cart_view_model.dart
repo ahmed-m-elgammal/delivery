@@ -28,8 +28,10 @@ class CartViewModel extends ChangeNotifier {
     CartQuoteSource? quoteSource,
     AddressBook? addressBook,
     ScheduleSlotSource? scheduleSource,
+    DateTime Function()? clock,
     this.policy = CheckoutPolicy.unknown,
-  }) : _scheduleSource = scheduleSource {
+  }) : _scheduleSource = scheduleSource,
+       _clock = clock ?? DateTime.now {
     _cartRepository.parts.addListener(_onCartChanged);
     _placement = CheckoutPlacement(
       orders: _ordersRepository,
@@ -83,10 +85,15 @@ class CartViewModel extends ChangeNotifier {
   /// build with no backend, which cannot schedule and does not pretend to.
   final ScheduleSlotSource? _scheduleSource;
 
+  /// The clock a chosen time is judged against: the wall clock in the app, a
+  /// pinned one in a preview, so a frame cannot depend on the hour it was drawn.
+  final DateTime Function() _clock;
+
   /// The slot a scheduled order is for (0352), and the times on offer.
   late final CheckoutSchedule _schedule = CheckoutSchedule(
     source: _scheduleSource,
     onChanged: _emit,
+    clock: _clock,
   );
 
   /// Asks the server which times this bag can be ordered for. Called when the

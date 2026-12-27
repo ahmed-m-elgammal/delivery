@@ -11,14 +11,25 @@ import 'package:orders/orders.dart';
 /// honest state is that the customer cannot schedule right now - not a stepper
 /// drawing numbers the phone made up.
 class CheckoutSchedule extends ChangeNotifier {
-  CheckoutSchedule({required this.source, required VoidCallback onChanged})
-    : _onChanged = onChanged;
+  CheckoutSchedule({
+    required this.source,
+    required VoidCallback onChanged,
+    DateTime Function()? clock,
+  }) : _onChanged = onChanged,
+       _clock = clock ?? DateTime.now;
 
   /// Who answers the times; null on a build with no backend, which therefore
   /// cannot schedule an order and does not pretend to.
   final ScheduleSlotSource? source;
 
   final VoidCallback _onChanged;
+
+  /// What decides whether a time is still a time. The app passes nothing and
+  /// gets the wall clock; a preview or a test pins one, so the instant it draws
+  /// and the instant it judges by are the same - the split between those two is
+  /// what let a sheet draw 18:07 under a wheel whose taps were being refused for
+  /// being in the past.
+  final DateTime Function() _clock;
 
   /// The chosen slot, or null for an order placed for now.
   DateTime? get slot => _slot;
@@ -75,7 +86,7 @@ class CheckoutSchedule extends ChangeNotifier {
   /// The picker's one write. A slot in the past is not a slot.
   void set(DateTime? slot) {
     if (slot == _slot) return;
-    if (slot != null && !slot.isAfter(DateTime.now())) return;
+    if (slot != null && !slot.isAfter(_clock())) return;
     _slot = slot;
     _moved = false;
     _notify();

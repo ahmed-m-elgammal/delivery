@@ -26,14 +26,18 @@ void main() {
   setUpAll(loadBrandFonts);
 
   const size = Size(1170, 4200);
-  // The cart refuses a slot that is not after now (checkout_schedule.dart:78),
-  // so a pinned instant is a slot only until the clock passes it: on 26 Dec
-  // this constant stopped being one at 20:30 and the two cart frames silently
-  // lost their chosen time. The time of day stays 20:30 so the frames read the
-  // same on every run; the day moves on only once today's 20:30 has gone.
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day, 20, 30);
-  final slot = today.isAfter(now) ? today : today.add(const Duration(days: 1));
+  /// The instant every frame in this file is drawn at, and the instant the
+  /// schedule judges a time by.
+  ///
+  /// A slot is a slot only if it is after the clock the setter reads. That clock
+  /// used to be the wall clock while the pictures were drawn against this pinned
+  /// one, so the two disagreed: at 20:30 UTC on 26 Dec the 20:30 slot stopped
+  /// being one, the two cart frames lost their chosen time, and one tap and four
+  /// hundred taps both drew the sheet as it opens - three frames, one picture,
+  /// committed as a green run. Pinned, so the picture and the decision are about
+  /// the same moment and cannot expire.
+  final clock = DateTime(2026, 12, 26, 18, 7);
+  final slot = DateTime(2026, 12, 26, 20, 30);
 
   CartViewModel viewModelOf(WidgetTester tester) =>
       tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
@@ -45,6 +49,7 @@ void main() {
       empty: false,
       size: size,
       onOpenLink: (_) {},
+      clock: () => clock,
     );
     viewModelOf(tester).setScheduledFor(slot);
     await tester.pumpAndSettle();
@@ -61,6 +66,7 @@ void main() {
       empty: false,
       size: size,
       onOpenLink: (_) {},
+      clock: () => clock,
     );
     viewModelOf(tester).setScheduledFor(slot);
     await tester.pumpAndSettle();
@@ -82,7 +88,6 @@ void main() {
     String name, {
     int steps = 0,
   }) async {
-    final clock = DateTime(2026, 12, 26, 18, 7);
     final slots = [
       DateTime(2026, 12, 26, 19, 0),
       DateTime(2026, 12, 26, 19, 30),
@@ -92,6 +97,7 @@ void main() {
     final schedule = CheckoutSchedule(
       source: _Slots(slots),
       onChanged: () {},
+      clock: () => clock,
     );
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;

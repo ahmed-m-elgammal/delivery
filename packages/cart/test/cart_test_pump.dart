@@ -32,6 +32,7 @@ Future<void> pumpCart(
   AddressBook? addressBook,
   void Function(Uri link)? onOpenLink,
   CartQuoteSource? quoteSource,
+  DateTime Function()? clock,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3.0;
@@ -69,6 +70,7 @@ Future<void> pumpCart(
                 ? _NoAddressOrdersRepository()
                 : InMemoryOrdersRepository(),
             addressBook: addressBook,
+            clock: clock,
             policy: const CheckoutPolicy(
               cancelWindowMinutes: 5,
               scheduledFreeCancelMinutes: 60,

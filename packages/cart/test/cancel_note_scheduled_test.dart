@@ -17,12 +17,13 @@ void main() {
   setUpAll(loadBrandFonts);
 
   const size = Size(1170, 4200);
-  // A slot has to be after now: CheckoutSchedule.set refuses one that is not
-  // (checkout_schedule.dart:78). A pinned instant stops being a slot the moment
-  // the clock passes it, which is what this file did on 26 Dec at 20:30 - the
-  // slot was refused, scheduledFor stayed null and the cart drew the plain
-  // five-minute note. Two hours out, so the test cannot expire.
-  final slot = DateTime.now().add(const Duration(hours: 2));
+  /// A slot is a slot only if it is after the clock the setter reads, so this
+  /// file pins that clock instead of borrowing the wall clock: on 26 Dec a
+  /// fixed 20:30 slot was refused at 20:30 and the cart drew the plain
+  /// five-minute note. One instant for the drawing and the decision, and it
+  /// cannot expire.
+  final clock = DateTime(2026, 12, 26, 18, 7);
+  final slot = DateTime(2026, 12, 26, 20, 30);
 
   CartViewModel viewModelOf(WidgetTester tester) =>
       tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
@@ -34,6 +35,7 @@ void main() {
       empty: false,
       size: size,
       onOpenLink: (_) {},
+      clock: () => clock,
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('Free cancel for 5 minutes'), findsOneWidget);
@@ -49,6 +51,7 @@ void main() {
       empty: false,
       size: size,
       onOpenLink: (_) {},
+      clock: () => clock,
     );
     viewModelOf(tester).setScheduledFor(slot);
     await tester.pumpAndSettle();
@@ -63,6 +66,7 @@ void main() {
       empty: false,
       size: size,
       onOpenLink: (_) {},
+      clock: () => clock,
     );
     viewModelOf(tester).setScheduledFor(slot);
     await tester.pumpAndSettle();
