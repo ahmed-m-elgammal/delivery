@@ -1,5 +1,6 @@
 import 'package:catalog/catalog.dart';
 import 'package:flutter/foundation.dart';
+import 'package:orders/orders.dart';
 
 import 'checkout_schedule.dart';
 
