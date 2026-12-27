@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
 /// Idea 3, the display half: an open shop whose shutters are close says how long
-/// is left. The threshold is the server's (`closing_soon_minutes`, 0341), the
+/// is left. The threshold is the server's (`closing_soon_minutes`, 0365), the
 /// closing time is the server's (`closes_local`), and the minutes are a clock
 /// difference the card prints, never a number it invents.
 
@@ -116,7 +116,7 @@ void main() {
       expect(vendor.opensAt, DateTime(2026, 12, 27, 7));
     });
 
-    test('a read from before 0341 answers nothing rather than throwing', () {
+    test('a read from before 0365 answers nothing rather than throwing', () {
       final vendor = CatalogMapper.vendor(row());
       expect(vendor.closesAt, isNull);
       expect(vendor.closesSoon, isFalse);

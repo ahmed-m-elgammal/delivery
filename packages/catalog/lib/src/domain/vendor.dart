@@ -60,12 +60,12 @@ class Vendor {
   final DateTime? opensAt;
 
   /// When an open shop closes, as Cairo wall-clock time (the server sends the
-  /// same instant the vendor means, `closes_local`, 0341). Null for a closed
+  /// same instant the vendor means, `closes_local`, 0365). Null for a closed
   /// shop - its card says when it opens instead.
   final DateTime? closesAt;
 
   /// The server's own answer to "is the shutter close enough to say so",
-  /// computed from the `closing_soon_minutes` setting (0341). The card draws its
+  /// computed from the `closing_soon_minutes` setting (0365). The card draws its
   /// minutes-left line on this and not on a threshold of its own, so the number
   /// lives in one place.
   final bool closesSoon;
