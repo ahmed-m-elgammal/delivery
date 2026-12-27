@@ -323,12 +323,16 @@
   "@emptyCartConfirmAction": {},
   "cancelAction": "إلغاء",
   "@cancelAction": {},
-  "emptyCartConfirmBody": "سيتم حذف {count} عنصر من السلة.",
+  "emptyCartConfirmBody": "{count, plural, =1{سيتم حذف صنف واحد من السلة.} =2{سيتم حذف صنفين من السلة.} few{سيتم حذف {count} أصناف من السلة.} many{سيتم حذف {count} صنفًا من السلة.} other{سيتم حذف {count} صنف من السلة.}}",
   "@emptyCartConfirmBody": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
-  }
+  },
+  "cartNotSavedOnDevice": "مقدرناش نحفظ السلة على الموبايل. ممكن ترجع تاني في المرة الجاية.",
+  "@cartNotSavedOnDevice": {},
+  "cartNotSavedRetry": "جرب تاني",
+  "@cartNotSavedRetry": {}
 }

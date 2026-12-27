@@ -9,8 +9,10 @@ import 'checkout_schedule.dart';
 import 'checkout_scheduling.dart';
 import 'checkout_summary.dart';
 import '../domain/pickup_rules.dart';
+import 'cart_clear.dart';
 import 'cart_placer.dart';
 import 'cart_promo.dart';
+import 'cart_promo_flow.dart';
 import 'cart_promo_repricing.dart';
 import 'cart_quote_reader.dart';
 import 'cart_refresher.dart';
@@ -39,6 +41,7 @@ class CartViewModel extends ChangeNotifier {
       cart: _cartRepository,
     );
     _cartRepository.parts.addListener(_onCartChanged);
+    _cartRepository.storeFailure.addListener(_emit);
     _placement = CheckoutPlacement(
       orders: _ordersRepository,
       onChanged: _emit,
@@ -52,6 +55,18 @@ class CartViewModel extends ChangeNotifier {
       canRefresh: () => !isEmpty && _placement.placed == null,
     );
     _promo = CartPromo(repository: _promoRepository, onChanged: _emit);
+    _promoFlow = CartPromoFlow(
+      promo: _promo,
+      lines: () => promoLinesFor(parts),
+      deliveryFee: () => quote?.deliveryFeePiasters,
+    );
+    _clear = CartClear(
+      cart: _cartRepository,
+      promo: _promo,
+      note: _note,
+      scheduling: _scheduling,
+      refresher: _refresher,
+    );
     _address = CheckoutAddressViewModel(book: addressBook);
     _address.addListener(_onAddressChanged);
     _note.addListener(_emit);
@@ -84,6 +99,12 @@ class CartViewModel extends ChangeNotifier {
   /// The code applied to the cart, priced by the backend.
   late final CartPromo _promo;
 
+  /// Emptying the cart, and whether the device took the empty one.
+  late final CartClear _clear;
+
+  /// The code side: pricing, and the code that waits for a quote.
+  late final CartPromoFlow _promoFlow;
+
   /// The times this bag can be ordered for (0354), the one chosen (0352), and
   /// the single clock both are judged by.
   late final CheckoutScheduling _scheduling;
@@ -103,9 +124,6 @@ class CartViewModel extends ChangeNotifier {
   /// The special request as the customer types it; the order carries it.
   final _note = CheckoutNote();
 
-  /// A code that arrived before the cart had a price (a promo picked on the
-  String? _pendingPromoCode;
-
   /// The address the quote in hand was priced for; the address book's loading
   String? _quotedAddressId;
 
@@ -117,6 +135,7 @@ class CartViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _cartRepository.parts.removeListener(_onCartChanged);
+    _cartRepository.storeFailure.removeListener(_emit);
     _address.removeListener(_onAddressChanged);
     _note.removeListener(_emit);
     _address.dispose();
@@ -127,16 +146,8 @@ class CartViewModel extends ChangeNotifier {
   void _emit() {
     // cart mutations can land after the view is gone (back pressed)
     if (_disposed) return;
-    _applyPendingPromo();
+    _promoFlow.onQuote();
     notifyListeners();
-  }
-
-  /// A code is priced against the delivery fee, so a code that arrived before
-  void _applyPendingPromo() {
-    final code = _pendingPromoCode;
-    if (code == null || quote?.deliveryFeePiasters == null) return;
-    _pendingPromoCode = null;
-    applyPromo(code);
   }
 
   /// A cart change moves the totals, so an applied code has to be priced
@@ -220,30 +231,18 @@ class CartViewModel extends ChangeNotifier {
     discountPiasters: _promo.applied?.discountTotalPiasters ?? 0,
   );
 
-  PromoPrice? get appliedPromo => _promo.applied;
+  PromoPrice? get appliedPromo => _promoFlow.applied;
 
-  bool get promoApplying => _promo.applying;
+  bool get promoApplying => _promoFlow.applying;
 
-  bool get promoInvalid => _promo.invalid;
+  bool get promoInvalid => _promoFlow.invalid;
 
   /// Apply: empty input is ignored, a new code replaces the applied one.
-  Future<void> applyPromo(String code) {
-    final fee = quote?.deliveryFeePiasters;
-    if (fee == null) {
-      final trimmed = code.trim();
-      _pendingPromoCode = trimmed.isEmpty ? null : trimmed;
-      return Future<void>.value();
-    }
-    return _promo.apply(
-      code,
-      lines: promoLinesFor(parts),
-      deliveryFeePiasters: fee,
-    );
-  }
+  Future<void> applyPromo(String code) => _promoFlow.apply(code);
 
-  void promoTextChanged() => _promo.textChanged();
+  void promoTextChanged() => _promoFlow.textChanged();
 
-  void removePromo() => _promo.remove();
+  void removePromo() => _promoFlow.remove();
 
   List<CustomerAddress> get addresses => _address.addresses;
 
@@ -298,21 +297,23 @@ class CartViewModel extends ChangeNotifier {
 
   /// Empty the cart on the customer's word: lines, code, note, time, device copy.
   void clearCart() {
-    _promo.clear();
-    _note.clear();
-    _scheduling.clear();
-    _refresher.clear();
-    _cartRepository.clear();
+    // not while place_order is on the wire: an emptied cart resets the key
+    // that protects a retry, and the order may already exist on the server.
+    // The buttons are disabled for the same reason.
+    if (_placement.placing) return;
+    // a code waiting for a price must not outlive the cart it arrived for
+    _promoFlow.dropPending();
+    _clear.clear();
   }
+
+  bool get storeWriteFailed => _clear.storeWriteFailed;
+
+  void retryStoreWrite() => _clear.retryStoreWrite();
 
   /// The order went through: the cart is spent and the note and code go with it.
   void _orderPlaced() {
     // a re-price still in flight must not resurrect the used code
-    _promo.clear();
-    _note.clear();
-    _scheduling.clear();
-    _refresher.clear();
-    _cartRepository.clear();
+    _clear.clear();
   }
 
   /// The server refused: an order that was rolled back takes its discount with

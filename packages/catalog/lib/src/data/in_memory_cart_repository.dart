@@ -159,6 +159,14 @@ class InMemoryCartRepository implements CartRepository {
   }
 
   @override
+  @override
+  ValueListenable<Object?> get storeFailure => _noStoreFailure;
+
+  /// A cart with no device behind it cannot fail to write one.
+  static final ValueNotifier<Object?> _noStoreFailure = ValueNotifier<Object?>(
+    null,
+  );
+
   void clear() {
     // the saved time goes with the lines, exactly as the persistent cart does
     // (its clear() drops both): a double that kept a slot the real one drops

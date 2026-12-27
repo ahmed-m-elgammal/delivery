@@ -16,9 +16,9 @@ import 'profile_gate_screen.dart';
 import 'widgets/cart_delivery_section.dart';
 import 'widgets/cart_order_section.dart';
 import 'widgets/cart_payment_section.dart';
+import 'widgets/cart_store_write_notice.dart';
 import 'widgets/cart_placed_state.dart';
 import 'widgets/cart_schedule_section.dart';
-import 'widgets/checkout_help_row.dart';
 import 'widgets/checkout_bar.dart';
 import 'widgets/clear_cart_button.dart';
 import 'widgets/fulfilment_choice.dart';
@@ -222,30 +222,40 @@ class _CartScreenState extends State<CartScreen> {
           }
           if (_viewModel.isEmpty) {
             if (_viewModel.refreshing) return const Center(child: AppSpinner());
-            return AppEmptyState(
-              icon: Icons.shopping_cart_outlined,
-              primaryAction: true,
-              title: l10n.emptyCartTitle,
-              message: l10n.emptyCartMessage,
-              actionLabel: l10n.browseVendors,
-              onAction:
-                  widget.onBrowseVendors ??
-                  () => Navigator.of(context).maybePop(),
+            return Column(
+              children: [
+                if (_viewModel.storeWriteFailed)
+                  CartStoreWriteNotice(
+                    onRetry: _viewModel.retryStoreWrite,
+                  ),
+                Expanded(
+                  child: AppEmptyState(
+                    icon: Icons.shopping_cart_outlined,
+                    primaryAction: true,
+                    title: l10n.emptyCartTitle,
+                    message: l10n.emptyCartMessage,
+                    actionLabel: l10n.browseVendors,
+                    onAction:
+                        widget.onBrowseVendors ??
+                        () => Navigator.of(context).maybePop(),
+                  ),
+                ),
+              ],
             );
           }
           final pickup = _viewModel.pickup;
-          final help = vendorHelpActions(
-            parts: _viewModel.parts,
-            open: widget.onOpenLink,
-            message: l10n.supportWhatsAppMessage,
-          );
           return AppContentWidth(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
+                if (_viewModel.storeWriteFailed)
+                  CartStoreWriteNotice(
+                    onRetry: _viewModel.retryStoreWrite,
+                  ),
                 ClearCartButton(
                   itemCount: _viewModel.summary.itemCount,
                   onClear: _viewModel.clearCart,
+                  enabled: !_viewModel.placing,
                 ),
                 FulfilmentChoice(
                   value: _viewModel.fulfilment,
@@ -277,11 +287,7 @@ class _CartScreenState extends State<CartScreen> {
                   lang: lang,
                   onAddMoreItems: widget.onAddMoreItems,
                 ),
-                CartPaymentSection(
-                  pickup: pickup,
-                  onCall: help.call,
-                  onWhatsApp: help.whatsApp,
-                ),
+                const CartPaymentSection(),
               ],
             ),
           );

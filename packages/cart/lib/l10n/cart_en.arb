@@ -728,7 +728,7 @@
   "@cancelAction": {
     "description": "Leaves the cart exactly as it was."
   },
-  "emptyCartConfirmBody": "{count} items will be removed.",
+  "emptyCartConfirmBody": "{count, plural, =1{1 item will be removed.} other{{count} items will be removed.}}",
   "@emptyCartConfirmBody": {
     "description": "The question under the title; the count is the units in the cart.",
     "placeholders": {
@@ -736,5 +736,13 @@
         "type": "int"
       }
     }
+  },
+  "cartNotSavedOnDevice": "This phone could not save the cart. It may come back next time.",
+  "@cartNotSavedOnDevice": {
+    "description": "The cart could not be written to the device, so the copy on the phone is out of date."
+  },
+  "cartNotSavedRetry": "Try again",
+  "@cartNotSavedRetry": {
+    "description": "Writes the cart to the device again after a failed write."
   }
 }

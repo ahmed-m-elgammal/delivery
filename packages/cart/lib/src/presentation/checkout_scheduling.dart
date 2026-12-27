@@ -72,7 +72,13 @@ class CheckoutScheduling {
   void setSlot(DateTime? slot) => schedule.set(slot);
 
   /// A placed order spends its slot: the next cart must not inherit it.
-  void clear() => schedule.clear();
+  void clear() {
+    // the device's copy goes with it, and the record of what the device holds
+    // goes too: leaving it at the cleared time made the next pick of the same
+    // time look unchanged, so it was never written and a restart lost it
+    _saved = null;
+    schedule.clear();
+  }
 
   void dispose() => schedule.dispose();
 }

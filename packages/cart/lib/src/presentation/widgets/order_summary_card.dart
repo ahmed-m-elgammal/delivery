@@ -25,6 +25,7 @@ class OrderSummaryCard extends StatelessWidget {
     required this.onShowLines,
     required this.onRetry,
     this.onClear,
+    this.canClear = true,
     super.key,
   });
 
@@ -63,6 +64,9 @@ class OrderSummaryCard extends StatelessWidget {
   /// Empties the cart. Null where the summary is shown without that option.
   final VoidCallback? onClear;
 
+  /// False while place_order is on the wire; see [ClearCartButton.enabled].
+  final bool canClear;
+
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
@@ -84,12 +88,6 @@ class OrderSummaryCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (onClear != null)
-                ClearCartButton(
-                  itemCount: itemCount,
-                  onClear: onClear!,
-                  compact: true,
-                ),
               AppIconButton(
                 icon: Icons.info_outline_rounded,
                 label: l10n.orderSummaryShowItems,
@@ -100,6 +98,16 @@ class OrderSummaryCard extends StatelessWidget {
               ),
             ],
           ),
+          // Clear all sits on its own line under the title. In the title row
+          // it took the width the title needed, and on a 390pt phone the title
+          // wrapped into "Order Summary (2" and "items)".
+          if (onClear != null)
+            ClearCartButton(
+              itemCount: itemCount,
+              onClear: onClear!,
+              enabled: canClear,
+              compact: true,
+            ),
           const Divider(height: AppSpacing.lg),
           if (pricing)
             _PricingLine(text: l10n.pricingWaiting)
