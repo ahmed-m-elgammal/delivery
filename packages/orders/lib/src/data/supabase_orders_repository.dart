@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../domain/cancel_refusal.dart';
 import '../domain/order.dart';
 import '../domain/order_estimate.dart';
 import '../domain/order_live_updates.dart';
@@ -143,7 +144,25 @@ class SupabaseOrdersRepository implements OrdersRepository, LiveOrderSource {
     if (order == null) {
       throw const OrderFailure('cancel_order:order_not_found');
     }
-    await _placement.cancelOrder(order['id'] as String);
+    try {
+      await _placement.cancelOrder(order['id'] as String);
+    } on OrderFailure catch (failure) {
+      // the server's answer, translated once, here: the screen acts on which
+      // refusal it was, and nothing above this line reads the server's text
+      throw CancelRefused(_refusalOf(failure.code));
+    }
     _revision.value++;
+  }
+
+  /// The server's cancel refusal in the set the screen can act on. Everything
+  /// it does not name is [CancelRefusal.retry]: an answer we cannot explain to a
+  /// customer is one we can only ask them to try again on.
+  static CancelRefusal _refusalOf(String code) {
+    final reason = code.contains(':') ? code.split(':').last : code;
+    return switch (reason) {
+      'vendor_accepted' => CancelRefusal.shopAccepted,
+      'past_pickup' => CancelRefusal.withRider,
+      _ => CancelRefusal.retry,
+    };
   }
 }

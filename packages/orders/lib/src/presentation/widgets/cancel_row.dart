@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/orders_localizations.dart';
+import '../../domain/cancel_refusal.dart';
 
 /// Cancel row (rules-v1 6.1, 6.4). Open: the promise and a real button.
 /// Closed: the reason alone, with no action name, so a closed cancel never
@@ -18,6 +19,7 @@ class CancelRow extends StatelessWidget {
     required this.cancelling,
     required this.failed,
     required this.riderHasIt,
+    required this.refusal,
     required this.onCancel,
     super.key,
   });
@@ -36,6 +38,13 @@ class CancelRow extends StatelessWidget {
   /// customer the shop has the order while the bag is on a bike is a lie about
   /// their own order (0363).
   final bool riderHasIt;
+
+  /// The server's answer when it refused the last cancel. A refusal that names
+  /// a reason closes the row on that reason: after a shop has taken the order,
+  /// offering the button again is offering a tap that can only fail, and
+  /// "try again" is advice that cannot work.
+  final CancelRefusal? refusal;
+
   final VoidCallback onCancel;
 
   @override
@@ -49,9 +58,7 @@ class CancelRow extends StatelessWidget {
     if (!available && !cancelling) {
       return AppCard(
         child: Text(
-          riderHasIt
-              ? l10n.cancelUnavailableOnItsWay
-              : l10n.cancelUnavailable,
+          _closedReason(l10n),
           style: textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
         ),
       );
@@ -89,4 +96,13 @@ class CancelRow extends StatelessWidget {
       ),
     );
   }
+
+  /// Why the cancel is closed, in the words for that reason. The server's own
+  /// refusal outranks what the screen can infer from the parts: when it has
+  /// answered, that answer is the truth.
+  String _closedReason(OrdersLocalizations l10n) => switch (refusal) {
+    CancelRefusal.shopAccepted => l10n.cancelUnavailable,
+    CancelRefusal.withRider => l10n.cancelUnavailableOnItsWay,
+    _ => riderHasIt ? l10n.cancelUnavailableOnItsWay : l10n.cancelUnavailable,
+  };
 }

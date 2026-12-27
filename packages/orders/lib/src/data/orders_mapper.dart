@@ -26,10 +26,17 @@ abstract final class OrdersMapper {
   static String vendorName(Object? row, String languageCode) =>
       name(row is Map ? row['name'] : null, languageCode);
 
-  /// `vendors.auto_confirm` off the embedded vendor row. A read that predates
-  /// the column, or a vendor with the flag off, is false.
-  static bool _autoConfirm(Object? vendor) =>
-      vendor is Map && vendor['auto_confirm'] == true;
+  /// `vendors.auto_confirm` off the embedded vendor row.
+  ///
+  /// Null when the read cannot say: no embed, a vendor row this user cannot
+  /// see, a backend whose schema cache predates the column. The model treats
+  /// null as unanswered, which is the cautious side - see
+  /// [OrderPartTracking.autoConfirm].
+  static bool? _autoConfirm(Object? vendor) {
+    if (vendor is! Map) return null;
+    final flag = vendor['auto_confirm'];
+    return flag is bool ? flag : null;
+  }
 
   /// The flow for one part: that flow's steps in position order.
   static List<OrderStatusStep> flow(

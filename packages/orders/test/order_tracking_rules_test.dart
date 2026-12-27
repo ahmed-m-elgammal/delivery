@@ -72,6 +72,21 @@ void main() {
       expect(trackingDetail([part]).cancelAvailable, isTrue);
     });
 
+    test('a flag the read could not resolve is not an answered shop', () {
+      // The cautious side of the third arm. A missing flag is not "this shop is
+      // off auto": reading it that way hides Cancel on exactly the orders the
+      // arm exists for, and hides it silently. Nothing else about this part
+      // says answered - no system event, moved past accepted - so without the
+      // null arm it would read as the shop having taken it.
+      final part = partTracking(
+        ['placed', 'accepted', 'preparing', 'ready'],
+        autoConfirm: null,
+      );
+      expect(part.autoConfirm, isNull);
+      expect(part.hasAccepted, isFalse);
+      expect(trackingDetail([part]).cancelAvailable, isTrue);
+    });
+
     test('the rider taking the bag ends it even on auto', () {
       // the other half of the same arm: once a rider has it, the server counts
       // the part as answered (0363), and the cancel is closed by the pickup

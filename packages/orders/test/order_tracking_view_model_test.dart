@@ -70,6 +70,23 @@ void main() {
     expect(vm.cancelAvailable, isTrue);
   });
 
+  test('a refusal the server explained closes the cancel', () async {
+    final clock = DateTime(2025, 12, 3, 20, 1);
+    final repository = _CancelRefusedRepository(now: () => clock);
+    await repository.placeOrder(_oneVendor);
+    final vm = OrderTrackingViewModel(repository: repository);
+    addTearDown(vm.dispose);
+    await vm.load();
+    expect(vm.cancelAvailable, isTrue);
+
+    await vm.cancel();
+
+    // the server's answer is what the row closes on, and it is not a retry
+    expect(vm.cancelRefusal, CancelRefusal.shopAccepted);
+    expect(vm.cancelAvailable, isFalse);
+    expect(vm.cancelFailed, isFalse);
+  });
+
   test('a failed load shows the error and retry recovers', () async {
     final repository = _FlakyRepository();
     final vm = OrderTrackingViewModel(repository: repository);
@@ -118,6 +135,14 @@ void main() {
 class _EmptyRepository extends InMemoryOrdersRepository {
   @override
   Future<OrderTrackingDetail?> fetchActiveOrderTracking() async => null;
+}
+
+class _CancelRefusedRepository extends InMemoryOrdersRepository {
+  _CancelRefusedRepository({super.now});
+
+  @override
+  Future<void> cancelOrder() async =>
+      throw const CancelRefused(CancelRefusal.shopAccepted);
 }
 
 class _CancelFailsRepository extends InMemoryOrdersRepository {

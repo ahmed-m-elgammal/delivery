@@ -14,6 +14,7 @@ export 'src/data/supabase_orders_repository.dart';
 export 'src/domain/address_book.dart';
 export 'src/domain/cash_at_the_door.dart';
 export 'src/domain/order.dart';
+export 'src/domain/cancel_refusal.dart';
 export 'src/domain/cart_quote.dart';
 export 'src/domain/checkout_key.dart';
 export 'src/domain/order_placement.dart';

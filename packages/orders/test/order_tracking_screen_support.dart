@@ -13,14 +13,25 @@ class ScreenRepository extends InMemoryOrdersRepository {
   final OrderTrackingDetail? detail;
   int cancelCalls = 0;
 
+  /// What the server answers when the screen asks to cancel: null cancels, a
+  /// refusal is thrown the way the repository throws it.
+  CancelRefusal? refuse;
+
   @override
   Future<OrderTrackingDetail?> fetchActiveOrderTracking() async => detail;
 
   @override
-  Future<void> cancelOrder() async => cancelCalls++;
+  Future<void> cancelOrder() async {
+    final refusal = refuse;
+    if (refusal != null) throw CancelRefused(refusal);
+    cancelCalls++;
+  }
 }
 
 OrderPartTracking partOf(String name, List<String> codes) => OrderPartTracking(
+  // an ordinary fixture is a known non-auto shop; null would mean the read
+  // could not say, which leaves the cancel open and is not what these build
+  autoConfirm: false,
   vendorNameEn: name,
   vendorNameAr: name,
   itemCount: 1,

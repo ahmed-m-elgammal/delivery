@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:core/core.dart';
 
+import '../domain/cancel_refusal.dart';
 import '../domain/cash_at_the_door.dart';
 import '../domain/order_live_updates.dart';
 import '../domain/order_tracking.dart';
@@ -34,7 +35,7 @@ class OrderTrackingViewModel extends ChangeNotifier {
   bool _failed = false;
   bool _offline = false;
   bool _cancelling = false;
-  bool _cancelFailed = false;
+  CancelRefusal? _refusal;
   bool _disposed = false;
   int _selectedPart = 0;
   int? _selectedCashPiasters;
@@ -73,15 +74,27 @@ class OrderTrackingViewModel extends ChangeNotifier {
   /// than one).
   int get selectedPart => _selectedPart;
 
-  /// Customer cancel (rules-v1 6.1, 6.4): the detail decides, against
-  /// the clock, so the control closes by itself when the window ends.
-  bool get cancelAvailable => !_cancelling && (_detail?.cancelAvailable ?? false);
+  /// Customer cancel (rules-v1 6.1, 6.4): the detail decides from the order's
+  /// state, and a refusal the server has already given closes the row too -
+  /// offering the button again after a shop has taken the order is offering a
+  /// tap that can only fail.
+  bool get cancelAvailable =>
+      !_cancelling &&
+      !(_refusal?.closes ?? false) &&
+      (_detail?.cancelAvailable ?? false);
 
   /// A cancel call is in flight.
   bool get cancelling => _cancelling;
 
   /// The last cancel call failed (inline error, can retry).
-  bool get cancelFailed => _cancelFailed;
+  /// The last cancel is worth retrying: a dropped connection, a timeout, an
+  /// answer we do not recognise. A refusal the server explained is not this -
+  /// it closes the row with its own reason instead.
+  bool get cancelFailed => _refusal == CancelRefusal.retry;
+
+  /// The server's answer to the last cancel, when it refused one: what the row
+  /// closes on, so it says why rather than offering the same tap again.
+  CancelRefusal? get cancelRefusal => _refusal;
 
   /// First load. Called once by the view; after it, status updates arrive
   /// from the live subscription on the customer's own order.
@@ -213,12 +226,17 @@ class OrderTrackingViewModel extends ChangeNotifier {
   Future<void> cancel() async {
     if (!cancelAvailable) return;
     _cancelling = true;
-    _cancelFailed = false;
+    _refusal = null;
     _emit();
     try {
       await _repository.cancelOrder();
+    } on CancelRefused catch (refused) {
+      // the server said no and said why: the row closes with that reason
+      _refusal = refused.refusal;
     } catch (_) {
-      _cancelFailed = true;
+      // anything else - a dropped connection, a timeout, an answer we do not
+      // recognise - is worth another try, and only that
+      _refusal = CancelRefusal.retry;
     }
     _cancelling = false;
     _emit();

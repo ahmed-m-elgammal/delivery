@@ -141,6 +141,9 @@ void main() {
         id: 'e0000000-0000-4000-8000-000000000005',
         parts: [
           _part(
+            // a shop that answered, so this test is about the flow and the
+            // events rather than about an unknown auto flag
+            autoConfirm: false,
             acceptedAt: '2026-12-04T09:01:00Z',
             events: const [
               {

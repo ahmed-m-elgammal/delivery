@@ -56,7 +56,10 @@ Map<String, dynamic> _part({
   String vendorAr = 'أبو طارق',
   List<Map<String, dynamic>> events = const [],
   String? acceptedAt,
-  bool autoConfirm = false,
+  // no default on purpose: a caller that does not mention auto builds a row
+  // with no auto_confirm key, which is the shape of a read that could not say.
+  // A test that needs a known shop passes false.
+  bool? autoConfirm,
 }) => {
   'id': id,
   'vendor_id': 'v1',
@@ -69,7 +72,9 @@ Map<String, dynamic> _part({
   // PostgREST sends the whole vendor row, so the name is nested
   'vendors': {
     'name': {'ar': vendorAr, 'en': vendorEn},
-    'auto_confirm': autoConfirm,
+    // omitted entirely when the caller passes null, which is the shape of a
+    // read whose embed did not resolve
+    'auto_confirm': ?autoConfirm,
   },
   'order_items': [
     {'quantity': 2, 'unit_price': 10000, 'line_total': 20000},

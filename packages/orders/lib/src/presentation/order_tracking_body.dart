@@ -231,6 +231,7 @@ class OrderTrackingBody extends StatelessWidget {
               // one bag with a rider is enough: the row names the bag, not a
               // shop, because a shop is not what closed it (0363)
               riderHasIt: order.parts.any((p) => p.isWithRider),
+              refusal: viewModel.cancelRefusal,
               onCancel: onCancel,
             ),
           const SizedBox(height: AppSpacing.md),

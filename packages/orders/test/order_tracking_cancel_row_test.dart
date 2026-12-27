@@ -54,6 +54,49 @@ void main() {
     expect(find.text(en.cancelUnavailable), findsOneWidget);
   });
 
+  testWidgets('a refused tap closes the row on the shop\'s answer', (t) async {
+    // The screen believed the cancel was open - a flag it could not read, on an
+    // order a shop had already taken - so the tap is what tells it otherwise.
+    // After that the row must say so, not offer the same tap again.
+    final repo = ScreenRepository(
+      detailOf([
+        partOf('V', ['placed']),
+      ]),
+    )..refuse = CancelRefusal.shopAccepted;
+    await pumpScreen(t, repo);
+
+    await t.tap(find.text('Cancel order'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(TextButton, 'Cancel order'));
+    await t.pumpAndSettle();
+
+    expect(repo.cancelCalls, 0);
+    expect(find.text(en.cancelUnavailable), findsOneWidget);
+    expect(find.text('Cancel order'), findsNothing);
+    // not the retry line: trying again cannot work, so we do not ask
+    expect(find.text(en.cancelFailed), findsNothing);
+  });
+
+  testWidgets('a dropped connection keeps the button and asks to try again', (
+    t,
+  ) async {
+    final repo = ScreenRepository(
+      detailOf([
+        partOf('V', ['placed']),
+      ]),
+    )..refuse = CancelRefusal.retry;
+    await pumpScreen(t, repo);
+
+    await t.tap(find.text('Cancel order'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(TextButton, 'Cancel order'));
+    await t.pumpAndSettle();
+
+    expect(find.text(en.cancelFailed), findsOneWidget);
+    expect(find.text('Cancel order'), findsOneWidget);
+    expect(find.text(en.cancelUnavailable), findsNothing);
+  });
+
   testWidgets('closed by the rider, the row says the order is on its way', (
     t,
   ) async {

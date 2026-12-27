@@ -129,7 +129,7 @@ class OrderPartTracking {
     this.flowCode = '',
     this.acceptedAt,
     this.cancellableUntil,
-    this.autoConfirm = false,
+    this.autoConfirm,
     this.refusal,
   });
 
@@ -169,7 +169,20 @@ class OrderPartTracking {
   /// server counts that as *not* the shop answering the customer until a rider
   /// has the bag (0363), so this flag is part of the cancel rule, not a detail
   /// of the vendor row: without it the app cannot mirror the rule.
-  final bool autoConfirm;
+  ///
+  /// Null means the read could not tell - an embed that did not resolve, a
+  /// backend whose schema cache lacks the column, a row this user cannot see.
+  /// That is not the same as false, and it must not be read as it: false means
+  /// "this shop is not on auto", so a lost flag would hide Cancel on exactly
+  /// the orders this arm exists to keep cancellable. The two failures are not
+  /// symmetric - a Cancel the server refuses is a visible, reportable tap; a
+  /// Cancel that was never drawn is silent - so unknown takes the cautious side
+  /// and counts as unanswered, and the server stays the final word.
+  ///
+  /// [hasAccepted] is its only legitimate reader. Anywhere else, `autoConfirm
+  /// ?? false` is a decision taken on a flag the read could not see, which is
+  /// how the hidden-button bug comes back - and it comes back silently.
+  final bool? autoConfirm;
 
   /// `order_parts.cancellable_until`, the instant the server will stop accepting
   /// a cancel. It is the column cancel_order reads, so the app reads it too
@@ -239,7 +252,11 @@ class OrderPartTracking {
     // hid Cancel on an auto-confirm order the server would have cancelled. The
     // two sides can disagree, and this is the error worth avoiding - a customer
     // who cannot cancel what they are allowed to.
-    if (autoConfirm && !isWithRider) return false;
+    //
+    // `!= false`, not `== true`: a flag the read could not resolve is not a
+    // shop that answered. Guessing "answered" there brings the same bug back
+    // silently, and a tap the server refuses is the cheaper mistake.
+    if (autoConfirm != false && !isWithRider) return false;
     final accepted = events.where((e) => e.code == OrderStepCodes.accepted);
     if (currentStep.code != OrderStepCodes.accepted) return true;
     return !accepted.any((e) => e.actorRole == OrderActorRoles.system);
@@ -500,6 +517,10 @@ class OrderTrackingDetail {
   /// arms are exactly where the two sides drift, so a change to one belongs in
   /// the other in the same patch.
   bool get cancelAvailable {
+    // The app's copy of the server's `not ss.is_terminal` (0363): a part is
+    // moving unless its step is a cancel or a reject. Two predicates, nothing
+    // asserts they agree - if a flow ever gains a terminal step of another
+    // kind, this is where the app and the server part company.
     final open = parts.where((p) => !p.isStopped);
     if (open.any((p) => p.isWithRider)) return false;
     return open.any((p) => !p.hasAccepted);

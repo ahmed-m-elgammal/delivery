@@ -16,7 +16,9 @@ OrderPartTracking partTracking(
   bool systemAccept = false,
   Object? acceptedAt = _derived,
   DateTime? cancellableUntil,
-  bool autoConfirm = false,
+  // an ordinary fixture is a known non-auto shop; unknown is a failure state
+  // and a test has to ask for it by passing null
+  bool? autoConfirm = false,
 }) {
   final at = DateTime(2025, 12, 3, 20);
   return OrderPartTracking(
