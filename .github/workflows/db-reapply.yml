@@ -9,6 +9,9 @@ on:
       backfill:
         description: 'yes to only record the pinned files hashes in the ledger'
         default: 'no'
+      forget:
+        description: 'one migration filename whose ledger row should be forgotten (allow-listed in tools/db_reapply.sh); empty for a normal run'
+        default: ''
 permissions:
   contents: read
 # serialised with every other job on the test project (see ci.yml)
@@ -25,6 +28,10 @@ jobs:
       SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
       APPLY: ${{ inputs.apply }}
       BACKFILL: ${{ inputs.backfill }}
+      FORGET: ${{ inputs.forget }}
+      # the only value the script accepts, and only this workflow sets it: the
+      # repair is for the test project, whose secrets this workflow carries
+      FORGET_CONFIRM: ${{ inputs.forget != '' && 'marketak-test' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:

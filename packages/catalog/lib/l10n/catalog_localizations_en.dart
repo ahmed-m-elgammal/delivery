@@ -538,4 +538,14 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get backAction => 'Back';
+
+  @override
+  String vendorCardClosesAt(String time) {
+    return 'Closes $time';
+  }
+
+  @override
+  String vendorCardClosingSoon(String minutes) {
+    return '$minutes min left';
+  }
 }

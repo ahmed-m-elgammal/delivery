@@ -19,6 +19,7 @@ class VendorCard extends StatelessWidget {
     this.onTap,
     this.onCall,
     this.showLiveStatus = true,
+    this.now,
     super.key,
   });
 
@@ -28,6 +29,11 @@ class VendorCard extends StatelessWidget {
   /// do about a read that failed - the offline home (idea 11) - so a customer
   /// with no signal can still call the shop they can see.
   final ValueChanged<String>? onCall;
+
+  /// The clock the "min left" line counts from; tests pin it. A card that
+  /// closes soon is the only one that reads it, and an ordinary card never
+  /// rebuilds on a timer.
+  final DateTime? now;
 
   /// Card tap; the home body pushes the vendor page.
   final VoidCallback? onTap;
@@ -70,7 +76,13 @@ class VendorCard extends StatelessWidget {
     final l10n = CatalogLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
+    // cached status is not live status: with no signal the card says nothing
+    // about open or closed, so it says nothing about closing either
     final closed = showLiveStatus && vendor.isClosed;
+    // how long is left, only when the server said the shutters are close
+    final closingIn = showLiveStatus && !closed && vendor.closesSoon
+        ? vendor.minutesUntilClose(now ?? DateTime.now())
+        : null;
     final tags = vendor.tags(languageCode);
     final metaStyle = textTheme.bodySmall?.copyWith(
       color: AppColors.textSecondary,
@@ -130,6 +142,16 @@ class VendorCard extends StatelessWidget {
                 ),
                 if (vendor.hasOwnRiders)
                   Text(l10n.vendorCardOwnRiders, style: metaStyle),
+                // an open shop about to shut says how long is left: the same
+                // line a closed one uses to say when it opens, so the customer
+                // who reads the card at 10:45 knows what he is walking into
+                if (closingIn != null)
+                  Text(
+                    l10n.vendorCardClosingSoon(
+                      AppNumberFormat.integer(closingIn, languageCode),
+                    ),
+                    style: metaStyle?.copyWith(color: AppColors.primary),
+                  ),
                 if (onCall != null && vendor.branchPhones.isNotEmpty)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
