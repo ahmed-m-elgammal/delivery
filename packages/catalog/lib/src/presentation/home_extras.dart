@@ -122,7 +122,13 @@ class HomeExtras {
       final data = orders.data;
       _activeOrder = data?.activeOrder;
       _lastOrder = lastFrom(data?.pastOrders ?? const []);
-      _ordersRead = data != null;
+      // the read finished, which is the question this flag answers - not
+      // whether it brought anything back. OrdersViewModel swallows a failed
+      // fetch and answers with no data, so "data == null" here means a read
+      // that failed or found nothing; both are answers, and a pending hero
+      // keeps its height, so treating them as unanswered drew a blank gap
+      // under the search bar for as long as the phone stayed offline
+      _ordersRead = true;
       onChanged();
     } on TimeoutException {
       // a hung read must not leave the hero reserved forever: nothing is known
