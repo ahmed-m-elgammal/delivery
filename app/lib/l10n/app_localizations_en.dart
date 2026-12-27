@@ -25,4 +25,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalRetry => 'Try again';
+
+  @override
+  String get splashHeadlineLead => 'Your ';
+
+  @override
+  String get splashHeadlineAccent => 'market,';
+
+  @override
+  String get splashHeadlineTail => 'at your door.';
+
+  @override
+  String get splashSubtitle => 'Food, groceries and more, in minutes';
 }

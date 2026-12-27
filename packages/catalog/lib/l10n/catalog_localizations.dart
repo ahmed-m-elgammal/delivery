@@ -164,6 +164,12 @@ abstract class CatalogLocalizations {
   /// **'Orders'**
   String get navOrders;
 
+  /// Spoken label for the dot on the Orders tab while an order is live
+  ///
+  /// In en, this message translates to:
+  /// **'An order is on its way'**
+  String get navOrdersLive;
+
   /// Bottom navigation profile tab
   ///
   /// In en, this message translates to:
@@ -236,59 +242,75 @@ abstract class CatalogLocalizations {
   /// **'{etaRange} min · {fee} {currency}'**
   String vendorCardMeta(Object etaRange, Object fee, Object currency);
 
+  /// Vendor card: the one meta line, with how far the shop is from the customer when the app knows their point
+  ///
+  /// In en, this message translates to:
+  /// **'{etaRange} min · {fee} {currency} · {distance} km'**
+  String vendorCardMetaDistance(
+    Object etaRange,
+    Object fee,
+    Object currency,
+    Object distance,
+  );
+
+  /// Vendor card: the one meta line, with how far the shop is when it is under a kilometre
+  ///
+  /// In en, this message translates to:
+  /// **'{etaRange} min · {fee} {currency} · {distance} m'**
+  String vendorCardMetaDistanceM(
+    String etaRange,
+    String fee,
+    String currency,
+    String distance,
+  );
+
   /// Vendor card: shown only for a vendor that delivers itself
   ///
   /// In en, this message translates to:
   /// **'Own riders'**
   String get vendorCardOwnRiders;
 
-  /// Home browse tile for the restaurant type
+  /// Home vendor-kind card for the restaurant kind
   ///
   /// In en, this message translates to:
   /// **'Restaurants'**
-  String get categoryRestaurants;
+  String get kindRestaurants;
 
-  /// Home browse tile one-line subtitle
+  /// Home vendor-kind card one-line subtitle
   ///
   /// In en, this message translates to:
-  /// **'Ready meals'**
-  String get categoryRestaurantsSubtitle;
+  /// **'All restaurants'**
+  String get kindRestaurantsSubtitle;
 
-  /// Home browse tile: market, supermarket and store merged
+  /// Home vendor-kind card: the market, supermarket and store kinds share it
   ///
   /// In en, this message translates to:
   /// **'Market'**
-  String get categoryMarket;
+  String get kindMarket;
 
-  /// Home browse tile one-line subtitle
+  /// Home vendor-kind card one-line subtitle
   ///
   /// In en, this message translates to:
-  /// **'Groceries, home'**
-  String get categoryMarketSubtitle;
+  /// **'Groceries'**
+  String get kindMarketSubtitle;
 
-  /// No description provided for @categoryPizza.
+  /// Home vendor-kind card for the pharmacy kind
   ///
   /// In en, this message translates to:
-  /// **'Pizza'**
-  String get categoryPizza;
+  /// **'Pharmacy'**
+  String get kindPharmacy;
 
-  /// No description provided for @categoryCrepes.
+  /// Home vendor-kind card one-line subtitle
   ///
   /// In en, this message translates to:
-  /// **'Crepes'**
-  String get categoryCrepes;
+  /// **'Health products'**
+  String get kindPharmacySubtitle;
 
-  /// No description provided for @categoryFattah.
+  /// Home vendor-kind card for the home food made kind
   ///
   /// In en, this message translates to:
-  /// **'Fattah'**
-  String get categoryFattah;
-
-  /// No description provided for @categoryStarters.
-  ///
-  /// In en, this message translates to:
-  /// **'Starters'**
-  String get categoryStarters;
+  /// **'Home Food Made'**
+  String get kindHomeFoodMade;
 
   /// No description provided for @vendorFeeValue.
   ///
@@ -319,6 +341,18 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Delivered by Marketak riders'**
   String get vendorFleetMarketak;
+
+  /// Vendor page: the heading of the notice a pharmacy's page carries above its menu
+  ///
+  /// In en, this message translates to:
+  /// **'Health products only'**
+  String get pharmacyNoticeTitle;
+
+  /// Vendor page: the sentence under that heading - what the shop does not sell
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines are sold here.'**
+  String get pharmacyNoticeBody;
 
   /// Menu sections tab
   ///
@@ -354,6 +388,12 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Nothing in this section yet'**
   String get emptySectionTitle;
+
+  /// The whole menu is empty, with no section chosen: nothing on this page is a section with nothing in it, the shop simply has no dishes yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop has nothing to order yet'**
+  String get emptyMenuTitle;
 
   /// Vendor menu empty section action
   ///
@@ -432,6 +472,18 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Search a dish or a vendor'**
   String get searchDishesHint;
+
+  /// Search: the heading over the last few words this phone remembers
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get searchRecentTitle;
+
+  /// Search: forgets the remembered words
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchRecentClear;
 
   /// Dish search screen.
   ///
@@ -864,6 +916,18 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get backAction;
+
+  /// Vendor card: when an open shop shuts, on a card that is not yet closing soon.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes {time}'**
+  String vendorCardClosesAt(String time);
+
+  /// Vendor card: an open shop whose shutters are close, from the closing_soon_minutes setting.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min left'**
+  String vendorCardClosingSoon(String minutes);
 }
 
 class _CatalogLocalizationsDelegate

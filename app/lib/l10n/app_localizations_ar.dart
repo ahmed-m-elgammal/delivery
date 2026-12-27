@@ -25,4 +25,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalRetry => 'حاول مرة أخرى';
+
+  @override
+  String get splashHeadlineLead => '';
+
+  @override
+  String get splashHeadlineAccent => 'ماركتك';
+
+  @override
+  String get splashHeadlineTail => 'عند بابك';
+
+  @override
+  String get splashSubtitle => 'أكل، بقالة وأكثر، في دقائق';
 }

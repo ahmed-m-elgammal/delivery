@@ -114,10 +114,7 @@ class VendorMapCard extends StatelessWidget {
       ),
       if (distance != null)
         l10n.vendorMapDistance(
-          AppNumberFormat.digitsOf(
-            (distance / 1000).toStringAsFixed(1),
-            language,
-          ),
+          AppNumberFormat.kilometres(distance, language),
         ),
     ];
     return parts.join(' · ');

@@ -27,6 +27,8 @@ class Vendor {
     required this.fleet,
     this.typeCode,
     this.opensAt,
+    this.closesAt,
+    this.closesSoon = false,
     this.recentOrders = 0,
     this.isNew = false,
     this.promoEn,
@@ -56,6 +58,27 @@ class Vendor {
   /// When a closed vendor next opens, from the backend's hours. A card
   /// formats it itself; fixtures leave it null and use [hoursLineEn].
   final DateTime? opensAt;
+
+  /// When an open shop closes, as Cairo wall-clock time (the server sends the
+  /// same instant the vendor means, `closes_local`, 0365). Null for a closed
+  /// shop - its card says when it opens instead.
+  final DateTime? closesAt;
+
+  /// The server's own answer to "is the shutter close enough to say so",
+  /// computed from the `closing_soon_minutes` setting (0365). The card draws its
+  /// minutes-left line on this and not on a threshold of its own, so the number
+  /// lives in one place.
+  final bool closesSoon;
+
+  /// Whole minutes until this shop closes, from [now]; null when there is no
+  /// closing time, and never negative - a clock that has run past the closing
+  /// time reads zero rather than counting backwards.
+  int? minutesUntilClose(DateTime now) {
+    final closes = closesAt;
+    if (closes == null) return null;
+    final minutes = closes.difference(now).inMinutes;
+    return minutes < 0 ? 0 : minutes;
+  }
 
   final int etaMinMinutes;
   final int etaMaxMinutes;
@@ -113,7 +136,9 @@ class Vendor {
   final double? longitude;
 
   /// Straight-line metres from the customer's point to the branch, when the
-  /// caller asked with a point (0228). Null on the home list, which does not.
+  /// caller asked with a point (0228). The home list asks with the point the
+  /// address book gave, so it carries this too, and leaves it null when the
+  /// customer has no point or theirs is outside the ground the app serves.
   final double? distanceMeters;
 
   /// Whether this vendor can be drawn as a pin at all.
@@ -130,6 +155,11 @@ class Vendor {
   /// True when the customer can collect from this vendor.
   bool get hasBranch => (branchName ?? '').isNotEmpty;
 
+  /// A home kitchen (0342): her food is delivered, and her place is hers
+  /// (0343). The cart offers no pickup for her and the help row has no number
+  /// of hers to call.
+  bool get isHomeKitchen => typeCode == 'home_kitchen';
+
   /// Delivery estimate text: one number when both bounds match (no
   /// address yet: prep time only), a range otherwise.
   String get etaText => etaMinMinutes == etaMaxMinutes
@@ -144,6 +174,15 @@ class Vendor {
 
   /// Type label in the active locale.
   String type(String languageCode) => languageCode == 'ar' ? typeAr : typeEn;
+
+  /// True for a pharmacy, the one kind whose page carries a line about what the
+  /// shop sells. The rule that line states - health products only, never a
+  /// medicine - is Ali's (26 Dec 2026). The line itself is a builder pick of
+  /// the same day, flagged for him and not yet his decision. The kind is data
+  /// (`vendor_types`); this is the one place the app asks whether a vendor is a
+  /// pharmacy, so the page and any later reader ask it here rather than
+  /// comparing a code again.
+  bool get isPharmacy => typeCode == 'pharmacy';
 
   /// Hours line in the active locale.
   String hoursLine(String languageCode) =>

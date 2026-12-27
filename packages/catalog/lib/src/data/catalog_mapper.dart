@@ -2,6 +2,7 @@ import '../domain/branch_hours.dart';
 import '../domain/item_options.dart';
 import '../domain/product.dart';
 import '../domain/vendor.dart';
+import '../domain/vendor_kind.dart';
 
 /// Between an item name and its size label, e.g. "Pizza - Large". Punctuation
 /// only, kept in one named place; both languages read well with it.
@@ -31,6 +32,8 @@ abstract final class CatalogMapper {
     // Cairo wall-clock time from the backend, parsed as is: no time zone
     // conversion, so a phone in another zone shows the same opening time.
     final nextOpen = DateTime.tryParse('${row['next_open_local'] ?? ''}');
+    // when an open shop shuts, in the same Cairo wall-clock shape as nextOpen
+    final closes = DateTime.tryParse('${row['closes_local'] ?? ''}');
     return Vendor(
       id: row['vendor_id'] as String,
       nameEn: text(row['name'], 'en'),
@@ -51,6 +54,8 @@ abstract final class CatalogMapper {
       hoursLineEn: '',
       hoursLineAr: '',
       opensAt: isOpen ? null : nextOpen,
+      closesAt: isOpen ? closes : null,
+      closesSoon: isOpen && (row['closing_soon'] as bool? ?? false),
       categoriesEn: _names(categoryNames, 'en'),
       categoriesAr: _names(categoryNames, 'ar'),
       fleet: row['delivery_mode'] == 'own_riders'
@@ -72,6 +77,53 @@ abstract final class CatalogMapper {
       distanceMeters: (row['distance_m'] as num?)?.toDouble(),
     );
   }
+
+  /// Home's browse row, built from the two reads the home already makes: the
+  /// active `vendor_types` rows in the table's sort order, and the vendors.
+  /// A kind appears only while one of its vendors is open, so the row never
+  /// offers a card with nothing behind it.
+  ///
+  /// The market codes share one card ([_kindGroups]); every other code is its
+  /// own. A group keeps the place of the first of its codes in the table's
+  /// order, and that row's name.
+  static List<VendorKind> vendorKinds(
+    List<Map<String, dynamic>> types,
+    List<Vendor> vendors,
+  ) {
+    final open = [
+      for (final vendor in vendors)
+        if (!vendor.isClosed) vendor,
+    ];
+    final cards = <String, VendorKind>{};
+    for (final type in types) {
+      final code = type['code'] as String?;
+      if (code == null || code.isEmpty) continue;
+      final display = _kindGroups[code] ?? code;
+      final existing = cards[display];
+      cards[display] = VendorKind(
+        code: display,
+        codes: [...?existing?.codes, code],
+        nameEn: existing?.nameEn ?? text(type['name'], 'en'),
+        nameAr: existing?.nameAr ?? text(type['name'], 'ar'),
+      );
+    }
+    return [
+      for (final card in cards.values)
+        if (open.any(card.covers)) card,
+    ];
+  }
+
+  /// Codes that are one card on home: a customer looking for groceries does
+  /// not care which of the three a shop was filed under.
+  static const Map<String, String> _kindGroups = {
+    'supermarket': 'market',
+    'store': 'market',
+    // docs/plan-mart-and-home-kitchen-v1.md names the home-kitchen kind
+    // home_kitchen; the app ships home_food_made, and its label and badge are
+    // keyed on that code. Mapping here means the kind is born with one code,
+    // so the view never has to translate a name it was handed.
+    'home_kitchen': 'home_food_made',
+  };
 
   static List<String> _names(List json, String languageCode) => [
     for (final n in json)

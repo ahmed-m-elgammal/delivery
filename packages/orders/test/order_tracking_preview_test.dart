@@ -39,6 +39,10 @@ OrderTrackingDetail withSupport(OrderTrackingDetail detail) =>
       vendorCount: detail.vendorCount,
       itemCount: detail.itemCount,
       totalPiasters: detail.totalPiasters,
+      itemsTotalPiasters: detail.itemsTotalPiasters,
+      deliveryFeePiasters: detail.deliveryFeePiasters,
+      discountPiasters: detail.discountPiasters,
+      paymentMethod: detail.paymentMethod,
       etaEn: detail.etaEn,
       etaAr: detail.etaAr,
       parts: detail.parts,
@@ -95,10 +99,8 @@ void main() {
       await tester.runAsync(() => repository.placeOrder(orderOf(parts)));
       if (cancelled) await tester.runAsync(repository.cancelOrder);
     }
-    final viewModel = OrderTrackingViewModel(
-      repository: repository,
-      now: () => DateTime(2025, 12, 3, 20, 4),
-    );
+    // no clock to pin: the cancel row follows the shop's answer (0363)
+    final viewModel = OrderTrackingViewModel(repository: repository);
     addTearDown(viewModel.dispose);
     await tester.pumpWidget(
       MaterialApp(
@@ -111,7 +113,7 @@ void main() {
         supportedLocales: OrdersLocalizations.supportedLocales,
         home: OrderTrackingScreen(
           repository: repository,
-          // pinned two minutes after placing: cancel is still open
+          // nothing has accepted the bag: cancel is still open
           viewModel: viewModel,
           // the app's launcher, stubbed: the preview shows the Call and
           // WhatsApp controls a configured build draws
@@ -145,6 +147,27 @@ void main() {
   testWidgets('tracking Arabic', (t) async {
     await preview(t, ar, 'tracking_ar', justPlaced: false);
   });
+  // the card only draws where one rider collects for the whole order, so the
+  // two-vendor shots above show the plain total row and this one shows the card
+  testWidgets('cash at the door English', (t) async {
+    await preview(
+      t,
+      en,
+      'tracking_cash_en',
+      justPlaced: false,
+      detail: withSupport(singleVendorTracking()),
+    );
+  });
+  testWidgets('cash at the door Arabic', (t) async {
+    await preview(
+      t,
+      ar,
+      'tracking_cash_ar',
+      justPlaced: false,
+      detail: withSupport(singleVendorTracking()),
+    );
+  });
+
   testWidgets('tracking English tablet', (t) async {
     await preview(t, en, 'tracking_tablet_en', justPlaced: false, size: tablet);
   });

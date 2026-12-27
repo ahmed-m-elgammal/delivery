@@ -1,23 +1,60 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:location/location.dart';
 import 'package:core/core.dart';
+import 'package:orders/orders.dart';
 
+import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
-import '../domain/home_category.dart';
 import '../domain/home_data.dart';
+import '../domain/vendor_kind.dart';
 import '../domain/vendor.dart';
+import 'home_extras.dart';
 
 /// Home screen state. The view renders this and forwards events; no
 /// business logic or navigation lives in the view.
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel({
     required this._repository,
+    this.cart,
+    this.orders,
     this.addressLoader,
     this.addressPicker,
     this.addressPointLoader,
+    this.coverage = MapCoverage.northSinai,
   });
 
   final CatalogRepository _repository;
+
+  /// The cart, for the header badge. Null leaves the count to the home data.
+  final CartRepository? cart;
+
+  /// The Orders tab's view model, shared with the tab and the dot: one read of
+  /// the orders for the whole home. Null leaves both cards to the home data.
+  final OrdersViewModel? orders;
+
+  /// Whether the orders read has answered, so the view can reserve the hero's
+  /// height instead of letting the cards push the list down when they land.
+  bool get ordersRead => _extras.ordersRead;
+
+  /// The badge and the two order cards. They are not in the home read - the
+  /// cart and the orders are other modules' state - so they are read beside it
+  /// and never in front of the first frame. See [HomeExtras].
+  late final HomeExtras _extras = HomeExtras(
+    cart: cart,
+    orders: orders,
+    onChanged: _emit,
+  );
+
+  /// The ground the app serves, the same box the map refuses to pin outside.
+  ///
+  /// A saved address outside it is a real address and the header says so, but
+  /// no distance is measured from it: the fee and the ETA beside the number are
+  /// not distance-based, and a card reading "25-35 min · 15 EGP · 320 km" is a
+  /// number nobody can act on. The map already refuses to draw there, so the
+  /// list refuses to measure there, from one box rather than two.
+  final MapCoverage coverage;
 
   /// The customer's saved address line, read by the composition root (the
   /// catalog package has no address source of its own). Null when the build
@@ -49,7 +86,7 @@ class HomeViewModel extends ChangeNotifier {
   LocationFix? get customerPoint => _customerPoint;
 
   HomeData? _all;
-  HomeCategory? _selectedCategory;
+  VendorKind? _selectedKind;
 
   /// Whether the home is showing the map instead of the vendor list. Both are
   /// the same vendors from the same read; this only says which one is on
@@ -75,6 +112,7 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   int _selectedTab = 0;
+
   bool _failed = false;
   bool _offline = false;
   bool _disposed = false;
@@ -82,6 +120,7 @@ class HomeViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _extras.dispose();
     super.dispose();
   }
 
@@ -90,25 +129,34 @@ class HomeViewModel extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  /// The home to render: every vendor, or only the chosen tile's vendors.
+  /// The home to render: every vendor, or only the chosen kind's vendors.
   /// Null while the first load is in flight.
-  HomeData? get data => _all?.filteredTo(_selectedCategory);
+  HomeData? get data {
+    final all = _all;
+    if (all == null) return null;
+    if (!_extras.hasValues) return all.filteredTo(_selectedKind);
+    final merged = all.withExtras(
+      cartItemCount: _extras.cartItemCount ?? all.cartItemCount,
+      activeOrder: _extras.ordersRead ? _extras.activeOrder : all.activeOrder,
+      lastOrder: _extras.ordersRead ? _extras.lastOrder : all.lastOrder,
+    );
+    return merged.filteredTo(_selectedKind);
+  }
 
   List<Vendor> get searchVendors => _all?.vendors ?? const [];
 
-  /// The browse tiles, read from every vendor so choosing one never takes
-  /// the other off the screen; a tile with nothing open under it is not
-  /// drawn at all (Ali 84150019, points 2 and 4).
-  List<HomeCategory> get browseTiles =>
-      HomeCategory.tilesFor(_all?.vendors ?? const []);
+  /// The browse row: the kinds the read says have a vendor open right now,
+  /// in the backend's order. Read from the whole home, so choosing one never
+  /// takes the other cards off the screen.
+  List<VendorKind> get vendorKinds => _all?.vendorKinds ?? const [];
 
-  /// The tile narrowing the list right now; null shows every vendor.
-  HomeCategory? get selectedCategory => _selectedCategory;
+  /// The kind narrowing the list right now; null shows every vendor.
+  VendorKind? get selectedKind => _selectedKind;
 
-  /// A tile tap narrows the list to that tile's vendors; tapping the tile
+  /// A card tap narrows the list to that kind's vendors; tapping the card
   /// already in force clears the filter.
-  void selectCategory(HomeCategory category) {
-    _selectedCategory = _selectedCategory == category ? null : category;
+  void selectKind(VendorKind kind) {
+    _selectedKind = _selectedKind?.code == kind.code ? null : kind;
     _emit();
   }
 
@@ -127,17 +175,10 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> load() async {
     // the point travels with the address: both are the same row, and the map
     // cannot measure anything without it
-    final point = addressPointLoader;
-    if (point != null) {
-      try {
-        _customerPoint = await point();
-      } on Object {
-        _customerPoint = null;
-      }
-    }
+    await _readPoint();
     if (_all != null) return;
     try {
-      _all = await _repository.fetchHome();
+      _all = await _readHome();
       _failed = false;
       await _loadAddress();
     } catch (error) {
@@ -145,6 +186,44 @@ class HomeViewModel extends ChangeNotifier {
       _offline = isOfflineFailure(error);
     }
     _emit();
+    // the vendors are on screen before any of this starts: the badge and the
+    // order cards arrive a moment later rather than holding up the first frame
+    unawaited(_extras.start());
+  }
+
+  /// Ask the address book where the customer is now.
+  ///
+  /// The point is the row the address line comes from, so it moves when the
+  /// address does: reading it once at first load left every card measuring from
+  /// the place the customer had chosen at sign-up, while the header said the
+  /// new one. A loader that fails or is missing means no point, which means no
+  /// distance rather than a distance from somewhere nobody chose.
+  Future<void> _readPoint() async {
+    final point = addressPointLoader;
+    if (point == null) {
+      _customerPoint = null;
+      return;
+    }
+    try {
+      _customerPoint = await point();
+    } on Object {
+      _customerPoint = null;
+    }
+  }
+
+  /// The home read, measured from the customer's own point when the address
+  /// book gave one: every card then carries the same distance the map shows,
+  /// from the same column. No point, no distance, and the card says nothing
+  /// rather than measuring from a place nobody chose.
+  Future<HomeData> _readHome() {
+    final point = _customerPoint;
+    final served =
+        point != null &&
+        coverage.covers(lat: point.latitude, lon: point.longitude);
+    return _repository.fetchHome(
+      nearLat: served ? point.latitude : null,
+      nearLon: served ? point.longitude : null,
+    );
   }
 
   /// Pull to refresh: re-read the home data in place, keeping what the
@@ -153,11 +232,17 @@ class HomeViewModel extends ChangeNotifier {
   /// screen that already has data leaves that data on screen.
   Future<bool> refresh() async {
     try {
-      _all = await _repository.fetchHome();
+      // the customer may have moved since the last read, so the point is asked
+      // for again before anything is measured from it
+      await _readPoint();
+      _all = await _readHome();
       _failed = false;
       _offline = false;
       await _loadAddress();
       _emit();
+      // a pull to refresh is a request for fresh cards too, not only fresh
+      // vendors
+      unawaited(_extras.refreshOrders());
       return true;
     } catch (error) {
       if (_all == null) {
@@ -187,7 +272,14 @@ class HomeViewModel extends ChangeNotifier {
     try {
       final line = await pick();
       if (line == null) return;
+      // the header answers at once: a pick the customer just made should not
+      // wait on a read
       _addressLine = line;
+      _emit();
+      // the picker moves the app's default address, so the point moves with it
+      // and every card has to be measured from the new one
+      await _readPoint();
+      _all = await _readHome();
       _emit();
     } on Object {
       // the picker failing is not the home failing: keep what it shows

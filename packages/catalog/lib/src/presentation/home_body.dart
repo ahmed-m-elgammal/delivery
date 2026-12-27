@@ -8,6 +8,7 @@ import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/dish_search_repository.dart';
 import '../domain/item_pricing.dart';
+import '../domain/recent_searches.dart';
 import '../domain/promo.dart';
 import '../domain/home_data.dart';
 import 'home_promo_tap.dart';
@@ -15,12 +16,12 @@ import 'home_view_model.dart';
 import 'search_screen.dart';
 import 'vendor_map_body.dart';
 import 'vendor_screen.dart';
-import 'widgets/category_tiles.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_hero.dart';
 import 'widgets/home_search_bar.dart';
 import 'widgets/home_skeleton.dart';
 import 'widgets/promo_carousel.dart';
+import 'widgets/vendor_kind_cards.dart';
 import 'widgets/vendor_section.dart';
 
 /// The Home tab: header, search bar, hero, promos and vendor sections.
@@ -34,6 +35,7 @@ class HomeBody extends StatelessWidget {
     this.onTrackOrder,
     this.onApplyPromoCode,
     this.dishSearchRepository,
+    this.recentSearches,
     this.onCall,
     this.onWhatsApp,
     this.itemPricing,
@@ -45,6 +47,9 @@ class HomeBody extends StatelessWidget {
   final HomeViewModel vm;
 
   final DishSearchRepository? dishSearchRepository;
+
+  /// Threaded to the search screen, which keeps the last few words there.
+  final RecentSearches? recentSearches;
 
   /// Threaded to the vendor page on card tap.
   final CatalogRepository repository;
@@ -93,6 +98,7 @@ class HomeBody extends StatelessWidget {
           cart: cartRepository?.cart,
           onViewCart: onViewCart,
           onOpenVendor: (id) => _openVendor(context, id),
+          recent: recentSearches,
         ),
       ),
     );
@@ -220,6 +226,11 @@ class HomeBody extends StatelessWidget {
                     ),
                     HomeHero(
                       data: data,
+                      // while the orders read is open the hero keeps its space:
+                      // the card that lands is taller than nothing, and the
+                      // list moving under the customer's thumb after the first
+                      // frame is the kind of jump nobody can undo
+                      pending: !vm.ordersRead,
                       onTrackOrder: onTrackOrder,
                       promoTap: (promo) => _promoTap(context, promo),
                     ),
@@ -231,10 +242,10 @@ class HomeBody extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: AppSpacing.md),
-                    CategoryTiles(
-                      tiles: vm.browseTiles,
-                      selected: vm.selectedCategory,
-                      onTap: vm.selectCategory,
+                    VendorKindCards(
+                      kinds: vm.vendorKinds,
+                      selected: vm.selectedKind,
+                      onTap: vm.selectKind,
                     ),
                   ],
                 ),

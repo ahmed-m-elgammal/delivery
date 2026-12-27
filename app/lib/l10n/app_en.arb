@@ -27,5 +27,21 @@
   "legalRetry": "Try again",
   "@legalRetry": {
     "description": "Legal screen: names the refresh button on the failed state, for a screen reader and on a long press."
+  },
+  "splashHeadlineLead": "Your ",
+  "@splashHeadlineLead": {
+    "description": "Splash: the run of the headline before the accent word. Empty in Arabic, whose first line is the accent word alone."
+  },
+  "splashHeadlineAccent": "market,",
+  "@splashHeadlineAccent": {
+    "description": "Splash: the one word of the headline set in brand crimson, closing the first line."
+  },
+  "splashHeadlineTail": "at your door.",
+  "@splashHeadlineTail": {
+    "description": "Splash: the second line of the headline, in the body text colour."
+  },
+  "splashSubtitle": "Food, groceries and more, in minutes",
+  "@splashSubtitle": {
+    "description": "Splash: the one supporting line under the headline, naming what the app delivers and how fast."
   }
 }

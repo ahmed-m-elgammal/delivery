@@ -44,6 +44,10 @@
   "@navOrders": {
     "description": "Bottom navigation orders tab"
   },
+  "navOrdersLive": "An order is on its way",
+  "@navOrdersLive": {
+    "description": "Spoken label for the dot on the Orders tab while an order is live"
+  },
   "navProfile": "Profile",
   "@navProfile": {
     "description": "Bottom navigation profile tab"
@@ -115,30 +119,58 @@
       "currency": {}
     }
   },
+  "vendorCardMetaDistance": "{etaRange} min · {fee} {currency} · {distance} km",
+  "vendorCardMetaDistanceM": "{etaRange} min · {fee} {currency} · {distance} m",
+  "@vendorCardMetaDistanceM": {
+    "description": "Vendor card: the one meta line, with how far the shop is when it is under a kilometre",
+    "placeholders": {
+      "etaRange": {"type": "String"},
+      "fee": {"type": "String"},
+      "currency": {"type": "String"},
+      "distance": {"type": "String"}
+    }
+  },
+  "@vendorCardMetaDistance": {
+    "description": "Vendor card: the one meta line, with how far the shop is from the customer when the app knows their point",
+    "placeholders": {
+      "etaRange": {},
+      "fee": {},
+      "currency": {},
+      "distance": {}
+    }
+  },
   "vendorCardOwnRiders": "Own riders",
   "@vendorCardOwnRiders": {
     "description": "Vendor card: shown only for a vendor that delivers itself"
   },
-  "categoryRestaurants": "Restaurants",
-  "@categoryRestaurants": {
-    "description": "Home browse tile for the restaurant type"
+  "kindRestaurants": "Restaurants",
+  "@kindRestaurants": {
+    "description": "Home vendor-kind card for the restaurant kind"
   },
-  "categoryRestaurantsSubtitle": "Ready meals",
-  "@categoryRestaurantsSubtitle": {
-    "description": "Home browse tile one-line subtitle"
+  "kindRestaurantsSubtitle": "All restaurants",
+  "@kindRestaurantsSubtitle": {
+    "description": "Home vendor-kind card one-line subtitle"
   },
-  "categoryMarket": "Market",
-  "@categoryMarket": {
-    "description": "Home browse tile: market, supermarket and store merged"
+  "kindMarket": "Market",
+  "@kindMarket": {
+    "description": "Home vendor-kind card: the market, supermarket and store kinds share it"
   },
-  "categoryMarketSubtitle": "Groceries, home",
-  "@categoryMarketSubtitle": {
-    "description": "Home browse tile one-line subtitle"
+  "kindMarketSubtitle": "Groceries",
+  "@kindMarketSubtitle": {
+    "description": "Home vendor-kind card one-line subtitle"
   },
-  "categoryPizza": "Pizza",
-  "categoryCrepes": "Crepes",
-  "categoryFattah": "Fattah",
-  "categoryStarters": "Starters",
+  "kindPharmacy": "Pharmacy",
+  "@kindPharmacy": {
+    "description": "Home vendor-kind card for the pharmacy kind"
+  },
+  "kindPharmacySubtitle": "Health products",
+  "@kindPharmacySubtitle": {
+    "description": "Home vendor-kind card one-line subtitle"
+  },
+  "kindHomeFoodMade": "Home Food Made",
+  "@kindHomeFoodMade": {
+    "description": "Home vendor-kind card for the home food made kind"
+  },
   "vendorFeeValue": "{fee} {currency}",
   "@vendorFeeValue": {
     "placeholders": {
@@ -155,6 +187,14 @@
   "vendorFleetMarketak": "Delivered by Marketak riders",
   "@vendorFleetMarketak": {
     "description": "Vendor page info card: Marketak fleet delivers."
+  },
+  "pharmacyNoticeTitle": "Health products only",
+  "@pharmacyNoticeTitle": {
+    "description": "Vendor page: the heading of the notice a pharmacy's page carries above its menu"
+  },
+  "pharmacyNoticeBody": "No medicines are sold here.",
+  "@pharmacyNoticeBody": {
+    "description": "Vendor page: the sentence under that heading - what the shop does not sell"
   },
   "menuAll": "All",
   "@menuAll": {
@@ -191,6 +231,10 @@
   "emptySectionTitle": "Nothing in this section yet",
   "@emptySectionTitle": {
     "description": "Vendor menu empty section title"
+  },
+  "emptyMenuTitle": "This shop has nothing to order yet",
+  "@emptyMenuTitle": {
+    "description": "The whole menu is empty, with no section chosen: nothing on this page is a section with nothing in it, the shop simply has no dishes yet."
   },
   "emptySectionAction": "Browse the whole menu",
   "@emptySectionAction": {
@@ -246,6 +290,14 @@
   "searchDishesHint": "Search a dish or a vendor",
   "@searchDishesHint": {
     "description": "Dish search screen."
+  },
+  "searchRecentTitle": "Recent",
+  "@searchRecentTitle": {
+    "description": "Search: the heading over the last few words this phone remembers"
+  },
+  "searchRecentClear": "Clear",
+  "@searchRecentClear": {
+    "description": "Search: forgets the remembered words"
   },
   "searchOpenNow": "Open now",
   "@searchOpenNow": {
@@ -648,5 +700,23 @@
   "backAction": "Back",
   "@backAction": {
     "description": "Vendor page: names the cover back arrow for a screen reader and on a long press."
+  },
+  "vendorCardClosesAt": "Closes {time}",
+  "@vendorCardClosesAt": {
+    "description": "Vendor card: when an open shop shuts, on a card that is not yet closing soon.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorCardClosingSoon": "{minutes} min left",
+  "@vendorCardClosingSoon": {
+    "description": "Vendor card: an open shop whose shutters are close, from the closing_soon_minutes setting.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
   }
 }

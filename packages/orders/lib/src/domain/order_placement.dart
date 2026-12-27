@@ -58,6 +58,7 @@ class PlaceOrderRequest {
     this.idempotencyKey,
     this.addressId,
     this.note,
+    this.scheduledFor,
   });
 
   final List<OrderLine> lines;
@@ -70,6 +71,10 @@ class PlaceOrderRequest {
   /// checkout. Null means the customer's default address, which is what a
   /// build with no picker sends; a pickup order has no address at all.
   final String? addressId;
+
+  /// The slot the customer chose for a scheduled order (0345), or null for an
+  /// order placed for now. The server owns the floor and the release clock.
+  final DateTime? scheduledFor;
 
   /// A code the customer typed; the server decides whether it applies.
   final String? promoCode;

@@ -124,6 +124,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get legalRetry;
+
+  /// Splash: the run of the headline before the accent word. Empty in Arabic, whose first line is the accent word alone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your '**
+  String get splashHeadlineLead;
+
+  /// Splash: the one word of the headline set in brand crimson, closing the first line.
+  ///
+  /// In en, this message translates to:
+  /// **'market,'**
+  String get splashHeadlineAccent;
+
+  /// Splash: the second line of the headline, in the body text colour.
+  ///
+  /// In en, this message translates to:
+  /// **'at your door.'**
+  String get splashHeadlineTail;
+
+  /// Splash: the one supporting line under the headline, naming what the app delivers and how fast.
+  ///
+  /// In en, this message translates to:
+  /// **'Food, groceries and more, in minutes'**
+  String get splashSubtitle;
 }
 
 class _AppLocalizationsDelegate

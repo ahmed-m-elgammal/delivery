@@ -14,6 +14,7 @@ import 'widgets/cart_bar.dart';
 import 'widgets/item_expanded_block.dart';
 import 'widgets/menu_item_row.dart';
 import 'widgets/menu_row_with_quantity.dart';
+import 'widgets/pharmacy_notice.dart';
 import 'widgets/vendor_chips_header.dart';
 import 'widgets/vendor_cover_header.dart';
 import 'widgets/vendor_skeleton.dart';
@@ -200,6 +201,7 @@ class _VendorScreenState extends State<VendorScreen> {
                         scale: scale,
                         onViewCart: widget.onViewCart,
                         coverKey: data.vendor.coverKey,
+                        typeCode: data.vendor.typeCode,
                       ),
                     ),
                     Padding(
@@ -231,6 +233,17 @@ class _VendorScreenState extends State<VendorScreen> {
                               onWhatsApp: widget.onWhatsApp,
                             ),
                     ),
+                    // a pharmacy says what it sells before the menu starts
+                    // (0341): the customer-facing half of the listing rule
+                    if (data.vendor.isPharmacy) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
+                        child: PharmacyNotice(),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                   ],
                 ),
@@ -241,16 +254,34 @@ class _VendorScreenState extends State<VendorScreen> {
                   sections: _vm.sections,
                   selectedId: _vm.selectedSectionId,
                   onSelect: _vm.selectSection,
+                  counts: _vm.sectionCounts,
+                  // a menu with nothing to draw says nothing rather than
+                  // "All 0", which reads like an invitation to an empty page
+                  allCount: _vm.productCount == 0 ? null : _vm.productCount,
                 ),
               ),
-              if (_vm.products.isEmpty)
+              // guard on what is drawn, not on what was read: a menu whose
+              // every row is uncategorised has products and no groups, and
+              // guarding on products left it with a bare page and no message
+              if (!_vm.hasRows)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
+                    // the way back to All is only a way back when a section
+                    // was chosen; on an empty menu the button would point at
+                    // the chip already selected
                     child: AppEmptyState(
-                      title: l10n.emptySectionTitle,
-                      actionLabel: l10n.emptySectionAction,
-                      onAction: () => _vm.selectSection(null),
+                      // with no section chosen this is not a section that is
+                      // empty, it is a shop with no dishes yet
+                      title: _vm.selectedSectionId == null
+                          ? l10n.emptyMenuTitle
+                          : l10n.emptySectionTitle,
+                      actionLabel: _vm.selectedSectionId == null
+                          ? null
+                          : l10n.emptySectionAction,
+                      onAction: _vm.selectedSectionId == null
+                          ? null
+                          : () => _vm.selectSection(null),
                     ),
                   ),
                 )

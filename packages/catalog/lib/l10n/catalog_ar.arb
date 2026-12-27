@@ -4,13 +4,14 @@
   "chooseAddress": "اختار عنوانك",
   "searchHint": "ابحث عن أسوق أو منتجات",
   "openNowTitle": "مفتوح دلوقتي قريب منك",
-  "closedNowTitle": "مقفول دلوقتي",
+  "closedNowTitle": "مغلق دلوقتي",
   "statusOpen": "مفتوح",
   "statusBusy": "مشغول",
   "statusClosed": "مغلق",
   "currencyEgp": "ج.م",
   "navHome": "الرئيسية",
   "navOrders": "الطلبات",
+  "navOrdersLive": "في طلب في الطريق",
   "navProfile": "حسابي",
   "comingSoon": "قريبًا",
   "loadError": "حصلت مشكلة في التحميل. جرّب تاني.",
@@ -46,15 +47,33 @@
       "currency": {}
     }
   },
+  "vendorCardMetaDistance": "{etaRange} دقيقة · {fee} {currency} · {distance} كم",
+  "vendorCardMetaDistanceM": "{etaRange} دقيقة · {fee} {currency} · {distance} م",
+  "@vendorCardMetaDistanceM": {
+    "description": "Vendor card: the one meta line, with how far the shop is when it is under a kilometre",
+    "placeholders": {
+      "etaRange": {"type": "String"},
+      "fee": {"type": "String"},
+      "currency": {"type": "String"},
+      "distance": {"type": "String"}
+    }
+  },
+  "@vendorCardMetaDistance": {
+    "placeholders": {
+      "etaRange": {},
+      "fee": {},
+      "currency": {},
+      "distance": {}
+    }
+  },
   "vendorCardOwnRiders": "توصيل المتجر",
-  "categoryRestaurants": "مطاعم",
-  "categoryRestaurantsSubtitle": "وجبات جاهزة",
-  "categoryMarket": "ماركت",
-  "categoryMarketSubtitle": "بقالة واحتياجات",
-  "categoryPizza": "بيتزا",
-  "categoryCrepes": "كريب",
-  "categoryFattah": "فتة",
-  "categoryStarters": "مقبلات",
+  "kindRestaurants": "مطاعم",
+  "kindRestaurantsSubtitle": "كل مطاعم مدينتك",
+  "kindMarket": "ماركت",
+  "kindMarketSubtitle": "بقالة وأكثر",
+  "kindPharmacy": "صيدلية",
+  "kindPharmacySubtitle": "منتجات صحية",
+  "kindHomeFoodMade": "الأكل البيتي",
   "vendorFeeValue": "{fee} {currency}",
   "@vendorFeeValue": {
     "placeholders": {
@@ -69,6 +88,8 @@
     "description": "Vendor page info card: the vendor delivers with its own riders."
   },
   "vendorFleetMarketak": "التوصيل بعربيات ماركتك",
+  "pharmacyNoticeTitle": "منتجات صحية فقط",
+  "pharmacyNoticeBody": "لا تُباع الأدوية هنا.",
   "@vendorFleetMarketak": {
     "description": "Vendor page info card: Marketak fleet delivers."
   },
@@ -77,6 +98,7 @@
   "cartBarLabel": "{count, plural, =1{منتج واحد} =2{منتجين} few{{countText} منتجات} many{{countText} منتج} other{{countText} منتج}} · {total} {currency}",
   "viewCart": "شوف السلة",
   "emptySectionTitle": "القسم ده فاضي لسه",
+  "emptyMenuTitle": "المحل ده لسه مفيش فيه حاجة تتطلب",
   "emptySectionAction": "شوف المنيو كله",
   "filterAll": "الكل",
   "guestProfileTitle": "سجّل الدخول عشان تشوف حسابك",
@@ -105,6 +127,8 @@
   "@searchDishesHint": {
     "description": "Dish search screen."
   },
+  "searchRecentTitle": "آخر بحث",
+  "searchRecentClear": "امسح",
   "searchOpenNow": "مفتوح الآن",
   "@searchOpenNow": {
     "description": "Dish search screen."
@@ -348,5 +372,23 @@
   "itemAddNamed": "أضف {item} إلى السلة",
   "itemAddAnotherNamed": "أضف {item} آخر",
   "itemRemoveOneNamed": "احذف واحداً من {item}",
-  "backAction": "رجوع"
+  "backAction": "رجوع",
+  "vendorCardClosesAt": "يقفل {time}",
+  "@vendorCardClosesAt": {
+    "description": "Arabic: when an open shop shuts.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorCardClosingSoon": "فاضل {minutes} دقيقة",
+  "@vendorCardClosingSoon": {
+    "description": "Arabic: an open shop whose shutters are close.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  }
 }

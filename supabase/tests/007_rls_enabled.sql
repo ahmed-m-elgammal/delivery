@@ -19,4 +19,11 @@ select t_assert(setting_text('delivery_fee_rounding') = 'down', 'fee rounds down
 select t_assert(setting_num('delivery_range_km') is null, 'no range value until Q3');
 select t_assert((select count(*) from status_steps where flow_code = 'delivery_platform') >= 9,
   'default delivery steps seeded');
-select t_assert((select count(*) from vendor_types) = 4, 'four vendor types seeded');
+-- the kinds the repo seeds, by code. A plain count would fail on a project that
+-- carries a kind added by hand - marketak-test holds rows no migration inserts -
+-- and a missing seeded kind is what this line is for. 0341 adds pharmacy, 0342
+-- adds home_kitchen.
+select t_assert((select count(*) from vendor_types
+                  where code in ('restaurant', 'market', 'supermarket', 'store', 'pharmacy', 'home_kitchen')) = 6,
+  'the six vendor types the repo seeds are there');
+select t_assert((select count(*) from vendor_types) >= 6, 'and none was removed');

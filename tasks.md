@@ -127,6 +127,15 @@ strings or theme values, shared widgets, the 350 line cap).
   and patch has been proved on a phone, and the iOS lane waits on the Apple
   account.
 
+- [ ] 0.34 Split `packages/orders/lib/src/domain/order_tracking.dart` (437
+  lines). **not started.** The file has been over the 350 line cap since it was
+  written and the gate never saw it: `tools/check_file_size.sh` escaped the glob
+  dots as `.` instead of `\.`, so `*.g.dart` excluded every path ending in
+  g<anything>dart. With that fixed, `tools/check_file_size.sh` lists this one
+  path as an explicit exception until the split lands. It is queued behind the
+  cash-card change that is open against the same file, and the exception line
+  comes out with this item.
+
 ## Milestone 1: Customer app
 
 The customer side is the customer home in `app/lib/features/customer`, the

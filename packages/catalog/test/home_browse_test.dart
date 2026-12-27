@@ -1,4 +1,5 @@
 import 'package:catalog/catalog.dart';
+import 'package:catalog/src/data/catalog_mapper.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,76 +33,63 @@ void main() {
     fleet: DeliveryFleet.marketak,
   );
 
-  test('the two tiles cover the four backend type codes', () {
-    expect(HomeCategory.restaurants.typeCodes, ['restaurant']);
-    expect(HomeCategory.market.typeCodes, ['market', 'supermarket', 'store']);
+  /// The `vendor_types` rows the backend serves, in the table's order.
+  const types = [
+    {'code': 'restaurant', 'name': {'ar': 'مطعم', 'en': 'Restaurant'}},
+    {'code': 'market', 'name': {'ar': 'ماركت', 'en': 'Market'}},
+    {'code': 'supermarket', 'name': {'ar': 'سوبر ماركت', 'en': 'Supermarket'}},
+    {'code': 'store', 'name': {'ar': 'محل', 'en': 'Store'}},
+  ];
+
+  test('a kind is drawn only while one of its vendors is open', () {
+    List<VendorKind> kinds(List<Vendor> vendors) => CatalogMapper.vendorKinds(
+      types,
+      vendors,
+    );
+    expect(
+      kinds([
+        vendor('a', typeCode: 'restaurant'),
+        vendor('b', typeCode: 'store', status: VendorStatus.closed),
+      ]).map((k) => k.code),
+      ['restaurant'],
+    );
+    expect(kinds(const []), isEmpty);
+    // the three market codes are one card, named after the first of them
+    expect(kinds([vendor('c', typeCode: 'supermarket')]).map((k) => k.code), [
+      'market',
+    ]);
+    expect(
+      kinds([vendor('d', typeCode: 'store')]).single.codes,
+      ['market', 'supermarket', 'store'],
+    );
+    // a kind the table does not carry is never invented
+    expect(kinds([vendor('e', typeCode: 'pharmacy')]), isEmpty);
+    // and the row keeps the table's own order, not the vendors'
+    expect(
+      kinds([
+        vendor('f', typeCode: 'store'),
+        vendor('g', typeCode: 'restaurant'),
+      ]).map((k) => k.code),
+      ['restaurant', 'market'],
+    );
   });
 
-  test('a tile is drawn only while one of its vendors is open', () {
-    final tiles = HomeCategory.tilesFor([
-      vendor('a', typeCode: 'restaurant'),
-      vendor('b', typeCode: 'store', status: VendorStatus.closed),
-    ]);
-    expect(tiles, [HomeCategory.restaurants]);
-    expect(HomeCategory.tilesFor(const []), isEmpty);
-    expect(HomeCategory.tilesFor([vendor('c', typeCode: 'supermarket')]), [
-      HomeCategory.market,
-    ]);
-  });
-
-  test(
-    'food tiles follow real bilingual names and never add closed-only matches',
-    () {
-      final pizza = vendor('pizza', typeCode: 'restaurant', tags: ['  بيتزا ']);
-      final crepes = vendor(
-        'crepes',
-        typeCode: 'restaurant',
-        tags: ['Crepes and rolls'],
-      );
-      final fattah = vendor(
-        'fattah',
-        typeCode: 'restaurant',
-        tags: ['Family fattah'],
-      );
-      final starters = vendor(
-        'starters',
-        typeCode: 'restaurant',
-        tags: ['المقبلات'],
-      );
-      final closed = vendor(
-        'closed',
-        status: VendorStatus.closed,
-        tags: ['Starters'],
-      );
-      final sandwich = vendor('sandwich', tags: ['Pizza sandwiches']);
-      expect(HomeCategory.tilesFor([closed, sandwich]), isEmpty);
-      expect(HomeCategory.tilesFor([pizza, crepes, fattah, starters]), [
-        HomeCategory.restaurants,
-        HomeCategory.pizza,
-        HomeCategory.crepes,
-        HomeCategory.fattah,
-        HomeCategory.starters,
-      ]);
-      expect(HomeCategory.pizza.covers(sandwich), isFalse);
-      expect(HomeCategory.starters.covers(closed), isTrue);
-    },
-  );
-
-  test('a chosen tile narrows the list and keeps the other tile', () async {
+  test('a chosen kind narrows the list and keeps the other card', () async {
     final vm = HomeViewModel(repository: const FakeCatalogRepository());
     await vm.load();
-    expect(vm.browseTiles, [HomeCategory.restaurants, HomeCategory.market]);
+    expect(vm.vendorKinds.map((k) => k.code), ['restaurant', 'market']);
 
-    vm.selectCategory(HomeCategory.market);
-    expect(vm.selectedCategory, HomeCategory.market);
+    final market = vm.vendorKinds.last;
+    vm.selectKind(market);
+    expect(vm.selectedKind?.code, 'market');
     expect(vm.data!.vendors.map((v) => v.id), ['zaghloul']);
-    // the tiles stay whole, so the other one can still be chosen
-    expect(vm.browseTiles, [HomeCategory.restaurants, HomeCategory.market]);
+    // the row stays whole, so the other card can still be chosen
+    expect(vm.vendorKinds.map((k) => k.code), ['restaurant', 'market']);
     expect(vm.data!.cartItemCount, 2);
 
-    // tapping the tile in force clears it
-    vm.selectCategory(HomeCategory.market);
-    expect(vm.selectedCategory, isNull);
+    // tapping the card in force clears it
+    vm.selectKind(market);
+    expect(vm.selectedKind, isNull);
     expect(vm.data!.vendors, hasLength(3));
   });
 

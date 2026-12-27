@@ -59,7 +59,7 @@ multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (sta
 ## Rule 6: Product rules that must never be broken in code
 
 - Cash on delivery only. No online payment code in v1.
-- No medicine or prescription items.
+- No medicine or prescription items. A pharmacy is a vendor kind selling health products only: shelf goods a customer can use without asking a pharmacist, and never a medicine, whatever the vendor uploads (Ali, 26 Dec 2026). The approval queue below is where a listing that breaks this is stopped before a customer sees it.
 - Guests can browse but cannot order. New users cannot order until the profile is complete.
 - Sign-in in the customer app is Google or Apple only, and there is no
   email-and-password sign-in anywhere in `app/` or `packages/`; adding one is a

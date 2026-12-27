@@ -22,7 +22,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get openNowTitle => 'مفتوح دلوقتي قريب منك';
 
   @override
-  String get closedNowTitle => 'مقفول دلوقتي';
+  String get closedNowTitle => 'مغلق دلوقتي';
 
   @override
   String get statusOpen => 'مفتوح';
@@ -41,6 +41,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get navOrders => 'الطلبات';
+
+  @override
+  String get navOrdersLive => 'في طلب في الطريق';
 
   @override
   String get navProfile => 'حسابي';
@@ -89,31 +92,48 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   }
 
   @override
+  String vendorCardMetaDistance(
+    Object etaRange,
+    Object fee,
+    Object currency,
+    Object distance,
+  ) {
+    return '$etaRange دقيقة · $fee $currency · $distance كم';
+  }
+
+  @override
+  String vendorCardMetaDistanceM(
+    String etaRange,
+    String fee,
+    String currency,
+    String distance,
+  ) {
+    return '$etaRange دقيقة · $fee $currency · $distance م';
+  }
+
+  @override
   String get vendorCardOwnRiders => 'توصيل المتجر';
 
   @override
-  String get categoryRestaurants => 'مطاعم';
+  String get kindRestaurants => 'مطاعم';
 
   @override
-  String get categoryRestaurantsSubtitle => 'وجبات جاهزة';
+  String get kindRestaurantsSubtitle => 'كل مطاعم مدينتك';
 
   @override
-  String get categoryMarket => 'ماركت';
+  String get kindMarket => 'ماركت';
 
   @override
-  String get categoryMarketSubtitle => 'بقالة واحتياجات';
+  String get kindMarketSubtitle => 'بقالة وأكثر';
 
   @override
-  String get categoryPizza => 'بيتزا';
+  String get kindPharmacy => 'صيدلية';
 
   @override
-  String get categoryCrepes => 'كريب';
+  String get kindPharmacySubtitle => 'منتجات صحية';
 
   @override
-  String get categoryFattah => 'فتة';
-
-  @override
-  String get categoryStarters => 'مقبلات';
+  String get kindHomeFoodMade => 'الأكل البيتي';
 
   @override
   String vendorFeeValue(Object fee, Object currency) {
@@ -131,6 +151,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get vendorFleetMarketak => 'التوصيل بعربيات ماركتك';
+
+  @override
+  String get pharmacyNoticeTitle => 'منتجات صحية فقط';
+
+  @override
+  String get pharmacyNoticeBody => 'لا تُباع الأدوية هنا.';
 
   @override
   String get menuAll => 'الكل';
@@ -162,6 +188,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get emptySectionTitle => 'القسم ده فاضي لسه';
+
+  @override
+  String get emptyMenuTitle => 'المحل ده لسه مفيش فيه حاجة تتطلب';
 
   @override
   String get emptySectionAction => 'شوف المنيو كله';
@@ -203,6 +232,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get searchDishesHint => 'ابحث عن طبق أو مطعم';
+
+  @override
+  String get searchRecentTitle => 'آخر بحث';
+
+  @override
+  String get searchRecentClear => 'امسح';
 
   @override
   String get searchOpenNow => 'مفتوح الآن';
@@ -473,4 +508,14 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get backAction => 'رجوع';
+
+  @override
+  String vendorCardClosesAt(String time) {
+    return 'يقفل $time';
+  }
+
+  @override
+  String vendorCardClosingSoon(String minutes) {
+    return 'فاضل $minutes دقيقة';
+  }
 }

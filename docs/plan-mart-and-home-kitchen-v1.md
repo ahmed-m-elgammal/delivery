@@ -61,7 +61,7 @@ The order is chosen by what cannot be undone and by what other steps sit on.
 
 The type and the privacy rule ship together. A type with no rule is a leak waiting for its first mom.
 
-**Schema and migrations.** One row in `vendor_types`: code `home_kitchen`, name in Arabic and English, `is_active` true, a sort order after the four that exist (`0003_vendors.sql:2-10`, seeded rows `:15-19`). No table or column changes. `vendors.type_code` already points at this table (`:23`).
+**Schema and migrations.** One row in `vendor_types`: code `home_food_made` (the code the app already ships, so the kind gets its own label, subtitle and badge from the first day; `home_kitchen` is accepted as an alias and reads the same card), name in Arabic and English, `is_active` true, a sort order after the four that exist (`0003_vendors.sql:2-10`, seeded rows `:15-19`). No table or column changes. `vendors.type_code` already points at this table (`:23`).
 
 **Database functions and policies.** This is where the mom rule lives or dies.
 - Replace the open branch policy (`0017_rls.sql:87`) with one that hides a branch row whose vendor is a home kitchen, except from that vendor's own staff and from an admin. A small security definer helper, the same pattern as `catalog_vendor_visible` (`0022_catalog_visibility.sql:12-19`), keeps the policy expression simple.

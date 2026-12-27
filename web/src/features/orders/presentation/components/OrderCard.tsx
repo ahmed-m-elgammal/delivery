@@ -1,6 +1,7 @@
 'use client';
 
 import { BidiText } from '@/components/ui/BidiText';
+import { ClampedText } from '@/components/ui/ClampedText';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -133,8 +134,12 @@ export function OrderCard({
                 cannot reorder against the quantity beside it */}
             <BidiText>{line.text}</BidiText>
             {line.note ? (
-              // what the customer asked for on this line: free text, its own run
-              <BidiText className={styles.lineNote}>{line.note}</BidiText>
+              // what the customer asked for on this line: free text, its own
+              // run, clamped to two lines and opened by a tap so a phone can
+              // still read the end of it
+              <ClampedText className={styles.lineNote}>
+                {line.note}
+              </ClampedText>
             ) : null}
           </span>
         ))}
@@ -148,6 +153,18 @@ export function OrderCard({
           <span className={styles.noteLabel}>{t('order.note')}</span>
           <BidiText>{note}</BidiText>
         </p>
+      ) : null}
+
+      {order.scheduledFor ? (
+        // a scheduled order says when it is for, above everything else on the
+        // card: "confirm by 18:02" with no "for 19:00" anywhere is the line the
+        // kitchen cannot work from (0352)
+        <span className={styles.scheduledFor}>
+          <IconClock size="sm" />{' '}
+          {t('order.scheduledFor', {
+            time: formatClock(order.scheduledFor, locale),
+          })}
+        </span>
       ) : null}
 
       <span className={styles.cardMeta}>
