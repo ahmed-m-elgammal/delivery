@@ -40,7 +40,12 @@ Left out on purpose:
 - `طلبات` — that is Talabat's brand in Egypt, and a trademark in metadata is
   2.3.7. The generic word is أوردر.
 - `مجاني`, `خصم`, `أرخص`, `عرض` — pricing words.
-- `صيدلية`, `دواء` — the app has no pharmacy and sells no medicine.
+- `دواء` — the app sells no medicine: a pharmacy sells health products only
+  (26 Dec 2026).
+- `صيدلية` — the kind exists in the app, but no pharmacy is live in El Arish
+  yet. The field is at 87 of 100 bytes and the word costs 13 with its comma, so
+  it lands at exactly 100 and spends the last byte. Add it on the day one
+  opens, and drop a term if the budget is tighter by then.
 
 ## Promotional text (170 characters)
 

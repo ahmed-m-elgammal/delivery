@@ -51,11 +51,17 @@ export function telHref(phone: string): string {
 }
 
 export type VendorType = AdminVendor['typeCode'];
-/** The fallback list, used only when the type read fails; the form reads
- * vendor_types at run time, which is where a new type really comes from. */
+/**
+ * The fallback list for a demo build or a type read that failed, used only when
+ * the live `vendor_types` read comes back empty (VendorCreateForm). It carries
+ * every kind the table seeds - `pharmacy` (0341) and `home_kitchen` (0342)
+ * included - so a degraded console still offers one; the names are the codes,
+ * because a fallback has no row to read them from.
+ */
 export const VENDOR_TYPES: VendorType[] = [
   'restaurant',
   'market',
+  'pharmacy',
   'supermarket',
   'store',
   'home_kitchen',

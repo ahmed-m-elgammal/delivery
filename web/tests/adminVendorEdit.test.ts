@@ -98,9 +98,13 @@ test('a demo build edits the row it shows and keeps its slug', async () => {
 
 test('a demo build offers the types vendor_types holds', async () => {
   const types = await demo.types();
+  // 0341 adds the pharmacy, between market and supermarket, which is the order
+  // the migration gives the table. The demo list has to carry it too: a kind a
+  // demo build cannot offer is a kind Ali cannot look at before the database
+  // has it.
   assert.deepEqual(
     types.map((type) => type.code),
-    ['restaurant', 'market', 'supermarket', 'store'],
+    ['restaurant', 'market', 'pharmacy', 'supermarket', 'store'],
   );
   assert.equal(types[0]?.nameAr, 'مطعم');
   assert.equal(types[0]?.nameEn, 'Restaurant');
