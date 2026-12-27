@@ -49,6 +49,13 @@ class _SlowPromo implements PromoRepository {
   }) => _completer.future;
 }
 
+/// A placement the shop refuses, so a failure line exists to outlive the cart.
+class _RefusingOrders extends InMemoryOrdersRepository {
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
+      throw const OrderFailure('place_order:vendor_closed');
+}
+
 /// A placement that is on the wire and has not come back.
 class _SlowOrders extends InMemoryOrdersRepository {
   final _completer = Completer<ActiveOrderSummary>();
@@ -99,6 +106,26 @@ void main() {
     // returns early: without the clear lowering the flag the field stays
     // loading for the rest of the screen
     expect(vm.promoApplying, isFalse);
+    vm.dispose();
+  });
+
+  test('a refusal does not outlive the cart it was about', () async {
+    // after a refusal and a Clear all, the failure line stayed set: the next
+    // cart, from a different shop, showed the previous shop's refusal above
+    // Place order for an order nobody had tried to place
+    final cart = InMemoryCartRepository.fixture();
+    final vm = _vm(cart, orders: _RefusingOrders());
+    await pumpEventQueue();
+
+    await vm.placeOrder();
+    await pumpEventQueue();
+    expect(vm.placementFailed, isTrue);
+    expect(vm.placementFailureCode, isNotNull);
+
+    vm.clearCart();
+    await pumpEventQueue();
+    expect(vm.placementFailed, isFalse);
+    expect(vm.placementFailureCode, isNull);
     vm.dispose();
   });
 

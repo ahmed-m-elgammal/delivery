@@ -65,6 +65,7 @@ class CartViewModel extends ChangeNotifier {
       note: _note,
       scheduling: _scheduling,
       refresher: _refresher,
+      placement: _placement,
     );
     _address = CheckoutAddressViewModel(book: addressBook);
     _address.addListener(_onAddressChanged);

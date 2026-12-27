@@ -1,5 +1,6 @@
 import 'package:catalog/catalog.dart';
 
+import 'cart_placer.dart';
 import 'cart_promo.dart';
 import 'cart_refresher.dart';
 import 'checkout_note.dart';
@@ -20,6 +21,7 @@ class CartClear {
     required this.note,
     required this.scheduling,
     required this.refresher,
+    required this.placement,
   });
 
   final CartRepository cart;
@@ -27,6 +29,9 @@ class CartClear {
   final CheckoutNote note;
   final CheckoutScheduling scheduling;
   final CartRefresher refresher;
+
+  /// Where the last refusal lives; a refusal about a spent cart goes with it.
+  final CheckoutPlacement placement;
 
   /// True when the last write of the cart to this phone failed: the lines are
   /// gone from the screen but the device still holds a copy, which is the one
@@ -42,6 +47,7 @@ class CartClear {
 
   /// Empties everything. The caller decides whether a clear is allowed at all.
   void clear() {
+    placement.clearFailure();
     promo.clear();
     note.clear();
     scheduling.clear();
