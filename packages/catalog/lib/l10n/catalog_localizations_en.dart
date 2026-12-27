@@ -103,10 +103,10 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String vendorCardMetaDistanceM(
-    Object etaRange,
-    Object fee,
-    Object currency,
-    Object distance,
+    String etaRange,
+    String fee,
+    String currency,
+    String distance,
   ) {
     return '$etaRange min · $fee $currency · $distance m';
   }
@@ -130,6 +130,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get kindPharmacy => 'Pharmacy';
 
   @override
+  String get kindPharmacySubtitle => 'Health products';
+
+  @override
   String get kindHomeFoodMade => 'Home Food Made';
 
   @override
@@ -148,6 +151,12 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get vendorFleetMarketak => 'Delivered by Marketak riders';
+
+  @override
+  String get pharmacyNoticeTitle => 'Health products only';
+
+  @override
+  String get pharmacyNoticeBody => 'No medicines are sold here.';
 
   @override
   String get menuAll => 'All';
