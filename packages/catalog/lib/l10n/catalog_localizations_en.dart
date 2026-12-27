@@ -67,12 +67,6 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get retry => 'Try again';
 
   @override
-  String get call => 'Call';
-
-  @override
-  String get whatsapp => 'WhatsApp';
-
-  @override
   String vendorPageMeta(String etaRange, String fee, String currency) {
     return '$etaRange min · Delivery $fee $currency';
   }
@@ -116,9 +110,6 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   ) {
     return '$etaRange min · $fee $currency · $distance m';
   }
-
-  @override
-  String get vendorCardCall => 'Call';
 
   @override
   String homeStaleBanner(Object age) {
@@ -307,10 +298,10 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get searchRetry => 'Try again';
 
   @override
-  String get vendorNoContact => 'This vendor has no contact number';
+  String get vendorNoAddress => 'Address not available';
 
   @override
-  String get vendorNoAddress => 'Address not available';
+  String get vendorAddressUnavailable => 'Address could not be loaded';
 
   @override
   String get vendorHoursTitle => 'Opening hours';
@@ -379,11 +370,6 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   @override
   String callNumber(String number) {
     return 'Call $number';
-  }
-
-  @override
-  String whatsappNumber(String number) {
-    return 'WhatsApp $number';
   }
 
   @override
