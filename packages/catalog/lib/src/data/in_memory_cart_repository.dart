@@ -167,6 +167,7 @@ class InMemoryCartRepository implements CartRepository {
     null,
   );
 
+  @override
   void clear() {
     // the saved time goes with the lines, exactly as the persistent cart does
     // (its clear() drops both): a double that kept a slot the real one drops

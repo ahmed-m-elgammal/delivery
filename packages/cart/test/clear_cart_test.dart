@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
 import 'package:cart/src/presentation/widgets/clear_cart_button.dart';
@@ -11,7 +10,6 @@ import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo.dart';
 import 'package:promo/promo_testing.dart';
-import 'package:test_harness/test_harness.dart';
 
 import 'cart_quote_fake.dart';
 import 'cart_test_pump.dart';
