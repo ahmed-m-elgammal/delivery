@@ -67,8 +67,11 @@ if [ -n "$FORGET" ]; then
   for f in "${FORGET_ALLOWED[@]}"; do [ "$f" = "$FORGET" ] && allowed=yes; done
   [ "$allowed" = yes ] || {
     echo "forget: $FORGET is not on the forget list, nothing changed"; exit 1; }
-  rows="$(psql "$CONN" -tA --no-psqlrc -v name="$FORGET" \
-    -c "select count(*) from public._ci_migrations where filename = :'name'")"
+  # psql does not interpolate -v variables inside -c, so the count goes on stdin
+  rows="$(psql "$CONN" -tA --no-psqlrc -v ON_ERROR_STOP=1 -v name="$FORGET" <<'SQL'
+select count(*) from public._ci_migrations where filename = :'name';
+SQL
+)"
   [ "$rows" = "1" ] || {
     echo "forget: expected exactly one ledger row for $FORGET, found $rows, nothing changed"; exit 1; }
   psql "$CONN" -v ON_ERROR_STOP=1 --no-psqlrc -v name="$FORGET" <<'SQL'
