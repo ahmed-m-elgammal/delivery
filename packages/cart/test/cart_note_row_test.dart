@@ -34,14 +34,11 @@ void main() {
     final en = await CartLocalizations.delegate.load(const Locale('en'));
     await pumpCart(tester, const Locale('en'), empty: false, size: phone);
 
-    // Clear all now sits above the list, so the note row starts below the fold
-    // on a short screen - and ensureVisible alone left it under the checkout
-    // bar, where the tap landed on the bar instead
-    await tester.scrollUntilVisible(
-      find.text(en.specialRequestLabel),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    // Clear all now sits above the list, so the note row starts under the
+    // checkout bar on a short screen - visible to the finder, unreachable by a
+    // tap. Scrolling the list up is what a customer does.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -240));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(en.specialRequestLabel));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(AppTextField), 'Ring the bell');
