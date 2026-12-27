@@ -144,4 +144,5 @@ jobs:
             fi
           } > /tmp/commit-message.txt
           git commit -F /tmp/commit-message.txt
+
           git push origin "HEAD:${{ inputs.branch }}"

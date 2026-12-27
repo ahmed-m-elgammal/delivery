@@ -7,10 +7,13 @@ import 'package:orders/orders.dart';
 
 import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
+import '../domain/home_cache.dart';
 import '../domain/home_data.dart';
 import '../domain/vendor_kind.dart';
 import '../domain/vendor.dart';
+import 'home_cache_keeper.dart';
 import 'home_extras.dart';
+import 'home_point_read.dart';
 
 /// Home screen state. The view renders this and forwards events; no
 /// business logic or navigation lives in the view.
@@ -22,6 +25,7 @@ class HomeViewModel extends ChangeNotifier {
     this.addressLoader,
     this.addressPicker,
     this.addressPointLoader,
+    this.cache,
     this.coverage = MapCoverage.northSinai,
   });
 
@@ -37,6 +41,11 @@ class HomeViewModel extends ChangeNotifier {
   /// Whether the orders read has answered, so the view can reserve the hero's
   /// height instead of letting the cards push the list down when they land.
   bool get ordersRead => _extras.ordersRead;
+
+  /// True once the orders read is over, however it went. The hero keeps its
+  /// height until then and lets it go after, so a failed read cannot leave a
+  /// blank slot under the search bar on the offline home.
+  bool get ordersSettled => _extras.ordersSettled;
 
   /// The badge and the two order cards. They are not in the home read - the
   /// cart and the orders are other modules' state - so they are read beside it
@@ -80,10 +89,36 @@ class HomeViewModel extends ChangeNotifier {
   /// none rather than measuring from zero.
   final Future<LocationFix?> Function()? addressPointLoader;
 
-  /// The customer's own point once it has been read.
-  LocationFix? _customerPoint;
+  /// Where the last read is kept, so a customer with no signal still sees the
+  /// shops they saw this morning (idea 11). Null leaves the offline screen as
+  /// it is today: an error and a retry.
+  final HomeCache? cache;
 
-  LocationFix? get customerPoint => _customerPoint;
+  /// Where the last read is kept, behind one object so the view model does not
+  /// carry the store's error handling as well.
+  late final HomeCacheKeeper _cacheKeeper = HomeCacheKeeper(cache);
+
+  /// When the shops on screen were read, when they came from the cache. Null
+  /// when they are this session's own read.
+  DateTime? _staleAt;
+
+  /// The moment the shops on screen were read, if they are not fresh.
+  DateTime? get staleAt => _staleAt;
+
+  /// True when the list is the phone's copy rather than a read that just
+  /// landed. The screen says so, with its age, instead of pretending.
+  bool get showingStale => _staleAt != null;
+
+  /// Where the customer is and the home read measured from it, in one object
+  /// so the view model does not carry both (AGENTS.md rule 4).
+  late final HomePointRead _pointRead = HomePointRead(
+    repository: _repository,
+    coverage: coverage,
+    loadPoint: addressPointLoader,
+  );
+
+  /// The customer's own point once it has been read.
+  LocationFix? get customerPoint => _pointRead.point;
 
   HomeData? _all;
   VendorKind? _selectedKind;
@@ -175,55 +210,41 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> load() async {
     // the point travels with the address: both are the same row, and the map
     // cannot measure anything without it
-    await _readPoint();
+    await _pointRead.refreshPoint();
     if (_all != null) return;
     try {
-      _all = await _readHome();
+      final home = await _pointRead.read();
+      final readAt = DateTime.now().toUtc();
+      _all = home;
       _failed = false;
+      _staleAt = null;
       await _loadAddress();
+      // the cards are on screen before the cache write starts: a slow disk
+      // must not hold up the first frame (home_offline_cache_test)
+      _emit();
+      await _cacheKeeper.keep(home, readAt, addressLine: _addressLine);
     } catch (error) {
       _failed = true;
       _offline = isOfflineFailure(error);
+      // a customer with no signal still gets the shops they saw this morning,
+      // with their age on screen, instead of a wall that says nothing
+      await _fallBackToCache();
+      _emit();
     }
-    _emit();
     // the vendors are on screen before any of this starts: the badge and the
     // order cards arrive a moment later rather than holding up the first frame
     unawaited(_extras.start());
   }
 
-  /// Ask the address book where the customer is now.
-  ///
-  /// The point is the row the address line comes from, so it moves when the
-  /// address does: reading it once at first load left every card measuring from
-  /// the place the customer had chosen at sign-up, while the header said the
-  /// new one. A loader that fails or is missing means no point, which means no
-  /// distance rather than a distance from somewhere nobody chose.
-  Future<void> _readPoint() async {
-    final point = addressPointLoader;
-    if (point == null) {
-      _customerPoint = null;
-      return;
-    }
-    try {
-      _customerPoint = await point();
-    } on Object {
-      _customerPoint = null;
-    }
-  }
-
-  /// The home read, measured from the customer's own point when the address
-  /// book gave one: every card then carries the same distance the map shows,
-  /// from the same column. No point, no distance, and the card says nothing
-  /// rather than measuring from a place nobody chose.
-  Future<HomeData> _readHome() {
-    final point = _customerPoint;
-    final served =
-        point != null &&
-        coverage.covers(lat: point.latitude, lon: point.longitude);
-    return _repository.fetchHome(
-      nearLat: served ? point.latitude : null,
-      nearLon: served ? point.longitude : null,
-    );
+  /// The last read, when the live one failed. No cache means the screen keeps
+  /// the error state it always had.
+  Future<void> _fallBackToCache() async {
+    final kept = await _cacheKeeper.read();
+    if (kept == null) return;
+    _all = kept.data;
+    _addressLine = kept.addressLine;
+    _staleAt = kept.at;
+    _failed = false;
   }
 
   /// Pull to refresh: re-read the home data in place, keeping what the
@@ -234,15 +255,19 @@ class HomeViewModel extends ChangeNotifier {
     try {
       // the customer may have moved since the last read, so the point is asked
       // for again before anything is measured from it
-      await _readPoint();
-      _all = await _readHome();
+      await _pointRead.refreshPoint();
+      final home = await _pointRead.read();
+      final readAt = DateTime.now().toUtc();
+      _all = home;
       _failed = false;
       _offline = false;
+      _staleAt = null;
       await _loadAddress();
       _emit();
       // a pull to refresh is a request for fresh cards too, not only fresh
       // vendors
       unawaited(_extras.refreshOrders());
+      await _cacheKeeper.keep(home, readAt, addressLine: _addressLine);
       return true;
     } catch (error) {
       if (_all == null) {
@@ -278,8 +303,8 @@ class HomeViewModel extends ChangeNotifier {
       _emit();
       // the picker moves the app's default address, so the point moves with it
       // and every card has to be measured from the new one
-      await _readPoint();
-      _all = await _readHome();
+      await _pointRead.refreshPoint();
+      _all = await _pointRead.read();
       _emit();
     } on Object {
       // the picker failing is not the home failing: keep what it shows

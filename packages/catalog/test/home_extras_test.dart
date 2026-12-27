@@ -164,15 +164,23 @@ void main() {
     await model.load();
     final before = model.data!.activeOrder;
     final beforeLast = model.data!.lastOrder;
-    await Future<void>.delayed(Duration.zero);
+    // the extras start unawaited at the end of load(); give the failing read
+    // its turns before asking what it settled on
+    for (var i = 0; i < 5; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
     // the home did not fail, and nothing from the failed read was applied
     expect(model.failed, isFalse);
     expect(model.data, isNotNull);
     expect(identical(model.data!.activeOrder, before), isTrue);
     expect(identical(model.data!.lastOrder, beforeLast), isTrue);
-    // the shared view model has no data to give, so the cards stay pending and
-    // the eight second bound is what ends the wait rather than a wrong answer
+    // the shared view model has no data to give, so the extras do not claim
+    // the cards: the home read's own card stays up
     expect(model.ordersRead, isFalse);
+    // but the read is over, and the hero must not keep a slot reserved for it:
+    // that reservation was the blank gap under the search bar on the offline
+    // home, and it stayed there for as long as the phone stayed offline
+    expect(model.ordersSettled, isTrue);
     model.dispose();
   });
 

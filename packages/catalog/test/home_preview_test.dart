@@ -48,21 +48,17 @@ void main() {
           ),
         ),
       );
-      await precacheImage(
-        const AssetImage(
-          'assets/brand/marketak_icon.png',
-          package: 'shared_ui',
-        ),
+      await precacheGoldenImages(
         tester.element(find.byType(Navigator)),
+        const [
+          AssetImage(
+            'assets/brand/marketak_icon.png',
+            package: 'shared_ui',
+          ),
+          AssetImage('assets/kinds/restaurant.png', package: 'shared_ui'),
+          AssetImage('assets/kinds/market.png', package: 'shared_ui'),
+        ],
       );
-      // The standard demo has the two vendor kinds. Decode their bundled
-      // badges at this view's DPR before capturing the row.
-      for (final code in ['restaurant', 'market']) {
-        await precacheImage(
-          AssetImage('assets/kinds/$code.png', package: 'shared_ui'),
-          tester.element(find.byType(Navigator)),
-        );
-      }
       // fixture repository resolves after AppDuration.medium
       await Future<void>.delayed(const Duration(seconds: 1));
       await tester.pump();
@@ -110,12 +106,14 @@ void main() {
           ),
         ),
       );
-      await precacheImage(
-        const AssetImage(
-          'assets/brand/marketak_icon.png',
-          package: 'shared_ui',
-        ),
+      await precacheGoldenImages(
         tester.element(find.byType(Navigator)),
+        const [
+          AssetImage(
+            'assets/brand/marketak_icon.png',
+            package: 'shared_ui',
+          ),
+        ],
       );
       await Future<void>.delayed(const Duration(seconds: 1));
       await tester.pump();

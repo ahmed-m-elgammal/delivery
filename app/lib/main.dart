@@ -241,6 +241,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(
     promo: _promoRepository,
     reorderLimits: _reorderLimits,
     onOpenOrder: _openFromPush,
+    homeCache: const PrefsHomeCache(),
     push: _push,
     offerPopup: _offerPopup,
     orderPlacement: _orderPlacement,

@@ -47,12 +47,14 @@ void main() {
           ),
         ),
       );
-      await precacheImage(
-        const AssetImage(
-          'assets/brand/marketak_icon.png',
-          package: 'shared_ui',
-        ),
+      await precacheGoldenImages(
         tester.element(find.byType(Navigator)),
+        const [
+          AssetImage(
+            'assets/brand/marketak_icon.png',
+            package: 'shared_ui',
+          ),
+        ],
       );
       // home fixtures resolve after AppDuration.medium
       await Future<void>.delayed(const Duration(seconds: 1));
@@ -108,9 +110,11 @@ void main() {
           ),
         ),
       );
-      await precacheImage(
-        const AssetImage('assets/brand/marketak_icon.png', package: 'shared_ui'),
+      await precacheGoldenImages(
         tester.element(find.byType(Navigator)),
+        const [
+          AssetImage('assets/brand/marketak_icon.png', package: 'shared_ui'),
+        ],
       );
       final tab = CatalogLocalizations.of(tester.element(find.byType(HomeScreen))).navOrders;
       await tester.tap(find.text(tab));

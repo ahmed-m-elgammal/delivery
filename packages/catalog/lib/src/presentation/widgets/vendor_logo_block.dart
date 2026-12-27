@@ -6,7 +6,7 @@ import '../../domain/vendor.dart';
 import '../../domain/vendor_branding.dart';
 import 'vendor_status_pill.dart';
 
-/// Rounded vendor logo block with the Open/Closed badge over its
+/// Rounded vendor logo block with an optional Open/Closed badge over its
 /// bottom edge (Ali 52402895's home cards and the 52413705 vendor
 /// info card share it).
 class VendorLogoBlock extends StatelessWidget {
@@ -16,6 +16,7 @@ class VendorLogoBlock extends StatelessWidget {
     this.iconSize = AppIconSize.vendorLogo,
     this.dimmed = false,
     this.cornerBadge = false,
+    this.showStatusBadge = true,
     this.icon = Icons.storefront_rounded,
     this.logoKey,
     super.key,
@@ -41,6 +42,9 @@ class VendorLogoBlock extends StatelessWidget {
   /// which is where a home card carries it (Ali 84213502's mockups). The
   /// info card keeps the bottom edge it always had.
   final bool cornerBadge;
+
+  /// Whether to draw a status badge when the status is no longer trustworthy.
+  final bool showStatusBadge;
 
   /// Fades and greys the picture only, for a closed vendor. Text stays at full
   /// token colours so it keeps its contrast (AA, tokens.json pairs).
@@ -75,23 +79,24 @@ class VendorLogoBlock extends StatelessWidget {
                     ),
             ),
           ),
-          Align(
-            alignment: cornerBadge
-                ? AlignmentDirectional.topStart
-                : Alignment.bottomCenter,
-            // On the corner the badge has only the block's width to live in,
-            // so it takes the whole of it and scales down rather than
-            // wrapping "Closed" onto two lines.
-            child: cornerBadge
-                ? FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: VendorStatusPill(status: status),
-                  )
-                : Padding(
-                    padding: const EdgeInsets.all(AppSpacing.xs),
-                    child: VendorStatusPill(status: status),
-                  ),
-          ),
+          if (showStatusBadge)
+            Align(
+              alignment: cornerBadge
+                  ? AlignmentDirectional.topStart
+                  : Alignment.bottomCenter,
+              // On the corner the badge has only the block's width to live in,
+              // so it takes the whole of it and scales down rather than
+              // wrapping "Closed" onto two lines.
+              child: cornerBadge
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: VendorStatusPill(status: status),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xs),
+                      child: VendorStatusPill(status: status),
+                    ),
+            ),
         ],
       ),
     );
