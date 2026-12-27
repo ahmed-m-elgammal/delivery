@@ -4,7 +4,6 @@ import 'package:catalog/src/presentation/widgets/home_hero.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
 /// The hero's reserved slot: while the orders read is open the hero keeps the

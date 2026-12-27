@@ -4,8 +4,6 @@ import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:orders/orders.dart';
 
-import 'package:orders/orders.dart' show ActiveOrderSummary, LastOrderSummary, PastOrderSummary;
-
 import '../domain/cart_repository.dart';
 
 /// The home's live extras: the cart badge and the two order cards.
