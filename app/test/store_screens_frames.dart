@@ -127,7 +127,6 @@ Widget trackingScreen(Locale locale) => MaterialApp(
     repository: _SupportTracking(now: () => DateTime(2025, 12, 3, 20, 2)),
     viewModel: OrderTrackingViewModel(
       repository: _SupportTracking(now: () => DateTime(2025, 12, 3, 20, 2)),
-      now: () => DateTime(2025, 12, 3, 20, 4),
     ),
     onOpenLink: (_) {},
   ),

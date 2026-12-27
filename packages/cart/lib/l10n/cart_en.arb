@@ -56,7 +56,6 @@
   "@payTheRider": {
     "description": "Payment method row subtitle."
   },
-  "freeCancelNote": "{minutes, plural, =1{Free cancel for 1 minute, or until the vendor accepts.} other{Free cancel for {minutes} minutes, or until the vendor accepts.}}",
     "placeOrder": "Place order · {total}",
   "@placeOrder": {
     "description": "Place order button with the grand total (tasks 5.9).",
@@ -655,23 +654,9 @@
   "@paymentMethodTitle": {
     "description": "Section title above the payment method."
   },
-  "freeCancelScheduledNote": "Free cancel until {minutes} minutes before the time you chose",
-  "@freeCancelScheduledNote": {
-    "description": "The free-cancel promise for a scheduled cart (0352, 0360): the window counts back from the chosen time, so the plain five-minute note would be a promise the server does not keep.",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "freeCancelNote": "{minutes, plural, =1{Free cancel for 1 minute, or until the vendor accepts.} other{Free cancel for {minutes} minutes, or until the vendor accepts.}}",
-  "@freeCancelNote": {
-    "description": "The free-cancel promise, with the minutes the setting holds (0035, 0120).",
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
+  "freeCancelUntilAccepted": "Cancel free until the shop accepts",
+  "@freeCancelUntilAccepted": {
+    "description": "The free-cancel promise on the cart (0363): an order is cancellable until a shop accepts it, so the promise is a moment rather than a window in minutes."
   },
   "placeOrderPlain": "Place order",
   "@placeOrderPlain": {

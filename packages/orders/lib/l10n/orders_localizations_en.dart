@@ -206,7 +206,14 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
 
   @override
   String get cancelUnavailable =>
-      'Not available once every vendor accepts or the cancel time is over';
+      'The shop has your order. To cancel, message us.';
+
+  @override
+  String get cancelUnavailableOnItsWay =>
+      'The order is on its way. To cancel, message us.';
+
+  @override
+  String get cancelFreeUntilAccepted => 'Cancel free until the shop accepts';
 
   @override
   String get supportCall => 'Call us';
@@ -246,20 +253,6 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
 
   @override
   String get stepRejected => 'Rejected';
-
-  @override
-  String cancelAvailableHint(String minutes) {
-    return 'Available for $minutes min after you order, until the vendor accepts';
-  }
-
-  @override
-  String cancelAvailableUntil(String time) {
-    return 'Free cancel until $time, whatever the shop has done with it';
-  }
-
-  @override
-  String get cancelUnavailableScheduled =>
-      'Cancel is closed: the free-cancel time for this order has passed';
 
   @override
   String get cancelConfirmTitle => 'Cancel this order?';

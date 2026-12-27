@@ -71,10 +71,6 @@ Future<void> pumpCart(
                 : InMemoryOrdersRepository(),
             addressBook: addressBook,
             clock: clock,
-            policy: const CheckoutPolicy(
-              cancelWindowMinutes: 5,
-              scheduledFreeCancelMinutes: 60,
-            ),
           );
           if (note != null) vm.setNote(note);
           return vm;
@@ -87,12 +83,9 @@ Future<void> pumpCart(
         locationService: locationService,
         addressBook: addressBook,
         onOpenLink: onOpenLink,
-        // the dashboard's windows, so the previews show the lines a configured
-        // build draws: cancel_window_min for an order for now, and
-        // scheduled_free_cancel_before_min - 60 as 0010 seeds it - for one with
-        // a chosen time. Without the second, promise(scheduled: true) is null
-        // and the scheduled frames draw no free-cancel line at all, which is
-        // the unread-setting state rather than the shipped one.
+        // what a configured build hands over: the two dashboard windows, read
+        // at start. The cart prints no number from them any more (0363), so the
+        // frames show the promise whether or not they were read.
         policy: const CheckoutPolicy(
           cancelWindowMinutes: 5,
           scheduledFreeCancelMinutes: 60,

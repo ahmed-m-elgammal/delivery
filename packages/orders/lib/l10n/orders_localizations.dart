@@ -423,11 +423,23 @@ abstract class OrdersLocalizations {
   /// **'Cancel order'**
   String get cancelOrder;
 
-  /// Cancel row explainer when cancellation is closed.
+  /// Cancel row explainer when a shop has accepted the order (0363): cancellation has become a support conversation, so the row says who closed it rather than naming a clock.
   ///
   /// In en, this message translates to:
-  /// **'Not available once every vendor accepts or the cancel time is over'**
+  /// **'The shop has your order. To cancel, message us.'**
   String get cancelUnavailable;
+
+  /// Cancel row explainer when a rider is carrying the food (0363): the shop is not the reason the cancel is closed there, so the row names the bag in the rider's hands. Same shape and the same closing clause as cancelUnavailable, which stays for a shop's acceptance.
+  ///
+  /// In en, this message translates to:
+  /// **'The order is on its way. To cancel, message us.'**
+  String get cancelUnavailableOnItsWay;
+
+  /// Cancel row explainer while cancel is open (0363): the order is cancellable until a shop accepts it, so the row promises that moment instead of a number of minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel free until the shop accepts'**
+  String get cancelFreeUntilAccepted;
 
   /// Call button on the order screens (tasks 5.13); dials the dashboard's support number.
   ///
@@ -470,24 +482,6 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'Rejected'**
   String get stepRejected;
-
-  /// Cancel row explainer while cancel is open (rules-v1 6.1).
-  ///
-  /// In en, this message translates to:
-  /// **'Available for {minutes} min after you order, until the vendor accepts'**
-  String cancelAvailableHint(String minutes);
-
-  /// Cancel row explainer for a scheduled order (0360): the free cancel runs to the time shown, not five minutes from placing.
-  ///
-  /// In en, this message translates to:
-  /// **'Free cancel until {time}, whatever the shop has done with it'**
-  String cancelAvailableUntil(String time);
-
-  /// Cancel row explainer for a scheduled order whose window has closed (0360).
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel is closed: the free-cancel time for this order has passed'**
-  String get cancelUnavailableScheduled;
 
   /// Cancel confirmation title.
   ///

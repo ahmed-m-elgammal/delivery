@@ -113,7 +113,7 @@ Marketak is a delivery service in El Arish, North Sinai, Egypt. Orders are paid 
 | Fee shown first, far address never refused | `calc_delivery_fee` (0013) flags and raises the fee, never errors |
 | Cash on delivery or at the branch | `cashOnDelivery`, `cashAtBranch` |
 | Seven status steps, each pushed | `0005_status.sql`; notifications trigger 0047 |
-| Cancel until accepted or five minutes | `cancel_window` setting; `freeCancelNote` |
+| Cancel until the shop accepts | `cancel_order` (0363) closes on a shop's acceptance; the cart and the tracking row say the same rule |
 | Order again | `ReorderUseCase`, `onOrderAgain` in `home_wiring.dart` |
 | Saved addresses with floor, flat, landmark, note, pin | `0156_address_details.sql`, pin picker |
 | Arabic and English, RTL | `app/l10n.yaml`, `ar.lproj` / `en.lproj`, locale digits in `AppNumberFormat` |
@@ -172,8 +172,8 @@ that does not exist: a dead URL in metadata is a 2.1(a) rejection.
 - **The subtitle carries the second category and the place.** El Arish is a small,
   high-intent search in Egypt with almost no competition, and it is true.
 - **Nothing is claimed about price.** No pricing word appears in any field, which
-  is also why the in-app "Free cancel for 5 minutes" line is kept out of every
-  screenshot (`screenshots.md`).
+  is also why the in-app cancel line is kept out of every screenshot
+  (`screenshots.md`).
 - **Revisit the keywords with the first update.** Keyword edits ship with a
   version, so collect what customers actually search for in the first month and
   change them then, not now.

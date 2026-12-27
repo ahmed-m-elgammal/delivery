@@ -42,7 +42,7 @@ void main() {
     final clock = DateTime(2025, 12, 3, 20, 1);
     final repository = InMemoryOrdersRepository(now: () => clock);
     await repository.placeOrder(_oneVendor);
-    final vm = OrderTrackingViewModel(repository: repository, now: () => clock);
+    final vm = OrderTrackingViewModel(repository: repository);
     addTearDown(vm.dispose);
     await vm.load();
     expect(vm.cancelAvailable, isTrue);
@@ -60,7 +60,7 @@ void main() {
     final clock = DateTime(2025, 12, 3, 20, 1);
     final repository = _CancelFailsRepository(now: () => clock);
     await repository.placeOrder(_oneVendor);
-    final vm = OrderTrackingViewModel(repository: repository, now: () => clock);
+    final vm = OrderTrackingViewModel(repository: repository);
     addTearDown(vm.dispose);
     await vm.load();
 

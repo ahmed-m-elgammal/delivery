@@ -2,7 +2,6 @@ import 'package:catalog/catalog.dart';
 import 'package:orders/orders.dart';
 
 import '../domain/checkout_line_view.dart';
-import '../domain/checkout_policy.dart';
 
 /// Everything the order summary draws, worked out once from the server's quote
 /// (0167) and the backend's settings, so the view model stays about the cart and
@@ -18,7 +17,6 @@ class CheckoutSummary {
     required this.parts,
     required this.quote,
     required this.discountPiasters,
-    required this.policy,
   });
 
   /// The cart's live parts, for the lines and their quantities.
@@ -29,9 +27,6 @@ class CheckoutSummary {
 
   /// The backend's discount for the applied code, in integer piasters.
   final int discountPiasters;
-
-  /// What the backend's settings say about checkout.
-  final CheckoutPolicy policy;
 
   /// Units in the order, summed from the server's own lines. The cart's count
   /// stands in only while no quote has answered, which is a count, not money.
@@ -51,15 +46,6 @@ class CheckoutSummary {
     if (priced == null) return null;
     return priced.totalPiasters - discountPiasters;
   }
-
-  /// The free-cancel window the backend will honour, in minutes; null when this
-  /// build could not read the setting, and the screen then promises nothing.
-  int? get cancelWindowMinutes => policy.cancelWindowMinutes;
-
-  /// The free-cancel promise to print, or null when this build must print
-  /// none: the scheduled window under a chosen time, the plain one otherwise.
-  CancelPromise? cancelPromise({required bool scheduled}) =>
-      policy.promise(scheduled: scheduled);
 
   /// The order's lines, ready to draw: the customer's cart line, the server's
   /// price for it, and the words for it in [lang]. Quote lines come back in

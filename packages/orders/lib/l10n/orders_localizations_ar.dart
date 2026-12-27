@@ -205,8 +205,13 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get cancelOrder => 'إلغاء الطلب';
 
   @override
-  String get cancelUnavailable =>
-      'مش متاح بعد ما كل المحلات تقبل أو لما وقت الإلغاء يخلص';
+  String get cancelUnavailable => 'المحل استلم طلبك. للإلغاء، كلّمنا.';
+
+  @override
+  String get cancelUnavailableOnItsWay => 'طلبك في الطريق. للإلغاء، كلّمنا.';
+
+  @override
+  String get cancelFreeUntilAccepted => 'تقدر تلغي مجانًا لحد ما المحل يقبل';
 
   @override
   String get supportCall => 'اتصل بنا';
@@ -252,20 +257,6 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String get stepRejected => 'اترفض';
-
-  @override
-  String cancelAvailableHint(String minutes) {
-    return 'متاح $minutes د من وقت الطلب، لحد ما المحل يقبل';
-  }
-
-  @override
-  String cancelAvailableUntil(String time) {
-    return 'تقدر تلغي مجانًا لحد $time، مهما كان المحل عمل إيه';
-  }
-
-  @override
-  String get cancelUnavailableScheduled =>
-      'مش ممكن تلغي دلوقتي: وقت الإلغاء المجاني للطلب ده عدّى';
 
   @override
   String get cancelConfirmTitle => 'تلغي الطلب؟';

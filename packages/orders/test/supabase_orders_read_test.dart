@@ -240,13 +240,9 @@ void main() {
     expect(part.events.last.actorRole, 'system');
     expect(part.hasAccepted, isFalse,
         reason: 'place_order accepted this part, the vendor did not (0119)');
-    // still inside the window: the server would cancel it (0120), so the
-    // screen has to offer it
-    final deadline = detail.cancelDeadline!;
-    expect(
-      detail.cancelAvailable(deadline.subtract(const Duration(minutes: 1))),
-      isTrue,
-    );
+    // a system acceptance is not the shop taking it, so the server would cancel
+    // this order (0120, 0363) and the screen has to offer it
+    expect(detail.cancelAvailable, isTrue);
   });
 
   test(

@@ -1,17 +1,34 @@
--- 0360: a scheduled order is cancellable until its own window.
+-- 0363: a cancel ends when a shop takes the order, not when a clock does.
 --
--- 0352 gave a scheduled part a cancellable_until of scheduled_free_cancel_before_min
--- before its slot, which is what rules-v1 Q29 promises: free cancel until an hour
--- before, and Help after. cancel_order never got there. It refuses as soon as
--- every active part has been accepted by a person, so a mom who accepts a 7pm
--- order at 11:05 - which the vendor board invites her to do the moment it lands -
--- locks the customer out of cancelling at 11:05, five minutes after placing.
+-- Ali's rule, 27 Dec 2026: an order can be cancelled until a shop accepts it.
+-- Once a shop has taken it and started preparing, it is not a cancellation, it
+-- is a support conversation. That removes the collision between
+-- scheduled_min_lead_min (30, 0361) and scheduled_free_cancel_before_min (60,
+-- 0010) instead of balancing it: a scheduled order the shop has not seen yet
+-- stays cancellable, and the moment her board takes it, it stops.
 --
--- The refusal stays for an order for now, where the shop answering is the window
--- closing. For a scheduled order the window is the clock, not the shop's tap.
+-- What stood in the way was a second check in this function: 0036:62 took
+-- min(cancellable_until) and 0036:77 refused with cancel_order:window_closed.
+-- The accept gate beside it (0036:74, cancel_order:vendor_accepted) already said
+-- the right thing. So the window goes, and with it the arithmetic that fed it.
+-- cancellable_until stays a column with the meaning it has and decides nothing.
 --
--- The rest of cancel_order is 0319's, unchanged: the same locks, the same
--- past-pickup rule, the same trip paid to a rider whose bag dies under him.
+-- Two consequences, both intended, both asserted in 0363's test:
+--   * an order for now is cancellable until the shop answers, not for five
+--     minutes. A slow shop gives the customer more time and a fast one less,
+--     and nobody is refused by a clock any more.
+--   * a scheduled order now closes when a shop accepts it. 0360 let it run past
+--     that point because for a scheduled order the window was the clock; with no
+--     window, the shop's own tap is the last moment there is.
+--
+-- The acceptance gate itself is 0360's, unchanged, including the part that is
+-- easy to break: a part the system accepted at placement (0119, 0315) is not a
+-- shop taking the order, and the order stays cancellable. Multi-vendor keeps Q20
+-- as it stands - one shop answering does not lock a whole order, only all of
+-- them.
+--
+-- 0360 is deleted rather than reversed: this file replaces the same function, and
+-- the rule that file existed to keep no longer exists.
 
 CREATE OR REPLACE FUNCTION public.cancel_order(p_order_id uuid, p_reason text DEFAULT NULL::text)
  RETURNS void
@@ -25,7 +42,6 @@ declare
   v_parts int;
   v_unaccepted int;
   v_at_door int;
-  v_window timestamptz;
   v_part record;
   v_reason text := nullif(btrim(coalesce(p_reason, '')), '');
 begin
@@ -36,7 +52,7 @@ begin
   -- forbidden error. A distinct "not yours" answer would confirm that an order
   -- id exists, so this is a privacy rule, not a convenience: do not turn it
   -- into a 403 later.
-  -- The order row is locked for the rest of the call: the window, accepted and
+  -- The order row is locked for the rest of the call: the accepted and
   -- past-pickup checks below read part state, and a vendor accepting or a rider
   -- picking up at that moment would otherwise be invisible to this snapshot,
   -- letting the customer cancel an order the vendor had already accepted (and
@@ -54,13 +70,11 @@ begin
     raise exception using errcode = 'P0001', message = 'cancel_order:reason_too_long';
   end if;
 
-  -- Parts still moving are the ones whose current step is not terminal. The
-  -- window is the earliest of their cancel deadlines: a whole-order cancel has
-  -- to fit inside every part's window, so the tightest one binds.
-  -- An acceptance the system wrote at placement (0119) is not the vendor taking
-  -- the order: a part still sitting at accepted after one is as unaccepted as a
-  -- part nobody touched, so Q35's window still runs. A part the vendor moved on
-  -- (ready, preparing, picked up) is past this, as it always was.
+  -- Parts still moving are the ones whose current step is not terminal.
+  -- An acceptance the system wrote at placement (0119, 0315) is not the vendor
+  -- taking the order: a part still sitting at accepted after one is as
+  -- unaccepted as a part nobody touched. A part the vendor moved on (ready,
+  -- preparing, picked up) is past this.
   select count(*),
          count(*) filter (where p.accepted_at is null
                             or (p.status_code = 'accepted'
@@ -70,14 +84,12 @@ begin
                                                and e.actor_role = 'system'))
                             -- 0319: a shop on auto marks the order ready in the
                             -- same commit it lands in, and that is not the shop
-                            -- answering the customer. The window runs to the
-                            -- window, or to the pickup, whichever comes first.
+                            -- answering the customer.
                             or (exists (select 1 from vendors v
                                          where v.id = p.vendor_id and v.auto_confirm)
                                 and p.status_code not in ('picked_up', 'on_the_way'))),
-         count(*) filter (where p.status_code in ('picked_up', 'on_the_way')),
-         min(p.cancellable_until)
-    into v_parts, v_unaccepted, v_at_door, v_window
+         count(*) filter (where p.status_code in ('picked_up', 'on_the_way'))
+    into v_parts, v_unaccepted, v_at_door
     from order_parts p
     join status_steps ss on ss.flow_code = p.flow_code and ss.code = p.status_code
    where p.order_id = v_order.id and not ss.is_terminal;
@@ -86,26 +98,16 @@ begin
     raise exception using errcode = 'P0001', message = 'cancel_order:not_cancellable';
   end if;
   -- Q20: one vendor accepting does not lock a multi-vendor order, but when
-  -- every active part is accepted the customer is out of time
-  -- 0360: a scheduled order keeps its window whatever the shop has done with it.
-  -- The mom sees a 7pm order at 11am and may accept it at 11:05; that is her
-  -- answering early, not the customer losing the free cancel the server promised
-  -- until scheduled_free_cancel_before_min before the slot (Q29, 0352). An order
-  -- for now keeps the rule it always had.
-  if v_unaccepted = 0 and v_order.scheduled_for is null then
+  -- every active part is accepted the customer is out of time. 0363: this is now
+  -- the only clock there is, for an order for now and for a scheduled one alike.
+  if v_unaccepted = 0 then
     raise exception using errcode = 'P0001', message = 'cancel_order:vendor_accepted';
   end if;
   -- 0313, kept as it stands: a bag one of the riders is already carrying cannot
-  -- be cancelled out from under him. The window above does not reach this far -
-  -- the auto-shop branch of the unaccepted count stops at the pickup - but the
-  -- multi-vendor case the two checks above let through is still this one: one
-  -- shop has taken its order and a rider has the bag, the other has not answered
-  -- yet. After the pickup it stays a support call, as 0155 drew the line.
+  -- be cancelled out from under him. After the pickup it stays a support call,
+  -- as 0155 drew the line.
   if v_at_door > 0 then
     raise exception using errcode = 'P0001', message = 'cancel_order:past_pickup';
-  end if;
-  if v_window is not null and now() >= v_window then
-    raise exception using errcode = 'P0001', message = 'cancel_order:window_closed';
   end if;
 
   for v_part in

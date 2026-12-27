@@ -14,7 +14,6 @@
   "removePromo": "شيل",
   "cashOnDelivery": "الدفع عند الاستلام",
   "payTheRider": "ادفع للطيار لما يوصل",
-  "freeCancelNote": "{minutes, plural, =1{إلغاء مجاني خلال دقيقة، أو لحد ما المحل يقبل.} =2{إلغاء مجاني خلال دقيقتين، أو لحد ما المحل يقبل.} few{إلغاء مجاني خلال {minutes} دقايق، أو لحد ما المحل يقبل.} many{إلغاء مجاني خلال {minutes} دقيقة، أو لحد ما المحل يقبل.} other{إلغاء مجاني خلال {minutes} دقيقة، أو لحد ما المحل يقبل.}}",
   "placeOrder": "أكّد الطلب · {total}",
   "orderPlacedTitle": "تم إرسال طلبك!",
   "@orderPlacedTitle": {
@@ -304,8 +303,7 @@
   "specialRequestSubtitle": "اكتب ملاحظة للمحل أو للطيار",
   "specialRequestSave": "احفظ الملاحظة",
   "paymentMethodTitle": "طريقة الدفع",
-  "freeCancelScheduledNote": "إلغاء مجاني لحد {minutes} دقيقة قبل المعاد اللي اخترته",
-  "freeCancelNote": "{minutes, plural, =1{إلغاء مجاني خلال دقيقة، أو لحد ما المحل يقبل.} =2{إلغاء مجاني خلال دقيقتين، أو لحد ما المحل يقبل.} few{إلغاء مجاني خلال {minutes} دقايق، أو لحد ما المحل يقبل.} many{إلغاء مجاني خلال {minutes} دقيقة، أو لحد ما المحل يقبل.} other{إلغاء مجاني خلال {minutes} دقيقة، أو لحد ما المحل يقبل.}}",
+  "freeCancelUntilAccepted": "تقدر تلغي مجانًا لحد ما المحل يقبل",
   "placeOrderPlain": "أكّد الطلب",
   "vendorCall": "اتصل بالمحل",
   "vendorWhatsApp": "واتساب المحل",

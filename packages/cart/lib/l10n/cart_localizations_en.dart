@@ -52,17 +52,6 @@ class CartLocalizationsEn extends CartLocalizations {
   String get payTheRider => 'Pay the rider when it arrives';
 
   @override
-  String freeCancelNote(int minutes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      minutes,
-      locale: localeName,
-      other: 'Free cancel for $minutes minutes, or until the vendor accepts.',
-      one: 'Free cancel for 1 minute, or until the vendor accepts.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String placeOrder(String total) {
     return 'Place order · $total';
   }
@@ -569,9 +558,7 @@ class CartLocalizationsEn extends CartLocalizations {
   String get paymentMethodTitle => 'Payment method';
 
   @override
-  String freeCancelScheduledNote(String minutes) {
-    return 'Free cancel until $minutes minutes before the time you chose';
-  }
+  String get freeCancelUntilAccepted => 'Cancel free until the shop accepts';
 
   @override
   String get placeOrderPlain => 'Place order';

@@ -8,7 +8,6 @@ import 'checkout_note.dart';
 import 'checkout_schedule.dart';
 import 'checkout_scheduling.dart';
 import 'checkout_summary.dart';
-import '../domain/checkout_policy.dart';
 import '../domain/pickup_rules.dart';
 import 'cart_placer.dart';
 import 'cart_promo.dart';
@@ -31,7 +30,6 @@ class CartViewModel extends ChangeNotifier {
     AddressBook? addressBook,
     ScheduleSlotSource? scheduleSource,
     DateTime Function()? clock,
-    this.policy = CheckoutPolicy.unknown,
   }) {
     _scheduling = CheckoutScheduling(
       source: scheduleSource,
@@ -77,9 +75,6 @@ class CartViewModel extends ChangeNotifier {
   final CartRepository _cartRepository;
   final PromoRepository _promoRepository;
   final OrdersRepository _ordersRepository;
-
-  /// What the backend's settings say about checkout (the free-cancel window).
-  final CheckoutPolicy policy;
 
   late final CartRefresher _refresher;
 
@@ -223,7 +218,6 @@ class CartViewModel extends ChangeNotifier {
     parts: parts,
     quote: quote,
     discountPiasters: _promo.applied?.discountTotalPiasters ?? 0,
-    policy: policy,
   );
 
   PromoPrice? get appliedPromo => _promo.applied;

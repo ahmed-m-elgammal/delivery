@@ -6,35 +6,28 @@ import 'order_tracking_test_support.dart';
 void main() {
   final placedAt = DateTime(2025, 12, 3, 20);
 
-  group('cancel rule (rules-v1 6.1, 6.4)', () {
-    test('open inside the window while the vendor has not accepted', () {
+  group('cancel rule (rules-v1 6.1, 6.4, 0363)', () {
+    test('open while no shop has accepted it', () {
       final detail = trackingDetail([
         partTracking(['placed']),
       ]);
-      expect(
-        detail.cancelAvailable(placedAt.add(const Duration(minutes: 4))),
-        isTrue,
-      );
+      expect(detail.cancelAvailable, isTrue);
     });
 
-    test('closes when the 5 minute window ends', () {
+    test('no clock closes it: an unaccepted order stays cancellable', () {
+      // 0363: the window is gone. This used to close five minutes after
+      // placing; the shop's answer is the only thing that closes it now.
       final detail = trackingDetail([
-        partTracking(['placed']),
+        partTracking(['placed'], cancellableUntil: placedAt),
       ]);
-      expect(
-        detail.cancelAvailable(placedAt.add(const Duration(minutes: 5))),
-        isFalse,
-      );
+      expect(detail.cancelAvailable, isTrue);
     });
 
-    test('single vendor: closes at acceptance, inside the window', () {
+    test('single vendor: closes at acceptance', () {
       final detail = trackingDetail([
         partTracking(['placed', 'accepted']),
       ]);
-      expect(
-        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
-        isFalse,
-      );
+      expect(detail.cancelAvailable, isFalse);
     });
 
     test('multi-vendor: stays open while one vendor has not accepted', () {
@@ -42,10 +35,7 @@ void main() {
         partTracking(['placed', 'accepted']),
         partTracking(['placed']),
       ]);
-      expect(
-        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
-        isTrue,
-      );
+      expect(detail.cancelAvailable, isTrue);
     });
 
     test('multi-vendor: closes once every vendor accepted', () {
@@ -53,61 +43,46 @@ void main() {
         partTracking(['placed', 'accepted']),
         partTracking(['placed', 'accepted']),
       ]);
-      expect(
-        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
-        isFalse,
-      );
+      expect(detail.cancelAvailable, isFalse);
     });
 
-    test('a part the server accepted at placement keeps the window open', () {
+    test('a part the server accepted at placement keeps it cancellable', () {
       // An order of items with nothing to prepare is accepted by place_order
       // itself (0119, 0166), with role 'system'. cancel_order counts that as
-      // unaccepted on purpose (0120:63-69), so the app must not close the
-      // window on it either.
+      // unaccepted on purpose (0120:63-69, 0363), so the app must not close the
+      // button on it either.
       final detail = trackingDetail([
         partTracking(['placed', 'accepted'], systemAccept: true),
       ]);
-      expect(
-        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
-        isTrue,
-      );
+      expect(detail.cancelAvailable, isTrue);
     });
 
-    test('a scheduled order stays cancellable after the shop accepts it, '
-        'until its own window', () {
-      // 0360: cancel_order no longer refuses a scheduled order the moment every
-      // part is accepted. The mom accepts a 7pm order at 11am because her board
-      // invites her to, and that tap must not take the free cancel the server
-      // promised until an hour before the slot. The app reads the server's own
-      // cancellable_until, so the two sides cannot disagree.
+    test('a scheduled order closes when the shop accepts it', () {
+      // The reversal of 0360: for a scheduled order the window used to be the
+      // clock, so the shop's own tap did not close the cancel. With no window
+      // (0363) that tap is the last moment there is.
       final slot = DateTime(2025, 12, 3, 23);
-      final until = slot.subtract(const Duration(hours: 1));
       final detail = trackingDetail(
         [
-          partTracking(
-            ['placed', 'accepted'],
-            cancellableUntil: until,
-          ),
+          partTracking(['placed', 'accepted']),
         ],
         scheduledFor: slot,
       );
-      expect(detail.cancelDeadline, until);
-      expect(
-        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
-        isTrue,
-      );
-      expect(detail.cancelAvailable(until.add(const Duration(minutes: 1))),
-          isFalse);
+      expect(detail.cancelAvailable, isFalse);
     });
 
-    test('an order for now still closes at acceptance', () {
-      final detail = trackingDetail([
-        partTracking(['placed', 'accepted']),
-      ]);
-      expect(
-        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
-        isFalse,
+    test('a scheduled order nobody has accepted yet is cancellable', () {
+      // What the shop has not seen, it has not taken: the board does not show a
+      // scheduled order until release_at (0355), so it stays cancellable until
+      // then, and the system's accept at release is not a person either.
+      final slot = DateTime(2025, 12, 3, 23);
+      final detail = trackingDetail(
+        [
+          partTracking(['placed'], cancellableUntil: placedAt),
+        ],
+        scheduledFor: slot,
       );
+      expect(detail.cancelAvailable, isTrue);
     });
 
     test('a server acceptance is not the vendor taking the order, but the '
@@ -126,45 +101,45 @@ void main() {
         partTracking(['placed']),
       ]);
       expect(
-        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
+        detail.cancelAvailable,
         isTrue,
       );
     });
 
-    test('multi-vendor: a bag a rider is carrying closes the window even while '
+    test('multi-vendor: a bag a rider is carrying closes the cancel even while '
         'the other shop has not answered', () {
       // 0242: the server refuses a whole-order cancel with
       // cancel_order:past_pickup once any open bag is picked up or on the way,
       // because a cancel writes no ledger row at all - the rider's fee would
       // never be written and the customer's cash would be off the books. The
-      // other shop still being at placed is exactly what used to keep this
-      // window open, so the check is on the bag, not on the acceptances.
+      // other shop still being at placed is exactly what would keep this cancel
+      // open on the acceptance rule alone, so the check is on the bag.
       final detail = trackingDetail([
         partTracking(['placed', 'accepted', 'picked_up', 'on_the_way']),
         partTracking(['placed']),
       ]);
       expect(
-        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
+        detail.cancelAvailable,
         isFalse,
       );
     });
 
     test('multi-vendor: a bag on the counter with a rider on it keeps the '
-        'window open', () {
+        'cancel open', () {
       // The guard is the pickup line, not the assignment: at ready no money has
       // been written and the rider can hand the bag back himself (0155), so a
-      // cancel costs him nothing and the customer keeps their window.
+      // cancel costs him nothing and the customer keeps their cancel.
       final detail = trackingDetail([
         partTracking(['placed', 'accepted', 'preparing', 'ready']),
         partTracking(['placed']),
       ]);
       expect(
-        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
+        detail.cancelAvailable,
         isTrue,
       );
     });
 
-    test('a system-accepted part a rider has picked up closes the window', () {
+    test('a system-accepted part a rider has picked up closes the cancel', () {
       // The server's rule is both halves (0120:63-69): unaccepted only while
       // accepted_at is null OR the part is still at 'accepted' on a system
       // event. A no-prep part the rider picked up has accepted_at set and sits
@@ -176,9 +151,7 @@ void main() {
       );
       expect(part.hasAccepted, isTrue);
       expect(
-        trackingDetail([part]).cancelAvailable(
-          placedAt.add(const Duration(minutes: 2)),
-        ),
+        trackingDetail([part]).cancelAvailable,
         isFalse,
       );
     });
@@ -194,9 +167,7 @@ void main() {
       );
       expect(part.hasAccepted, isTrue);
       expect(
-        trackingDetail([part]).cancelAvailable(
-          placedAt.add(const Duration(minutes: 2)),
-        ),
+        trackingDetail([part]).cancelAvailable,
         isFalse,
       );
     });
@@ -208,14 +179,12 @@ void main() {
       final part = partTracking(['placed', 'accepted'], acceptedAt: null);
       expect(part.hasAccepted, isFalse);
       expect(
-        trackingDetail([part]).cancelAvailable(
-          placedAt.add(const Duration(minutes: 2)),
-        ),
+        trackingDetail([part]).cancelAvailable,
         isTrue,
       );
     });
 
-    test('a part the vendor moved on from accepted closes the window', () {
+    test('a part the vendor moved on from accepted closes the cancel', () {
       final part = partTracking(['placed', 'accepted', 'ready'], systemAccept: true);
       expect(part.hasAccepted, isTrue);
     });
@@ -299,7 +268,10 @@ void main() {
       final part = partTracking([]);
       expect(part.currentStep.code, 'placed');
       expect(trackingDetail([part]).headlinePart, same(part));
-      expect(trackingDetail([part]).cancelAvailable(placedAt), isFalse);
+      // a part with no events is placed, not accepted: nothing has taken the
+      // order, so the cancel is open. This line asserted the opposite while a
+      // missing deadline meant a closed window (0363 retires that reading).
+      expect(trackingDetail([part]).cancelAvailable, isTrue);
     });
   });
 }

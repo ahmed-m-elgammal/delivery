@@ -179,12 +179,6 @@ abstract class CartLocalizations {
   /// **'Pay the rider when it arrives'**
   String get payTheRider;
 
-  /// The free-cancel promise, with the minutes the setting holds (0035, 0120).
-  ///
-  /// In en, this message translates to:
-  /// **'{minutes, plural, =1{Free cancel for 1 minute, or until the vendor accepts.} other{Free cancel for {minutes} minutes, or until the vendor accepts.}}'**
-  String freeCancelNote(int minutes);
-
   /// Place order button with the grand total (tasks 5.9).
   ///
   /// In en, this message translates to:
@@ -971,11 +965,11 @@ abstract class CartLocalizations {
   /// **'Payment method'**
   String get paymentMethodTitle;
 
-  /// The free-cancel promise for a scheduled cart (0352, 0360): the window counts back from the chosen time, so the plain five-minute note would be a promise the server does not keep.
+  /// The free-cancel promise on the cart (0363): an order is cancellable until a shop accepts it, so the promise is a moment rather than a window in minutes.
   ///
   /// In en, this message translates to:
-  /// **'Free cancel until {minutes} minutes before the time you chose'**
-  String freeCancelScheduledNote(String minutes);
+  /// **'Cancel free until the shop accepts'**
+  String get freeCancelUntilAccepted;
 
   /// Place order button while there is no price to show.
   ///

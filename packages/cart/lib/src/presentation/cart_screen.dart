@@ -103,7 +103,10 @@ class CartScreen extends StatefulWidget {
   /// The app's one link launcher, for the shop's Call and WhatsApp.
   final void Function(Uri link)? onOpenLink;
 
-  /// The backend's checkout policy (the free-cancel window).
+  /// The backend's checkout policy, read at start. Nothing in the cart reads it
+  /// now: the free-cancel promise is the shop's answer, not a number of minutes
+  /// (0363). It stays on the constructor because the app still hands it over,
+  /// and goes when the startup read that fills it goes.
   final CheckoutPolicy policy;
 
   @override
@@ -130,7 +133,6 @@ class _CartScreenState extends State<CartScreen> {
           quoteSource: widget.quoteSource,
           scheduleSource: widget.scheduleSource,
           addressBook: widget.addressBook,
-          policy: widget.policy,
         );
     _noteController = TextEditingController(text: _viewModel.note)
       ..addListener(() => _viewModel.setNote(_noteController.text));
@@ -231,7 +233,6 @@ class _CartScreenState extends State<CartScreen> {
             );
           }
           final pickup = _viewModel.pickup;
-          final summary = _viewModel.summary;
           final help = vendorHelpActions(
             parts: _viewModel.parts,
             open: widget.onOpenLink,
@@ -273,8 +274,6 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 CartPaymentSection(
                   pickup: pickup,
-                  cancelWindowMinutes: summary.cancelWindowMinutes,
-                  scheduled: _viewModel.scheduledFor != null,
                   onCall: help.call,
                   onWhatsApp: help.whatsApp,
                 ),

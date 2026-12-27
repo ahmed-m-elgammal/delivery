@@ -381,38 +381,6 @@ class OrderTrackingDetail {
     return earliest;
   }
 
-  /// When free cancel ends by the clock (placed + window), or null
-  /// when the placed time is unknown.
-  DateTime? get cancelDeadline {
-    // The server's own column first: it is what cancel_order compares against,
-    // and for a scheduled order it is the slot minus the free-cancel window
-    // rather than five minutes from the tap (0352, 0360). The earliest part
-    // speaks for the order, because the whole order cancels together.
-    DateTime? server;
-    for (final part in parts) {
-      final until = part.cancellableUntil;
-      if (until != null && (server == null || until.isBefore(server))) {
-        server = until;
-      }
-    }
-    if (server != null) return server.toLocal();
-    final placed = placedAt;
-    if (placed == null) return null;
-    // The window is minutes on the clock, so it counts from the device's
-    // wall clock: a placed time that arrives as a UTC instant would
-    // otherwise close the window two hours early in Cairo.
-    final local = placed.toLocal();
-    // DateTime normalizes minute overflow, so no Duration is needed
-    return DateTime(
-      local.year,
-      local.month,
-      local.day,
-      local.hour,
-      local.minute + cancelWindowMin,
-      local.second,
-    );
-  }
-
   /// The part the one headline line names: the bag still moving, and the
   /// refusal when nothing is moving.
   ///
@@ -496,9 +464,14 @@ class OrderTrackingDetail {
   bool get isOver =>
       parts.isNotEmpty && parts.every((p) => p.isStopped || p.isFinished);
 
-  /// Customer cancel (rules-v1 6.1, 6.4/Q20): whole order only,
-  /// within the cancel window, and while at least one vendor has not
-  /// accepted (single-vendor orders: until the vendor accepts).
+  /// Customer cancel (rules-v1 6.1, 6.4/Q20): whole order only, and only while
+  /// no shop has accepted it.
+  ///
+  /// Ali's rule, 27 Dec 2026: an order can be cancelled until a shop takes it.
+  /// Once a shop has accepted and started preparing, cancelling is a support
+  /// conversation, not a button - so there is no window here and no clock. The
+  /// server's cancellable_until column still exists and no longer decides
+  /// anything (0363).
   ///
   /// A bag a rider is already carrying closes it too (0242). The server refuses
   /// that cancel with `cancel_order:past_pickup`, because a cancel writes no
@@ -507,16 +480,13 @@ class OrderTrackingDetail {
   /// hasAccepted; the multi-vendor one is not - one shop has taken its order and
   /// a rider has the bag while the other has not answered - so it is checked
   /// here.
-  bool cancelAvailable(DateTime now) {
-    final deadline = cancelDeadline;
-    if (deadline == null || !now.isBefore(deadline)) return false;
+  ///
+  /// Multi-vendor keeps Q20 as it stands: one shop answering does not lock the
+  /// order, every shop answering does. The server's gate is the same one
+  /// (0363), so the two sides cannot disagree about which shops have answered.
+  bool get cancelAvailable {
     final open = parts.where((p) => !p.isStopped);
     if (open.any((p) => p.isWithRider)) return false;
-    // A scheduled order is cancellable until its own window whatever the shop
-    // has done with it: the mom accepts a 7pm order at 11am because the board
-    // invites her to, and that tap is not the customer losing a window the
-    // server keeps (0360). An order for now keeps the acceptance rule.
-    if (scheduledFor != null) return true;
     return open.any((p) => !p.hasAccepted);
   }
 
