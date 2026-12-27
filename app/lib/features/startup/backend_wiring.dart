@@ -15,7 +15,6 @@ import '../customer/checkout_policy.dart';
 import '../customer/reorder_limits.dart';
 import '../profile/profile_wiring.dart';
 import '../rider/rider_self_signup.dart';
-import '../rider/rider_wiring.dart';
 import '../support_wiring.dart';
 import 'crash_reporting.dart';
 
@@ -63,8 +62,6 @@ class BackendWiringPlan {
     required this.readReorderLimits,
     required this.readCheckoutPolicy,
     required this.readRiderSelfSignup,
-    required this.connectRider,
-    required this.riderDialer,
   });
 
   final AuthGateway gateway;
@@ -76,8 +73,6 @@ class BackendWiringPlan {
   final Future<ReorderLimits> Function() readReorderLimits;
   final Future<CheckoutPolicy> Function() readCheckoutPolicy;
   final Future<bool> Function() readRiderSelfSignup;
-  final void Function() connectRider;
-  final Future<void Function(Uri)?> Function() riderDialer;
 }
 
 /// Everything the app publishes after the client-dependent wiring succeeds.
@@ -92,7 +87,6 @@ class BackendWiringResult {
     required this.reorderLimits,
     required this.checkoutPolicy,
     required this.riderSelfSignup,
-    required this.riderDialer,
   });
 
   final AuthGateway gateway;
@@ -103,7 +97,6 @@ class BackendWiringResult {
   final ReorderLimits reorderLimits;
   final CheckoutPolicy checkoutPolicy;
   final bool riderSelfSignup;
-  final void Function(Uri)? riderDialer;
 
   factory BackendWiringResult.unavailable() => BackendWiringResult(
     gateway: const UnavailableAuthGateway(),
@@ -114,7 +107,6 @@ class BackendWiringResult {
     reorderLimits: ReorderLimits.oneVendor,
     checkoutPolicy: CheckoutPolicy.unknown,
     riderSelfSignup: false,
-    riderDialer: null,
   );
 }
 
@@ -204,8 +196,6 @@ BackendWiringPlan prepareBackendWiring(
       startupTick(startupClock, 'rider self signup');
       return value;
     },
-    connectRider: connectRider,
-    riderDialer: riderDialer,
   );
 }
 
@@ -224,8 +214,6 @@ Future<BackendWiringResult> wireBackend({
     final reorderLimits = await plan.readReorderLimits();
     final checkoutPolicy = await plan.readCheckoutPolicy();
     final riderSelfSignup = await plan.readRiderSelfSignup();
-    plan.connectRider();
-    final riderDialer = await plan.riderDialer();
     return BackendWiringResult(
       gateway: plan.gateway,
       restoredSession: plan.restoredSession,
@@ -235,7 +223,6 @@ Future<BackendWiringResult> wireBackend({
       reorderLimits: reorderLimits,
       checkoutPolicy: checkoutPolicy,
       riderSelfSignup: riderSelfSignup,
-      riderDialer: riderDialer,
     );
   } on Object catch (error, stack) {
     try {
@@ -245,5 +232,23 @@ Future<BackendWiringResult> wireBackend({
           '$reportError\n$reportStack');
     }
     return BackendWiringResult.unavailable();
+  }
+}
+
+/// Starts rider-only wiring after the customer services have been published.
+/// If a rider constructor or the dialer check fails, keep the customer services
+/// live and leave the dialer unset.
+Future<void Function(Uri)?> connectRiderAfterServices({
+  required BackendServices? services,
+  required void Function() connectRider,
+  required Future<void Function(Uri)?> Function() riderDialer,
+}) async {
+  if (services == null) return null;
+  try {
+    connectRider();
+    return await riderDialer();
+  } on Object catch (error, stack) {
+    debugPrint('startup: unable to wire rider services: $error\n$stack');
+    return null;
   }
 }

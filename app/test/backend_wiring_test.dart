@@ -37,22 +37,170 @@ BackendServices _services() => BackendServices(
 );
 
 BackendWiringPlan _plan({
+  AuthGateway? gateway,
+  RestoredSession? restoredSession,
+  BackendServices? services,
+  Future<void> Function()? restoreCart,
   Future<ServiceArea?> Function()? serviceArea,
+  Future<SupportContacts> Function()? supportContacts,
+  Future<ReorderLimits> Function()? reorderLimits,
+  Future<CheckoutPolicy> Function()? checkoutPolicy,
+  Future<bool> Function()? riderSelfSignup,
 }) => BackendWiringPlan(
-  gateway: _AuthGateway(),
-  restoredSession: null,
-  services: _services(),
-  restoreCart: () async {},
+  gateway: gateway ?? _AuthGateway(),
+  restoredSession: restoredSession,
+  services: services ?? _services(),
+  restoreCart: restoreCart ?? () async {},
   readServiceArea: serviceArea ?? () async => null,
-  readSupportContacts: () async => const SupportContacts.none(),
-  readReorderLimits: () async => ReorderLimits.oneVendor,
-  readCheckoutPolicy: () async => CheckoutPolicy.unknown,
-  readRiderSelfSignup: () async => false,
-  connectRider: () {},
-  riderDialer: () async => null,
+  readSupportContacts: supportContacts ??
+      () async => const SupportContacts.none(),
+  readReorderLimits: reorderLimits ?? () async => ReorderLimits.oneVendor,
+  readCheckoutPolicy: checkoutPolicy ?? () async => CheckoutPolicy.unknown,
+  readRiderSelfSignup: riderSelfSignup ?? () async => false,
 );
 
 void main() {
+  test(
+    'successful wiring returns the prepared services and read values',
+    () async {
+      final gateway = _AuthGateway();
+      const restoredSession = RestoredSession(isGuest: true);
+      final services = _services();
+      const area = ServiceArea(
+        city: {'en': 'Cairo'},
+        governorate: {'en': 'Cairo'},
+      );
+      const contacts = SupportContacts('201025846123');
+      const reorderLimits = ReorderLimits(multiVendor: true, maxVendors: 3);
+      const checkoutPolicy = CheckoutPolicy(cancelWindowMinutes: 60);
+
+      final result = await wireBackend(
+        prepare: () => _plan(
+          gateway: gateway,
+          restoredSession: restoredSession,
+          services: services,
+          serviceArea: () async => area,
+          supportContacts: () async => contacts,
+          reorderLimits: () async => reorderLimits,
+          checkoutPolicy: () async => checkoutPolicy,
+          riderSelfSignup: () async => true,
+        ),
+        reportError: (error, stack, {required fatal}) async {},
+      );
+
+      expect(result.gateway, same(gateway));
+      expect(result.restoredSession, same(restoredSession));
+      expect(result.services, same(services));
+      expect(result.serviceArea, same(area));
+      expect(result.supportContacts, same(contacts));
+      expect(result.reorderLimits, same(reorderLimits));
+      expect(result.checkoutPolicy, same(checkoutPolicy));
+      expect(result.riderSelfSignup, isTrue);
+    },
+  );
+
+  test('runs the six backend reads in the reviewed order', () async {
+    final order = <String>[];
+    final result = await wireBackend(
+      prepare: () => _plan(
+        restoreCart: () async => order.add('restoreCart'),
+        serviceArea: () async {
+          order.add('serviceArea');
+          return null;
+        },
+        supportContacts: () async {
+          order.add('supportContacts');
+          return const SupportContacts.none();
+        },
+        reorderLimits: () async {
+          order.add('reorderLimits');
+          return ReorderLimits.oneVendor;
+        },
+        checkoutPolicy: () async {
+          order.add('checkoutPolicy');
+          return CheckoutPolicy.unknown;
+        },
+        riderSelfSignup: () async {
+          order.add('riderSelfSignup');
+          return false;
+        },
+      ),
+      reportError: (error, stack, {required fatal}) async {},
+    );
+
+    expect(result.services, isNotNull);
+    expect(order, [
+      'restoreCart',
+      'serviceArea',
+      'supportContacts',
+      'reorderLimits',
+      'checkoutPolicy',
+      'riderSelfSignup',
+    ]);
+  });
+
+  test('rider constructor failure leaves customer repositories live', () async {
+    final result = await wireBackend(
+      prepare: _plan,
+      reportError: (error, stack, {required fatal}) async {},
+    );
+    final publishedServices = result.services!;
+    var connectRan = false;
+    var servicesSeenByRider = false;
+    var dialerRead = false;
+
+    final dialer = await connectRiderAfterServices(
+      services: publishedServices,
+      connectRider: () {
+        connectRan = true;
+        servicesSeenByRider = identical(publishedServices, result.services);
+        throw StateError('rider initialization failed');
+      },
+      riderDialer: () async {
+        dialerRead = true;
+        return null;
+      },
+    );
+
+    expect(dialer, isNull);
+    expect(connectRan, isTrue);
+    expect(servicesSeenByRider, isTrue);
+    expect(dialerRead, isFalse);
+    expect(publishedServices, same(result.services));
+    expect(publishedServices.orders, same(result.services!.orders));
+    expect(publishedServices.catalog, same(result.services!.catalog));
+    expect(publishedServices.cart, same(result.services!.cart));
+  });
+
+  test('dialer failure leaves customer repositories live', () async {
+    final result = await wireBackend(
+      prepare: _plan,
+      reportError: (error, stack, {required fatal}) async {},
+    );
+    final publishedServices = result.services!;
+    var servicesSeenByRider = false;
+    var dialerRead = false;
+
+    final dialer = await connectRiderAfterServices(
+      services: publishedServices,
+      connectRider: () {
+        servicesSeenByRider = identical(publishedServices, result.services);
+      },
+      riderDialer: () async {
+        dialerRead = true;
+        throw StateError('dialer check failed');
+      },
+    );
+
+    expect(dialer, isNull);
+    expect(servicesSeenByRider, isTrue);
+    expect(dialerRead, isTrue);
+    expect(publishedServices, same(result.services));
+    expect(publishedServices.orders, same(result.services!.orders));
+    expect(publishedServices.catalog, same(result.services!.catalog));
+    expect(publishedServices.cart, same(result.services!.cart));
+  });
+
   test('wiring failure reports nonfatal and returns unavailable', () async {
     final reports = <({Object error, bool fatal})>[];
     final result = await wireBackend(

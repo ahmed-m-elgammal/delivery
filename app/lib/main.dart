@@ -130,7 +130,6 @@ void main() async {
       _reorderLimits = wiring.reorderLimits;
       _checkoutPolicy = wiring.checkoutPolicy;
       riderSelfSignup = wiring.riderSelfSignup;
-      riderOpenLink = wiring.riderDialer;
       final services = wiring.services;
       if (services != null) {
         _ordersRepository = services.orders;
@@ -144,6 +143,12 @@ void main() async {
         _push = riderPush = services.push;
         _settingsRepository = services.settings;
         _addressRepository = services.addresses;
+        riderOpenLink = null;
+        riderOpenLink = await connectRiderAfterServices(
+          services: services,
+          connectRider: connectRider,
+          riderDialer: riderDialer,
+        );
       }
     }
   }
