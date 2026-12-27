@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:auth/auth.dart';
 import 'package:cart/cart.dart';
 import 'package:catalog/catalog_testing.dart';
+import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:help/help.dart';
@@ -20,6 +23,53 @@ class _AuthGateway implements AuthGateway {
 
   @override
   Future<void> signInWithGoogle() async {}
+}
+
+class _PendingReads {
+  final started = <String>[];
+  int outstanding = 0;
+  final cart = Completer<void>();
+  final area = Completer<ServiceArea?>();
+  final support = Completer<SupportContacts>();
+  final reorder = Completer<ReorderLimits>();
+  final checkout = Completer<CheckoutPolicy>();
+  final riderSignup = Completer<bool>();
+
+  Future<T> _pending<T>(String name, Completer<T> completer) {
+    started.add(name);
+    outstanding++;
+    return completer.future.whenComplete(() {
+      outstanding--;
+    });
+  }
+
+  Future<void> restoreCart() => _pending('restoreCart', cart);
+
+  Future<ServiceArea?> readServiceArea() => _pending('serviceArea', area);
+
+  Future<SupportContacts> readSupportContacts() =>
+      _pending('supportContacts', support);
+
+  Future<ReorderLimits> readReorderLimits() =>
+      _pending('reorderLimits', reorder);
+
+  Future<CheckoutPolicy> readCheckoutPolicy() =>
+      _pending('checkoutPolicy', checkout);
+
+  Future<bool> readRiderSelfSignup() =>
+      _pending('riderSelfSignup', riderSignup);
+
+  void completeAll() {
+    cart.complete();
+    area.complete(const ServiceArea(
+      city: {'en': 'Cairo'},
+      governorate: {'en': 'Cairo'},
+    ));
+    support.complete(const SupportContacts('201025846123'));
+    reorder.complete(const ReorderLimits(multiVendor: true, maxVendors: 3));
+    checkout.complete(const CheckoutPolicy(cancelWindowMinutes: 60));
+    riderSignup.complete(true);
+  }
 }
 
 BackendServices _services() => BackendServices(
@@ -139,6 +189,108 @@ void main() {
     ]);
   });
 
+  test('starts all six reads before any one completes', () async {
+    final reads = _PendingReads();
+    final resultFuture = wireBackend(
+      prepare: () => _plan(
+        restoreCart: reads.restoreCart,
+        serviceArea: reads.readServiceArea,
+        supportContacts: reads.readSupportContacts,
+        reorderLimits: reads.readReorderLimits,
+        checkoutPolicy: reads.readCheckoutPolicy,
+        riderSelfSignup: reads.readRiderSelfSignup,
+      ),
+      reportError: (error, stack, {required fatal}) async {},
+    );
+
+    await Future<void>.delayed(Duration.zero);
+    final startedBeforeCompletion = List<String>.from(reads.started);
+    final outstandingBeforeCompletion = reads.outstanding;
+    reads.completeAll();
+    final result = await resultFuture;
+
+    expect(startedBeforeCompletion, [
+      'restoreCart',
+      'serviceArea',
+      'supportContacts',
+      'reorderLimits',
+      'checkoutPolicy',
+      'riderSelfSignup',
+    ]);
+    expect(outstandingBeforeCompletion, 6);
+    expect(result.services, isNotNull);
+    expect(result.riderSelfSignup, isTrue);
+  });
+
+  testWidgets(
+    'the settings cap preserves ready values and discards late values',
+    (tester) async {
+      final reads = _PendingReads();
+      final services = _services();
+      var wiringCompleted = false;
+      final resultFuture = wireBackend(
+        prepare: () => _plan(
+          services: services,
+          restoreCart: reads.restoreCart,
+          serviceArea: reads.readServiceArea,
+          supportContacts: reads.readSupportContacts,
+          reorderLimits: reads.readReorderLimits,
+          checkoutPolicy: reads.readCheckoutPolicy,
+          riderSelfSignup: reads.readRiderSelfSignup,
+        ),
+        reportError: (error, stack, {required fatal}) async {},
+        // Simulate two seconds already spent in this group; the cap should
+        // therefore fire after the remaining six seconds of fake time.
+        elapsedClock: () => const Duration(seconds: 2),
+      ).then((result) {
+        wiringCompleted = true;
+        return result;
+      });
+
+      await tester.pump();
+      expect(reads.outstanding, 6);
+      const area = ServiceArea(
+        city: {'en': 'Cairo'},
+        governorate: {'en': 'Cairo'},
+      );
+      const contacts = SupportContacts('201025846123');
+      reads.area.complete(area);
+      reads.support.complete(contacts);
+      await tester.pump();
+
+      await tester.pump(
+        AppDuration.backendRequest - const Duration(seconds: 2),
+      );
+      expect(wiringCompleted, isFalse);
+
+      // The cart is still being restored, so wiring waits even though the
+      // five settings have reached their cap.
+      reads.cart.complete();
+      reads.reorder.complete(
+        const ReorderLimits(multiVendor: true, maxVendors: 3),
+      );
+      reads.checkout.complete(const CheckoutPolicy(cancelWindowMinutes: 60));
+      reads.riderSignup.complete(true);
+      final result = await resultFuture;
+
+      expect(wiringCompleted, isTrue);
+      expect(result.services, same(services));
+      expect(result.serviceArea, same(area));
+      expect(result.supportContacts, same(contacts));
+      expect(result.reorderLimits.vendorLimit, 1);
+      expect(result.checkoutPolicy.cancelWindowMinutes, isNull);
+      expect(result.riderSelfSignup, isFalse);
+
+      await tester.pump();
+      expect(result.services, same(services));
+      expect(result.serviceArea, same(area));
+      expect(result.supportContacts, same(contacts));
+      expect(result.reorderLimits.vendorLimit, 1);
+      expect(result.checkoutPolicy.cancelWindowMinutes, isNull);
+      expect(result.riderSelfSignup, isFalse);
+    },
+  );
+
   test('rider constructor failure leaves customer repositories live', () async {
     final result = await wireBackend(
       prepare: _plan,
@@ -148,6 +300,7 @@ void main() {
     var connectRan = false;
     var servicesSeenByRider = false;
     var dialerRead = false;
+    final reports = <({Object error, bool fatal})>[];
 
     final dialer = await connectRiderAfterServices(
       services: publishedServices,
@@ -160,6 +313,9 @@ void main() {
         dialerRead = true;
         return null;
       },
+      reportError: (error, stack, {required fatal}) async {
+        reports.add((error: error, fatal: fatal));
+      },
     );
 
     expect(dialer, isNull);
@@ -170,6 +326,9 @@ void main() {
     expect(publishedServices.orders, same(result.services!.orders));
     expect(publishedServices.catalog, same(result.services!.catalog));
     expect(publishedServices.cart, same(result.services!.cart));
+    expect(reports, hasLength(1));
+    expect(reports.single.error, isA<StateError>());
+    expect(reports.single.fatal, isFalse);
   });
 
   test('dialer failure leaves customer repositories live', () async {
@@ -180,6 +339,7 @@ void main() {
     final publishedServices = result.services!;
     var servicesSeenByRider = false;
     var dialerRead = false;
+    final reports = <({Object error, bool fatal})>[];
 
     final dialer = await connectRiderAfterServices(
       services: publishedServices,
@@ -190,6 +350,9 @@ void main() {
         dialerRead = true;
         throw StateError('dialer check failed');
       },
+      reportError: (error, stack, {required fatal}) async {
+        reports.add((error: error, fatal: fatal));
+      },
     );
 
     expect(dialer, isNull);
@@ -199,6 +362,9 @@ void main() {
     expect(publishedServices.orders, same(result.services!.orders));
     expect(publishedServices.catalog, same(result.services!.catalog));
     expect(publishedServices.cart, same(result.services!.cart));
+    expect(reports, hasLength(1));
+    expect(reports.single.error, isA<StateError>());
+    expect(reports.single.fatal, isFalse);
   });
 
   test('wiring failure reports nonfatal and returns unavailable', () async {

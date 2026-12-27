@@ -143,11 +143,21 @@ void main() async {
         _push = riderPush = services.push;
         _settingsRepository = services.settings;
         _addressRepository = services.addresses;
-        riderOpenLink = null;
+        // Keep rider setup after customer services are published: a rider
+        // failure must not cost the customer catalog, orders, or cart. Catch
+        // and report behavior is covered by "rider constructor failure leaves
+        // customer repositories live" and "dialer failure leaves customer
+        // repositories live" in app/test/backend_wiring_test.dart.
         riderOpenLink = await connectRiderAfterServices(
           services: services,
           connectRider: connectRider,
           riderDialer: riderDialer,
+          reportError: (error, stack, {required fatal}) =>
+              FirebaseCrashlytics.instance.recordError(
+                error,
+                stack,
+                fatal: fatal,
+              ),
         );
       }
     }

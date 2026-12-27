@@ -1,6 +1,7 @@
 import 'package:auth/auth.dart';
 import 'package:cart/cart.dart';
 import 'package:catalog/catalog.dart';
+import 'package:core/core.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, debugPrint;
 import 'package:help/help.dart';
@@ -116,6 +117,10 @@ typedef StartupFailureReporter = Future<void> Function(
   {required bool fatal}
 );
 
+/// Elapsed time since the settings group started. Production uses a stopwatch;
+/// tests can supply a fake clock.
+typedef StartupElapsedClock = Duration Function();
+
 /// Constructs every client-bound service and the callbacks the read
 /// orchestration uses. Called inside [wireBackend]'s failure guard.
 BackendWiringPlan prepareBackendWiring(
@@ -205,24 +210,88 @@ BackendWiringPlan prepareBackendWiring(
 Future<BackendWiringResult> wireBackend({
   required BackendWiringPlan Function() prepare,
   required StartupFailureReporter reportError,
+  StartupElapsedClock? elapsedClock,
 }) async {
   try {
     final plan = prepare();
-    await plan.restoreCart();
-    final serviceArea = await plan.readServiceArea();
-    final supportContacts = await plan.readSupportContacts();
-    final reorderLimits = await plan.readReorderLimits();
-    final checkoutPolicy = await plan.readCheckoutPolicy();
-    final riderSelfSignup = await plan.readRiderSelfSignup();
+    ServiceArea? serviceArea;
+    var supportContacts = const SupportContacts.none();
+    var reorderLimits = ReorderLimits.oneVendor;
+    var checkoutPolicy = CheckoutPolicy.unknown;
+    var riderSelfSignup = false;
+    var timedOut = false;
+
+    // Cart restoration changes repository state; wait for it without applying
+    // the settings-value deadline so the published cart cannot change later.
+    final cartRestoration = plan.restoreCart();
+    // The settings deadline starts at this independent read group.
+    final readClock = Stopwatch()..start();
+    final elapsed = elapsedClock ?? (() => readClock.elapsed);
+
+    Future<void> serviceAreaRead() async {
+      serviceArea = await plan.readServiceArea();
+    }
+
+    Future<void> supportContactsRead() async {
+      supportContacts = await plan.readSupportContacts();
+    }
+
+    Future<void> reorderLimitsRead() async {
+      reorderLimits = await plan.readReorderLimits();
+    }
+
+    Future<void> checkoutPolicyRead() async {
+      checkoutPolicy = await plan.readCheckoutPolicy();
+    }
+
+    Future<void> riderSelfSignupRead() async {
+      riderSelfSignup = await plan.readRiderSelfSignup();
+    }
+
+    // Snapshot in the timeout handler so late settings cannot update the
+    // returned result while cart restoration finishes.
+    ServiceArea? serviceAreaAtCap;
+    var supportContactsAtCap = const SupportContacts.none();
+    var reorderLimitsAtCap = ReorderLimits.oneVendor;
+    var checkoutPolicyAtCap = CheckoutPolicy.unknown;
+    var riderSelfSignupAtCap = false;
+
+    final reads = Future.wait<void>(
+      [
+        serviceAreaRead(),
+        supportContactsRead(),
+        reorderLimitsRead(),
+        checkoutPolicyRead(),
+        riderSelfSignupRead(),
+      ],
+      eagerError: false,
+    ).then<void>((_) {});
+    final remaining = AppDuration.backendRequest - elapsed();
+    final settingsWithTimeout = reads.timeout(
+      remaining.isNegative ? Duration.zero : remaining,
+      onTimeout: () {
+        timedOut = true;
+        serviceAreaAtCap = serviceArea;
+        supportContactsAtCap = supportContacts;
+        reorderLimitsAtCap = reorderLimits;
+        checkoutPolicyAtCap = checkoutPolicy;
+        riderSelfSignupAtCap = riderSelfSignup;
+      },
+    );
+    // Await both: the cart is state, the capped settings are plain values.
+    await Future.wait<void>(
+      [cartRestoration, settingsWithTimeout],
+      eagerError: false,
+    );
     return BackendWiringResult(
       gateway: plan.gateway,
       restoredSession: plan.restoredSession,
       services: plan.services,
-      serviceArea: serviceArea,
-      supportContacts: supportContacts,
-      reorderLimits: reorderLimits,
-      checkoutPolicy: checkoutPolicy,
-      riderSelfSignup: riderSelfSignup,
+      serviceArea: timedOut ? serviceAreaAtCap : serviceArea,
+      supportContacts: timedOut ? supportContactsAtCap : supportContacts,
+      reorderLimits: timedOut ? reorderLimitsAtCap : reorderLimits,
+      checkoutPolicy: timedOut ? checkoutPolicyAtCap : checkoutPolicy,
+      riderSelfSignup: timedOut ? riderSelfSignupAtCap : riderSelfSignup,
     );
   } on Object catch (error, stack) {
     try {
@@ -242,13 +311,19 @@ Future<void Function(Uri)?> connectRiderAfterServices({
   required BackendServices? services,
   required void Function() connectRider,
   required Future<void Function(Uri)?> Function() riderDialer,
+  required StartupFailureReporter reportError,
 }) async {
   if (services == null) return null;
   try {
     connectRider();
     return await riderDialer();
   } on Object catch (error, stack) {
-    debugPrint('startup: unable to wire rider services: $error\n$stack');
+    try {
+      await reportError(error, stack, fatal: false);
+    } on Object catch (reportError, reportStack) {
+      debugPrint('startup: unable to report rider wiring failure: '
+          '$reportError\n$reportStack');
+    }
     return null;
   }
 }

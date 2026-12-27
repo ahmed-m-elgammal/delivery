@@ -14,9 +14,9 @@ Future<void> _openTracking(WidgetTester tester) async {
     MarketakApp(locale: const Locale('en'), theme: brandTestTheme()),
   );
   await tester.pump();
-  // splash hold is 2.2s and its Lottie never settles
-  await tester.pump(const Duration(seconds: 3));
-  await tester.pump(const Duration(milliseconds: 500));
+  // Advance the flash guard and then the splash fade.
+  await tester.pump(AppDuration.splash);
+  await tester.pump(AppMotion.splashFade);
   await tester.tap(find.text('Explore as guest'));
   await tester.pump(const Duration(seconds: 1));
   await tester.pump(const Duration(milliseconds: 500));

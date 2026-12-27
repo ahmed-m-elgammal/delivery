@@ -12,10 +12,9 @@ void main() {
     await tester.pump();
     expect(find.byType(SplashScreen), findsOneWidget);
 
-    // splash hold is 2.2s; the Lottie animation never settles, so
-    // advance fake time instead of pumpAndSettle
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pump(const Duration(milliseconds: 500));
+    // The splash holds for one fade, so advance the timer then the route.
+    await tester.pump(AppDuration.splash);
+    await tester.pump(AppMotion.splashFade);
 
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
@@ -39,8 +38,8 @@ void main() {
   ) async {
     await tester.pumpWidget(const MarketakApp(locale: Locale('ar')));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(AppDuration.splash);
+    await tester.pump(AppMotion.splashFade);
 
     expect(find.text('تصفح كزائر'), findsOneWidget);
     final context = tester.element(find.text('تصفح كزائر'));
