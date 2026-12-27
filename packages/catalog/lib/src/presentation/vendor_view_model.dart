@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:core/core.dart';
 
@@ -99,12 +97,12 @@ class VendorViewModel extends ChangeNotifier {
     if (!showLoadDetails || error == null) return null;
     final read = error is VendorPageReadFailure ? error.read : 'page';
     final cause = error is VendorPageReadFailure ? error.cause : error;
-    final kind = cause is TimeoutException
-        ? 'timed out'
-        : isOfflineFailure(cause)
-            ? 'no connection'
-            : cause.runtimeType.toString();
-    return '$read: $kind';
+    // the read, the exception's own type, and what it said - a Postgrest
+    // exception carries its code and message in that text, so a screenshot
+    // names the failing call and why it failed without anyone guessing
+    final said = cause.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+    final short = said.length > 150 ? '${said.substring(0, 150)}...' : said;
+    return '$read read - ${cause.runtimeType}: $short';
   }
 
   /// True when the last failure was a connection failure, so the screen
