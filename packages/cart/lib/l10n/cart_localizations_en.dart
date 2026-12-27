@@ -52,17 +52,6 @@ class CartLocalizationsEn extends CartLocalizations {
   String get payTheRider => 'Pay the rider when it arrives';
 
   @override
-  String freeCancelNote(int minutes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      minutes,
-      locale: localeName,
-      other: 'Free cancel for $minutes minutes, or until the vendor accepts.',
-      one: 'Free cancel for 1 minute, or until the vendor accepts.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String placeOrder(String total) {
     return 'Place order · $total';
   }
@@ -126,6 +115,105 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get orderErrorTooManyVendors =>
       'Your cart has more vendors than one order can take. Order from one vendor at a time.';
+
+  @override
+  String get orderErrorSlotFull => 'That time is taken. Choose another one.';
+
+  @override
+  String get orderErrorDayFull => 'Fully booked for that day. Try another day.';
+
+  @override
+  String get scheduleTitle => 'When?';
+
+  @override
+  String get scheduleNow => 'As soon as possible';
+
+  @override
+  String get scheduleChecking => 'Checking the times this shop can take...';
+
+  @override
+  String get scheduleUnavailable =>
+      'This shop is not taking scheduled orders right now. You can order for now, or try again in a little while.';
+
+  @override
+  String get scheduleTimeGone =>
+      'That time is no longer available, so we picked the nearest one. You can change it below.';
+
+  @override
+  String get scheduleTapGone =>
+      'That time has gone. These are the times this shop can take now.';
+
+  @override
+  String get scheduleRestoredGone =>
+      'The time you picked for this order has gone, so it is for as soon as possible now. You can pick a time again.';
+
+  @override
+  String get scheduleEarlier => 'Earlier';
+
+  @override
+  String get scheduleLater => 'Later';
+
+  @override
+  String scheduleBy(String time) {
+    return 'by $time';
+  }
+
+  @override
+  String scheduleInMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'in $minutes minutes',
+      one: 'in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scheduleInHalfHour => 'in half an hour';
+
+  @override
+  String scheduleInHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'in $hours hours',
+      one: 'in 1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scheduleInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deliverToScheduledAt(String time) {
+    return 'Scheduled for $time today';
+  }
+
+  @override
+  String get orderErrorOneHomeKitchen =>
+      'A home kitchen\'s order is her food alone. Take the other shop out of the cart, or order from it on its own.';
+
+  @override
+  String get orderErrorPickupHomeKitchen =>
+      'Home food is delivered, not collected. Switch to delivery, or order from a shop that offers pickup.';
+
+  @override
+  String get orderErrorSlotTooSoon =>
+      'That time is too soon now. Pick a later one - the shop needs a little notice.';
+
+  @override
+  String get orderErrorSlotTooFar =>
+      'That time is past tonight. A scheduled order is for today only, so pick an earlier one.';
 
   @override
   String get orderErrorMixedDeliveryModes =>
@@ -468,6 +556,9 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get paymentMethodTitle => 'Payment method';
+
+  @override
+  String get freeCancelUntilAccepted => 'Cancel free until the shop accepts';
 
   @override
   String get placeOrderPlain => 'Place order';

@@ -290,7 +290,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             hint: _viewModel.notificationsBlocked
                 ? l10n.notificationsBlockedHint
                 : l10n.notificationsHint,
-            trailing: Switch(
+            trailing: AppSwitch(
               value: data.notificationsEnabled,
               onChanged: busy
                   ? null

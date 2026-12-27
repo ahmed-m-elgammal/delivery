@@ -20,6 +20,14 @@
   "@closedNowTitle": {
     "description": "Vendor section title for the shops a customer cannot order from right now"
   },
+  "openWhenLastCheckedTitle": "Open when last checked",
+  "@openWhenLastCheckedTitle": {
+    "description": "Offline vendor section title; the cached open status was last confirmed at the shown time"
+  },
+  "closedWhenLastCheckedTitle": "Closed when last checked",
+  "@closedWhenLastCheckedTitle": {
+    "description": "Offline vendor section title; the cached closed status was last confirmed at the shown time"
+  },
   "statusOpen": "Open",
   "@statusOpen": {
     "description": "Vendor status pill"
@@ -139,6 +147,35 @@
       "distance": {}
     }
   },
+  "vendorCardCall": "Call",
+  "@vendorCardCall": {
+    "description": "Home: the call action a card offers when the shops came from the phone and the read failed"
+  },
+  "homeStaleBanner": "No signal. These shops are from {age} ago - prices may have moved.",
+  "@homeStaleBanner": {
+    "description": "Home: the banner over shops kept from an older read",
+    "placeholders": {
+      "age": {}
+    }
+  },
+  "homeStaleAgeMinutes": "{count, plural, =1{a minute} other{{count} minutes}}",
+  "@homeStaleAgeMinutes": {
+    "description": "How old the kept shops are, in minutes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStaleAgeHours": "{count, plural, =1{an hour} other{{count} hours}}",
+  "@homeStaleAgeHours": {
+    "description": "How old the kept shops are, in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vendorCardOwnRiders": "Own riders",
   "@vendorCardOwnRiders": {
     "description": "Vendor card: shown only for a vendor that delivers itself"
@@ -231,6 +268,10 @@
   "emptySectionTitle": "Nothing in this section yet",
   "@emptySectionTitle": {
     "description": "Vendor menu empty section title"
+  },
+  "emptyMenuTitle": "This shop has nothing to order yet",
+  "@emptyMenuTitle": {
+    "description": "The whole menu is empty, with no section chosen: nothing on this page is a section with nothing in it, the shop simply has no dishes yet."
   },
   "emptySectionAction": "Browse the whole menu",
   "@emptySectionAction": {
@@ -696,5 +737,23 @@
   "backAction": "Back",
   "@backAction": {
     "description": "Vendor page: names the cover back arrow for a screen reader and on a long press."
+  },
+  "vendorCardClosesAt": "Closes {time}",
+  "@vendorCardClosesAt": {
+    "description": "Vendor card: when an open shop shuts, on a card that is not yet closing soon.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorCardClosingSoon": "{minutes} min left",
+  "@vendorCardClosingSoon": {
+    "description": "Vendor card: an open shop whose shutters are close, from the closing_soon_minutes setting.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
   }
 }

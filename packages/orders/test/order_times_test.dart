@@ -72,17 +72,10 @@ void main() {
     expect(row.date, at);
   });
 
-  test('the cancel window counts from the placed clock', () {
+  test('the cancel does not depend on the placed clock', () {
+    // 0363: the window is gone, so nothing here is counted from placed_at. The
+    // part below is unaccepted, which is the whole rule.
     final detail = _tracking();
-    final placedLocal = _placedMoment.toLocal();
-    expect(detail.cancelDeadline, placedLocal.add(const Duration(minutes: 5)));
-    expect(
-      detail.cancelAvailable(placedLocal.add(const Duration(minutes: 1))),
-      isTrue,
-    );
-    expect(
-      detail.cancelAvailable(placedLocal.add(const Duration(minutes: 6))),
-      isFalse,
-    );
+    expect(detail.cancelAvailable, isTrue);
   });
 }

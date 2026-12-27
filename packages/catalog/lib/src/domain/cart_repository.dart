@@ -226,4 +226,16 @@ abstract interface class CartRepository {
   /// drops out. A vendor that cannot be read keeps what it had, so a flaky
   /// connection never empties a cart.
   Future<CartRefresh> refresh(CatalogRepository catalog);
+
+  /// The delivery time this cart is for (0352) as the device last saved it, or
+  /// null for an order for now.
+  ///
+  /// It is kept beside the lines because it is the same checkout: a cart that
+  /// survives a restart with its time dropped turns a scheduled order into an
+  /// immediate one, and the customer finds out when the food is cooked for a
+  /// time they are not there for.
+  DateTime? get savedSlot;
+
+  /// Saves [slot] with the lines; null forgets it.
+  Future<void> saveSlot(DateTime? slot);
 }

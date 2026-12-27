@@ -5,6 +5,8 @@
   "searchHint": "ابحث عن أسوق أو منتجات",
   "openNowTitle": "مفتوح دلوقتي قريب منك",
   "closedNowTitle": "مغلق دلوقتي",
+  "openWhenLastCheckedTitle": "كانت مفتوحة آخر مرة",
+  "closedWhenLastCheckedTitle": "كانت مقفولة آخر مرة",
   "statusOpen": "مفتوح",
   "statusBusy": "مشغول",
   "statusClosed": "مغلق",
@@ -66,6 +68,10 @@
       "distance": {}
     }
   },
+  "vendorCardCall": "اتصل",
+  "homeStaleBanner": "مفيش نت. المتاجر دي من {age} - الأسعار ممكن تكون اتغيرت.",
+  "homeStaleAgeMinutes": "{count, plural, =1{دقيقة} =2{دقيقتين} few{{count} دقايق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "homeStaleAgeHours": "{count, plural, =1{ساعة} =2{ساعتين} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
   "vendorCardOwnRiders": "توصيل المتجر",
   "kindRestaurants": "مطاعم",
   "kindRestaurantsSubtitle": "كل مطاعم مدينتك",
@@ -98,6 +104,7 @@
   "cartBarLabel": "{count, plural, =1{منتج واحد} =2{منتجين} few{{countText} منتجات} many{{countText} منتج} other{{countText} منتج}} · {total} {currency}",
   "viewCart": "شوف السلة",
   "emptySectionTitle": "القسم ده فاضي لسه",
+  "emptyMenuTitle": "المحل ده لسه مفيش فيه حاجة تتطلب",
   "emptySectionAction": "شوف المنيو كله",
   "filterAll": "الكل",
   "guestProfileTitle": "سجّل الدخول عشان تشوف حسابك",
@@ -371,5 +378,23 @@
   "itemAddNamed": "أضف {item} إلى السلة",
   "itemAddAnotherNamed": "أضف {item} آخر",
   "itemRemoveOneNamed": "احذف واحداً من {item}",
-  "backAction": "رجوع"
+  "backAction": "رجوع",
+  "vendorCardClosesAt": "يقفل {time}",
+  "@vendorCardClosesAt": {
+    "description": "Arabic: when an open shop shuts.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorCardClosingSoon": "فاضل {minutes} دقيقة",
+  "@vendorCardClosingSoon": {
+    "description": "Arabic: an open shop whose shutters are close.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  }
 }

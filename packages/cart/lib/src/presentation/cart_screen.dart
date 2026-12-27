@@ -13,18 +13,14 @@ import 'address_picker.dart';
 import 'address_route.dart';
 import 'cart_view_model.dart';
 import 'profile_gate_screen.dart';
-import 'widgets/cancel_window_note.dart';
 import 'widgets/cart_delivery_section.dart';
+import 'widgets/cart_order_section.dart';
+import 'widgets/cart_payment_section.dart';
 import 'widgets/cart_placed_state.dart';
-import 'widgets/checkout_bar.dart';
+import 'widgets/cart_schedule_section.dart';
 import 'widgets/checkout_help_row.dart';
+import 'widgets/checkout_bar.dart';
 import 'widgets/fulfilment_choice.dart';
-import 'widgets/order_summary_card.dart';
-import 'widgets/order_summary_sheet.dart';
-import 'widgets/payment_method_section.dart';
-import 'widgets/promo_code_card.dart';
-import 'widgets/special_request_row.dart';
-import 'widgets/special_request_sheet.dart';
 
 /// sticky Place order button carrying the server's total. A layout only: every
 /// number, decision and refusal comes from [CartViewModel] (AGENTS.md rule 1).
@@ -35,6 +31,7 @@ class CartScreen extends StatefulWidget {
     required this.ordersRepository,
     this.catalog,
     this.quoteSource,
+    this.scheduleSource,
     this.orderPlacement,
     this.addressBook,
     this.locationService,
@@ -66,6 +63,9 @@ class CartScreen extends StatefulWidget {
   /// Who prices the order (0079, 0167); null on a build without one, which then
   /// cannot price an order and cannot place one either.
   final CartQuoteSource? quoteSource;
+
+  /// Who answers the times a scheduled order can be for (0354).
+  final ScheduleSlotSource? scheduleSource;
 
   /// How an address is saved, when the customer has none.
   final OrderPlacement? orderPlacement;
@@ -103,7 +103,10 @@ class CartScreen extends StatefulWidget {
   /// The app's one link launcher, for the shop's Call and WhatsApp.
   final void Function(Uri link)? onOpenLink;
 
-  /// The backend's checkout policy (the free-cancel window).
+  /// The backend's checkout policy, read at start. Nothing in the cart reads it
+  /// now: the free-cancel promise is the shop's answer, not a number of minutes
+  /// (0363). It stays on the constructor because the app still hands it over,
+  /// and goes when the startup read that fills it goes.
   final CheckoutPolicy policy;
 
   @override
@@ -128,8 +131,8 @@ class _CartScreenState extends State<CartScreen> {
           ordersRepository: widget.ordersRepository,
           catalog: widget.catalog,
           quoteSource: widget.quoteSource,
+          scheduleSource: widget.scheduleSource,
           addressBook: widget.addressBook,
-          policy: widget.policy,
         );
     _noteController = TextEditingController(text: _viewModel.note)
       ..addListener(() => _viewModel.setNote(_noteController.text));
@@ -230,7 +233,6 @@ class _CartScreenState extends State<CartScreen> {
             );
           }
           final pickup = _viewModel.pickup;
-          final summary = _viewModel.summary;
           final help = vendorHelpActions(
             parts: _viewModel.parts,
             open: widget.onOpenLink,
@@ -250,74 +252,31 @@ class _CartScreenState extends State<CartScreen> {
                       : l10n.pickupBlockedNoBranch,
                   onChanged: _viewModel.setFulfilment,
                 ),
+                CartScheduleSection(
+                  schedule: _viewModel.schedule,
+                  onOpen: _viewModel.loadScheduleSlots,
+                ),
                 const SizedBox(height: AppSpacing.md),
                 CartDeliverySection(
                   viewModel: _viewModel,
                   addressLine: widget.addressLine,
                   etaLine: widget.etaLine,
+                  scheduledFor: _viewModel.scheduledFor,
                   onChange: _changeAddress,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                OrderSummaryCard(
-                  itemCount: summary.itemCount,
-                  itemsTotalPiasters: summary.itemsTotalPiasters,
-                  deliveryPiasters: summary.deliveryPiasters,
-                  discountPiasters: _viewModel.summary.discountPiasters,
-                  totalPiasters: summary.totalPiasters,
-                  showDelivery: !pickup,
-                  pricing: _viewModel.quoteReading,
-                  pricingFailed: _viewModel.quoteFailed,
-                  onShowLines: () => openOrderSummary(
-                    context,
-                    viewModel: _viewModel,
-                    onAddMore:
-                        widget.onAddMoreItems ??
-                        () => Navigator.of(context).maybePop(),
-                  ),
-                  onRetry: _viewModel.retryQuote,
+                CartOrderSection(
+                  viewModel: _viewModel,
+                  promoController: _promoController,
+                  noteController: _noteController,
+                  lang: lang,
+                  onAddMoreItems: widget.onAddMoreItems,
                 ),
-                const SizedBox(height: AppSpacing.md),
-                PromoCodeCard(
-                  controller: _promoController,
-                  applying: _viewModel.promoApplying,
-                  invalid: _viewModel.promoInvalid,
-                  appliedCode: _viewModel.appliedPromo?.code,
-                  appliedDescription: _viewModel.appliedPromo == null
-                      ? null
-                      : l10n.promoDiscountLine(
-                          AppNumberFormat.egpFromPiasters(
-                            _viewModel.appliedPromo!.discountTotalPiasters,
-                            lang,
-                          ),
-                        ),
-                  canApply: summary.deliveryPiasters != null,
-                  onApply: () => _viewModel.applyPromo(_promoController.text),
-                  onRemove: () {
-                    _viewModel.removePromo();
-                    _promoController.clear();
-                  },
-                  onTextChanged: _viewModel.promoTextChanged,
+                CartPaymentSection(
+                  pickup: pickup,
+                  onCall: help.call,
+                  onWhatsApp: help.whatsApp,
                 ),
-                const SizedBox(height: AppSpacing.md),
-                SpecialRequestRow(
-                  note: _viewModel.note,
-                  onOpen: () async {
-                    final note = await openSpecialRequest(
-                      context,
-                      note: _viewModel.note,
-                    );
-                    if (note != null) _noteController.text = note;
-                  },
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                PaymentMethodSection(pickup: pickup),
-                if (summary.cancelWindowMinutes != null) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  CancelWindowNote(windowMinutes: summary.cancelWindowMinutes!),
-                ],
-                const SizedBox(height: AppSpacing.md),
-                CheckoutHelpRow(onCall: help.call, onWhatsApp: help.whatsApp),
-                const SizedBox(height: AppSpacing.lg),
               ],
             ),
           );

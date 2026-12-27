@@ -25,6 +25,12 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get closedNowTitle => 'Closed now';
 
   @override
+  String get openWhenLastCheckedTitle => 'Open when last checked';
+
+  @override
+  String get closedWhenLastCheckedTitle => 'Closed when last checked';
+
+  @override
   String get statusOpen => 'Open';
 
   @override
@@ -112,6 +118,36 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   }
 
   @override
+  String get vendorCardCall => 'Call';
+
+  @override
+  String homeStaleBanner(Object age) {
+    return 'No signal. These shops are from $age ago - prices may have moved.';
+  }
+
+  @override
+  String homeStaleAgeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: 'a minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStaleAgeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: 'an hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get vendorCardOwnRiders => 'Own riders';
 
   @override
@@ -185,6 +221,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get emptySectionTitle => 'Nothing in this section yet';
+
+  @override
+  String get emptyMenuTitle => 'This shop has nothing to order yet';
 
   @override
   String get emptySectionAction => 'Browse the whole menu';
@@ -499,4 +538,14 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get backAction => 'Back';
+
+  @override
+  String vendorCardClosesAt(String time) {
+    return 'Closes $time';
+  }
+
+  @override
+  String vendorCardClosingSoon(String minutes) {
+    return '$minutes min left';
+  }
 }

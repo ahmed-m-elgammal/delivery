@@ -1,6 +1,11 @@
 import '../domain/order.dart';
 import '../domain/order_tracking.dart';
 
+// Every part built here is a known non-auto shop: `autoConfirm: false` is
+// stated on each one so a fixture never means "the read could not say". Null is
+// a failure state, and a fixture that silently took it would leave the cancel
+// open on frames that are about a shop which answered.
+
 /// Pre-backend seed of the default delivery flow (schema-v1 section
 /// 4 default steps, text keys are MY PICK names). Replaced by the
 /// `status_steps` rows once the backend lands.
@@ -77,6 +82,7 @@ OrderTrackingDetail wireframeTracking() {
     cancelWindowMin: 5,
     parts: [
       OrderPartTracking(
+        autoConfirm: false,
         vendorNameEn: 'Abu Tarek Restaurant',
         vendorNameAr: 'مطعم أبو طارق',
         itemCount: 2,
@@ -94,6 +100,7 @@ OrderTrackingDetail wireframeTracking() {
         }),
       ),
       OrderPartTracking(
+        autoConfirm: false,
         vendorNameEn: 'Zaghloul Market',
         vendorNameAr: 'زغلول ماركت',
         itemCount: 2,
@@ -131,6 +138,7 @@ OrderTrackingDetail singleVendorTracking() {
     cancelWindowMin: 5,
     parts: [
       OrderPartTracking(
+        autoConfirm: false,
         vendorNameEn: 'Abu Tarek Restaurant',
         vendorNameAr: 'مطعم أبو طارق',
         itemCount: 3,
@@ -177,6 +185,7 @@ OrderTrackingDetail deliveredTracking() {
     parts: [
       for (final part in wireframe.parts)
         OrderPartTracking(
+          autoConfirm: false,
           vendorNameEn: part.vendorNameEn,
           vendorNameAr: part.vendorNameAr,
           itemCount: part.itemCount,
@@ -208,6 +217,7 @@ OrderTrackingDetail placedTracking(
   parts: [
     for (final part in order.parts)
       OrderPartTracking(
+        autoConfirm: false,
         vendorNameEn: part.vendorNameEn,
         vendorNameAr: part.vendorNameAr,
         itemCount: part.itemCount,
@@ -239,6 +249,7 @@ OrderTrackingDetail cancelledTracking(
   parts: [
     for (final part in detail.parts)
       OrderPartTracking(
+        autoConfirm: false,
         vendorNameEn: part.vendorNameEn,
         vendorNameAr: part.vendorNameAr,
         itemCount: part.itemCount,

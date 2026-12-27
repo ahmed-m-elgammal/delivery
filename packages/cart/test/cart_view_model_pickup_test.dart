@@ -39,6 +39,29 @@ const _branchlessVendor = Vendor(
   fleet: DeliveryFleet.vendor,
 );
 
+/// A home kitchen with a branch of her own: there is somewhere to collect
+/// from, but it is her home (0343), so the cart offers no pickup at all.
+const _homeKitchen = Vendor(
+  id: 'mom',
+  nameEn: 'Umm Ahmed',
+  nameAr: 'أم أحمد',
+  typeEn: 'Home Food',
+  typeAr: 'الأكل البيتي',
+  typeCode: 'home_kitchen',
+  etaMinMinutes: 35,
+  etaMaxMinutes: 35,
+  deliveryFeePiasters: 1000,
+  status: VendorStatus.open,
+  hoursLineEn: 'Open now',
+  hoursLineAr: 'مفتوح دلوقتي',
+  categoriesEn: [],
+  categoriesAr: [],
+  fleet: DeliveryFleet.marketak,
+  branchName: 'home',
+  branchAddress: 'Her street 4, Flat 12',
+  branchPhones: ['01034300001'],
+);
+
 void main() {
   /// A view model whose cart has a price; the tests wait for that price the way
   /// the screen does.
@@ -125,6 +148,55 @@ void main() {
       );
 
       expect(vm.pickupAvailable, isFalse);
+      expect(vm.pickup, isFalse);
+    });
+
+    test('the slot the customer chose is what the order carries', () async {
+      final orders = InMemoryOrdersRepository();
+      final vm = await build(InMemoryCartRepository.fixture(), orders);
+      addTearDown(vm.dispose);
+
+      final slot = DateTime.now().add(const Duration(hours: 2));
+      vm.setScheduledFor(slot);
+      await pumpEventQueue();
+      expect(vm.scheduledFor, slot);
+
+      await vm.placeOrder();
+      expect(orders.lastPlacedOrder?.scheduledFor, slot);
+    });
+
+    test('a slot in the past is not a slot', () async {
+      final orders = InMemoryOrdersRepository();
+      final vm = await build(InMemoryCartRepository.fixture(), orders);
+      addTearDown(vm.dispose);
+
+      vm.setScheduledFor(DateTime.now().subtract(const Duration(minutes: 5)));
+      await pumpEventQueue();
+      expect(vm.scheduledFor, isNull);
+    });
+
+    test('a home kitchen is not collected from, even with a branch', () async {
+      final cart = InMemoryCartRepository(
+        seed: [
+          CartVendorPart(
+            vendor: _homeKitchen,
+            lines: [
+              CartLine(
+                product: FakeCatalogRepository.fixtureProduct('falafel'),
+                quantity: 1,
+              ),
+            ],
+          ),
+        ],
+      );
+      final vm = await build(cart);
+      addTearDown(vm.dispose);
+
+      expect(vm.pickupAvailable, isFalse);
+
+      // and the choice is refused, so the cart stays a delivery order
+      vm.setFulfilment(Fulfilment.pickup);
+      await pumpEventQueue();
       expect(vm.pickup, isFalse);
     });
 

@@ -390,6 +390,11 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
+  String riderScheduledFor(String time) {
+    return 'مجدول الساعة $time';
+  }
+
+  @override
   String get riderLanguageArabic => 'العربية';
 
   @override

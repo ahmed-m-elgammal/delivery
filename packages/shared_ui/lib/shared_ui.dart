@@ -33,6 +33,7 @@ export 'src/widgets/app_snack_bar.dart';
 export 'src/widgets/app_spinner.dart';
 export 'src/widgets/app_stale_banner.dart';
 export 'src/widgets/app_status_pill.dart';
+export 'src/widgets/app_switch.dart';
 export 'src/widgets/app_map_actions.dart';
 export 'src/widgets/app_sheet_option.dart';
 export 'src/widgets/app_step_tracker.dart';

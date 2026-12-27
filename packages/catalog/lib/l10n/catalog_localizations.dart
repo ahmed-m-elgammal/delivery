@@ -128,6 +128,18 @@ abstract class CatalogLocalizations {
   /// **'Closed now'**
   String get closedNowTitle;
 
+  /// Offline vendor section title; the cached open status was last confirmed at the shown time
+  ///
+  /// In en, this message translates to:
+  /// **'Open when last checked'**
+  String get openWhenLastCheckedTitle;
+
+  /// Offline vendor section title; the cached closed status was last confirmed at the shown time
+  ///
+  /// In en, this message translates to:
+  /// **'Closed when last checked'**
+  String get closedWhenLastCheckedTitle;
+
   /// Vendor status pill
   ///
   /// In en, this message translates to:
@@ -264,6 +276,30 @@ abstract class CatalogLocalizations {
     String distance,
   );
 
+  /// Home: the call action a card offers when the shops came from the phone and the read failed
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get vendorCardCall;
+
+  /// Home: the banner over shops kept from an older read
+  ///
+  /// In en, this message translates to:
+  /// **'No signal. These shops are from {age} ago - prices may have moved.'**
+  String homeStaleBanner(Object age);
+
+  /// How old the kept shops are, in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{a minute} other{{count} minutes}}'**
+  String homeStaleAgeMinutes(int count);
+
+  /// How old the kept shops are, in hours
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{an hour} other{{count} hours}}'**
+  String homeStaleAgeHours(int count);
+
   /// Vendor card: shown only for a vendor that delivers itself
   ///
   /// In en, this message translates to:
@@ -388,6 +424,12 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Nothing in this section yet'**
   String get emptySectionTitle;
+
+  /// The whole menu is empty, with no section chosen: nothing on this page is a section with nothing in it, the shop simply has no dishes yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop has nothing to order yet'**
+  String get emptyMenuTitle;
 
   /// Vendor menu empty section action
   ///
@@ -910,6 +952,18 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get backAction;
+
+  /// Vendor card: when an open shop shuts, on a card that is not yet closing soon.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes {time}'**
+  String vendorCardClosesAt(String time);
+
+  /// Vendor card: an open shop whose shutters are close, from the closing_soon_minutes setting.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min left'**
+  String vendorCardClosingSoon(String minutes);
 }
 
 class _CatalogLocalizationsDelegate

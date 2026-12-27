@@ -25,6 +25,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get closedNowTitle => 'مغلق دلوقتي';
 
   @override
+  String get openWhenLastCheckedTitle => 'كانت مفتوحة آخر مرة';
+
+  @override
+  String get closedWhenLastCheckedTitle => 'كانت مقفولة آخر مرة';
+
+  @override
   String get statusOpen => 'مفتوح';
 
   @override
@@ -112,6 +118,42 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   }
 
   @override
+  String get vendorCardCall => 'اتصل';
+
+  @override
+  String homeStaleBanner(Object age) {
+    return 'مفيش نت. المتاجر دي من $age - الأسعار ممكن تكون اتغيرت.';
+  }
+
+  @override
+  String homeStaleAgeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStaleAgeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعة',
+      many: '$count ساعة',
+      few: '$count ساعات',
+      two: 'ساعتين',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get vendorCardOwnRiders => 'توصيل المتجر';
 
   @override
@@ -188,6 +230,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get emptySectionTitle => 'القسم ده فاضي لسه';
+
+  @override
+  String get emptyMenuTitle => 'المحل ده لسه مفيش فيه حاجة تتطلب';
 
   @override
   String get emptySectionAction => 'شوف المنيو كله';
@@ -505,4 +550,14 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get backAction => 'رجوع';
+
+  @override
+  String vendorCardClosesAt(String time) {
+    return 'يقفل $time';
+  }
+
+  @override
+  String vendorCardClosingSoon(String minutes) {
+    return 'فاضل $minutes دقيقة';
+  }
 }

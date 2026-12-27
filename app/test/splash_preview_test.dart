@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/main.dart';
@@ -21,18 +20,20 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    // runAsync lets the PNG decode with real I/O; keep fake time below the
-    // 400ms flash guard so the preview captures the splash itself.
-    await tester.pumpWidget(
-      MarketakApp(locale: locale, theme: brandTestTheme()),
-    );
+    // runAsync so the Lottie composition and the PNG decode complete
+    // with real I/O; the splash hold timer is on the fake clock and
+    // stays well below its 2.2s fire time
     await tester.runAsync(() async {
-      await precacheImage(
-        const AssetImage('assets/splash/splash_rider.png'),
-        tester.element(find.byType(Navigator)),
+      await tester.pumpWidget(
+        MarketakApp(locale: locale, theme: brandTestTheme()),
       );
+      await precacheGoldenImages(
+        tester.element(find.byType(Navigator)),
+        const [AssetImage('assets/splash/splash_rider.png')],
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
     });
-    await tester.pump(AppDuration.splash - AppDuration.short);
     await tester.pump();
     await expectLater(
       find.byType(Scaffold),

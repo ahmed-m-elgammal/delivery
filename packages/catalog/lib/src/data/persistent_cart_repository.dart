@@ -30,6 +30,16 @@ class _SavedLine {
   final int? unitPricePiasters;
 }
 
+/// What the device kept: the lines, and the time the order was for (0352).
+class _SavedCart {
+  const _SavedCart({this.lines = const [], this.slot});
+
+  final List<_SavedLine> lines;
+
+  /// The chosen delivery time, or null for an order for now.
+  final DateTime? slot;
+}
+
 /// The option with [id] on [product], or null when the menu no longer has it.
 ItemOption? _optionById(Product product, String id) {
   for (final group in product.optionGroups) {
@@ -78,6 +88,26 @@ class PersistentCartRepository implements CartRepository {
   final InMemoryCartRepository _inner = InMemoryCartRepository();
   bool _restoring = false;
 
+  /// The time this cart is for, as the device holds it. Read with the lines by
+  /// [restore] and written back with them, so the two cannot be kept apart.
+  @override
+  DateTime? get savedSlot => _savedSlot;
+  DateTime? _savedSlot;
+
+  @override
+  Future<void> saveSlot(DateTime? slot) async {
+    if (slot == _savedSlot) return;
+    _savedSlot = slot;
+    await _save();
+  }
+
+  /// A placed order spends the cart and the time it was for (0352).
+  @override
+  void clear() {
+    _savedSlot = null;
+    _inner.clear();
+  }
+
   @override
   ValueListenable<CartSnapshot> get cart => _inner.cart;
 
@@ -107,9 +137,6 @@ class PersistentCartRepository implements CartRepository {
   CartRefresh applyQuotedPrices(List<QuotedLinePrice> lines) =>
       _inner.applyQuotedPrices(lines);
 
-  @override
-  void clear() => _inner.clear();
-
   /// Same re-read as [restore], on a cart the customer already has: the lines
   /// it drops are saved, so the next launch starts from the live menu too.
   @override
@@ -120,12 +147,17 @@ class PersistentCartRepository implements CartRepository {
   /// A vendor that cannot be read, an item that is gone or sold out is
   /// dropped. Never throws: a bad store or an offline start gives an empty
   /// cart.
+  ///
+  /// The time the order was for comes back with the lines; whether it is still
+  /// a time is not this class's call (it has no clock and no server), so it is
+  /// handed up as it was saved and judged by the one rule that judges a tap.
   Future<void> restore(CatalogRepository catalog) async {
     _restoring = true;
     try {
       final saved = await _read();
+      _savedSlot = saved.slot;
       final byVendor = <String, List<_SavedLine>>{};
-      for (final line in saved) {
+      for (final line in saved.lines) {
         (byVendor[line.vendorId] ??= []).add(line);
       }
       for (final entry in byVendor.entries) {
@@ -166,36 +198,48 @@ class PersistentCartRepository implements CartRepository {
           // this vendor is skipped
         }
       }
+      // nothing left to order: a time with no cart is not a checkout
+      if (_inner.parts.value.isEmpty) _savedSlot = null;
     } finally {
       _restoring = false;
     }
     await _save();
   }
 
-  Future<List<_SavedLine>> _read() async {
+  Future<_SavedCart> _read() async {
     try {
       final json = await store.read();
-      if (json == null) return const [];
-      return [
-        for (final row in (jsonDecode(json) as List).cast<Map>())
-          if (row['v'] is String &&
-              row['p'] is String &&
-              row['q'] is int &&
-              (row['q'] as int) > 0)
-            _SavedLine(
-              vendorId: row['v'] as String,
-              productId: row['p'] as String,
-              quantity: row['q'] as int,
-              // a cart saved before options existed has no 'o' key
-              optionIds: [
-                for (final id in (row['o'] as List?) ?? const [])
-                  if (id is String) id,
-              ],
-              unitPricePiasters: (row['u'] as num?)?.toInt(),
-            ),
-      ];
+      if (json == null) return const _SavedCart();
+      final decoded = jsonDecode(json);
+      // a cart saved before the time was kept is a bare list of lines
+      final rows = decoded is Map ? decoded['lines'] : decoded;
+      return _SavedCart(
+        lines: [
+          for (final row in (rows as List).cast<Map>())
+            if (row['v'] is String &&
+                row['p'] is String &&
+                row['q'] is int &&
+                (row['q'] as int) > 0)
+              _SavedLine(
+                vendorId: row['v'] as String,
+                productId: row['p'] as String,
+                quantity: row['q'] as int,
+                // a cart saved before options existed has no 'o' key
+                optionIds: [
+                  for (final id in (row['o'] as List?) ?? const [])
+                    if (id is String) id,
+                ],
+                unitPricePiasters: (row['u'] as num?)?.toInt(),
+              ),
+        ],
+        // the device's own wall clock, saved and read back as it was: a time
+        // the customer picked is a local time, not an instant in another zone
+        slot: decoded is Map && decoded['slot'] is String
+            ? DateTime.tryParse(decoded['slot'] as String)
+            : null,
+      );
     } on Object {
-      return const [];
+      return const _SavedCart();
     }
   }
 
@@ -214,7 +258,16 @@ class PersistentCartRepository implements CartRepository {
           },
     ];
     try {
-      await store.write(rows.isEmpty ? null : jsonEncode(rows));
+      if (rows.isEmpty) {
+        await store.write(null);
+        return;
+      }
+      await store.write(
+        jsonEncode({
+          'lines': rows,
+          if (_savedSlot != null) 'slot': _savedSlot!.toIso8601String(),
+        }),
+      );
     } on Object {
       // a full disk must not break adding to the cart
     }

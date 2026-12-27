@@ -224,6 +224,15 @@
   "@orderNoteLabel": {
     "description": "Label over the note the customer wrote on their order, shown back on the tracking screen"
   },
+  "scheduledFor": "For {time}",
+  "@scheduledFor": {
+    "description": "The time a scheduled order is for, on the tracking screen (0352). The time is the app's own clock format.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "trackingTitle": "Order #{orderId}",
   "@trackingTitle": {
     "description": "Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).",
@@ -289,9 +298,17 @@
   "@cancelOrder": {
     "description": "Cancel row title."
   },
-  "cancelUnavailable": "Not available once every vendor accepts or the cancel time is over",
+  "cancelUnavailable": "The shop has your order. To cancel, message us.",
   "@cancelUnavailable": {
-    "description": "Cancel row explainer when cancellation is closed."
+    "description": "Cancel row explainer when a shop has accepted the order (0363): cancellation has become a support conversation, so the row says who closed it rather than naming a clock."
+  },
+  "cancelUnavailableOnItsWay": "The order is on its way. To cancel, message us.",
+  "@cancelUnavailableOnItsWay": {
+    "description": "Cancel row explainer when a rider is carrying the food (0363): the shop is not the reason the cancel is closed there, so the row names the bag in the rider's hands. Same shape and the same closing clause as cancelUnavailable, which stays for a shop's acceptance."
+  },
+  "cancelFreeUntilAccepted": "Cancel free until the shop accepts",
+  "@cancelFreeUntilAccepted": {
+    "description": "Cancel row explainer while cancel is open (0363): the order is cancellable until a shop accepts it, so the row promises that moment instead of a number of minutes."
   },
   "supportCall": "Call us",
   "@supportCall": {
@@ -344,15 +361,6 @@
   "stepRejected": "Rejected",
   "@stepRejected": {
     "description": "Tracking step label (reject kind)."
-  },
-  "cancelAvailableHint": "Available for {minutes} min after you order, until the vendor accepts",
-  "@cancelAvailableHint": {
-    "description": "Cancel row explainer while cancel is open (rules-v1 6.1).",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
   },
   "cancelConfirmTitle": "Cancel this order?",
   "@cancelConfirmTitle": {

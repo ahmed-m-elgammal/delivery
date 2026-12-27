@@ -207,9 +207,15 @@ abstract class NotificationsLocalizations {
   String get pushStatusRiderHeld;
 
   /// A free rider hears that an order is waiting for one.
+  ///
+  /// In en, this message translates to:
+  /// **'New order nearby'**
   String get pushTitleNewOrder;
 
   /// The line under it. Keys only: the phone renders both.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see it and take it'**
   String get pushBodyNewOrder;
 
   /// Sheet title on the rider side. It names what the permission is for and promises nothing (5.1.1(iv)).

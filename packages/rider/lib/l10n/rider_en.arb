@@ -1025,6 +1025,15 @@
   "riderItemsSection": "Items",
   "riderJobPickups": "{count, plural, =1{1 pickup} other{{count} pickups}}",
   "riderJobPickupsAgo": "{pickups} · {ago}",
+  "riderScheduledFor": "Scheduled for {time}",
+  "@riderScheduledFor": {
+    "description": "The job card line that says when a scheduled order is for (0356). The time is the app own clock format.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "riderLanguageArabic": "العربية",
   "riderLanguageEnglish": "English",
   "riderLanguageSection": "Language",
