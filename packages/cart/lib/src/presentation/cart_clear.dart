@@ -33,8 +33,12 @@ class CartClear {
   /// outcome the clear exists to prevent.
   bool get storeWriteFailed => cart.storeFailure.value != null;
 
-  /// Writes the empty cart to the device again after a failed write.
-  void retryStoreWrite() => cart.clear();
+  /// Writes this cart to the device again after a failed write.
+  ///
+  /// It must not clear: the notice is drawn over the full cart too, so a
+  /// retry that emptied the cart would take three items off the screen with no
+  /// question asked.
+  void retryStoreWrite() => cart.saveNow();
 
   /// Empties everything. The caller decides whether a clear is allowed at all.
   void clear() {

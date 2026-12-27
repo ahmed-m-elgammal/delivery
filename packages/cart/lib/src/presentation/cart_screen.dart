@@ -225,8 +225,13 @@ class _CartScreenState extends State<CartScreen> {
             return Column(
               children: [
                 if (_viewModel.storeWriteFailed)
-                  CartStoreWriteNotice(
-                    onRetry: _viewModel.retryStoreWrite,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: CartStoreWriteNotice(
+                      onRetry: _viewModel.retryStoreWrite,
+                    ),
                   ),
                 Expanded(
                   child: AppEmptyState(

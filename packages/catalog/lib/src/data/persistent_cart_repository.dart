@@ -109,15 +109,19 @@ class PersistentCartRepository implements CartRepository {
   ValueListenable<Object?> get storeFailure => _storeFailure;
   final ValueNotifier<Object?> _storeFailure = ValueNotifier<Object?>(null);
 
+  @override
+  Future<void> saveNow() => _save();
+
   /// A placed order spends the cart and the time it was for (0352).
   @override
   void clear() {
+    // the inner clear notifies the parts listener only when there was
+    // something to clear, and that listener is what writes the empty cart:
+    // asking for the write again here made every clear two writes
+    final wasEmpty = _inner.parts.value.isEmpty;
     _savedSlot = null;
     _inner.clear();
-    // already empty in memory (a second clear, or a retry after a failed
-    // write): the copy on the device still has to go, and an empty cart
-    // notifies nobody
-    if (_inner.parts.value.isEmpty) unawaited(_save());
+    if (wasEmpty) unawaited(_save());
   }
 
   @override
