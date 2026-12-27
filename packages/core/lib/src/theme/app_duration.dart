@@ -4,8 +4,9 @@ abstract final class AppDuration {
   static const Duration medium = Duration(milliseconds: 300);
   static const Duration long = Duration(milliseconds: 500);
 
-  /// How long the splash screen holds before navigating on.
-  static const Duration splash = Duration(milliseconds: 2200);
+  /// Flash guard matches the 400ms splash fade; the static art reads as a
+  /// transition, not a loading wait.
+  static const Duration splash = Duration(milliseconds: 400);
 
   /// The deadline on a backend read. PostgREST has no timeout of its own and
   /// retries three times, so a stalled read never returns and a screen that

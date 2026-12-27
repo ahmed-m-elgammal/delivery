@@ -3,8 +3,7 @@ import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:help/help.dart';
 import 'package:legal/legal.dart';
 import 'package:location/location.dart';
@@ -19,15 +18,12 @@ import 'package:settings/settings.dart';
 
 import 'features/legal/legal_wiring.dart';
 import 'features/profile/profile_wiring.dart';
-import 'features/rider/rider_self_signup.dart';
 import 'features/rider/rider_wiring.dart';
 import 'features/splash/splash_screen.dart';
+import 'features/startup/backend_wiring.dart';
 import 'features/startup/crash_reporting.dart';
 import 'features/customer/home_wiring.dart';
-import 'features/customer/checkout_policy.dart';
-import 'features/customer/reorder_limits.dart';
 import 'features/checkout/service_area.dart';
-import 'features/support_wiring.dart';
 import 'l10n/app_localizations.dart';
 
 /// Pre-backend fixture cart, created once at startup (B12: route
@@ -102,79 +98,71 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // crash reporting starts if it can; the app starts either way
   await startCrashReporting(backend: _supabaseUrl.isEmpty ? 'demo' : 'live');
+  final languageReady = loadSavedLanguage();
   if (_supabaseUrl.isNotEmpty && _supabasePublishableKey.isNotEmpty) {
+    SupabaseAuthGateway? gateway;
     try {
-      final gateway = await SupabaseAuthBackend.connect(
+      gateway = await SupabaseAuthBackend.connect(
         url: _supabaseUrl,
         publishableKey: _supabasePublishableKey,
       );
-      startupTick(startupClock, 'auth client');
-      _authGateway = gateway;
-      _restoredSession = gateway.restoredSession;
-      // the client is up: orders read and place on the backend, behind the
-      // same seams the demo build fills with fixtures
-      final ordersGateway = SupabaseOrdersGateway.initialized();
-      final placement = SupabaseOrderPlacement(ordersGateway);
-      _ordersRepository = SupabaseOrdersRepository(
-        ordersGateway,
-        placement,
-        // the tracking screen watches the customer's own order (0038)
-        live: SupabaseOrderLiveUpdates.initialized(),
-      );
-      _orderPlacement = placement;
-      // vendors and menus come from the backend, not fixtures
-      _catalogRepository = SupabaseCatalogRepository(
-        SupabaseCatalogGateway.initialized(),
-      );
-      // an item's choices are priced by the server, never by the app
-      _itemPricing = SupabaseItemPricing.initialized();
-      _dishSearch = SupabaseDishSearchRepository.initialized();
-      // the cart starts empty and is kept on the device; prices come from
-      // the live menu each launch
-      final cart = PersistentCartRepository(store: PrefsCartStore());
-      await cart.restore(_catalogRepository);
-      startupTick(startupClock, 'cart restored');
-      _cartRepository = cart;
-      // a promo code is priced by the backend, never on the device
-      _promoRepository = SupabasePromoRepository.initialized();
-      // the area the app serves is a setting (0054), not app copy
-      _serviceArea = await readServiceArea(ordersGateway);
-      startupTick(startupClock, 'service area');
-      // the number behind the order screens' Call and WhatsApp controls
-      _supportContacts = await readSupportContacts(ordersGateway);
-      startupTick(startupClock, 'support contacts');
-      // how many vendors Order again may put back in the cart
-      _reorderLimits = await readReorderLimits(ordersGateway);
-      startupTick(startupClock, 'reorder limits');
-      // the free-cancel window checkout promises (setting, never a constant)
-      _checkoutPolicy = await readCheckoutPolicy(ordersGateway);
-      startupTick(startupClock, 'checkout policy');
-      _offerPopup = OfferPopupViewModel(
-        SupabaseOfferRepository.initialized(),
-        seen: PrefsSeenOffers(),
-      );
-      // the rider home is hosted in the same PushHost (0130, 0133)
-      _push = riderPush = PushService(
-        gateway: FirebasePushGateway(),
-        registry: SupabaseDeviceTokenRegistry.initialized(),
-        platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
-        locale: pushLocaleCode,
-      );
-      _settingsRepository = settingsRepository(configured: true, push: _push);
-      _addressRepository = addressRepository(configured: true);
-      connectRider();
-      // the switch that decides whether the Account section offers the
-      // become-a-rider row at all (0204); off unless the backend says so
-      riderSelfSignup = await readRiderSelfSignup(ordersGateway);
-      startupTick(startupClock, 'rider self signup');
-      riderOpenLink = await riderDialer();
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
-      // sign-in then fails with the normal "didn't go through" line
+      // sign-in then fails with the normal failed-to-connect line
       _authGateway = const UnavailableAuthGateway();
     }
+    if (gateway != null) {
+      startupTick(startupClock, 'auth client');
+      final connectedGateway = gateway;
+      final wiring = await wireBackend(
+        prepare: () => prepareBackendWiring(connectedGateway, startupClock),
+        reportError: (error, stack, {required fatal}) =>
+            FirebaseCrashlytics.instance.recordError(
+              error,
+              stack,
+              fatal: fatal,
+            ),
+      );
+      _authGateway = wiring.gateway;
+      _restoredSession = wiring.restoredSession;
+      _serviceArea = wiring.serviceArea;
+      _supportContacts = wiring.supportContacts;
+      _reorderLimits = wiring.reorderLimits;
+      _checkoutPolicy = wiring.checkoutPolicy;
+      riderSelfSignup = wiring.riderSelfSignup;
+      final services = wiring.services;
+      if (services != null) {
+        _ordersRepository = services.orders;
+        _orderPlacement = services.orderPlacement;
+        _catalogRepository = services.catalog;
+        _itemPricing = services.itemPricing;
+        _dishSearch = services.dishSearch;
+        _cartRepository = services.cart;
+        _promoRepository = services.promo;
+        _offerPopup = services.offerPopup;
+        _push = riderPush = services.push;
+        _settingsRepository = services.settings;
+        _addressRepository = services.addresses;
+        // Keep rider setup after customer services are published: a rider
+        // failure must not cost the customer catalog, orders, or cart. Catch
+        // and report behavior is covered by "rider constructor failure leaves
+        // customer repositories live" and "dialer failure leaves customer
+        // repositories live" in app/test/backend_wiring_test.dart.
+        riderOpenLink = await connectRiderAfterServices(
+          services: services,
+          connectRider: connectRider,
+          riderDialer: riderDialer,
+          reportError: (error, stack, {required fatal}) =>
+              FirebaseCrashlytics.instance.recordError(
+                error,
+                stack,
+                fatal: fatal,
+              ),
+        );
+      }
+    }
   }
-  await loadSavedLanguage();
+  await languageReady;
   startupTick(startupClock, 'saved language');
   WidgetsBinding.instance.addPostFrameCallback((_) {
     startupTick(startupClock, 'first frame');
