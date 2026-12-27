@@ -82,7 +82,7 @@ class _VendorMenus implements CatalogRepository {
   final Map<String, VendorPageData> menus;
 
   @override
-  Future<HomeData> fetchHome() =>
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) =>
       throw UnimplementedError('reorder never reads the home');
 
   @override

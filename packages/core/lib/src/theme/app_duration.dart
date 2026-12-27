@@ -7,6 +7,11 @@ abstract final class AppDuration {
   /// How long the splash screen holds before navigating on.
   static const Duration splash = Duration(milliseconds: 2200);
 
+  /// The deadline on a backend read. PostgREST has no timeout of its own and
+  /// retries three times, so a stalled read never returns and a screen that
+  /// awaited it sits on the launch mark. One number, used by every client.
+  static const Duration backendRequest = Duration(seconds: 8);
+
   /// How long a screen waits for optional metadata before it paints what it
   /// already has. Bounded on purpose: a screen's main content never sits
   /// behind a request it can live without, and the optional part either makes

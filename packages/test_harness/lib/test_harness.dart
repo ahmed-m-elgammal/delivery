@@ -14,7 +14,8 @@ import 'package:material_ui/material_ui.dart';
 
 bool _fontsLoaded = false;
 
-/// Loads Roboto (Latin) and Noto Sans Arabic from this package's fonts.
+/// Loads Roboto (Latin), Noto Sans Arabic and Cairo (the splash face) from
+/// this package's fonts.
 /// Call once per test file (setUpAll) before pumping themed widgets.
 Future<void> loadBrandFonts() async {
   if (_fontsLoaded) return;
@@ -37,6 +38,9 @@ Future<void> loadBrandFonts() async {
   await add('Roboto', 'Roboto-Bold.ttf');
   await add('NotoSansArabic', 'NotoSansArabic-Regular.ttf');
   await add('NotoSansArabic', 'NotoSansArabic-Bold.ttf');
+  // The splash copy sets Cairo by name (AppTypography.brandFamily), so the
+  // family has to be loadable or the golden draws missing-glyph boxes.
+  await add('Cairo', 'Cairo-Bold.ttf');
   await add('MaterialIcons', 'MaterialIcons-Regular.otf');
   // Apple's own button widget (sign_in_with_apple) draws its label with
   // `fontFamily: '.SF Pro Text'` and `inherit: false`, so no theme font can

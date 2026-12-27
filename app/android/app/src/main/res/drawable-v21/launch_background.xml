@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The window the OS paints before the Flutter engine draws its first frame:
-     the brand crimson with the Speed M mark, the same pair the splash screen
-     shows, so a cold start does not flash white first. The mark is
-     drawable-*dpi/launch_mark.png, the white glyph from
-     docs/design/logo/final/marketak_icon_foreground.png. -->
+     the splash art on the cream ground, bottom-anchored, the same picture in
+     the same place the Flutter splash draws it, so a cold start does not flash
+     and the rider does not jump when the first frame lands. The art is
+     drawable-*dpi/launch_art.webp, one bitmap per density at the width that
+     density's screen actually has (360dp x the bucket scale, 2.167:1 tall);
+     the cream colour fills whatever the bitmap does not cover on a taller
+     screen, and a shorter screen clips the empty top. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/launch_background" />
     <item>
         <bitmap
-            android:gravity="center"
-            android:src="@drawable/launch_mark" />
+            android:gravity="bottom|center_horizontal"
+            android:src="@drawable/launch_art" />
     </item>
 </layer-list>

@@ -44,6 +44,10 @@
   "@navOrders": {
     "description": "Bottom navigation orders tab"
   },
+  "navOrdersLive": "An order is on its way",
+  "@navOrdersLive": {
+    "description": "Spoken label for the dot on the Orders tab while an order is live"
+  },
   "navProfile": "Profile",
   "@navProfile": {
     "description": "Bottom navigation profile tab"
@@ -113,6 +117,26 @@
       "etaRange": {},
       "fee": {},
       "currency": {}
+    }
+  },
+  "vendorCardMetaDistance": "{etaRange} min · {fee} {currency} · {distance} km",
+  "vendorCardMetaDistanceM": "{etaRange} min · {fee} {currency} · {distance} m",
+  "@vendorCardMetaDistanceM": {
+    "description": "Vendor card: the one meta line, with how far the shop is when it is under a kilometre",
+    "placeholders": {
+      "etaRange": {"type": "String"},
+      "fee": {"type": "String"},
+      "currency": {"type": "String"},
+      "distance": {"type": "String"}
+    }
+  },
+  "@vendorCardMetaDistance": {
+    "description": "Vendor card: the one meta line, with how far the shop is from the customer when the app knows their point",
+    "placeholders": {
+      "etaRange": {},
+      "fee": {},
+      "currency": {},
+      "distance": {}
     }
   },
   "vendorCardOwnRiders": "Own riders",
@@ -250,6 +274,14 @@
   "searchDishesHint": "Search a dish or a vendor",
   "@searchDishesHint": {
     "description": "Dish search screen."
+  },
+  "searchRecentTitle": "Recent",
+  "@searchRecentTitle": {
+    "description": "Search: the heading over the last few words this phone remembers"
+  },
+  "searchRecentClear": "Clear",
+  "@searchRecentClear": {
+    "description": "Search: forgets the remembered words"
   },
   "searchOpenNow": "Open now",
   "@searchOpenNow": {

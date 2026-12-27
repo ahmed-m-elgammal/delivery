@@ -10,7 +10,12 @@ abstract class CatalogRepository {
   /// take it in tests.
   const CatalogRepository();
 
-  Future<HomeData> fetchHome();
+  /// The home list. Passing [nearLat] and [nearLon] also returns how far each
+  /// vendor's branch is from that point (0228), the same `distance_m` the map's
+  /// cards show, so a card can say "1.2 km" beside the fee. Both null leaves
+  /// every card without a distance, which is the honest picture when nothing
+  /// knows where the customer is.
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon});
 
   Future<VendorPageData> fetchVendor(String vendorId);
 

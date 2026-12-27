@@ -253,15 +253,6 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   }
 
   @override
-  String cancelAvailableUntil(String time) {
-    return 'Free cancel until $time, whatever the shop has done with it';
-  }
-
-  @override
-  String get cancelUnavailableScheduled =>
-      'Cancel is closed: the free-cancel time for this order has passed';
-
-  @override
   String get cancelConfirmTitle => 'Cancel this order?';
 
   @override
@@ -333,4 +324,37 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String partRefusedCharged(String amount) {
     return 'You were charged $amount for this part.';
   }
+
+  @override
+  String get cashAtTheDoorTitle => 'Cash at the door';
+
+  @override
+  String get cashItemsLabel => 'Items';
+
+  @override
+  String get cashDeliveryLabel => 'Delivery';
+
+  @override
+  String get cashDiscountLabel => 'Discount';
+
+  @override
+  String get cashPayingWith => 'Paying with';
+
+  @override
+  String get cashExact => 'Exact';
+
+  @override
+  String get cashCheckBag =>
+      'Check the bag before you pay. Missing or wrong? Refuse that item and don\'t pay for it.';
+
+  @override
+  String cashHaveAmount(String amount) {
+    return 'Have $amount ready.';
+  }
+
+  @override
+  String get cashAtBranchTitle => 'Cash at the branch';
+
+  @override
+  String get cashPayAtBranch => 'Pay when you collect your order';
 }

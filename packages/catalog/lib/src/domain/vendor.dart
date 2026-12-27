@@ -113,7 +113,9 @@ class Vendor {
   final double? longitude;
 
   /// Straight-line metres from the customer's point to the branch, when the
-  /// caller asked with a point (0228). Null on the home list, which does not.
+  /// caller asked with a point (0228). The home list asks with the point the
+  /// address book gave, so it carries this too, and leaves it null when the
+  /// customer has no point or theirs is outside the ground the app serves.
   final double? distanceMeters;
 
   /// Whether this vendor can be drawn as a pin at all.

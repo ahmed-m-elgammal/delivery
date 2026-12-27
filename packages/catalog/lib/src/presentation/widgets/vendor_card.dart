@@ -27,6 +27,37 @@ class VendorCard extends StatelessWidget {
     _ => Icons.storefront_rounded,
   };
 
+  /// The card's one meta line: prep time, delivery fee, and - when the app
+  /// knows where the customer is - how far the shop is. The distance is the
+  /// same `distance_m` the map's cards show, so a customer who has an address
+  /// can tell 0.8 km from 2.4 km without opening the map; a card with no point
+  /// behind it leaves the number out instead of inventing one.
+  String _metaLine(CatalogLocalizations l10n, String languageCode) {
+    final eta = AppNumberFormat.digitsOf(vendor.etaText, languageCode);
+    final fee = AppNumberFormat.egpFromPiasters(
+      vendor.deliveryFeePiasters,
+      languageCode,
+    );
+    final distance = vendor.distanceMeters;
+    if (distance == null) return l10n.vendorCardMeta(eta, fee, l10n.currencyEgp);
+    // under a kilometre the kilometre formatter prints "0.0", which reads as a
+    // value that failed rather than as a shop across the street
+    if (distance < 1000) {
+      return l10n.vendorCardMetaDistanceM(
+        eta,
+        fee,
+        l10n.currencyEgp,
+        AppNumberFormat.metres(distance, languageCode),
+      );
+    }
+    return l10n.vendorCardMetaDistance(
+      eta,
+      fee,
+      l10n.currencyEgp,
+      AppNumberFormat.kilometres(distance, languageCode),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
@@ -76,17 +107,14 @@ class VendorCard extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.xs),
+                // three segments - ETA, fee, distance - and the distance is the
+                // one that used to vanish at 320 dp or a large text scale,
+                // silently, with today's line coming back. No line cap: at 320
+                // dp and 1.5x text the line wraps to a second and a third line
+                // rather than dropping its last segment, so the card grows and
+                // the number stays.
                 Text(
-                  l10n.vendorCardMeta(
-                    AppNumberFormat.digitsOf(vendor.etaText, languageCode),
-                    AppNumberFormat.egpFromPiasters(
-                      vendor.deliveryFeePiasters,
-                      languageCode,
-                    ),
-                    l10n.currencyEgp,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  _metaLine(l10n, languageCode),
                   style: metaStyle,
                 ),
                 if (vendor.hasOwnRiders)

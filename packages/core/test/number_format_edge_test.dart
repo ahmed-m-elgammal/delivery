@@ -51,6 +51,24 @@ void main() {
     });
   });
 
+  group('AppNumberFormat.metres', () {
+    test('a short distance is whole metres, never a fraction', () {
+      expect(AppNumberFormat.metres(800, 'en'), '800');
+      expect(AppNumberFormat.metres(0, 'en'), '0');
+      expect(AppNumberFormat.metres(949.6, 'en'), '950');
+    });
+
+    test('Arabic reads the same digits (Ali, 4 Dec)', () {
+      expect(AppNumberFormat.metres(800, 'ar'), '800');
+    });
+
+    test('the kilometre formatter still answers for a kilometre and over', () {
+      // the pair the card switches on: 999 prints metres, 1000 prints km
+      expect(AppNumberFormat.metres(999, 'en'), '999');
+      expect(AppNumberFormat.kilometres(1000, 'en'), '1.0');
+    });
+  });
+
   group('AppNumberFormat.egpFromPiasters', () {
     test('whole pounds render without decimals', () {
       expect(AppNumberFormat.egpFromPiasters(1000, 'en'), '10');

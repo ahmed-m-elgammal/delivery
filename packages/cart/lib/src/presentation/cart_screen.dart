@@ -14,17 +14,15 @@ import 'address_route.dart';
 import 'cart_view_model.dart';
 import 'profile_gate_screen.dart';
 import 'widgets/cancel_window_note.dart';
+import 'widgets/cart_delivery_section.dart';
 import 'widgets/cart_placed_state.dart';
 import 'widgets/checkout_bar.dart';
 import 'widgets/checkout_help_row.dart';
-import 'widgets/deliver_to_card.dart';
 import 'widgets/fulfilment_choice.dart';
-import 'widgets/schedule_choice.dart';
 import 'widgets/order_summary_card.dart';
 import 'widgets/order_summary_sheet.dart';
 import 'widgets/payment_method_section.dart';
-import 'widgets/pickup_point_card.dart';
-import 'widgets/promo_section.dart';
+import 'widgets/promo_code_card.dart';
 import 'widgets/special_request_row.dart';
 import 'widgets/special_request_sheet.dart';
 
@@ -37,7 +35,6 @@ class CartScreen extends StatefulWidget {
     required this.ordersRepository,
     this.catalog,
     this.quoteSource,
-    this.scheduleSource,
     this.orderPlacement,
     this.addressBook,
     this.locationService,
@@ -69,9 +66,6 @@ class CartScreen extends StatefulWidget {
   /// Who prices the order (0079, 0167); null on a build without one, which then
   /// cannot price an order and cannot place one either.
   final CartQuoteSource? quoteSource;
-
-  /// Who answers the times a scheduled order can be for (0354).
-  final ScheduleSlotSource? scheduleSource;
 
   /// How an address is saved, when the customer has none.
   final OrderPlacement? orderPlacement;
@@ -134,7 +128,6 @@ class _CartScreenState extends State<CartScreen> {
           ordersRepository: widget.ordersRepository,
           catalog: widget.catalog,
           quoteSource: widget.quoteSource,
-          scheduleSource: widget.scheduleSource,
           addressBook: widget.addressBook,
           policy: widget.policy,
         );
@@ -207,6 +200,7 @@ class _CartScreenState extends State<CartScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
     return Scaffold(
       appBar: AppAppBar(title: l10n.checkoutTitle),
       body: AnimatedBuilder(
@@ -236,10 +230,7 @@ class _CartScreenState extends State<CartScreen> {
             );
           }
           final pickup = _viewModel.pickup;
-          final vendor = _viewModel.parts.first.vendor;
           final summary = _viewModel.summary;
-          final cancel =
-              summary.cancelPromise(scheduled: _viewModel.scheduledFor != null);
           final help = vendorHelpActions(
             parts: _viewModel.parts,
             open: widget.onOpenLink,
@@ -259,30 +250,14 @@ class _CartScreenState extends State<CartScreen> {
                       : l10n.pickupBlockedNoBranch,
                   onChanged: _viewModel.setFulfilment,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                // when it should arrive (0352): now, or a time the server
-                // offers for this bag (0354)
-                ScheduleChoice(
-                  schedule: _viewModel.schedule,
-                  onOpen: _viewModel.loadScheduleSlots,
-                ),
                 const SizedBox(height: AppSpacing.md),
-                // a pickup order is collected from the branch, so the address
-                // card and the delivery fee are not part of it (0045)
-                if (pickup)
-                  PickupPointCard(
-                    branchName: vendor.branchName ?? '',
-                    branchAddress: vendor.branchAddress ?? '',
-                  )
-                else
-                  DeliverToCard(
-                    addressLine:
-                        _viewModel.selectedAddress?.line ?? widget.addressLine,
-                    addressLabel: _viewModel.selectedAddress?.label,
-                    etaLine: widget.etaLine,
-                    scheduledFor: _viewModel.scheduledFor,
-                    onChange: _viewModel.canPickAddress ? _changeAddress : null,
-                  ),
+                CartDeliverySection(
+                  viewModel: _viewModel,
+                  addressLine: widget.addressLine,
+                  etaLine: widget.etaLine,
+                  scheduledFor: _viewModel.scheduledFor,
+                  onChange: _changeAddress,
+                ),
                 const SizedBox(height: AppSpacing.md),
                 OrderSummaryCard(
                   itemCount: summary.itemCount,
@@ -303,10 +278,26 @@ class _CartScreenState extends State<CartScreen> {
                   onRetry: _viewModel.retryQuote,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                PromoSection(
-                  viewModel: _viewModel,
+                PromoCodeCard(
                   controller: _promoController,
+                  applying: _viewModel.promoApplying,
+                  invalid: _viewModel.promoInvalid,
+                  appliedCode: _viewModel.appliedPromo?.code,
+                  appliedDescription: _viewModel.appliedPromo == null
+                      ? null
+                      : l10n.promoDiscountLine(
+                          AppNumberFormat.egpFromPiasters(
+                            _viewModel.appliedPromo!.discountTotalPiasters,
+                            lang,
+                          ),
+                        ),
                   canApply: summary.deliveryPiasters != null,
+                  onApply: () => _viewModel.applyPromo(_promoController.text),
+                  onRemove: () {
+                    _viewModel.removePromo();
+                    _promoController.clear();
+                  },
+                  onTextChanged: _viewModel.promoTextChanged,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SpecialRequestRow(
@@ -321,12 +312,9 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 PaymentMethodSection(pickup: pickup),
-                if (cancel != null) ...[
+                if (summary.cancelWindowMinutes != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  CancelWindowNote(
-                    minutes: cancel.minutes,
-                    scheduled: cancel.scheduled,
-                  ),
+                  CancelWindowNote(windowMinutes: summary.cancelWindowMinutes!),
                 ],
                 const SizedBox(height: AppSpacing.md),
                 CheckoutHelpRow(onCall: help.call, onWhatsApp: help.whatsApp),

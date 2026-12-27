@@ -477,18 +477,6 @@ abstract class OrdersLocalizations {
   /// **'Available for {minutes} min after you order, until the vendor accepts'**
   String cancelAvailableHint(String minutes);
 
-  /// Cancel row explainer for a scheduled order (0360): the free cancel runs to the time shown, not five minutes from placing.
-  ///
-  /// In en, this message translates to:
-  /// **'Free cancel until {time}, whatever the shop has done with it'**
-  String cancelAvailableUntil(String time);
-
-  /// Cancel row explainer for a scheduled order whose window has closed (0360).
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel is closed: the free-cancel time for this order has passed'**
-  String get cancelUnavailableScheduled;
-
   /// Cancel confirmation title.
   ///
   /// In en, this message translates to:
@@ -620,6 +608,66 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'You were charged {amount} for this part.'**
   String partRefusedCharged(String amount);
+
+  /// The tracking card that says what cash to have ready for the rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash at the door'**
+  String get cashAtTheDoorTitle;
+
+  /// The order's items total on the cash card.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get cashItemsLabel;
+
+  /// The delivery fee on the cash card.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get cashDeliveryLabel;
+
+  /// The order's own discount on the cash card.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get cashDiscountLabel;
+
+  /// Label over the row of cash amounts the customer might hand over.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying with'**
+  String get cashPayingWith;
+
+  /// The chip for paying the exact total, so no change comes back.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact'**
+  String get cashExact;
+
+  /// The line that tells the customer to check the bag before paying the rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the bag before you pay. Missing or wrong? Refuse that item and don\'t pay for it.'**
+  String get cashCheckBag;
+
+  /// The cash line: the note the customer hands over. It names no change.
+  ///
+  /// In en, this message translates to:
+  /// **'Have {amount} ready.'**
+  String cashHaveAmount(String amount);
+
+  /// The tracking card for a pickup order: paid at the branch.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash at the branch'**
+  String get cashAtBranchTitle;
+
+  /// The line under a pickup order's total.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay when you collect your order'**
+  String get cashPayAtBranch;
 }
 
 class _OrdersLocalizationsDelegate
