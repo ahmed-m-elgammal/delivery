@@ -2,6 +2,7 @@
 
 import { Avatar } from '@/components/ui/Avatar';
 import { BidiText } from '@/components/ui/BidiText';
+import { ClampedText } from '@/components/ui/ClampedText';
 import { Button } from '@/components/ui/Button';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Pill } from '@/components/ui/Pill';
@@ -211,16 +212,21 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
               the item list above stays one readable sentence */}
           {row.itemPreview.some((item) => item.note) ? (
             <span className={styles.itemNotes}>
-              {row.itemPreview.map((item, index) =>
-                item.note ? (
-                  <BidiText key={`${item.nameEn}-${index}`} className={styles.itemNote}>
-                    {t('admin.orders.itemLineNote', {
-                      name: previewName(item, locale),
-                      note: item.note,
-                    })}
-                  </BidiText>
-                ) : null,
-              )}
+              {row.itemPreview.map((item, index) => {
+                if (!item.note) return null;
+                const lineText = t('admin.orders.itemLineNote', {
+                  name: previewName(item, locale),
+                  note: item.note,
+                });
+                return (
+                  <ClampedText
+                    key={`${item.nameEn}-${index}`}
+                    className={styles.itemNote}
+                  >
+                    {lineText}
+                  </ClampedText>
+                );
+              })}
             </span>
           ) : null}
         </div>

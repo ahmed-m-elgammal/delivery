@@ -14,6 +14,7 @@ import 'widgets/cart_bar.dart';
 import 'widgets/item_expanded_block.dart';
 import 'widgets/menu_item_row.dart';
 import 'widgets/menu_row_with_quantity.dart';
+import 'widgets/pharmacy_notice.dart';
 import 'widgets/vendor_chips_header.dart';
 import 'widgets/vendor_cover_header.dart';
 import 'widgets/vendor_skeleton.dart';
@@ -200,6 +201,7 @@ class _VendorScreenState extends State<VendorScreen> {
                         scale: scale,
                         onViewCart: widget.onViewCart,
                         coverKey: data.vendor.coverKey,
+                        typeCode: data.vendor.typeCode,
                       ),
                     ),
                     Padding(
@@ -231,6 +233,17 @@ class _VendorScreenState extends State<VendorScreen> {
                               onWhatsApp: widget.onWhatsApp,
                             ),
                     ),
+                    // a pharmacy says what it sells before the menu starts
+                    // (0341): the customer-facing half of the listing rule
+                    if (data.vendor.isPharmacy) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
+                        child: PharmacyNotice(),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                   ],
                 ),

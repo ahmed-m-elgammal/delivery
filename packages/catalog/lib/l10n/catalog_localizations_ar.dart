@@ -172,6 +172,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get kindPharmacy => 'صيدلية';
 
   @override
+  String get kindPharmacySubtitle => 'منتجات صحية';
+
+  @override
   String get kindHomeFoodMade => 'الأكل البيتي';
 
   @override
@@ -190,6 +193,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get vendorFleetMarketak => 'التوصيل بعربيات ماركتك';
+
+  @override
+  String get pharmacyNoticeTitle => 'منتجات صحية فقط';
+
+  @override
+  String get pharmacyNoticeBody => 'لا تُباع الأدوية هنا.';
 
   @override
   String get menuAll => 'الكل';

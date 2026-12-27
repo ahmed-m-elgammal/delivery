@@ -336,6 +336,12 @@ abstract class CatalogLocalizations {
   /// **'Pharmacy'**
   String get kindPharmacy;
 
+  /// Home vendor-kind card one-line subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Health products'**
+  String get kindPharmacySubtitle;
+
   /// Home vendor-kind card for the home food made kind
   ///
   /// In en, this message translates to:
@@ -371,6 +377,18 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Delivered by Marketak riders'**
   String get vendorFleetMarketak;
+
+  /// Vendor page: the heading of the notice a pharmacy's page carries above its menu
+  ///
+  /// In en, this message translates to:
+  /// **'Health products only'**
+  String get pharmacyNoticeTitle;
+
+  /// Vendor page: the sentence under that heading - what the shop does not sell
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines are sold here.'**
+  String get pharmacyNoticeBody;
 
   /// Menu sections tab
   ///
