@@ -460,6 +460,17 @@ workflow; until then photo import stays on the test dashboard.
 
 Your own domain is optional: Pages, the project, Custom domains.
 
+**What is live today, checked 21 Dec 2026.** `https://marketak-dashboard.pages.dev`
+serves a build made against the **test** project: its bundle carries
+`https://fvfmxmvfnzqfpfbztpuw.supabase.co` and nothing else. So the address that
+reads as production is not production - there is no production dashboard
+deployment yet, and none of the three builds in the table above publishes to a
+production Supabase project until the `SUPABASE_PROD_*` values in step 1 exist.
+Go-live is therefore not only a data change: it means publishing
+`marketak-dashboard-prod`, then pointing the site URL (part 5) and
+`DASHBOARD_ORIGIN` (below) at that address. A launch that changes the data and
+leaves the dashboards where they are looks finished and is not.
+
 ## 11. Rollback and the nightly backup [team]
 
 - Dashboards: Cloudflare Pages, the project, Deployments, pick the last good
