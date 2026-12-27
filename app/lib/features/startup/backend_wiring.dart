@@ -1,0 +1,249 @@
+import 'package:auth/auth.dart';
+import 'package:cart/cart.dart';
+import 'package:catalog/catalog.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, debugPrint;
+import 'package:help/help.dart';
+import 'package:notifications/notifications.dart';
+import 'package:orders/orders.dart';
+import 'package:profile/profile.dart';
+import 'package:promo/promo.dart';
+import 'package:settings/settings.dart';
+
+import '../checkout/service_area.dart';
+import '../customer/checkout_policy.dart';
+import '../customer/reorder_limits.dart';
+import '../profile/profile_wiring.dart';
+import '../rider/rider_self_signup.dart';
+import '../rider/rider_wiring.dart';
+import '../support_wiring.dart';
+import 'crash_reporting.dart';
+
+/// The repositories built after Supabase connects, but not yet published to the
+/// app. The composition root publishes these only if the wiring finishes.
+class BackendServices {
+  const BackendServices({
+    required this.orders,
+    required this.orderPlacement,
+    required this.catalog,
+    required this.itemPricing,
+    required this.dishSearch,
+    required this.cart,
+    required this.promo,
+    required this.offerPopup,
+    required this.push,
+    required this.settings,
+    required this.addresses,
+  });
+
+  final OrdersRepository orders;
+  final OrderPlacement? orderPlacement;
+  final CatalogRepository catalog;
+  final ItemPricing? itemPricing;
+  final DishSearchRepository dishSearch;
+  final CartRepository cart;
+  final PromoRepository promo;
+  final OfferPopupViewModel? offerPopup;
+  final PushService? push;
+  final SettingsRepository settings;
+  final AddressRepository addresses;
+}
+
+/// Client-bound constructors and reads supplied by the composition root.
+/// Read functions stay callbacks so the orchestration can run them either
+/// sequentially or together without changing this seam.
+class BackendWiringPlan {
+  const BackendWiringPlan({
+    required this.gateway,
+    required this.restoredSession,
+    required this.services,
+    required this.restoreCart,
+    required this.readServiceArea,
+    required this.readSupportContacts,
+    required this.readReorderLimits,
+    required this.readCheckoutPolicy,
+    required this.readRiderSelfSignup,
+    required this.connectRider,
+    required this.riderDialer,
+  });
+
+  final AuthGateway gateway;
+  final RestoredSession? restoredSession;
+  final BackendServices services;
+  final Future<void> Function() restoreCart;
+  final Future<ServiceArea?> Function() readServiceArea;
+  final Future<SupportContacts> Function() readSupportContacts;
+  final Future<ReorderLimits> Function() readReorderLimits;
+  final Future<CheckoutPolicy> Function() readCheckoutPolicy;
+  final Future<bool> Function() readRiderSelfSignup;
+  final void Function() connectRider;
+  final Future<void Function(Uri)?> Function() riderDialer;
+}
+
+/// Everything the app publishes after the client-dependent wiring succeeds.
+/// A failed setup returns the unavailable gateway and no partial repositories.
+class BackendWiringResult {
+  const BackendWiringResult({
+    required this.gateway,
+    required this.restoredSession,
+    required this.services,
+    required this.serviceArea,
+    required this.supportContacts,
+    required this.reorderLimits,
+    required this.checkoutPolicy,
+    required this.riderSelfSignup,
+    required this.riderDialer,
+  });
+
+  final AuthGateway gateway;
+  final RestoredSession? restoredSession;
+  final BackendServices? services;
+  final ServiceArea? serviceArea;
+  final SupportContacts supportContacts;
+  final ReorderLimits reorderLimits;
+  final CheckoutPolicy checkoutPolicy;
+  final bool riderSelfSignup;
+  final void Function(Uri)? riderDialer;
+
+  factory BackendWiringResult.unavailable() => BackendWiringResult(
+    gateway: const UnavailableAuthGateway(),
+    restoredSession: null,
+    services: null,
+    serviceArea: null,
+    supportContacts: const SupportContacts.none(),
+    reorderLimits: ReorderLimits.oneVendor,
+    checkoutPolicy: CheckoutPolicy.unknown,
+    riderSelfSignup: false,
+    riderDialer: null,
+  );
+}
+
+typedef StartupFailureReporter = Future<void> Function(
+  Object error,
+  StackTrace stack,
+  {required bool fatal}
+);
+
+/// Constructs every client-bound service and the callbacks the read
+/// orchestration uses. Called inside [wireBackend]'s failure guard.
+BackendWiringPlan prepareBackendWiring(
+  SupabaseAuthGateway gateway,
+  Stopwatch startupClock,
+) {
+  final ordersGateway = SupabaseOrdersGateway.initialized();
+  final placement = SupabaseOrderPlacement(ordersGateway);
+  final orders = SupabaseOrdersRepository(
+    ordersGateway,
+    placement,
+    // the tracking screen watches the customer's own order (0038)
+    live: SupabaseOrderLiveUpdates.initialized(),
+  );
+  final catalog = SupabaseCatalogRepository(
+    SupabaseCatalogGateway.initialized(),
+  );
+  final itemPricing = SupabaseItemPricing.initialized();
+  final dishSearch = SupabaseDishSearchRepository.initialized();
+  final cart = PersistentCartRepository(store: PrefsCartStore());
+  final promo = SupabasePromoRepository.initialized();
+  final offerPopup = OfferPopupViewModel(
+    SupabaseOfferRepository.initialized(),
+    seen: PrefsSeenOffers(),
+  );
+  // the rider home is hosted in the same PushHost (0130, 0133)
+  final push = PushService(
+    gateway: FirebasePushGateway(),
+    registry: SupabaseDeviceTokenRegistry.initialized(),
+    platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+    locale: pushLocaleCode,
+  );
+  final settings = settingsRepository(configured: true, push: push);
+  final addresses = addressRepository(configured: true);
+
+  return BackendWiringPlan(
+    gateway: gateway,
+    restoredSession: gateway.restoredSession,
+    services: BackendServices(
+      orders: orders,
+      orderPlacement: placement,
+      catalog: catalog,
+      itemPricing: itemPricing,
+      dishSearch: dishSearch,
+      cart: cart,
+      promo: promo,
+      offerPopup: offerPopup,
+      push: push,
+      settings: settings,
+      addresses: addresses,
+    ),
+    restoreCart: () async {
+      await cart.restore(catalog);
+      startupTick(startupClock, 'cart restored');
+    },
+    readServiceArea: () async {
+      final value = await readServiceArea(ordersGateway);
+      startupTick(startupClock, 'service area');
+      return value;
+    },
+    readSupportContacts: () async {
+      final value = await readSupportContacts(ordersGateway);
+      startupTick(startupClock, 'support contacts');
+      return value;
+    },
+    readReorderLimits: () async {
+      final value = await readReorderLimits(ordersGateway);
+      startupTick(startupClock, 'reorder limits');
+      return value;
+    },
+    readCheckoutPolicy: () async {
+      final value = await readCheckoutPolicy(ordersGateway);
+      startupTick(startupClock, 'checkout policy');
+      return value;
+    },
+    readRiderSelfSignup: () async {
+      final value = await readRiderSelfSignup(ordersGateway);
+      startupTick(startupClock, 'rider self signup');
+      return value;
+    },
+    connectRider: connectRider,
+    riderDialer: riderDialer,
+  );
+}
+
+/// Builds and reads the post-connect backend wiring. Any unexpected failure
+/// reports once and returns the same honest unavailable state as a failed auth
+/// connection, rather than publishing a partially live set of repositories.
+Future<BackendWiringResult> wireBackend({
+  required BackendWiringPlan Function() prepare,
+  required StartupFailureReporter reportError,
+}) async {
+  try {
+    final plan = prepare();
+    await plan.restoreCart();
+    final serviceArea = await plan.readServiceArea();
+    final supportContacts = await plan.readSupportContacts();
+    final reorderLimits = await plan.readReorderLimits();
+    final checkoutPolicy = await plan.readCheckoutPolicy();
+    final riderSelfSignup = await plan.readRiderSelfSignup();
+    plan.connectRider();
+    final riderDialer = await plan.riderDialer();
+    return BackendWiringResult(
+      gateway: plan.gateway,
+      restoredSession: plan.restoredSession,
+      services: plan.services,
+      serviceArea: serviceArea,
+      supportContacts: supportContacts,
+      reorderLimits: reorderLimits,
+      checkoutPolicy: checkoutPolicy,
+      riderSelfSignup: riderSelfSignup,
+      riderDialer: riderDialer,
+    );
+  } on Object catch (error, stack) {
+    try {
+      await reportError(error, stack, fatal: false);
+    } on Object catch (reportError, reportStack) {
+      debugPrint('startup: unable to report backend wiring failure: '
+          '$reportError\n$reportStack');
+    }
+    return BackendWiringResult.unavailable();
+  }
+}
