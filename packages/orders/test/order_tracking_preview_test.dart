@@ -99,10 +99,8 @@ void main() {
       await tester.runAsync(() => repository.placeOrder(orderOf(parts)));
       if (cancelled) await tester.runAsync(repository.cancelOrder);
     }
-    final viewModel = OrderTrackingViewModel(
-      repository: repository,
-      now: () => DateTime(2025, 12, 3, 20, 4),
-    );
+    // no clock to pin: the cancel row follows the shop's answer (0363)
+    final viewModel = OrderTrackingViewModel(repository: repository);
     addTearDown(viewModel.dispose);
     await tester.pumpWidget(
       MaterialApp(
@@ -115,7 +113,7 @@ void main() {
         supportedLocales: OrdersLocalizations.supportedLocales,
         home: OrderTrackingScreen(
           repository: repository,
-          // pinned two minutes after placing: cancel is still open
+          // nothing has accepted the bag: cancel is still open
           viewModel: viewModel,
           // the app's launcher, stubbed: the preview shows the Call and
           // WhatsApp controls a configured build draws

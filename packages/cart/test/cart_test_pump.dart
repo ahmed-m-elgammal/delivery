@@ -32,6 +32,7 @@ Future<void> pumpCart(
   AddressBook? addressBook,
   void Function(Uri link)? onOpenLink,
   CartQuoteSource? quoteSource,
+  DateTime Function()? clock,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3.0;
@@ -69,7 +70,7 @@ Future<void> pumpCart(
                 ? _NoAddressOrdersRepository()
                 : InMemoryOrdersRepository(),
             addressBook: addressBook,
-            policy: const CheckoutPolicy(cancelWindowMinutes: 5),
+            clock: clock,
           );
           if (note != null) vm.setNote(note);
           return vm;
@@ -82,9 +83,13 @@ Future<void> pumpCart(
         locationService: locationService,
         addressBook: addressBook,
         onOpenLink: onOpenLink,
-        // the dashboard's window, so the previews show the line a configured
-        // build draws
-        policy: const CheckoutPolicy(cancelWindowMinutes: 5),
+        // what a configured build hands over: the two dashboard windows, read
+        // at start. The cart prints no number from them any more (0363), so the
+        // frames show the promise whether or not they were read.
+        policy: const CheckoutPolicy(
+          cancelWindowMinutes: 5,
+          scheduledFreeCancelMinutes: 60,
+        ),
         addressLine: locale.languageCode == 'ar'
             ? 'شارع السلام، عمارة 12، الدور 3'
             : 'El Salam St, building 12, floor 3',

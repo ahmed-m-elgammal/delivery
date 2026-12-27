@@ -16,6 +16,7 @@ class CartDeliverySection extends StatelessWidget {
     required this.viewModel,
     required this.addressLine,
     this.etaLine,
+    this.scheduledFor,
     this.onChange,
   });
 
@@ -24,6 +25,11 @@ class CartDeliverySection extends StatelessWidget {
   /// Shown until a saved address is picked, exactly as the screen passed it.
   final String addressLine;
   final String? etaLine;
+
+  /// The time the customer scheduled this order for; null when it is for now.
+  /// The card then says the chosen time instead of the ASAP estimate (0352).
+  final DateTime? scheduledFor;
+
   final VoidCallback? onChange;
 
   @override
@@ -42,6 +48,7 @@ class CartDeliverySection extends StatelessWidget {
       addressLine: address?.line ?? addressLine,
       addressLabel: address?.label,
       etaLine: etaLine,
+      scheduledFor: scheduledFor,
       onChange: viewModel.canPickAddress ? onChange : null,
     );
   }

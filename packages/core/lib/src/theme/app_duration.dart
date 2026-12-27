@@ -123,6 +123,12 @@ abstract final class AppDuration {
   /// before the next poll.
   static const Duration listReadTimeout = Duration(seconds: 10);
 
+  /// How long the home waits for the order cards before it stops reserving
+  /// their space and draws without them. One round trip on a screen that is
+  /// already usable, so it is bounded rather than given the session: a hung
+  /// read must not leave the hero reserved forever.
+  static const Duration homeExtrasRead = Duration(seconds: 8);
+
   /// How long a downloaded image stays on disk before it counts as a miss and
   /// is fetched again (the image disk cache TTL).
   static const Duration imageCacheTtl = Duration(days: 14);

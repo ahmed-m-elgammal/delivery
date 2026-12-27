@@ -1,12 +1,18 @@
--- 0319: the customer's 5-minute window at a shop on auto, and the rider paid for
--- the trip when he had already claimed the bag.
+-- 0319: a cancel at a shop on auto, and the rider paid for the trip when he had
+-- already claimed the bag.
 --
 -- Three cases, the ones Ali asked for:
---   1. cancel 10 seconds in, no rider: allowed, and no money moves;
---   2. cancel 10 seconds in with a rider already on the bag: allowed, and he is
+--   1. cancel straight away, no rider: allowed, and no money moves;
+--   2. cancel straight away with a rider already on the bag: allowed, and he is
 --      paid the trip, with the platform bearing the fee, the customer carrying
 --      nothing, and the shop bearing nothing;
---   3. cancel after the window: refused with the code it always had.
+--   3. cancel with the automatic confirmation already fired: still allowed.
+--
+-- The third case is what this file has always protected, and the name used to
+-- say "window" because the window was the other thing that closed a cancel.
+-- 0363 retires the window and keeps the auto rule, so the case is now stated as
+-- it is: a shop on auto_confirm has not taken the order, and only a person's
+-- acceptance does.
 --
 -- Self-contained on the fb319 prefix, rolls back, creates no temp tables.
 
@@ -162,27 +168,26 @@ select t_assert(not rider_has_active_part('fb319000-0000-4000-8000-000000000002'
   'the rider is free again, and not holding a dead bag');
 
 -- ---------------------------------------------------------------------------
--- 3. six minutes in. A second customer, so this case cannot lean on anything the
--- first one did.
+-- 3. the automatic confirmation has fired and the part sits at ready. A second
+-- customer, so this case cannot lean on anything the first one did.
 -- ---------------------------------------------------------------------------
 select t_as_authenticated('fb319000-0000-4000-8000-000000000005');
-insert into o319 (label, id) select 'late', place_order('fb319100-0000-4000-8000-000000000002',
+insert into o319 (label, id) select 'auto', place_order('fb319100-0000-4000-8000-000000000002',
   '[{"variant_id": "fb319500-0000-4000-8000-000000000001", "quantity": 1}]'::jsonb);
 reset role;
 update o319 o set part = p.id from order_parts p where p.order_id = o.id;
 -- the automatic confirmation is deferred: fire it now, the way a commit would
 set constraints all immediate;
 set constraints all deferred;
--- six minutes later, without waiting for them
-update order_parts set cancellable_until = now() - interval '1 minute'
- where id = (select part from o319 where label = 'late');
+select t_assert((select p.status_code from order_parts p where p.id = (select part from o319 where label = 'auto')) = 'ready',
+  'the shop on auto has already accepted and marked it ready, both by the system');
 
 select t_as_authenticated('fb319000-0000-4000-8000-000000000005');
-select t_assert(t_ms($q$select cancel_order((select id from o319 where label = 'late'), 'too late')$q$)
-  = 'cancel_order:window_closed',
-  'after the window the answer is the one it always was');
+select t_assert(t_ms($q$select cancel_order((select id from o319 where label = 'auto'), 'changed my mind')$q$)
+  = 'ok',
+  'a shop on auto has not taken the order, so the customer can still cancel (0363)');
 reset role;
-select t_assert((select p.status_code from order_parts p where p.id = (select part from o319 where label = 'late')) = 'ready',
-  'and the order is untouched');
+select t_assert((select p.status_code from order_parts p where p.id = (select part from o319 where label = 'auto')) = 'cancelled',
+  'and the order is cancelled');
 
 rollback;

@@ -10,6 +10,7 @@ import 'widgets/cancel_row.dart';
 import 'widgets/order_money_card.dart';
 import 'widgets/part_tabs.dart';
 import 'widgets/part_timeline.dart';
+import 'widgets/scheduled_for_line.dart';
 import 'widgets/tracking_part_card.dart';
 import 'widgets/tracking_skeleton.dart';
 
@@ -154,6 +155,14 @@ class OrderTrackingBody extends StatelessWidget {
             ),
             AppBidiText(order.note!, style: textTheme.bodyMedium),
           ],
+          // when a scheduled order is for (0352)
+          if (order.scheduledFor != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            ScheduledForLine(
+              at: order.scheduledFor!,
+              languageCode: languageCode,
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           // the estimate is for an order still moving. The server answers null
           // once every bag is finished, but the screen says so on its own side
@@ -212,14 +221,17 @@ class OrderTrackingBody extends StatelessWidget {
           // A finished order (delivered, cancelled, rejected) has nothing
           // left to cancel, so the row is not there at all: the headline
           // above already says where the order ended. Leaving it in put
-          // "Not available once every vendor accepts or the cancel time is
-          // over" on the only line of a cancelled order.
+          // a line about who has the order on the only line of a cancelled
+          // one.
           if (!order.isOver)
             CancelRow(
               available: viewModel.cancelAvailable,
               cancelling: viewModel.cancelling,
-              windowMinutes: order.cancelWindowMin,
               failed: viewModel.cancelFailed,
+              // one bag with a rider is enough: the row names the bag, not a
+              // shop, because a shop is not what closed it (0363)
+              riderHasIt: order.parts.any((p) => p.isWithRider),
+              refusal: viewModel.cancelRefusal,
               onCancel: onCancel,
             ),
           const SizedBox(height: AppSpacing.md),

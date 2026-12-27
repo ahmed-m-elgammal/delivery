@@ -166,7 +166,9 @@ class HomeScreen extends StatefulWidget implements HomeCacheWiringSource {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final HomeViewModel _vm = widget.viewModel ?? homeCacheWiring(widget);
+  late final HomeViewModel _vm =
+      widget.viewModel ??
+      homeCacheWiring(widget, cart: widget.cartRepository, orders: _ordersVm);
 
   /// Dispose only a self-created view model, never an injected one.
   late final bool _ownsVm = widget.viewModel == null;

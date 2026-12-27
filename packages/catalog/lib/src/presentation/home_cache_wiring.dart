@@ -1,5 +1,7 @@
 import 'package:location/location.dart';
+import 'package:orders/orders.dart';
 
+import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/home_cache.dart';
 import 'home_view_model.dart';
@@ -25,8 +27,18 @@ abstract interface class HomeCacheWiringSource {
 }
 
 /// Creates the view model with the home screen's cache and address wiring.
-HomeViewModel homeCacheWiring(HomeCacheWiringSource source) => HomeViewModel(
+///
+/// [cart] and [orders] come from the screen's own state rather than from the
+/// widget: the home's order cards read the orders once, through the same view
+/// model the Orders tab uses, so the two cannot disagree.
+HomeViewModel homeCacheWiring(
+  HomeCacheWiringSource source, {
+  CartRepository? cart,
+  OrdersViewModel? orders,
+}) => HomeViewModel(
   repository: source.repository!,
+  cart: cart,
+  orders: orders,
   addressLoader: source.addressLoader,
   addressPicker: source.addressPicker,
   addressPointLoader: source.addressPointLoader,

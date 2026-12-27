@@ -81,6 +81,11 @@ jobs:
         run: |
           set -euo pipefail
           git status --porcelain | awk '{print $2}' > /tmp/changed.txt
+          # gen-l10n rewrites every package's localizations from its ARBs on
+          # each build, so a branch that adds a key has those files changed the
+          # moment Flutter runs - and nothing else on this machine can produce
+          # them. They are generated output like the frames, they go in the same
+          # commit, and the gate's gen-l10n diff is what keeps them honest.
           grep -E '/test/goldens/.*\.png$' /tmp/changed.txt > /tmp/goldens.txt || true
           grep -E '/lib/l10n/.*_localizations(_[a-z]{2})?\.dart$' /tmp/changed.txt > /tmp/l10n.txt || true
           grep -vE '/test/goldens/.*\.png$' /tmp/changed.txt \
@@ -113,8 +118,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ ! -s /tmp/goldens.txt ]; then
-            echo 'no golden changed: nothing to commit'
+          if [ ! -s /tmp/goldens.txt ] && [ ! -s /tmp/l10n.txt ]; then
+            echo 'no golden and no localization changed: nothing to commit'
             exit 0
           fi
           git config user.name 'goldens'
