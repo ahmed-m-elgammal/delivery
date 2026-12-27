@@ -26,6 +26,11 @@ abstract final class OrdersMapper {
   static String vendorName(Object? row, String languageCode) =>
       name(row is Map ? row['name'] : null, languageCode);
 
+  /// `vendors.auto_confirm` off the embedded vendor row. A read that predates
+  /// the column, or a vendor with the flag off, is false.
+  static bool _autoConfirm(Object? vendor) =>
+      vendor is Map && vendor['auto_confirm'] == true;
+
   /// The flow for one part: that flow's steps in position order.
   static List<OrderStatusStep> flow(
     String flowCode,
@@ -244,6 +249,9 @@ abstract final class OrdersMapper {
             refusal: _refusal(part['part_outcomes']),
             acceptedAt: _date(part['accepted_at']),
             cancellableUntil: _date(part['cancellable_until']),
+            // the shop's board takes an order by itself: part of the cancel
+            // rule, not a detail of the vendor row (0363)
+            autoConfirm: _autoConfirm(part['vendors']),
             events: [
               for (final e in events)
                 if (e is Map && e['part_id'] == part['id'])

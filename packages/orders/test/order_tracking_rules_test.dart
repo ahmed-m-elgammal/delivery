@@ -57,6 +57,34 @@ void main() {
       expect(detail.cancelAvailable, isTrue);
     });
 
+    test('a shop on auto has not answered: the cancel stays open', () {
+      // 0363's third arm, and the case the app used to get wrong: a shop on
+      // auto_confirm has its part marked ready in the same commit the order
+      // lands in (0355), and the server does not count that as the shop taking
+      // it until a rider has the bag. Without this the screen hid Cancel on an
+      // order the server would have cancelled.
+      final part = partTracking(
+        ['placed', 'accepted', 'preparing', 'ready'],
+        systemAccept: true,
+        autoConfirm: true,
+      );
+      expect(part.hasAccepted, isFalse);
+      expect(trackingDetail([part]).cancelAvailable, isTrue);
+    });
+
+    test('the rider taking the bag ends it even on auto', () {
+      // the other half of the same arm: once a rider has it, the server counts
+      // the part as answered (0363), and the cancel is closed by the pickup
+      // rather than by the shop.
+      final part = partTracking(
+        ['placed', 'accepted', 'preparing', 'ready', 'picked_up'],
+        systemAccept: true,
+        autoConfirm: true,
+      );
+      expect(part.hasAccepted, isTrue);
+      expect(trackingDetail([part]).cancelAvailable, isFalse);
+    });
+
     test('a scheduled order closes when the shop accepts it', () {
       // The reversal of 0360: for a scheduled order the window used to be the
       // clock, so the shop's own tap did not close the cancel. With no window

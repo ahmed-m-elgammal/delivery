@@ -16,6 +16,7 @@ OrderPartTracking partTracking(
   bool systemAccept = false,
   Object? acceptedAt = _derived,
   DateTime? cancellableUntil,
+  bool autoConfirm = false,
 }) {
   final at = DateTime(2025, 12, 3, 20);
   return OrderPartTracking(
@@ -30,6 +31,7 @@ OrderPartTracking partTracking(
         ? (codes.contains('accepted') ? at.add(const Duration(minutes: 1)) : null)
         : acceptedAt as DateTime?,
     cancellableUntil: cancellableUntil,
+    autoConfirm: autoConfirm,
     events: [
       for (var i = 0; i < codes.length; i++)
         OrderStepEvent(

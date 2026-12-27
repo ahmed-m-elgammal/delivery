@@ -188,7 +188,10 @@ class SupabaseOrdersGateway implements OrdersGateway {
       // the slot a scheduled order is for (0352); null for an order for now
       'scheduled_for, '
       'order_parts(id, vendor_id, flow_code, status_code, items_total, '
-      'prep_time_min, accepted_at, cancellable_until, vendors(name), '
+      // auto_confirm is the cancel rule's third arm (0363): the app cannot
+      // mirror what the read does not carry
+      'prep_time_min, accepted_at, cancellable_until, '
+      'vendors(name, auto_confirm), '
       'order_items(variant_id, quantity, unit_price, line_total, options), '
       // the decision, not the status: a refused part is read from the row that
       // says why and who paid (0212), and the customer policy on that table

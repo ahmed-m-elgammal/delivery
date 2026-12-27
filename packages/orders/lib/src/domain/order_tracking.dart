@@ -129,6 +129,7 @@ class OrderPartTracking {
     this.flowCode = '',
     this.acceptedAt,
     this.cancellableUntil,
+    this.autoConfirm = false,
     this.refusal,
   });
 
@@ -162,6 +163,13 @@ class OrderPartTracking {
   /// app reads the same column rather than inferring acceptance from the event
   /// list - that inference is what drifted from the server once already (0120).
   final DateTime? acceptedAt;
+
+  /// `vendors.auto_confirm`: the shop's board takes an order by itself, and the
+  /// part is marked ready in the same commit the order lands in (0355). The
+  /// server counts that as *not* the shop answering the customer until a rider
+  /// has the bag (0363), so this flag is part of the cancel rule, not a detail
+  /// of the vendor row: without it the app cannot mirror the rule.
+  final bool autoConfirm;
 
   /// `order_parts.cancellable_until`, the instant the server will stop accepting
   /// a cancel. It is the column cancel_order reads, so the app reads it too
@@ -209,25 +217,30 @@ class OrderPartTracking {
     return null;
   }
 
-  /// The vendor took this part: an `accepted` event exists and the vendor
-  /// wrote it.
+  /// The shop took this part. Three arms, because the server has three (0363):
+  /// the column it reads is `accepted_at`, the events it filters on are the
+  /// system's own, and the shop's `auto_confirm` flag is the third.
   ///
-  /// A part whose items need no preparation is accepted by the server at
-  /// placement (0119, 0166) and that event carries role `system`. It is not
-  /// the vendor taking the order, and the server keeps the customer's cancel
-  /// window open on it (0120:63-69) - so it must not close the window here
-  /// either. An event with no role (an older build's read) counts as the
-  /// vendor's, which is what it meant before 0166 existed.
+  /// This mirrors the server's `v_unaccepted` arm for arm, and each arm is here
+  /// because a case got it wrong before:
+  ///   * `accepted_at` null: nobody has answered.
+  ///   * still at `accepted` on an event the system wrote: a part with nothing
+  ///     to prepare is accepted by place_order itself (0119, 0315), and that is
+  ///     not the shop taking the order (0120:63-69).
+  ///   * the shop is on `auto_confirm`: its board marks the part ready in the
+  ///     same commit the order lands in (0355), and the server does not count
+  ///     that as the shop answering either, until a rider has the bag (0363).
+  ///
+  /// An event with no role (an older build's read) counts as the vendor's,
+  /// which is what it meant before 0166 existed.
   bool get hasAccepted {
     if (acceptedAt == null) return false;
+    // 0363's third arm, and the one this file used to miss: without it the app
+    // hid Cancel on an auto-confirm order the server would have cancelled. The
+    // two sides can disagree, and this is the error worth avoiding - a customer
+    // who cannot cancel what they are allowed to.
+    if (autoConfirm && !isWithRider) return false;
     final accepted = events.where((e) => e.code == OrderStepCodes.accepted);
-    // The server's rule (0120:63-69), copied rather than approximated: a part
-    // counts as accepted unless it is still sitting at 'accepted' on an event the
-    // system wrote. A placement-time acceptance (0119, 0166) is not the vendor
-    // taking the order, so the window still runs - but once the part has moved
-    // past 'accepted', or a rider has picked it up, the vendor's acceptance is
-    // real and the window is closed. Asking only for "no system event" offered
-    // Cancel on a picked-up part and the server refused it with vendor_accepted.
     if (currentStep.code != OrderStepCodes.accepted) return true;
     return !accepted.any((e) => e.actorRole == OrderActorRoles.system);
   }
@@ -482,8 +495,10 @@ class OrderTrackingDetail {
   /// here.
   ///
   /// Multi-vendor keeps Q20 as it stands: one shop answering does not lock the
-  /// order, every shop answering does. The server's gate is the same one
-  /// (0363), so the two sides cannot disagree about which shops have answered.
+  /// order, every shop answering does. The server's gate is 0363's and
+  /// [OrderPartTracking.hasAccepted] is the app's copy of it, arm for arm - the
+  /// arms are exactly where the two sides drift, so a change to one belongs in
+  /// the other in the same patch.
   bool get cancelAvailable {
     final open = parts.where((p) => !p.isStopped);
     if (open.any((p) => p.isWithRider)) return false;

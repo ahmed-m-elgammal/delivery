@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orders/orders.dart';
 
+part 'supabase_orders_read_cancel_cases.dart';
 part 'supabase_orders_read_fakes.dart';
 
 void main() {
+  cancelReadTests();
+
   test('a moving order leads the list, finished ones follow', () {
     final data = OrdersMapper.ordersData([
       _order(id: 'b0000000-0000-4000-8000-000000000002'),
@@ -191,58 +194,6 @@ void main() {
     expect(part.currentStep.code, 'accepted');
     expect(detail.eta('en'), isNull);
     expect(detail.cancelWindowMin, 5);
-  });
-
-  test('the read carries who wrote an event, so a server acceptance does not '
-      'close the cancel window', () {
-    final detail = OrdersMapper.tracking(
-      _order(
-        id: 'e0000000-0000-4000-8000-000000000009',
-        parts: [
-          _part(
-            // place_order wrote accepted_at for the part it accepted itself
-            acceptedAt: '2026-12-04T09:00:01Z',
-            events: const [
-              {
-                'status_code': 'placed',
-                'part_id': 'p1',
-                'at': '2026-12-04T09:00:00Z',
-                'actor_role': 'system',
-              },
-              {
-                'status_code': 'accepted',
-                'part_id': 'p1',
-                'at': '2026-12-04T09:00:01Z',
-                'actor_role': 'system',
-              },
-            ],
-          ),
-        ],
-        events: const [
-          {
-            'status_code': 'placed',
-            'part_id': 'p1',
-            'at': '2026-12-04T09:00:00Z',
-            'actor_role': 'system',
-          },
-          {
-            'status_code': 'accepted',
-            'part_id': 'p1',
-            'at': '2026-12-04T09:00:01Z',
-            'actor_role': 'system',
-          },
-        ],
-      ),
-      _steps,
-      cancelWindowMin: 5,
-    );
-    final part = detail.parts.single;
-    expect(part.events.last.actorRole, 'system');
-    expect(part.hasAccepted, isFalse,
-        reason: 'place_order accepted this part, the vendor did not (0119)');
-    // a system acceptance is not the shop taking it, so the server would cancel
-    // this order (0120, 0363) and the screen has to offer it
-    expect(detail.cancelAvailable, isTrue);
   });
 
   test(
