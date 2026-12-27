@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
+import 'package:cart/src/presentation/widgets/clear_cart_button.dart';
+import 'package:cart/src/presentation/widgets/order_summary_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';

@@ -32,6 +32,12 @@ class CartViewModel extends ChangeNotifier {
     ScheduleSlotSource? scheduleSource,
     DateTime Function()? clock,
   }) {
+    _promo = CartPromo(repository: _promoRepository, onChanged: _emit);
+    _promoFlow = CartPromoFlow(
+      promo: _promo,
+      parts: () => parts,
+      deliveryFee: () => quote?.deliveryFeePiasters,
+    );
     _scheduling = CheckoutScheduling(
       source: scheduleSource,
       onChanged: _emit,
@@ -52,12 +58,6 @@ class CartViewModel extends ChangeNotifier {
       catalog: catalog,
       onChanged: _emit,
       canRefresh: () => !isEmpty && _placement.placed == null,
-    );
-    _promo = CartPromo(repository: _promoRepository, onChanged: _emit);
-    _promoFlow = CartPromoFlow(
-      promo: _promo,
-      parts: () => parts,
-      deliveryFee: () => quote?.deliveryFeePiasters,
     );
     _clear = CartClear(
       cart: _cartRepository,
