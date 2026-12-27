@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'package:orders/orders.dart';
@@ -53,11 +55,28 @@ class CheckoutSchedule extends ChangeNotifier {
   bool get moved => _moved;
   bool _moved = false;
 
+  /// The cart came back from the device with a time that had already gone, so
+  /// it was dropped rather than restored and the order reads "now" again. The
+  /// row says so: a customer who picked 19:00 and finds the cart on "now" has
+  /// to know it moved, or the food is cooked for a time they are not there for.
+  bool get droppedOnRestore => _droppedOnRestore;
+  bool _droppedOnRestore = false;
+
+  /// The customer tapped a time that had gone while the sheet sat open. The
+  /// tap is not swallowed: the times are read again and the sheet says so.
+  bool get timeGone => _timeGone;
+  bool _timeGone = false;
+
+  /// The shops the last [load] asked about, so a tap that arrives too late can
+  /// ask again without the sheet having to hand them back.
+  List<String> _vendorIds = const [];
+
   /// True when the picker has something to draw.
   bool get canOffer => _slots.isNotEmpty;
 
   /// Asks the server which times this bag can have, for these shops.
   Future<void> load(List<String> vendorIds) async {
+    _vendorIds = vendorIds;
     final source = this.source;
     if (source == null || vendorIds.isEmpty) {
       _slots = const [];
@@ -86,16 +105,55 @@ class CheckoutSchedule extends ChangeNotifier {
   /// The picker's one write. A slot in the past is not a slot.
   void set(DateTime? slot) {
     if (slot == _slot) return;
-    if (slot != null && !slot.isAfter(_clock())) return;
+    if (slot != null && !_isAfterNow(slot)) {
+      // the sheet was open past the time that was tapped: say so, and read the
+      // times again, rather than a tap that does nothing at all
+      _timeGone = true;
+      _notify();
+      unawaited(load(_vendorIds));
+      return;
+    }
     _slot = slot;
     _moved = false;
+    _timeGone = false;
+    _droppedOnRestore = false;
     _notify();
   }
+
+  /// Puts back the time the last launch saved, judged by the same rule a tap is
+  /// judged by: a time that is not after the clock is not a time. Whether the
+  /// server still offers it is the next [load]'s call, which keeps it, moves it
+  /// and says so, or drops it when there is nothing to move to.
+  void restore(DateTime? slot) {
+    if (slot == null) return;
+    if (!_isAfterNow(slot)) {
+      // dropped, not restored: the row reads "now" and the screen says the
+      // time the customer picked has gone
+      _droppedOnRestore = true;
+      _notify();
+      return;
+    }
+    _slot = slot;
+    _notify();
+  }
+
+  /// The sheet closed: the "that time has gone" line was about that visit.
+  void sheetClosed() {
+    if (!_timeGone) return;
+    _timeGone = false;
+    _notify();
+  }
+
+  /// The one rule for whether a time is still a time, so a restored time and a
+  /// tapped one cannot be judged differently.
+  bool _isAfterNow(DateTime slot) => slot.isAfter(_clock());
 
   /// A placed order spends its slot: the next cart must not inherit it.
   void clear() {
     _slot = null;
     _moved = false;
+    _timeGone = false;
+    _droppedOnRestore = false;
   }
 
   /// The chosen time is still on offer, or it moves to the nearest one that is.

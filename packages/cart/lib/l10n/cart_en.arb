@@ -164,6 +164,14 @@
   "@scheduleTimeGone": {
     "description": "Shown when the chosen slot dropped out of the server's list and the picker moved to the nearest legal one (0354)."
   },
+  "scheduleTapGone": "That time has gone. These are the times this shop can take now.",
+  "@scheduleTapGone": {
+    "description": "Shown in the time sheet when the customer taps a time that has already gone while the sheet was open (0354). The list is read again rather than the tap doing nothing at all."
+  },
+  "scheduleRestoredGone": "The time you picked for this order has gone, so it is for as soon as possible now. You can pick a time again.",
+  "@scheduleRestoredGone": {
+    "description": "Shown under the time row when the cart comes back from the device with a time that has already gone, so the order reads as soon as possible again (0352). Silently reverting is the failure this prevents: the customer would not know until the food was cooked for a time they were not there for."
+  },
   "scheduleEarlier": "Earlier",
   "@scheduleEarlier": {
     "description": "Tooltip on the earlier-times button in the schedule picker (0354)."

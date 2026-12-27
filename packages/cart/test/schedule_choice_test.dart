@@ -48,8 +48,16 @@ void main() {
     WidgetTester tester, {
     required ScheduleSlotSource? source,
     DateTime? chosen,
+    DateTime? restored,
+    DateTime Function()? clock,
   }) async {
-    final schedule = CheckoutSchedule(source: source, onChanged: () {});
+    final at = clock ?? () => now;
+    final schedule = CheckoutSchedule(
+      source: source,
+      onChanged: () {},
+      clock: at,
+    );
+    if (restored != null) schedule.restore(restored);
     if (chosen != null) schedule.set(chosen);
     await tester.pumpWidget(
       MaterialApp(
@@ -64,7 +72,7 @@ void main() {
               padding: const EdgeInsets.all(16),
               child: ScheduleChoice(
                 schedule: schedule,
-                clock: () => now,
+                clock: at,
                 onOpen: () => schedule.load(const ['vendor-1']),
               ),
             ),
@@ -192,10 +200,70 @@ void main() {
     expect(schedule.slot, slots[0]);
     expect(schedule.moved, isFalse);
 
-    final later = CheckoutSchedule(source: _Slots(slots.sublist(1)), onChanged: () {});
+    final later = CheckoutSchedule(
+      source: _Slots(slots.sublist(1)),
+      onChanged: () {},
+      clock: () => now,
+    );
     later.set(slots[0]);
     await later.load(const ['vendor-1']);
     expect(later.slot, slots[1]);
     expect(later.moved, isTrue);
+  });
+
+  testWidgets('a time that went while the app was closed reads as now, and says so', (
+    tester,
+  ) async {
+    // the cart came back from the device with 5pm on it and the clock is past
+    // it: dropping it to "now" silently is the failure, so the row says so
+    final schedule = await pumpRow(
+      tester,
+      source: _Slots(slots),
+      restored: DateTime(2031, 12, 26, 17),
+    );
+
+    expect(schedule.slot, isNull);
+    expect(schedule.droppedOnRestore, isTrue);
+    expect(find.text('As soon as possible'), findsOneWidget);
+    expect(find.byKey(const Key('schedule_restored_gone')), findsOneWidget);
+  });
+
+  testWidgets('a tap on a time that has gone says so, and asks again', (
+    tester,
+  ) async {
+    var at = DateTime(2031, 12, 26, 18, 7);
+    final source = _Slots(slots);
+    final schedule = await pumpRow(
+      tester,
+      source: source,
+      clock: () => at,
+    );
+    await tester.tap(find.text('As soon as possible'));
+    await tester.pumpAndSettle();
+
+    // the sheet sat open past the first time it offered
+    at = DateTime(2031, 12, 26, 19, 10);
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.add_rounded));
+    await tester.pumpAndSettle();
+
+    expect(schedule.slot, isNull);
+    expect(schedule.timeGone, isTrue);
+    expect(find.byKey(const Key('schedule_tap_gone')), findsOneWidget);
+    // the tap is not swallowed: the times are read again
+    expect(source.calls, 2);
+  });
+
+  test('choosing a time clears the notice that the old one had gone', () {
+    final schedule = CheckoutSchedule(
+      source: _Slots(slots),
+      onChanged: () {},
+      clock: () => now,
+    );
+    schedule.restore(DateTime(2031, 12, 26, 17));
+    expect(schedule.droppedOnRestore, isTrue);
+
+    schedule.set(slots[1]);
+    expect(schedule.slot, slots[1]);
+    expect(schedule.droppedOnRestore, isFalse);
   });
 }

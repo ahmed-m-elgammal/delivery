@@ -37,6 +37,8 @@ class CartViewModel extends ChangeNotifier {
       source: scheduleSource,
       onChanged: _emit,
       clock: clock ?? DateTime.now,
+      // the chosen time is kept with the cart, so a restart cannot lose it
+      cart: _cartRepository,
     );
     _cartRepository.parts.addListener(_onCartChanged);
     _placement = CheckoutPlacement(

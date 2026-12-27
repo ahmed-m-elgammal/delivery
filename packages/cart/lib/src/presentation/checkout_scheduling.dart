@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catalog/catalog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:orders/orders.dart';
@@ -5,8 +7,9 @@ import 'package:orders/orders.dart';
 import 'checkout_schedule.dart';
 
 /// The times a bag can be ordered for (0354) and the one the customer chose
-/// (0352), with the two things that only exist to answer them: who serves the
-/// times, and the clock a chosen time is judged by.
+/// (0352), with the three things that only exist to answer them: who serves the
+/// times, the clock a chosen time is judged by, and the cart the chosen time is
+/// kept in between launches.
 ///
 /// One clock, given once. The sheet draws the time under its wheel from the
 /// clock it is handed and decides whether a tap is legal from the clock the
@@ -19,11 +22,39 @@ class CheckoutScheduling {
     required ScheduleSlotSource? source,
     required VoidCallback onChanged,
     required DateTime Function() clock,
-  }) : schedule = CheckoutSchedule(
+    CartRepository? cart,
+  }) : _cart = cart,
+       schedule = CheckoutSchedule(
          source: source,
          onChanged: onChanged,
          clock: clock,
-       );
+       ) {
+    _saved = cart?.savedSlot;
+    schedule.addListener(_persist);
+    // the time the last launch saved comes back with the cart, and is judged by
+    // the same rule a tap is: the repository has no clock, so it only hands the
+    // time up and this is where it is decided whether it is still a time
+    schedule.restore(_saved);
+  }
+
+  /// Where the chosen time is kept with the lines, or null on a build with no
+  /// store behind the cart.
+  final CartRepository? _cart;
+
+  /// The time the device holds, so an unchanged one is not written again on
+  /// every redraw.
+  DateTime? _saved;
+
+  /// The chosen time moved, or the cart was spent: write it beside the lines,
+  /// so a restart between choosing 19:00 and placing the order cannot turn a
+  /// scheduled order into an immediate one.
+  void _persist() {
+    final slot = schedule.slot;
+    if (slot == _saved) return;
+    _saved = slot;
+    final cart = _cart;
+    if (cart != null) unawaited(cart.saveSlot(slot));
+  }
 
   /// The picker's state: the times on offer, the chosen one, and whether the
   /// last read of them worked.

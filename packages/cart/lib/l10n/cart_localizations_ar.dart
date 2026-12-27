@@ -153,6 +153,14 @@ class CartLocalizationsAr extends CartLocalizations {
       'الوقت ده بقى مش متاح، فاخترنا أقرب وقت. تقدر تغيّره من تحت.';
 
   @override
+  String get scheduleTapGone =>
+      'الوقت ده عدّى. دي الأوقات اللي المحل لسه بياخدها دلوقتي.';
+
+  @override
+  String get scheduleRestoredGone =>
+      'الوقت اللي اخترته للطلب ده عدّى، فبقى في أقرب وقت. تقدر تختار وقت تاني.';
+
+  @override
   String get scheduleEarlier => 'أبكر';
 
   @override

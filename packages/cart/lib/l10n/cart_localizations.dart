@@ -323,6 +323,18 @@ abstract class CartLocalizations {
   /// **'That time is no longer available, so we picked the nearest one. You can change it below.'**
   String get scheduleTimeGone;
 
+  /// Shown in the time sheet when the customer taps a time that has already gone while the sheet was open (0354). The list is read again rather than the tap doing nothing at all.
+  ///
+  /// In en, this message translates to:
+  /// **'That time has gone. These are the times this shop can take now.'**
+  String get scheduleTapGone;
+
+  /// Shown under the time row when the cart comes back from the device with a time that has already gone, so the order reads as soon as possible again (0352). Silently reverting is the failure this prevents: the customer would not know until the food was cooked for a time they were not there for.
+  ///
+  /// In en, this message translates to:
+  /// **'The time you picked for this order has gone, so it is for as soon as possible now. You can pick a time again.'**
+  String get scheduleRestoredGone;
+
   /// Tooltip on the earlier-times button in the schedule picker (0354).
   ///
   /// In en, this message translates to:

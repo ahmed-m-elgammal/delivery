@@ -51,6 +51,18 @@ class InMemoryCartRepository implements CartRepository {
   @override
   ValueListenable<List<CartVendorPart>> get parts => _parts;
 
+  /// Kept in memory only: this cart has no store behind it, so there is nowhere
+  /// for a chosen time to survive a restart. The seam is still the same one, so
+  /// a test can hand a time in and see it come back.
+  @override
+  DateTime? get savedSlot => _savedSlot;
+  DateTime? _savedSlot;
+
+  @override
+  Future<void> saveSlot(DateTime? slot) async {
+    _savedSlot = slot;
+  }
+
   @override
   void addItem(
     Vendor vendor,

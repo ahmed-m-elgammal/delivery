@@ -151,6 +151,14 @@ class CartLocalizationsEn extends CartLocalizations {
       'That time is no longer available, so we picked the nearest one. You can change it below.';
 
   @override
+  String get scheduleTapGone =>
+      'That time has gone. These are the times this shop can take now.';
+
+  @override
+  String get scheduleRestoredGone =>
+      'The time you picked for this order has gone, so it is for as soon as possible now. You can pick a time again.';
+
+  @override
   String get scheduleEarlier => 'Earlier';
 
   @override

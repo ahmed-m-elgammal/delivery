@@ -42,23 +42,46 @@ class ScheduleChoice extends StatelessWidget {
       listenable: schedule,
       builder: (context, _) {
         final chosen = schedule.slot;
-        return Row(
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Text(
-                l10n.scheduleTitle,
-                style: theme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.scheduleTitle,
+                    style: theme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+                AppChip(
+                  label: chosen == null
+                      ? l10n.scheduleNow
+                      : AppDateFormat.time(
+                          chosen.toLocal(),
+                          _language(context),
+                        ),
+                  selected: chosen != null,
+                  onSelected: (_) => _pick(context, l10n),
+                ),
+              ],
+            ),
+            // the cart came back with a time that had gone: the row reads
+            // "now" again, and the customer is told rather than finding out
+            // when the food arrives for a time they are not there for
+            if (schedule.droppedOnRestore)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(
+                  l10n.scheduleRestoredGone,
+                  key: const Key('schedule_restored_gone'),
+                  style: theme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
-            ),
-            AppChip(
-              label: chosen == null
-                  ? l10n.scheduleNow
-                  : AppDateFormat.time(chosen.toLocal(), _language(context)),
-              selected: chosen != null,
-              onSelected: (_) => _pick(context, l10n),
-            ),
           ],
         );
       },
@@ -80,6 +103,8 @@ class ScheduleChoice extends StatelessWidget {
         ),
       ),
     );
+    // the sheet is gone: "that time has gone" was about this visit
+    schedule.sheetClosed();
   }
 
   Widget _sheet(BuildContext context, CartLocalizations l10n) {
@@ -119,8 +144,19 @@ class ScheduleChoice extends StatelessWidget {
             ),
           )
         else ...[
+          // the customer tapped a time that had gone while this sheet was open:
+          // it is said out loud, and the times below are the ones just read
+          if (schedule.timeGone)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Text(
+                l10n.scheduleTapGone,
+                key: const Key('schedule_tap_gone'),
+                style: theme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              ),
+            )
           // the customer's time is gone and this is the nearest one instead
-          if (schedule.moved)
+          else if (schedule.moved)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Text(
