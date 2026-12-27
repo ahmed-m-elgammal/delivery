@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:core/core.dart';
 
+import '../domain/cash_at_the_door.dart';
 import '../domain/order_live_updates.dart';
 import '../domain/order_tracking.dart';
 import '../domain/orders_repository.dart';
@@ -40,6 +41,7 @@ class OrderTrackingViewModel extends ChangeNotifier {
   bool _cancelFailed = false;
   bool _disposed = false;
   int _selectedPart = 0;
+  int? _selectedCashPiasters;
   Timer? _windowTimer;
 
   @override
@@ -90,6 +92,49 @@ class OrderTrackingViewModel extends ChangeNotifier {
 
   /// First load. Called once by the view; after it, status updates arrive
   /// from the live subscription on the customer's own order.
+  /// How this order can be paid in cash at the door, from the server's total.
+  ///
+  /// The screen draws the breakdown and the change; which amounts are worth
+  /// offering is a money rule, so it lives here and in the domain, not in the
+  /// widget.
+  List<CashPaymentOption> get cashOptions {
+    final detail = _detail;
+    if (detail == null) return const [];
+    return CashAtTheDoor.optionsFor(detail.totalPiasters);
+  }
+
+  /// Which of [cashOptions] the customer picked; the first when they have not
+  /// picked, and -1 when the order has no total to pay.
+  ///
+  /// Derived from the amount, not stored as an index: a refetch that re-prices
+  /// the order rebuilds the list, and an index would then point at a different
+  /// note. The pick is cleared outright on every new read (see [_refetch]).
+  int get selectedCashIndex {
+    final options = cashOptions;
+    if (options.isEmpty) return -1;
+    final index = options.indexWhere(
+      (option) => option.cashPiasters == _selectedCashPiasters,
+    );
+    return index < 0 ? 0 : index;
+  }
+
+  /// The cash option the customer picked, or the first one. Null when the
+  /// order has no total to pay.
+  CashPaymentOption? get selectedCash {
+    final index = selectedCashIndex;
+    return index < 0 ? null : cashOptions[index];
+  }
+
+  /// Picks a cash option; the line under the chips follows it.
+  void selectCash(int index) {
+    final options = cashOptions;
+    if (index < 0 || index >= options.length) return;
+    final amount = options[index].cashPiasters;
+    if (amount == _selectedCashPiasters) return;
+    _selectedCashPiasters = amount;
+    _emit();
+  }
+
   Future<void> load() async {
     if (_loaded) return;
     await _refetch();
@@ -137,6 +182,9 @@ class OrderTrackingViewModel extends ChangeNotifier {
       final detail = await _repository.fetchActiveOrderTracking();
       if (_disposed || generation != _readGeneration) return;
       _detail = detail;
+      // a new read is a new set of amounts: the note the customer picked on the
+      // old one says nothing about this one
+      _selectedCashPiasters = null;
       _failed = false;
       final partCount = _detail?.parts.length ?? 0;
       if (_selectedPart >= partCount) _selectedPart = 0;

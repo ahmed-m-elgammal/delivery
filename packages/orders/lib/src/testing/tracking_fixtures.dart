@@ -65,7 +65,13 @@ OrderTrackingDetail wireframeTracking() {
     displayId: '1042',
     vendorCount: 2,
     itemCount: 3,
-    totalPiasters: 24125,
+    // the door's money: the two bags' items (160 + 81.25), the delivery fee
+    // and the order's own discount, which is the total the screen shows
+    totalPiasters: 26250,
+    itemsTotalPiasters: 24125,
+    deliveryFeePiasters: 2625,
+    discountPiasters: 500,
+    paymentMethod: 'cash',
     etaEn: 'About 25 min',
     etaAr: 'حوالي 25 دقيقة',
     cancelWindowMin: 5,
@@ -107,6 +113,44 @@ OrderTrackingDetail wireframeTracking() {
   );
 }
 
+/// One vendor, one bag, one rider: the shape the cash-at-the-door card is for.
+/// The breakdown is coherent - items 220 + delivery 26.25 - discount 5 = 241.25.
+OrderTrackingDetail singleVendorTracking() {
+  final base = DateTime(2025, 12, 3, 20);
+  return OrderTrackingDetail(
+    displayId: '1043',
+    vendorCount: 1,
+    itemCount: 3,
+    totalPiasters: 24125,
+    itemsTotalPiasters: 22000,
+    deliveryFeePiasters: 2625,
+    discountPiasters: 500,
+    paymentMethod: 'cash',
+    etaEn: 'About 25 min',
+    etaAr: 'حوالي 25 دقيقة',
+    cancelWindowMin: 5,
+    parts: [
+      OrderPartTracking(
+        vendorNameEn: 'Abu Tarek Restaurant',
+        vendorNameAr: 'مطعم أبو طارق',
+        itemCount: 3,
+        totalPiasters: 22000,
+        flow: deliveryFlow,
+        flowCode: 'delivery_platform',
+        acceptedAt: DateTime(base.year, base.month, base.day, base.hour, 4),
+        events: _events(base, {
+          'placed': 2,
+          'accepted': 4,
+          'preparing': 6,
+          'ready': 19,
+          'picked_up': 24,
+          'on_the_way': 26,
+        }),
+      ),
+    ],
+  );
+}
+
 /// Every part delivered: the tracking screen shows its delivered beat.
 OrderTrackingDetail deliveredTracking() {
   final base = DateTime(2025, 12, 2, 20);
@@ -125,6 +169,10 @@ OrderTrackingDetail deliveredTracking() {
     vendorCount: wireframe.vendorCount,
     itemCount: wireframe.itemCount,
     totalPiasters: wireframe.totalPiasters,
+    itemsTotalPiasters: wireframe.itemsTotalPiasters,
+    deliveryFeePiasters: wireframe.deliveryFeePiasters,
+    discountPiasters: wireframe.discountPiasters,
+    paymentMethod: wireframe.paymentMethod,
     cancelWindowMin: wireframe.cancelWindowMin,
     parts: [
       for (final part in wireframe.parts)
@@ -150,6 +198,10 @@ OrderTrackingDetail placedTracking(
   vendorCount: order.vendorCount,
   itemCount: order.itemCount,
   totalPiasters: order.totalPiasters,
+  // a placed order's own lines: the items are the total here, because a
+  // PlacedOrder carries no fee of its own
+  itemsTotalPiasters: order.totalPiasters,
+  paymentMethod: 'cash',
   etaEn: 'About 25 min',
   etaAr: 'حوالي 25 دقيقة',
   cancelWindowMin: 5,
@@ -176,6 +228,10 @@ OrderTrackingDetail cancelledTracking(
   vendorCount: detail.vendorCount,
   itemCount: detail.itemCount,
   totalPiasters: detail.totalPiasters,
+  itemsTotalPiasters: detail.itemsTotalPiasters,
+  deliveryFeePiasters: detail.deliveryFeePiasters,
+  discountPiasters: detail.discountPiasters,
+  paymentMethod: detail.paymentMethod,
   etaEn: detail.etaEn,
   etaAr: detail.etaAr,
   cancelWindowMin: detail.cancelWindowMin,

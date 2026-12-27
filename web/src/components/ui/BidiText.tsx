@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { forwardRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import styles from './bidi-text.module.css';
 
 /**
@@ -18,16 +19,22 @@ import styles from './bidi-text.module.css';
  * screen's CSS: every address, customer name, vendor name, item name and note
  * goes through this component, so the next screen cannot forget.
  */
-export function BidiText({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+// A clamped note is still the customer's words, and a reader on a pointer
+// device should be able to see all of them without the card growing, so the
+// whole sentence arrives as `title` through ...rest alongside everything else a
+// caller needs on the span.
+export const BidiText = forwardRef<
+  HTMLSpanElement,
+  { children: ReactNode; className?: string } & HTMLAttributes<HTMLSpanElement>
+>(function BidiText({ children, className, ...rest }, ref) {
   return (
-    <span dir="auto" className={className ? `${styles.isolate} ${className}` : styles.isolate}>
+    <span
+      {...rest}
+      ref={ref}
+      dir="auto"
+      className={className ? `${styles.isolate} ${className}` : styles.isolate}
+    >
       {children}
     </span>
   );
-}
+});

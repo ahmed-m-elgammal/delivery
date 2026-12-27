@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'widgets/tab_icon_with_dot.dart';
 import 'package:orders/orders.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -9,6 +11,7 @@ import '../domain/cart_repository.dart';
 import '../domain/item_pricing.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/dish_search_repository.dart';
+import '../domain/recent_searches.dart';
 import 'home_view_model.dart';
 import 'offer_popup.dart';
 import 'offer_popup_view_model.dart';
@@ -43,6 +46,7 @@ class HomeScreen extends StatefulWidget {
     this.addressPointLoader,
     this.mapCreditText,
     this.mapTilesUrl = MapEndpoints.tilesUrl,
+    this.recentSearches,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -83,6 +87,10 @@ class HomeScreen extends StatefulWidget {
 
   /// Dish search behind the search bar; null leaves the bar inert.
   final DishSearchRepository? dishSearchRepository;
+
+  /// Where the search screen keeps the customer's last few words (idea 10).
+  /// Null leaves its block out.
+  final RecentSearches? recentSearches;
 
   /// Call action on the vendor page, with the branch's number; the
   /// composition root opens the dialer. Null leaves the button out.
@@ -147,23 +155,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  /// The Orders tab's view model, held once by the screen: the tab body takes
-  /// this same instance, and the home's two order cards read it, so one open of
-  /// the home makes one orders read rather than two that can disagree. Created
-  /// on first use, disposed with the screen.
-  late final OrdersViewModel? _ordersVm =
-      widget.ordersRepository == null || widget.isGuest
-      ? null
-      : OrdersViewModel(repository: widget.ordersRepository!);
-
   late final HomeViewModel _vm =
       widget.viewModel ??
       HomeViewModel(
         repository: widget.repository!,
-        cart: widget.cartRepository,
-        // the same view model the Orders tab and its dot use, so the home reads
-        // the orders once
-        orders: _ordersVm,
         addressLoader: widget.addressLoader,
         addressPicker: widget.addressPicker,
         addressPointLoader: widget.addressPointLoader,
@@ -172,12 +167,20 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Dispose only a self-created view model, never an injected one.
   late final bool _ownsVm = widget.viewModel == null;
 
+  /// The Orders tab's view model, held here rather than only inside the tab:
+  /// the tab's dot has to be readable before the tab is ever opened, and the
+  /// tab body takes this same instance so both read one copy of the orders.
+  /// Null for a guest, who has no orders to read.
+  late final OrdersViewModel? _ordersVm =
+      widget.ordersRepository == null || widget.isGuest
+      ? null
+      : OrdersViewModel(repository: widget.ordersRepository!);
+
   @override
   void initState() {
     super.initState();
     _vm.load();
-    // the dot and the cards read this one, so it is loaded once here rather
-    // than waiting for the tab to be opened
+    // the dot needs the orders read even if the tab is never opened
     _ordersVm?.load();
     final offers = widget.offerPopup;
     if (offers != null) {
@@ -210,9 +213,12 @@ class _HomeScreenState extends State<HomeScreen> {
       height: AppIconSize.headerAction,
       color: color,
     );
+    // (icon, selected icon, label, whether this tab carries the live-order
+    // dot). The flag is on the record rather than a label comparison, so a
+    // second destination that happens to use the same word cannot inherit it.
     final tabs = [
-      (Icons.receipt_long_outlined, Icons.receipt_long, l10n.navOrders),
-      (Icons.person_outline, Icons.person, l10n.navProfile),
+      (Icons.receipt_long_outlined, Icons.receipt_long, l10n.navOrders, true),
+      (Icons.person_outline, Icons.person, l10n.navProfile, false),
     ];
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -236,6 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTrackOrder: widget.onTrackOrder,
                 onApplyPromoCode: widget.onApplyPromoCode,
                 dishSearchRepository: widget.dishSearchRepository,
+                recentSearches: widget.recentSearches,
                 onCall: widget.onCall,
                 onWhatsApp: widget.onWhatsApp,
                 customerPoint: _vm.customerPoint,
@@ -285,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       bottomNavigationBar: ListenableBuilder(
-        listenable: _vm,
+        listenable: Listenable.merge([_vm, ?_ordersVm]),
         // Ali 84153689: the labels sat in Material's quiet grey. Stated here
         // rather than in the app theme, because the rider shell's own bar is
         // reviewed on its own frames: the selected tab reads as the brand and
@@ -314,9 +321,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 selectedIcon: brandMark(AppColors.onPrimary),
                 label: l10n.navHome,
               ),
-              for (final (icon, selectedIcon, label) in tabs)
+              for (final (icon, selectedIcon, label, carriesDot) in tabs)
                 NavigationDestination(
-                  icon: Icon(icon),
+                  // idea 9: the Orders tab says a bag is moving without being
+                  // opened, read from the orders module's own live order (the
+                  // home read carries none in production). Only the unselected
+                  // tab is marked: on the selected tab the dot sits on the pill
+                  // at about 1.2:1 against it and reads as a smudge, and the
+                  // list in front of the customer already says the same thing.
+                  icon: TabIconWithDot(
+                    icon: icon,
+                    live: carriesDot && (_ordersVm?.hasActiveOrder ?? false),
+                    l10n: l10n,
+                  ),
                   selectedIcon: Icon(selectedIcon),
                   label: label,
                 ),

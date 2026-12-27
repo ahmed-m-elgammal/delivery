@@ -80,6 +80,19 @@ void main() {
     expect(detail.vendorCount, 2);
     expect(detail.itemCount, 11);
     expect(detail.totalPiasters, 9125);
+    // the money the door asks for, each line the server's own column
+    expect(detail.itemsTotalPiasters, 6000);
+    expect(detail.deliveryFeePiasters, 3125);
+    expect(detail.discountPiasters, 0);
+    expect(detail.paymentMethod, 'cash');
+    expect(detail.hasMoneyBreakdown, isTrue);
+    // two vendors: two riders collect, so no single amount is "cash at the door"
+    expect(detail.oneBagAtTheDoor, isFalse);
+    expect(detail.isPickup, isFalse);
+    expect(
+      detail.parts.every((part) => part.flowCode == 'delivery_platform'),
+      isTrue,
+    );
     expect(detail.parts, hasLength(2));
 
     final grill = detail.parts.first;

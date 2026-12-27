@@ -43,6 +43,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get navOrders => 'Orders';
 
   @override
+  String get navOrdersLive => 'An order is on its way';
+
+  @override
   String get navProfile => 'Profile';
 
   @override
@@ -215,6 +218,12 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get searchDishesHint => 'Search a dish or a vendor';
+
+  @override
+  String get searchRecentTitle => 'Recent';
+
+  @override
+  String get searchRecentClear => 'Clear';
 
   @override
   String get searchOpenNow => 'Open now';

@@ -324,4 +324,37 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String partRefusedCharged(String amount) {
     return 'اتحسب عليك $amount عن الجزء ده.';
   }
+
+  @override
+  String get cashAtTheDoorTitle => 'الكاش عند الباب';
+
+  @override
+  String get cashItemsLabel => 'المنتجات';
+
+  @override
+  String get cashDeliveryLabel => 'التوصيل';
+
+  @override
+  String get cashDiscountLabel => 'الخصم';
+
+  @override
+  String get cashPayingWith => 'هتدفع بـ';
+
+  @override
+  String get cashExact => 'مظبوط';
+
+  @override
+  String get cashCheckBag =>
+      'اتأكد من الشنطة قبل ما تدفع. حاجة ناقصة أو غلط؟ ارفضها ومتدفعش عنها.';
+
+  @override
+  String cashHaveAmount(String amount) {
+    return 'خلي $amount جاهزة.';
+  }
+
+  @override
+  String get cashAtBranchTitle => 'كاش في الفرع';
+
+  @override
+  String get cashPayAtBranch => 'ادفع لما تستلم من الفرع';
 }

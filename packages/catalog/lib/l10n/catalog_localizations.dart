@@ -164,6 +164,12 @@ abstract class CatalogLocalizations {
   /// **'Orders'**
   String get navOrders;
 
+  /// Spoken label for the dot on the Orders tab while an order is live
+  ///
+  /// In en, this message translates to:
+  /// **'An order is on its way'**
+  String get navOrdersLive;
+
   /// Bottom navigation profile tab
   ///
   /// In en, this message translates to:
@@ -442,6 +448,18 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Search a dish or a vendor'**
   String get searchDishesHint;
+
+  /// Search: the heading over the last few words this phone remembers
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get searchRecentTitle;
+
+  /// Search: forgets the remembered words
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchRecentClear;
 
   /// Dish search screen.
   ///

@@ -3,6 +3,7 @@
 // through vendor_card_json (0233). The kitchen is the side that has to read
 // them, and a card the customer wrote nothing on must not grow an empty label.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createElement } from 'react';
 import './harness/register.mjs';
@@ -85,6 +86,37 @@ test('a line note sits with its own line, not in a list of its own', () => {
   assert.match(html, new RegExp(LINE_NOTE));
   // the order-level label belongs to the order's note only
   assert.doesNotMatch(html, new RegExp(NOTE_LABEL_EN));
+});
+
+test('a long line note is all there, and gives way rather than the items', () => {
+  // the app holds a line note to 500 characters, so this is the worst case a
+  // customer can send: the words are in the markup (nothing is cut before CSS)
+  // and in the element's title, and the stylesheet clamps what is drawn
+  const long = 'No onions, extra bread, and please '.repeat(12).slice(0, 500);
+  const html = markup(
+    placedOrder({
+      lines: [
+        { nameAr: 'شاورما فراخ', nameEn: 'Chicken shawarma', quantity: 2, note: long },
+      ],
+    }),
+  );
+  assert.ok(html.includes(long), 'the whole note reaches the card');
+  assert.ok(
+    html.includes(`title="${long}"`),
+    'the whole note is reachable on a pointer device',
+  );
+
+  const css = readFileSync(
+    new URL(
+      '../src/features/orders/presentation/components/orders.module.css',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  const start = css.indexOf('.lineNote {');
+  const rule = css.slice(start, css.indexOf('}', start));
+  assert.match(rule, /-webkit-line-clamp:\s*2/);
+  assert.match(rule, /overflow:\s*hidden/);
 });
 
 test('a card with no note carries no label and no empty block', () => {

@@ -44,6 +44,10 @@
   "@navOrders": {
     "description": "Bottom navigation orders tab"
   },
+  "navOrdersLive": "An order is on its way",
+  "@navOrdersLive": {
+    "description": "Spoken label for the dot on the Orders tab while an order is live"
+  },
   "navProfile": "Profile",
   "@navProfile": {
     "description": "Bottom navigation profile tab"
@@ -270,6 +274,14 @@
   "searchDishesHint": "Search a dish or a vendor",
   "@searchDishesHint": {
     "description": "Dish search screen."
+  },
+  "searchRecentTitle": "Recent",
+  "@searchRecentTitle": {
+    "description": "Search: the heading over the last few words this phone remembers"
+  },
+  "searchRecentClear": "Clear",
+  "@searchRecentClear": {
+    "description": "Search: forgets the remembered words"
   },
   "searchOpenNow": "Open now",
   "@searchOpenNow": {

@@ -39,6 +39,10 @@ OrderTrackingDetail withSupport(OrderTrackingDetail detail) =>
       vendorCount: detail.vendorCount,
       itemCount: detail.itemCount,
       totalPiasters: detail.totalPiasters,
+      itemsTotalPiasters: detail.itemsTotalPiasters,
+      deliveryFeePiasters: detail.deliveryFeePiasters,
+      discountPiasters: detail.discountPiasters,
+      paymentMethod: detail.paymentMethod,
       etaEn: detail.etaEn,
       etaAr: detail.etaAr,
       parts: detail.parts,
@@ -145,6 +149,27 @@ void main() {
   testWidgets('tracking Arabic', (t) async {
     await preview(t, ar, 'tracking_ar', justPlaced: false);
   });
+  // the card only draws where one rider collects for the whole order, so the
+  // two-vendor shots above show the plain total row and this one shows the card
+  testWidgets('cash at the door English', (t) async {
+    await preview(
+      t,
+      en,
+      'tracking_cash_en',
+      justPlaced: false,
+      detail: withSupport(singleVendorTracking()),
+    );
+  });
+  testWidgets('cash at the door Arabic', (t) async {
+    await preview(
+      t,
+      ar,
+      'tracking_cash_ar',
+      justPlaced: false,
+      detail: withSupport(singleVendorTracking()),
+    );
+  });
+
   testWidgets('tracking English tablet', (t) async {
     await preview(t, en, 'tracking_tablet_en', justPlaced: false, size: tablet);
   });

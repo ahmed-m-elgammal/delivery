@@ -43,6 +43,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get navOrders => 'الطلبات';
 
   @override
+  String get navOrdersLive => 'في طلب في الطريق';
+
+  @override
   String get navProfile => 'حسابي';
 
   @override
@@ -217,6 +220,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get searchDishesHint => 'ابحث عن طبق أو مطعم';
+
+  @override
+  String get searchRecentTitle => 'آخر بحث';
+
+  @override
+  String get searchRecentClear => 'امسح';
 
   @override
   String get searchOpenNow => 'مفتوح الآن';

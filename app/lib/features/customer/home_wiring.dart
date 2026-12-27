@@ -128,6 +128,7 @@ Widget customerHome(
   final home = HomeScreen(
     repository: w.catalog,
     dishSearchRepository: w.dishSearch,
+    recentSearches: const PrefsRecentSearches(),
     ordersRepository: w.orders,
     cartRepository: w.cart,
     itemPricing: w.itemPricing,
