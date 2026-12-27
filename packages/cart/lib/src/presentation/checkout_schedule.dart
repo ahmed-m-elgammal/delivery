@@ -13,16 +13,16 @@ import 'package:orders/orders.dart';
 class CheckoutSchedule extends ChangeNotifier {
   CheckoutSchedule({
     required this.source,
-    required VoidCallback onChanged,
+    required this.onChanged,
     DateTime Function()? clock,
-  }) : _onChanged = onChanged,
-       _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   /// Who answers the times; null on a build with no backend, which therefore
   /// cannot schedule an order and does not pretend to.
   final ScheduleSlotSource? source;
 
-  final VoidCallback _onChanged;
+  /// Called when the chosen slot changes, so the screen redraws the row.
+  final VoidCallback onChanged;
 
   /// What decides whether a time is still a time. The app passes nothing and
   /// gets the wall clock; a preview or a test pins one, so the instant it draws
@@ -119,7 +119,7 @@ class CheckoutSchedule extends ChangeNotifier {
   }
 
   void _notify() {
-    _onChanged();
+    onChanged();
     notifyListeners();
   }
 }

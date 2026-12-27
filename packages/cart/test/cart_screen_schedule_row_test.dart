@@ -1,4 +1,3 @@
-import 'package:cart/cart.dart';
 import 'package:cart/src/presentation/widgets/cart_schedule_section.dart';
 import 'package:cart/src/presentation/widgets/schedule_choice.dart';
 import 'package:flutter_test/flutter_test.dart';
