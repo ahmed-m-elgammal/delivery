@@ -12,13 +12,13 @@ import '../../../l10n/cart_localizations.dart';
 /// server might not honour.
 class CancelWindowNote extends StatelessWidget {
   const CancelWindowNote({
-    required this.minutes,
+    required this.windowMinutes,
     this.scheduled = false,
     super.key,
   });
 
   /// Minutes the customer may cancel for free, as the setting holds them.
-  final int minutes;
+  final int windowMinutes;
 
   /// True for an order placed for a later time: the window then counts back
   /// from the chosen time (0352), so the note says so instead of promising a
@@ -32,9 +32,9 @@ class CancelWindowNote extends StatelessWidget {
     final languageCode = Localizations.localeOf(context).languageCode;
     final text = scheduled
         ? l10n.freeCancelScheduledNote(
-            AppNumberFormat.integer(minutes, languageCode),
+            AppNumberFormat.integer(windowMinutes, languageCode),
           )
-        : l10n.freeCancelNote(minutes);
+        : l10n.freeCancelNote(windowMinutes);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,

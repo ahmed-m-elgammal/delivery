@@ -314,7 +314,10 @@ class _CartScreenState extends State<CartScreen> {
                 PaymentMethodSection(pickup: pickup),
                 if (summary.cancelWindowMinutes != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  CancelWindowNote(windowMinutes: summary.cancelWindowMinutes!),
+                  CancelWindowNote(
+                    windowMinutes: summary.cancelWindowMinutes!,
+                    scheduled: _viewModel.scheduledFor != null,
+                  ),
                 ],
                 const SizedBox(height: AppSpacing.md),
                 CheckoutHelpRow(onCall: help.call, onWhatsApp: help.whatsApp),
