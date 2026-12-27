@@ -57,6 +57,7 @@ class CartOrderSection extends StatelessWidget {
           showDelivery: !viewModel.pickup,
           pricing: viewModel.quoteReading,
           pricingFailed: viewModel.quoteFailed,
+          onClear: viewModel.clearCart,
           onShowLines: () => openOrderSummary(
             context,
             viewModel: viewModel,

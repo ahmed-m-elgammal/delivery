@@ -314,5 +314,21 @@
   "orderErrorInvalidIdempotencyKey": "المحاولة دي ما اتبعتتش. أكّد الطلب تاني.",
   "orderErrorPickupOneVendor": "الاستلام من محل واحد بس. سلتك فيها أكتر من محل.",
   "cartLineAddAnother": "أضف {item} آخر",
-  "cartLineRemoveOne": "احذف واحداً من {item}"
+  "cartLineRemoveOne": "احذف واحداً من {item}",
+  "clearCart": "إفراغ السلة",
+  "@clearCart": {},
+  "emptyCartConfirmTitle": "إفراغ السلة؟",
+  "@emptyCartConfirmTitle": {},
+  "emptyCartConfirmAction": "إفراغ",
+  "@emptyCartConfirmAction": {},
+  "cancelAction": "إلغاء",
+  "@cancelAction": {},
+  "emptyCartConfirmBody": "سيتم حذف {count} عنصر من السلة.",
+  "@emptyCartConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

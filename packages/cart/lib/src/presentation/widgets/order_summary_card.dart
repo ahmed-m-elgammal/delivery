@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/cart_localizations.dart';
+import 'clear_cart_button.dart';
 
 /// The order summary card (Ali's reference, 17 Dec): the count in the title, a
 /// small info affordance that opens the line items, the item and delivery rows,
@@ -23,6 +24,7 @@ class OrderSummaryCard extends StatelessWidget {
     required this.pricingFailed,
     required this.onShowLines,
     required this.onRetry,
+    this.onClear,
     super.key,
   });
 
@@ -58,6 +60,9 @@ class OrderSummaryCard extends StatelessWidget {
   /// Reads the price again after a failure.
   final VoidCallback onRetry;
 
+  /// Empties the cart. Null where the summary is shown without that option.
+  final VoidCallback? onClear;
+
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
@@ -79,6 +84,12 @@ class OrderSummaryCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onClear != null)
+                ClearCartButton(
+                  itemCount: itemCount,
+                  onClear: onClear!,
+                  compact: true,
+                ),
               AppIconButton(
                 icon: Icons.info_outline_rounded,
                 label: l10n.orderSummaryShowItems,

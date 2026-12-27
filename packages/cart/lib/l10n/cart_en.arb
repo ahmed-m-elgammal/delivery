@@ -711,5 +711,30 @@
         "type": "String"
       }
     }
+  },
+  "clearCart": "Clear all",
+  "@clearCart": {
+    "description": "The control that empties the whole cart (Ali, 27 Dec)."
+  },
+  "emptyCartConfirmTitle": "Empty the cart?",
+  "@emptyCartConfirmTitle": {
+    "description": "The question before the whole cart is emptied."
+  },
+  "emptyCartConfirmAction": "Empty",
+  "@emptyCartConfirmAction": {
+    "description": "Confirms emptying the whole cart."
+  },
+  "cancelAction": "Cancel",
+  "@cancelAction": {
+    "description": "Leaves the cart exactly as it was."
+  },
+  "emptyCartConfirmBody": "{count} items will be removed.",
+  "@emptyCartConfirmBody": {
+    "description": "The question under the title; the count is the units in the cart.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -20,6 +20,7 @@ import 'widgets/cart_placed_state.dart';
 import 'widgets/cart_schedule_section.dart';
 import 'widgets/checkout_help_row.dart';
 import 'widgets/checkout_bar.dart';
+import 'widgets/clear_cart_button.dart';
 import 'widgets/fulfilment_choice.dart';
 
 /// sticky Place order button carrying the server's total. A layout only: every
@@ -242,6 +243,10 @@ class _CartScreenState extends State<CartScreen> {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
+                ClearCartButton(
+                  itemCount: _viewModel.summary.itemCount,
+                  onClear: _viewModel.clearCart,
+                ),
                 FulfilmentChoice(
                   value: _viewModel.fulfilment,
                   pickupAvailable: _viewModel.pickupAvailable,

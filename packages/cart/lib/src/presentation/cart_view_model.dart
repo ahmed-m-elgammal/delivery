@@ -296,6 +296,15 @@ class CartViewModel extends ChangeNotifier {
 
   bool get needsProfile => !pickup && _placement.needsProfile;
 
+  /// Empty the cart on the customer's word: lines, code, note, time, device copy.
+  void clearCart() {
+    _promo.clear();
+    _note.clear();
+    _scheduling.clear();
+    _refresher.clear();
+    _cartRepository.clear();
+  }
+
   /// The order went through: the cart is spent and the note and code go with it.
   void _orderPlaced() {
     // a re-price still in flight must not resurrect the used code
