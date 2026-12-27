@@ -30,7 +30,6 @@ Future<void> pumpCart(
   OrderPlacement? placement,
   LocationService? locationService,
   AddressBook? addressBook,
-  void Function(Uri link)? onOpenLink,
   CartQuoteSource? quoteSource,
   DateTime Function()? clock,
 }) async {
@@ -82,7 +81,6 @@ Future<void> pumpCart(
         orderPlacement: placement,
         locationService: locationService,
         addressBook: addressBook,
-        onOpenLink: onOpenLink,
         // what a configured build hands over: the two dashboard windows, read
         // at start. The cart prints no number from them any more (0363), so the
         // frames show the promise whether or not they were read.

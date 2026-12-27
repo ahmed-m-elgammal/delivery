@@ -44,7 +44,6 @@ class CartScreen extends StatefulWidget {
     this.onAddMoreItems,
     this.onBrowseVendors,
     this.onTrackOrder,
-    this.onOpenLink,
     this.policy = CheckoutPolicy.unknown,
     super.key,
   });
@@ -101,8 +100,6 @@ class CartScreen extends StatefulWidget {
   /// Success-state action: open order tracking; null pops back home.
   final VoidCallback? onTrackOrder;
 
-  /// The app's one link launcher, for the shop's Call and WhatsApp.
-  final void Function(Uri link)? onOpenLink;
 
   /// The backend's checkout policy, read at start. Nothing in the cart reads it
   /// now: the free-cancel promise is the shop's answer, not a number of minutes

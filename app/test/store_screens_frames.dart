@@ -110,7 +110,6 @@ Widget cartScreen(Locale locale, {required bool pickup}) => MaterialApp(
         : 'Al Arish · 8 min away',
     // the app's own launcher, stubbed: without it the frame draws no Call row
     // while the shipped screen does, and these frames become listing images
-    onOpenLink: (_) {},
   ),
 );
 
@@ -128,7 +127,6 @@ Widget trackingScreen(Locale locale) => MaterialApp(
     viewModel: OrderTrackingViewModel(
       repository: _SupportTracking(now: () => DateTime(2025, 12, 3, 20, 2)),
     ),
-    onOpenLink: (_) {},
   ),
 );
 

@@ -27,7 +27,6 @@ void main() {
       const Locale('en'),
       empty: false,
       size: size,
-      onOpenLink: (_) {},
       clock: () => clock,
     );
     await tester.pumpAndSettle();
@@ -44,7 +43,6 @@ void main() {
       const Locale('ar'),
       empty: false,
       size: size,
-      onOpenLink: (_) {},
       clock: () => clock,
     );
     await tester.pumpAndSettle();

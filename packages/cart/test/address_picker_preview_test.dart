@@ -52,7 +52,6 @@ void main() {
       size: size,
       addressBook: _Book(const [_home, _work]),
       // the dashboard's support number, so the preview shows the footer row
-      onOpenLink: (_) {},
     );
     await tester.pumpAndSettle();
   }
