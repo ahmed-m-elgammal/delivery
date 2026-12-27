@@ -26,6 +26,12 @@ class VendorViewModel extends ChangeNotifier {
   List<Product> _products = const [];
   List<MenuSectionGroup> _groups = const [];
   List<MenuSection> _sections = const [];
+
+  /// How many rows each section holds, and how many the list will draw.
+  /// Recomputed whenever the page re-filters: on load, on a refresh and on
+  /// every chip tap, never on a build.
+  Map<String, int> _sectionCounts = const {};
+  int _productCount = 0;
   bool _failed = false;
   bool _offline = false;
   bool _disposed = false;
@@ -83,10 +89,29 @@ class VendorViewModel extends ChangeNotifier {
   /// renders (MVVM audit A2). Empty sections drop out.
   List<MenuSectionGroup> get groups => _groups;
 
+  /// Whether the list has a row to draw. The rows are the products inside the
+  /// groups, not the groups and not the products on their own: a menu whose
+  /// every row is uncategorised has products and no groups, and a chosen
+  /// section with nothing in it has a group and no rows. Both draw nothing, and
+  /// the screen must say so rather than show a bare page.
+  bool get hasRows => _groups.any((group) => group.products.isNotEmpty);
+
   /// The sections the page can show, in menu order: a section whose products
   /// are all hidden (weight items, an item with no variants) would be a chip
   /// that opens an empty page, so it is left out (gap list 1.1).
   List<MenuSection> get sections => _sections;
+
+  /// The number each section chip prints, by section id (26 Dec 2026: a chip
+  /// says how much is behind it). A section with nothing in it is already left
+  /// out of [sections], so every chip has a count.
+  Map<String, int> get sectionCounts => _sectionCounts;
+
+  /// What the All chip prints: the rows the list will draw, which is the sum
+  /// over the sections it shows - not every product in the read. An item with
+  /// no category belongs to no section, is drawn nowhere, and must not be
+  /// counted here; a number that disagrees with the rows below it is worse than
+  /// no number at all.
+  int get productCount => _productCount;
 
   void _refilter() {
     final data = _data;
@@ -95,12 +120,25 @@ class VendorViewModel extends ChangeNotifier {
       _products = const [];
       _groups = const [];
       _sections = const [];
+      _sectionCounts = const {};
+      _productCount = 0;
       return;
     }
+    // counts are the whole menu's, not the chosen section's: a chip's number
+    // must not change because another chip is selected
+    final counts = <String, int>{};
+    for (final product in data.products) {
+      counts.update(product.sectionId, (count) => count + 1, ifAbsent: () => 1);
+    }
+    _sectionCounts = counts;
     _sections = [
       for (final section in data.sections)
         if (data.products.any((p) => p.sectionId == section.id)) section,
     ];
+    // the rows the list draws: exactly the sections it shows, summed. A row in
+    // no section is drawn nowhere, so it is not counted (0032 leaves an item's
+    // category null when its proposal names none, so this is reachable).
+    _productCount = _sections.fold(0, (sum, s) => sum + (counts[s.id] ?? 0));
     // a refresh can empty the section the customer is looking at
     if (id != null && !_sections.any((s) => s.id == id)) {
       _selectedSectionId = null;
