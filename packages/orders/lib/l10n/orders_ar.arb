@@ -92,6 +92,15 @@
   "@orderNoteLabel": {
     "description": "Label over the note the customer wrote on their order, shown back on the tracking screen"
   },
+  "scheduledFor": "الساعة {time}",
+  "@scheduledFor": {
+    "description": "The time a scheduled order is for, on the tracking screen (0352). The time is the app's own clock format.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "trackingTitle": "طلب رقم {orderId}",
   "helpLabel": "مساعدة",
   "estimatedTimeLabel": "الوقت المتوقع",
@@ -113,7 +122,9 @@
   "nowLabel": "دلوقتي",
   "itemsAndTotal": "المنتجات والإجمالي",
   "cancelOrder": "إلغاء الطلب",
-  "cancelUnavailable": "مش متاح بعد ما كل المحلات تقبل أو لما وقت الإلغاء يخلص",
+  "cancelUnavailable": "المحل استلم طلبك. للإلغاء، كلّمنا.",
+  "cancelUnavailableOnItsWay": "طلبك في الطريق. للإلغاء، كلّمنا.",
+  "cancelFreeUntilAccepted": "تقدر تلغي مجانًا لحد ما المحل يقبل",
   "supportCall": "اتصل بنا",
   "supportWhatsApp": "كلمنا واتساب",
   "partMeta": "{items} · {total}",
@@ -121,7 +132,6 @@
   "itemCountLabel": "{count, plural, =1{منتج واحد} =2{منتجين} few{{countText} منتجات} many{{countText} منتجًا} other{{countText} منتج}}",
   "stepCancelled": "اتلغى",
   "stepRejected": "اترفض",
-  "cancelAvailableHint": "متاح {minutes} د من وقت الطلب، لحد ما المحل يقبل",
   "cancelConfirmTitle": "تلغي الطلب؟",
   "cancelConfirmBody": "الطلب كله هيتلغي، لكل المحلات.",
   "cancelConfirmYes": "إلغاء الطلب",
@@ -192,5 +202,50 @@
         "type": "String"
       }
     }
+  },
+  "cashAtTheDoorTitle": "الكاش عند الباب",
+  "@cashAtTheDoorTitle": {
+    "description": "Arabic: the tracking card that says what cash to have ready."
+  },
+  "cashItemsLabel": "المنتجات",
+  "@cashItemsLabel": {
+    "description": "Arabic: the order's items total on the cash card."
+  },
+  "cashDeliveryLabel": "التوصيل",
+  "@cashDeliveryLabel": {
+    "description": "Arabic: the delivery fee on the cash card."
+  },
+  "cashDiscountLabel": "الخصم",
+  "@cashDiscountLabel": {
+    "description": "Arabic: the order's own discount on the cash card."
+  },
+  "cashPayingWith": "هتدفع بـ",
+  "@cashPayingWith": {
+    "description": "Arabic: label over the row of cash amounts."
+  },
+  "cashExact": "مظبوط",
+  "@cashExact": {
+    "description": "Arabic: the chip for paying the exact total."
+  },
+  "cashCheckBag": "اتأكد من الشنطة قبل ما تدفع. حاجة ناقصة أو غلط؟ ارفضها ومتدفعش عنها.",
+  "@cashCheckBag": {
+    "description": "Arabic: check the bag before paying the rider."
+  },
+  "cashHaveAmount": "خلي {amount} جاهزة.",
+  "@cashHaveAmount": {
+    "description": "Arabic: the note the customer hands over. It names no change.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashAtBranchTitle": "كاش في الفرع",
+  "@cashAtBranchTitle": {
+    "description": "The tracking card for a pickup order: paid at the branch."
+  },
+  "cashPayAtBranch": "ادفع لما تستلم من الفرع",
+  "@cashPayAtBranch": {
+    "description": "The line under a pickup order's total."
   }
 }

@@ -20,6 +20,7 @@ PlacedOrder placedOrderFor({
   required Fulfilment fulfilment,
   required String idempotencyKey,
   required String? addressId,
+  DateTime? scheduledFor,
 }) => PlacedOrder(
   vendorCount: parts.length,
   itemCount: itemCount,
@@ -39,4 +40,5 @@ PlacedOrder placedOrderFor({
   fulfilment: fulfilment,
   lines: orderLinesFor(parts),
   idempotencyKey: idempotencyKey,
+  scheduledFor: scheduledFor,
 );

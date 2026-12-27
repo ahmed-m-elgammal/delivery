@@ -43,6 +43,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get navOrders => 'Orders';
 
   @override
+  String get navOrdersLive => 'An order is on its way';
+
+  @override
   String get navProfile => 'Profile';
 
   @override
@@ -89,6 +92,26 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   }
 
   @override
+  String vendorCardMetaDistance(
+    Object etaRange,
+    Object fee,
+    Object currency,
+    Object distance,
+  ) {
+    return '$etaRange min · $fee $currency · $distance km';
+  }
+
+  @override
+  String vendorCardMetaDistanceM(
+    String etaRange,
+    String fee,
+    String currency,
+    String distance,
+  ) {
+    return '$etaRange min · $fee $currency · $distance m';
+  }
+
+  @override
   String get vendorCardOwnRiders => 'Own riders';
 
   @override
@@ -105,6 +128,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get kindPharmacy => 'Pharmacy';
+
+  @override
+  String get kindPharmacySubtitle => 'Health products';
 
   @override
   String get kindHomeFoodMade => 'Home Food Made';
@@ -125,6 +151,12 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get vendorFleetMarketak => 'Delivered by Marketak riders';
+
+  @override
+  String get pharmacyNoticeTitle => 'Health products only';
+
+  @override
+  String get pharmacyNoticeBody => 'No medicines are sold here.';
 
   @override
   String get menuAll => 'All';
@@ -153,6 +185,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get emptySectionTitle => 'Nothing in this section yet';
+
+  @override
+  String get emptyMenuTitle => 'This shop has nothing to order yet';
 
   @override
   String get emptySectionAction => 'Browse the whole menu';
@@ -195,6 +230,12 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get searchDishesHint => 'Search a dish or a vendor';
+
+  @override
+  String get searchRecentTitle => 'Recent';
+
+  @override
+  String get searchRecentClear => 'Clear';
 
   @override
   String get searchOpenNow => 'Open now';

@@ -56,6 +56,10 @@ Map<String, dynamic> _part({
   String vendorAr = 'أبو طارق',
   List<Map<String, dynamic>> events = const [],
   String? acceptedAt,
+  // no default on purpose: a caller that does not mention auto builds a row
+  // with no auto_confirm key, which is the shape of a read that could not say.
+  // A test that needs a known shop passes false.
+  bool? autoConfirm,
 }) => {
   'id': id,
   'vendor_id': 'v1',
@@ -68,6 +72,9 @@ Map<String, dynamic> _part({
   // PostgREST sends the whole vendor row, so the name is nested
   'vendors': {
     'name': {'ar': vendorAr, 'en': vendorEn},
+    // omitted entirely when the caller passes null, which is the shape of a
+    // read whose embed did not resolve
+    'auto_confirm': ?autoConfirm,
   },
   'order_items': [
     {'quantity': 2, 'unit_price': 10000, 'line_total': 20000},
@@ -76,6 +83,9 @@ Map<String, dynamic> _part({
 };
 
 class _Gateway implements OrdersGateway {
+
+  @override
+  Future<List<dynamic>> scheduleSlots(List<String> vendorIds) async => const [];
   @override
   Future<Map<String, dynamic>> quoteCart({
     required List<Map<String, dynamic>> lines,
@@ -174,6 +184,7 @@ class _Gateway implements OrdersGateway {
     Fulfilment fulfilment = Fulfilment.delivery,
     String? idempotencyKey,
     String? note,
+    DateTime? scheduledFor,
   }) async {
     sentLines.add(lines);
     return 'f8000000-0000-4000-8000-000000000001';

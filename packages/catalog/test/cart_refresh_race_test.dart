@@ -64,7 +64,7 @@ class _GatedMenu implements CatalogRepository {
   }
 
   @override
-  Future<HomeData> fetchHome() => throw UnimplementedError();
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) => throw UnimplementedError();
 
   @override
   Future<List<Vendor>> fetchVendorsForMap({double? nearLat, double? nearLon}) =>
@@ -236,7 +236,7 @@ class _GatedMenus implements CatalogRepository {
   }
 
   @override
-  Future<HomeData> fetchHome() => throw UnimplementedError();
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) => throw UnimplementedError();
 
   @override
   Future<List<Vendor>> fetchVendorsForMap({double? nearLat, double? nearLon}) =>

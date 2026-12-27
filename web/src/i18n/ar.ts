@@ -91,6 +91,7 @@ export const ar: Record<string, string> = {
   // كلام العميل على الطلب (0232) وعلى الصنف (0006)
   'order.note': 'ملاحظة العميل',
   'order.acceptedAt': 'اتقبل {time} · التحضير {minutes} د',
+  'order.scheduledFor': 'مجدول الساعة {time}',
   'order.rider': 'الطيار: {name}',
   'order.riderAssigned': 'اتحدد قبل {minutes} د',
   'order.riderUnassigned': 'الطيار لسه ما اتحددش',

@@ -82,9 +82,16 @@ class VendorKindCards extends StatelessWidget {
                         if (i > 0) const SizedBox(width: AppSpacing.sm),
                         Expanded(child: card(kind)),
                       ],
-                      // one kind on its own keeps the two-up width instead of
-                      // stretching across the screen
-                      if (twoUp && kinds.length == 1) ...[
+                      // a line holding one card keeps the two-up width
+                      // instead of stretching across the screen. That is the
+                      // lone kind and the odd last line alike: three kinds used
+                      // to read as two cards and then one big one, which says
+                      // "this is promoted" about the newest and emptiest
+                      // category. A builder pick on 26 Dec 2026, flagged for
+                      // Ali: he has not seen it and it is not his decision. The
+                      // pad is the last child, so it falls on the trailing side
+                      // in both directions.
+                      if (twoUp && line.length == 1) ...[
                         const SizedBox(width: AppSpacing.sm),
                         const Expanded(child: SizedBox.shrink()),
                       ],

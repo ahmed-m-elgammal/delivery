@@ -94,6 +94,19 @@ class SupabaseOrdersGateway implements OrdersGateway {
   }
 
   @override
+  Future<List<dynamic>> scheduleSlots(List<String> vendorIds) async {
+    try {
+      final rows = await _client.rpc(
+        'schedule_slots',
+        params: {'p_vendor_ids': vendorIds},
+      );
+      return (rows as List?) ?? const [];
+    } on PostgrestException catch (e) {
+      throw _failure(e.message);
+    }
+  }
+
+  @override
   Future<Map<String, dynamic>> quoteCart({
     required List<Map<String, dynamic>> lines,
     required String fulfilment,
@@ -120,6 +133,7 @@ class SupabaseOrdersGateway implements OrdersGateway {
     Fulfilment fulfilment = Fulfilment.delivery,
     String? idempotencyKey,
     String? note,
+    DateTime? scheduledFor,
   }) async {
     try {
       final id = await _client.rpc(
@@ -134,6 +148,9 @@ class SupabaseOrdersGateway implements OrdersGateway {
           'p_idempotency_key': idempotencyKey,
           // the customer's words for the whole order (0232), never a line's
           'p_note': (note ?? '').trim().isEmpty ? null : note,
+          // the slot they chose (0345); null is an order for now, and the
+          // server keeps the floor and writes the release clock
+          'p_scheduled_for': scheduledFor?.toUtc().toIso8601String(),
         },
       );
       return id as String;
@@ -164,12 +181,17 @@ class SupabaseOrdersGateway implements OrdersGateway {
   /// order read, its status events.
   static const _orderColumns =
       'id, derived_status, parts_delivered, placed_at, items_total, '
-      'delivery_fee_total, '
+      'delivery_fee_total, discount_total, '
       // the customer's own note for the order (0232): read here so the
       // tracking screen can say back what the kitchen and the rider were told
       'total_payable, payment_method, cancelled_at, cancel_reason, note, '
+      // the slot a scheduled order is for (0352); null for an order for now
+      'scheduled_for, '
       'order_parts(id, vendor_id, flow_code, status_code, items_total, '
-      'prep_time_min, accepted_at, cancellable_until, vendors(name), '
+      // auto_confirm is the cancel rule's third arm (0363): the app cannot
+      // mirror what the read does not carry
+      'prep_time_min, accepted_at, cancellable_until, '
+      'vendors(name, auto_confirm), '
       'order_items(variant_id, quantity, unit_price, line_total, options), '
       // the decision, not the status: a refused part is read from the row that
       // says why and who paid (0212), and the customer policy on that table

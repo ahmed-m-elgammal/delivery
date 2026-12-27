@@ -43,6 +43,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get navOrders => 'الطلبات';
 
   @override
+  String get navOrdersLive => 'في طلب في الطريق';
+
+  @override
   String get navProfile => 'حسابي';
 
   @override
@@ -89,6 +92,26 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   }
 
   @override
+  String vendorCardMetaDistance(
+    Object etaRange,
+    Object fee,
+    Object currency,
+    Object distance,
+  ) {
+    return '$etaRange دقيقة · $fee $currency · $distance كم';
+  }
+
+  @override
+  String vendorCardMetaDistanceM(
+    String etaRange,
+    String fee,
+    String currency,
+    String distance,
+  ) {
+    return '$etaRange دقيقة · $fee $currency · $distance م';
+  }
+
+  @override
   String get vendorCardOwnRiders => 'توصيل المتجر';
 
   @override
@@ -105,6 +128,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get kindPharmacy => 'صيدلية';
+
+  @override
+  String get kindPharmacySubtitle => 'منتجات صحية';
 
   @override
   String get kindHomeFoodMade => 'الأكل البيتي';
@@ -125,6 +151,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get vendorFleetMarketak => 'التوصيل بعربيات ماركتك';
+
+  @override
+  String get pharmacyNoticeTitle => 'منتجات صحية فقط';
+
+  @override
+  String get pharmacyNoticeBody => 'لا تُباع الأدوية هنا.';
 
   @override
   String get menuAll => 'الكل';
@@ -156,6 +188,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get emptySectionTitle => 'القسم ده فاضي لسه';
+
+  @override
+  String get emptyMenuTitle => 'المحل ده لسه مفيش فيه حاجة تتطلب';
 
   @override
   String get emptySectionAction => 'شوف المنيو كله';
@@ -197,6 +232,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get searchDishesHint => 'ابحث عن طبق أو مطعم';
+
+  @override
+  String get searchRecentTitle => 'آخر بحث';
+
+  @override
+  String get searchRecentClear => 'امسح';
 
   @override
   String get searchOpenNow => 'مفتوح الآن';

@@ -136,7 +136,9 @@ class Vendor {
   final double? longitude;
 
   /// Straight-line metres from the customer's point to the branch, when the
-  /// caller asked with a point (0228). Null on the home list, which does not.
+  /// caller asked with a point (0228). The home list asks with the point the
+  /// address book gave, so it carries this too, and leaves it null when the
+  /// customer has no point or theirs is outside the ground the app serves.
   final double? distanceMeters;
 
   /// Whether this vendor can be drawn as a pin at all.
@@ -153,6 +155,11 @@ class Vendor {
   /// True when the customer can collect from this vendor.
   bool get hasBranch => (branchName ?? '').isNotEmpty;
 
+  /// A home kitchen (0342): her food is delivered, and her place is hers
+  /// (0343). The cart offers no pickup for her and the help row has no number
+  /// of hers to call.
+  bool get isHomeKitchen => typeCode == 'home_kitchen';
+
   /// Delivery estimate text: one number when both bounds match (no
   /// address yet: prep time only), a range otherwise.
   String get etaText => etaMinMinutes == etaMaxMinutes
@@ -167,6 +174,15 @@ class Vendor {
 
   /// Type label in the active locale.
   String type(String languageCode) => languageCode == 'ar' ? typeAr : typeEn;
+
+  /// True for a pharmacy, the one kind whose page carries a line about what the
+  /// shop sells. The rule that line states - health products only, never a
+  /// medicine - is Ali's (26 Dec 2026). The line itself is a builder pick of
+  /// the same day, flagged for him and not yet his decision. The kind is data
+  /// (`vendor_types`); this is the one place the app asks whether a vendor is a
+  /// pharmacy, so the page and any later reader ask it here rather than
+  /// comparing a code again.
+  bool get isPharmacy => typeCode == 'pharmacy';
 
   /// Hours line in the active locale.
   String hoursLine(String languageCode) =>

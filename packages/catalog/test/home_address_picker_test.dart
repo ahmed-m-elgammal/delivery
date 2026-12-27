@@ -46,6 +46,12 @@ void main() {
 
     expect(find.text('4 Port Said St, Arish'), findsOneWidget);
     expect(find.text('El Salam St, Al Arish'), findsNothing);
+
+    // the pick also re-reads the home from the new point, and the fixture
+    // repository answers after AppDuration.medium: let it finish rather than
+    // leaving its timer pending
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('4 Port Said St, Arish'), findsOneWidget);
   });
 
   testWidgets('a home with no address book has no picker behind the header', (

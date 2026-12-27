@@ -86,10 +86,10 @@ export const SETTING_DEFINITIONS: ReadonlyArray<SettingDefinition> = [
   def('refusal_flag_count', 'orders', 'int', 'none', { min: 1, max: 20 }),
   def('refusal_window_days', 'orders', 'int', 'days', { min: 1, max: 365 }),
 
-  def('scheduled_min_lead_min', 'scheduled', 'int', 'minutes', { notLive: true, min: 0, max: 1440 }),
-  def('scheduled_dispatch_lead_min', 'scheduled', 'int', 'minutes', { notLive: true, min: 0, max: 720 }),
-  def('scheduled_free_cancel_before_min', 'scheduled', 'int', 'minutes', { notLive: true, min: 0, max: 1440 }),
-  def('scheduled_vendor_release_min', 'scheduled', 'int', 'minutes', { notLive: true, min: 0, max: 1440 }),
+  def('scheduled_min_lead_min', 'scheduled', 'int', 'minutes', { min: 0, max: 1440 }),
+  def('scheduled_dispatch_lead_min', 'scheduled', 'int', 'minutes', { min: 0, max: 720 }),
+  def('scheduled_free_cancel_before_min', 'scheduled', 'int', 'minutes', { min: 0, max: 1440 }),
+  def('scheduled_vendor_release_min', 'scheduled', 'int', 'minutes', { min: 0, max: 1440 }),
   def('pickup_hold_min', 'scheduled', 'int', 'minutes', { notLive: true, min: 1, max: 1440 }),
 
   def('rider_location_interval_s', 'discovery', 'int', 'seconds', { min: 5, max: 300, nullable: true }),

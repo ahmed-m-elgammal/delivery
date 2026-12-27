@@ -26,6 +26,18 @@ abstract final class OrdersMapper {
   static String vendorName(Object? row, String languageCode) =>
       name(row is Map ? row['name'] : null, languageCode);
 
+  /// `vendors.auto_confirm` off the embedded vendor row.
+  ///
+  /// Null when the read cannot say: no embed, a vendor row this user cannot
+  /// see, a backend whose schema cache predates the column. The model treats
+  /// null as unanswered, which is the cautious side - see
+  /// [OrderPartTracking.autoConfirm].
+  static bool? _autoConfirm(Object? vendor) {
+    if (vendor is! Map) return null;
+    final flag = vendor['auto_confirm'];
+    return flag is bool ? flag : null;
+  }
+
   /// The flow for one part: that flow's steps in position order.
   static List<OrderStatusStep> flow(
     String flowCode,
@@ -222,8 +234,16 @@ abstract final class OrdersMapper {
       vendorCount: parts.length,
       itemCount: _itemCount(parts),
       totalPiasters: _piasters(order['total_payable']),
+      // the money the door asks for, line by line (0006): the server's own
+      // numbers, so the cash card never builds one out of another
+      itemsTotalPiasters: _piasters(order['items_total']),
+      deliveryFeePiasters: _piasters(order['delivery_fee_total']),
+      discountPiasters: _piasters(order['discount_total']),
+      paymentMethod: order['payment_method'] as String?,
       // the customer's own note (0232), blank read as none
       note: _reason(order['note']),
+      // the slot they chose (0352), null for an order placed for now
+      scheduledFor: _date(order['scheduled_for']),
       parts: [
         for (final part in parts)
           OrderPartTracking(
@@ -232,8 +252,13 @@ abstract final class OrdersMapper {
             itemCount: _itemCount([part]),
             totalPiasters: _piasters(part['items_total']),
             flow: flow((part['flow_code'] as String?) ?? '', steps),
+            flowCode: (part['flow_code'] as String?) ?? '',
             refusal: _refusal(part['part_outcomes']),
             acceptedAt: _date(part['accepted_at']),
+            cancellableUntil: _date(part['cancellable_until']),
+            // the shop's board takes an order by itself: part of the cancel
+            // rule, not a detail of the vendor row (0363)
+            autoConfirm: _autoConfirm(part['vendors']),
             events: [
               for (final e in events)
                 if (e is Map && e['part_id'] == part['id'])

@@ -169,9 +169,10 @@ The spec review (PR 588, read only at `ddf2c581`) checked the app against `docs/
 
   Corrected here, because this entry overstated it in one direction and understated the code in another. The amount is shown: the delivery figure on the cart is `quote_cart`'s `delivery_fee`, which is `calc_delivery_fee`'s total and therefore already carries the out-of-range extra (`supabase/migrations/0167_quote_cart_lines.sql:145-156`), so a customer on a far address sees the higher fee and is never refused. What is missing is the disclosure: no line says the fee is higher for the distance, which is what the spec's "the customer is told it costs more" asks for. The spec line on the default rule is fixed in this pass.
 
-- [ ] **10. Checkout promises "5 minutes" as a fixed string.**
+- [x] **10. Checkout promises "5 minutes" as a fixed string.**
   `freeCancelNote` says "Free cancel for 5 minutes, or until the vendor accepts." (`packages/cart/lib/l10n/cart_localizations_en.dart:55-56`, Arabic twin beside it) while the window is the `cancel_window_min` setting (`supabase/migrations/0010_settings.sql:70`) and the tracking screen does read the real value (`packages/orders/lib/src/domain/order_tracking.dart:186`). The checkout line also does not mention the scheduled cutoff that will apply once scheduled orders exist.
   A correct fix has to render the setting in both languages and cover the scheduled case. Rule 2 and Rule 5 are the rules it breaks.
+  RESOLVED 27 Dec 2026 (0363), differently from what this entry expected: the window itself is gone, so there is no setting left for the copy to disagree with. Both sentences are deleted and the cart says one thing for every order, "Free cancel until the shop accepts your order", which is the server's rule (`cancel_order` refuses with `cancel_order:vendor_accepted`). The scheduled case it asked for is covered by the same sentence, because a scheduled order the shop has not seen stays cancellable.
 
 - [x] **11. The estimate line never appears.**
   Q-J defines "about X min" as preparation plus travel time, and `eta_speed_kmh` is seeded (`supabase/migrations/0010_settings.sql:78`) with no reader, so no ETA is ever computed and the tracking screen drops the line (`packages/orders/lib/src/domain/order_tracking.dart:174-180`). A tasks-level miss rather than a spec breach: it is not in spec v3.1 itself.

@@ -35,6 +35,12 @@ abstract final class OrderStepCodes {
   static const onTheWay = 'on_the_way';
 }
 
+/// The flows the config names (`flows.code`, 0005).
+abstract final class OrderFlows {
+  /// The customer collects from the branch instead of a rider coming.
+  static const pickup = 'pickup';
+}
+
 /// A step's kind (`status_steps.kind`).
 enum OrderStepKind { normal, cancel, reject }
 
@@ -120,9 +126,16 @@ class OrderPartTracking {
     required this.totalPiasters,
     required this.flow,
     required this.events,
+    this.flowCode = '',
     this.acceptedAt,
+    this.cancellableUntil,
+    this.autoConfirm,
     this.refusal,
   });
+
+  /// The part's flow (`order_parts.flow_code`): `pickup` when the customer
+  /// collects, a delivery flow otherwise.
+  final String flowCode;
 
   /// Vendor names are backend content and arrive localized.
   final String vendorNameEn;
@@ -150,6 +163,32 @@ class OrderPartTracking {
   /// app reads the same column rather than inferring acceptance from the event
   /// list - that inference is what drifted from the server once already (0120).
   final DateTime? acceptedAt;
+
+  /// `vendors.auto_confirm`: the shop's board takes an order by itself, and the
+  /// part is marked ready in the same commit the order lands in (0355). The
+  /// server counts that as *not* the shop answering the customer until a rider
+  /// has the bag (0363), so this flag is part of the cancel rule, not a detail
+  /// of the vendor row: without it the app cannot mirror the rule.
+  ///
+  /// Null means the read could not tell - an embed that did not resolve, a
+  /// backend whose schema cache lacks the column, a row this user cannot see.
+  /// That is not the same as false, and it must not be read as it: false means
+  /// "this shop is not on auto", so a lost flag would hide Cancel on exactly
+  /// the orders this arm exists to keep cancellable. The two failures are not
+  /// symmetric - a Cancel the server refuses is a visible, reportable tap; a
+  /// Cancel that was never drawn is silent - so unknown takes the cautious side
+  /// and counts as unanswered, and the server stays the final word.
+  ///
+  /// [hasAccepted] is its only legitimate reader. Anywhere else, `autoConfirm
+  /// ?? false` is a decision taken on a flag the read could not see, which is
+  /// how the hidden-button bug comes back - and it comes back silently.
+  final bool? autoConfirm;
+
+  /// `order_parts.cancellable_until`, the instant the server will stop accepting
+  /// a cancel. It is the column cancel_order reads, so the app reads it too
+  /// instead of recomputing a window: for a scheduled order it is an hour before
+  /// the slot (0352), for an order for now it is the window from placement.
+  final DateTime? cancellableUntil;
 
   /// The events in the order they happened. The list arrives in arrival
   /// order, which is not always the order things happened (a retried event can
@@ -191,25 +230,34 @@ class OrderPartTracking {
     return null;
   }
 
-  /// The vendor took this part: an `accepted` event exists and the vendor
-  /// wrote it.
+  /// The shop took this part. Three arms, because the server has three (0363):
+  /// the column it reads is `accepted_at`, the events it filters on are the
+  /// system's own, and the shop's `auto_confirm` flag is the third.
   ///
-  /// A part whose items need no preparation is accepted by the server at
-  /// placement (0119, 0166) and that event carries role `system`. It is not
-  /// the vendor taking the order, and the server keeps the customer's cancel
-  /// window open on it (0120:63-69) - so it must not close the window here
-  /// either. An event with no role (an older build's read) counts as the
-  /// vendor's, which is what it meant before 0166 existed.
+  /// This mirrors the server's `v_unaccepted` arm for arm, and each arm is here
+  /// because a case got it wrong before:
+  ///   * `accepted_at` null: nobody has answered.
+  ///   * still at `accepted` on an event the system wrote: a part with nothing
+  ///     to prepare is accepted by place_order itself (0119, 0315), and that is
+  ///     not the shop taking the order (0120:63-69).
+  ///   * the shop is on `auto_confirm`: its board marks the part ready in the
+  ///     same commit the order lands in (0355), and the server does not count
+  ///     that as the shop answering either, until a rider has the bag (0363).
+  ///
+  /// An event with no role (an older build's read) counts as the vendor's,
+  /// which is what it meant before 0166 existed.
   bool get hasAccepted {
     if (acceptedAt == null) return false;
+    // 0363's third arm, and the one this file used to miss: without it the app
+    // hid Cancel on an auto-confirm order the server would have cancelled. The
+    // two sides can disagree, and this is the error worth avoiding - a customer
+    // who cannot cancel what they are allowed to.
+    //
+    // `!= false`, not `== true`: a flag the read could not resolve is not a
+    // shop that answered. Guessing "answered" there brings the same bug back
+    // silently, and a tap the server refuses is the cheaper mistake.
+    if (autoConfirm != false && !isWithRider) return false;
     final accepted = events.where((e) => e.code == OrderStepCodes.accepted);
-    // The server's rule (0120:63-69), copied rather than approximated: a part
-    // counts as accepted unless it is still sitting at 'accepted' on an event the
-    // system wrote. A placement-time acceptance (0119, 0166) is not the vendor
-    // taking the order, so the window still runs - but once the part has moved
-    // past 'accepted', or a rider has picked it up, the vendor's acceptance is
-    // real and the window is closed. Asking only for "no system event" offered
-    // Cancel on a picked-up part and the server refused it with vendor_accepted.
     if (currentStep.code != OrderStepCodes.accepted) return true;
     return !accepted.any((e) => e.actorRole == OrderActorRoles.system);
   }
@@ -257,6 +305,11 @@ class OrderTrackingDetail {
     required this.cancelWindowMin,
     this.helpWhatsappNumber,
     this.note,
+    this.scheduledFor,
+    this.itemsTotalPiasters = 0,
+    this.deliveryFeePiasters = 0,
+    this.discountPiasters = 0,
+    this.paymentMethod,
   });
 
   /// Human-facing order number, rendered verbatim (the app's existing
@@ -292,6 +345,60 @@ class OrderTrackingDetail {
   /// when they wrote nothing - which is every order placed before 0232.
   final String? note;
 
+  /// The slot the customer chose for a scheduled order (`orders.scheduled_for`,
+  /// 0352), on the device's clock. Null is an order placed for now, which is
+  /// every order placed before the picker existed.
+  final DateTime? scheduledFor;
+  /// The order's items total (`orders.items_total`), integer piasters: the
+  /// server's number, shown on the cash card as its own line and never derived
+  /// by subtracting the delivery fee from the total.
+  final int itemsTotalPiasters;
+
+  /// The delivery fee the order was placed with (`orders.delivery_fee_total`).
+  final int deliveryFeePiasters;
+
+  /// The order's own discount (`orders.discount_total`), 0 when none applied.
+  final int discountPiasters;
+
+  /// How the order is paid (`orders.payment_method`). v1 places cash only
+  /// (AGENTS.md rule 6); a read from before the column was filled answers
+  /// null, and [isCashOnDelivery] treats that as cash, which is what it was.
+  final String? paymentMethod;
+
+  /// Cash is the only method v1 takes (AGENTS.md rule 6, and 0006 constrains
+  /// `payment_method` to 'cash'), so the card that asks for cash at the door is
+  /// drawn on the fact and not on the assumption. A read from before the column
+  /// was filled answers null, which is cash - it was the only thing it could be.
+  /// The day a second method lands, this is the one line that keeps the cash
+  /// card off it.
+  bool get isCashOnDelivery => paymentMethod == null || paymentMethod == 'cash';
+
+  /// Whether the read carried a money breakdown to draw. A caller that built a
+  /// detail by hand without one - a fixture, a preview - gets no breakdown rows
+  /// rather than three rows of zero.
+  bool get hasMoneyBreakdown =>
+      itemsTotalPiasters > 0 || deliveryFeePiasters > 0 || discountPiasters > 0;
+
+  /// The customer collects this order from the branch: no rider is coming, so
+  /// nothing here is paid "at the door".
+  bool get isPickup =>
+      parts.isNotEmpty &&
+      parts.every((part) => part.flowCode == OrderFlows.pickup);
+
+  /// Whether one rider collects for the whole order - the only case where "have
+  /// this cash ready at the door" is a true sentence.
+  ///
+  /// Two conditions, and both are needed. One part, because the money at the
+  /// door is the part's own `cash_to_collect_piasters` (0101): one amount per
+  /// bag, and null for a bag whose part is still in flight while another is
+  /// delivered, so an order total said as cash-ready on a two-vendor order is a
+  /// number no rider will ask for. And not a pickup, because a pickup part is
+  /// one part with no rider at all - "at the door" would be a door nobody comes
+  /// to.
+  ///
+  /// Do not "fix" this by printing the total anyway.
+  bool get oneBagAtTheDoor => parts.length == 1 && !isPickup;
+
   /// When the order was placed: the earliest first event.
   DateTime? get placedAt {
     DateTime? earliest;
@@ -302,26 +409,6 @@ class OrderTrackingDetail {
       }
     }
     return earliest;
-  }
-
-  /// When free cancel ends by the clock (placed + window), or null
-  /// when the placed time is unknown.
-  DateTime? get cancelDeadline {
-    final placed = placedAt;
-    if (placed == null) return null;
-    // The window is minutes on the clock, so it counts from the device's
-    // wall clock: a placed time that arrives as a UTC instant would
-    // otherwise close the window two hours early in Cairo.
-    final local = placed.toLocal();
-    // DateTime normalizes minute overflow, so no Duration is needed
-    return DateTime(
-      local.year,
-      local.month,
-      local.day,
-      local.hour,
-      local.minute + cancelWindowMin,
-      local.second,
-    );
   }
 
   /// The part the one headline line names: the bag still moving, and the
@@ -407,9 +494,14 @@ class OrderTrackingDetail {
   bool get isOver =>
       parts.isNotEmpty && parts.every((p) => p.isStopped || p.isFinished);
 
-  /// Customer cancel (rules-v1 6.1, 6.4/Q20): whole order only,
-  /// within the cancel window, and while at least one vendor has not
-  /// accepted (single-vendor orders: until the vendor accepts).
+  /// Customer cancel (rules-v1 6.1, 6.4/Q20): whole order only, and only while
+  /// no shop has accepted it.
+  ///
+  /// Ali's rule, 27 Dec 2026: an order can be cancelled until a shop takes it.
+  /// Once a shop has accepted and started preparing, cancelling is a support
+  /// conversation, not a button - so there is no window here and no clock. The
+  /// server's cancellable_until column still exists and no longer decides
+  /// anything (0363).
   ///
   /// A bag a rider is already carrying closes it too (0242). The server refuses
   /// that cancel with `cancel_order:past_pickup`, because a cancel writes no
@@ -418,9 +510,17 @@ class OrderTrackingDetail {
   /// hasAccepted; the multi-vendor one is not - one shop has taken its order and
   /// a rider has the bag while the other has not answered - so it is checked
   /// here.
-  bool cancelAvailable(DateTime now) {
-    final deadline = cancelDeadline;
-    if (deadline == null || !now.isBefore(deadline)) return false;
+  ///
+  /// Multi-vendor keeps Q20 as it stands: one shop answering does not lock the
+  /// order, every shop answering does. The server's gate is 0363's and
+  /// [OrderPartTracking.hasAccepted] is the app's copy of it, arm for arm - the
+  /// arms are exactly where the two sides drift, so a change to one belongs in
+  /// the other in the same patch.
+  bool get cancelAvailable {
+    // The app's copy of the server's `not ss.is_terminal` (0363): a part is
+    // moving unless its step is a cancel or a reject. Two predicates, nothing
+    // asserts they agree - if a flow ever gains a terminal step of another
+    // kind, this is where the app and the server part company.
     final open = parts.where((p) => !p.isStopped);
     if (open.any((p) => p.isWithRider)) return false;
     return open.any((p) => !p.hasAccepted);

@@ -1,17 +1,29 @@
-/// What the backend's checkout policy says, in numbers the screen can print.
+/// The backend's checkout policy as the app reads it at start.
 ///
-/// Every value here is a dashboard setting, never a constant in the app
-/// (AGENTS.md rule 5). A build that could not read the settings hands over
-/// [unknown], and the screen then prints no promise at all rather than one the
-/// server would not keep.
+/// There is no promise in here any more. The free-cancel promise is the shop's
+/// answer - an order is cancellable until a shop accepts it (0363) - so the
+/// cart prints the same line whether or not a setting was read, and neither
+/// number below decides anything.
+///
+/// They stay because the app's startup read fills them
+/// (app/lib/features/customer/checkout_policy.dart) and this patch does not
+/// touch that lane. When that read goes, this file goes with it.
 class CheckoutPolicy {
-  const CheckoutPolicy({this.cancelWindowMinutes});
+  const CheckoutPolicy({
+    this.cancelWindowMinutes,
+    this.scheduledFreeCancelMinutes,
+  });
 
-  /// Nothing read: the screen says nothing about cancelling.
+  /// Nothing read. Kept for the same reason as the fields: the startup read
+  /// starts from it.
   static const CheckoutPolicy unknown = CheckoutPolicy();
 
-  /// The dashboard setting `cancel_window_min`: how long a customer may cancel
-  /// for free, snapshotted into the order at placement (0035). Null when the
-  /// build could not read it.
+  /// The dashboard setting `cancel_window_min`. The server still snapshots it
+  /// into an order at placement (0035); the cart prints no number from it and
+  /// no decision is taken from it (0363).
   final int? cancelWindowMinutes;
+
+  /// The dashboard setting `scheduled_free_cancel_before_min` (0010, 0352). The
+  /// same: read at start, printed nowhere, decides nothing (0363).
+  final int? scheduledFreeCancelMinutes;
 }

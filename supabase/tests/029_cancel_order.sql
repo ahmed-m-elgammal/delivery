@@ -55,12 +55,12 @@ grant all on made to authenticated;
 create temp table ledger_before as select count(*) as n from ledger_entries;
 grant all on ledger_before to authenticated;
 
--- inside the window: the order, its parts and its lines all end cancelled
+-- the shop has not answered: the order, its parts and its lines all end cancelled
 truncate made;
 insert into made select place_order('eaa00000-0000-4000-8000-000000000001',
   '[{"variant_id": "ed000000-0000-4000-8000-00000000000a", "quantity": 2}]');
 select t_assert((select cancellable_until > now() from order_parts where order_id = (select id from made)),
-  'the cancel window is open at placement');
+  'the part still carries its cancel deadline as data (0363: nothing reads it)');
 select t_assert(t_co(format($q$select cancel_order(%L, 'changed my mind')$q$, (select id from made))) = 'ok',
   'a fresh order can be cancelled');
 select t_assert((select derived_status from orders where id = (select id from made)) = 'cancelled',
@@ -95,20 +95,11 @@ select t_assert(t_co(format($q$select cancel_order(%L)$q$, (select id from made)
 select t_assert((select cancel_reason from orders where id = (select id from made)) = 'changed my mind',
   'the second attempt did not overwrite the reason');
 
--- the window closed: the customer is late even though no vendor accepted
-truncate made;
-insert into made select place_order('eaa00000-0000-4000-8000-000000000001',
-  '[{"variant_id": "ed000000-0000-4000-8000-00000000000a", "quantity": 1}]');
-reset role;
-update order_parts set cancellable_until = now() - interval '1 minute'
- where order_id = (select id from made);
-set role authenticated;
-select t_assert(t_co(format($q$select cancel_order(%L)$q$, (select id from made))) = 'cancel_order:window_closed',
-  'five minutes passed: no cancel');
-select t_assert((select cancelled_at is null from orders where id = (select id from made)),
-  'and the order is untouched');
+-- 0363: the window is gone, so there is no "five minutes passed" case to make.
+-- What closes a cancel here is the shop's own acceptance, which is the next
+-- block, and 0363's own file proves the clock no longer refuses anything.
 
--- the vendor accepted first: whichever comes first wins
+-- the shop accepted: out of time, whoever was first
 truncate made;
 insert into made select place_order('eaa00000-0000-4000-8000-000000000001',
   '[{"variant_id": "ed000000-0000-4000-8000-00000000000a", "quantity": 1}]');
@@ -117,7 +108,7 @@ insert into order_events (order_id, part_id, status_code, actor_id, actor_role)
 select order_id, id, 'accepted', null, 'vendor_staff' from order_parts where order_id = (select id from made);
 set role authenticated;
 select t_assert(t_co(format($q$select cancel_order(%L)$q$, (select id from made))) = 'cancel_order:vendor_accepted',
-  'an accepted order cannot be cancelled even inside the five minutes');
+  'an accepted order cannot be cancelled');
 
 -- two vendors, one accepted: the customer can still cancel everything (Q20)
 truncate made;

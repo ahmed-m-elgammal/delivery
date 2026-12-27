@@ -44,6 +44,10 @@
   "@navOrders": {
     "description": "Bottom navigation orders tab"
   },
+  "navOrdersLive": "An order is on its way",
+  "@navOrdersLive": {
+    "description": "Spoken label for the dot on the Orders tab while an order is live"
+  },
   "navProfile": "Profile",
   "@navProfile": {
     "description": "Bottom navigation profile tab"
@@ -115,6 +119,26 @@
       "currency": {}
     }
   },
+  "vendorCardMetaDistance": "{etaRange} min · {fee} {currency} · {distance} km",
+  "vendorCardMetaDistanceM": "{etaRange} min · {fee} {currency} · {distance} m",
+  "@vendorCardMetaDistanceM": {
+    "description": "Vendor card: the one meta line, with how far the shop is when it is under a kilometre",
+    "placeholders": {
+      "etaRange": {"type": "String"},
+      "fee": {"type": "String"},
+      "currency": {"type": "String"},
+      "distance": {"type": "String"}
+    }
+  },
+  "@vendorCardMetaDistance": {
+    "description": "Vendor card: the one meta line, with how far the shop is from the customer when the app knows their point",
+    "placeholders": {
+      "etaRange": {},
+      "fee": {},
+      "currency": {},
+      "distance": {}
+    }
+  },
   "vendorCardOwnRiders": "Own riders",
   "@vendorCardOwnRiders": {
     "description": "Vendor card: shown only for a vendor that delivers itself"
@@ -139,6 +163,10 @@
   "@kindPharmacy": {
     "description": "Home vendor-kind card for the pharmacy kind"
   },
+  "kindPharmacySubtitle": "Health products",
+  "@kindPharmacySubtitle": {
+    "description": "Home vendor-kind card one-line subtitle"
+  },
   "kindHomeFoodMade": "Home Food Made",
   "@kindHomeFoodMade": {
     "description": "Home vendor-kind card for the home food made kind"
@@ -159,6 +187,14 @@
   "vendorFleetMarketak": "Delivered by Marketak riders",
   "@vendorFleetMarketak": {
     "description": "Vendor page info card: Marketak fleet delivers."
+  },
+  "pharmacyNoticeTitle": "Health products only",
+  "@pharmacyNoticeTitle": {
+    "description": "Vendor page: the heading of the notice a pharmacy's page carries above its menu"
+  },
+  "pharmacyNoticeBody": "No medicines are sold here.",
+  "@pharmacyNoticeBody": {
+    "description": "Vendor page: the sentence under that heading - what the shop does not sell"
   },
   "menuAll": "All",
   "@menuAll": {
@@ -195,6 +231,10 @@
   "emptySectionTitle": "Nothing in this section yet",
   "@emptySectionTitle": {
     "description": "Vendor menu empty section title"
+  },
+  "emptyMenuTitle": "This shop has nothing to order yet",
+  "@emptyMenuTitle": {
+    "description": "The whole menu is empty, with no section chosen: nothing on this page is a section with nothing in it, the shop simply has no dishes yet."
   },
   "emptySectionAction": "Browse the whole menu",
   "@emptySectionAction": {
@@ -250,6 +290,14 @@
   "searchDishesHint": "Search a dish or a vendor",
   "@searchDishesHint": {
     "description": "Dish search screen."
+  },
+  "searchRecentTitle": "Recent",
+  "@searchRecentTitle": {
+    "description": "Search: the heading over the last few words this phone remembers"
+  },
+  "searchRecentClear": "Clear",
+  "@searchRecentClear": {
+    "description": "Search: forgets the remembered words"
   },
   "searchOpenNow": "Open now",
   "@searchOpenNow": {

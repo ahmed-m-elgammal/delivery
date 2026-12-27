@@ -153,6 +153,11 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get orderNoteLabel => 'ملاحظتك';
 
   @override
+  String scheduledFor(String time) {
+    return 'الساعة $time';
+  }
+
+  @override
   String trackingTitle(String orderId) {
     return 'طلب رقم $orderId';
   }
@@ -200,8 +205,13 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get cancelOrder => 'إلغاء الطلب';
 
   @override
-  String get cancelUnavailable =>
-      'مش متاح بعد ما كل المحلات تقبل أو لما وقت الإلغاء يخلص';
+  String get cancelUnavailable => 'المحل استلم طلبك. للإلغاء، كلّمنا.';
+
+  @override
+  String get cancelUnavailableOnItsWay => 'طلبك في الطريق. للإلغاء، كلّمنا.';
+
+  @override
+  String get cancelFreeUntilAccepted => 'تقدر تلغي مجانًا لحد ما المحل يقبل';
 
   @override
   String get supportCall => 'اتصل بنا';
@@ -247,11 +257,6 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String get stepRejected => 'اترفض';
-
-  @override
-  String cancelAvailableHint(String minutes) {
-    return 'متاح $minutes د من وقت الطلب، لحد ما المحل يقبل';
-  }
 
   @override
   String get cancelConfirmTitle => 'تلغي الطلب؟';
@@ -324,4 +329,37 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String partRefusedCharged(String amount) {
     return 'اتحسب عليك $amount عن الجزء ده.';
   }
+
+  @override
+  String get cashAtTheDoorTitle => 'الكاش عند الباب';
+
+  @override
+  String get cashItemsLabel => 'المنتجات';
+
+  @override
+  String get cashDeliveryLabel => 'التوصيل';
+
+  @override
+  String get cashDiscountLabel => 'الخصم';
+
+  @override
+  String get cashPayingWith => 'هتدفع بـ';
+
+  @override
+  String get cashExact => 'مظبوط';
+
+  @override
+  String get cashCheckBag =>
+      'اتأكد من الشنطة قبل ما تدفع. حاجة ناقصة أو غلط؟ ارفضها ومتدفعش عنها.';
+
+  @override
+  String cashHaveAmount(String amount) {
+    return 'خلي $amount جاهزة.';
+  }
+
+  @override
+  String get cashAtBranchTitle => 'كاش في الفرع';
+
+  @override
+  String get cashPayAtBranch => 'ادفع لما تستلم من الفرع';
 }

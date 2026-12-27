@@ -1,5 +1,3 @@
-import 'dart:ui' show Tristate;
-
 import 'package:catalog/catalog.dart';
 import 'package:catalog/src/presentation/widgets/vendor_kind_cards.dart';
 import 'package:core/core.dart';
@@ -8,111 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
-const _restaurants = VendorKind(
-  code: 'restaurant',
-  codes: ['restaurant'],
-  nameEn: 'Restaurant',
-  nameAr: 'مطعم',
-);
-const _market = VendorKind(
-  code: 'market',
-  codes: ['market', 'supermarket', 'store'],
-  nameEn: 'Market',
-  nameAr: 'ماركت',
-);
-const _pharmacy = VendorKind(
-  code: 'pharmacy',
-  codes: ['pharmacy'],
-  nameEn: 'Pharmacy',
-  nameAr: 'صيدلية',
-);
-const _homeFood = VendorKind(
-  code: 'home_food_made',
-  codes: ['home_food_made'],
-  nameEn: 'Home food made',
-  nameAr: 'الأكل البيتي',
-);
-
-/// The row on its own, at a given width and text scale, in one language.
-Future<void> _pumpRow(
-  WidgetTester tester, {
-  required double width,
-  required Locale locale,
-  required List<VendorKind> kinds,
-  VendorKind? selected,
-  ValueChanged<VendorKind>? onTap,
-  double textScale = 1,
-  bool precache = true,
-}) async {
-  tester.view.physicalSize = Size(width * 3, 820 * 3);
-  tester.view.devicePixelRatio = 3;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      locale: locale,
-      theme: brandTestTheme(),
-      localizationsDelegates: CatalogLocalizations.localizationsDelegates,
-      supportedLocales: CatalogLocalizations.supportedLocales,
-      home: MediaQuery(
-        data: MediaQueryData(
-          size: Size(width, 820),
-          devicePixelRatio: 3,
-          textScaler: TextScaler.linear(textScale),
-        ),
-        child: Directionality(
-          textDirection: locale.languageCode == 'ar'
-              ? TextDirection.rtl
-              : TextDirection.ltr,
-          child: Scaffold(
-            body: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Align(
-                alignment: AlignmentDirectional.topStart,
-                child: VendorKindCards(
-                  kinds: kinds,
-                  selected: selected,
-                  onTap: onTap,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-  final context = tester.element(find.byType(VendorKindCards));
-  await tester.runAsync(() async {
-    if (!precache) return;
-    for (final kind in kinds) {
-      try {
-        await precacheImage(
-          AssetImage('assets/kinds/${kind.code}.png', package: 'shared_ui'),
-          context,
-        );
-      } on Object {
-        // a kind the repo has no badge for: the card draws its disc instead,
-        // which is what one of these tests is here to see
-      }
-    }
-  });
-  await tester.pump();
-  await tester.pump();
-}
-
-/// The height of one line of the label, so a wrapped or clipped title is
-/// visible as a number rather than as a picture.
-double _lineHeight(WidgetTester tester, String text) {
-  final widget = tester.widget<Text>(find.text(text).first);
-  final painter = TextPainter(
-    text: TextSpan(text: widget.data, style: widget.style),
-    textDirection: TextDirection.ltr,
-    textScaler: const TextScaler.linear(1),
-  )..layout();
-  return painter.preferredLineHeight;
-}
+import 'support/kind_row.dart';
 
 void main() {
-
   setUpAll(loadBrandFonts);
 
   // The design tester's report: at 360 the title clipped to "Restauran" and
@@ -125,11 +21,11 @@ void main() {
           'the row holds its words at ${width.toInt()} dp, '
           '${locale.languageCode}, text ${scale}x',
           (tester) async {
-            await _pumpRow(
+            await pumpKindRow(
               tester,
               width: width,
               locale: locale,
-              kinds: const [_restaurants, _market],
+              kinds: const [restaurantKind, marketKind],
               textScale: scale,
             );
             expect(tester.takeException(), isNull);
@@ -149,7 +45,7 @@ void main() {
             // cut: one word that wrapped would be a broken word
             final maxLines = scale > 1 ? 2 : 1;
             for (final label in [l10n.kindRestaurants, l10n.kindMarket]) {
-              final one = _lineHeight(tester, label);
+              final one = lineHeightOf(tester, label);
               final painted = tester.getSize(find.text(label));
               expect(
                 painted.height,
@@ -185,38 +81,23 @@ void main() {
   }
 
   testWidgets('one kind keeps the two-up width', (tester) async {
-    await _pumpRow(
+    await pumpKindRow(
       tester,
       width: 360,
       locale: const Locale('en'),
-      kinds: const [_restaurants],
+      kinds: const [restaurantKind],
     );
     final card = tester.getRect(find.byType(AppCard));
     // half the line, less the gap, the way two cards share it
     expect(card.width, closeTo((360 - 2 * AppSpacing.md - AppSpacing.sm) / 2, 1));
   });
 
-  testWidgets('an odd kind on the last line takes the whole line', (
-    tester,
-  ) async {
-    await _pumpRow(
-      tester,
-      width: 360,
-      locale: const Locale('en'),
-      kinds: const [_restaurants, _market, _pharmacy],
-    );
-    final cards = tester.widgetList<AppCard>(find.byType(AppCard)).length;
-    expect(cards, 3);
-    final third = tester.getRect(find.byType(AppCard).at(2));
-    expect(third.width, closeTo(360 - 2 * AppSpacing.md, 1));
-  });
-
   testWidgets('four kinds make two lines of two', (tester) async {
-    await _pumpRow(
+    await pumpKindRow(
       tester,
       width: 360,
       locale: const Locale('en'),
-      kinds: const [_restaurants, _market, _pharmacy, _homeFood],
+      kinds: const [restaurantKind, marketKind, pharmacyKind, homeFoodKind],
     );
     expect(tester.takeException(), isNull);
     final first = tester.getRect(find.byType(AppCard).at(0));
@@ -232,11 +113,11 @@ void main() {
     tester,
   ) async {
     for (final locale in [const Locale('en'), const Locale('ar')]) {
-      await _pumpRow(
+      await pumpKindRow(
         tester,
         width: 360,
         locale: locale,
-        kinds: const [_restaurants, _market],
+        kinds: const [restaurantKind, marketKind],
       );
       final l10n = CatalogLocalizations.of(
         tester.element(find.byType(VendorKindCards)),
@@ -260,7 +141,7 @@ void main() {
       nameEn: 'Pet store',
       nameAr: 'متجر حيوانات',
     );
-    await _pumpRow(
+    await pumpKindRow(
       tester,
       width: 360,
       locale: const Locale('en'),
@@ -283,12 +164,12 @@ void main() {
     tester,
   ) async {
     final taps = <String>[];
-    await _pumpRow(
+    await pumpKindRow(
       tester,
       width: 360,
       locale: const Locale('en'),
-      kinds: const [_restaurants, _market],
-      selected: _market,
+      kinds: const [restaurantKind, marketKind],
+      selected: marketKind,
       onTap: (kind) => taps.add(kind.code),
     );
     final l10n = CatalogLocalizations.of(
@@ -300,15 +181,15 @@ void main() {
     expect(flag(chosen.flagsCollection.isSelected), isTrue);
   });
 
-  for (final locale in [const Locale('en'), const Locale('ar')]) {
+  for (final locale in const [Locale('en'), Locale('ar')]) {
     testWidgets('golden: the row at 360 (${locale.languageCode})', (
       tester,
     ) async {
-      await _pumpRow(
+      await pumpKindRow(
         tester,
         width: 360,
         locale: locale,
-        kinds: const [_restaurants, _market, _pharmacy, _homeFood],
+        kinds: const [restaurantKind, marketKind, pharmacyKind, homeFoodKind],
       );
       await expectLater(
         find.byType(Scaffold),
@@ -317,7 +198,3 @@ void main() {
     });
   }
 }
-
-/// The semantics flag reader the repo's other widget tests use.
-bool flag(Object? value) => value is bool ? value : value == Tristate.isTrue;
-

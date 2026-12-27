@@ -152,6 +152,12 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   @override
   String get orderNoteLabel => 'Your note';
 
+  @override
+  String scheduledFor(String time) {
+    return 'For $time';
+  }
+
+  @override
   String trackingTitle(String orderId) {
     return 'Order #$orderId';
   }
@@ -200,7 +206,14 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
 
   @override
   String get cancelUnavailable =>
-      'Not available once every vendor accepts or the cancel time is over';
+      'The shop has your order. To cancel, message us.';
+
+  @override
+  String get cancelUnavailableOnItsWay =>
+      'The order is on its way. To cancel, message us.';
+
+  @override
+  String get cancelFreeUntilAccepted => 'Cancel free until the shop accepts';
 
   @override
   String get supportCall => 'Call us';
@@ -240,11 +253,6 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
 
   @override
   String get stepRejected => 'Rejected';
-
-  @override
-  String cancelAvailableHint(String minutes) {
-    return 'Available for $minutes min after you order, until the vendor accepts';
-  }
 
   @override
   String get cancelConfirmTitle => 'Cancel this order?';
@@ -318,4 +326,37 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String partRefusedCharged(String amount) {
     return 'You were charged $amount for this part.';
   }
+
+  @override
+  String get cashAtTheDoorTitle => 'Cash at the door';
+
+  @override
+  String get cashItemsLabel => 'Items';
+
+  @override
+  String get cashDeliveryLabel => 'Delivery';
+
+  @override
+  String get cashDiscountLabel => 'Discount';
+
+  @override
+  String get cashPayingWith => 'Paying with';
+
+  @override
+  String get cashExact => 'Exact';
+
+  @override
+  String get cashCheckBag =>
+      'Check the bag before you pay. Missing or wrong? Refuse that item and don\'t pay for it.';
+
+  @override
+  String cashHaveAmount(String amount) {
+    return 'Have $amount ready.';
+  }
+
+  @override
+  String get cashAtBranchTitle => 'Cash at the branch';
+
+  @override
+  String get cashPayAtBranch => 'Pay when you collect your order';
 }

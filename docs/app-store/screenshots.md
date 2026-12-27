@@ -59,7 +59,7 @@ audit flags two places where the app's own copy would leak into a shot:
 
 | String | Where it lives | What to do |
 | --- | --- | --- |
-| `Free cancel for 5 minutes, or until the vendor accepts.` (`freeCancelNote`, `packages/cart/lib/l10n/cart_en.arb:59`) | Cart, directly above the Place order button | Shoot the cart scrolled to the **top**: items, shop names and the address are in frame, the cancel note is below the fold. Check the finished PNG for the string before uploading. |
+| `Cancel free until the shop accepts` (`freeCancelUntilAccepted`, `packages/cart/lib/l10n/cart_en.arb:657`) | Cart, directly above the Place order button | Shoot the cart scrolled to the **top**: items, shop names and the address are in frame, the cancel note is below the fold. Check the finished PNG for the string before uploading. |
 | `كود الخصم` ("discount code", `cart_ar.arb:11`) | Cart, promo field | Same treatment: the promo field stays out of frame in both languages. |
 | The offer popup shown at launch | Home | Wait for it to close, or open the app with it already seen, before shooting home. |
 

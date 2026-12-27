@@ -75,10 +75,10 @@ void main() {
     await tester.runAsync(() => seed.placeOrder(_orderOf(2)));
     final base = (await tester.runAsync(seed.fetchActiveOrderTracking))!;
     final repository = _FixedTrackingRepository(_withNote(base, note));
-    final viewModel = OrderTrackingViewModel(
-      repository: repository,
-      now: () => DateTime(2025, 12, 3, 20, 4),
-    );
+    // no clock to pin: what the cancel row shows follows the shop's answer,
+    // not the time (0363), and the seed above is where the order's own times
+    // come from
+    final viewModel = OrderTrackingViewModel(repository: repository);
     addTearDown(viewModel.dispose);
     await tester.pumpWidget(
       MaterialApp(

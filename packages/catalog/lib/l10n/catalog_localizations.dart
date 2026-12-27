@@ -164,6 +164,12 @@ abstract class CatalogLocalizations {
   /// **'Orders'**
   String get navOrders;
 
+  /// Spoken label for the dot on the Orders tab while an order is live
+  ///
+  /// In en, this message translates to:
+  /// **'An order is on its way'**
+  String get navOrdersLive;
+
   /// Bottom navigation profile tab
   ///
   /// In en, this message translates to:
@@ -236,6 +242,28 @@ abstract class CatalogLocalizations {
   /// **'{etaRange} min · {fee} {currency}'**
   String vendorCardMeta(Object etaRange, Object fee, Object currency);
 
+  /// Vendor card: the one meta line, with how far the shop is from the customer when the app knows their point
+  ///
+  /// In en, this message translates to:
+  /// **'{etaRange} min · {fee} {currency} · {distance} km'**
+  String vendorCardMetaDistance(
+    Object etaRange,
+    Object fee,
+    Object currency,
+    Object distance,
+  );
+
+  /// Vendor card: the one meta line, with how far the shop is when it is under a kilometre
+  ///
+  /// In en, this message translates to:
+  /// **'{etaRange} min · {fee} {currency} · {distance} m'**
+  String vendorCardMetaDistanceM(
+    String etaRange,
+    String fee,
+    String currency,
+    String distance,
+  );
+
   /// Vendor card: shown only for a vendor that delivers itself
   ///
   /// In en, this message translates to:
@@ -271,6 +299,12 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Pharmacy'**
   String get kindPharmacy;
+
+  /// Home vendor-kind card one-line subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Health products'**
+  String get kindPharmacySubtitle;
 
   /// Home vendor-kind card for the home food made kind
   ///
@@ -308,6 +342,18 @@ abstract class CatalogLocalizations {
   /// **'Delivered by Marketak riders'**
   String get vendorFleetMarketak;
 
+  /// Vendor page: the heading of the notice a pharmacy's page carries above its menu
+  ///
+  /// In en, this message translates to:
+  /// **'Health products only'**
+  String get pharmacyNoticeTitle;
+
+  /// Vendor page: the sentence under that heading - what the shop does not sell
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines are sold here.'**
+  String get pharmacyNoticeBody;
+
   /// Menu sections tab
   ///
   /// In en, this message translates to:
@@ -342,6 +388,12 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Nothing in this section yet'**
   String get emptySectionTitle;
+
+  /// The whole menu is empty, with no section chosen: nothing on this page is a section with nothing in it, the shop simply has no dishes yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop has nothing to order yet'**
+  String get emptyMenuTitle;
 
   /// Vendor menu empty section action
   ///
@@ -420,6 +472,18 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Search a dish or a vendor'**
   String get searchDishesHint;
+
+  /// Search: the heading over the last few words this phone remembers
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get searchRecentTitle;
+
+  /// Search: forgets the remembered words
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchRecentClear;
 
   /// Dish search screen.
   ///
