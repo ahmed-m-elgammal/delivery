@@ -229,6 +229,9 @@ class VendorViewModel extends ChangeNotifier {
     } catch (error) {
       // keep what is on screen; a failed pull only flips the flags
       _failed = _data == null;
+      // a pull that leaves nothing on screen IS the error screen, and it has
+      // nothing to name unless the failure is kept
+      if (_failed) _error = error;
       _offline = isOfflineFailure(_readCause(error));
     }
     _emit();

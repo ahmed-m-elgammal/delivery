@@ -473,15 +473,6 @@
   "@vendorDaySat": {
     "description": "Weekday name, the server's day 6"
   },
-  "callNumber": "Call {number}",
-  "@callNumber": {
-    "description": "Vendor page: the Call button when the page lists more than one number, so it names the one it dials",
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
   "vendorClosedTomorrow": "Closed until tomorrow {time}",
   "@vendorClosedTomorrow": {
     "description": "Vendor page: a closure that ends tomorrow",
