@@ -54,7 +54,7 @@ jobs:
         run: |
           export PGPASSWORD="$SUPABASE_DB_PASSWORD"
           CONN="$(source tools/supabase_conn.sh)"
-          psql "$CONN" -v ON_ERROR_STOP=1 --no-psqlrc -f supabase/seed/report_what_is_there.sql
+          psql "$CONN" -v ON_ERROR_STOP=1 --no-psqlrc -f supabase/reports/what_is_there.sql
       - name: clear the seeded customer's phone and run test 048
         if: inputs.action == 'db48'
         run: |
