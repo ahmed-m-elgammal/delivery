@@ -6,8 +6,10 @@ import 'package:promo/promo.dart';
 
 import 'checkout_note.dart';
 import 'checkout_schedule.dart';
+import 'checkout_scheduling.dart';
 import 'checkout_summary.dart';
 import '../domain/checkout_policy.dart';
+import '../domain/pickup_rules.dart';
 import 'cart_placer.dart';
 import 'cart_promo.dart';
 import 'cart_promo_repricing.dart';
@@ -30,8 +32,12 @@ class CartViewModel extends ChangeNotifier {
     ScheduleSlotSource? scheduleSource,
     DateTime Function()? clock,
     this.policy = CheckoutPolicy.unknown,
-  }) : _scheduleSource = scheduleSource,
-       _clock = clock ?? DateTime.now {
+  }) {
+    _scheduling = CheckoutScheduling(
+      source: scheduleSource,
+      onChanged: _emit,
+      clock: clock ?? DateTime.now,
+    );
     _cartRepository.parts.addListener(_onCartChanged);
     _placement = CheckoutPlacement(
       orders: _ordersRepository,
@@ -81,25 +87,13 @@ class CartViewModel extends ChangeNotifier {
   /// The code applied to the cart, priced by the backend.
   late final CartPromo _promo;
 
-  /// Who answers the times a scheduled order can be for (0354); null on a
-  /// build with no backend, which cannot schedule and does not pretend to.
-  final ScheduleSlotSource? _scheduleSource;
+  /// The times this bag can be ordered for (0354), the one chosen (0352), and
+  /// the single clock both are judged by.
+  late final CheckoutScheduling _scheduling;
 
-  /// The clock a chosen time is judged against: the wall clock in the app, a
-  /// pinned one in a preview, so a frame cannot depend on the hour it was drawn.
-  final DateTime Function() _clock;
-
-  /// The slot a scheduled order is for (0352), and the times on offer.
-  late final CheckoutSchedule _schedule = CheckoutSchedule(
-    source: _scheduleSource,
-    onChanged: _emit,
-    clock: _clock,
-  );
-
-  /// Asks the server which times this bag can be ordered for. Called when the
-  /// picker opens, so a list drawn an hour ago is not drawn again.
-  Future<void> loadScheduleSlots() =>
-      _schedule.load([for (final part in parts) part.vendor.id]);
+  /// Asks the server which times this bag can be ordered for, when the picker
+  /// opens, so a list drawn an hour ago is not drawn again.
+  Future<void> loadScheduleSlots() => _scheduling.load(parts);
 
   /// Placing the order, and what the server said about it.
   late final CheckoutPlacement _placement;
@@ -129,7 +123,7 @@ class CartViewModel extends ChangeNotifier {
     _address.removeListener(_onAddressChanged);
     _note.removeListener(_emit);
     _address.dispose();
-    _schedule.dispose();
+    _scheduling.dispose();
     super.dispose();
   }
 
@@ -184,22 +178,18 @@ class CartViewModel extends ChangeNotifier {
   }
 
   /// The chosen time, and the times the server offers for this bag (0354).
-  CheckoutSchedule get schedule => _schedule;
-  DateTime? get scheduledFor => _schedule.slot;
+  CheckoutSchedule get schedule => _scheduling.schedule;
+  DateTime? get scheduledFor => _scheduling.slot;
 
-  void setScheduledFor(DateTime? slot) => _schedule.set(slot);
+  void setScheduledFor(DateTime? slot) => _scheduling.setSlot(slot);
 
   /// Delivered to the address, or collected from the branch (0045).
   Fulfilment get fulfilment => _fulfilment;
 
   bool get pickup => _fulfilment == Fulfilment.pickup;
 
-  /// Pickup collects from one branch (0045); a home kitchen offers none, because
-  /// collecting would print the street she cooks in (0342, 0343).
-  bool get pickupAvailable =>
-      parts.length <= 1 &&
-      (parts.isEmpty ||
-          (parts.first.vendor.hasBranch && !parts.first.vendor.isHomeKitchen));
+  /// Pickup collects from one branch (0045); a home kitchen offers none.
+  bool get pickupAvailable => pickupAvailableFor(parts);
 
   /// Delivery or pickup; an unavailable pickup is ignored.
   void setFulfilment(Fulfilment value) {
@@ -264,8 +254,6 @@ class CartViewModel extends ChangeNotifier {
   /// The address this order goes to, or null when the customer has none saved.
   CustomerAddress? get selectedAddress => _address.selected;
 
-  bool get addressesLoading => _address.loading;
-
   bool get addressesFailed => _address.failed;
 
   bool get canPickAddress => _address.canPick;
@@ -317,7 +305,7 @@ class CartViewModel extends ChangeNotifier {
     // a re-price still in flight must not resurrect the used code
     _promo.clear();
     _note.clear();
-    _schedule.clear();
+    _scheduling.clear();
     _refresher.clear();
     _cartRepository.clear();
   }
@@ -344,7 +332,7 @@ class CartViewModel extends ChangeNotifier {
       fulfilment: _fulfilment,
       idempotencyKey: _checkoutKey.current,
       addressId: _address.selected?.id,
-      scheduledFor: _schedule.slot,
+      scheduledFor: _scheduling.slot,
     ),
     empty: isEmpty,
     refreshing: _refresher.refreshing,

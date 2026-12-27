@@ -1,0 +1,46 @@
+import 'package:catalog/catalog.dart';
+import 'package:flutter/foundation.dart';
+
+import 'checkout_schedule.dart';
+
+/// The times a bag can be ordered for (0354) and the one the customer chose
+/// (0352), with the two things that only exist to answer them: who serves the
+/// times, and the clock a chosen time is judged by.
+///
+/// One clock, given once. The sheet draws the time under its wheel from the
+/// clock it is handed and decides whether a tap is legal from the clock the
+/// schedule reads; when those were two different clocks the pictures said 18:07
+/// while the taps were refused for being in the past, and three frames came out
+/// as one picture (27 Dec). Passing a single clock in here is what makes that
+/// impossible rather than unlikely.
+class CheckoutScheduling {
+  CheckoutScheduling({
+    required ScheduleSlotSource? source,
+    required VoidCallback onChanged,
+    required DateTime Function() clock,
+  }) : schedule = CheckoutSchedule(
+         source: source,
+         onChanged: onChanged,
+         clock: clock,
+       );
+
+  /// The picker's state: the times on offer, the chosen one, and whether the
+  /// last read of them worked.
+  final CheckoutSchedule schedule;
+
+  /// The chosen time, or null for an order placed for now.
+  DateTime? get slot => schedule.slot;
+
+  /// Asks the server which times these shops can be ordered for. Called when
+  /// the picker opens, so a list drawn an hour ago is not drawn again.
+  Future<void> load(List<CartVendorPart> parts) =>
+      schedule.load([for (final part in parts) part.vendor.id]);
+
+  /// The picker's one write; a time that is not after the clock is not a time.
+  void setSlot(DateTime? slot) => schedule.set(slot);
+
+  /// A placed order spends its slot: the next cart must not inherit it.
+  void clear() => schedule.clear();
+
+  void dispose() => schedule.dispose();
+}
