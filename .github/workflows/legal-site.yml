@@ -57,6 +57,11 @@ jobs:
           done
           grep -q 'ahmedmelgammal6@gmail.com' legal-site/privacy.html || { echo "::error::the privacy page does not carry the contact address"; exit 1; }
           grep -q 'ahmedmelgammal6@gmail.com' legal-site/delete-account.html || { echo "::error::the deletion page does not carry the contact address"; exit 1; }
+          # the QR landing page: a printed code points at it, so it has to be
+          # there and it has to carry both listing addresses
+          test -s legal-site/get.html || { echo "::error::legal-site/get.html is missing or empty"; exit 1; }
+          grep -q 'play.google.com/store/apps/details?id=com.jaylak.mobile' legal-site/get.html || { echo "::error::the QR page does not carry the Play listing"; exit 1; }
+          grep -q 'apps.apple.com/eg/app/marketak-grocery-delivery/id6787903324' legal-site/get.html || { echo "::error::the QR page does not carry the App Store listing"; exit 1; }
 
       - name: create the Pages project (no-op when it exists)
         env:

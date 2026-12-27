@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketak · ماركتك</title>
+<!--
+  The page a printed QR opens (Ali, 27 Dec: "make any link anywhere").
+
+  A QR is only a link, so the routing lives here rather than in the code: this
+  page reads the device and sends it to the right listing - Android to Google
+  Play, iPhone and iPad to the App Store - and anything else to the page below,
+  which shows both links and says what each one is.
+
+  No new machinery: it is one static file in the Pages project the repo already
+  deploys for the legal pages (legal-site.yml), served at
+  https://marketak-legal.pages.dev/get. No build step, no rewrite rules, no
+  script from anywhere else, nothing to keep running.
+
+  A listing that is not live is an empty string below, and the page then says
+  so in the reader's language instead of offering a link that goes nowhere.
+-->
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #faf7f4;
+    color: #1c1a18;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #14120f; color: #f6f1ec; }
+    .store { background: #211d19; border-color: #3a332c; color: #f6f1ec; }
+  }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  .mark {
+    width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 20px;
+    background: #e23744; color: #fff; font-weight: 700; font-size: 30px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 22px; line-height: 1.55; color: #5c534b; }
+  @media (prefers-color-scheme: dark) { p { color: #b8ada2; } }
+  .store {
+    display: flex; align-items: center; gap: 14px; width: 100%;
+    padding: 14px 18px; margin: 0 0 12px;
+    border: 1px solid #e3dad2; border-radius: 16px; background: #fff;
+    text-decoration: none; color: inherit; text-align: start;
+  }
+  .store strong { display: block; font-size: 16px; }
+  .store span { display: block; font-size: 13px; color: #7a6f66; }
+  .soon {
+    padding: 14px 18px; margin: 0 0 12px; border-radius: 16px;
+    border: 1px dashed #d8cec5; color: #7a6f66; font-size: 14px;
+  }
+  button {
+    margin-top: 8px; padding: 10px 16px; font: inherit; font-size: 14px;
+    border-radius: 999px; border: 1px solid #e3dad2; background: transparent;
+    color: inherit; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark" id="mark" aria-hidden="true">M</div>
+  <h1 id="title">Get Marketak</h1>
+  <p id="lead">Groceries and restaurant food from the shops around you, delivered.</p>
+
+  <a class="store" id="play" href="https://play.google.com/store/apps/details?id=com.jaylak.mobile">
+    <strong>Google Play</strong>
+    <span id="playSub">Android</span>
+  </a>
+  <a class="store" id="appstore" href="https://apps.apple.com/eg/app/marketak-grocery-delivery/id6787903324">
+    <strong>App Store</strong>
+    <span id="appstoreSub">iPhone and iPad</span>
+  </a>
+
+  <div class="soon" id="playSoon" hidden>Google Play listing is not live yet.</div>
+  <div class="soon" id="appstoreSoon" hidden>The App Store listing is not live yet.</div>
+
+  <button id="lang" type="button">العربية</button>
+</main>
+<script>
+(function () {
+  // Read out of the repo README, not reconstructed. An empty string means the
+  // listing is not live: the page then says so instead of linking nowhere.
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.jaylak.mobile';
+  var APPSTORE = 'https://apps.apple.com/eg/app/marketak-grocery-delivery/id6787903324';
+
+  var COPY = {
+    en: {
+      title: 'Get Marketak',
+      lead: 'Groceries and restaurant food from the shops around you, delivered.',
+      playSub: 'Android',
+      appstoreSub: 'iPhone and iPad',
+      playSoon: 'The Google Play listing is not live yet.',
+      appstoreSoon: 'The App Store listing is not live yet.',
+      switchTo: 'العربية'
+    },
+    ar: {
+      title: 'حمّل ماركتك',
+      lead: 'بقالة وأكل من المطاعم اللي حواليك، وتوصيل لحد باب البيت.',
+      playSub: 'أندرويد',
+      appstoreSub: 'آيفون وآيباد',
+      playSoon: 'نسخة جوجل بلاي لم تنزل بعد.',
+      appstoreSoon: 'نسخة آب ستور لم تنزل بعد.',
+      switchTo: 'English'
+    }
+  };
+
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var isApplePhone = /iPhone|iPad|iPod/i.test(ua);
+
+  // A phone goes straight to its store: the QR is printed on a card, and one
+  // tap on the scanner's own "open" is all a customer should have to give it.
+  // A listing that is not live is not a destination.
+  if (isAndroid && PLAY) { location.replace(PLAY); return; }
+  if (isApplePhone && APPSTORE) { location.replace(APPSTORE); return; }
+
+  // ?lang=ar on the link, so a card printed in Arabic opens in Arabic; then
+  // what this reader chose last time; then the phone's own language.
+  var asked = null;
+  try { asked = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  var saved = null;
+  try { saved = localStorage.getItem('marketak-lang'); } catch (e) {}
+  var lang = (asked === 'ar' || asked === 'en') ? asked
+    : saved || (/^ar/i.test(navigator.language || '') ? 'ar' : 'en');
+
+  function render() {
+    var t = COPY[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('mark').textContent = lang === 'ar' ? 'م' : 'M';
+    document.getElementById('title').textContent = t.title;
+    document.getElementById('lead').textContent = t.lead;
+    document.getElementById('playSub').textContent = t.playSub;
+    document.getElementById('appstoreSub').textContent = t.appstoreSub;
+    document.getElementById('playSoon').textContent = t.playSoon;
+    document.getElementById('appstoreSoon').textContent = t.appstoreSoon;
+    document.getElementById('lang').textContent = t.switchTo;
+    show('play', 'playSoon', PLAY);
+    show('appstore', 'appstoreSoon', APPSTORE);
+  }
+
+  function show(linkId, soonId, url) {
+    var link = document.getElementById(linkId);
+    var soon = document.getElementById(soonId);
+    if (url) { link.hidden = false; link.href = url; soon.hidden = true; }
+    else { link.hidden = true; soon.hidden = false; }
+  }
+
+  document.getElementById('lang').addEventListener('click', function () {
+    lang = lang === 'ar' ? 'en' : 'ar';
+    try { localStorage.setItem('marketak-lang', lang); } catch (e) {}
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
