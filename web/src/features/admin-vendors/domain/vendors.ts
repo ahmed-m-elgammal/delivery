@@ -54,9 +54,9 @@ export type VendorType = AdminVendor['typeCode'];
 /**
  * The fallback list for a demo build or a type read that failed, used only when
  * the live `vendor_types` read comes back empty (VendorCreateForm). It carries
- * every kind the table seeds, including `pharmacy` (0341), so a degraded
- * console still offers one; the names are the codes, because a fallback has no
- * row to read them from.
+ * every kind the table seeds - `pharmacy` (0341) and `home_kitchen` (0342)
+ * included - so a degraded console still offers one; the names are the codes,
+ * because a fallback has no row to read them from.
  */
 export const VENDOR_TYPES: VendorType[] = [
   'restaurant',
@@ -64,6 +64,7 @@ export const VENDOR_TYPES: VendorType[] = [
   'pharmacy',
   'supermarket',
   'store',
+  'home_kitchen',
 ];
 
 /** What the admin types to add a vendor. It starts as a draft. */

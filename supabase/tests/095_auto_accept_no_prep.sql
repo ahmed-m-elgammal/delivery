@@ -1,5 +1,6 @@
--- 0119/0120: a part with nothing to prepare is accepted at placement, and the
--- customer keeps the cancel window on it. Runs as the authenticated role.
+-- 0119/0120/0363: a part with nothing to prepare is accepted at placement, and
+-- the customer keeps their cancel on it - a system acceptance is not a shop
+-- taking the order. Runs as the authenticated role.
 -- Rolls back, creates no temp tables. Ids use the fd95 prefix.
 reset role;
 begin;
@@ -109,7 +110,7 @@ reset role;
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd950000-0000-4000-8000-000000000001"}', false);
 select t_assert(t_po_095($q$select cancel_order((select id from o95 where label = 'sealed'))$q$) = 'ok',
-  'the 5 minute window still applies to a part the system accepted (Q35)');
+  'a part the system accepted is still cancellable (0119, 0363)');
 select t_assert((select status_code from order_parts where order_id = (select id from o95 where label = 'sealed')) = 'cancelled',
   'the part is cancelled');
 select t_assert(t_po_095($q$select cancel_order((select id from o95 where label = 'cooked'))$q$) = 'ok',
@@ -127,19 +128,11 @@ set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd950000-0000-4000-8000-000000000001"}', false);
 select t_assert(t_po_095($q$select cancel_order((select id from o95 where label = 'mixed'))$q$)
   = 'cancel_order:vendor_accepted',
-  'a vendor acceptance still closes the window');
+  'a vendor acceptance closes the cancel');
 
--- and the window itself still closes: push the deadline into the past. As the
--- owner, not as a customer: RLS hides another customer's rows and the update
--- would quietly touch nothing.
-reset role;
-update order_parts set cancellable_until = now() - interval '1 minute'
- where order_id = (select id from o95 where label = 'held');
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fd950000-0000-4000-8000-000000000002"}', false);
-select t_assert(t_po_095($q$select cancel_order((select id from o95 where label = 'held'))$q$)
-  = 'cancel_order:window_closed', 'the window still ends by the clock');
-reset role;
+-- 0363: the clock no longer ends anything, so the "push the deadline into the
+-- past" case is retired with it. What ends a cancel is the shop's own
+-- acceptance, asserted above; 0363's own file proves the clock is out of it.
 
 -- the step itself now names the system, which is what lets the event through
 select t_assert((select 'system' = any (set_by_roles) from status_steps

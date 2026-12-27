@@ -37,6 +37,8 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       areaAr: 'شارع السلام',
       areaEn: 'El Salam St',
       placedAt: iso(nowMs, -12 * SECOND),
+      // an order for now: the fixtures carry no slot (0352)
+      scheduledFor: null,
       acceptDeadlineAt: iso(nowMs, alertMs - 12 * SECOND),
       acceptedAt: null,
       prepMinutes: null,
@@ -62,6 +64,8 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       areaAr: '23 Sharia July, Hada\'iq El Qobbah, Cairo',
       areaEn: '23 Sharia July, Hada\'iq El Qobbah, Cairo',
       placedAt: iso(nowMs, -22 * MINUTE),
+      // an order for now: the fixtures carry no slot (0352)
+      scheduledFor: null,
       acceptDeadlineAt: null,
       acceptedAt: iso(nowMs, -19 * MINUTE),
       prepMinutes: 18,
@@ -85,6 +89,8 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       areaAr: 'شارع الجيش',
       areaEn: 'El Geish St',
       placedAt: iso(nowMs, -34 * MINUTE),
+      // an order for now: the fixtures carry no slot (0352)
+      scheduledFor: null,
       acceptDeadlineAt: null,
       acceptedAt: iso(nowMs, -31 * MINUTE),
       prepMinutes: 20,
@@ -104,6 +110,8 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       areaAr: 'حي الزهور',
       areaEn: 'El Zohour',
       placedAt: iso(nowMs, -46 * MINUTE),
+      // an order for now: the fixtures carry no slot (0352)
+      scheduledFor: null,
       acceptDeadlineAt: null,
       acceptedAt: iso(nowMs, -43 * MINUTE),
       prepMinutes: 15,
@@ -127,6 +135,8 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       areaAr: 'شارع السلام',
       areaEn: 'El Salam St',
       placedAt: iso(nowMs, -58 * MINUTE),
+      // an order for now: the fixtures carry no slot (0352)
+      scheduledFor: null,
       acceptDeadlineAt: null,
       acceptedAt: iso(nowMs, -52 * MINUTE),
       prepMinutes: 15,
@@ -165,6 +175,8 @@ export function createIncomingOrder(nowMs: number): VendorOrder {
     areaAr: 'شارع النصر',
     areaEn: 'El Nasr St',
     placedAt: new Date(nowMs).toISOString(),
+    // an order for now: the fixtures carry no slot (0352)
+    scheduledFor: null,
     acceptDeadlineAt: new Date(nowMs + vendorSettings.vendorAlertMinutes * MINUTE).toISOString(),
     acceptedAt: null,
     prepMinutes: null,

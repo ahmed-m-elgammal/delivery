@@ -60,4 +60,50 @@ void main() {
     await cart.restore(catalog);
     expect(cart.cart.value.itemCount, 0);
   });
+
+  test('the chosen time is saved with the cart and comes back', () async {
+    // 0352: the cart survived a kill and the time did not, so the customer
+    // picked 19:00, reopened the app, and the order went in for now.
+    final store = _MemoryStore();
+    final slot = DateTime(2031, 12, 26, 19);
+    final first = await filled(store);
+    await first.saveSlot(slot);
+
+    final second = PersistentCartRepository(store: store);
+    await second.restore(catalog);
+    expect(second.savedSlot, slot);
+    expect(second.cart.value.itemCount, 3);
+  });
+
+  test('a cart saved before the time was kept still reads', () async {
+    // the store held a bare list of lines until 27 Dec: an upgrade must not
+    // read that as a corrupt cart
+    final store = _MemoryStore()
+      ..value = '[{"v":"abu-tarek","p":"chicken-shawarma","q":2}]';
+    final cart = PersistentCartRepository(store: store);
+    await cart.restore(catalog);
+    expect(cart.cart.value.itemCount, 2);
+    expect(cart.savedSlot, isNull);
+  });
+
+  test('clearing the cart forgets the time it was for', () async {
+    final store = _MemoryStore();
+    final cart = await filled(store);
+    await cart.saveSlot(DateTime(2031, 12, 26, 19));
+    cart.clear();
+    await Future<void>.delayed(Duration.zero);
+    expect(cart.savedSlot, isNull);
+    expect(store.value, isNull);
+  });
+
+  test('a time with no cart left is not a checkout', () async {
+    final store = _MemoryStore()
+      ..value =
+          '{"lines":[{"v":"abu-tarek","p":"nope","q":2}],'
+          '"slot":"2031-12-26T19:00:00.000"}';
+    final cart = PersistentCartRepository(store: store);
+    await cart.restore(catalog);
+    expect(cart.cart.value.itemCount, 0);
+    expect(cart.savedSlot, isNull);
+  });
 }

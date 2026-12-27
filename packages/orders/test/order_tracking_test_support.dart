@@ -15,6 +15,10 @@ OrderPartTracking partTracking(
   List<OrderStatusStep>? flow,
   bool systemAccept = false,
   Object? acceptedAt = _derived,
+  DateTime? cancellableUntil,
+  // an ordinary fixture is a known non-auto shop; unknown is a failure state
+  // and a test has to ask for it by passing null
+  bool? autoConfirm = false,
 }) {
   final at = DateTime(2025, 12, 3, 20);
   return OrderPartTracking(
@@ -28,6 +32,8 @@ OrderPartTracking partTracking(
     acceptedAt: identical(acceptedAt, _derived)
         ? (codes.contains('accepted') ? at.add(const Duration(minutes: 1)) : null)
         : acceptedAt as DateTime?,
+    cancellableUntil: cancellableUntil,
+    autoConfirm: autoConfirm,
     events: [
       for (var i = 0; i < codes.length; i++)
         OrderStepEvent(
@@ -42,8 +48,10 @@ OrderPartTracking partTracking(
   );
 }
 
-OrderTrackingDetail trackingDetail(List<OrderPartTracking> parts) =>
-    OrderTrackingDetail(
+OrderTrackingDetail trackingDetail(
+  List<OrderPartTracking> parts, {
+  DateTime? scheduledFor,
+}) => OrderTrackingDetail(
       displayId: '1',
       vendorCount: parts.length,
       itemCount: parts.length,
@@ -52,4 +60,5 @@ OrderTrackingDetail trackingDetail(List<OrderPartTracking> parts) =>
       etaAr: 'حوالي 25 دقيقة',
       parts: parts,
       cancelWindowMin: 5,
+      scheduledFor: scheduledFor,
     );

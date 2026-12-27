@@ -57,6 +57,9 @@ class CheckoutHelpRow extends StatelessWidget {
   required String message,
 }) {
   if (open == null || parts.length != 1) return (call: null, whatsApp: null);
+  // her numbers are hers (0343): a home kitchen's cart offers no Call and no
+  // WhatsApp, because both would dial the phone in her kitchen
+  if (parts.first.vendor.isHomeKitchen) return (call: null, whatsApp: null);
   final phones = parts.first.vendor.branchPhones;
   if (phones.isEmpty) return (call: null, whatsApp: null);
   final phone = phones.first;

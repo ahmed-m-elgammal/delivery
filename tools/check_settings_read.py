@@ -25,10 +25,6 @@ ROOT = Path(__file__).resolve().parent.parent
 NOT_LIVE = {
     'unavailable_item_cancel_min': 'finding 4: the unavailable-item auto-cancel is not built',
     'pickup_hold_min': 'finding 4: nothing holds a pickup order yet',
-    'scheduled_min_lead_min': 'finding 4: scheduled orders are not built',
-    'scheduled_dispatch_lead_min': 'finding 4: scheduled orders are not built',
-    'scheduled_free_cancel_before_min': 'finding 4: scheduled orders are not built',
-    'scheduled_vendor_release_min': 'finding 4: scheduled orders are not built',
 }
 
 # Naming a key is not reading it. The settings screen defines every key it shows
