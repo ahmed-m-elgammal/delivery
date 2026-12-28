@@ -302,6 +302,13 @@ jobs:
   smoke:
     # Own job on a fresh runner: the build leaves too little disk for the
     # emulator system image on the same one.
+    #
+    # Only a pull request from a fork lands here now. It gets no secrets, so it
+    # cannot reach the test project and cannot walk the app; it installs and
+    # opens the build, which is all a fork's build can be. Every other run goes
+    # through `walk` below, which does everything this job does and then orders
+    # food.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork == true
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -334,3 +341,99 @@ jobs:
           path: smoke-out
           if-no-files-found: ignore
           retention-days: 14
+
+  walk:
+    # The gate: a build is not handed to anyone until this job has opened it on
+    # a device against the test project, browsed a shop, added an item, checked
+    # out and placed an order, and then asked the server whether the order is
+    # there. Green CI proves a change compiles and its own tests pass; it does
+    # not prove the app opens a shop, which is how two builds reached Ali's
+    # phone broken with every lane green.
+    #
+    # It needs the test project's secrets, so a pull request from a fork runs
+    # `smoke` instead and this job is skipped there.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CYCLE_TEST_OK: yes
+      # the demo seed leaves the other cycles' vendors alone
+      DEMO_SUSPEND_CYCLE_VENDORS: no
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.apk.outputs.artifact }}
+      - name: show what the artifact contains
+        run: ls -l
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: what the customer's orders look like before the seed
+        run: tools/order_e2e_residue.sh --expect any
+      - name: seed the demo shop and the e2e customer (test project only)
+        run: |
+          tools/seed_demo_menus.sh
+          tools/seed_order_e2e.sh
+      - name: enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: walk the customer path on a device
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          # the emulator is x86_64, so it installs that split: the same file a
+          # phone with that ABI downloads, built by the job above
+          script: tools/device_walk.sh marketak-x86_64.apk walk-out
+      - name: remove the walk's own data (always, even when the walk failed)
+        if: always()
+        run: tools/cleanup_order_e2e.sh
+      - name: the test project is left as it was found
+        if: always()
+        run: tools/order_e2e_residue.sh --expect clean
+      - name: upload the walk's frames and hierarchies
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-proof-${{ github.sha }}
+          path: walk-out
+          if-no-files-found: ignore
+          retention-days: 14
+
+  publish:
+    # The only thing that creates a build anyone can install. It needs the walk
+    # to have passed on this exact head, so a test-build cannot exist for a
+    # commit whose app was never opened on a device.
+    needs: [apk, walk]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.apk.outputs.artifact }}
+      - name: publish the walked build as a prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.run_id }}
+        run: |
+          TAG="test-build-${SHA:0:8}"
+          gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1 && \
+            gh release delete "$TAG" --repo "$REPO" --yes --cleanup-tag || true
+          gh release create "$TAG" --repo "$REPO" --prerelease --target "$SHA" \
+            --title "Test build ${SHA:0:8}" \
+            --notes "Built from ${SHA} by run ${RUN}. Walked on a device against the test project before this release existed: the app opened, a shop was browsed, an item was added, the cart was checked out and an order was placed, and the server was asked whether that order is there. What the walk cannot prove is in docs/device-walk.md." \
+            marketak-arm64-v8a.apk marketak-armeabi-v7a.apk marketak-x86_64.apk apk-signature-*.txt dart-symbols-*.zip
