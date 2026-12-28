@@ -34,6 +34,7 @@ void main() {
       clock: () => clock,
     );
     await tester.pumpAndSettle();
+    await walkToPayment(tester, const Locale('en'));
     expect(
       find.text('Cancel free until the shop accepts'),
       findsOneWidget,
@@ -53,6 +54,7 @@ void main() {
     );
     viewModelOf(tester).setScheduledFor(slot);
     await tester.pumpAndSettle();
+    await walkToPayment(tester, const Locale('en'));
     expect(
       find.text('Cancel free until the shop accepts'),
       findsOneWidget,
@@ -71,6 +73,7 @@ void main() {
     );
     viewModelOf(tester).setScheduledFor(slot);
     await tester.pumpAndSettle();
+    await walkToPayment(tester, const Locale('ar'));
     expect(find.text('تقدر تلغي مجانًا لحد ما المحل يقبل'), findsOneWidget);
   });
 }

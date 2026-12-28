@@ -20,6 +20,8 @@ Future<void> pumpCart(
   Locale locale, {
   required bool empty,
   required Size size,
+  CartRepository? cart,
+  bool unpriced = false,
   String? note,
   String? promoCode,
   bool place = false,
@@ -38,10 +40,12 @@ Future<void> pumpCart(
   addTearDown(tester.view.reset);
   // one cart instance for the screen and the view model, so the previews and
   // the price they are given are about the same cart
-  final cartRepository = empty
-      ? InMemoryCartRepository()
-      : InMemoryCartRepository.fixture();
-  final quote = quoteSource ?? FixtureQuoteSource(cartRepository);
+  final cartRepository = cart ??
+      (empty ? InMemoryCartRepository() : InMemoryCartRepository.fixture());
+  // unpriced is the state every customer passes through before the server
+  // answers, and the one a failed read leaves them in for good: no quote
+  // source at all, so there is no number to show and nothing to wait for.
+  final quote = unpriced ? null : quoteSource ?? FixtureQuoteSource(cartRepository);
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
@@ -145,4 +149,18 @@ class _CodedFailingOrdersRepository extends InMemoryOrdersRepository {
   @override
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
       throw OrderFailure(code);
+}
+
+/// Walks the checkout to the payment step, where the place-order button and
+/// the refusal line above it live.
+///
+/// The three steps are one route, so a test that asserts something on step 3
+/// has to get there the way a customer does: two taps on Continue, which only
+/// move when the step in hand is filled in.
+Future<void> walkToPayment(WidgetTester tester, Locale locale) async {
+  final l10n = await CartLocalizations.delegate.load(locale);
+  for (var i = 0; i < 2; i++) {
+    await tester.tap(find.text(l10n.stepContinue).first);
+    await tester.pumpAndSettle();
+  }
 }

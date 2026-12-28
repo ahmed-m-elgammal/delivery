@@ -52,6 +52,9 @@ void main() {
     );
     viewModelOf(tester).setScheduledFor(slot);
     await tester.pumpAndSettle();
+    // the chosen time is drawn on the address step
+    await tester.tap(find.text('Continue').first);
+    await tester.pumpAndSettle();
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/cart_slot_en.png'),
@@ -67,6 +70,8 @@ void main() {
       clock: () => clock,
     );
     viewModelOf(tester).setScheduledFor(slot);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('كمّل').first);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(Scaffold),

@@ -13,6 +13,18 @@ class CartLocalizationsEn extends CartLocalizations {
   String get checkoutTitle => 'Checkout';
 
   @override
+  String get stepCart => 'Cart';
+
+  @override
+  String get stepAddress => 'Address';
+
+  @override
+  String get stepPayment => 'Payment';
+
+  @override
+  String get stepContinue => 'Continue';
+
+  @override
   String get deliverTo => 'Deliver to';
 
   @override
@@ -53,7 +65,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String placeOrder(String total) {
-    return 'Place order · $total';
+    return 'Confirm order · $total';
   }
 
   @override
@@ -482,6 +494,12 @@ class CartLocalizationsEn extends CartLocalizations {
       'No saved address yet. Add one to place the order.';
 
   @override
+  String get addressesLoadFailed => 'We couldn\'t load your saved addresses.';
+
+  @override
+  String get addressesRetry => 'Try again';
+
+  @override
   String get addNewAddress => 'Add a new address';
 
   @override
@@ -555,7 +573,7 @@ class CartLocalizationsEn extends CartLocalizations {
   String get freeCancelUntilAccepted => 'Cancel free until the shop accepts';
 
   @override
-  String get placeOrderPlain => 'Place order';
+  String get placeOrderPlain => 'Confirm order';
 
   @override
   String get orderErrorProfileIncomplete =>

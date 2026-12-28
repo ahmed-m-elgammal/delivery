@@ -4,6 +4,22 @@
   "@checkoutTitle": {
     "description": "Cart screen title (tasks 5.24: checkout is the cart itself)."
   },
+  "stepCart": "Cart",
+  "@stepCart": {
+    "description": "Checkout step strip: what the customer is buying"
+  },
+  "stepAddress": "Address",
+  "@stepAddress": {
+    "description": "Checkout step strip: where the order goes and when"
+  },
+  "stepPayment": "Payment",
+  "@stepPayment": {
+    "description": "Checkout step strip: what the customer pays, and the confirm"
+  },
+  "stepContinue": "Continue",
+  "@stepContinue": {
+    "description": "Checkout bottom bar: forward to the next step"
+  },
   "deliverTo": "Deliver to",
   "@deliverTo": {
     "description": "Label above the delivery address card (wireframe 3-checkout)."
@@ -56,7 +72,7 @@
   "@payTheRider": {
     "description": "Payment method row subtitle."
   },
-    "placeOrder": "Place order · {total}",
+    "placeOrder": "Confirm order · {total}",
   "@placeOrder": {
     "description": "Place order button with the grand total (tasks 5.9).",
     "placeholders": {
@@ -565,6 +581,14 @@
   "@addressPickerEmpty": {
     "description": "Address sheet when the customer has no saved address"
   },
+  "addressesLoadFailed": "We couldn't load your saved addresses.",
+  "@addressesLoadFailed": {
+    "description": "Checkout address step: the saved addresses could not be read"
+  },
+  "addressesRetry": "Try again",
+  "@addressesRetry": {
+    "description": "Checkout address step: read the saved addresses again"
+  },
   "addNewAddress": "Add a new address",
   "@addNewAddress": {
     "description": "Address sheet action that opens the address form"
@@ -650,7 +674,7 @@
   "@freeCancelUntilAccepted": {
     "description": "The free-cancel promise on the cart (0363): an order is cancellable until a shop accepts it, so the promise is a moment rather than a window in minutes."
   },
-  "placeOrderPlain": "Place order",
+  "placeOrderPlain": "Confirm order",
   "@placeOrderPlain": {
     "description": "Place order button while there is no price to show."
   },

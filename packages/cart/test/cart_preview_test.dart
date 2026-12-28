@@ -119,6 +119,8 @@ void main() {
     Size size = const Size(1170, 4200),
   }) async {
     await pumpCart(tester, locale, empty: false, size: size, promoCode: code);
+    // the code lives on the confirm step
+    await walkToPayment(tester, locale);
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/$name.png'),
@@ -150,6 +152,8 @@ void main() {
       size: const Size(1170, 4200),
       promoCode: 'BADCODE',
     );
+    // the code lives on the confirm step, so the announcement is made there
+    await walkToPayment(tester, const Locale('en'));
     // the message lives inside the field's decoration and the customer is on
     // Apply, so nothing moves focus to it
     expect(said, contains("This code doesn't work. Check it and try again."));

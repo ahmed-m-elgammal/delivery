@@ -101,6 +101,30 @@ abstract class CartLocalizations {
   /// **'Checkout'**
   String get checkoutTitle;
 
+  /// Checkout step strip: what the customer is buying
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get stepCart;
+
+  /// Checkout step strip: where the order goes and when
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get stepAddress;
+
+  /// Checkout step strip: what the customer pays, and the confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get stepPayment;
+
+  /// Checkout bottom bar: forward to the next step
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get stepContinue;
+
   /// Label above the delivery address card (wireframe 3-checkout).
   ///
   /// In en, this message translates to:
@@ -182,7 +206,7 @@ abstract class CartLocalizations {
   /// Place order button with the grand total (tasks 5.9).
   ///
   /// In en, this message translates to:
-  /// **'Place order · {total}'**
+  /// **'Confirm order · {total}'**
   String placeOrder(String total);
 
   /// Success state title after the order is placed (tasks 5.9; tracking screen is tasks 5.12).
@@ -839,6 +863,18 @@ abstract class CartLocalizations {
   /// **'No saved address yet. Add one to place the order.'**
   String get addressPickerEmpty;
 
+  /// Checkout address step: the saved addresses could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your saved addresses.'**
+  String get addressesLoadFailed;
+
+  /// Checkout address step: read the saved addresses again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get addressesRetry;
+
   /// Address sheet action that opens the address form
   ///
   /// In en, this message translates to:
@@ -962,7 +998,7 @@ abstract class CartLocalizations {
   /// Place order button while there is no price to show.
   ///
   /// In en, this message translates to:
-  /// **'Place order'**
+  /// **'Confirm order'**
   String get placeOrderPlain;
 
   /// Checkout refusal place_order:profile_incomplete.

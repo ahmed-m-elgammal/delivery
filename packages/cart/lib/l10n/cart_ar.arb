@@ -1,6 +1,22 @@
 {
   "@@locale": "ar",
   "checkoutTitle": "إتمام الطلب",
+  "stepCart": "السلة",
+  "@stepCart": {
+    "description": "Checkout step strip: what the customer is buying"
+  },
+  "stepAddress": "العنوان",
+  "@stepAddress": {
+    "description": "Checkout step strip: where the order goes and when"
+  },
+  "stepPayment": "الدفع",
+  "@stepPayment": {
+    "description": "Checkout step strip: what the customer pays, and the confirm"
+  },
+  "stepContinue": "كمّل",
+  "@stepContinue": {
+    "description": "Checkout bottom bar: forward to the next step"
+  },
   "deliverTo": "التوصيل إلى",
   "changeAddress": "تغيير",
   "addMoreItems": "أضف منتجات تانية",
@@ -272,6 +288,14 @@
   "addressPickerEmpty": "مفيش عنوان محفوظ. أضف عنوان عشان تعمل الطلب.",
   "@addressPickerEmpty": {
     "description": "Address sheet when the customer has no saved address"
+  },
+  "addressesLoadFailed": "ما قدرناش نحمّل عناوينك المحفوظة.",
+  "@addressesLoadFailed": {
+    "description": "Checkout address step: the saved addresses could not be read"
+  },
+  "addressesRetry": "جرّب تاني",
+  "@addressesRetry": {
+    "description": "Checkout address step: read the saved addresses again"
   },
   "addNewAddress": "أضف عنوان جديد",
   "@addNewAddress": {

@@ -13,6 +13,18 @@ class CartLocalizationsAr extends CartLocalizations {
   String get checkoutTitle => 'إتمام الطلب';
 
   @override
+  String get stepCart => 'السلة';
+
+  @override
+  String get stepAddress => 'العنوان';
+
+  @override
+  String get stepPayment => 'الدفع';
+
+  @override
+  String get stepContinue => 'كمّل';
+
+  @override
   String get deliverTo => 'التوصيل إلى';
 
   @override
@@ -483,6 +495,12 @@ class CartLocalizationsAr extends CartLocalizations {
   @override
   String get addressPickerEmpty =>
       'مفيش عنوان محفوظ. أضف عنوان عشان تعمل الطلب.';
+
+  @override
+  String get addressesLoadFailed => 'ما قدرناش نحمّل عناوينك المحفوظة.';
+
+  @override
+  String get addressesRetry => 'جرّب تاني';
 
   @override
   String get addNewAddress => 'أضف عنوان جديد';

@@ -9,19 +9,18 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/cart_localizations.dart';
 import '../domain/address_autofill.dart';
 import '../domain/checkout_policy.dart';
-import 'address_picker.dart';
 import 'address_route.dart';
 import 'cart_view_model.dart';
+import 'checkout_steps.dart';
 import 'profile_gate_screen.dart';
-import 'widgets/cart_delivery_section.dart';
-import 'widgets/cart_order_section.dart';
-import 'widgets/cart_payment_section.dart';
+import 'widgets/cart_empty_state.dart';
 import 'widgets/cart_store_write_notice.dart';
 import 'widgets/cart_placed_state.dart';
-import 'widgets/cart_schedule_section.dart';
+import 'widgets/checkout_address_step.dart';
 import 'widgets/checkout_bar.dart';
-import 'widgets/clear_cart_button.dart';
-import 'widgets/fulfilment_choice.dart';
+import 'widgets/checkout_cart_step.dart';
+import 'widgets/checkout_payment_step.dart';
+import 'widgets/checkout_steps_frame.dart';
 
 /// sticky Place order button carrying the server's total. A layout only: every
 /// number, decision and refusal comes from [CartViewModel] (AGENTS.md rule 1).
@@ -60,8 +59,7 @@ class CartScreen extends StatefulWidget {
   /// The live menu re-read on open; null without a backend.
   final CatalogRepository? catalog;
 
-  /// Who prices the order (0079, 0167); null on a build without one, which then
-  /// cannot price an order and cannot place one either.
+  /// Who prices the order (0079, 0167); null cannot price or place one.
   final CartQuoteSource? quoteSource;
 
   /// Who answers the times a scheduled order can be for (0354).
@@ -100,11 +98,7 @@ class CartScreen extends StatefulWidget {
   /// Success-state action: open order tracking; null pops back home.
   final VoidCallback? onTrackOrder;
 
-
-  /// The backend's checkout policy, read at start. Nothing in the cart reads it
-  /// now: the free-cancel promise is the shop's answer, not a number of minutes
-  /// (0363). It stays on the constructor because the app still hands it over,
-  /// and goes when the startup read that fills it goes.
+  /// The backend's checkout policy; nothing in the cart reads it now (0363).
   final CheckoutPolicy policy;
 
   @override
@@ -115,6 +109,15 @@ class _CartScreenState extends State<CartScreen> {
   late final CartViewModel _viewModel;
   late final TextEditingController _noteController;
   late final TextEditingController _promoController;
+
+  /// Which step is in hand: navigation, never saved, so a relaunch lands on
+  /// step 1.
+  late final CheckoutSteps _steps;
+
+  /// The steps reached so far: built on first visit, kept, so each keeps its
+  /// scroll position and an unseen step announces nothing.
+  final Set<int> _visited = {0};
+
   bool _ownsViewModel = false;
 
   @override
@@ -137,6 +140,21 @@ class _CartScreenState extends State<CartScreen> {
     final initialCode = widget.initialPromoCode;
     _promoController = TextEditingController(text: initialCode);
     if (initialCode != null) _viewModel.applyPromo(initialCode);
+    _steps = CheckoutSteps(
+      cartValid: () => !_viewModel.isEmpty,
+      addressValid: () =>
+          (_viewModel.pickup && _viewModel.pickupAvailable) ||
+          _viewModel.selectedAddress != null ||
+          // a build with no address book cannot ask for one, so it cannot
+          // block: that is the preview and the no-backend build, not a phone
+          !_viewModel.canPickAddress,
+      paymentValid: () =>
+          _viewModel.summary.totalPiasters != null &&
+          !_viewModel.quoteFailed &&
+          !_viewModel.placing,
+    );
+    // the cart emptied under the flow: there is nothing to be on but step 1
+    _viewModel.addListener(_clampStepsToCart);
     // the menu may have moved since the items went in: check before the
     // customer is allowed to place the order
     _viewModel.refreshParts();
@@ -144,6 +162,8 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   void dispose() {
+    _viewModel.removeListener(_clampStepsToCart);
+    _steps.dispose();
     _noteController.dispose();
     _promoController.dispose();
     // dispose only self-created view models, never injected ones
@@ -165,6 +185,7 @@ class _CartScreenState extends State<CartScreen> {
     if (done == true) await _viewModel.placeOrder();
   }
 
+  /// The payment bar's path: saving an address places the order it blocked.
   Future<void> _addAddress() async {
     final saved = await openAddressScreen(
       context,
@@ -176,133 +197,152 @@ class _CartScreenState extends State<CartScreen> {
     if (saved != null) await _viewModel.placeOrder();
   }
 
-  /// Which address this order goes to.
-  Future<void> _changeAddress() async {
-    final answer = await showAddressPickerSheet(
+  /// The address step's path: the saved address becomes this order's, and the
+  /// customer carries on. It never places the order - that is step 3.
+  Future<void> _addAddressForStep() async {
+    final outcome = await openAddressForStep(
       context,
-      addresses: _viewModel.addresses,
-      selectedId: _viewModel.selectedAddress?.id,
+      placement: widget.orderPlacement,
+      locationService: widget.locationService,
+      autofill: widget.autofill,
+      addressBook: widget.addressBook,
     );
-    if (!mounted || answer == null) return;
-    if (answer == addNewAddressAnswer) {
-      final saved = await openAddressScreen(
-        context,
-        placement: widget.orderPlacement,
-        locationService: widget.locationService,
-        autofill: widget.autofill,
-        addressBook: widget.addressBook,
-      );
-      if (saved != null) _viewModel.addressSaved(saved);
-      return;
+    final saved = outcome.address;
+    if (saved != null) {
+      _viewModel.addressSaved(saved);
+    } else if (outcome.gateOpened) {
+      // the gate saved the address with the profile: read the list again so the
+      // step shows what the customer just added
+      _viewModel.retryAddresses();
     }
-    _viewModel.selectAddress(answer);
   }
+
+  /// The cart emptied while the customer was further in: back to step 1, with
+  /// nothing reached beyond it.
+  void _clampStepsToCart() {
+    if (_viewModel.isEmpty) _steps.clampToCart();
+  }
+
+  /// One step in its own scroll view.
+  Widget _stepBody(Widget child) =>
+      ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [child]);
+
+  /// The body of one step; the state behind all three is one object.
+  Widget _stepFor(int index) => switch (index) {
+    1 => CheckoutAddressStep(
+      viewModel: _viewModel,
+      onAddAddress: _addAddressForStep,
+      canAddNew:
+          widget.orderPlacement != null && widget.locationService != null,
+      areaLine: widget.etaLine,
+    ),
+    2 => CheckoutPaymentStep(
+      viewModel: _viewModel,
+      promoController: _promoController,
+      onEditAddress: () => _steps.goTo(CheckoutStep.address),
+    ),
+    _ => CheckoutCartStep(
+      viewModel: _viewModel,
+      noteController: _noteController,
+      onAddMoreItems: widget.onAddMoreItems,
+    ),
+  };
 
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
-    final lang = Localizations.localeOf(context).languageCode;
-    return Scaffold(
-      appBar: AppAppBar(title: l10n.checkoutTitle),
-      body: AnimatedBuilder(
-        animation: _viewModel,
-        builder: (context, _) {
-          final placed = _viewModel.placedOrder;
-          if (placed != null) {
-            return CartPlacedState(
-              displayId: placed.displayId,
-              totalPiasters: placed.totalPiasters,
-              quotedTotalPiasters: _viewModel.placedQuotedTotalPiasters,
-              onTrack:
-                  widget.onTrackOrder ?? () => Navigator.of(context).maybePop(),
-            );
-          }
-          if (_viewModel.isEmpty) {
-            if (_viewModel.refreshing) return const Center(child: AppSpinner());
-            return Column(
-              children: [
-                if (_viewModel.storeWriteFailed)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
+    final animation = Listenable.merge([_viewModel, _steps]);
+    // the arrow, the gesture and the strip all follow the step, so the whole
+    // scaffold listens to it
+    return ListenableBuilder(
+      listenable: _steps,
+      builder: (context, _) {
+        // recorded here, not in build: the step changes rebuild this builder,
+        // not the screen around it
+        _visited.add(_steps.index);
+        return PopScope(
+          // back leaves the checkout on step 1 and goes back a step after it;
+          // while place_order is on the wire it does nothing, because the order
+          // may already exist on the server.
+          canPop: _steps.index == 0 && !_viewModel.placing,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop || _viewModel.placing) return;
+            _steps.back();
+          },
+          child: Scaffold(
+            appBar: AppAppBar(
+              title: l10n.checkoutTitle,
+              leading: _steps.index == 0
+                  ? null
+                  : BackButton(
+                      onPressed: _viewModel.placing ? null : _steps.back,
                     ),
-                    child: CartStoreWriteNotice(
-                      onRetry: _viewModel.retryStoreWrite,
-                    ),
-                  ),
-                Expanded(
-                  child: AppEmptyState(
-                    icon: Icons.shopping_cart_outlined,
-                    primaryAction: true,
-                    title: l10n.emptyCartTitle,
-                    message: l10n.emptyCartMessage,
-                    actionLabel: l10n.browseVendors,
-                    onAction:
+            ),
+            body: AnimatedBuilder(
+              animation: animation,
+              builder: (context, _) {
+                final placed = _viewModel.placedOrder;
+                if (placed != null) {
+                  return CartPlacedState(
+                    displayId: placed.displayId,
+                    totalPiasters: placed.totalPiasters,
+                    quotedTotalPiasters: _viewModel.placedQuotedTotalPiasters,
+                    onTrack:
+                        widget.onTrackOrder ??
+                        () => Navigator.of(context).maybePop(),
+                  );
+                }
+                if (_viewModel.isEmpty) {
+                  return CartEmptyState(
+                    storeWriteFailed: _viewModel.storeWriteFailed,
+                    refreshing: _viewModel.refreshing,
+                    onRetryStoreWrite: _viewModel.retryStoreWrite,
+                    onBrowseVendors:
                         widget.onBrowseVendors ??
                         () => Navigator.of(context).maybePop(),
+                  );
+                }
+                return AppContentWidth(
+                  child: CheckoutStepsFrame(
+                    labels: [l10n.stepCart, l10n.stepAddress, l10n.stepPayment],
+                    active: _steps.index,
+                    reachable: _steps.reachable,
+                    onStepTap: (index) =>
+                        _steps.goTo(CheckoutStep.values[index]),
+                    notice: _viewModel.storeWriteFailed
+                        ? CartStoreWriteNotice(
+                            onRetry: _viewModel.retryStoreWrite,
+                          )
+                        : null,
+                    child: IndexedStack(
+                      index: _steps.index,
+                      children: [
+                        for (var i = 0; i < CheckoutStep.values.length; i++)
+                          if (_visited.contains(i))
+                            _stepBody(_stepFor(i))
+                          else
+                            const SizedBox.shrink(),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            );
-          }
-          final pickup = _viewModel.pickup;
-          return AppContentWidth(
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              children: [
-                if (_viewModel.storeWriteFailed)
-                  CartStoreWriteNotice(
-                    onRetry: _viewModel.retryStoreWrite,
-                  ),
-                ClearCartButton(
-                  itemCount: _viewModel.summary.itemCount,
-                  onClear: _viewModel.clearCart,
-                  enabled: !_viewModel.placing,
-                ),
-                FulfilmentChoice(
-                  value: _viewModel.fulfilment,
-                  pickupAvailable: _viewModel.pickupAvailable,
-                  pickupBlockedLine: _viewModel.pickupAvailable
-                      ? null
-                      : _viewModel.parts.length > 1
-                      ? l10n.pickupBlockedOneVendor
-                      : l10n.pickupBlockedNoBranch,
-                  onChanged: _viewModel.setFulfilment,
-                ),
-                CartScheduleSection(
-                  schedule: _viewModel.schedule,
-                  onOpen: _viewModel.loadScheduleSlots,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                CartDeliverySection(
-                  viewModel: _viewModel,
-                  addressLine: widget.addressLine,
-                  etaLine: widget.etaLine,
-                  scheduledFor: _viewModel.scheduledFor,
-                  onChange: _changeAddress,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                CartOrderSection(
-                  viewModel: _viewModel,
-                  promoController: _promoController,
-                  noteController: _noteController,
-                  lang: lang,
-                  onAddMoreItems: widget.onAddMoreItems,
-                ),
-                CartPaymentSection(pickup: pickup),
-              ],
+                );
+              },
             ),
-          );
-        },
-      ),
-      bottomNavigationBar: CheckoutBottomBar(
-        viewModel: _viewModel,
-        canFixProfile:
-            widget.orderPlacement != null && widget.locationService != null,
-        onPlaceOrder: _viewModel.placeOrder,
-        onAddAddress: _addAddress,
-        onOpenProfileGate: _openProfileGate,
-      ),
+            bottomNavigationBar: AnimatedBuilder(
+              animation: animation,
+              builder: (context, _) => CheckoutStepsBar(
+                viewModel: _viewModel,
+                steps: _steps,
+                canFixProfile:
+                    widget.orderPlacement != null &&
+                    widget.locationService != null,
+                onAddAddress: _addAddress,
+                onOpenProfileGate: _openProfileGate,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
