@@ -4,6 +4,8 @@
 /// line, never to server prose.
 library;
 
+import 'package:core/core.dart';
+
 import '../../l10n/cart_localizations.dart';
 
 /// The line checkout shows when placement was refused.
@@ -16,9 +18,22 @@ String checkoutFailureText(
   CartLocalizations l10n, {
   required String? code,
   required bool needsAddress,
+  int? serverTotalPiasters,
+  String lang = 'en',
 }) {
   if (needsAddress) return l10n.addressNeedOne;
   return switch (code) {
+    // 0366: the order was priced differently from the total the customer was
+    // shown, so nothing was placed. The button carries the new total; this line
+    // says why it is a second tap rather than the order they expected.
+    'place_order:total_moved' => l10n.orderErrorTotalMoved(
+      serverTotalPiasters == null
+          ? ''
+          : l10n.moneyAmount(
+              AppNumberFormat.egpFromPiasters(serverTotalPiasters, lang),
+              l10n.currencyEgp,
+            ),
+    ),
     'place_order:vendor_busy' => l10n.orderErrorVendorBusy,
     'place_order:vendor_closed' => l10n.orderErrorVendorClosed,
     'place_order:vendor_unavailable' => l10n.orderErrorVendorUnavailable,

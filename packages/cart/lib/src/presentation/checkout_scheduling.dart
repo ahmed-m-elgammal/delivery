@@ -34,8 +34,19 @@ class CheckoutScheduling {
     // the time the last launch saved comes back with the cart, and is judged by
     // the same rule a tap is: the repository has no clock, so it only hands the
     // time up and this is where it is decided whether it is still a time
-    schedule.restore(_saved);
+    // Silently: the object that owns this one has not finished building, and a
+    // notification here used to reach a listener reading a field that did not
+    // exist yet. [restoredOnStart] is how the owner knows to say it once.
+    restoredOnStart = schedule.restore(_saved, notify: false);
+    // the work the notification used to do: a time dropped for being in the
+    // past is cleared from the store here, so it is not judged again on every
+    // launch
+    if (restoredOnStart) _persist();
   }
+
+  /// True when a saved time came back with the cart (or was dropped for being
+  /// in the past), so the owner can emit once after building.
+  late final bool restoredOnStart;
 
   /// Where the chosen time is kept with the lines, or null on a build with no
   /// store behind the cart.

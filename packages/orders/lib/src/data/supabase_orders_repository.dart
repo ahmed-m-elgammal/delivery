@@ -52,6 +52,10 @@ class SupabaseOrdersRepository implements OrdersRepository, LiveOrderSource {
         addressId: order.addressId,
         note: order.note,
         scheduledFor: order.scheduledFor,
+        // what the customer saw on the button, sent so place_order can hold
+        // that line (0366). It is the quote's total minus the code's discount,
+        // which is the number the server itself computes.
+        expectedTotalPiasters: order.totalPiasters,
       ),
     );
     _revision.value++;

@@ -32,6 +32,7 @@ class CheckoutPlacement {
   bool _placing = false;
   bool _failed = false;
   String? _failureCode;
+  int? _serverTotal;
   ActiveOrderSummary? _placed;
 
   /// The total checkout showed when the order was sent, kept so the success
@@ -50,6 +51,24 @@ class CheckoutPlacement {
   /// instead of one generic line. Null when nothing was refused.
   String? get failureCode => _failureCode;
 
+  /// The server's own total when the refusal carried one (0366), so the screen
+  /// can name the number the order is now priced at. Null otherwise.
+  int? get serverTotalPiasters => _serverTotal;
+
+  /// True when the tap found a total the customer never saw: the order was not
+  /// placed, and the screen says the new number and asks again.
+  bool get totalMoved => _failureCode == OrderFailure.totalMoved;
+
+  /// Nothing was placed because the total moved between the quote and the tap.
+  /// Said through the same failure line as a refusal, so there is one place a
+  /// customer reads what happened at the button.
+  void noteTotalMoved({int? serverTotalPiasters}) {
+    _failed = true;
+    _failureCode = OrderFailure.totalMoved;
+    _serverTotal = serverTotalPiasters;
+    onChanged();
+  }
+
   /// The cart this refusal was about is gone: forget it.
   ///
   /// A refusal is about one attempt at one cart. Left standing, it came back as
@@ -59,6 +78,7 @@ class CheckoutPlacement {
     if (!_failed && _failureCode == null) return;
     _failed = false;
     _failureCode = null;
+    _serverTotal = null;
     onChanged();
   }
 
@@ -87,6 +107,7 @@ class CheckoutPlacement {
   /// re-read that follows a refusal meaning the menu moved. [order] is built
   /// only once those guards pass, so the caller can build it lazily.
   Future<void> checkout({
+    required Future<int?> Function(int? shown) requote,
     required PlacedOrder Function(int totalPiasters) order,
     required bool empty,
     required bool refreshing,
@@ -98,8 +119,20 @@ class CheckoutPlacement {
     // the guarded total is a local, handed to the builder: a caller then has
     // no way to read a nullable total where a number is required, so an await
     // added here later cannot turn a guard into a crash
-    final priced = total;
-    if (_placing || refreshing || readingQuote || empty || priced == null) {
+    final shown = total;
+    if (_placing || refreshing || readingQuote || empty || shown == null) {
+      return;
+    }
+    // the quote in hand was taken when the cart last changed, and a price or a
+    // fee can move while it sits open: the tap prices the cart again and the
+    // comparison happens here, so the number on the button is the one sent
+    final priced = await requote(shown);
+    if (priced == null || priced != shown) {
+      // nothing is sent: the customer reads the new number and taps again
+      _failed = true;
+      _failureCode = OrderFailure.totalMoved;
+      _serverTotal = priced;
+      onChanged();
       return;
     }
     await place(order(priced));
@@ -113,6 +146,7 @@ class CheckoutPlacement {
     _placing = true;
     _failed = false;
     _failureCode = null;
+    _serverTotal = null;
     onChanged();
     try {
       _placed = await orders.placeOrder(order);
@@ -121,6 +155,7 @@ class CheckoutPlacement {
     } on OrderFailure catch (failure) {
       _failed = true;
       _failureCode = failure.code;
+      _serverTotal = failure.serverTotalPiasters;
       onRefused(failure.code);
     } on Object {
       _failed = true;

@@ -151,6 +151,15 @@
     "description": "Checkout refusal place_order:blocked: the customer account is blocked."
   },
   "orderErrorTooManyVendors": "Your cart has more vendors than one order can take. Order from one vendor at a time.",
+  "orderErrorTotalMoved": "The total is now {total}, so nothing was ordered. Check it and tap again.",
+  "@orderErrorTotalMoved": {
+    "description": "Checkout refusal place_order:total_moved (0366): the order was priced differently from the total the customer saw, so nothing was placed. Carries the server's own total.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "orderErrorSlotFull": "That time is taken. Choose another one.",
   "@orderErrorSlotFull": {
     "description": "The vendor's capacity for that slot is full (0346)."

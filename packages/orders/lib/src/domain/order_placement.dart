@@ -59,9 +59,18 @@ class PlaceOrderRequest {
     this.addressId,
     this.note,
     this.scheduledFor,
+    this.expectedTotalPiasters,
   });
 
   final List<OrderLine> lines;
+
+  /// The total checkout showed the customer, in integer piasters, sent so the
+  /// server can hold that number (0366). `place_order` compares it with its own
+  /// total in the same transaction that prices the order and refuses with
+  /// `place_order:total_moved` when they differ, which is the one check a
+  /// stale cart cannot slip past. Null means no expectation: the server prices
+  /// and charges, and the customer's number was never promised.
+  final int? expectedTotalPiasters;
 
   /// The customer's words for the whole order (0232 `orders.note`), never a
   /// line's own note. Null or blank is the normal case.
@@ -186,10 +195,19 @@ class ProfileStatus {
 /// (`place_order:<code>` / `cancel_order:<code>`), never server prose. The
 /// presentation maps the code to a localized line.
 class OrderFailure implements Exception {
-  const OrderFailure(this.code);
+  const OrderFailure(this.code, {this.serverTotalPiasters});
 
   /// For example `place_order:vendor_closed`, or [noAddress].
   final String code;
+
+  /// The server's own total when the refusal carries one (0366 sends it in the
+  /// error's detail), so the screen can say the new number instead of asking
+  /// the customer to guess. Null on every other refusal.
+  final int? serverTotalPiasters;
+
+  /// The order was priced differently from the total the customer was shown
+  /// between the quote and the tap (0366).
+  static const totalMoved = 'place_order:total_moved';
 
   /// No stored address to deliver to. Not a server code: the app has to say
   /// plainly that there is no address, and the customer cannot order yet.
@@ -198,6 +216,10 @@ class OrderFailure implements Exception {
   /// True when the failure is the missing-address one, so checkout can route to
   /// the address screen instead of dead-ending.
   bool get isMissingAddress => code == noAddress;
+
+  /// True when the server priced the order differently from the total the
+  /// customer saw: the screen re-prices and asks again rather than failing.
+  bool get isTotalMoved => code == totalMoved;
 
   /// The profile gate code: the customer has no users row, or no name and
   /// phone yet (0039).

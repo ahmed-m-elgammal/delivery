@@ -143,6 +143,9 @@ class SupabaseOrderPlacement
       idempotencyKey: request.idempotencyKey,
       note: request.note,
       scheduledFor: request.scheduledFor,
+      // the total checkout showed, so the server can refuse a number that
+      // moved under the customer instead of charging it (0366)
+      expectedTotalPiasters: request.expectedTotalPiasters,
     );
   }
 

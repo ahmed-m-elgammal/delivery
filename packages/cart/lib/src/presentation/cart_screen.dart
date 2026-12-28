@@ -9,10 +9,9 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/cart_localizations.dart';
 import '../domain/address_autofill.dart';
 import '../domain/checkout_policy.dart';
-import 'address_route.dart';
+import 'checkout_routes.dart';
 import 'cart_view_model.dart';
 import 'checkout_steps.dart';
-import 'profile_gate_screen.dart';
 import 'widgets/cart_empty_state.dart';
 import 'widgets/cart_store_write_notice.dart';
 import 'widgets/cart_placed_state.dart';
@@ -105,7 +104,7 @@ class CartScreen extends StatefulWidget {
   State<CartScreen> createState() => _CartScreenState();
 }
 
-class _CartScreenState extends State<CartScreen> {
+class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
   late final CartViewModel _viewModel;
   late final TextEditingController _noteController;
   late final TextEditingController _promoController;
@@ -123,6 +122,7 @@ class _CartScreenState extends State<CartScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ownsViewModel = widget.viewModel == null;
     _viewModel =
         widget.viewModel ??
@@ -162,6 +162,7 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _viewModel.removeListener(_clampStepsToCart);
     _steps.dispose();
     _noteController.dispose();
@@ -171,51 +172,22 @@ class _CartScreenState extends State<CartScreen> {
     super.dispose();
   }
 
-  /// The complete-profile gate: it asks only for what is missing.
-  Future<void> _openProfileGate() async {
-    final placement = widget.orderPlacement;
-    final service = widget.locationService;
-    if (placement == null || service == null) return;
-    final done = await Navigator.of(context).push<bool>(
-      AppPageRoute<bool>(
-        builder: (_) =>
-            ProfileGateScreen(placement: placement, locationService: service),
-      ),
-    );
-    if (done == true) await _viewModel.placeOrder();
+  /// The screen came back from the background: the quote the customer is
+  /// looking at may be hours old, and it is the only number they are shown, so
+  /// it is priced again before they can tap (0366).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _viewModel.refreshQuote();
   }
 
-  /// The payment bar's path: saving an address places the order it blocked.
-  Future<void> _addAddress() async {
-    final saved = await openAddressScreen(
-      context,
-      placement: widget.orderPlacement,
-      locationService: widget.locationService,
-      autofill: widget.autofill,
-      addressBook: widget.addressBook,
-    );
-    if (saved != null) await _viewModel.placeOrder();
-  }
-
-  /// The address step's path: the saved address becomes this order's, and the
-  /// customer carries on. It never places the order - that is step 3.
-  Future<void> _addAddressForStep() async {
-    final outcome = await openAddressForStep(
-      context,
-      placement: widget.orderPlacement,
-      locationService: widget.locationService,
-      autofill: widget.autofill,
-      addressBook: widget.addressBook,
-    );
-    final saved = outcome.address;
-    if (saved != null) {
-      _viewModel.addressSaved(saved);
-    } else if (outcome.gateOpened) {
-      // the gate saved the address with the profile: read the list again so the
-      // step shows what the customer just added
-      _viewModel.retryAddresses();
-    }
-  }
+  /// The routes out of checkout: the profile gate and the two address paths.
+  late final _routes = CheckoutRoutes(
+    viewModel: _viewModel,
+    placement: widget.orderPlacement,
+    locationService: widget.locationService,
+    autofill: widget.autofill,
+    addressBook: widget.addressBook,
+  );
 
   /// The cart emptied while the customer was further in: back to step 1, with
   /// nothing reached beyond it.
@@ -231,7 +203,7 @@ class _CartScreenState extends State<CartScreen> {
   Widget _stepFor(int index) => switch (index) {
     1 => CheckoutAddressStep(
       viewModel: _viewModel,
-      onAddAddress: _addAddressForStep,
+      onAddAddress: () => _routes.addAddressForStep(context),
       canAddNew:
           widget.orderPlacement != null && widget.locationService != null,
       areaLine: widget.etaLine,
@@ -336,8 +308,8 @@ class _CartScreenState extends State<CartScreen> {
                 canFixProfile:
                     widget.orderPlacement != null &&
                     widget.locationService != null,
-                onAddAddress: _addAddress,
-                onOpenProfileGate: _openProfileGate,
+                onAddAddress: () => _routes.addAddressAndPlace(context),
+                onOpenProfileGate: () => _routes.openProfileGate(context),
               ),
             ),
           ),

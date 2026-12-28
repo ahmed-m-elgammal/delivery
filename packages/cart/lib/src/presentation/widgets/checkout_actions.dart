@@ -16,6 +16,7 @@ import '../checkout_failure_text.dart';
 class CheckoutActions extends StatelessWidget {
   const CheckoutActions({
     required this.totalPiasters,
+    this.serverTotalPiasters,
     required this.placing,
     required this.refreshing,
     required this.linesChanged,
@@ -33,6 +34,10 @@ class CheckoutActions extends StatelessWidget {
   /// The server's total in integer piasters; null when there is nothing to
   /// charge yet, and the button then waits.
   final int? totalPiasters;
+
+  /// The server's own total when a refusal carried one (0366): the number the
+  /// customer is told about, which is not the cart's guess.
+  final int? serverTotalPiasters;
 
   /// A placement is in flight.
   final bool placing;
@@ -102,6 +107,9 @@ class CheckoutActions extends StatelessWidget {
                 l10n,
                 code: failureCode,
                 needsAddress: needsAddress,
+                // the number the server says, so a moved total names it
+                serverTotalPiasters: serverTotalPiasters ?? totalPiasters,
+                lang: Localizations.localeOf(context).languageCode,
               ),
               textAlign: TextAlign.center,
               style: small?.copyWith(color: AppColors.error),

@@ -134,6 +134,7 @@ class SupabaseOrdersGateway implements OrdersGateway {
     String? idempotencyKey,
     String? note,
     DateTime? scheduledFor,
+    int? expectedTotalPiasters,
   }) async {
     try {
       final id = await _client.rpc(
@@ -151,11 +152,15 @@ class SupabaseOrdersGateway implements OrdersGateway {
           // the slot they chose (0345); null is an order for now, and the
           // server keeps the floor and writes the release clock
           'p_scheduled_for': scheduledFor?.toUtc().toIso8601String(),
+          // the total the customer was shown (0366). The server compares it
+          // with its own and refuses rather than charging a number nobody
+          // agreed to; null is an old build, which keeps working
+          'p_expected_total': expectedTotalPiasters,
         },
       );
       return id as String;
     } on PostgrestException catch (e) {
-      throw _failure(e.message);
+      throw _failure(e.message, detail: e.details);
     }
   }
 
@@ -267,10 +272,14 @@ class SupabaseOrdersGateway implements OrdersGateway {
   /// The server answers with `<function>:<code>` (0035, 0036) and the app maps
   /// the code to a localized line. Anything else keeps the raw message so it
   /// is not silently swallowed as a known code.
-  Exception _failure(String message) {
+  ///
+  /// [detail] is the number `place_order` carries back with a moved total
+  /// (0366): the server's own total, in piasters, so the screen can name it.
+  Exception _failure(String message, {Object? detail}) {
     final code = message.trim();
-    if (code.startsWith('place_order:') || code.startsWith('cancel_order:')) {
-      return OrderFailure(code);
+    if (code == OrderFailure.totalMoved) {
+      final total = int.tryParse('${detail ?? ''}'.trim());
+      return OrderFailure(code, serverTotalPiasters: total);
     }
     return OrderFailure(code);
   }
