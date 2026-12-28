@@ -53,7 +53,7 @@ void main() {
     final order = <String>[];
     final result = await wireBackend(
       prepare: () => backendWiringPlan(
-        restoreCart: () async => order.add('restoreCart'),
+        restoreCart: (until) async => order.add('restoreCart'),
         serviceArea: () async {
           order.add('serviceArea');
           return null;
