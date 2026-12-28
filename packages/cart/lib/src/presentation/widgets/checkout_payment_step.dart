@@ -55,9 +55,12 @@ class CheckoutPaymentStep extends StatelessWidget {
                     label: viewModel.pickup
                         ? l10n.pickupPointLabel
                         : l10n.deliverTo,
+                    // no address yet: the row says what to do, not the
+                    // sentence that explains why the button waits - that
+                    // reads as if it were the address
                     value: viewModel.pickup
                         ? l10n.fulfilmentPickup
-                        : address?.line ?? l10n.addressNeedOne,
+                        : address?.line ?? l10n.addNewAddress,
                     // the customer's own word for the place, when they gave one
                     detail: viewModel.pickup ? null : address?.label,
                   ),
