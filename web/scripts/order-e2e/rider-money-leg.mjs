@@ -155,21 +155,32 @@ export async function runRiderMoneyLegs({ orderId, adminToken, customerToken: cu
           + `pickup http ${pickup3.status}${pickup3.status >= 300 ? ' ' + errOf(pickup3) : ''}, `
           + `on the rider's own list: ${onListBefore} (part ${partId3 ? 'found' : 'MISSING'})`);
 
+      // 0313 refuses this cancel on purpose. The bag is in the rider's hands and
+      // the customer's cash is about to be, and a cancel writes no ledger row for
+      // either: it would leave the trip he earned, the cash he is carrying and
+      // the shop's food with nobody paying them. The door for that state is the
+      // refusal (0214), not the cancel. So this leg asserts the refusal itself:
+      // the code, and that the order and the part are exactly where they were.
       const cancel3 = await rpc('admin_cancel_order', { p_order_id: order3, p_reason: 'e2e: cancel after rider assignment' }, adminToken);
       const after3 = await table('orders', `select=derived_status,cancelled_at,cancel_reason,order_parts(id,status_code,rider_id)&id=eq.${order3}`, adminToken);
       const row3 = Array.isArray(after3.data) ? after3.data[0] : null;
       const part3After = row3?.order_parts?.[0];
-      report('H2 the admin cancel lands: the order and the part read cancelled with the reason',
-        cancel3.status === 200 && row3?.derived_status === 'cancelled' && part3After?.status_code === 'cancelled'
-          && row3?.cancel_reason === 'e2e: cancel after rider assignment',
-        `cancel http ${cancel3.status}${cancel3.status !== 200 ? ' ' + errOf(cancel3) : ''}, `
-          + `order ${row3?.derived_status}, part ${part3After?.status_code}, reason ${JSON.stringify(row3?.cancel_reason)}`);
+      const refusal3 = errOf(cancel3);
+      report('H2 the admin cancel is refused while the rider holds the bag: past_pickup, and nothing is cancelled',
+        cancel3.status === 400 && String(refusal3).includes('admin_orders:past_pickup')
+          && row3?.derived_status !== 'cancelled' && row3?.cancelled_at === null
+          && row3?.cancel_reason === null
+          && part3After?.status_code === 'picked_up' && part3After?.rider_id === riderId,
+        `cancel http ${cancel3.status} (${refusal3}), order ${row3?.derived_status}, `
+          + `cancelled_at ${row3?.cancelled_at === null ? 'null' : String(row3?.cancelled_at)}, `
+          + `reason ${JSON.stringify(row3?.cancel_reason)}, part ${part3After?.status_code}, `
+          + `rider ${part3After?.rider_id === riderId ? 'still on it' : String(part3After?.rider_id)}`);
 
       const ledgerAfter3 = await table('ledger_entries', `select=id,entry_type,amount&order_id=eq.${order3}`, adminToken);
       const settleAfter3 = await table('settlements', `select=id,amount&account_id=eq.${riderId}`, adminToken);
       const l3 = (ledgerAfter3.data || []).length;
       const s3 = (settleAfter3.data || []).length;
-      report('H3 the cancel writes no ledger row and no settlement row for that order',
+      report('H3 the refused cancel writes no ledger row and no settlement row for that order',
         l3 === (ledgerBefore.data || []).length && s3 === (settleBefore2.data || []).length,
         `ledger rows for the order ${l3} (was ${(ledgerBefore.data || []).length}), `
           + `settlements for the rider ${s3} (was ${(settleBefore2.data || []).length})`);
@@ -181,15 +192,15 @@ export async function runRiderMoneyLegs({ orderId, adminToken, customerToken: cu
       const onListAfter = Boolean(partId3) && JSON.stringify(riderListAfter.data || {}).includes(partId3);
       const heldNow = (await table('ledger_entries', `select=amount&account_type=eq.rider&account_id=eq.${riderId}`, adminToken)).data || [];
       const balanceNow = heldNow.reduce((n, r) => n + Number(r.amount), 0);
-      console.log(`   cancel-after-assignment (rider had the food): part ${part3After?.status_code}, `
+      console.log(`   refused cancel after assignment (rider had the food): part ${part3After?.status_code}, `
         + `rider_id on the part ${part3After?.rider_id ? 'STILL SET (' + String(part3After.rider_id).slice(0, 8) + ')' : 'cleared'}, `
         + `on the rider's list before ${onListBefore} / after ${onListAfter}, `
         + `ledger rows ${l3}, settlements ${s3}, rider balance ${balanceNow}`);
       // H1's guard, mirrored: without a part id "not on the list" is not evidence
-      report('H4 the cancelled order leaves the rider\'s own queue and moves no money',
-        Boolean(partId3) && onListAfter === false && balanceNow === 0,
+      report('H4 the refused cancel leaves the bag on the rider\'s own queue and moves no money',
+        Boolean(partId3) && onListAfter === true && balanceNow === 0,
         `part id ${partId3 ? 'found' : 'MISSING'}, `
-          + `rider queue after the cancel ${onListAfter ? 'STILL HOLDS THE PART' : 'no longer holds it'}, `
+          + `rider queue after the refusal ${onListAfter ? 'still holds the part' : 'NO LONGER HOLDS IT'}, `
           + `rider balance ${balanceNow}`);
     } else {
       report('H1 a third order is placed and the rider is assigned to it before the cancel', false, `place_order failed: ${errOf(place3)}`);
