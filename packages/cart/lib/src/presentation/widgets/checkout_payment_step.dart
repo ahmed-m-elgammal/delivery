@@ -38,9 +38,8 @@ class CheckoutPaymentStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
-    return AnimatedBuilder(
-      animation: viewModel,
-      builder: (context, _) {
+    return Builder(
+      builder: (context) {
         final summary = viewModel.summary;
         final address = viewModel.selectedAddress;
         final slot = viewModel.schedule.slot;

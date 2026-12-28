@@ -38,12 +38,16 @@ void main() {
         reason: 'the last step has no step after it');
   });
 
-  test('a step that is not filled in refuses Continue', () {
+  test('a step that is not filled in refuses to be left', () {
     final s = steps(address: false);
     s.next();
-    expect(s.step, CheckoutStep.cart,
-        reason: 'the address step was not valid, so it was not entered');
-    expect(s.canContinue, isTrue, reason: 'the cart step itself is valid');
+    expect(s.step, CheckoutStep.address,
+        reason: 'the cart is valid, so it is left: the address step is where '
+            'the customer fixes the address');
+    expect(s.canContinue, isFalse,
+        reason: 'and the address step itself will not be left');
+    s.next();
+    expect(s.step, CheckoutStep.address, reason: 'Continue is refused there');
   });
 
   test('a step ahead of the furthest reached cannot be tapped', () {
@@ -106,10 +110,11 @@ void main() {
     s.next();
     s.back();
     s.goTo(CheckoutStep.payment);
-    // validity is a question, never a write
-    expect(cartAsks, greaterThanOrEqualTo(0));
-    expect(addressAsks, greaterThanOrEqualTo(0));
-    expect(paymentAsks, greaterThanOrEqualTo(0));
+    // validity is a question, never a write: one ask per Continue, and the
+    // goTo on the step already in hand asks nothing at all
+    expect(cartAsks, 1);
+    expect(addressAsks, 1);
+    expect(paymentAsks, 0);
     expect(s.step, CheckoutStep.payment);
   });
 }

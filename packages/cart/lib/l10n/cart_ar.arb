@@ -289,6 +289,14 @@
   "@addressPickerEmpty": {
     "description": "Address sheet when the customer has no saved address"
   },
+  "addressesLoadFailed": "ما قدرناش نحمّل عناوينك المحفوظة.",
+  "@addressesLoadFailed": {
+    "description": "Checkout address step: the saved addresses could not be read"
+  },
+  "addressesRetry": "جرّب تاني",
+  "@addressesRetry": {
+    "description": "Checkout address step: read the saved addresses again"
+  },
   "addNewAddress": "أضف عنوان جديد",
   "@addNewAddress": {
     "description": "Address sheet action that opens the address form"

@@ -1,24 +1,9 @@
+import 'package:cart/cart.dart';
+import 'package:cart/src/presentation/widgets/address_picker_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 import 'package:test_harness/test_harness.dart';
-
-import 'cart_test_pump.dart';
-
-/// The address picker and the checkout after switching, in both languages, at a
-/// phone's width. These PNGs are the screenshots sent for review (screen-per-PR
-/// rule, Telegram 52201666), so they render real fonts and the real brand theme.
-///
-/// The Arabic pair is the one that matters: the sheet is a list of addresses in
-/// a right-to-left layout, which is where a row can silently reverse.
-class _Book implements AddressBook {
-  _Book(this.saved);
-
-  final List<CustomerAddress> saved;
-
-  @override
-  Future<List<CustomerAddress>> addresses() async => saved;
-}
 
 const _home = CustomerAddress(
   id: 'a1',
@@ -35,59 +20,46 @@ const _work = CustomerAddress(
   label: 'Work',
 );
 
+/// The address picker and the checkout after switching, in both languages, at a
+/// phone's width. These PNGs are the screenshots sent for review (screen-per-PR
+/// rule, Telegram 52201666), so they render real fonts and the real brand theme.
+///
+/// The Arabic pair is the one that matters: the sheet is a list of addresses in
+/// a right-to-left layout, which is where a row can silently reverse.
 void main() {
   setUpAll(loadBrandFonts);
 
-  Future<void> pumpCheckout(
-    WidgetTester tester,
-    Locale locale, {
-    // a phone's own height for the sheet, taller than a phone for the whole
-    // checkout page
-    Size size = const Size(1170, 2532),
-  }) async {
-    await pumpCart(
-      tester,
-      locale,
-      empty: false,
-      size: size,
-      addressBook: _Book(const [_home, _work]),
-      // the dashboard's support number, so the preview shows the footer row
-    );
-    await tester.pumpAndSettle();
-  }
-
+  /// The sheet itself, at a phone's height: the checkout lists its addresses in
+  /// the address step now, so the sheet's one caller is the home header.
   Future<void> previewSheet(
     WidgetTester tester,
     Locale locale,
     String name,
   ) async {
-    await pumpCheckout(tester, locale);
-    await tester.tap(
-      find.text(locale.languageCode == 'ar' ? 'تغيير' : 'Change'),
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        debugShowCheckedModeBanner: false,
+        theme: brandTestTheme(),
+        localizationsDelegates: const [
+          ...CartLocalizations.localizationsDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: CartLocalizations.supportedLocales,
+        home: Scaffold(
+          body: AddressPickerSheet(
+            addresses: const [_home, _work],
+            selectedId: 'a1',
+          ),
+        ),
+      ),
     );
-    await tester.pumpAndSettle();
-    // the whole screen: the sheet sits in the navigator's overlay, over the
-    // checkout it was opened from
-    await expectLater(
-      find.byType(Overlay).first,
-      matchesGoldenFile('goldens/$name.png'),
-    );
-  }
-
-  Future<void> previewSwitched(
-    WidgetTester tester,
-    Locale locale,
-    String name,
-  ) async {
-    await pumpCheckout(tester, locale, size: const Size(1170, 4200));
-    await tester.tap(
-      find.text(locale.languageCode == 'ar' ? 'تغيير' : 'Change'),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('4 Port Said St, Arish'));
     await tester.pumpAndSettle();
     await expectLater(
-      find.byType(Scaffold),
+      find.byType(MaterialApp),
       matchesGoldenFile('goldens/$name.png'),
     );
   }
@@ -98,21 +70,5 @@ void main() {
 
   testWidgets('address picker Arabic', (tester) async {
     await previewSheet(tester, const Locale('ar'), 'address_picker_ar');
-  });
-
-  testWidgets('checkout after switching English', (tester) async {
-    await previewSwitched(
-      tester,
-      const Locale('en'),
-      'cart_address_switched_en',
-    );
-  });
-
-  testWidgets('checkout after switching Arabic', (tester) async {
-    await previewSwitched(
-      tester,
-      const Locale('ar'),
-      'cart_address_switched_ar',
-    );
   });
 }

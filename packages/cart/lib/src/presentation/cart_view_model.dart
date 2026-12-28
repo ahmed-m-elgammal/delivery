@@ -255,6 +255,8 @@ class CartViewModel extends ChangeNotifier {
   /// An address saved at checkout becomes the one this order goes to.
   void addressSaved(CustomerAddress saved) => _address.adopt(saved);
 
+  void retryAddresses() => _address.load();
+
   /// The order-level special request, sent as place_order's p_note (0232).
   String get note => _note.note;
 

@@ -65,7 +65,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String placeOrder(String total) {
-    return 'Place order · $total';
+    return 'Confirm order · $total';
   }
 
   @override
@@ -492,6 +492,12 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get addressPickerEmpty =>
       'No saved address yet. Add one to place the order.';
+
+  @override
+  String get addressesLoadFailed => 'We couldn\'t load your saved addresses.';
+
+  @override
+  String get addressesRetry => 'Try again';
 
   @override
   String get addNewAddress => 'Add a new address';

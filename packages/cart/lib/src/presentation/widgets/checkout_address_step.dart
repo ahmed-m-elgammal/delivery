@@ -23,6 +23,7 @@ class CheckoutAddressStep extends StatelessWidget {
     required this.viewModel,
     required this.onAddAddress,
     this.canAddNew = true,
+    this.areaLine,
     super.key,
   });
 
@@ -35,13 +36,16 @@ class CheckoutAddressStep extends StatelessWidget {
   /// offered only when it goes somewhere.
   final bool canAddNew;
 
+  /// The service area and estimate under the address, already localized: what
+  /// the customer is told about this delivery before they confirm it.
+  final String? areaLine;
+
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
     final theme = Theme.of(context).textTheme;
-    return AnimatedBuilder(
-      animation: viewModel,
-      builder: (context, _) {
+    return Builder(
+      builder: (context) {
         final addresses = viewModel.addresses;
         final selected = viewModel.selectedAddress;
         // pickup is closed to the customer (Ali, 28 Dec): the chips that offered
@@ -79,7 +83,18 @@ class CheckoutAddressStep extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              if (addresses.isEmpty)
+              if (viewModel.addressesFailed) ...[
+                Text(
+                  l10n.addressesLoadFailed,
+                  style: theme.bodyMedium?.copyWith(color: AppColors.error),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                AppButton(
+                  label: l10n.addressesRetry,
+                  kind: AppButtonKind.text,
+                  onPressed: viewModel.retryAddresses,
+                ),
+              ] else if (addresses.isEmpty)
                 Text(
                   l10n.addressPickerEmpty,
                   style: theme.bodyMedium?.copyWith(
@@ -105,7 +120,7 @@ class CheckoutAddressStep extends StatelessWidget {
               ],
               if (selected != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                _DoorDetails(address: selected),
+                _DoorDetails(address: selected, areaLine: areaLine),
               ],
               const SizedBox(height: AppSpacing.md),
               CartScheduleSection(
@@ -127,9 +142,12 @@ class CheckoutAddressStep extends StatelessWidget {
 /// drawn only for the parts this address actually has. It says nothing when it
 /// has nothing to say, rather than a row of dashes.
 class _DoorDetails extends StatelessWidget {
-  const _DoorDetails({required this.address});
+  const _DoorDetails({required this.address, this.areaLine});
 
   final CustomerAddress address;
+
+  /// The area and estimate, already localized, under the door details.
+  final String? areaLine;
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +161,10 @@ class _DoorDetails extends StatelessWidget {
         (l10n.addressLandmarkLabel, address.landmark!),
       if (_has(address.note)) (l10n.addressNoteLabel, address.note!),
     ];
-    if (rows.isEmpty) return const SizedBox.shrink();
+    final area = areaLine;
+    if (rows.isEmpty && (area == null || area.isEmpty)) {
+      return const SizedBox.shrink();
+    }
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,6 +174,16 @@ class _DoorDetails extends StatelessWidget {
             style: theme.titleSmall?.copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.sm),
+          if (area != null && area.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Text(
+                area,
+                style: theme.bodySmall?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
           for (final (label, value) in rows)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),

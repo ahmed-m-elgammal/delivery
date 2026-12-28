@@ -39,9 +39,8 @@ class CheckoutCartStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
     final theme = Theme.of(context).textTheme;
-    return AnimatedBuilder(
-      animation: viewModel,
-      builder: (context, _) {
+    return Builder(
+      builder: (context) {
         final summary = viewModel.summary;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -497,6 +497,12 @@ class CartLocalizationsAr extends CartLocalizations {
       'مفيش عنوان محفوظ. أضف عنوان عشان تعمل الطلب.';
 
   @override
+  String get addressesLoadFailed => 'ما قدرناش نحمّل عناوينك المحفوظة.';
+
+  @override
+  String get addressesRetry => 'جرّب تاني';
+
+  @override
   String get addNewAddress => 'أضف عنوان جديد';
 
   @override

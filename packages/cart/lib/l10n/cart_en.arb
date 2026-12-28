@@ -72,7 +72,7 @@
   "@payTheRider": {
     "description": "Payment method row subtitle."
   },
-    "placeOrder": "Place order · {total}",
+    "placeOrder": "Confirm order · {total}",
   "@placeOrder": {
     "description": "Place order button with the grand total (tasks 5.9).",
     "placeholders": {
@@ -580,6 +580,14 @@
   "addressPickerEmpty": "No saved address yet. Add one to place the order.",
   "@addressPickerEmpty": {
     "description": "Address sheet when the customer has no saved address"
+  },
+  "addressesLoadFailed": "We couldn't load your saved addresses.",
+  "@addressesLoadFailed": {
+    "description": "Checkout address step: the saved addresses could not be read"
+  },
+  "addressesRetry": "Try again",
+  "@addressesRetry": {
+    "description": "Checkout address step: read the saved addresses again"
   },
   "addNewAddress": "Add a new address",
   "@addNewAddress": {

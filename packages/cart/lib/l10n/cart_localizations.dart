@@ -206,7 +206,7 @@ abstract class CartLocalizations {
   /// Place order button with the grand total (tasks 5.9).
   ///
   /// In en, this message translates to:
-  /// **'Place order · {total}'**
+  /// **'Confirm order · {total}'**
   String placeOrder(String total);
 
   /// Success state title after the order is placed (tasks 5.9; tracking screen is tasks 5.12).
@@ -862,6 +862,18 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'No saved address yet. Add one to place the order.'**
   String get addressPickerEmpty;
+
+  /// Checkout address step: the saved addresses could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your saved addresses.'**
+  String get addressesLoadFailed;
+
+  /// Checkout address step: read the saved addresses again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get addressesRetry;
 
   /// Address sheet action that opens the address form
   ///

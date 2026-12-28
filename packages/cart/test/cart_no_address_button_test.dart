@@ -42,6 +42,13 @@ class _NeedsAddressPlacement implements OrderPlacement {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// A backend that answers, with no address saved: the customer has to add one
+/// before the address step can be left.
+class _EmptyBook implements AddressBook {
+  @override
+  Future<List<CustomerAddress>> addresses() async => const [];
+}
+
 class _NoFix implements LocationService {
   @override
   Future<LocationFix?> currentFix() async => null;
@@ -68,6 +75,7 @@ void main() {
       noAddress: true,
       placement: _NeedsAddressPlacement(),
       locationService: _NoFix(),
+      addressBook: _EmptyBook(),
     );
 
     await tester.tap(find.text(en.stepContinue).first);
@@ -94,6 +102,7 @@ void main() {
       noAddress: true,
       placement: _NeedsAddressPlacement(),
       locationService: _NoFix(),
+      addressBook: _EmptyBook(),
     );
 
     await tester.tap(find.text(en.stepContinue).first);

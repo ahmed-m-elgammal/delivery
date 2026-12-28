@@ -5,9 +5,9 @@ import 'package:test_harness/test_harness.dart';
 
 import 'cart_test_pump.dart';
 
-/// The two sheets behind the checkout rows, in both languages: the line items
-/// the summary's info button opens, and the note field the special request row
-/// opens. These are the frames Ali asked to see before the next screen starts.
+/// The sheet behind the special request row, in both languages, and the failed
+/// price state. The line items sheet has no frame any more: the checkout's
+/// first step draws the lines itself, so there is no info button and no sheet.
 void main() {
   setUpAll(loadBrandFonts);
 
@@ -27,18 +27,6 @@ void main() {
       matchesGoldenFile('goldens/$name.png'),
     );
   }
-
-  testWidgets('the line items sheet, English', (tester) async {
-    await capture(tester, const Locale('en'), 'checkout_items_sheet_en', () async {
-      await tester.tap(find.byIcon(Icons.info_outline_rounded));
-    });
-  });
-
-  testWidgets('the line items sheet, Arabic', (tester) async {
-    await capture(tester, const Locale('ar'), 'checkout_items_sheet_ar', () async {
-      await tester.tap(find.byIcon(Icons.info_outline_rounded));
-    });
-  });
 
   testWidgets('the failed price state, English', (tester) async {
     await pumpCart(

@@ -1,7 +1,6 @@
 import 'package:catalog/catalog.dart';
 import 'package:orders/orders.dart';
 
-import '../domain/checkout_line_view.dart';
 
 /// Everything the order summary draws, worked out once from the server's quote
 /// (0167) and the backend's settings, so the view model stays about the cart and
@@ -50,28 +49,4 @@ class CheckoutSummary {
   /// The order's lines, ready to draw: the customer's cart line, the server's
   /// price for it, and the words for it in [lang]. Quote lines come back in
   /// cart order (0167), so the two lists line up index for index.
-  List<CheckoutLineView> linesFor(String lang) {
-    final priced = quote?.lines ?? const <CartQuoteLine>[];
-    final out = <CheckoutLineView>[];
-    var index = 0;
-    for (final part in parts) {
-      for (final line in part.lines) {
-        final quoted = index < priced.length ? priced[index] : null;
-        final serverName = quoted?.nameFor(lang) ?? '';
-        out.add(
-          CheckoutLineView(
-            vendorId: part.vendor.id,
-            lineKey: line.key,
-            name: serverName.isEmpty ? line.product.name(lang) : serverName,
-            variantLabel: quoted?.variantLabelFor(lang),
-            options: [for (final option in line.options) option.name(lang)],
-            quantity: line.quantity,
-            lineTotalPiasters: quoted?.lineTotalPiasters ?? line.totalPiasters,
-          ),
-        );
-        index++;
-      }
-    }
-    return out;
-  }
 }

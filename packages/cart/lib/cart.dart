@@ -24,7 +24,6 @@ export 'src/presentation/profile_gate_screen.dart';
 export 'src/presentation/checkout_steps.dart';
 export 'src/presentation/checkout_summary.dart';
 export 'src/presentation/widgets/cart_placed_state.dart';
-export 'src/presentation/widgets/deliver_to_card.dart';
 export 'src/presentation/profile_gate_view_model.dart';
 export 'src/presentation/cart_screen.dart';
 export 'src/presentation/cart_view_model.dart';

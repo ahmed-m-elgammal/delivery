@@ -7,6 +7,7 @@ import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 
 import 'cart_quote_fake.dart';
+import 'cart_test_pump.dart';
 
 /// A code picked on a home promo (tasks 5.3) is applied when the cart
 /// opens, through the same validation as a typed code.
@@ -40,6 +41,7 @@ Future<void> pumpCart(WidgetTester tester, String code) async {
 void main() {
   testWidgets('initialPromoCode is applied on open', (tester) async {
     await pumpCart(tester, 'JAYLAK20');
+    await walkToPayment(tester, const Locale('en'));
     // the applied row shows the code with its remove button
     expect(find.text('JAYLAK20', skipOffstage: false), findsOneWidget);
     expect(
@@ -50,6 +52,7 @@ void main() {
 
   testWidgets('a bad initialPromoCode shows the invalid error', (tester) async {
     await pumpCart(tester, 'NOPE');
+    await walkToPayment(tester, const Locale('en'));
     // same error a typed bad code gets, no applied row
     expect(
       find.textContaining("doesn't work", skipOffstage: false),

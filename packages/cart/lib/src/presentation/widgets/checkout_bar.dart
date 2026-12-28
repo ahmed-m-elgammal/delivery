@@ -161,8 +161,8 @@ class CheckoutStepsBar extends StatelessWidget {
   /// Why the address step cannot be left, already localized, or null when it
   /// can. A disabled Continue always has its reason drawn above it.
   String? _addressReason(CartLocalizations l10n) {
+    if (steps.valid(CheckoutStep.address)) return null;
     if (viewModel.pickup) {
-      if (viewModel.pickupAvailable) return null;
       return viewModel.parts.length > 1
           ? l10n.pickupBlockedOneVendor
           : l10n.pickupBlockedNoBranch;
