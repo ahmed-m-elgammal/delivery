@@ -899,6 +899,18 @@ abstract class CatalogLocalizations {
   /// **'View shop'**
   String get vendorMapOpenShop;
 
+  /// Vendor map: overlay control that frames every pinned shop
+  ///
+  /// In en, this message translates to:
+  /// **'Fit all'**
+  String get vendorMapFitAll;
+
+  /// Vendor map: overlay control that centres the map on the customer
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get vendorMapMyLocation;
+
   /// Menu row: names the add button for a screen reader and a long press. The row is one of many, so it carries the item, never a bare Add.
   ///
   /// In en, this message translates to:

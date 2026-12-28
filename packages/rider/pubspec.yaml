@@ -27,6 +27,8 @@ dependencies:
 # reason.
 dependency_overrides:
   archive: ^4.0.0
+  vector_map_tiles:
+    path: ../../third_party/vector_map_tiles
 dev_dependencies:
   flutter_test:
     sdk: flutter

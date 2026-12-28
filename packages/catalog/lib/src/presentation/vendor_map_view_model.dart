@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:location/location.dart';
 
 import '../domain/catalog_repository.dart';
@@ -15,7 +17,6 @@ class VendorMapViewModel extends ChangeNotifier {
     this.customerPoint,
     this.coverage = MapCoverage.northSinai,
   });
-
 
   final CatalogRepository _repository;
 
@@ -89,20 +90,62 @@ class VendorMapViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// The point the map opens on: the customer's own when it is inside the
-  /// archive, else the nearest pinned shop, else nothing - and a screen with
-  /// nothing has no map to open.
-  LocationFix? get centre {
+  /// How close the map opens when centred on the customer's own point.
+  static const customerZoom = 14.5;
+
+  /// The zoom the map falls back to when it has no area to fit: the camera
+  /// still needs a starting number, and [bounds] is what it really opens on.
+  static const clusterZoom = 15.0;
+
+  /// The fit floor both fits share: CameraFit.bounds' own default, named so
+  /// the opening view and the Fit all control cannot drift apart.
+  static const fitMinZoom = 0.0;
+
+  /// The opening view's ceiling: the archive's last native zoom. A single shop
+  /// is a point to fit, and fitting it would otherwise open at the Fit all
+  /// ceiling - street level, with no map around it. Fit all may go closer
+  /// because the customer asked for it; the opening view may not.
+  static const openingMaxZoom = 15.0;
+
+  /// Where the map opens: the customer's own point when it is inside the
+  /// archive, else the area every pinned shop sits in, else nothing - and a
+  /// screen with nothing has no map to open.
+  ///
+  /// The fallback used to be the centroid of the two closest shops at a fixed
+  /// z15. Two shops 13 km apart then opened on the empty ground between them,
+  /// showing neither: at z15 that ground fills the screen and both pins sit
+  /// outside it. [bounds] is what the screen fits instead, and it is every
+  /// pinned shop rather than the closest pair, so the opening view holds all of
+  /// them the same way the Fit all control does.
+  ({LocationFix centre, double zoom, LatLngBounds? bounds})? get opening {
     final own = customerPoint;
     if (own != null &&
         own.isUsable &&
         coverage.covers(lat: own.latitude, lon: own.longitude)) {
-      return own;
+      return (centre: own, zoom: customerZoom, bounds: null);
     }
-    for (final vendor in pinned) {
-      return LocationFix(latitude: vendor.latitude!, longitude: vendor.longitude!);
+    final shops = pinned;
+    if (shops.isEmpty) return null;
+    return (
+      centre: _centroid(shops),
+      zoom: clusterZoom,
+      bounds: LatLngBounds.fromPoints([
+        for (final shop in shops) LatLng(shop.latitude!, shop.longitude!),
+      ]),
+    );
+  }
+
+  LocationFix _centroid(List<Vendor> shops) {
+    var lat = 0.0;
+    var lon = 0.0;
+    for (final shop in shops) {
+      lat += shop.latitude!;
+      lon += shop.longitude!;
     }
-    return null;
+    return LocationFix(
+      latitude: lat / shops.length,
+      longitude: lon / shops.length,
+    );
   }
 
   /// Reads the shops to pin. A failure is a state the screen says, not an

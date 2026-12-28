@@ -677,6 +677,14 @@
   "@vendorMapOpenShop": {
     "description": "Vendor map card: opens the vendor page. The card title is the shop name, so the button does not repeat it"
   },
+  "vendorMapFitAll": "Fit all",
+  "@vendorMapFitAll": {
+    "description": "Vendor map: overlay control that frames every pinned shop"
+  },
+  "vendorMapMyLocation": "My location",
+  "@vendorMapMyLocation": {
+    "description": "Vendor map: overlay control that centres the map on the customer"
+  },
   "itemAddNamed": "Add {item} to cart",
   "@itemAddNamed": {
     "description": "Menu row: names the add button for a screen reader and a long press. The row is one of many, so it carries the item, never a bare Add.",

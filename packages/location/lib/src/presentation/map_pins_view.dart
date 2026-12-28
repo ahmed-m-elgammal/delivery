@@ -10,14 +10,14 @@ import '../domain/location_fix.dart';
 import '../domain/pin_hit.dart';
 import 'map_credit.dart';
 import 'map_first_tile_watch.dart';
+import 'map_vector_tile_layer.dart';
 
-const _sourceName = 'protomaps';
-
-/// The archive's own last zoom, which is what really holds the map here: the
-/// `maximumZoom` passed to [VectorTileLayer] is read only in raster mode, so
-/// this value is the one that matters (see pin_map_canvas.dart for the probe
-/// that established it).
+/// The archive's own last zoom. Past it the vendored vector_map_tiles copy
+/// asks the provider for z15 tiles and scales them (see pin_map_canvas.dart).
 const _maxTileZoom = 15;
+
+/// The camera ceiling: the tile layer overzooms so zooming in stays useful.
+const _maxZoom = 18.0;
 
 /// One point drawn on the map, with the widget that marks it.
 ///
@@ -86,6 +86,7 @@ class MapPinsView extends StatelessWidget {
   final double zoom;
   final List<MapPin> pins;
   final String creditText;
+
   /// Tapping the credit opens the licence page. Null opens the ODbL page this
   /// widget already names, which is what every caller wants.
   final VoidCallback? onCreditTap;
@@ -161,7 +162,7 @@ class MapPinsView extends StatelessWidget {
                 controller: controller,
                 onPinTap: onPinTap!,
               ),
-        maxZoom: _maxTileZoom.toDouble(),
+        maxZoom: _maxZoom,
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
         ),
@@ -169,20 +170,15 @@ class MapPinsView extends StatelessWidget {
         onPositionChanged: onPositionChanged,
       ),
       children: [
-        VectorTileLayer(
+        MapVectorTileLayer(
           // a retry rebuilds the layer from scratch, so the package asks for
           // the first screen again instead of serving the failure it cached
           key: ValueKey<int>(feed.attempt),
           theme: theme,
-          tileProviders: TileProviders({_sourceName: source}),
-          maximumTileSubstitutionDifference: 2,
+          source: source,
           maximumZoom: _maxTileZoom.toDouble(),
         ),
-        MapPinsLayer(
-          pins: pins,
-          builder: pinBuilder,
-          labelled: labelled,
-        ),
+        MapPinsLayer(pins: pins, builder: pinBuilder, labelled: labelled),
         MapFirstTileWatch(
           outstanding: feed.outstanding,
           arrived: feed.arrived,
@@ -217,12 +213,19 @@ class MapPinsLayer extends StatelessWidget {
   final Widget Function(MapPin pin, bool labelled)? builder;
   final Set<String> Function(MapCamera camera)? labelled;
 
+  /// How far outside the viewport a pin still draws, in logical pixels: a
+  /// marker and the name under it straddle the pin's point, so a pin whose
+  /// point is just off screen still has pixels on it.
+  static const cullMargin = 96.0;
+
   @override
   Widget build(BuildContext context) {
-    final shown = labelled?.call(MapCamera.of(context));
+    final camera = MapCamera.of(context);
+    final shown = labelled?.call(camera);
     return MarkerLayer(
       markers: [
         for (final pin in pins)
+          if (_canPaint(camera, pin))
           Marker(
             key: ValueKey<String>(pin.id),
             point: pin.point,
@@ -239,6 +242,28 @@ class MapPinsLayer extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+extension on MapPinsLayer {
+  /// Whether the pin can paint anything inside the viewport.
+  ///
+  /// Every marker used to be built and positioned on every camera frame, so
+  /// the cost followed how many shops the map had rather than how many were
+  /// on screen: 16 pins were fine, 300-500 dropped it to 20-30 fps. The
+  /// bounds are grown by [MapPinsLayer.cullMargin] so a pin arriving at an
+  /// edge is drawn before its first pixel would show, rather than popping in
+  /// and out as the map moves.
+  bool _canPaint(MapCamera camera, MapPin pin) {
+    final visible = camera.visibleBounds;
+    final size = camera.size;
+    if (size.width <= 0 || size.height <= 0) return true;
+    final latPad = (visible.north - visible.south) * (MapPinsLayer.cullMargin / size.height);
+    final lonPad = (visible.east - visible.west) * (MapPinsLayer.cullMargin / size.width);
+    return pin.latitude >= visible.south - latPad &&
+        pin.latitude <= visible.north + latPad &&
+        pin.longitude >= visible.west - lonPad &&
+        pin.longitude <= visible.east + lonPad;
   }
 }
 

@@ -1,4 +1,5 @@
 import 'package:catalog/catalog.dart';
+import 'package:core/core.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:location/location.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,7 +65,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final camera = controller.camera;
-    final style = brandTestTheme().textTheme.labelSmall;
+    final style = brandTestTheme().textTheme.labelSmall?.copyWith(
+      fontWeight: AppFontWeights.semibold,
+    );
     final onScreen = [
       for (var i = 0; i < shops.length; i++)
         PinOnScreen(
@@ -80,8 +83,8 @@ void main() {
         text: TextSpan(text: name, style: style),
         textDirection: TextDirection.ltr,
         maxLines: 1,
-      )..layout(maxWidth: 112);
-      return painter.width + 8;
+      )..layout(maxWidth: VendorMapPin.maxLabelWidth - 2 * AppSpacing.xs);
+      return painter.width + 2 * AppSpacing.xs;
     }
 
     final input = pinClaims(onScreen, widthOf: widthOf);

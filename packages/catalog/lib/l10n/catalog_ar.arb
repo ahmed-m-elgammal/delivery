@@ -354,6 +354,8 @@
   "vendorMapShow": "اعرض الخريطة",
   "vendorMapHide": "اعرض القائمة",
   "vendorMapOpenShop": "اعرض المتجر",
+  "vendorMapFitAll": "اعرض كل المتاجر",
+  "vendorMapMyLocation": "موقعي",
   "itemAddNamed": "أضف {item} إلى السلة",
   "itemAddAnotherNamed": "أضف {item} آخر",
   "itemRemoveOneNamed": "احذف واحداً من {item}",

@@ -11,3 +11,6 @@ docs/design/dart/app_colors_tokens.dart
 # a data seed read out of the test project (supabase/seed/production-vendor-seed.sql, 16 Dec 2026)
 # and applied as one transaction; not hand-written source
 supabase/seed/*.sql
+# vendored upstream vector_map_tiles 9.0.0-beta.9 (BSD, see its LICENSE) with the
+# overzoom _reduce patch; not hand-written here and exempt from the 350-line cap
+third_party/*

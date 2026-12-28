@@ -92,3 +92,5 @@ flutter:
 # reading a real tile with archive 4 is covered by packages/location/test/pmtiles_archive_test.dart
 dependency_overrides:
   archive: ^4.0.0
+  vector_map_tiles:
+    path: ../third_party/vector_map_tiles

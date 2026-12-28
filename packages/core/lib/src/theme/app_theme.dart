@@ -290,6 +290,7 @@ abstract final class AppOpacity {
 }
 
 abstract final class AppFontWeights {
+  static const FontWeight semibold = FontWeight.w600;
   static const FontWeight emphasis = FontWeight.bold;
 }
 
