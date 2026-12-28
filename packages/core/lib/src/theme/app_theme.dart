@@ -283,13 +283,6 @@ abstract final class AppElevation {
   static const double flat = 0;
 }
 
-/// Shadow tokens for floating surfaces that need a subtle lift off the map.
-abstract final class AppShadow {
-  static const List<BoxShadow> mapLabel = [
-    BoxShadow(color: Color(0x1F1C1917), blurRadius: 6, offset: Offset(0, 2)),
-  ];
-}
-
 /// Opacity tokens.
 abstract final class AppOpacity {
   /// A card that cannot be ordered from right now (closed vendor).
