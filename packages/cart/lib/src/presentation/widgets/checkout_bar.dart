@@ -96,6 +96,7 @@ class CheckoutContinueBar extends StatelessWidget {
   const CheckoutContinueBar({
     required this.onContinue,
     this.reason,
+    this.note,
     super.key,
   });
 
@@ -104,15 +105,30 @@ class CheckoutContinueBar extends StatelessWidget {
   /// Why Continue is waiting, already localized; null means it is not.
   final String? reason;
 
+  /// What the cart is doing, such as re-reading the live menu. It does not
+  /// block anything: the confirm on the last step is what waits.
+  final String? note;
+
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
     final reason = this.reason;
+    final note = this.note;
     return CheckoutBar(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (note != null) ...[
+            Text(
+              note,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           if (reason != null) ...[
             Text(
               reason,
@@ -158,6 +174,14 @@ class CheckoutStepsBar extends StatelessWidget {
   final VoidCallback onAddAddress;
   final VoidCallback onOpenProfileGate;
 
+  /// What the cart is doing right now, already localized, or null.
+  String? _busyLine(CartLocalizations l10n) {
+    if (viewModel.refreshing || viewModel.quoteReading) {
+      return l10n.cartCheckingAvailability;
+    }
+    return viewModel.linesChanged ? l10n.cartLinesUpdated : null;
+  }
+
   /// Why the address step cannot be left, already localized, or null when it
   /// can. A disabled Continue always has its reason drawn above it.
   String? _addressReason(CartLocalizations l10n) {
@@ -177,11 +201,15 @@ class CheckoutStepsBar extends StatelessWidget {
     }
     switch (steps.step) {
       case CheckoutStep.cart:
-        return CheckoutContinueBar(onContinue: steps.next);
+        return CheckoutContinueBar(
+          onContinue: steps.next,
+          note: _busyLine(CartLocalizations.of(context)),
+        );
       case CheckoutStep.address:
         return CheckoutContinueBar(
           reason: _addressReason(CartLocalizations.of(context)),
           onContinue: steps.next,
+          note: _busyLine(CartLocalizations.of(context)),
         );
       case CheckoutStep.payment:
         return CheckoutBottomBar(
