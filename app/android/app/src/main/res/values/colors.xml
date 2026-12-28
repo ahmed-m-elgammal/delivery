@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand background #FAF6F5 (docs/design/tokens.json, AppColors.background),
-         the cream ground the splash art is drawn on. The launch window paints
-         this under the art and around it, so the window and the first Flutter
-         frame are one surface instead of a white (or crimson) flash. -->
-    <color name="launch_background">#FFFAF6F5</color>
+    <!-- The splash art's own ground: #FDF8F4, sampled from the art's clear band
+         (253,248,244 - the most common colour in its top 300 rows and both top
+         corners). Not the theme's #FAF6F5 (AppColors.background), which is three
+         points away: the window paints this colour and Flutter draws the art on
+         top of it, so the art has to arrive on the exact ground it was drawn on
+         or the hand-off reads as a colour change rather than as the art
+         appearing. docs/design/splash.md says which surface draws what. -->
+    <color name="launch_background">#FFFDF8F4</color>
 </resources>
