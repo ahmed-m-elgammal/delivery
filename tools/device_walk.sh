@@ -216,26 +216,39 @@ dump "02-home-scrolled"
 frame "02-home-scrolled"
 
 step "open the shop"
-ui tap "Demo Kitchen (test)"
+ui tap "Demo Kitchen (test)" || fail "could not open the shop"
 ui wait "Mains" --timeout 90 > /dev/null || fail "the shop page did not draw its menu"
-find_scrolling "Grilled chicken" 6 || fail "the seeded item is not on the shop page"
 dump "03-shop"
 frame "03-shop"
 
 step "add an item to the cart"
-ui tap "Add Grilled chicken to cart"
+# The seeded menu's rows are taller than the space one screen leaves, so the
+# last row can be on screen with its add button clipped. The walk takes the
+# first item whose add button it can actually see, scrolling for it, instead of
+# naming one row and assuming its button was laid out.
+ADD=""
+for attempt in $(seq 1 8); do
+  for candidate in "Add Grilled chicken to cart" "Add Beef kofta to cart" "Add Koshary to cart"; do
+    if ui find "$candidate" > /dev/null 2>&1; then ADD="$candidate"; break 2; fi
+  done
+  scroll_down
+  sleep 2
+done
+[ -n "$ADD" ] || fail "no item on the shop page offered an add button"
+echo "adding with: $ADD"
+ui tap "$ADD" || fail "could not press $ADD"
 ui wait "View cart" --timeout 60 > /dev/null || fail "adding an item did not offer the cart"
 dump "04-added"
 frame "04-added"
 
 step "open the cart"
-ui tap "View cart"
+ui tap "View cart" || fail "could not open the cart"
 ui wait "Place order" --timeout 60 > /dev/null || fail "the cart did not offer Place order"
 dump "05-cart"
 frame "05-cart"
 
 step "place the order"
-ui tap "Place order"
+ui tap "Place order" || fail "could not press Place order"
 ui wait "Order placed" --timeout 120 > /dev/null || fail "the app never said the order was placed"
 dump "06-placed"
 frame "06-placed"
