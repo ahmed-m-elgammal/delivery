@@ -35,7 +35,8 @@ jobs:
           q() { psql "$CONN" -X -At -v ON_ERROR_STOP=0 -c "$1" >> "$out" 2>&1 || true; }
           q "select 'type', coalesce(v.type_code,'(none)'), count(*)::text, string_agg(coalesce(v.name->>'en', v.name::text), ' / ' order by v.name->>'en') from public.vendors v where v.status = 'active' group by 1,2 order by 2"
           q "select 'typed_items', coalesce(v.type_code,'(none)'), count(*)::text, count(i.image_key)::text from public.items i join public.vendors v on v.id = i.vendor_id where v.status = 'active' group by 1,2 order by 2"
-          q "select 'photo_by_type', coalesce(v.type_code,'(none)'), coalesce(v.name->>'en', v.name::text), coalesce(i.name->>'en', i.name::text), i.image_key from public.items i join public.vendors v on v.id = i.vendor_id where v.status = 'active' and i.image_key is not null and i.image_key <> '' order by 2, 3, 4 limit 80"
+          q "select 'distinct', coalesce(v.type_code,'(none)'), count(distinct i.image_key)::text from public.items i join public.vendors v on v.id = i.vendor_id where v.status = 'active' and i.image_key is not null and i.image_key <> '' group by 1,2 order by 2"
+          q "select 'photo_by_type', coalesce(v.type_code,'(none)'), coalesce(v.name->>'en', v.name::text), coalesce(i.name->>'en', i.name::text), i.image_key from public.items i join public.vendors v on v.id = i.vendor_id where v.status = 'active' and i.image_key is not null and i.image_key <> '' order by 2, 3, 4 limit 600"
           cat "$out"
       - uses: actions/upload-artifact@v4
         if: always()
