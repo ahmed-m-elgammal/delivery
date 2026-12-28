@@ -7,10 +7,8 @@
 // restoration where it is and keeps it from writing: a half-read cart must not
 // replace the saved one, and nothing may land in the cart after startup has
 // moved on.
-import 'dart:async';
 
 import 'package:catalog/catalog.dart';
-import 'package:catalog/catalog_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _vendor = Vendor(
@@ -53,7 +51,6 @@ class _SlowMenu implements CatalogRepository {
       vendor: _vendor,
       addressEn: 'Test street',
       addressAr: 'شارع الاختبار',
-      phones: [],
       sections: [
         MenuSection(id: 's1', nameEn: 'Grills', nameAr: 'مشويات'),
       ],
@@ -70,15 +67,14 @@ class _RecordingStore implements CartStore {
   _RecordingStore(this.saved);
 
   final String saved;
-  final writes = <String>[];
+  final writes = <String?>[];
 
   @override
   Future<String?> read() async => saved;
 
   @override
-  Future<void> write(String json) async => writes.add(json);
+  Future<void> write(String? json) async => writes.add(json);
 
-  @override
   Future<void> clear() async {}
 }
 
