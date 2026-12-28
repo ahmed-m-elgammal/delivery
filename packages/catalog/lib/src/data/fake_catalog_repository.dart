@@ -84,7 +84,6 @@ class FakeCatalogRepository extends CatalogRepository {
     promoAr: 'خصم 10% على المنيو كله',
     branchName: 'فرع المهندسين',
     branchAddress: '٥ شارع سوريا، المهندسين، الجيزة',
-    branchPhones: ['+20223456789'],
   );
 
   static const _vendors = [

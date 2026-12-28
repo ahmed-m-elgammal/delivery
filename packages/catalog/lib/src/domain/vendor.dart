@@ -35,7 +35,6 @@ class Vendor {
     this.promoAr,
     this.branchName,
     this.branchAddress,
-    this.branchPhones = const [],
     this.latitude,
     this.longitude,
     this.distanceMeters,
@@ -124,9 +123,6 @@ class Vendor {
 
   /// Street and building of that branch, as the customer needs to arrive.
   final String? branchAddress;
-
-  /// The branch's phone numbers, when it has them.
-  final List<String> branchPhones;
 
   /// The branch's own point (vendor_branches.location, 0228). Null when the
   /// vendor has no active branch or its branch has no location - a vendor

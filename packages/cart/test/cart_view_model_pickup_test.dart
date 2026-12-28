@@ -59,7 +59,6 @@ const _homeKitchen = Vendor(
   fleet: DeliveryFleet.marketak,
   branchName: 'home',
   branchAddress: 'Her street 4, Flat 12',
-  branchPhones: ['01034300001'],
 );
 
 void main() {
