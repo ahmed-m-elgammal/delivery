@@ -59,8 +59,7 @@ class CartScreen extends StatefulWidget {
   /// The live menu re-read on open; null without a backend.
   final CatalogRepository? catalog;
 
-  /// Who prices the order (0079, 0167); null on a build without one, which then
-  /// cannot price an order and cannot place one either.
+  /// Who prices the order (0079, 0167); null cannot price or place one.
   final CartQuoteSource? quoteSource;
 
   /// Who answers the times a scheduled order can be for (0354).
@@ -112,7 +111,7 @@ class _CartScreenState extends State<CartScreen> {
   late final TextEditingController _promoController;
 
   /// Which step is in hand: navigation, never saved, so a relaunch lands on
-  /// step 1 with everything intact.
+  /// step 1.
   late final CheckoutSteps _steps;
 
   /// The steps reached so far: built on first visit, kept, so each keeps its
