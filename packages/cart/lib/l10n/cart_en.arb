@@ -455,6 +455,10 @@
   "@addressErrorDetailsTooLong": {
     "description": "Delivery address screen: the backend's add_address:details_too_long"
   },
+  "addressErrorTooMany": "You've saved all the addresses you can. Delete one to add another.",
+  "@addressErrorTooMany": {
+    "description": "Delivery address screen: the backend's add_address:too_many"
+  },
   "addressNeedOne": "Add a delivery address to place the order.",
   "@addressNeedOne": {
     "description": "Delivery address screen"
@@ -486,6 +490,22 @@
   "profileSaveFailed": "That did not save. Try again.",
   "@profileSaveFailed": {
     "description": "Shown when a profile save is refused"
+  },
+  "profileErrorInvalidName": "Your name is too long. Shorten it.",
+  "@profileErrorInvalidName": {
+    "description": "Complete-profile gate: the backend's save_profile:invalid_name"
+  },
+  "profileErrorSignInAgain": "Sign in again to save your details.",
+  "@profileErrorSignInAgain": {
+    "description": "Complete-profile gate: save_profile:not_signed_in or profile_missing, add_address:not_signed_in or profile_incomplete"
+  },
+  "profileErrorStatusFailed": "We couldn't read your details. Try again.",
+  "@profileErrorStatusFailed": {
+    "description": "Complete-profile gate: profile_status did not answer, so nothing was sent"
+  },
+  "profileHalfSaved": "Your name and phone are saved. Only the address is left.",
+  "@profileHalfSaved": {
+    "description": "Complete-profile gate: the profile half of the save landed and the address half was refused"
   },
   "addressLocationHint": "The rider drives to the map point. Type the address, then tap Use my current location.",
   "@addressLocationHint": {

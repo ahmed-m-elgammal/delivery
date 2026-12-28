@@ -383,6 +383,10 @@ class CartLocalizationsEn extends CartLocalizations {
       'The floor, flat, landmark or note is too long. Shorten it.';
 
   @override
+  String get addressErrorTooMany =>
+      'You\'ve saved all the addresses you can. Delete one to add another.';
+
+  @override
   String get addressNeedOne => 'Add a delivery address to place the order.';
 
   @override
@@ -405,6 +409,20 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get profileSaveFailed => 'That did not save. Try again.';
+
+  @override
+  String get profileErrorInvalidName => 'Your name is too long. Shorten it.';
+
+  @override
+  String get profileErrorSignInAgain => 'Sign in again to save your details.';
+
+  @override
+  String get profileErrorStatusFailed =>
+      'We couldn\'t read your details. Try again.';
+
+  @override
+  String get profileHalfSaved =>
+      'Your name and phone are saved. Only the address is left.';
 
   @override
   String get addressLocationHint =>

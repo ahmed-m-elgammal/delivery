@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:location/location.dart';
 import 'package:orders/orders.dart';
 
+import '../domain/phone_digits.dart';
+
 /// The complete-profile gate at place time (0039). It asks only for what the
 /// customer is actually missing, saves what they typed, and closes once
 /// nothing is missing. The view renders this and forwards events; no business
@@ -25,6 +27,7 @@ class ProfileGateViewModel extends ChangeNotifier {
   bool _saving = false;
   String? _failureCode;
   bool _done = false;
+  bool _profileSaved = false;
 
   String _name = '';
   String _phone = '';
@@ -47,6 +50,14 @@ class ProfileGateViewModel extends ChangeNotifier {
 
   /// True once nothing is missing: the view pops and checkout retries.
   bool get done => _done;
+
+  /// True once the profile half of a save has landed in this screen's life.
+  ///
+  /// The save is two calls (0039's save_profile, then 0175's add_address), and
+  /// the second can be refused after the first succeeded. When that happens the
+  /// name and phone are stored, so the screen keeps showing them and says which
+  /// half is left instead of telling the customer nothing saved.
+  bool get profileSaved => _profileSaved;
 
   bool get needsName => _status?.needsName ?? false;
   bool get needsPhone => _status?.needsPhone ?? false;
@@ -167,17 +178,22 @@ class ProfileGateViewModel extends ChangeNotifier {
     _failureCode = null;
     _emit();
     try {
+      // the digits, not the shapes the Arabic keypad produced: the backend
+      // stores ASCII digits and refuses anything else (0039:145-149), which
+      // was an unwinnable loop for a customer who typed the number in Arabic
+      final phone = normalizedPhoneDigits(_phone).trim();
       if (needsName || needsPhone) {
         _status = await _placement.saveProfile(
           name: needsName ? _name.trim() : null,
-          phone: needsPhone ? _phone.trim() : null,
+          phone: needsPhone ? phone : null,
         );
+        _profileSaved = true;
       }
       final fix = _fix;
       if (needsAddress) {
         // the address carries the number a rider dials: the one on the profile
-        final addressPhone = _phone.trim().isNotEmpty
-            ? _phone.trim()
+        final addressPhone = phone.isNotEmpty
+            ? phone
             : (_status?.phoneValue ?? '');
         await _placement.addAddress(
           line: _line.trim(),

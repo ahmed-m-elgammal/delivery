@@ -48,6 +48,45 @@ class _NoFix implements LocationService {
   Future<LocationFix?> lastKnownFix() async => null;
 }
 
+/// The save is two calls: this one lets the profile land and refuses the
+/// address, which is the half-save the gate used to report as "nothing saved".
+class _HalfSavePlacement implements OrderPlacement {
+  @override
+  Future<ProfileStatus> profileStatus() async => const ProfileStatus(
+    name: false,
+    phone: false,
+    address: false,
+    complete: false,
+  );
+
+  @override
+  Future<ProfileStatus> saveProfile({String? name, String? phone}) async =>
+      ProfileStatus(
+        name: true,
+        phone: true,
+        address: false,
+        complete: false,
+        nameValue: name,
+        phoneValue: phone,
+      );
+
+  @override
+  Future<CustomerAddress> addAddress({
+    required String line,
+    required String phone,
+    double? latitude,
+    double? longitude,
+    String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
+  }) async => throw const OrderFailure('add_address:invalid_line');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// A typed address with no point is the exception that still saves (0175). The
 /// screen has to say what that costs before the customer taps save, instead of
 /// holding the button off until a fix arrives (which was the rule before
@@ -94,5 +133,50 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Add your current location to continue.'), findsNothing);
+  });
+
+  testWidgets('a refused address keeps the saved name and phone on screen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        theme: brandTestTheme(),
+        localizationsDelegates: const [
+          ...CartLocalizations.localizationsDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: CartLocalizations.supportedLocales,
+        home: ProfileGateScreen(
+          placement: _HalfSavePlacement(),
+          locationService: _NoFix(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'Ali');
+    await tester.enterText(find.byType(TextField).at(1), '01000000001');
+    await tester.enterText(find.byType(TextField).at(2), '12 Nile St');
+    await tester.pump();
+
+    final save = find.text('Save and continue');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    // says exactly which half landed, and which field is left
+    expect(
+      find.text('Your name and phone are saved. Only the address is left.'),
+      findsOneWidget,
+    );
+    expect(find.text('Write the address.'), findsOneWidget);
+    // the stored values are still on screen, filled and not editable
+    final nameField = tester.widget<TextField>(find.byType(TextField).at(0));
+    expect(nameField.controller?.text, 'Ali');
+    expect(nameField.enabled, isFalse);
+    final phoneField = tester.widget<TextField>(find.byType(TextField).at(1));
+    expect(phoneField.controller?.text, '01000000001');
+    expect(phoneField.enabled, isFalse);
   });
 }

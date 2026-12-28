@@ -221,6 +221,10 @@
   "@addressErrorDetailsTooLong": {
     "description": "Delivery address screen: the backend's add_address:details_too_long"
   },
+  "addressErrorTooMany": "وصلت لأقصى عدد عناوين. امسح عنوان عشان تضيف غيره.",
+  "@addressErrorTooMany": {
+    "description": "Delivery address screen: the backend's add_address:too_many"
+  },
   "addressNeedOne": "ضيف عنوان توصيل علشان تقدر تطلب.",
   "@addressNeedOne": {
     "description": "Delivery address screen"
@@ -252,6 +256,22 @@
   "profileSaveFailed": "ما اتحفظش. جرّب تاني.",
   "@profileSaveFailed": {
     "description": "رسالة فشل الحفظ"
+  },
+  "profileErrorInvalidName": "اسمك طويل أوي. قصّره.",
+  "@profileErrorInvalidName": {
+    "description": "Complete-profile gate: the backend's save_profile:invalid_name"
+  },
+  "profileErrorSignInAgain": "سجّل دخول تاني عشان نحفظ بياناتك.",
+  "@profileErrorSignInAgain": {
+    "description": "Complete-profile gate: save_profile:not_signed_in or profile_missing, add_address:not_signed_in or profile_incomplete"
+  },
+  "profileErrorStatusFailed": "معرفناش نقرا بياناتك. جرّب تاني.",
+  "@profileErrorStatusFailed": {
+    "description": "Complete-profile gate: profile_status did not answer, so nothing was sent"
+  },
+  "profileHalfSaved": "اسمك ورقمك اتحفظوا. فاضل العنوان بس.",
+  "@profileHalfSaved": {
+    "description": "Complete-profile gate: the profile half of the save landed and the address half was refused"
   },
   "addressLocationHint": "الطيار بيمشي على نقطة الخريطة. اكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».",
   "addressNoPointNote": "العنوان ده من غير نقطة على الخريطة. الطيار مش هيقدر يحدد بابك وهيتصل بيك لما يوصل.",
