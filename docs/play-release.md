@@ -49,8 +49,11 @@ production that quietly compiled the test project would look right and be wrong.
 
 - `release-env-<version>+<code>` records which backend a version was built with.
   A version cannot change its backend: the record refuses a second answer and
-  asks for a new version instead. The Shorebird patch lane refuses a version
-  with no record at all.
+  asks for a new version instead. A patch lane refuses a version with no record
+  at all, because a patch carries its dart-defines to phones that already have
+  the app. Android's lane has done that since it was written
+  (`shorebird-patch.yml`); the iOS lane printed a note saying the record decided
+  it and read nothing, and is being fixed in its own branch.
 - `play-v<versionName>-<versionCode>` records a versionCode that has been used,
   so one can never be built twice. Both tags are pushed by the workflow.
 
