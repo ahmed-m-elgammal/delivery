@@ -1,0 +1,79 @@
+Here is the concrete plan, as small separate PRs. I'd start with 1–4; 5 is a spike, 6 is conditional.
+1. Recolor the two map themes (no behavior change)
+Files: packages/location/assets/map/style_v4_light_en.json, style_v4_light_ar.json, plus an assertion in packages/location/test/map_theme_test.dart.
+The two files differ only in the 10 symbol layers, so I'd apply the same paint values to both ids. Keep all 71 layers, ids and filters unchanged.
+- Buildings: darker fill (e.g. #cfc2ad), opacity 1, and fill-outline-color (vector_tile_renderer supports it) so blocks separate from earth.
+- Earth / sand / beach: push them apart — earth stays warm cream, sand shifts to a clearly sandier tone, beach lighter still.
+- Roads: main/highway fill to a warm amber/sand, casings darker and more opaque; minor roads keep light fill but stronger casings.
+- Water + parks: deepen water and park fills slightly; keep them clearly distinct from earth.
+- POIs: minzoom 14 → 13. Leave places_subplace alone (it has no minzoom).
+Check: existing map_theme_test (71 layers, 10 symbol layers) still passes; render with map-check or the preview test and look at it in both languages.
+2. Load the existing sprite sheet
+Files: packages/location/lib/src/presentation/map_pins_view.dart, pin_map_canvas.dart, a small helper beside MapTheme in map_theme.dart (or new map_sprites.dart), map_endpoints.dart.
+- The worker already serves /assets/sprites/v4/light@2x.json and .png; derive the assets base from the tiles URL origin (or add a MAP_ASSETS_URL define like web).
+- Fetch the JSON, parse with SpriteIndexReader().read(json) from vector_tile_renderer, pass sprites: SpriteStyle(atlasProvider: fetchPng, index: ...) to VectorTileLayer in both map widgets.
+- If the sprite fetch fails (offline/tests/local fixture), pass sprites: null — labels still render, same as today.
+- Verify the sprite keys (hospital, beach, townspot, etc.) actually exist in the v4 light sprite JSON before relying on it.
+Check: widget test with a fake sprite response; map_theme_test unchanged; device/screenshot check that POI icons appear and label collision doesn't regress.
+3. Branded pin + readable labels
+Files: vendor_map_pin.dart, widgets/vendor_map_pieces.dart, vendor_map_body.dart, tests/goldens.
+- VendorMapMarker passes logoKey, typeCode, status (it already has the Vendor). VendorMapPin draws a ~40 px circular badge: brandingPhotoUrl(logoKey) image with AppImage.network fallback, else vendorKindGlyph(typeCode) on AppColors.kindDisc(typeCode); white ring; status ring (crimson open / warning amber busy / slate + AppOpacity.dimmed closed); small downward tip; selected scales 1.15 and gets the primary border.
+- Keep all geometry derived from VendorMapPin constants (dot, dotCentre, labelRect) so pinClaims and pinTapHandler stay consistent. A wider label (~150 px) means widening the marker box from 260 to about 2×(dot/2 + gap + label) ≈ 344 so left/right slots still fit.
+- Selected marker sorted last in _pins() / marker list so it paints on top.
+- Label pill: AppColors.surface, 1 px AppColors.border, shadow, labelSmall semibold. Single line, maxLines: 1 — two-line labels would change label height/planner and I'd skip them until needed.
+- Update _pinWidth 112 → 150 in VendorMapBody.
+Check: update vendor_map_pin_test (dot colour assertions), vendor_map_fit_test (width 112 hardcoded there), label tests; regenerate home_map_header_{ar,en}.png goldens. Add tests for logo/glyph fallback, busy ring, closed dim, selected scale.
+4. Smarter opening camera + controls
+Files: vendor_map_view_model.dart (pure Dart logic), vendor_map_body.dart, both ARB sets + generated localizations.
+- Move "where to open" into VendorMapViewModel: customer point if inside coverage, else densest cluster among pinned shops (e.g. 2–3 nearest neighbours), returning centre + zoom 14.5–15.
+- In VendorMapBody: pass that centre/zoom and stop passing fitBounds on open.
+- Add two small overlay buttons in the existing Stack: "Fit all" (_controller.fitCamera(CameraFit.bounds(..., maxZoom: 17))) and "My location" (center on customerPoint when present). All labels through ARB in ar + en (Rule 2).
+- creditBottomInset already follows _cardHeight; nothing to change unless the buttons sit in the bottom panel.
+Check: unit tests for opening target in vendor_map_view_model_test.dart; widget test for buttons; make sure the UnplacedNote and card stay clear of the buttons.
+5. z15 ceiling spike (try before touching MapLibre)
+Files: vendored vector_map_tiles under third_party/ (BSD licence, keep LICENSE), packages/location/pubspec.yaml dependency_overrides path, map_pins_view.dart, pin_map_canvas.dart.
+- Copy the cached vector_map_tiles-9.0.0-beta.9 (only the Dart package, small), fix _reduce:
+final zoomStep = tile.z > _tileProvider.maximumZoom
+    ? _tileProvider.maximumZoom
+    : tile.z;
+- Raise MapOptions.maxZoom / _maxZoom to 18 and the picker _pinZoom if wanted; leave maximumTileSubstitutionDifference: 2.
+- Run on a real device/emulator at z16–18 with the real R2 file. If GridTileSizer/translator renders one z15 tile stretched and styled at z15, it works; add a unit test for _reduce/translator in the vendored copy.
+- If it doesn't render: stop and bring the MapLibre-for-Flutter option to Ali as a tech-stack decision (tech-stack doc currently names flutter_map). No half-migration.
+Risk I can't promise away yet: the typo is real, but only a device run proves the whole overzoom path is sound.
+6. Conditional: Al-Arish districts & landmarks overlay
+Do this only if the real R2 tiles look empty when rendered on device. If so:
+- Add packages/location/assets/map/arish_places.json — ~30–40 entries: { ar, en, kind, lat, lon } (districts; squares, hospital, university, mosques, coast points).
+- New small widget/layer in location rendering muted district labels at z12–14 and landmark tags at z14+ via MarkerLayer, IgnorePointer, localized by app language.
+- Data must be real and verifiable (I'd ask Ali to confirm the list or source it from public references); accuracy/maintenance is on us.
+
+---
+What was actually done (branch map/mobile-map-polish, 28 Dec 2026)
+Steps 1-4:
+- Step 1 (33b6f2f4): recoloured style_v4_light_en/ar.json (buildings, earth/sand/beach, roads, water, parks; POIs minzoom 14 -> 13); map_theme_test updated.
+- Step 2 (a20e83de): sprite JSON/PNG loaded from the tile host's /assets path via MapEndpoints.assetsBaseFrom; sprites attached to the vector layer, null fallback when unavailable; tests added.
+- Step 3 (69ebd37b): branded circular vendor pins with logo/glyph fallback, status ring, selected scale/on-top drawing, bordered semibold label pill with shadow; goldens regenerated. AppShadow moved to core/lib/src/theme/app_shadow.dart in 0bd5773c to keep app_theme.dart at the 350-line cap.
+- Step 4 (817052d2): opening camera target moved into VendorMapViewModel (customer point, densest cluster, or single shop); Fit all and My location overlay controls with Arabic/English ARB strings; unit and widget tests added.
+
+Step 5 (0e6c35ad):
+- Vendored vector_map_tiles 9.0.0-beta.9 under third_party/vector_map_tiles (lib, tests, BSD LICENSE, pubspec; upstream example/gallery/screenshots omitted).
+- Fixed _reduce in lib/src/grid/tile_widgets.dart to clamp zoomStep to the provider's maximumZoom, exposed as TileWidgets.reduceTiles, with a unit test in the vendored copy.
+- Raised camera maxZoom to 18 in MapPinsView and PinMapCanvas; left the picker _pinZoom at 15 and PinsMap's default fitMaxZoom at 15 (comment corrected).
+- Added dependency_overrides path to third_party/vector_map_tiles in packages/location, app, packages/catalog, packages/cart and packages/rider (pub applies overrides only at each root; app needs it to ship the patch; other packages mirror the existing archive override pattern); regenerated their lockfiles.
+- Added third_party/* to tools/generated_paths.txt for the 350-line gate.
+- Added packages/location/test/map_overzoom_test.dart (zoom 18 opens at 18 and the provider is asked only for z15).
+
+Checks run:
+- Vendored vector_map_tiles tests: 9 passed.
+- packages/location: flutter test (98 passed), flutter analyze clean.
+- packages/catalog: analyze clean; vendor_map_controls_test 2 passed; vendor_map_pin_test 9 passed.
+- packages/core: analyze clean.
+- packages/rider: analyze clean; rider_stops_map_test 7 passed.
+- packages/cart: analyze clean; pin picker screen/tap tests 3 passed, 2 skipped (no live MAP_TILES_URL).
+- app: flutter analyze clean.
+- tools/check_file_size.sh and tools/check_hardcoded_strings.sh pass.
+
+Not done / limits:
+- Real device/emulator verification at z16-18 against the live R2 PMTiles was not possible here; tests use a recording provider and widget rendering only.
+- Step 6 overlay was not built (conditional on real tiles looking empty on device).
+- Clustering, filter chips, bottom card strip and promo-on-pin remain deferred.
+- Unrelated dirty files .gitignore and tools/optimize_catalog_images.py were left out of this branch.
