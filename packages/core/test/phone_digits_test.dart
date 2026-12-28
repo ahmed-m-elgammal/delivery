@@ -34,4 +34,18 @@ void main() {
     expect(isSendablePhone(''), isFalse);
     expect(isSendablePhone('0100000000a'), isFalse);
   });
+
+  test('the whitespace the server does not know is removed before sending', () {
+    // U+00A0, U+202F and U+3000 are whitespace to Dart's \s and characters to
+    // the server's, so a number pasted with one was judged sendable here and
+    // then refused as invalid_phone. The value sent is the value that passed
+    // the check.
+    for (final space in ['\u00a0', '\u202f', '\u3000', '\ufeff']) {
+      final pasted = '0100000${space}0001';
+      expect(isSendablePhone(pasted), isTrue, reason: space);
+      expect(phoneForServer(pasted), '01000000001', reason: space);
+    }
+    // the ASCII forms are left as typed: the server strips them itself
+    expect(phoneForServer('+20 100 000 0001'), '+20 100 000 0001');
+  });
 }

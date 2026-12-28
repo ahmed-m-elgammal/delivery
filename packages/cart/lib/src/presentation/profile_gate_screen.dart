@@ -113,7 +113,7 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
-                if (_viewModel.asksPhone || _keepsProfileField(_viewModel.phone)) ...[
+                if (_viewModel.asksPhone) ...[
                   AppTextField(
                     label: l10n.addressPhoneLabel,
                     controller: _phoneController,

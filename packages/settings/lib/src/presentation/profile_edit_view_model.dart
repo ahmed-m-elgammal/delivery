@@ -103,7 +103,7 @@ class ProfileEditViewModel extends ChangeNotifier {
       // screen refused an Arabic-digit number with no way to learn why
       await _repository.saveProfile(
         name: _name.trim(),
-        phone: normalizedPhoneDigits(_phone).trim(),
+        phone: phoneForServer(_phone).trim(),
       );
       _saved = true;
     } on ProfileSaveFailure catch (failure) {

@@ -87,6 +87,35 @@ class _HalfSavePlacement implements OrderPlacement {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// A customer whose profile is complete and who has no address. profile_status
+/// answers four booleans and no saved values (0039:83-93), so the gate has
+/// nothing to send as the address phone and has to ask for it.
+class _AddressOnlyPlacement implements OrderPlacement {
+  @override
+  Future<ProfileStatus> profileStatus() async => const ProfileStatus(
+    name: true,
+    phone: true,
+    address: false,
+    complete: false,
+  );
+
+  @override
+  Future<CustomerAddress> addAddress({
+    required String line,
+    required String phone,
+    double? latitude,
+    double? longitude,
+    String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
+  }) async => CustomerAddress(id: 'a1', line: line, phone: phone);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// A typed address with no point is the exception that still saves (0175). The
 /// screen has to say what that costs before the customer taps save, instead of
 /// holding the button off until a fix arrives (which was the rule before
@@ -178,5 +207,54 @@ void main() {
     final phoneField = tester.widget<TextField>(find.byType(TextField).at(1));
     expect(phoneField.controller?.text, '01000000001');
     expect(phoneField.enabled, isFalse);
+  });
+
+  testWidgets('the phone field stays while the customer types the number', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        theme: brandTestTheme(),
+        localizationsDelegates: const [
+          ...CartLocalizations.localizationsDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: CartLocalizations.supportedLocales,
+        home: ProfileGateScreen(
+          placement: _AddressOnlyPlacement(),
+          locationService: _NoFix(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // the gate has no number to send, so it asks for one
+    expect(find.text('Mobile number'), findsOneWidget);
+
+    // typed one key at a time, which is what the screen actually renders: the
+    // seventh digit is the first sendable number, and that is where a rule
+    // computed from the current value took the field away mid-typing
+    const typed = '01000000001';
+    for (var i = 1; i <= typed.length; i++) {
+      final soFar = typed.substring(0, i);
+      await tester.enterText(find.byType(TextField).first, soFar);
+      await tester.pump();
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is TextField && widget.controller?.text == soFar,
+        ),
+        findsOneWidget,
+        reason: 'the phone field went away at $i digits',
+      );
+    }
+
+    // and it is still the field the customer can correct
+    final field = tester.widget<TextField>(
+      find.byWidgetPredicate(
+        (widget) => widget is TextField && widget.controller?.text == typed,
+      ),
+    );
+    expect(field.enabled, isTrue);
   });
 }

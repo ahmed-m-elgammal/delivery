@@ -26,6 +26,23 @@ String normalizedPhoneDigits(String value) {
   return out.toString();
 }
 
+/// The whitespace the backend's own `\s` matches - ASCII only. Dart's `\s`
+/// also matches the non-breaking and ideographic spaces below, so a number
+/// pasted with one of them passes a check written with `\s` and is then
+/// refused by the server.
+final _asciiSpaceAndDash = RegExp(r'[ \t\n\r\f\v\-+]');
+final _dartOnlySpace = RegExp(
+  '[\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]',
+);
+
+/// The number as the backend will receive it: the digits rewritten as ASCII,
+/// and the whitespace it does not recognise removed.
+///
+/// Without this a value can pass [isSendablePhone] and still be refused: a
+/// non-breaking space is whitespace to Dart and a character to the server.
+String phoneForServer(String value) =>
+    normalizedPhoneDigits(value).replaceAll(_dartOnlySpace, '');
+
 /// True when the backend would accept [value] as a phone number.
 ///
 /// The same test save_profile (0039:145-149) and add_address (0175:105-109)
@@ -35,7 +52,7 @@ String normalizedPhoneDigits(String value) {
 /// of sending a number it knows is refused. It is a mirror of the server's
 /// rule, so a change there has to come here too.
 bool isSendablePhone(String value) {
-  final digits = normalizedPhoneDigits(value).replaceAll(RegExp(r'[\s\-+]'), '');
+  final digits = phoneForServer(value).replaceAll(_asciiSpaceAndDash, '');
   return digits.length >= 7 &&
       digits.length <= 15 &&
       RegExp(r'^[0-9]+$').hasMatch(digits);
