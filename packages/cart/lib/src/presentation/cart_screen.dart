@@ -145,11 +145,9 @@ class _CartScreenState extends State<CartScreen> {
       addressValid: () =>
           (_viewModel.pickup && _viewModel.pickupAvailable) ||
           _viewModel.selectedAddress != null ||
-          // the server falls back to the customer's default address, which is
-          // what happened before this screen had steps: a read that failed, or
-          // a build with no address book, cannot be a wall with no door
-          !_viewModel.canPickAddress ||
-          _viewModel.addressesFailed,
+          // a build with no address book cannot ask for one, so it cannot
+          // block: that is the preview and the no-backend build, not a phone
+          !_viewModel.canPickAddress,
       paymentValid: () =>
           _viewModel.summary.totalPiasters != null &&
           !_viewModel.quoteFailed &&

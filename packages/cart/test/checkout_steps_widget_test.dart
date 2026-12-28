@@ -1,4 +1,5 @@
 import 'package:cart/cart.dart';
+import 'package:cart/src/presentation/widgets/checkout_payment_step.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +25,27 @@ class _BrokenBook implements AddressBook {
     reads++;
     throw StateError('the address book is unreachable');
   }
+}
+
+/// A read that fails once and then answers: the retry that works.
+class _FlakyBook implements AddressBook {
+  int reads = 0;
+
+  @override
+  Future<List<CustomerAddress>> addresses() async {
+    reads++;
+    if (reads == 1) throw StateError('the address book is unreachable');
+    return const [
+      CustomerAddress(id: 'a1', line: '12 Nile St, Giza', phone: '01000000001'),
+    ];
+  }
+}
+
+/// A customer with nothing saved yet: a successful read with no rows. Not a
+/// failure, and the step has to say the difference.
+class _EmptyBook implements AddressBook {
+  @override
+  Future<List<CustomerAddress>> addresses() async => const [];
 }
 
 /// A placement that can save an address, so the address form has a door.
@@ -158,5 +180,147 @@ void main() {
     // the address form, not a placed order: saving an address on step 2 must
     // never send the order, which is step 3's button alone
     expect(modelOf(tester).placedOrder, isNull);
+  });
+
+  testWidgets('a failed address read blocks the payment step', (tester) async {
+    final en = await CartLocalizations.delegate.load(const Locale('en'));
+    await pumpCart(
+      tester,
+      const Locale('en'),
+      empty: false,
+      size: phone,
+      addressBook: _BrokenBook(),
+    );
+
+    await tester.tap(find.text(en.stepContinue).first);
+    await tester.pumpAndSettle();
+    expect(find.text(en.addressesLoadFailed), findsOneWidget);
+
+    // the customer taps Continue anyway: a checkout with no address on it is
+    // the one thing this flow must not let through
+    await tester.tap(find.text(en.stepContinue).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text(en.addressPickerTitle), findsOneWidget);
+    expect(
+      find.textContaining(en.placeOrder('').split(' · ').first),
+      findsNothing,
+    );
+  });
+
+  testWidgets('the retry that succeeds opens the payment step', (tester) async {
+    final en = await CartLocalizations.delegate.load(const Locale('en'));
+    final book = _FlakyBook();
+    await pumpCart(
+      tester,
+      const Locale('en'),
+      empty: false,
+      size: phone,
+      addressBook: book,
+    );
+
+    await tester.tap(find.text(en.stepContinue).first);
+    await tester.pumpAndSettle();
+    expect(find.text(en.addressesLoadFailed), findsOneWidget);
+
+    await tester.tap(find.text(en.addressesRetry));
+    await tester.pumpAndSettle();
+
+    // the read answered, so the saved address is on the step and the way on is
+    // open again
+    expect(find.text(en.addressesLoadFailed), findsNothing);
+    await tester.tap(find.text(en.stepContinue).first);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(en.placeOrder('').split(' · ').first),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('an empty address book is not a failure, and continues once an '
+      'address is added', (tester) async {
+    final en = await CartLocalizations.delegate.load(const Locale('en'));
+    await pumpCart(
+      tester,
+      const Locale('en'),
+      empty: false,
+      size: phone,
+      addressBook: _EmptyBook(),
+      // a build with somewhere to save an address: the form is the door an
+      // empty book is meant to offer
+      placement: _SavingPlacement(),
+      locationService: _NoFix(),
+    );
+
+    await tester.tap(find.text(en.stepContinue).first);
+    await tester.pumpAndSettle();
+
+    // nothing saved is said as nothing saved, never as a failure, and the form
+    // is offered rather than a retry
+    expect(find.text(en.addressPickerEmpty), findsOneWidget);
+    expect(find.text(en.addressesLoadFailed), findsNothing);
+    expect(find.text(en.addressesRetry), findsNothing);
+    expect(find.text(en.addNewAddress), findsOneWidget);
+
+    // no address to deliver to yet, so the way on stays shut
+    await tester.tap(find.text(en.stepContinue).first);
+    await tester.pumpAndSettle();
+    expect(find.text(en.addressPickerTitle), findsOneWidget);
+
+    // what the form does when it saves: the address becomes this order's
+    modelOf(tester).addressSaved(
+      const CustomerAddress(id: 'a9', line: '3 Pyramids Rd', phone: '0100'),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(en.stepContinue).first);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(en.placeOrder('').split(' · ').first),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('the confirm shows the note the customer wrote', (tester) async {
+    const note = 'No spicy, extra bread, call me when you arrive';
+    await pumpCart(
+      tester,
+      const Locale('en'),
+      empty: false,
+      size: phone,
+      addressBook: _Book(),
+      note: note,
+    );
+    await walkToPayment(tester, const Locale('en'));
+
+    // on the last screen before he pays, in the confirm itself
+    expect(
+      find.descendant(
+        of: find.byType(CheckoutPaymentStep),
+        matching: find.text(note),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the confirm draws nothing when there is no note', (tester) async {
+    final en = await CartLocalizations.delegate.load(const Locale('en'));
+    await pumpCart(
+      tester,
+      const Locale('en'),
+      empty: false,
+      size: phone,
+      addressBook: _Book(),
+    );
+    await walkToPayment(tester, const Locale('en'));
+
+    // no heading and no empty box: a request he did not make is not a row
+    expect(
+      find.descendant(
+        of: find.byType(CheckoutPaymentStep),
+        matching: find.text(en.specialRequestTitle),
+      ),
+      findsNothing,
+    );
   });
 }

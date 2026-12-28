@@ -14,9 +14,10 @@ import 'promo_code_card.dart';
 ///
 /// This step is the confirmation, so it carries the thing being confirmed: the
 /// address and the time at the top, tappable back to step 2, then the way it is
-/// paid, the code, the numbers the server will charge and the cancel promise.
-/// The bag itself is not repeated here - it is step 1, and repeating it would
-/// push the button below a screen of scrolling.
+/// paid, the code, the words the customer asked the shop for, the numbers the
+/// server will charge and the cancel promise. The bag itself is not repeated
+/// here - it is step 1, and repeating it would push the button below a screen of
+/// scrolling.
 class CheckoutPaymentStep extends StatelessWidget {
   const CheckoutPaymentStep({
     required this.viewModel,
@@ -38,11 +39,17 @@ class CheckoutPaymentStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
+    final theme = Theme.of(context).textTheme;
     return Builder(
       builder: (context) {
         final summary = viewModel.summary;
         final address = viewModel.selectedAddress;
         final slot = viewModel.schedule.slot;
+        // the last screen before he pays has to show him what he asked the shop
+        // for: the note survives every step, and a request he cannot see is a
+        // request he cannot check. Nothing when he wrote nothing, rather than an
+        // empty row that reads like a missing value.
+        final note = viewModel.note.trim();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -100,6 +107,24 @@ class CheckoutPaymentStep extends StatelessWidget {
               },
               onTextChanged: viewModel.promoTextChanged,
             ),
+            if (note.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.specialRequestTitle,
+                      style: theme.titleSmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    AppBidiText(note, style: theme.bodyMedium),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.md),
             OrderSummaryCard(
               itemCount: summary.itemCount,
