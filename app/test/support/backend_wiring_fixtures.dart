@@ -49,7 +49,7 @@ class PendingBackendReads {
     });
   }
 
-  Future<void> restoreCart() => _pending('restoreCart', cart);
+  Future<void> restoreCart(DateTime until) => _pending('restoreCart', cart);
 
   Future<ServiceArea?> readServiceArea() => _pending('serviceArea', area);
 
@@ -96,7 +96,7 @@ BackendWiringPlan backendWiringPlan({
   AuthGateway? gateway,
   RestoredSession? restoredSession,
   BackendServices? services,
-  Future<void> Function()? restoreCart,
+  Future<void> Function(DateTime until)? restoreCart,
   Future<ServiceArea?> Function()? serviceArea,
   Future<SupportContacts> Function()? supportContacts,
   Future<ReorderLimits> Function()? reorderLimits,
@@ -106,7 +106,7 @@ BackendWiringPlan backendWiringPlan({
   gateway: gateway ?? AuthGatewayStub(),
   restoredSession: restoredSession,
   services: services ?? backendServices(),
-  restoreCart: restoreCart ?? () async {},
+  restoreCart: restoreCart ?? (until) async {},
   readServiceArea: serviceArea ?? () async => null,
   readSupportContacts: supportContacts ??
       () async => const SupportContacts.none(),
