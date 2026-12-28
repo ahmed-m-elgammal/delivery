@@ -1,0 +1,92 @@
+name: order number counts probe
+
+# Read-only: how many orders carry an order_no, on both projects, printed into
+# an artifact. Every statement is a plain SELECT; nothing is written and no
+# function is called.
+#
+# Same-repo pull requests get the repository secrets; a fork does not, so the
+# jobs refuse rather than guessing. This file is not for merge.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/order-number-counts-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-project:
+    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      LABEL: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: the counts (read only)
+        run: |
+          set -o pipefail
+          out=/tmp/order-number-counts-test.txt
+          : > "$out"
+          CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect" >> "$out"; exit 1; }
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          q() { psql "$CONN" -X -At -v ON_ERROR_STOP=0 -c "$1" >> "$out" 2>&1; }
+          q "select 'project', '$LABEL'"
+          q "select 'orders', count(*)::text, count(*) filter (where order_no is null)::text as no_order_no, min(order_no)::text, max(order_no)::text, min(placed_at)::text, max(placed_at)::text from public.orders"
+          q "select 'has_order_no_column', count(*)::text from information_schema.columns where table_schema='public' and table_name='orders' and column_name='order_no'"
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: order-number-counts-test
+          path: /tmp/order-number-counts-test.txt
+
+  production:
+    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+      REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      TEST_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      LABEL: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: nothing is read without the production credentials
+        run: |
+          if [ -z "$REF" ] || [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::error::nothing read: SUPABASE_PROD_PROJECT_REF or SUPABASE_PROD_DB_PASSWORD is empty"
+            exit 1
+          fi
+          if [ "$REF" = "$TEST_REF" ]; then
+            echo "::error::nothing read: the production reference holds the test project"
+            exit 1
+          fi
+          echo "reading the production project"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: the counts (read only)
+        run: |
+          set -o pipefail
+          out=/tmp/order-number-counts-production.txt
+          : > "$out"
+          CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect" >> "$out"; exit 1; }
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          q() { psql "$CONN" -X -At -v ON_ERROR_STOP=0 -c "$1" >> "$out" 2>&1; }
+          q "select 'project', '$LABEL'"
+          q "select 'orders', count(*)::text, count(*) filter (where order_no is null)::text as no_order_no, min(order_no)::text, max(order_no)::text, min(placed_at)::text, max(placed_at)::text from public.orders"
+          q "select 'has_order_no_column', count(*)::text from information_schema.columns where table_schema='public' and table_name='orders' and column_name='order_no'"
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: order-number-counts-production
+          path: /tmp/order-number-counts-production.txt
