@@ -30,6 +30,9 @@ void main() {
       clock: () => clock,
     );
     await tester.pumpAndSettle();
+    // the time is chosen on the address step
+    await tester.tap(find.text('Continue').first);
+    await tester.pumpAndSettle();
     expect(find.byType(CartScheduleSection), findsOneWidget);
     expect(find.byType(ScheduleChoice), findsOneWidget);
     expect(find.text('When?'), findsOneWidget);
@@ -45,6 +48,8 @@ void main() {
       size: size,
       clock: () => clock,
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('كمّل').first);
     await tester.pumpAndSettle();
     expect(find.byType(ScheduleChoice), findsOneWidget);
     expect(find.text('متى؟'), findsOneWidget);
