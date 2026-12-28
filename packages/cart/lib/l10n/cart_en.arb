@@ -4,6 +4,22 @@
   "@checkoutTitle": {
     "description": "Cart screen title (tasks 5.24: checkout is the cart itself)."
   },
+  "stepCart": "Cart",
+  "@stepCart": {
+    "description": "Checkout step strip: what the customer is buying"
+  },
+  "stepAddress": "Address",
+  "@stepAddress": {
+    "description": "Checkout step strip: where the order goes and when"
+  },
+  "stepPayment": "Payment",
+  "@stepPayment": {
+    "description": "Checkout step strip: what the customer pays, and the confirm"
+  },
+  "stepContinue": "Continue",
+  "@stepContinue": {
+    "description": "Checkout bottom bar: forward to the next step"
+  },
   "deliverTo": "Deliver to",
   "@deliverTo": {
     "description": "Label above the delivery address card (wireframe 3-checkout)."

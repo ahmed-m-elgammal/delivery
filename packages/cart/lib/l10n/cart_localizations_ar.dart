@@ -13,6 +13,18 @@ class CartLocalizationsAr extends CartLocalizations {
   String get checkoutTitle => 'إتمام الطلب';
 
   @override
+  String get stepCart => 'السلة';
+
+  @override
+  String get stepAddress => 'العنوان';
+
+  @override
+  String get stepPayment => 'الدفع';
+
+  @override
+  String get stepContinue => 'كمّل';
+
+  @override
   String get deliverTo => 'التوصيل إلى';
 
   @override

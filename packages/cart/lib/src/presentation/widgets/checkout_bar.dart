@@ -1,7 +1,10 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
 
+import '../../../l10n/cart_localizations.dart';
 import '../cart_view_model.dart';
+import '../checkout_steps.dart';
 import 'checkout_actions.dart';
 
 /// The sticky bar at the bottom of checkout: one place order button that stays
@@ -81,5 +84,113 @@ class CheckoutBottomBar extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// The sticky bar on the first two steps: one Continue button, and above it the
+/// line that says why it is waiting when it is.
+///
+/// A disabled button with no reason is a dead end, which is why the reason is
+/// part of this widget rather than something each step remembers to draw.
+class CheckoutContinueBar extends StatelessWidget {
+  const CheckoutContinueBar({
+    required this.onContinue,
+    this.reason,
+    super.key,
+  });
+
+  final VoidCallback onContinue;
+
+  /// Why Continue is waiting, already localized; null means it is not.
+  final String? reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = CartLocalizations.of(context);
+    final reason = this.reason;
+    return CheckoutBar(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (reason != null) ...[
+            Text(
+              reason,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          AppButton(
+            label: l10n.stepContinue,
+            onPressed: reason == null ? onContinue : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The bar the checkout shows, chosen by the step in hand: Continue on the
+/// first two, and the place-order button with its guards on the payment step,
+/// which is the confirmation.
+///
+/// Nothing is drawn once the order is placed or the cart is empty: neither is a
+/// step, and neither has anything left to do.
+class CheckoutStepsBar extends StatelessWidget {
+  const CheckoutStepsBar({
+    required this.viewModel,
+    required this.steps,
+    required this.canFixProfile,
+    required this.onAddAddress,
+    required this.onOpenProfileGate,
+    super.key,
+  });
+
+  final CartViewModel viewModel;
+  final CheckoutSteps steps;
+
+  /// The build has a backend, so the address and profile screens can open.
+  final bool canFixProfile;
+
+  final VoidCallback onAddAddress;
+  final VoidCallback onOpenProfileGate;
+
+  /// Why the address step cannot be left, already localized, or null when it
+  /// can. A disabled Continue always has its reason drawn above it.
+  String? _addressReason(CartLocalizations l10n) {
+    if (viewModel.pickup) {
+      if (viewModel.pickupAvailable) return null;
+      return viewModel.parts.length > 1
+          ? l10n.pickupBlockedOneVendor
+          : l10n.pickupBlockedNoBranch;
+    }
+    return viewModel.selectedAddress == null ? l10n.addressNeedOne : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (viewModel.placedOrder != null || viewModel.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    switch (steps.step) {
+      case CheckoutStep.cart:
+        return CheckoutContinueBar(onContinue: steps.next);
+      case CheckoutStep.address:
+        return CheckoutContinueBar(
+          reason: _addressReason(CartLocalizations.of(context)),
+          onContinue: steps.next,
+        );
+      case CheckoutStep.payment:
+        return CheckoutBottomBar(
+          viewModel: viewModel,
+          canFixProfile: canFixProfile,
+          onPlaceOrder: viewModel.placeOrder,
+          onAddAddress: onAddAddress,
+          onOpenProfileGate: onOpenProfileGate,
+        );
+    }
   }
 }

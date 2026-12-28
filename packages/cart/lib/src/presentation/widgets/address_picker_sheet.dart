@@ -4,6 +4,7 @@ import 'package:orders/orders.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/cart_localizations.dart';
+import 'address_choice_card.dart';
 
 /// The addresses this order could go to, over the checkout screen.
 ///
@@ -64,7 +65,7 @@ class AddressPickerSheet extends StatelessWidget {
               for (final address in addresses)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: _AddressChoice(
+                  child: AddressChoiceCard(
                     address: address,
                     selected: address.id == selectedId,
                     onTap: () => Navigator.of(context).pop(address.id),
@@ -82,83 +83,6 @@ class AddressPickerSheet extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// One address in the sheet: the pick control, the customer's own label, the
-/// line and the phone.
-class _AddressChoice extends StatelessWidget {
-  const _AddressChoice({
-    required this.address,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final CustomerAddress address;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = CartLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final label = address.label;
-    return AppCard(
-      onTap: onTap,
-      color: selected ? AppColors.primarySoft : null,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            selected
-                ? Icons.radio_button_checked_rounded
-                : Icons.radio_button_unchecked_rounded,
-            color: selected ? AppColors.primary : AppColors.textSecondary,
-            size: AppIconSize.step,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    if (label != null && label.isNotEmpty)
-                      Flexible(
-                        child: Text(
-                          label,
-                          style: textTheme.titleSmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    if (address.isDefault) ...[
-                      const SizedBox(width: AppSpacing.xs),
-                      AppStatusPill(
-                        label: l10n.addressIsDefault,
-                        tone: AppStatusTone.success,
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                AppBidiText(address.line, style: textTheme.bodyMedium),
-                if (address.phone.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    address.phone,
-                    textDirection: TextDirection.ltr,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

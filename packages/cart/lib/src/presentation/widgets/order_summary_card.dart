@@ -22,7 +22,7 @@ class OrderSummaryCard extends StatelessWidget {
     required this.showDelivery,
     required this.pricing,
     required this.pricingFailed,
-    required this.onShowLines,
+    this.onShowLines,
     required this.onRetry,
     this.onClear,
     this.canClear = true,
@@ -55,8 +55,9 @@ class OrderSummaryCard extends StatelessWidget {
   /// The last price read failed; the card offers a retry.
   final bool pricingFailed;
 
-  /// Opens the line items.
-  final VoidCallback onShowLines;
+  /// Opens the line items. Null on the three-step checkout, whose first step
+  /// draws them itself: the info button goes with the sheet it opened.
+  final VoidCallback? onShowLines;
 
   /// Reads the price again after a failure.
   final VoidCallback onRetry;
@@ -88,14 +89,15 @@ class OrderSummaryCard extends StatelessWidget {
                   ),
                 ),
               ),
-              AppIconButton(
-                icon: Icons.info_outline_rounded,
-                label: l10n.orderSummaryShowItems,
-                diameter: AppSize.iconBadge,
-                iconSize: AppIconSize.rowLeading,
-                foreground: AppColors.primary,
-                onTap: onShowLines,
-              ),
+              if (onShowLines != null)
+                AppIconButton(
+                  icon: Icons.info_outline_rounded,
+                  label: l10n.orderSummaryShowItems,
+                  diameter: AppSize.iconBadge,
+                  iconSize: AppIconSize.rowLeading,
+                  foreground: AppColors.primary,
+                  onTap: onShowLines!,
+                ),
             ],
           ),
           // Clear all sits on its own line under the title. In the title row

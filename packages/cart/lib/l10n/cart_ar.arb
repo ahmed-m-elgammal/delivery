@@ -1,6 +1,22 @@
 {
   "@@locale": "ar",
   "checkoutTitle": "إتمام الطلب",
+  "stepCart": "السلة",
+  "@stepCart": {
+    "description": "Checkout step strip: what the customer is buying"
+  },
+  "stepAddress": "العنوان",
+  "@stepAddress": {
+    "description": "Checkout step strip: where the order goes and when"
+  },
+  "stepPayment": "الدفع",
+  "@stepPayment": {
+    "description": "Checkout step strip: what the customer pays, and the confirm"
+  },
+  "stepContinue": "كمّل",
+  "@stepContinue": {
+    "description": "Checkout bottom bar: forward to the next step"
+  },
   "deliverTo": "التوصيل إلى",
   "changeAddress": "تغيير",
   "addMoreItems": "أضف منتجات تانية",

@@ -13,6 +13,18 @@ class CartLocalizationsEn extends CartLocalizations {
   String get checkoutTitle => 'Checkout';
 
   @override
+  String get stepCart => 'Cart';
+
+  @override
+  String get stepAddress => 'Address';
+
+  @override
+  String get stepPayment => 'Payment';
+
+  @override
+  String get stepContinue => 'Continue';
+
+  @override
   String get deliverTo => 'Deliver to';
 
   @override

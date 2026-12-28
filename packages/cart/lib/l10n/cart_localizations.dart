@@ -101,6 +101,30 @@ abstract class CartLocalizations {
   /// **'Checkout'**
   String get checkoutTitle;
 
+  /// Checkout step strip: what the customer is buying
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get stepCart;
+
+  /// Checkout step strip: where the order goes and when
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get stepAddress;
+
+  /// Checkout step strip: what the customer pays, and the confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get stepPayment;
+
+  /// Checkout bottom bar: forward to the next step
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get stepContinue;
+
   /// Label above the delivery address card (wireframe 3-checkout).
   ///
   /// In en, this message translates to:
