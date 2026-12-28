@@ -1,0 +1,44 @@
+name: menu photos probe
+
+# Read-only: the item pictures the two named shops hold on the TEST project, so
+# a poster can use a real dish instead of stock. Selects only. Not for merge.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/menu-photos-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+      MENU_PHOTOS_URL: ${{ vars.MENU_PHOTOS_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: item pictures (read only)
+        run: |
+          set -o pipefail
+          out=/tmp/photos.txt
+          : > "$out"
+          echo "menu_photos_url=${MENU_PHOTOS_URL:-unset}" >> "$out"
+          CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect" >> "$out"; exit 1; }
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          q() { psql "$CONN" -X -At -v ON_ERROR_STOP=0 -c "$1" >> "$out" 2>&1; }
+          q "select 'vendor', v.id::text, v.name from public.vendors v where v.name ilike '%rokna%' or v.name ilike '%pizza%' order by v.name"
+          q "select 'item', v.name, i.name, i.image_key from public.items i join public.vendors v on v.id = i.vendor_id where i.image_key is not null and i.image_key <> '' and (v.name ilike '%rokna%' or v.name ilike '%pizza%') order by v.name, i.sort_order limit 60"
+          q "select 'items_with_photo', count(*)::text from public.items where image_key is not null and image_key <> ''"
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: menu-photos
+          path: /tmp/photos.txt
