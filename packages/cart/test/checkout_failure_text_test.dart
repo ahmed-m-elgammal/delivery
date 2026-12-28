@@ -1,10 +1,20 @@
 import 'package:cart/cart.dart';
+import 'package:orders/orders.dart';
 import 'package:cart/src/presentation/checkout_failure_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:test_harness/test_harness.dart';
 
 import 'cart_test_pump.dart';
+
+/// One saved address, so the checkout's address step can be left: the refusal
+/// line is drawn above the confirm, on the last step.
+class _Book implements AddressBook {
+  @override
+  Future<List<CustomerAddress>> addresses() async => const [
+    CustomerAddress(id: 'a1', line: '12 Nile St, Giza', phone: '01000000001'),
+  ];
+}
 
 /// The checkout refusal map: the backend's own code, said in the customer's
 /// language. vendor_busy is the first code beyond the two special cases, so it
@@ -274,8 +284,10 @@ void main() {
       empty: false,
       size: const Size(1170, 4200),
       place: true,
+      addressBook: _Book(),
       failureCode: 'place_order:promo_already_applied',
     );
+    await walkToPayment(tester, const Locale('en'));
     expect(find.text(en.promoErrorAlreadyApplied), findsOneWidget);
     expect(find.text(en.promoErrorInvalid), findsNothing);
     expect(find.text(en.orderPlaceFailed), findsNothing);
@@ -291,8 +303,10 @@ void main() {
       empty: false,
       size: const Size(1170, 4200),
       place: true,
+      addressBook: _Book(),
       failureCode: 'place_order:vendor_busy',
     );
+    await walkToPayment(tester, const Locale('en'));
     expect(find.text(en.orderErrorVendorBusy), findsOneWidget);
     expect(find.text(en.orderPlaceFailed), findsNothing);
   });
@@ -307,8 +321,10 @@ void main() {
       empty: false,
       size: const Size(1170, 4200),
       place: true,
+      addressBook: _Book(),
       failureCode: 'place_order:item_unavailable',
     );
+    await walkToPayment(tester, const Locale('en'));
     expect(find.text(en.orderErrorItemUnavailable), findsOneWidget);
     expect(find.text(en.orderPlaceFailed), findsNothing);
   });
@@ -323,8 +339,10 @@ void main() {
       empty: false,
       size: const Size(1170, 4200),
       place: true,
+      addressBook: _Book(),
       failureCode: 'place_order:vendor_busy',
     );
+    await walkToPayment(tester, const Locale('ar'));
     expect(find.text(ar.orderErrorVendorBusy), findsOneWidget);
   });
 }

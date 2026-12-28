@@ -157,11 +157,9 @@ void main() {
     vm.dispose();
   });
 
-  testWidgets('Clear all is offered in the list and in the summary', (
-    tester,
-  ) async {
+  testWidgets('Clear all is offered once, inside the summary', (tester) async {
     await pumpCart(tester, const Locale('en'), empty: false, size: _phone);
-    expect(find.byType(ClearCartButton), findsNWidgets(2));
+    expect(find.byType(ClearCartButton), findsOneWidget);
   });
 
   testWidgets('Empty takes every line', (tester) async {
@@ -184,7 +182,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Empty the cart?'), findsNothing);
     expect(find.text('Your cart is empty'), findsNothing);
-    expect(find.byType(ClearCartButton), findsNWidgets(2));
+    expect(find.byType(ClearCartButton), findsOneWidget);
   });
 
   testWidgets('a tap on the barrier leaves the cart exactly as it was', (
@@ -196,7 +194,7 @@ void main() {
     await tester.tapAt(const Offset(8, 8));
     await tester.pumpAndSettle();
     expect(find.text('Empty the cart?'), findsNothing);
-    expect(find.byType(ClearCartButton), findsNWidgets(2));
+    expect(find.byType(ClearCartButton), findsOneWidget);
   });
 
   testWidgets('a back press leaves the cart exactly as it was', (tester) async {
@@ -206,7 +204,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Empty the cart?'), findsNothing);
-    expect(find.byType(ClearCartButton), findsNWidgets(2));
+    expect(find.byType(ClearCartButton), findsOneWidget);
   });
 
   testWidgets('the question reads in Arabic', (tester) async {
@@ -275,6 +273,6 @@ void main() {
       find.descendant(of: titleRow, matching: find.byType(ClearCartButton)),
       findsNothing,
     );
-    expect(find.byType(ClearCartButton), findsNWidgets(2));
+    expect(find.byType(ClearCartButton), findsOneWidget);
   });
 }

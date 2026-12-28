@@ -146,3 +146,17 @@ class _CodedFailingOrdersRepository extends InMemoryOrdersRepository {
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
       throw OrderFailure(code);
 }
+
+/// Walks the checkout to the payment step, where the place-order button and
+/// the refusal line above it live.
+///
+/// The three steps are one route, so a test that asserts something on step 3
+/// has to get there the way a customer does: two taps on Continue, which only
+/// move when the step in hand is filled in.
+Future<void> walkToPayment(WidgetTester tester, Locale locale) async {
+  final l10n = await CartLocalizations.delegate.load(locale);
+  for (var i = 0; i < 2; i++) {
+    await tester.tap(find.text(l10n.stepContinue).first);
+    await tester.pumpAndSettle();
+  }
+}
