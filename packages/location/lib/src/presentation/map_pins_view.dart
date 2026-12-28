@@ -213,12 +213,19 @@ class MapPinsLayer extends StatelessWidget {
   final Widget Function(MapPin pin, bool labelled)? builder;
   final Set<String> Function(MapCamera camera)? labelled;
 
+  /// How far outside the viewport a pin still draws, in logical pixels: a
+  /// marker and the name under it straddle the pin's point, so a pin whose
+  /// point is just off screen still has pixels on it.
+  static const cullMargin = 96.0;
+
   @override
   Widget build(BuildContext context) {
-    final shown = labelled?.call(MapCamera.of(context));
+    final camera = MapCamera.of(context);
+    final shown = labelled?.call(camera);
     return MarkerLayer(
       markers: [
         for (final pin in pins)
+          if (_canPaint(camera, pin))
           Marker(
             key: ValueKey<String>(pin.id),
             point: pin.point,
@@ -235,6 +242,28 @@ class MapPinsLayer extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+extension on MapPinsLayer {
+  /// Whether the pin can paint anything inside the viewport.
+  ///
+  /// Every marker used to be built and positioned on every camera frame, so
+  /// the cost followed how many shops the map had rather than how many were
+  /// on screen: 16 pins were fine, 300-500 dropped it to 20-30 fps. The
+  /// bounds are grown by [MapPinsLayer.cullMargin] so a pin arriving at an
+  /// edge is drawn before its first pixel would show, rather than popping in
+  /// and out as the map moves.
+  bool _canPaint(MapCamera camera, MapPin pin) {
+    final visible = camera.visibleBounds;
+    final size = camera.size;
+    if (size.width <= 0 || size.height <= 0) return true;
+    final latPad = (visible.north - visible.south) * (MapPinsLayer.cullMargin / size.height);
+    final lonPad = (visible.east - visible.west) * (MapPinsLayer.cullMargin / size.width);
+    return pin.latitude >= visible.south - latPad &&
+        pin.latitude <= visible.north + latPad &&
+        pin.longitude >= visible.west - lonPad &&
+        pin.longitude <= visible.east + lonPad;
   }
 }
 
