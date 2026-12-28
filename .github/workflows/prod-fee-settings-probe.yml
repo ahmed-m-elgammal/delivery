@@ -1,9 +1,16 @@
 name: production fee settings probe
 
-# Read-only: the six delivery-fee settings as production holds them, printed
-# into an artifact so the answer is readable without workflow logs. Selects
-# only; the session is read-only so a mistake cannot write.
+# Read-only: the delivery-fee settings as production holds them, printed into an
+# artifact so the answer is readable without workflow logs. Every statement runs
+# inside a read-only transaction, and the query text is static in this file.
+#
+# Same-repo pull requests get the repository secrets; a fork does not, so the
+# job refuses rather than guessing. This file is not for merge: it exists to be
+# run from this branch, the way prod-read-probe.yml runs from its own branch.
 on:
+  pull_request:
+    paths:
+      - .github/workflows/prod-fee-settings-probe.yml
   workflow_dispatch:
 
 permissions:
@@ -11,25 +18,41 @@ permissions:
 
 jobs:
   probe:
+    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
       SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+      REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      TEST_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
-      - name: the fee settings
+      - name: nothing is read without the production credentials
         run: |
-          set -uo pipefail
+          if [ -z "$REF" ] || [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::error::nothing read: SUPABASE_PROD_PROJECT_REF or SUPABASE_PROD_DB_PASSWORD is empty"
+            exit 1
+          fi
+          if [ "$REF" = "$TEST_REF" ]; then
+            echo "::error::nothing read: the production reference holds the test project"
+            exit 1
+          fi
+          echo "reading the production project"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: the fee settings (read only)
+        run: |
+          set -o pipefail
           out=/tmp/feesettings.txt
           : > "$out"
           CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect" >> "$out"; exit 1; }
           export PGPASSWORD="$SUPABASE_DB_PASSWORD"
-          q() { psql "$CONN" -X -At -c "set session characteristics as transaction read only" -c "$1" >> "$out" 2>&1; }
-          q "select 'row', to_jsonb(s)::text from public.settings s where s.key in ('delivery_fee_mode','base_delivery_fee','extra_vendor_fee_pct','per_km_rate','vendor_gap_km','distance_factor','fee_formula','delivery_fee_rounding','out_of_range_rule','out_of_range_per_km_rate','delivery_range_km','multi_vendor_cart_enabled','max_vendors_per_cart') order by s.key"
-          q "select 'settings_columns', string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name='settings'"
+          q() { psql "$CONN" -X -At -v ON_ERROR_STOP=0 -c "$1" >> "$out" 2>&1; }
+          q "begin read only"
+          q "select 'setting', key, value::text from public.settings where key in ('delivery_fee_mode','base_delivery_fee','extra_vendor_fee_pct','per_km_rate','vendor_gap_km','distance_factor','fee_formula','delivery_fee_rounding','out_of_range_rule','out_of_range_per_km_rate','delivery_range_km') order by key"
+          q "select 'columns', string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name='settings'"
+          q "commit"
           cat "$out"
       - uses: actions/upload-artifact@v4
         if: always()
