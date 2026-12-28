@@ -674,7 +674,7 @@
   "@freeCancelUntilAccepted": {
     "description": "The free-cancel promise on the cart (0363): an order is cancellable until a shop accepts it, so the promise is a moment rather than a window in minutes."
   },
-  "placeOrderPlain": "Place order",
+  "placeOrderPlain": "Confirm order",
   "@placeOrderPlain": {
     "description": "Place order button while there is no price to show."
   },

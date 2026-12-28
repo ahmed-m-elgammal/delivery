@@ -60,8 +60,11 @@ class _NoFix implements LocationService {
 void main() {
   const phone = Size(1170, 2532);
 
-  CartViewModel modelOf(WidgetTester tester) =>
-      tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
+  // skipOffstage: false - a route pushed over the checkout leaves the screen in
+  // the tree but off stage, and its state is still the one to ask
+  CartViewModel modelOf(WidgetTester tester) => tester
+      .widget<CartScreen>(find.byType(CartScreen, skipOffstage: false))
+      .viewModel!;
 
   testWidgets('back from the payment step returns to the address step', (
     tester,
@@ -83,6 +86,26 @@ void main() {
     await tester.pumpAndSettle();
 
     // step 2, not out of the checkout
+    expect(find.text(en.addressPickerTitle), findsOneWidget);
+    expect(find.byType(CartScreen), findsOneWidget);
+  });
+
+  testWidgets('the system back gesture goes back a step, not out', (
+    tester,
+  ) async {
+    final en = await CartLocalizations.delegate.load(const Locale('en'));
+    await pumpCart(
+      tester,
+      const Locale('en'),
+      empty: false,
+      size: phone,
+      addressBook: _Book(),
+    );
+    await walkToPayment(tester, const Locale('en'));
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
     expect(find.text(en.addressPickerTitle), findsOneWidget);
     expect(find.byType(CartScreen), findsOneWidget);
   });
@@ -129,6 +152,11 @@ void main() {
 
     // the button the customer reaches for when they have no address yet
     expect(find.text(en.addNewAddress), findsOneWidget);
+    await tester.tap(find.text(en.addNewAddress));
+    await tester.pumpAndSettle();
+
+    // the address form, not a placed order: saving an address on step 2 must
+    // never send the order, which is step 3's button alone
     expect(modelOf(tester).placedOrder, isNull);
   });
 }
