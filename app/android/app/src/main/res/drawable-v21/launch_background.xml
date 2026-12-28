@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The window the OS paints before the Flutter engine draws its first frame:
-     the splash art on the cream ground, bottom-anchored, the same picture in
-     the same place the Flutter splash draws it, so a cold start does not flash
-     and the rider does not jump when the first frame lands. The art is
-     drawable-*dpi/launch_art.webp, one bitmap per density at the width that
-     density's screen actually has (360dp x the bucket scale, 2.167:1 tall);
-     the cream colour fills whatever the bitmap does not cover on a taller
-     screen, and a shorter screen clips the empty top. -->
+     the cream ground the splash art sits on, and nothing else.
+     It used to draw launch_art.webp here too, bottom-anchored at its intrinsic
+     360dp width, so that the rider was on screen before the engine started. It
+     cannot be made to agree with the Flutter splash: a bitmap drawable has no
+     aspect-preserving scale, so the OS either drew the art narrower than the
+     screen (26dp of ground down each side of a 412dp phone) or stretched it
+     (fill_horizontal, the rider 14% wider), while the Flutter splash draws it
+     at the screen width with BoxFit.cover. Either way the rider grew when the
+     first frame landed.
+     Re-cutting the art wider is not possible either: the source is 1080x2340
+     and the subject reaches its own edges at the bottom, so any extension is
+     invented pixels, and both a mirrored and a blurred band showed a seam.
+     So the OS paints the ground alone and Flutter draws the art - same colour,
+     so it reads as the art arriving rather than as a jump. docs/design/splash.md
+     says which surface draws what. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/launch_background" />
-    <item>
-        <bitmap
-            android:gravity="bottom|center_horizontal"
-            android:src="@drawable/launch_art" />
-    </item>
 </layer-list>

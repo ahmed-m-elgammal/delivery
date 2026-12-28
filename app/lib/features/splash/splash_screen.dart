@@ -68,7 +68,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   /// The rider, bottom-anchored so the cap sits where the native launch
   /// screens drew it.
-  Widget _artWidget({required bool wide}) {
+  Widget _artWidget({required bool wide, required double artWidth}) {
     final art = Image.asset(
       _art,
       fit: wide ? BoxFit.contain : BoxFit.cover,
@@ -80,21 +80,33 @@ class _SplashScreenState extends State<SplashScreen> {
     // within a few points, but the art carries a warm glow that reaches its
     // own edges. On a tablet the art stops short of the screen edges, so the
     // outer strip fades into the page instead of ending on a visible seam.
-    return ShaderMask(
-      blendMode: BlendMode.dstIn,
-      // mask stops, not brand colours: the gradient says how much of the art
-      // survives at each edge, so white is "all of it" and transparent is
-      // "none of it" whatever the theme is
-      shaderCallback: (bounds) => const LinearGradient(
-        colors: [
-          Colors.transparent,
-          Colors.white,
-          Colors.white,
-          Colors.transparent,
-        ],
-        stops: [0, 0.03, 0.97, 1],
-      ).createShader(bounds),
-      child: art,
+    //
+    // The mask is given the art's own width, not the screen's: a ShaderMask
+    // takes its bounds from the child it wraps, and in a Stack that fills the
+    // screen the child was the whole screen, so the 3% fade landed on
+    // background 25px in from the edge and the art's edge was never faded at
+    // all. The tablet golden encoded that fault; it is regenerated with this.
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: SizedBox(
+        width: artWidth,
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          // mask stops, not brand colours: the gradient says how much of the
+          // art survives at each edge, so white is "all of it" and transparent
+          // is "none of it" whatever the theme is
+          shaderCallback: (bounds) => const LinearGradient(
+            colors: [
+              Colors.transparent,
+              Colors.white,
+              Colors.white,
+              Colors.transparent,
+            ],
+            stops: [0, 0.03, 0.97, 1],
+          ).createShader(bounds),
+          child: art,
+        ),
+      ),
     );
   }
 
@@ -123,7 +135,7 @@ class _SplashScreenState extends State<SplashScreen> {
           return Stack(
             fit: StackFit.expand,
             children: [
-              _artWidget(wide: wide),
+              _artWidget(wide: wide, artWidth: artWidth),
               Align(
                 alignment: Alignment.topCenter,
                 child: SizedBox(

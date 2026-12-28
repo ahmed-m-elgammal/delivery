@@ -38,9 +38,18 @@ art leaves above the cap, set in Cairo Bold (the wordmark face) at the theme's
 
 Three surfaces, one picture, so the hand-off never jumps:
 
-1. **Android** `drawable-*dpi/launch_background.xml` + `launch_art.webp` per
-   density (360dp wide at each bucket scale), bottom-anchored on the cream
-   `@color/launch_background`. No text: the OS window cannot lay out type.
+1. **Android** `drawable/launch_background.xml` paints the cream
+   `@color/launch_background` and nothing else. It used to draw
+   `launch_art.webp` per density (360dp wide at each bucket scale) so the rider
+   was on screen before the engine started, but a bitmap drawable has no
+   aspect-preserving scale: the OS drew the art narrower than a 393-412dp phone
+   (ground showing down each side) or, with `fill_horizontal`, 14% wider, while
+   the Flutter splash draws the same picture at the screen width with
+   `BoxFit.cover`. The rider grew when the first frame landed. Re-cutting the
+   art wider is not possible from a 1080x2340 source whose subject reaches its
+   own edges at the bottom. So the OS paints the ground and Flutter draws the
+   art; same colour, so it reads as the art arriving. No text: the OS window
+   cannot lay out type.
 2. **iOS** `LaunchImage` at 1x/2x/3x, pinned to the bottom and full width in
    `LaunchScreen.storyboard`, cream background. No text, same reason.
 3. **Flutter** `SplashScreen`: the art full-bleed (cover, bottom-anchored) with
