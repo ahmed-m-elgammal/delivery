@@ -143,9 +143,15 @@ python3 "$HERE/walk_session.py" \
   --key "$KEY" \
   --session "$SECRETS/session.json"
 adb push "$SECRETS/prefs-after.xml" /data/local/tmp/prefs.xml > /dev/null
-UID_LINE="$(adb shell dumpsys package "$PKG" | grep -m1 -oE 'userId=[0-9]+' || true)"
-APP_UID="${UID_LINE#userId=}"
-[ -n "$APP_UID" ] || fail "could not read the app's uid from dumpsys package"
+# The owner of the app's own data directory is the app's uid, and that is one
+# read that works the same on every image. dumpsys package is the fallback
+# because its output shape moves between Android releases.
+APP_UID="$(adb shell stat -c '%u' "/data/data/$PKG" 2>/dev/null | tr -d '\r' || true)"
+if [ -z "$APP_UID" ]; then
+  APP_UID="$(adb shell dumpsys package "$PKG" | grep -m1 -oE 'userId=[0-9]+' | sed 's/userId=//' | tr -d '\r' || true)"
+fi
+[ -n "$APP_UID" ] || fail "could not work out the app's uid, so the session file would be unreadable to it"
+echo "app uid: $APP_UID"
 adb shell "mkdir -p /data/data/$PKG/shared_prefs \
   && cp /data/local/tmp/prefs.xml $PREFS \
   && chown $APP_UID:$APP_UID $PREFS \
