@@ -95,7 +95,9 @@ class ActiveOrderSummary {
     this.bagsArriving = 0,
   });
 
-  /// Human-facing order number, no hash (the widget adds it).
+  /// The order's own code, the server's number printed as `order_code()`
+  /// prints it (0134, Ali 71719460), e.g. "MK-000123" - the same string the
+  /// shop's card and the admin list carry. No hash; the widget adds it.
   final String displayId;
 
   /// The step code the backend set (`orders.derived_status`, a

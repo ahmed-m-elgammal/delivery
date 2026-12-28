@@ -16,7 +16,7 @@ export interface VendorNotification {
   id: string;
   /** The part this is about; null only if the row outlives its part. */
   partId: string | null;
-  /** The code the shop reads out to support, e.g. "MK-1A2B3C". */
+  /** The code the shop reads out to support, e.g. "MK-000123" (0134). */
   orderCode: string;
   itemCount: number;
   createdAt: string;

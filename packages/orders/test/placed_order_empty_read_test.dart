@@ -25,7 +25,11 @@ void main() {
       ),
     );
     expect(summary.totalPiasters, isNull);
-    expect(summary.displayId, isNotEmpty);
+    // the number lives on the row that could not be read, so this is the
+    // pre-0134 code of the id the placement returned - still a code the admin
+    // search matches (0134) - and never a slice of the uuid that matched
+    // nothing
+    expect(summary.displayId, 'MK-F80000');
     expect(summary.itemCount, 2);
     expect(summary.vendorCount, 1);
     expect(summary.payment, PaymentMethod.cashOnDelivery);

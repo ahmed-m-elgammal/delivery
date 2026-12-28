@@ -62,6 +62,29 @@ abstract final class AppNumberFormat {
   static String metres(double meters, String locale) =>
       digitsOf(meters.round().toString(), locale);
 
+  /// The order's own code, the one string every side prints: "MK-" and the
+  /// server's stored order number (`orders.order_no`) padded to six digits, and
+  /// to its own length once it is longer (0134, Ali 71719460).
+  ///
+  /// The number is the server's; this only prints it. `order_code()` in the
+  /// database is the same rule, which is why the customer, the shop, the rider
+  /// and support all read one code instead of three.
+  static String orderCode(int orderNo) =>
+      'MK-${orderNo.toString().padLeft(6, '0')}';
+
+  /// The code an order had before 0134: "MK-" and the first six hex characters
+  /// of its id, which is `order_code_legacy()`'s body.
+  ///
+  /// Only for a row the server sent no order number for - a backend older than
+  /// 0134, or a fixture. It is this shape and not the uuid's own first block
+  /// because the admin code search still matches it (0134); a uuid prefix
+  /// matched nothing, so a customer reading it out could not be found.
+  static String legacyOrderCode(String orderId) {
+    final hex = orderId.replaceAll('-', '');
+    final head = hex.length > 6 ? hex.substring(0, 6) : hex;
+    return 'MK-${head.toUpperCase()}';
+  }
+
   static String _digits(String text, String locale) => digitsOf(text, locale);
 }
 

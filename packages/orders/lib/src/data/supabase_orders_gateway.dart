@@ -179,8 +179,14 @@ class SupabaseOrdersGateway implements OrdersGateway {
 
   /// One order with its parts, item lines, vendor names and, for a single
   /// order read, its status events.
+  ///
+  /// `order_no` is the order's own number (0134). It is selected here because
+  /// it is the number every other side prints, through `order_code()`; a read
+  /// without it left the app printing a slice of the id that no search matches.
+  /// `order_code` itself is a function, not a column, so the code is printed
+  /// from the number (AppNumberFormat.orderCode).
   static const _orderColumns =
-      'id, derived_status, parts_delivered, placed_at, items_total, '
+      'id, order_no, derived_status, parts_delivered, placed_at, items_total, '
       'delivery_fee_total, discount_total, '
       // the customer's own note for the order (0232): read here so the
       // tracking screen can say back what the kitchen and the rider were told

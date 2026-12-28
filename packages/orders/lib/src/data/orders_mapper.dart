@@ -283,13 +283,28 @@ abstract final class OrdersMapper {
     );
   }
 
-  /// A short order number for the UI. The schema has no human-facing order
-  /// number (flagged for Ali), so this is the first block of the uuid: stable,
-  /// short enough for a card, and never a guess about a numbering scheme.
+  /// The order's own code, the one the shop, the admin console, the rider and
+  /// support all print. It is the server's stored number (`orders.order_no`,
+  /// 0134) printed the way `order_code()` prints it, never a slice of the id:
+  /// the uuid's first block, which this returned until now, is a string no
+  /// search matches, so a customer reading it out could not be found - not by
+  /// the shop, not by support.
+  ///
+  /// A row that came back without a number - a backend older than 0134, or a
+  /// test fixture - prints the pre-0134 code shape instead, which the admin
+  /// code search still matches through `order_code_legacy()` (0134). Empty is
+  /// the answer only when the row carries neither.
   static String displayId(Map<String, dynamic> order) {
-    final id = (order['id'] as String?) ?? '';
-    final dash = id.indexOf('-');
-    return dash > 0 ? id.substring(0, dash) : id;
+    final number = order['order_no'];
+    if (number is num) return AppNumberFormat.orderCode(number.toInt());
+    if (number is String) {
+      final parsed = int.tryParse(number);
+      if (parsed != null) return AppNumberFormat.orderCode(parsed);
+    }
+    final id = order['id'];
+    return id is String && id.isNotEmpty
+        ? AppNumberFormat.legacyOrderCode(id)
+        : '';
   }
 
   static List<Map<String, dynamic>> _parts(Map<String, dynamic> order) {
