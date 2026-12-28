@@ -252,7 +252,9 @@ sleep 3
 dump "04b-home-again"
 frame "04b-home-again"
 SECOND=""
-for candidate in "Pizza Corner" "Dash Kitchen" "Pizza Corner (cycle test)" "Dash (cycle test)"; do
+# nearest first: the point is a second shop in the SAME city, because the
+# inter-vendor gap is charged per km and a cross-city pair prices as a trip.
+for candidate in "Rokna Cafe" "Tayba Market" "Al Nour Pharmacy" "Pizza Corner"; do
   if find_scrolling "$candidate" 8; then SECOND="$candidate"; break; fi
 done
 if [ -z "$SECOND" ]; then
