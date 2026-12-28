@@ -129,6 +129,11 @@ class CartLocalizationsEn extends CartLocalizations {
       'Your cart has more vendors than one order can take. Order from one vendor at a time.';
 
   @override
+  String orderErrorTotalMoved(String total) {
+    return 'The total is now $total, so nothing was ordered. Check it and tap again.';
+  }
+
+  @override
   String get orderErrorSlotFull => 'That time is taken. Choose another one.';
 
   @override

@@ -69,6 +69,9 @@ class CheckoutBottomBar extends StatelessWidget {
         return CheckoutBar(
           child: CheckoutActions(
             totalPiasters: viewModel.summary.totalPiasters,
+            // the server's own number when a refusal carried one (0366), so the
+            // refusal line names what the server said, not the cart's guess
+            serverTotalPiasters: viewModel.serverTotalPiasters,
             placing: viewModel.placing,
             refreshing: viewModel.refreshing || viewModel.quoteReading,
             linesChanged: viewModel.linesChanged,

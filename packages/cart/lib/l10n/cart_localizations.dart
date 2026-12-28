@@ -299,6 +299,12 @@ abstract class CartLocalizations {
   /// **'Your cart has more vendors than one order can take. Order from one vendor at a time.'**
   String get orderErrorTooManyVendors;
 
+  /// Checkout refusal place_order:total_moved (0366): the order was priced differently from the total the customer saw, so nothing was placed. Carries the server's own total.
+  ///
+  /// In en, this message translates to:
+  /// **'The total is now {total}, so nothing was ordered. Check it and tap again.'**
+  String orderErrorTotalMoved(String total);
+
   /// The vendor's capacity for that slot is full (0346).
   ///
   /// In en, this message translates to:

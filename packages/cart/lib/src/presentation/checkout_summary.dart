@@ -18,6 +18,18 @@ class CheckoutSummary {
     required this.discountPiasters,
   });
 
+  /// The summary for a cart as it stands: the server's quote, the customer's
+  /// parts, and the discount the backend gave the applied code.
+  factory CheckoutSummary.of({
+    required List<CartVendorPart> parts,
+    required CartQuote? quote,
+    required int discount,
+  }) => CheckoutSummary(
+    parts: parts,
+    quote: quote,
+    discountPiasters: discount,
+  );
+
   /// The cart's live parts, for the lines and their quantities.
   final List<CartVendorPart> parts;
 

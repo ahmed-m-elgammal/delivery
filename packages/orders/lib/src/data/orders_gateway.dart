@@ -54,6 +54,7 @@ abstract interface class OrdersGateway {
     String? idempotencyKey,
     String? note,
     DateTime? scheduledFor,
+    int? expectedTotalPiasters,
   });
 
   /// `cancel_order` (0036): the server re-checks the window and acceptance.

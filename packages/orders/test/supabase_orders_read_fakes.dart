@@ -185,6 +185,7 @@ class _Gateway implements OrdersGateway {
     String? idempotencyKey,
     String? note,
     DateTime? scheduledFor,
+    int? expectedTotalPiasters,
   }) async {
     sentLines.add(lines);
     return 'f8000000-0000-4000-8000-000000000001';

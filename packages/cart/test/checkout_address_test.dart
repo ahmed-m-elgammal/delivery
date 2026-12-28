@@ -164,7 +164,9 @@ void main() {
     await vm.placeOrder();
 
     expect(orders.placed.single.addressId, isNull);
-    expect(quote.addressIds, [null]);
+    // the tap prices the cart again before it sends (0366), so the quote is
+    // asked twice and neither call may name an address
+    expect(quote.addressIds, [null, null]);
     vm.dispose();
   });
 

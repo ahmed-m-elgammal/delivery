@@ -128,6 +128,11 @@ class CartLocalizationsAr extends CartLocalizations {
       'السلة فيها محلات أكتر من اللي الطلب الواحد بياخدهم. اطلب من محل واحد في المرة.';
 
   @override
+  String orderErrorTotalMoved(String total) {
+    return 'الإجمالي بقى $total، فمفيش طلب اتسجل. شوفه واقبل تاني.';
+  }
+
+  @override
   String get orderErrorSlotFull => 'الوقت ده اتاخد. اختار وقت تاني.';
 
   @override

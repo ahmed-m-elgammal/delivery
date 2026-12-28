@@ -9,9 +9,10 @@ import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 
-/// The cart re-reads the live menu when it opens, so the prices and the
-/// delivery fee the customer accepts are the ones the server will charge, and
-/// Place order waits for that read. A refusal that means the menu moved
+/// The cart re-reads the live menu when it opens, so its line prices and its
+/// availability are the live menu's, and Place order waits for that read. The
+/// number the customer is charged is the quote's (0079, 0167), re-priced at the
+/// tap and held by place_order (0366). A refusal that means the menu moved
 /// (item_unavailable) reads it again and drops the line.
 const _vendor = Vendor(
   id: 'v1',

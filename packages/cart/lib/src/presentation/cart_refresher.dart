@@ -4,11 +4,15 @@ import 'package:flutter/foundation.dart';
 /// The cart's read of the live menu, kept out of the view model so the view
 /// model stays about the order.
 ///
-/// It runs once when the cart opens, so the prices and the delivery fee the
-/// customer accepts are the ones the server will charge, and again after a
-/// refusal that means the menu moved under the cart. A read that fails leaves
-/// the cart as it is: the server still prices the order, and an offline
-/// customer is not left with an empty cart.
+/// It runs once when the cart opens, so the cart's line prices and its
+/// availability are the live menu's, and again after a refusal that means the
+/// menu moved under the cart. What the customer is charged is the quote's
+/// number (0079, 0167), not this read's: this one keeps the cart honest about
+/// what is still on sale and what it costs now, and the quote is what prices
+/// the order. Neither of them promises the number at the tap, which is why the
+/// tap prices the cart again and place_order holds the total it showed (0366).
+/// A read that fails leaves the cart as it is: the server still prices the
+/// order, and an offline customer is not left with an empty cart.
 class CartRefresher {
   CartRefresher({
     required this.cart,

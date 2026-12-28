@@ -62,6 +62,7 @@ class _Gateway implements OrdersGateway {
     String? idempotencyKey,
     String? note,
     DateTime? scheduledFor,
+    int? expectedTotalPiasters,
   }) async {
     placeCalls++;
     if (placeFailure != null) throw placeFailure!;

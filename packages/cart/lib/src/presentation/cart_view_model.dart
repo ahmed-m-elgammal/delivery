@@ -4,16 +4,13 @@ import 'package:catalog/catalog.dart';
 import 'package:orders/orders.dart';
 import 'package:promo/promo.dart';
 
-import 'checkout_note.dart';
+import 'checkout_choices.dart';
 import 'checkout_schedule.dart';
-import 'checkout_scheduling.dart';
 import 'checkout_summary.dart';
 import '../domain/pickup_rules.dart';
 import 'cart_clear.dart';
 import 'cart_placer.dart';
-import 'cart_promo.dart';
-import 'cart_promo_flow.dart';
-import 'cart_quote_reader.dart';
+import 'cart_pricing.dart';
 import 'cart_refresher.dart';
 import 'checkout_address_view_model.dart';
 import 'checkout_failure_text.dart';
@@ -32,18 +29,14 @@ class CartViewModel extends ChangeNotifier {
     ScheduleSlotSource? scheduleSource,
     DateTime Function()? clock,
   }) {
-    _promo = CartPromo(repository: _promoRepository, onChanged: _emit);
-    _promoFlow = CartPromoFlow(
-      promo: _promo,
+    _choices = CheckoutChoices(
+      promoRepository: _promoRepository,
+      cart: _cartRepository,
+      scheduleSource: scheduleSource,
+      clock: clock ?? DateTime.now,
       parts: () => parts,
       deliveryFee: () => quote?.deliveryFeePiasters,
-    );
-    _scheduling = CheckoutScheduling(
-      source: scheduleSource,
       onChanged: _emit,
-      clock: clock ?? DateTime.now,
-      // the chosen time is kept with the cart, so a restart cannot lose it
-      cart: _cartRepository,
     );
     _cartRepository.parts.addListener(_onCartChanged);
     _cartRepository.storeFailure.addListener(_emit);
@@ -61,29 +54,29 @@ class CartViewModel extends ChangeNotifier {
     );
     _clear = CartClear(
       cart: _cartRepository,
-      promo: _promo,
-      note: _note,
-      scheduling: _scheduling,
+      promo: _choices.promo,
+      note: _choices.note,
+      scheduling: _choices.scheduling,
       refresher: _refresher,
       placement: _placement,
     );
     _address = CheckoutAddressViewModel(book: addressBook);
     _address.addListener(_onAddressChanged);
-    _note.addListener(_emit);
-    _quoteReader = CartQuoteReader(
+    _choices.note.addListener(_emit);
+    _pricing = CartPricing(
       source: quoteSource,
-      onChanged: _emit,
       cart: _cartRepository,
+      parts: () => parts,
+      fulfilment: () => _fulfilment,
+      addressId: () => _address.selected?.id,
+      onChanged: _emit,
       onPricesMoved: (_) => _refresher.noteLinesMoved(),
       // a fee the quote moved re-prices an applied code, which is priced
       // against the fee: the cart must show what place_order will charge
       onFeeMoved: _repricePromo,
+      discount: () => _choices.discount,
     );
-    _quoteReader.read(
-      _cartRepository.parts.value,
-      _fulfilment,
-      addressId: _address.selected?.id,
-    );
+    _pricing.read();
     _address.load();
   }
 
@@ -93,25 +86,18 @@ class CartViewModel extends ChangeNotifier {
 
   late final CartRefresher _refresher;
 
-  /// The fee the server will charge (0079).
-  late final CartQuoteReader _quoteReader;
+  /// The fee the server will charge (0079), and when it is taken again.
+  late final CartPricing _pricing;
 
-  /// The code applied to the cart, priced by the backend.
-  late final CartPromo _promo;
+  /// The code, the words and the time: what travels with the order.
+  late final CheckoutChoices _choices;
 
   /// Emptying the cart, and whether the device took the empty one.
   late final CartClear _clear;
 
-  /// The code side: pricing, and the code that waits for a quote.
-  late final CartPromoFlow _promoFlow;
-
-  /// The times this bag can be ordered for (0354), the one chosen (0352), and
-  /// the single clock both are judged by.
-  late final CheckoutScheduling _scheduling;
-
   /// Asks the server which times this bag can be ordered for, when the picker
   /// opens, so a list drawn an hour ago is not drawn again.
-  Future<void> loadScheduleSlots() => _scheduling.load(parts);
+  Future<void> loadScheduleSlots() => _choices.loadSlots(parts);
 
   /// Placing the order, and what the server said about it.
   late final CheckoutPlacement _placement;
@@ -121,11 +107,8 @@ class CartViewModel extends ChangeNotifier {
 
   bool _disposed = false;
 
-  /// The special request as the customer types it; the order carries it.
-  final _note = CheckoutNote();
-
-  /// The address the quote in hand was priced for; the address book's loading
-  String? _quotedAddressId;
+  /// True from the tap until the order is placed.
+  bool _tapInFlight = false;
 
   /// One key per checkout attempt (0108); see [CheckoutKey].
   final _checkoutKey = CheckoutKey();
@@ -137,16 +120,16 @@ class CartViewModel extends ChangeNotifier {
     _cartRepository.parts.removeListener(_onCartChanged);
     _cartRepository.storeFailure.removeListener(_emit);
     _address.removeListener(_onAddressChanged);
-    _note.removeListener(_emit);
+    _choices.note.removeListener(_emit);
     _address.dispose();
-    _scheduling.dispose();
+    _choices.dispose();
     super.dispose();
   }
 
   void _emit() {
     // cart mutations can land after the view is gone (back pressed)
     if (_disposed) return;
-    _promoFlow.onQuote();
+    _choices.onQuote();
     notifyListeners();
   }
 
@@ -159,33 +142,24 @@ class CartViewModel extends ChangeNotifier {
     // back to delivery rather than sending an order the backend will refuse
     if (!pickupAvailable) _fulfilment = Fulfilment.delivery;
     _emit();
-    _readQuote();
+    _pricing.read();
     _repricePromo();
   }
 
-  /// Prices the fee for the address this order goes to, never the default one
-  void _readQuote() {
-    _quotedAddressId = _address.selected?.id;
-    _quoteReader.read(parts, _fulfilment, addressId: _quotedAddressId);
-  }
+  void _repricePromo() => _choices.reprice();
 
-  void _repricePromo() => _promoFlow.reprice();
-
-  /// The address moved. Only a pick that actually changed counts: the book also
-  /// emits when it starts and finishes reading, and re-pricing for those threw
-  /// away the quote the customer was looking at.
+  /// Only a pick that changed counts: the book also emits as it reads.
   void _onAddressChanged() {
     _emit();
-    if (_address.selected?.id == _quotedAddressId) return;
-    _readQuote();
+    _pricing.readForAddress();
     _repricePromo();
   }
 
   /// The chosen time, and the times the server offers for this bag (0354).
-  CheckoutSchedule get schedule => _scheduling.schedule;
-  DateTime? get scheduledFor => _scheduling.slot;
+  CheckoutSchedule get schedule => _choices.schedule;
+  DateTime? get scheduledFor => _choices.slot;
 
-  void setScheduledFor(DateTime? slot) => _scheduling.setSlot(slot);
+  void setScheduledFor(DateTime? slot) => _choices.setSlot(slot);
 
   /// Delivered to the address, or collected from the branch (0045).
   Fulfilment get fulfilment => _fulfilment;
@@ -201,44 +175,47 @@ class CartViewModel extends ChangeNotifier {
     if (value == Fulfilment.pickup && !pickupAvailable) return;
     _fulfilment = value;
     _emit();
-    _readQuote();
+    _pricing.read();
     // the fee the backend prices a code against changed with the choice
     _repricePromo();
   }
 
-  /// Live vendor parts (schema-v1: one part per vendor; single-vendor
+  /// Live vendor parts (schema-v1: one part per vendor).
   List<CartVendorPart> get parts => _cartRepository.parts.value;
 
-  /// Nothing in the cart: the view shows the empty state (Ali 52390653).
   bool get isEmpty => parts.isEmpty;
 
-  /// The server's answer for this cart (0167), or null before one lands.
-  CartQuote? get quote => _quoteReader.quote;
+  CartQuote? get quote => _pricing.quote;
 
-  bool get quoteReading => _quoteReader.reading;
+  bool get quoteReading => _pricing.reading;
 
-  bool get quoteFailed => _quoteReader.failed;
+  bool get quoteFailed => _pricing.failed;
 
-  void retryQuote() => _readQuote();
+  bool get totalMoved => _pricing.moved || _placement.totalMoved;
 
-  CheckoutSummary get summary => CheckoutSummary(
-    parts: parts,
-    quote: quote,
-    discountPiasters: _promo.applied?.discountTotalPiasters ?? 0,
-  );
+  void retryQuote() => _pricing.retry();
 
-  PromoPrice? get appliedPromo => _promoFlow.applied;
+  /// Prices the cart again when the screen comes back from the background.
+  void refreshQuote() {
+    if (isEmpty || _placement.placed != null) return;
+    _pricing.refresh();
+  }
 
-  bool get promoApplying => _promoFlow.applying;
+  CheckoutSummary get summary =>
+      CheckoutSummary.of(parts: parts, quote: quote, discount: _choices.discount);
 
-  bool get promoInvalid => _promoFlow.invalid;
+  PromoPrice? get appliedPromo => _choices.promoFlow.applied;
+
+  bool get promoApplying => _choices.promoFlow.applying;
+
+  bool get promoInvalid => _choices.promoFlow.invalid;
 
   /// Apply: empty input is ignored, a new code replaces the applied one.
-  Future<void> applyPromo(String code) => _promoFlow.apply(code);
+  Future<void> applyPromo(String code) => _choices.promoFlow.apply(code);
 
-  void promoTextChanged() => _promoFlow.textChanged();
+  void promoTextChanged() => _choices.promoFlow.textChanged();
 
-  void removePromo() => _promoFlow.remove();
+  void removePromo() => _choices.promoFlow.remove();
 
   List<CustomerAddress> get addresses => _address.addresses;
 
@@ -257,10 +234,10 @@ class CartViewModel extends ChangeNotifier {
 
   void retryAddresses() => _address.load();
 
-  /// The order-level special request, sent as place_order's p_note (0232).
-  String get note => _note.note;
+  /// The order-level special request, sent as place_order's p_choices.note (0232).
+  String get note => _choices.note.note;
 
-  void setNote(String note) => _note.set(note);
+  void setNote(String note) => _choices.note.set(note);
 
   /// Quantity stepper; 0 removes the line (tasks 1.10 needs editing).
   void setQuantity(String vendorId, String productId, int quantity) {
@@ -271,22 +248,22 @@ class CartViewModel extends ChangeNotifier {
 
   bool get linesChanged => _refresher.linesChanged;
 
-  /// Re-reads the live menu: on open, and after a refusal that moved it.
   Future<void> refreshParts({bool force = false}) =>
       _refresher.refresh(force: force);
 
-  bool get placing => _placement.placing;
+  bool get placing => _tapInFlight || _placement.placing;
 
   ActiveOrderSummary? get placedOrder => _placement.placed;
 
   /// The total checkout showed when the order was sent.
   int? get placedQuotedTotalPiasters => _placement.placedQuotedTotal;
 
-  /// True when the last placement attempt failed; the view shows an
   bool get placementFailed => _placement.failed;
 
-  /// The backend's own refusal code, so the view says what went wrong.
+  /// The backend's refusal code, and the total it carried when it moved (0366).
   String? get placementFailureCode => _placement.failureCode;
+
+  int? get serverTotalPiasters => _placement.serverTotalPiasters;
 
   /// The customer has no delivery address yet: the view offers the address screen.
   bool get needsAddress => _placement.needsAddress;
@@ -300,7 +277,7 @@ class CartViewModel extends ChangeNotifier {
     // The buttons are disabled for the same reason.
     if (_placement.placing) return;
     // a code waiting for a price must not outlive the cart it arrived for
-    _promoFlow.dropPending();
+    _choices.promoFlow.dropPending();
     _clear.clear();
   }
 
@@ -312,39 +289,62 @@ class CartViewModel extends ChangeNotifier {
   void _orderPlaced() {
     // a re-price still in flight must not resurrect the used code, and a code
     // still waiting for a price must not land on the next cart
-    _promoFlow.dropPending();
+    _choices.promoFlow.dropPending();
     _clear.clear();
   }
 
   /// The server refused: an order that was rolled back takes its discount with
   /// it, and a refusal that means the menu moved re-reads the live menu.
   void _orderRefused(String code) {
+    // the total moved between the quote and the charge: price the cart again so
+    // the button and the summary show the number the server named (0366)
+    if (code == OrderFailure.totalMoved) _pricing.read();
     if (checkoutFailureClearsPromo(code)) {
       // place_order rolled the order back, so the discount the cart still
       // shows is not real: drop it before the customer reads the total
-      _promo.reject();
+      _choices.promo.reject();
     }
   }
 
   /// Place order button callback: the guards and the placement itself live in
   /// [CheckoutPlacement.checkout], so this only hands over what to send.
-  Future<void> placeOrder() => _placement.checkout(
-    order: (totalPiasters) => placedOrderFor(
-      parts: parts,
-      itemCount: _cartRepository.cart.value.itemCount,
-      totalPiasters: totalPiasters,
-      note: _note.note,
-      promoCode: _promo.applied?.code,
-      fulfilment: _fulfilment,
-      idempotencyKey: _checkoutKey.current,
-      addressId: _address.selected?.id,
-      scheduledFor: _scheduling.slot,
-    ),
-    empty: isEmpty,
-    refreshing: _refresher.refreshing,
-    readingQuote: _quoteReader.reading,
-    total: summary.totalPiasters,
-    onMenuMoved: () => refreshParts(force: true),
-    movesMenu: checkoutFailureMovesMenu,
+  ///
+  /// The quote in hand was taken when the cart last changed, and a price or a
+  /// fee can move while the cart sits open. So the tap prices the cart once more
+  /// first (0366): a total that moved is shown to the customer and the order is
+  /// not sent, and the server refuses the same way if it moves again in the
+  /// instant between that read and the charge.
+  Future<void> placeOrder() async {
+    if (_tapInFlight) return;
+    _tapInFlight = true;
+    try {
+      await _placement.checkout(
+        // the tap prices the cart once more before it sends (0366)
+        requote: _pricing.readAtTap,
+        order: _orderFor,
+        empty: isEmpty,
+        refreshing: _refresher.refreshing,
+        readingQuote: _pricing.reading,
+        total: summary.totalPiasters,
+        onMenuMoved: () => refreshParts(force: true),
+        movesMenu: checkoutFailureMovesMenu,
+      );
+    } finally {
+      _tapInFlight = false;
+      _emit();
+    }
+  }
+
+  /// The order this cart hands the repository for one attempt.
+  PlacedOrder _orderFor(int totalPiasters) => placedOrderFor(
+    parts: parts,
+    itemCount: _cartRepository.cart.value.itemCount,
+    totalPiasters: totalPiasters,
+    note: _choices.note.note,
+    promoCode: _choices.promo.applied?.code,
+    fulfilment: _fulfilment,
+    idempotencyKey: _checkoutKey.current,
+    addressId: _address.selected?.id,
+    scheduledFor: _choices.scheduling.slot,
   );
 }
