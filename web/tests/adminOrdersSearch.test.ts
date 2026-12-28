@@ -5,6 +5,7 @@ import {
   NO_SEARCH,
   isSearching,
   matchesSearch,
+  normalizeQuery,
   periodReversed,
 } from '../src/features/admin-orders/domain/orders-search.ts';
 
@@ -30,6 +31,23 @@ test('text matches number, name and phone, any case; % and _ are plain text', ()
   assert.deepEqual(ids('omar_1'), ['b']);
   assert.deepEqual(ids('omarX1'), []);
   assert.deepEqual(ids('%'), ['b']);
+});
+
+test('the number the app shows can be pasted as it reads: a leading # is stripped', () => {
+  const ids = (query: string) => rows.filter((r) => matchesSearch(r, { ...NO_SEARCH, query })).map((r) => r.id);
+  // The app prints "Order #MK-1A2B3C"; support pastes exactly that.
+  assert.deepEqual(ids('#MK-1A2B3C'), ['a']);
+  assert.deepEqual(ids('  #mk-4d  '), ['b']);
+  assert.deepEqual(ids('# MK-7A8B9C'), ['c']);
+  // The same strip is what the server is sent, so its ^mk-[0-9]+ branch matches.
+  assert.equal(normalizeQuery(' #MK-000123 '), 'MK-000123');
+  assert.equal(normalizeQuery('# MK-000123'), 'MK-000123');
+  assert.equal(normalizeQuery('MK-000123'), 'MK-000123');
+  assert.equal(normalizeQuery('  '), '');
+  assert.equal(normalizeQuery('#'), '');
+  // A "#" alone is not a search, so the plain page read is still used.
+  assert.equal(isSearching({ ...NO_SEARCH, query: '#' }), false);
+  assert.equal(isSearching({ ...NO_SEARCH, query: '#MK-1A2B3C' }), true);
 });
 
 test('period is in Cairo days, both ends inclusive', () => {

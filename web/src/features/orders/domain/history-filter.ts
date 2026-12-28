@@ -21,7 +21,7 @@ export function isFiltering(filter: HistoryFilter): boolean {
   return filter.status !== 'all' || filter.kind !== 'all' || filter.query.trim() !== '';
 }
 
-/** Keeps the characters people type for an order number: "#mk-1a" finds MK-1A2B3C. */
+/** Keeps the characters people type for an order number: "#mk-000" finds MK-000123. */
 function normalize(text: string): string {
   return text.trim().toLowerCase().replace(/^#/, '');
 }

@@ -47,7 +47,7 @@ export interface VendorOrder {
    * code, so keys, lookups and actions all use this, never the code.
    */
   partId: string;
-  /** Order code as the vendor reads it to support, e.g. "MK-1A2B3C". Display only. */
+  /** Order code as the vendor reads it to support, e.g. "MK-000123" (0134). Display only. */
   number: string;
   /** The step code the server holds, e.g. 'ready_for_pickup'. */
   statusCode: string;

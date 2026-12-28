@@ -12,7 +12,7 @@ void main() {
       _order(id: 'b0000000-0000-4000-8000-000000000002'),
       _order(id: 'a0000000-0000-4000-8000-000000000001', status: 'delivered'),
     ], _steps);
-    expect(data.activeOrder?.displayId, 'b0000000');
+    expect(data.activeOrder?.displayId, 'MK-001042');
     expect(data.pastOrders, hasLength(1));
     expect(data.pastOrders.first.statusCode, 'delivered');
   });

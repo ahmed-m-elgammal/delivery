@@ -31,10 +31,13 @@ Map<String, dynamic> _order({
   String? cancelReason,
   int total = 36500,
   int? partsDelivered,
+  // the order's own number (0134); null is a row from a backend that has none
+  int? orderNo = 1042,
   List<Map<String, dynamic>>? parts,
   List<Map<String, dynamic>> events = const [],
 }) => {
   'id': id,
+  'order_no': ?orderNo,
   'derived_status': status,
   'parts_delivered': ?partsDelivered,
   'placed_at': '2026-12-04T09:00:00Z',

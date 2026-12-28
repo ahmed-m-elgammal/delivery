@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ActionResult } from '../domain/order-actions.ts';
-import { isSearching } from '../domain/orders-search.ts';
+import { isSearching, normalizeQuery } from '../domain/orders-search.ts';
 import type { AdminOrdersRepository } from '../domain/orders-repository.ts';
 import { createRefusalApi } from './refusal-api.ts';
 import {
@@ -53,7 +53,7 @@ export function createSupabaseAdminOrdersRepository(client: SupabaseClient): Adm
               p_from: search.from || null,
               p_to: search.to || null,
               p_fulfilment: search.fulfilment,
-              p_query: search.query.trim() || null,
+              p_query: normalizeQuery(search.query) || null,
               p_cursor: query.cursor,
               p_size: query.size,
             })

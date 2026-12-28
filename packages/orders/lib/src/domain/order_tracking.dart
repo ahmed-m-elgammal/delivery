@@ -312,9 +312,9 @@ class OrderTrackingDetail {
     this.paymentMethod,
   });
 
-  /// Human-facing order number, rendered verbatim (the app's existing
-  /// order-number convention; the Latin vs Arabic-Indic question is
-  /// with Ali, N5 on PR #48).
+  /// The order's own code, rendered verbatim: the server's number printed as
+  /// `order_code()` prints it (0134, Ali 71719460), e.g. "MK-000123". The
+  /// same string the shop's card, the admin list and support search carry.
   final String displayId;
   final int vendorCount;
   final int itemCount;

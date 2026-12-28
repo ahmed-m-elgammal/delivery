@@ -21,6 +21,27 @@ void main() {
     });
   });
 
+  group('AppNumberFormat.orderCode', () {
+    test('pads the server number to six digits, and follows it past six', () {
+      expect(AppNumberFormat.orderCode(1), 'MK-000001');
+      expect(AppNumberFormat.orderCode(123), 'MK-000123');
+      expect(AppNumberFormat.orderCode(123456), 'MK-123456');
+      // 0134's lpad grows with the number rather than truncating it, which
+      // would print a wrong code on the order that printed it
+      expect(AppNumberFormat.orderCode(1234567), 'MK-1234567');
+    });
+
+    test('the legacy code is the pre-0134 shape the admin search matches', () {
+      expect(
+        AppNumberFormat.legacyOrderCode('1d468147-0000-4000-8000-000000000001'),
+        'MK-1D4681',
+      );
+      // order_code_legacy takes the first six characters of the dashless id
+      expect(AppNumberFormat.legacyOrderCode('ab-cd-ef-01'), 'MK-ABCDEF');
+      expect(AppNumberFormat.legacyOrderCode('abc'), 'MK-ABC');
+    });
+  });
+
   group('AppNumberFormat.digitsOf', () {
     test('keeps the caller\'s separators and precision in Arabic too', () {
       expect(AppNumberFormat.digitsOf('1,250.50', 'ar'), '1,250.50');

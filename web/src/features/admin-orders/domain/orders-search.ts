@@ -18,9 +18,24 @@ export const NO_SEARCH: OrdersSearch = { from: '', to: '', fulfilment: null, que
 /** The server refuses longer text. */
 export const MAX_QUERY_LENGTH = 64;
 
+/**
+ * The characters people actually paste for an order number. The app shows
+ * "Order #MK-000123", so a leading "#" is stripped before the text is matched
+ * or sent, the way the vendor's history filter already does it
+ * (features/orders/domain/history-filter.ts). Without this, pasting the exact
+ * string the app shows matched nothing: the server's number branch wants
+ * ^mk-[0-9]{1,18}$ and its legacy path does not carry the "#" either.
+ */
+export function normalizeQuery(text: string): string {
+  return text.trim().replace(/^#\s*/, '');
+}
+
 export function isSearching(search: OrdersSearch): boolean {
   return (
-    search.from !== '' || search.to !== '' || search.fulfilment !== null || search.query.trim() !== ''
+    search.from !== '' ||
+    search.to !== '' ||
+    search.fulfilment !== null ||
+    normalizeQuery(search.query) !== ''
   );
 }
 
@@ -36,7 +51,7 @@ export function matchesSearch(row: AdminOrderRow, search: OrdersSearch): boolean
     if (search.from !== '' && day < search.from) return false;
     if (search.to !== '' && day > search.to) return false;
   }
-  const query = search.query.trim().toLowerCase();
+  const query = normalizeQuery(search.query).toLowerCase();
   if (query === '') return true;
   return [row.code, row.customer.name, row.customer.phone].some((text) =>
     text.toLowerCase().includes(query),

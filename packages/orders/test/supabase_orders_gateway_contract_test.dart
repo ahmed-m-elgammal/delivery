@@ -76,7 +76,7 @@ void main() {
       (jsonDecode(statusStepsPayload) as List).cast<Map<String, dynamic>>(),
       cancelWindowMin: 5,
     );
-    expect(detail.displayId, 'c0a13000');
+    expect(detail.displayId, 'MK-001234');
     expect(detail.vendorCount, 2);
     expect(detail.itemCount, 11);
     expect(detail.totalPiasters, 9125);
