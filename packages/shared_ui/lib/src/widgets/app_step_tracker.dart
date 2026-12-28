@@ -13,6 +13,8 @@ class AppStepTracker extends StatelessWidget {
     required this.steps,
     required this.done,
     required this.active,
+    this.reachable,
+    this.onStepTap,
     super.key,
   });
 
@@ -25,6 +27,17 @@ class AppStepTracker extends StatelessWidget {
   /// The step in hand; clamped to the last one, so a finished job highlights
   /// its last step instead of running off the end.
   final int active;
+
+  /// Steps that may be tapped, 0-based. Null is the read-only row the order
+  /// tracking screen draws: with no [onStepTap] and no [reachable] this widget
+  /// behaves exactly as it did before either existed.
+  final Set<int>? reachable;
+
+  /// Called with the step's index when a reachable step is tapped.
+  final ValueChanged<int>? onStepTap;
+
+  bool _tappable(int i) =>
+      onStepTap != null && (reachable?.contains(i) ?? false) && i != active;
 
   /// The marker's side, and the share of the row each step and each gap gets.
   /// Labels need more room than the line between them, so a step is wider.
@@ -115,7 +128,17 @@ class AppStepTracker extends StatelessWidget {
                 ),
               Expanded(
                 flex: _stepFlex,
-                child: Center(child: _markerFor(context, i)),
+                child: _tappable(i)
+                    ? Semantics(
+                        button: true,
+                        label: steps[i],
+                        child: InkWell(
+                          onTap: () => onStepTap!(i),
+                          customBorder: const CircleBorder(),
+                          child: Center(child: _markerFor(context, i)),
+                        ),
+                      )
+                    : Center(child: _markerFor(context, i)),
               ),
             ],
           ],
@@ -142,7 +165,15 @@ class AppStepTracker extends StatelessWidget {
       children: [
         for (var i = 0; i <= last; i++) ...[
           if (i > 0) const Expanded(flex: _gapFlex, child: SizedBox()),
-          Expanded(flex: _stepFlex, child: _label(context, i, cell)),
+          Expanded(
+            flex: _stepFlex,
+            child: _tappable(i)
+                ? InkWell(
+                    onTap: () => onStepTap!(i),
+                    child: _label(context, i, cell),
+                  )
+                : _label(context, i, cell),
+          ),
         ],
       ],
     );

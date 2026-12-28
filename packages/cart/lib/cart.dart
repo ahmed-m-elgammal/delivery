@@ -21,6 +21,7 @@ export 'src/presentation/address_screen.dart';
 export 'src/presentation/address_view_model.dart';
 export 'src/presentation/pin_picker_screen.dart';
 export 'src/presentation/profile_gate_screen.dart';
+export 'src/presentation/checkout_steps.dart';
 export 'src/presentation/checkout_summary.dart';
 export 'src/presentation/widgets/cart_placed_state.dart';
 export 'src/presentation/widgets/deliver_to_card.dart';
