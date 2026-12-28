@@ -67,12 +67,6 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get retry => 'جرّب تاني';
 
   @override
-  String get call => 'اتصل';
-
-  @override
-  String get whatsapp => 'واتساب';
-
-  @override
   String vendorPageMeta(String etaRange, String fee, String currency) {
     return '$etaRange دقيقة · توصيل $fee $currency';
   }
@@ -116,9 +110,6 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   ) {
     return '$etaRange دقيقة · $fee $currency · $distance م';
   }
-
-  @override
-  String get vendorCardCall => 'اتصل';
 
   @override
   String homeStaleBanner(Object age) {
@@ -315,10 +306,10 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get searchRetry => 'جرّب تاني';
 
   @override
-  String get vendorNoContact => 'لا يوجد رقم تواصل لهذا المتجر';
+  String get vendorNoAddress => 'العنوان غير متاح';
 
   @override
-  String get vendorNoAddress => 'العنوان غير متاح';
+  String get vendorAddressUnavailable => 'تعذر تحميل العنوان';
 
   @override
   String get vendorHoursTitle => 'ساعات العمل';
@@ -383,16 +374,6 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get vendorDaySat => 'السبت';
-
-  @override
-  String callNumber(String number) {
-    return 'اتصل $number';
-  }
-
-  @override
-  String whatsappNumber(String number) {
-    return 'واتساب $number';
-  }
 
   @override
   String vendorClosedTomorrow(String time) {

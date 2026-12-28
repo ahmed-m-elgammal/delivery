@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
 import '../../domain/vendor_page_data.dart';
+import '../../domain/vendor_page_read_failure.dart';
 import '../vendor_kind_glyph.dart';
 import 'vendor_hours_block.dart';
 import 'vendor_logo_block.dart';
@@ -14,7 +15,8 @@ import 'vendor_status_pill.dart';
 /// logo block with the Open/Closed badge beside name, categories and
 /// the who-delivers pill, then delivery-fee and delivery-time tiles
 /// (the rating tile is skipped, ratings are not built), then the
-/// address and phone line from wireframe 2-vendor.
+/// address line from wireframe 2-vendor. No phone line and no Call or
+/// WhatsApp button: the customer app shows the address only (Ali, 27 Dec).
 class VendorInfoCard extends StatelessWidget {
   const VendorInfoCard({required this.data, super.key});
 
@@ -98,15 +100,24 @@ class VendorInfoCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           AppBidiText(
-            address.isEmpty ? l10n.vendorNoAddress : address,
+            // a branch read that failed is not a vendor without an address:
+            // the page says the address could not be loaded, which is what it
+            // knows, instead of printing "no address" as a fact
+            data.branchUnavailable
+                ? l10n.vendorAddressUnavailable
+                : address.isEmpty
+                ? l10n.vendorNoAddress
+                : address,
             style: textTheme.bodySmall?.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
-          if (data.phones.isNotEmpty) ...[
+          // a test build names the read behind that line, so a screenshot from
+          // a phone says why the address is missing (SHOW_LOAD_DETAILS)
+          if (showLoadDetails && data.branchError != null) ...[
             const SizedBox(height: AppSpacing.xs),
             AppBidiText(
-              data.phones.join(VendorPageData.phoneSeparator),
+              readFailureDetail('branch', data.branchError!),
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.textSecondary,
               ),

@@ -18,12 +18,11 @@ import 'widgets/pharmacy_notice.dart';
 import 'widgets/vendor_chips_header.dart';
 import 'widgets/vendor_cover_header.dart';
 import 'widgets/vendor_skeleton.dart';
-import 'widgets/vendor_contact_buttons.dart';
 import 'widgets/vendor_info_card.dart';
 
 /// Vendor page, v2 after Ali 52413705's reference: full-bleed cover
 /// with back and cart overlay buttons, info card overlapping the
-/// cover, Call/WhatsApp (wireframe 2-vendor), section chips, and menu
+/// cover, section chips, and menu
 /// items as full-width rows grouped under section headers. The bottom
 /// cart bar stays. No rating tile; the promo progress bar waits for
 /// real promo logic.
@@ -34,8 +33,6 @@ class VendorScreen extends StatefulWidget {
     this.viewModel,
     this.cartRepository,
     this.onViewCart,
-    this.onCall,
-    this.onWhatsApp,
     this.pricing,
     super.key,
   }) : assert(
@@ -58,14 +55,6 @@ class VendorScreen extends StatefulWidget {
   /// Cart entry action (cover button and cart bar); the shell routes
   /// guests to sign-in first (Ali 52467270).
   final VoidCallback? onViewCart;
-
-  /// Call action with the branch's number; the composition root opens the
-  /// dialer. Null leaves the button out (no platform call in this package).
-  final ValueChanged<String>? onCall;
-
-  /// WhatsApp action with the branch's number; the composition root opens
-  /// `wa.me`. Null leaves the button out.
-  final ValueChanged<String>? onWhatsApp;
 
   /// The server's pricing seam, threaded to the opened item so the price a
   /// customer reads there is the server's (flow 1.4).
@@ -142,6 +131,7 @@ class _VendorScreenState extends State<VendorScreen> {
               child: AppErrorState(
                 message: _vm.offline ? l10n.offlineError : l10n.loadError,
                 art: _vm.offline ? AppStateArt.offline : AppStateArt.error,
+                detail: _vm.errorDetail,
                 retryLabel: l10n.retry,
                 onRetry: _vm.retry,
               ),
@@ -212,26 +202,6 @@ class _VendorScreenState extends State<VendorScreen> {
                         offset: const Offset(0, -AppSpacing.lg),
                         child: VendorInfoCard(data: data),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                      ),
-                      // A branch with no number, or only a number this app
-                      // cannot dial, gets one plain line where the buttons
-                      // were, never a button that does nothing (gap list 5.1).
-                      child: data.dialablePhones.isEmpty
-                          ? AppBidiText(
-                              l10n.vendorNoContact,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: AppColors.textSecondary),
-                            )
-                          : VendorContactButtons(
-                              numbers: data.dialablePhones,
-                              labelWithNumber: data.phones.length > 1,
-                              onCall: widget.onCall,
-                              onWhatsApp: widget.onWhatsApp,
-                            ),
                     ),
                     // a pharmacy says what it sells before the menu starts
                     // (0341): the customer-facing half of the listing rule

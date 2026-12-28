@@ -1,18 +1,19 @@
 import 'branch_hours.dart';
-import 'contact_links.dart';
 import 'customer_text.dart';
 import 'product.dart';
 import 'vendor.dart';
 
 /// Everything the vendor page renders, in one fetch (wireframe
-/// 2-vendor): the vendor, its address and phone lines, menu sections
-/// and products.
+/// 2-vendor): the vendor, its address, menu sections and products. The
+/// customer app shows the address only: the branch's numbers stay with the
+/// vendor and the admin (Ali, 27 Dec).
 class VendorPageData {
   const VendorPageData({
     required this.vendor,
     required this.addressEn,
     required this.addressAr,
-    required this.phones,
+    this.branchUnavailable = false,
+    this.branchError,
     required this.sections,
     required this.products,
     this.hours = const [],
@@ -30,10 +31,14 @@ class VendorPageData {
   final String addressEn;
   final String addressAr;
 
-  /// The branch's numbers as the vendor typed them, in stored order. Every
-  /// one is shown; a number this app cannot build a link for still reads on
-  /// the page, it just gets no Call or WhatsApp button (contact_links.dart).
-  final List<String> phones;
+  /// True when the branch read failed, so a missing address means the page
+  /// could not read it, not that the vendor has none. The page says which of
+  /// the two it is instead of printing "address not available" as a fact: a
+  /// failed read printed exactly that on 27 Dec.
+  final bool branchUnavailable;
+
+  /// What the failed branch read threw, kept so a test build can name it.
+  final Object? branchError;
 
   /// The branch's week, as the server sent it (0163). Empty when the branch
   /// has written no hours, and the page then says nothing about them.
@@ -58,10 +63,6 @@ class VendorPageData {
   /// Menu sections without the synthetic "all" tab; the view adds it.
   final List<MenuSection> sections;
   final List<Product> products;
-
-  /// Between two phone numbers on the page ("0100 · 0233"). Punctuation only,
-  /// kept in one named place; both languages read it the same way.
-  static const String phoneSeparator = ' · ';
 
   /// Branch name in the active locale, empty when the vendor has one branch.
   String branchName(String languageCode) =>
@@ -96,17 +97,6 @@ class VendorPageData {
   /// (customer_text.dart). Empty when the branch has no address we can show.
   String address(String languageCode) =>
       customerText(languageCode == 'ar' ? addressAr : addressEn);
-
-  /// The first stored number, or empty when the branch has none.
-  String get phone => phones.isEmpty ? '' : phones.first;
-
-  /// The numbers a Call or WhatsApp button can act on: empty when the branch
-  /// has no number, or only numbers this app cannot dial. The page offers no
-  /// button for the rest, so a tap can never do nothing.
-  List<String> get dialablePhones => [
-    for (final phone in phones)
-      if (egyptE164(phone) != null) phone,
-  ];
 }
 
 /// True when two names differ only in case and spacing: "Abu Tarek Restaurant"

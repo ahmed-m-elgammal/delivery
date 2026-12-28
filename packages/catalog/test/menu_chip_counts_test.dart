@@ -77,7 +77,6 @@ class _OrphanCatalog extends CatalogRepository {
     ),
     addressEn: 'El Salam St',
     addressAr: 'شارع السلام',
-    phones: const [],
     sections: _sections,
     products: const [
       Product(

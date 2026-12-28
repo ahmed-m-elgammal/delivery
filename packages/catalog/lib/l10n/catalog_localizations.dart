@@ -212,18 +212,6 @@ abstract class CatalogLocalizations {
   /// **'Try again'**
   String get retry;
 
-  /// Vendor page contact action
-  ///
-  /// In en, this message translates to:
-  /// **'Call'**
-  String get call;
-
-  /// Vendor page contact action
-  ///
-  /// In en, this message translates to:
-  /// **'WhatsApp'**
-  String get whatsapp;
-
   /// Vendor page prep time and fee line
   ///
   /// In en, this message translates to:
@@ -275,12 +263,6 @@ abstract class CatalogLocalizations {
     String currency,
     String distance,
   );
-
-  /// Home: the call action a card offers when the shops came from the phone and the read failed
-  ///
-  /// In en, this message translates to:
-  /// **'Call'**
-  String get vendorCardCall;
 
   /// Home: the banner over shops kept from an older read
   ///
@@ -587,17 +569,17 @@ abstract class CatalogLocalizations {
   /// **'Try again'**
   String get searchRetry;
 
-  /// Vendor page: shown where Call and WhatsApp would be, for a branch with no number the app can dial
-  ///
-  /// In en, this message translates to:
-  /// **'This vendor has no contact number'**
-  String get vendorNoContact;
-
   /// Vendor page: shown where the branch's address belongs, when the branch has not set one. Customer words, never the internal note the field may hold
   ///
   /// In en, this message translates to:
   /// **'Address not available'**
   String get vendorNoAddress;
+
+  /// Vendor page: shown where the branch's address belongs when the read that carries it failed. Not the same as the vendor having no address
+  ///
+  /// In en, this message translates to:
+  /// **'Address could not be loaded'**
+  String get vendorAddressUnavailable;
 
   /// Vendor page: heading over the week's opening hours
   ///
@@ -706,18 +688,6 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Saturday'**
   String get vendorDaySat;
-
-  /// Vendor page: the Call button when the page lists more than one number, so it names the one it dials
-  ///
-  /// In en, this message translates to:
-  /// **'Call {number}'**
-  String callNumber(String number);
-
-  /// Vendor page: the WhatsApp button when the page lists more than one number
-  ///
-  /// In en, this message translates to:
-  /// **'WhatsApp {number}'**
-  String whatsappNumber(String number);
 
   /// Vendor page: a closure that ends tomorrow
   ///

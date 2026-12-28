@@ -118,7 +118,6 @@ class _MenuWithOptions extends CatalogRepository {
       vendor: base.vendor,
       addressEn: base.addressEn,
       addressAr: base.addressAr,
-      phones: base.phones,
       sections: base.sections,
       products: [previewShawarma, ...base.products],
     );

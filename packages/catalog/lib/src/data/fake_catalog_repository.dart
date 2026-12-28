@@ -254,7 +254,6 @@ class FakeCatalogRepository extends CatalogRepository {
       vendor: _abuTarek,
       addressEn: 'El Salam St',
       addressAr: 'شارع السلام',
-      phones: ['0100 123 4567'],
       sections: _sections,
       products: _products,
       // Sunday to Thursday the same, a late Friday, a normal Saturday: what a

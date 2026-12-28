@@ -45,8 +45,6 @@ void main() {
             // a preview has no server: the stand-in answers the shape of
             // price_item_line for the choices shown
             pricing: const PreviewPricing(),
-            onCall: (_) {},
-            onWhatsApp: (_) {},
           ),
         ),
       );
@@ -91,7 +89,6 @@ class _MenuWithOptions extends CatalogRepository {
       vendor: base.vendor,
       addressEn: base.addressEn,
       addressAr: base.addressAr,
-      phones: base.phones,
       sections: base.sections,
       products: [previewShawarma, ...base.products],
     );
