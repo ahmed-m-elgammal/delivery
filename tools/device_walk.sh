@@ -55,6 +55,28 @@ focus() {
   adb shell dumpsys window 2>/dev/null | grep -m1 -oE 'mCurrentFocus=[^}]*' || true
 }
 
+# The home list is longer than one screen and the shop the walk seeds is not
+# guaranteed to be in the first row of it, so the walk scrolls the way a
+# customer does instead of assuming the first frame is the whole list.
+SCREEN="$(adb shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1)"
+[ -n "$SCREEN" ] || SCREEN=1080x1920
+SCREEN_W="${SCREEN%x*}"
+SCREEN_H="${SCREEN#*x}"
+scroll_down() {
+  adb shell input swipe "$((SCREEN_W / 2))" "$((SCREEN_H * 8 / 10))" \
+    "$((SCREEN_W / 2))" "$((SCREEN_H * 3 / 10))" 300 || true
+}
+
+find_scrolling() {
+  local wanted="$1" attempts="${2:-8}" attempt
+  for attempt in $(seq 1 "$attempts"); do
+    if ui find "$wanted" > /dev/null 2>&1; then return 0; fi
+    scroll_down
+    sleep 2
+  done
+  return 1
+}
+
 # The launch has to be the app's own window before anything is tapped: the map
 # check once measured Chrome's welcome screen and still went green.
 require_app() {
@@ -185,31 +207,38 @@ if ! ui find "Demo Kitchen (test)" > /dev/null 2>&1; then
   dump "01-home-after-back"
   frame "01-home-after-back"
 fi
-ui wait "Demo Kitchen (test)" --timeout 60 > /dev/null || fail "the seeded shop is not on the home list"
+if ! find_scrolling "Demo Kitchen (test)" 10; then
+  echo "what the home list showed, in order:"
+  ui texts || true
+  fail "the seeded shop is not on the home list, even after scrolling it"
+fi
+dump "02-home-scrolled"
+frame "02-home-scrolled"
 
 step "open the shop"
 ui tap "Demo Kitchen (test)"
-ui wait "Grilled chicken" --timeout 90 > /dev/null || fail "the shop page did not draw its menu"
-dump "02-shop"
-frame "02-shop"
+ui wait "Mains" --timeout 90 > /dev/null || fail "the shop page did not draw its menu"
+find_scrolling "Grilled chicken" 6 || fail "the seeded item is not on the shop page"
+dump "03-shop"
+frame "03-shop"
 
 step "add an item to the cart"
 ui tap "Add Grilled chicken to cart"
 ui wait "View cart" --timeout 60 > /dev/null || fail "adding an item did not offer the cart"
-dump "03-added"
-frame "03-added"
+dump "04-added"
+frame "04-added"
 
 step "open the cart"
 ui tap "View cart"
 ui wait "Place order" --timeout 60 > /dev/null || fail "the cart did not offer Place order"
-dump "04-cart"
-frame "04-cart"
+dump "05-cart"
+frame "05-cart"
 
 step "place the order"
 ui tap "Place order"
 ui wait "Order placed" --timeout 120 > /dev/null || fail "the app never said the order was placed"
-dump "05-placed"
-frame "05-placed"
+dump "06-placed"
+frame "06-placed"
 
 step "ask the server whether that order exists"
 sleep 5
