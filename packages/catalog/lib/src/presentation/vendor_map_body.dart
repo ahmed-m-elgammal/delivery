@@ -72,9 +72,9 @@ class _VendorMapBodyState extends State<VendorMapBody> {
   static const _fallbackZoom = 14.0;
 
   /// How wide a name may get inside the pin.
-  static const _pinWidth = 112.0;
+  static const _pinWidth = VendorMapPin.maxLabelWidth;
 
-  /// Room around the fitted pins for a dot and the name under it.
+  /// Room around the fitted pins for a badge and the name under it.
   static const _fitPadding = EdgeInsets.fromLTRB(56, 56, 56, 64);
 
   /// What the last plan decided: which side of its dot each shop's name is on,
@@ -213,8 +213,9 @@ class _VendorMapBodyState extends State<VendorMapBody> {
               pins: _pins(),
               creditText: widget.creditText,
               // the card is the panel at the bottom; the credit rides above it
-              creditBottomInset:
-                  _viewModel.selected == null ? 0 : _cardHeight + AppSpacing.sm,
+              creditBottomInset: _viewModel.selected == null
+                  ? 0
+                  : _cardHeight + AppSpacing.sm,
               onPinTap: _viewModel.select,
               pinBuilder: _pin,
               labelled: _labelled,
@@ -247,18 +248,27 @@ class _VendorMapBodyState extends State<VendorMapBody> {
     );
   }
 
-  /// One marker per pinned shop. The widget is a small labelled dot: the name
-  /// is what a customer scans for, and the dot is what they tap.
-  List<MapPin> _pins() => [
-    for (final vendor in _viewModel.pinned)
-      MapPin(
-        id: vendor.id,
-        latitude: vendor.latitude!,
-        longitude: vendor.longitude!,
-        width: VendorMapPin.width,
-        height: VendorMapPin.height,
-      ),
-  ];
+  /// One marker per pinned shop, with the chosen shop last so its lifted
+  /// badge paints over its neighbours.
+  List<MapPin> _pins() {
+    final selected = _viewModel.selected?.id;
+    final ordered = [
+      for (final vendor in _viewModel.pinned)
+        if (vendor.id != selected) vendor,
+      for (final vendor in _viewModel.pinned)
+        if (vendor.id == selected) vendor,
+    ];
+    return [
+      for (final vendor in ordered)
+        MapPin(
+          id: vendor.id,
+          latitude: vendor.latitude!,
+          longitude: vendor.longitude!,
+          width: VendorMapPin.width,
+          height: VendorMapPin.height,
+        ),
+    ];
+  }
 
   /// Every pin's point, as an area the map opens on.
   ///
@@ -330,7 +340,7 @@ class _VendorMapBodyState extends State<VendorMapBody> {
       textDirection: Directionality.of(context),
       maxLines: 1,
       textScaler: MediaQuery.textScalerOf(context),
-    )..layout(maxWidth: _pinWidth - 8);
-    return painter.width + 8;
+    )..layout(maxWidth: _pinWidth - 2 * AppSpacing.xs);
+    return painter.width + 2 * AppSpacing.xs;
   }
 }

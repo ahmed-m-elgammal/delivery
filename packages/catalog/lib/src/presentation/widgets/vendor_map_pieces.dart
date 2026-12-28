@@ -38,11 +38,11 @@ class UnplacedNote extends StatelessWidget {
   }
 }
 
-/// One shop's marker: a small labelled dot.
+/// One shop's marker: a small status-ringed badge with its label.
 ///
-/// The name is what a customer scans for and the dot is what they tap. The plan
-/// decides where a name goes, and a pin outside the plan is a bare dot - the
-/// chosen pin is in the plan too, first, rather than drawing its name over
+/// The name is what a customer scans for and the badge is what they tap. The
+/// plan decides where a name goes, and a pin outside the plan is a bare badge -
+/// the chosen pin is in the plan too, first, rather than drawing its name over
 /// everything else.
 class VendorMapMarker extends StatelessWidget {
   const VendorMapMarker({
@@ -66,7 +66,9 @@ class VendorMapMarker extends StatelessWidget {
   Widget build(BuildContext context) {
     return VendorMapPin(
       label: vendor.name(Localizations.localeOf(context).languageCode),
-      closed: vendor.isClosed,
+      status: vendor.status,
+      logoKey: vendor.logoKey,
+      typeCode: vendor.typeCode,
       selected: selected,
       slot: slot,
       labelWidth: labelWidth,
