@@ -44,13 +44,31 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # One value, resolved once, read by every step below: the backend picker,
+      # the store guard, the release record and the build itself. This lane is
+      # dispatch-only and app_env is a choice input with a default, so there is
+      # no push to refuse here. The point is that no step holds a second opinion
+      # about which backend it is building: this file carried the same
+      # expression in five places, and five copies of one rule drift apart.
+      APP_ENV: ${{ inputs.app_env }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: the environment must be named
+        # Defence in depth: app_env is a choice input with a default, so it
+        # always has a value today. If that default ever goes away, this refuses
+        # rather than letting every step below read whatever an empty string
+        # means.
+        run: |
+          case "${APP_ENV:-}" in
+            prod|test) echo "app_env=$APP_ENV" ;;
+            *) echo "::error::app_env is '${APP_ENV:-empty}'. This lane builds a store release, so it will not guess which backend to point at. Dispatch it with app_env=prod, or app_env=test with allow_test_store_build ticked."; exit 1 ;;
+          esac
 
       - name: pick the backend this build talks to
         id: backend
         env:
-          APP_ENV: ${{ inputs.app_env || 'test' }}
           TEST_URL: ${{ secrets.SUPABASE_URL }}
           TEST_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
@@ -87,7 +105,6 @@ jobs:
         # for an aab unless allow_test_store_build is ticked, and a store upload
         # still cannot go out on test by accident.
         env:
-          APP_ENV: ${{ inputs.app_env || 'test' }}
           ARTIFACT: ${{ inputs.artifact }}
           ALLOWED: ${{ inputs.allow_test_store_build }}
         run: |
@@ -109,7 +126,6 @@ jobs:
         # See shorebird-release-ios.yml: the patch lane refuses a version with no
         # record. Written before the build, so an unrecorded release cannot ship.
         env:
-          APP_ENV: ${{ inputs.app_env || 'test' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           V="$(sed -n 's/^version:[[:space:]]*//p' app/pubspec.yaml | head -1 | tr -d '[:space:]')"
@@ -155,7 +171,6 @@ jobs:
 
       - name: a store release must carry the real backend config
         env:
-          APP_ENV: ${{ inputs.app_env || 'test' }}
           SUPABASE_URL: ${{ steps.backend.outputs.url }}
           SUPABASE_PUBLISHABLE_KEY: ${{ steps.backend.outputs.key }}
         run: |
@@ -261,7 +276,6 @@ jobs:
         # MENU_PHOTO_BASE_URL compiles empty and every item photo in this build is
         # the placeholder.
         env:
-          APP_ENV: ${{ inputs.app_env || 'test' }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TEST_OVERRIDE: ${{ vars.MENU_PHOTOS_URL }}

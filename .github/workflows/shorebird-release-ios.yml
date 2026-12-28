@@ -82,13 +82,31 @@ jobs:
     if: vars.IOS_RELEASE_ENABLED == 'true'
     runs-on: macos-26
     timeout-minutes: 90
+    env:
+      # One value, resolved once, read by every step below. Before this the same
+      # expression appeared four times in this file with two different literal
+      # defaults - 'test' in two places and 'prod' in two others - which is the
+      # android-aab fault waiting for one edit. This lane is dispatch-only and
+      # app_env is a choice input with a default, so nothing needs refusing
+      # today.
+      APP_ENV: ${{ inputs.app_env }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: the environment must be named
+        # Defence in depth: app_env is a choice input with a default, so it
+        # always has a value today. If that default ever goes away, this refuses
+        # rather than letting every step below read whatever an empty string
+        # means.
+        run: |
+          case "${APP_ENV:-}" in
+            prod|test) echo "app_env=$APP_ENV" ;;
+            *) echo "::error::app_env is '${APP_ENV:-empty}'. This lane builds a store release, so it will not guess which backend to point at. Dispatch it with app_env=prod, or app_env=test with allow_test_store_build ticked."; exit 1 ;;
+          esac
 
       - name: pick the backend this build talks to
         id: backend
         env:
-          APP_ENV: ${{ inputs.app_env || 'test' }}
           TEST_URL: ${{ secrets.SUPABASE_URL }}
           TEST_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
@@ -146,7 +164,6 @@ jobs:
         # this step refuses the test pair for a release unless someone ticked
         # allow_test_store_build, which is a second, explicit act.
         env:
-          APP_ENV: ${{ inputs.app_env || 'prod' }}
           MODE: ${{ inputs.mode }}
           ALLOWED: ${{ inputs.allow_test_store_build }}
         run: |
@@ -171,7 +188,6 @@ jobs:
         # Written before the build, so an unrecorded release cannot ship.
         if: inputs.mode == 'release'
         env:
-          APP_ENV: ${{ inputs.app_env || 'prod' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           V="$(sed -n 's/^version:[[:space:]]*//p' app/pubspec.yaml | head -1 | tr -d '[:space:]')"
@@ -342,7 +358,6 @@ jobs:
         # MENU_PHOTO_BASE_URL compiles empty and every item photo in this build is
         # the placeholder.
         env:
-          APP_ENV: ${{ inputs.app_env || 'test' }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TEST_OVERRIDE: ${{ vars.MENU_PHOTOS_URL }}
@@ -580,7 +595,7 @@ jobs:
             echo "### iOS ${{ inputs.mode }} for $V"
             if [ -n "$DESCRIPTION" ]; then echo ""; printf '%s\n' "$DESCRIPTION"; fi
             echo ""
-            echo "backend: ${{ inputs.app_env || 'test' }}"
+            echo "backend: $APP_ENV"
             echo "Xcode: ${{ inputs.xcode }} on macos-26 (keep both for every patch to this release)"
           } >> "$GITHUB_STEP_SUMMARY"
 
