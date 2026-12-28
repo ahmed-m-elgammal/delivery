@@ -99,8 +99,7 @@ class CartScreen extends StatefulWidget {
   /// Success-state action: open order tracking; null pops back home.
   final VoidCallback? onTrackOrder;
 
-  /// The backend's checkout policy. Nothing in the cart reads it now: the
-  /// free-cancel promise is the shop's answer, not a number of minutes (0363).
+  /// The backend's checkout policy; nothing in the cart reads it now (0363).
   final CheckoutPolicy policy;
 
   @override
@@ -112,13 +111,12 @@ class _CartScreenState extends State<CartScreen> {
   late final TextEditingController _noteController;
   late final TextEditingController _promoController;
 
-  /// Which step is in hand: navigation, not part of what the order is, and
-  /// deliberately not saved, so a relaunch lands on step 1 with everything
-  /// intact. On the screen because the view model is at the line cap.
+  /// Which step is in hand: navigation, never saved, so a relaunch lands on
+  /// step 1 with everything intact.
   late final CheckoutSteps _steps;
 
-  /// The steps reached so far: a step is built on first visit and stays in the
-  /// tree, so it keeps its scroll position and an unseen step announces nothing.
+  /// The steps reached so far: built on first visit, kept, so each keeps its
+  /// scroll position and an unseen step announces nothing.
   final Set<int> _visited = {0};
 
   bool _ownsViewModel = false;
@@ -190,8 +188,7 @@ class _CartScreenState extends State<CartScreen> {
     if (done == true) await _viewModel.placeOrder();
   }
 
-  /// The payment bar's path: the order needed an address to be placed, so
-  /// saving one places the order the customer already asked for.
+  /// The payment bar's path: saving an address places the order it blocked.
   Future<void> _addAddress() async {
     final saved = await openAddressScreen(
       context,
@@ -204,18 +201,23 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   /// The address step's path: the saved address becomes this order's, and the
-  /// customer carries on. It must never place the order - the confirm is step
-  /// 3, and one sent from step 2 goes to whatever address the server falls
-  /// back to.
+  /// customer carries on. It never places the order - that is step 3.
   Future<void> _addAddressForStep() async {
-    final saved = await openAddressScreen(
+    final outcome = await openAddressForStep(
       context,
       placement: widget.orderPlacement,
       locationService: widget.locationService,
       autofill: widget.autofill,
       addressBook: widget.addressBook,
     );
-    if (saved != null) _viewModel.addressSaved(saved);
+    final saved = outcome.address;
+    if (saved != null) {
+      _viewModel.addressSaved(saved);
+    } else if (outcome.gateOpened) {
+      // the gate saved the address with the profile: read the list again so the
+      // step shows what the customer just added
+      _viewModel.retryAddresses();
+    }
   }
 
   /// The cart emptied while the customer was further in: back to step 1, with
@@ -224,7 +226,7 @@ class _CartScreenState extends State<CartScreen> {
     if (_viewModel.isEmpty) _steps.clampToCart();
   }
 
-  /// One step in its own scroll view, so each keeps its own scroll position.
+  /// One step in its own scroll view.
   Widget _stepBody(Widget child) =>
       ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [child]);
 
