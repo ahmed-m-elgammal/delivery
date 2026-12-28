@@ -5,10 +5,10 @@ name: Android App Bundle (Play)
 # input: it decides which pair of Supabase secrets is compiled in. The app's
 # code is the same either way (docs/play-release.md, "Test and production").
 #
-# Not on push to main: a Play upload is a deliberate act, and the versionCode
-# guard below refuses to build a number that was already used. Run it from
-# Actions, or push to a scratch branch named play/aab-* while the workflow
-# itself is still being reviewed.
+# Never on push: a store bundle is a deliberate act, and a push carries no
+# inputs at all, so the first step of the job refuses one outright. Dispatch it
+# from Actions with app_env named. The versionCode guard below then refuses to
+# build a number that was already used.
 permissions:
   contents: write
 
@@ -41,6 +41,13 @@ on:
   push:
     branches: ['play/aab-*']
 
+# One bundle at a time. Two dispatches of the same commit would otherwise both
+# pass the versionCode guard and both build, and the second tag push would only
+# warn - the same shape shorebird-release-android.yml and -ios.yml already use.
+concurrency:
+  group: android-aab
+  cancel-in-progress: false
+
 jobs:
   bundle:
     runs-on: ubuntu-latest
@@ -50,11 +57,26 @@ jobs:
       # release record all read this same variable, so they cannot disagree
       # about which backend a bundle carries. A bare push carries no inputs and
       # is refused by the step below rather than guessed at.
+      # The fallback is only safe because the refusal below runs first and
+      # exits on any event that is not a dispatch, so an empty inputs.app_env
+      # can never reach this line. Remove or loosen that step and an empty value
+      # silently becomes a production build.
       APP_ENV: ${{ inputs.app_env || 'prod' }}
       ALLOW_LOWER_CODE: ${{ inputs.allow_lower_code || 'false' }}
       TAG_NAME: ${{ inputs.tag_name || '' }}
       EXPECTED_SIGNER_SHA1: ${{ inputs.expected_signer_sha1 || '' }}
     steps:
+      - name: a push must name its environment
+        # The push trigger exists so a branch can be built, but a push carries no
+        # inputs at all: no app_env, no allow_test_store_build. Rather than let
+        # each step guess a default, a push is refused here. One value, resolved
+        # once, is the whole point: a build and a check that disagree is how a
+        # test bundle gets recorded as a production release.
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          echo "::error::this lane builds a store bundle and only runs when it is dispatched with an environment. A push to ${GITHUB_REF_NAME} carries no app_env, so nothing here can tell a test build from a production one. Dispatch this workflow with app_env=prod, or app_env=test with allow_test_store_build ticked. Nothing built."
+          exit 1
+
       - uses: actions/checkout@v4
         with:
           # tags are the versionCode ledger, so the whole history comes down
@@ -69,17 +91,6 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ inputs.flutter_version || '3.50.2' }}
-
-      - name: a push must name its environment
-        # The push trigger exists so a branch can be built, but a push carries no
-        # inputs at all: no app_env, no allow_test_store_build. Rather than let
-        # each step guess a default, a push is refused here. One value, resolved
-        # once, is the whole point: a build and a check that disagree is how a
-        # test bundle gets recorded as a production release.
-        if: github.event_name != 'workflow_dispatch'
-        run: |
-          echo "::error::this lane builds a store bundle and only runs when it is dispatched with an environment. A push to ${GITHUB_REF_NAME} carries no app_env, so nothing here can tell a test build from a production one. Dispatch this workflow with app_env=prod, or app_env=test with allow_test_store_build ticked. Nothing built."
-          exit 1
 
       - name: pick the backend this build talks to
         env:
