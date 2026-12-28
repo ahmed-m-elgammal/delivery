@@ -392,6 +392,10 @@ class CartLocalizationsAr extends CartLocalizations {
       'الدور أو الشقة أو الملاحظة طويلة. قصّرها شوية.';
 
   @override
+  String get addressErrorTooMany =>
+      'وصلت لأقصى عدد عناوين. امسح عنوان عشان تضيف غيره.';
+
+  @override
   String get addressNeedOne => 'ضيف عنوان توصيل علشان تقدر تطلب.';
 
   @override
@@ -414,6 +418,18 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get profileSaveFailed => 'ما اتحفظش. جرّب تاني.';
+
+  @override
+  String get profileErrorInvalidName => 'اسمك طويل أوي. قصّره.';
+
+  @override
+  String get profileErrorSignInAgain => 'سجّل دخول تاني عشان نحفظ بياناتك.';
+
+  @override
+  String get profileErrorStatusFailed => 'معرفناش نقرا بياناتك. جرّب تاني.';
+
+  @override
+  String get profileHalfSaved => 'اسمك ورقمك اتحفظوا. فاضل العنوان بس.';
 
   @override
   String get addressLocationHint =>

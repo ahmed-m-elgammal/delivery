@@ -707,6 +707,12 @@ abstract class CartLocalizations {
   /// **'The floor, flat, landmark or note is too long. Shorten it.'**
   String get addressErrorDetailsTooLong;
 
+  /// Delivery address screen: the backend's add_address:too_many
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve saved all the addresses you can. Delete one to add another.'**
+  String get addressErrorTooMany;
+
   /// Delivery address screen
   ///
   /// In en, this message translates to:
@@ -754,6 +760,30 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'That did not save. Try again.'**
   String get profileSaveFailed;
+
+  /// Complete-profile gate: the backend's save_profile:invalid_name
+  ///
+  /// In en, this message translates to:
+  /// **'Your name is too long. Shorten it.'**
+  String get profileErrorInvalidName;
+
+  /// Complete-profile gate: save_profile:not_signed_in or profile_missing, add_address:not_signed_in or profile_incomplete
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to save your details.'**
+  String get profileErrorSignInAgain;
+
+  /// Complete-profile gate: profile_status did not answer, so nothing was sent
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t read your details. Try again.'**
+  String get profileErrorStatusFailed;
+
+  /// Complete-profile gate: the profile half of the save landed and the address half was refused
+  ///
+  /// In en, this message translates to:
+  /// **'Your name and phone are saved. Only the address is left.'**
+  String get profileHalfSaved;
 
   /// Hint under the address field on the profile gate
   ///

@@ -228,4 +228,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Edit name and mobile number'), findsNothing);
   });
+
+  test('an Arabic-Indic number is saved as the digits the backend stores', () async {
+    // save_profile keeps ASCII digits only (0039:145-149), so this screen used
+    // to refuse a number typed on an Arabic keypad with nothing naming why
+    final repository = InMemorySettingsRepository();
+    final vm = ProfileEditViewModel(repository: repository);
+    await vm.load();
+    vm.setPhone('٠١٠٠٠٠٠٠٠٠١');
+    await vm.save();
+
+    expect(vm.saved, isTrue);
+    expect((await repository.fetchProfile()).phone, '01000000001');
+  });
 }

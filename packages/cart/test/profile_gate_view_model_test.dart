@@ -31,6 +31,8 @@ class _Placement implements OrderPlacement {
   final List<Map<String, Object?>> profiles = [];
   final List<Map<String, Object?>> addresses = [];
   OrderFailure? failure;
+  /// Refuses only the address half, after the profile half landed.
+  OrderFailure? addressFailure;
 
   @override
   Future<ProfileStatus> profileStatus() async => status;
@@ -65,6 +67,7 @@ class _Placement implements OrderPlacement {
     String? landmark,
     String? note,
   }) async {
+    if (addressFailure != null) throw addressFailure!;
     if (failure != null) throw failure!;
     addresses.add({'line': line, 'phone': phone, 'label': label});
     status = ProfileStatus(

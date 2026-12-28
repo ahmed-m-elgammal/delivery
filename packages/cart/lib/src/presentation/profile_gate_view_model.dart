@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:location/location.dart';
 import 'package:orders/orders.dart';
@@ -25,6 +26,8 @@ class ProfileGateViewModel extends ChangeNotifier {
   bool _saving = false;
   String? _failureCode;
   bool _done = false;
+  bool _profileSaved = false;
+  bool _asksPhone = false;
 
   String _name = '';
   String _phone = '';
@@ -48,6 +51,41 @@ class ProfileGateViewModel extends ChangeNotifier {
   /// True once nothing is missing: the view pops and checkout retries.
   bool get done => _done;
 
+  /// True once the profile half of a save has landed in this screen's life.
+  ///
+  /// The save is two calls (0039's save_profile, then 0175's add_address), and
+  /// the second can be refused after the first succeeded. When that happens the
+  /// name and phone are stored, so the screen keeps showing them and says which
+  /// half is left instead of telling the customer nothing saved.
+  bool get profileSaved => _profileSaved;
+
+  /// The number the address would carry, as the backend will receive it: what
+  /// the customer typed, else what the profile answered with.
+  String get phoneToSend {
+    final typed = phoneForServer(_phone).trim();
+    return typed.isNotEmpty ? typed : phoneForServer(_status?.phoneValue ?? '');
+  }
+
+  /// True when the phone field has to be on screen.
+  ///
+  /// profile_status (0039:83-93) answers with four booleans and never with the
+  /// saved values, so a customer whose profile is complete and who has no
+  /// address arrives here with nothing in [_phone]. The address still needs a
+  /// number a rider can dial, so without asking, add_address would refuse with
+  /// `invalid_phone` and point at a field that is not on the screen - a loop
+  /// with no exit. The gate asks for the number in that case instead.
+  ///
+  /// Deliberately latched rather than computed from the current value. A rule
+  /// that followed it would take the field away the moment the number became
+  /// sendable - on the seventh digit of an Egyptian number - with the focus and
+  /// the keyboard, and leave a truncated number savable. It is decided once,
+  /// from what the backend said, and only ever turns on.
+  bool get asksPhone => _asksPhone;
+
+  /// True when the phone field is shown only to be read: the profile half of
+  /// this save landed with a number the server accepted.
+  bool get phoneIsLocked => _profileSaved && isSendablePhone(phoneToSend);
+
   bool get needsName => _status?.needsName ?? false;
   bool get needsPhone => _status?.needsPhone ?? false;
   bool get needsAddress => _status?.needsAddress ?? false;
@@ -69,7 +107,7 @@ class ProfileGateViewModel extends ChangeNotifier {
   ProfileGateBlock? get block {
     if (_saving || _loading) return null;
     if (needsName && _name.trim().isEmpty) return ProfileGateBlock.name;
-    if (needsPhone && _phone.trim().isEmpty) return ProfileGateBlock.phone;
+    if (asksPhone && _phone.trim().isEmpty) return ProfileGateBlock.phone;
     if (needsAddress && _line.trim().isEmpty) {
       return ProfileGateBlock.addressLine;
     }
@@ -80,9 +118,9 @@ class ProfileGateViewModel extends ChangeNotifier {
   bool get canSave {
     if (_saving || _loading) return false;
     if (needsName && _name.trim().isEmpty) return false;
-    if (needsPhone && _phone.trim().isEmpty) return false;
+    if (asksPhone && _phone.trim().isEmpty) return false;
     if (needsAddress && _line.trim().isEmpty) return false;
-    return needsName || needsPhone || needsAddress;
+    return needsName || needsPhone || needsAddress || asksPhone;
   }
 
   /// True when the address this save writes will carry no point (0175), so the
@@ -92,12 +130,22 @@ class ProfileGateViewModel extends ChangeNotifier {
   bool get savesWithoutPoint =>
       needsAddress && _fix == null && _line.trim().isNotEmpty;
 
+  /// Decided from the backend's answer, never from what is being typed: the
+  /// field has to be asked for when the profile has no phone, or when the
+  /// address needs one and the gate holds no number the server would take.
+  void _decideAsksPhone() {
+    if (needsPhone || (needsAddress && !isSendablePhone(phoneToSend))) {
+      _asksPhone = true;
+    }
+  }
+
   /// One answer for the whole gate, asked once when the screen opens.
   Future<void> load() async {
     try {
       _status = await _placement.profileStatus();
       _failureCode = null;
       _prefill();
+      _decideAsksPhone();
     } on OrderFailure catch (failure) {
       _failureCode = failure.code;
     } catch (_) {
@@ -167,18 +215,22 @@ class ProfileGateViewModel extends ChangeNotifier {
     _failureCode = null;
     _emit();
     try {
+      // the digits, not the shapes the Arabic keypad produced: the backend
+      // stores ASCII digits and refuses anything else (0039:145-149), which
+      // was an unwinnable loop for a customer who typed the number in Arabic
+      final phone = phoneToSend;
       if (needsName || needsPhone) {
         _status = await _placement.saveProfile(
           name: needsName ? _name.trim() : null,
-          phone: needsPhone ? _phone.trim() : null,
+          phone: needsPhone ? phone : null,
         );
+        _profileSaved = true;
+        _decideAsksPhone();
       }
       final fix = _fix;
       if (needsAddress) {
         // the address carries the number a rider dials: the one on the profile
-        final addressPhone = _phone.trim().isNotEmpty
-            ? _phone.trim()
-            : (_status?.phoneValue ?? '');
+        final addressPhone = phone;
         await _placement.addAddress(
           line: _line.trim(),
           phone: addressPhone,

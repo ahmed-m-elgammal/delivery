@@ -5,6 +5,7 @@ import 'package:orders/orders.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/cart_localizations.dart';
+import 'profile_gate_failure_text.dart';
 import 'profile_gate_view_model.dart';
 
 /// The complete-profile gate (0039): reached from checkout when the order would
@@ -73,6 +74,12 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
     if (_viewModel.done && mounted) Navigator.of(context).pop(true);
   }
 
+  /// A profile field that is already saved stays on screen, filled and
+  /// disabled, so the customer can read what was stored instead of being asked
+  /// for it again or seeing it vanish.
+  bool _keepsProfileField(String value) =>
+      _viewModel.profileSaved && value.trim().isNotEmpty;
+
   /// The disabled save button's own explanation, in the customer's language.
   String _blockReason(CartLocalizations l10n, ProfileGateBlock block) =>
       switch (block) {
@@ -94,17 +101,19 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
             builder: (context, _) => ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                if (_viewModel.needsName) ...[
+                if (_viewModel.needsName || _keepsProfileField(_viewModel.name)) ...[
                   AppTextField(
                     label: l10n.profileNameLabel,
                     controller: _nameController,
                     maxLength: 80,
                     autofillHints: const [AutofillHints.name],
+                    // saved already: shown, not asked for again
+                    enabled: !_viewModel.profileSaved,
                     onChanged: _viewModel.setName,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
-                if (_viewModel.needsPhone) ...[
+                if (_viewModel.asksPhone) ...[
                   AppTextField(
                     label: l10n.addressPhoneLabel,
                     controller: _phoneController,
@@ -114,6 +123,10 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                     // the leading + of a phone number jumps to the end of the
                     // line in an Arabic screen unless the field is forced
                     textDirection: TextDirection.ltr,
+                    // a number that is only being read is locked; one the
+                    // address still needs stays editable, because a locked
+                    // field the server refuses is a wall
+                    enabled: !_viewModel.phoneIsLocked,
                     onChanged: _viewModel.setPhone,
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -182,11 +195,32 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                   Semantics(
                     container: true,
                     liveRegion: true,
-                    child: Text(
-                      l10n.profileSaveFailed,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.error,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // the save is two calls: when the address half was
+                        // refused the profile half is stored, and saying
+                        // "nothing saved" over a form that is half stored is
+                        // what sent customers round the same loop
+                        if (_viewModel.profileSaved) ...[
+                          Text(
+                            l10n.profileHalfSaved,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                        ],
+                        Text(
+                          profileGateFailureText(
+                            l10n,
+                            code: _viewModel.failureCode,
+                          ),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.error,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
