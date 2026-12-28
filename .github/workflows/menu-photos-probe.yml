@@ -33,8 +33,8 @@ jobs:
           CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect" >> "$out"; exit 1; }
           export PGPASSWORD="$SUPABASE_DB_PASSWORD"
           q() { psql "$CONN" -X -At -v ON_ERROR_STOP=0 -c "$1" >> "$out" 2>&1; }
-          q "select 'vendor', v.id::text, v.name from public.vendors v where v.name ilike '%rokna%' or v.name ilike '%pizza%' order by v.name"
-          q "select 'item', v.name, i.name, i.image_key from public.items i join public.vendors v on v.id = i.vendor_id where i.image_key is not null and i.image_key <> '' and (v.name ilike '%rokna%' or v.name ilike '%pizza%') order by v.name, i.sort_order limit 60"
+          q "select 'vendor', v.id::text, v.name::text from public.vendors v where v.name::text ilike '%rokna%' or v.name::text ilike '%pizza%' order by v.name::text"
+          q "select 'item', v.name::text, i.name::text, i.image_key from public.items i join public.vendors v on v.id = i.vendor_id where i.image_key is not null and i.image_key <> '' and (v.name::text ilike '%rokna%' or v.name::text ilike '%pizza%') order by v.name::text, i.sort_order limit 60"
           q "select 'items_with_photo', count(*)::text from public.items where image_key is not null and image_key <> ''"
           cat "$out"
       - uses: actions/upload-artifact@v4
