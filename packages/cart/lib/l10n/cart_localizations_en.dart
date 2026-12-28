@@ -573,7 +573,7 @@ class CartLocalizationsEn extends CartLocalizations {
   String get freeCancelUntilAccepted => 'Cancel free until the shop accepts';
 
   @override
-  String get placeOrderPlain => 'Place order';
+  String get placeOrderPlain => 'Confirm order';
 
   @override
   String get orderErrorProfileIncomplete =>

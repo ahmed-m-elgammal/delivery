@@ -998,7 +998,7 @@ abstract class CartLocalizations {
   /// Place order button while there is no price to show.
   ///
   /// In en, this message translates to:
-  /// **'Place order'**
+  /// **'Confirm order'**
   String get placeOrderPlain;
 
   /// Checkout refusal place_order:profile_incomplete.
