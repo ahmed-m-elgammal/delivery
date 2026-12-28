@@ -5,10 +5,10 @@ name: Android App Bundle (Play)
 # input: it decides which pair of Supabase secrets is compiled in. The app's
 # code is the same either way (docs/play-release.md, "Test and production").
 #
-# Not on push to main: a Play upload is a deliberate act, and the versionCode
-# guard below refuses to build a number that was already used. Run it from
-# Actions, or push to a scratch branch named play/aab-* while the workflow
-# itself is still being reviewed.
+# Never on push: a store bundle is a deliberate act, and a push carries no
+# inputs at all, so the first step of the job refuses one outright. Dispatch it
+# from Actions with app_env named. The versionCode guard below then refuses to
+# build a number that was already used.
 permissions:
   contents: write
 
@@ -41,16 +41,42 @@ on:
   push:
     branches: ['play/aab-*']
 
+# One bundle at a time. Two dispatches of the same commit would otherwise both
+# pass the versionCode guard and both build, and the second tag push would only
+# warn - the same shape shorebird-release-android.yml and -ios.yml already use.
+concurrency:
+  group: android-aab
+  cancel-in-progress: false
+
 jobs:
   bundle:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      APP_ENV: ${{ inputs.app_env || 'test' }}
+      # One value, resolved here and nowhere else. The build, the guard and the
+      # release record all read this same variable, so they cannot disagree
+      # about which backend a bundle carries. A bare push carries no inputs and
+      # is refused by the step below rather than guessed at.
+      # The fallback is only safe because the refusal below runs first and
+      # exits on any event that is not a dispatch, so an empty inputs.app_env
+      # can never reach this line. Remove or loosen that step and an empty value
+      # silently becomes a production build.
+      APP_ENV: ${{ inputs.app_env || 'prod' }}
       ALLOW_LOWER_CODE: ${{ inputs.allow_lower_code || 'false' }}
       TAG_NAME: ${{ inputs.tag_name || '' }}
       EXPECTED_SIGNER_SHA1: ${{ inputs.expected_signer_sha1 || '' }}
     steps:
+      - name: a push must name its environment
+        # The push trigger exists so a branch can be built, but a push carries no
+        # inputs at all: no app_env, no allow_test_store_build. Rather than let
+        # each step guess a default, a push is refused here. One value, resolved
+        # once, is the whole point: a build and a check that disagree is how a
+        # test bundle gets recorded as a production release.
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          echo "::error::this lane builds a store bundle and only runs when it is dispatched with an environment. A push to ${GITHUB_REF_NAME} carries no app_env, so nothing here can tell a test build from a production one. Dispatch this workflow with app_env=prod, or app_env=test with allow_test_store_build ticked. Nothing built."
+          exit 1
+
       - uses: actions/checkout@v4
         with:
           # tags are the versionCode ledger, so the whole history comes down
@@ -111,6 +137,26 @@ jobs:
             echo "BACKEND_KEY=$KEY"
             echo "BACKEND_HOST=$HOST"
           } >> "$GITHUB_ENV"
+
+      - name: a store build may not go out on the test backend
+        # This lane exists to upload to Play, so a test pair is refused unless
+        # allow_test_store_build is ticked. APP_ENV is the job's one value - the
+        # same one the build will compile - never a second default of its own.
+        # It sits before the signing key and the build on purpose: a refusal
+        # should cost nothing and should not need signing material at all.
+        env:
+          ALLOWED: ${{ inputs.allow_test_store_build }}
+        run: |
+          if [ "$APP_ENV" != 'test' ]; then
+            echo "app_env=$APP_ENV: a real backend, nothing to refuse"
+            exit 0
+          fi
+          if [ "$ALLOWED" = 'true' ]; then
+            echo "::warning::app_env=test with allow_test_store_build: this run uploads a TEST-backend aab to Play because someone ticked the box"
+            exit 0
+          fi
+          echo "::error::app_env=test would upload a build that talks to the test project to Google Play. Pick app_env=prod, or tick allow_test_store_build if that is really what you want. Nothing built."
+          exit 1
 
       - name: sign with the kept upload key
         env:
@@ -223,29 +269,10 @@ jobs:
             echo "VERSION_CODE=$CODE"
           } >> "$GITHUB_ENV"
 
-      - name: a store build may not go out on the test backend
-        # This lane exists to upload to Play, so app_env defaults to prod and a
-        # test pair is refused unless allow_test_store_build is ticked.
-        env:
-          APP_ENV: ${{ inputs.app_env || 'prod' }}
-          ALLOWED: ${{ inputs.allow_test_store_build }}
-        run: |
-          if [ "$APP_ENV" != 'test' ]; then
-            echo "app_env=$APP_ENV: a real backend, nothing to refuse"
-            exit 0
-          fi
-          if [ "$ALLOWED" = 'true' ]; then
-            echo "::warning::app_env=test with allow_test_store_build: this run uploads a TEST-backend aab to Play because someone ticked the box"
-            exit 0
-          fi
-          echo "::error::app_env=test would upload a build that talks to the test project to Google Play. Pick app_env=prod, or tick allow_test_store_build if that is really what you want. Nothing built."
-          exit 1
-
       - name: record the backend this release is built with
         # See shorebird-release-ios.yml: the patch lane refuses a version with no
         # record. Written before the build, so an unrecorded release cannot ship.
         env:
-          APP_ENV: ${{ inputs.app_env || 'prod' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="release-env-$VERSION_NAME+$VERSION_CODE"
@@ -276,7 +303,8 @@ jobs:
         # MENU_PHOTO_BASE_URL compiles empty and every item photo in this build is
         # the placeholder.
         env:
-          APP_ENV: ${{ inputs.app_env || 'test' }}
+          # the job's one value again, so a production bundle cannot point its
+          # item photos at the test worker
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TEST_OVERRIDE: ${{ vars.MENU_PHOTOS_URL }}
