@@ -59,6 +59,10 @@ class CheckoutChoices {
   /// A quote landed, so a code that arrived before it can be priced now.
   void onQuote() => promoFlow.onQuote();
 
+  /// True when a saved delivery time came back with the cart, so the owner
+  /// emits once after it has finished building itself.
+  bool get restoredSlot => scheduling.restoredOnStart;
+
   /// The backend's discount for the applied code, in integer piasters.
   int get discount => promo.applied?.discountTotalPiasters ?? 0;
 

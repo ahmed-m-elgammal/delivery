@@ -78,6 +78,8 @@ class CartViewModel extends ChangeNotifier {
     );
     _pricing.read();
     _address.load();
+    // a time came back with the cart: say it once, with every field in place
+    if (_choices.restoredSlot) _emit();
   }
 
   final CartRepository _cartRepository;
@@ -89,7 +91,6 @@ class CartViewModel extends ChangeNotifier {
   /// The fee the server will charge (0079), and when it is taken again.
   late final CartPricing _pricing;
 
-  /// The code, the words and the time: what travels with the order.
   late final CheckoutChoices _choices;
 
   /// Emptying the cart, and whether the device took the empty one.
@@ -107,7 +108,6 @@ class CartViewModel extends ChangeNotifier {
 
   bool _disposed = false;
 
-  /// True from the tap until the order is placed.
   bool _tapInFlight = false;
 
   /// One key per checkout attempt (0108); see [CheckoutKey].

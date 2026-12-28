@@ -124,17 +124,23 @@ class CheckoutSchedule extends ChangeNotifier {
   /// judged by: a time that is not after the clock is not a time. Whether the
   /// server still offers it is the next [load]'s call, which keeps it, moves it
   /// and says so, or drops it when there is nothing to move to.
-  void restore(DateTime? slot) {
-    if (slot == null) return;
+  /// [notify] is false for the restore the scheduling constructor does: nothing
+  /// may notify while the object graph is still being built, because a listener
+  /// may reach back into an object that is not assigned yet. The caller emits
+  /// once it is whole. True when the time was restored or dropped, so that
+  /// caller knows whether anything needs saying.
+  bool restore(DateTime? slot, {bool notify = true}) {
+    if (slot == null) return false;
     if (!_isAfterNow(slot)) {
       // dropped, not restored: the row reads "now" and the screen says the
       // time the customer picked has gone
       _droppedOnRestore = true;
-      _notify();
-      return;
+      if (notify) _notify();
+      return true;
     }
     _slot = slot;
-    _notify();
+    if (notify) _notify();
+    return true;
   }
 
   /// The sheet closed: the "that time has gone" line was about that visit.
