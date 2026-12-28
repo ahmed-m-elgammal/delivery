@@ -162,7 +162,7 @@ jobs:
             echo "::error::app_env=test would upload a build that talks to the test project to App Store Connect. Pick app_env=prod, or tick allow_test_store_build if a test-backend store build is really what you want. Nothing built."
             exit 1
           fi
-          echo "app_env=test, mode=$MODE: a patch follows its release, and the record check decides that"
+          echo "app_env=test, mode=$MODE: a patch follows its release, and the next steps read that release record"
 
       - name: record the backend this release is built with
         # The patch lane refuses to patch a version with no record, because a
@@ -221,6 +221,36 @@ jobs:
           fi
           echo "value=$V" >> "$GITHUB_OUTPUT"
           echo "version: $V" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: a patch carries its release's backend, or it does not go out
+        # A patch reaches phones that already have the app, over the air, with
+        # no store review in the way. Shorebird does not compare dart-defines,
+        # so the only thing that can is the record the release lane wrote. No
+        # record, no patch; a record naming a different backend, no patch. This
+        # is what shorebird-patch.yml has always done for Android; this lane
+        # printed a note saying the record decided it and checked nothing.
+        if: inputs.mode == 'patch'
+        env:
+          V: ${{ steps.version.outputs.value }}
+          ASKED: ${{ inputs.app_env }}
+        run: |
+          tag="release-env-$V"
+          git fetch --tags --force origin >/dev/null 2>&1 || true
+          msg="$(git tag -l --format='%(contents:subject)' "$tag")"
+          if [ -z "$msg" ]; then
+            echo "::error::no backend record for release $V: there is no $tag tag, so this patch cannot know whether that release talks to test or production. Nothing patched. Re-run the release lane for $V (it writes the record), or add it deliberately: git tag -a $tag -m '{"app_env":"prod"}' && git push origin $tag"
+            exit 1
+          fi
+          recorded="$(printf '%s' "$msg" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("app_env",""))' 2>/dev/null || true)"
+          case "$recorded" in
+            prod|test) ;;
+            *) echo "::error::the record for $V does not name app_env test or prod: $msg. Nothing patched."; exit 1 ;;
+          esac
+          if [ "$ASKED" != "$recorded" ]; then
+            echo "::error::this patch was dispatched with app_env=$ASKED but release $V was built against $recorded ($msg). A patch carries dart-defines, so patching across backends repoints phones that already have the app. Nothing patched. Dispatch it again with app_env=$recorded."
+            exit 1
+          fi
+          echo "release $V was built against: $recorded, and this patch carries the same" >> "$GITHUB_STEP_SUMMARY"
 
       - name: refuse to build before the app is initialized with Shorebird
         run: |
