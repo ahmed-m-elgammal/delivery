@@ -68,7 +68,9 @@ class BackendWiringPlan {
   final AuthGateway gateway;
   final RestoredSession? restoredSession;
   final BackendServices services;
-  final Future<void> Function() restoreCart;
+  /// Refills the cart from what was saved, and gives up at [until]: a cart
+  /// restoration is a read per vendor, so it needs a deadline of its own.
+  final Future<void> Function(DateTime until) restoreCart;
   final Future<ServiceArea?> Function() readServiceArea;
   final Future<SupportContacts> Function() readSupportContacts;
   final Future<ReorderLimits> Function() readReorderLimits;
@@ -172,8 +174,8 @@ BackendWiringPlan prepareBackendWiring(
       settings: settings,
       addresses: addresses,
     ),
-    restoreCart: () async {
-      await cart.restore(catalog);
+    restoreCart: (until) async {
+      await cart.restore(catalog, until: until);
       startupTick(startupClock, 'cart restored');
     },
     readServiceArea: () async {
@@ -221,9 +223,12 @@ Future<BackendWiringResult> wireBackend({
     var riderSelfSignup = false;
     var timedOut = false;
 
-    // Cart restoration changes repository state; wait for it without applying
-    // the settings-value deadline so the published cart cannot change later.
-    final cartRestoration = plan.restoreCart();
+    // Cart restoration changes repository state, so it is given its own
+    // deadline rather than the settings-value one: the same wall-clock budget,
+    // but the repository stops adding lines when it passes, so a slow network
+    // cannot publish a cart that changes under the customer a minute later.
+    final cartDeadline = DateTime.now().add(AppDuration.backendRequest);
+    final cartRestoration = plan.restoreCart(cartDeadline);
     // The settings deadline starts at this independent read group.
     final readClock = Stopwatch()..start();
     final elapsed = elapsedClock ?? (() => readClock.elapsed);
@@ -278,9 +283,18 @@ Future<BackendWiringResult> wireBackend({
         riderSelfSignupAtCap = riderSelfSignup;
       },
     );
-    // Await both: the cart is state, the capped settings are plain values.
+    // Await both: the cart is state, the capped settings are plain values. The
+    // cart's own deadline is inside the repository; this timeout is the
+    // backstop for a read that never returns at all, so the first frame cannot
+    // wait on it.
+    final cartWithBackstop = cartRestoration.timeout(
+      AppDuration.backendRequest,
+      onTimeout: () {
+        timedOut = true;
+      },
+    );
     await Future.wait<void>(
-      [cartRestoration, settingsWithTimeout],
+      [cartWithBackstop, settingsWithTimeout],
       eagerError: false,
     );
     return BackendWiringResult(

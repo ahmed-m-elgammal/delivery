@@ -167,8 +167,18 @@ class PersistentCartRepository implements CartRepository {
   /// The time the order was for comes back with the lines; whether it is still
   /// a time is not this class's call (it has no clock and no server), so it is
   /// handed up as it was saved and judged by the one rule that judges a tap.
-  Future<void> restore(CatalogRepository catalog) async {
+  ///
+  /// [until] is a wall-clock deadline for the whole restoration. It exists
+  /// because the per-vendor reads are only bounded one at a time: a dead
+  /// network costs the request deadline plus a retry for each vendor, and a
+  /// multi-vendor cart could hold the app's first frame for a minute. When the
+  /// deadline passes the restoration stops where it is and does not save, so a
+  /// half-read cart never replaces the saved one and nothing is written after
+  /// startup has moved on.
+  Future<void> restore(CatalogRepository catalog, {DateTime? until}) async {
+    bool expired() => until != null && !DateTime.now().isBefore(until);
     _restoring = true;
+    var ranOut = false;
     try {
       final saved = await _read();
       _savedSlot = saved.slot;
@@ -177,10 +187,18 @@ class PersistentCartRepository implements CartRepository {
         (byVendor[line.vendorId] ??= []).add(line);
       }
       for (final entry in byVendor.entries) {
+        if (expired()) {
+          ranOut = true;
+          break;
+        }
         try {
           final page = await catalog.fetchVendor(entry.key);
           final byId = {for (final product in page.products) product.id: product};
           for (final line in entry.value) {
+            if (expired()) {
+              ranOut = true;
+              break;
+            }
             final product = byId[line.productId];
             if (product == null || product.soldOut) continue;
             // the choices come back from the saved row, matched against the
@@ -219,7 +237,9 @@ class PersistentCartRepository implements CartRepository {
     } finally {
       _restoring = false;
     }
-    await _save();
+    // a restoration that ran out of time is not a cart to save: writing it back
+    // would drop every line it never got to read
+    if (!ranOut) await _save();
   }
 
   Future<_SavedCart> _read() async {

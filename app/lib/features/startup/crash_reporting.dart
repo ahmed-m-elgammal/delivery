@@ -27,43 +27,58 @@ void startupTick(Stopwatch clock, String step) {
 ///
 /// Answers whether crash reporting is on, so the caller can say so if it ever
 /// needs to.
-Future<bool> startCrashReporting({required String backend}) async {
+Future<bool> startCrashReporting({
+  required String backend,
+  // The three Crashlytics calls this function makes, injectable so the guard
+  // below can be shown to hold when one of them throws. Production passes none
+  // of them and gets the real SDK.
+  Future<void> Function()? initialize,
+  Future<void> Function(bool enabled)? setCollection,
+  void Function(String key, Object value)? setKey,
+}) async {
+  // One guard around all of it, not just around Firebase.initializeApp: the
+  // Crashlytics calls below are just as capable of throwing, and a throw there
+  // used to escape this function and end main() before runApp - the phone on
+  // the launch mark with no error and no screen, which is the exact failure
+  // this function exists to prevent.
   try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
+    await (initialize ??
+        () => Firebase.initializeApp(
+              options: DefaultFirebaseOptions.currentPlatform,
+            ))();
+    await (setCollection ??
+        FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled)(
+      kReleaseMode,
     );
+    if (!kReleaseMode) return true;
+
+    (setKey ?? FirebaseCrashlytics.instance.setCustomKey)('backend', backend);
+    FlutterError.onError = (details) {
+      FlutterError.presentError(details);
+      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+    };
+    WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
+    // a read the orders feature had to swallow still reaches the dashboard: the
+    // tracking screen keeps its status and loses only the sentence, and a
+    // backend that never got the estimate migration is a fault to see, not a
+    // line that quietly never appears
+    OrdersDiagnostics.reporter = (error, stack, reason) {
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stack,
+        reason: reason,
+        fatal: false,
+      );
+    };
+    return true;
   } catch (error, stack) {
     debugPrint(
-      'startup: Firebase did not start, carrying on without crash reporting: '
+      'startup: crash reporting did not start, carrying on without it: '
       '$error\n$stack',
     );
     return false;
   }
-  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
-    kReleaseMode,
-  );
-  if (!kReleaseMode) return true;
-
-  FirebaseCrashlytics.instance.setCustomKey('backend', backend);
-  FlutterError.onError = (details) {
-    FlutterError.presentError(details);
-    FirebaseCrashlytics.instance.recordFlutterFatalError(details);
-  };
-  WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    return true;
-  };
-  // a read the orders feature had to swallow still reaches the dashboard: the
-  // tracking screen keeps its status and loses only the sentence, and a
-  // backend that never got the estimate migration is a fault to see, not a
-  // line that quietly never appears
-  OrdersDiagnostics.reporter = (error, stack, reason) {
-    FirebaseCrashlytics.instance.recordError(
-      error,
-      stack,
-      reason: reason,
-      fatal: false,
-    );
-  };
-  return true;
 }
