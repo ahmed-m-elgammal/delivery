@@ -99,12 +99,10 @@ done
 # until someone picks one), and every step below names English words.
 adb shell settings put system system_locales en-US > /dev/null 2>&1 || true
 
-step "open the app once, so it writes its own preferences"
+step "open the app once, so it has run its startup path"
 launch
 sleep 12
 adb shell am force-stop "$PKG"
-adb shell "ls /data/data/$PKG/shared_prefs/FlutterSharedPreferences.xml" > /dev/null \
-  || fail "the app wrote no preferences file, so there is nowhere to put the session"
 
 step "sign in to the test project as the seeded e2e customer"
 curl -sS -o "$SECRETS/session.json" -w '%{http_code}\n' \
@@ -121,10 +119,23 @@ ACCESS="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["acces
 step "store that session the way the app stores its own"
 KEY="$(python3 "$HERE/walk_session.py" --key-for "$BASE")"
 echo "preference key: $KEY"
+# /data/data/<package> is not readable by the shell user, and a release build is
+# not debuggable, so the emulator has to be rooted to put the session where the
+# app will read it. A google_apis image allows this; a Play image would not.
 adb root > /dev/null 2>&1 || true
 adb wait-for-device
-adb pull "/data/data/$PKG/shared_prefs/FlutterSharedPreferences.xml" "$SECRETS/prefs-before.xml" > /dev/null \
-  || fail "could not read the app's preferences (is the emulator rooted?)"
+sleep 2
+PREFS="/data/data/$PKG/shared_prefs/FlutterSharedPreferences.xml"
+# The app may not have written the file yet - shared_preferences only writes
+# when something is set, and a first launch that only reads the language sets
+# nothing - so an absent file is the normal case, not a failure. What the app
+# would have made is an empty map, and the session is added to that.
+if adb pull "$PREFS" "$SECRETS/prefs-before.xml" > /dev/null 2>&1; then
+  echo "the app already had preferences; the session is added to them"
+else
+  echo "no preferences file yet; making the one the app would have made"
+  printf "%s\n%s\n%s\n" "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" '<map>' '</map>' > "$SECRETS/prefs-before.xml"
+fi
 cp "$SECRETS/prefs-before.xml" "$OUT/prefs-before.xml"
 python3 "$HERE/walk_session.py" \
   --prefs "$SECRETS/prefs-before.xml" \
@@ -135,12 +146,15 @@ adb push "$SECRETS/prefs-after.xml" /data/local/tmp/prefs.xml > /dev/null
 UID_LINE="$(adb shell dumpsys package "$PKG" | grep -m1 -oE 'userId=[0-9]+' || true)"
 APP_UID="${UID_LINE#userId=}"
 [ -n "$APP_UID" ] || fail "could not read the app's uid from dumpsys package"
-adb shell "cp /data/local/tmp/prefs.xml /data/data/$PKG/shared_prefs/FlutterSharedPreferences.xml \
-  && chown $APP_UID:$APP_UID /data/data/$PKG/shared_prefs/FlutterSharedPreferences.xml \
-  && chmod 660 /data/data/$PKG/shared_prefs/FlutterSharedPreferences.xml \
-  && restorecon /data/data/$PKG/shared_prefs/FlutterSharedPreferences.xml" \
+adb shell "mkdir -p /data/data/$PKG/shared_prefs \
+  && cp /data/local/tmp/prefs.xml $PREFS \
+  && chown $APP_UID:$APP_UID $PREFS \
+  && chmod 660 $PREFS \
+  && restorecon $PREFS" \
   || fail "could not write the app's preferences"
 adb shell rm -f /data/local/tmp/prefs.xml
+adb shell "grep -c 'flutter.$KEY' $PREFS" \
+  || fail "the session is not in the app's preferences after writing it"
 
 step "how many orders this customer has before the walk"
 before_count() {
