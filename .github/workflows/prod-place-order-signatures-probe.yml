@@ -1,0 +1,67 @@
+name: production place_order signatures probe
+
+# Read-only: the place_order overloads production holds now, and the body of the
+# six-argument one, printed into an artifact so the answer is readable without
+# workflow logs. Every statement runs inside a read-only transaction and the
+# query text is static in this file. place_order is never called.
+#
+# Same-repo pull requests get the repository secrets; a fork does not, so the
+# job refuses rather than guessing. This file is not for merge: it exists to be
+# run from this branch.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/prod-place-order-signatures-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+      REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      TEST_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: nothing is read without the production credentials
+        run: |
+          if [ -z "$REF" ] || [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::error::nothing read: SUPABASE_PROD_PROJECT_REF or SUPABASE_PROD_DB_PASSWORD is empty"
+            exit 1
+          fi
+          if [ "$REF" = "$TEST_REF" ]; then
+            echo "::error::nothing read: the production reference holds the test project"
+            exit 1
+          fi
+          echo "reading the production project"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: the overloads and the six-argument body (read only)
+        run: |
+          set -o pipefail
+          out=/tmp/place_order_signatures.txt
+          : > "$out"
+          CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect" >> "$out"; exit 1; }
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          q() { psql "$CONN" -X -At -v ON_ERROR_STOP=0 -c "$1" >> "$out" 2>&1; }
+          q "begin read only"
+          q "select 'overload_count', count(*)::text from pg_proc where pronamespace='public'::regnamespace and proname='place_order'"
+          q "select 'signature', p.oid::regprocedure::text, 'returns ' || pg_get_function_result(p.oid) from pg_proc p where p.pronamespace='public'::regnamespace and p.proname='place_order' order by p.pronargs"
+          q "select 'body_6arg_first', substring(prosrc from 1 for 1600) from pg_proc where pronamespace='public'::regnamespace and proname='place_order' and pronargs=6"
+          q "select 'body_7arg_first', substring(prosrc from 1 for 400) from pg_proc where pronamespace='public'::regnamespace and proname='place_order' and pronargs=7"
+          q "select 'ledger', to_jsonb(m)::text from public._ci_migrations m where filename like '0352%' or filename like '0353%' order by filename"
+          q "select 'ledger_newest', coalesce(max(filename),'none') from public._ci_migrations"
+          q "select 'migrations_recorded', count(*)::text from public._ci_migrations"
+          q "commit"
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prod-place-order-signatures
+          path: /tmp/place_order_signatures.txt
