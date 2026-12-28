@@ -243,12 +243,28 @@ frame "04-added"
 
 step "open the cart"
 ui tap "View cart" || fail "could not open the cart"
-ui wait "Place order" --timeout 60 > /dev/null || fail "the cart did not offer Place order"
+# the checkout is three steps since 28 Dec: the cart, the address, then the
+# payment step that carries the confirm. Each one is walked, so the walk proves
+# the step a customer actually has to get through, not only the first screen.
+ui wait "Continue" --timeout 60 > /dev/null || fail "the cart did not offer Continue"
 dump "05-cart"
 frame "05-cart"
 
+step "the address step"
+ui tap "Continue" || fail "could not leave the cart step"
+ui wait "Choose the delivery address" --timeout 60 > /dev/null \
+  || fail "the address step did not open"
+dump "05b-address"
+frame "05b-address"
+
+step "the payment step, which carries the confirm"
+ui tap "Continue" || fail "could not leave the address step"
+ui wait "Confirm order" --timeout 60 > /dev/null || fail "the confirm step did not open"
+dump "05c-payment"
+frame "05c-payment"
+
 step "place the order"
-ui tap "Place order" || fail "could not press Place order"
+ui tap "Confirm order" || fail "could not press Confirm order"
 ui wait "Order placed" --timeout 120 > /dev/null || fail "the app never said the order was placed"
 dump "06-placed"
 frame "06-placed"
