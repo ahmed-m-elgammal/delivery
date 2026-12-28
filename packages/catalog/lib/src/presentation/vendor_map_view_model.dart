@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:location/location.dart';
 
 import '../domain/catalog_repository.dart';
@@ -91,62 +93,47 @@ class VendorMapViewModel extends ChangeNotifier {
   /// How close the map opens when centred on the customer's own point.
   static const customerZoom = 14.5;
 
-  /// How close the map opens on the densest group of pinned shops.
+  /// The zoom the map falls back to when it has no area to fit: the camera
+  /// still needs a starting number, and [bounds] is what it really opens on.
   static const clusterZoom = 15.0;
 
+  /// The fit floor both fits share: CameraFit.bounds' own default, named so
+  /// the opening view and the Fit all control cannot drift apart.
+  static const fitMinZoom = 0.0;
+
+  /// The opening view's ceiling: the archive's last native zoom. A single shop
+  /// is a point to fit, and fitting it would otherwise open at the Fit all
+  /// ceiling - street level, with no map around it. Fit all may go closer
+  /// because the customer asked for it; the opening view may not.
+  static const openingMaxZoom = 15.0;
+
   /// Where the map opens: the customer's own point when it is inside the
-  /// archive, else the densest group of two or three pinned shops, else
-  /// nothing - and a screen with nothing has no map to open.
-  ({LocationFix centre, double zoom})? get opening {
+  /// archive, else the area every pinned shop sits in, else nothing - and a
+  /// screen with nothing has no map to open.
+  ///
+  /// The fallback used to be the centroid of the two closest shops at a fixed
+  /// z15. Two shops 13 km apart then opened on the empty ground between them,
+  /// showing neither: at z15 that ground fills the screen and both pins sit
+  /// outside it. [bounds] is what the screen fits instead, and it is every
+  /// pinned shop rather than the closest pair, so the opening view holds all of
+  /// them the same way the Fit all control does.
+  ({LocationFix centre, double zoom, LatLngBounds? bounds})? get opening {
     final own = customerPoint;
     if (own != null &&
         own.isUsable &&
         coverage.covers(lat: own.latitude, lon: own.longitude)) {
-      return (centre: own, zoom: customerZoom);
+      return (centre: own, zoom: customerZoom, bounds: null);
     }
     final shops = pinned;
     if (shops.isEmpty) return null;
-    return (centre: _centroid(_densestCluster(shops)), zoom: clusterZoom);
+    return (
+      centre: _centroid(shops),
+      zoom: clusterZoom,
+      bounds: LatLngBounds.fromPoints([
+        for (final shop in shops) LatLng(shop.latitude!, shop.longitude!),
+      ]),
+    );
   }
-
-  /// The tightest pair of pinned shops, plus the nearest third shop when it
-  /// sits within twice the pair's gap: two shops next door to each other should
-  /// hold the camera even if a third is across the city.
-  List<Vendor> _densestCluster(List<Vendor> shops) {
-    if (shops.length == 1) return shops;
-    var first = 0;
-    var second = 1;
-    var closestKm = double.infinity;
-    for (var i = 0; i < shops.length; i++) {
-      for (var j = i + 1; j < shops.length; j++) {
-        final km = haversineKm(_pointOf(shops[i]), _pointOf(shops[j]));
-        if (km < closestKm) {
-          closestKm = km;
-          first = i;
-          second = j;
-        }
-      }
-    }
-    if (shops.length == 2) return [shops[first], shops[second]];
-    final pairCentre = _centroid([shops[first], shops[second]]);
-    var third = -1;
-    var thirdKm = double.infinity;
-    for (var i = 0; i < shops.length; i++) {
-      if (i == first || i == second) continue;
-      final km = haversineKm(pairCentre, _pointOf(shops[i]));
-      if (km < thirdKm) {
-        thirdKm = km;
-        third = i;
-      }
-    }
-    if (thirdKm <= closestKm * 2) {
-      return [shops[first], shops[second], shops[third]];
-    }
-    return [shops[first], shops[second]];
-  }
-
-  LocationFix _pointOf(Vendor vendor) =>
-      LocationFix(latitude: vendor.latitude!, longitude: vendor.longitude!);
 
   LocationFix _centroid(List<Vendor> shops) {
     var lat = 0.0;

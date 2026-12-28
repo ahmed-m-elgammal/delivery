@@ -178,6 +178,39 @@ void main() {
     },
   );
 
+  testWidgets('two shops thirteen kilometres apart open with both on screen', (
+    tester,
+  ) async {
+    // 0.117 degrees of latitude is about 13 km. Opening on the midpoint at a
+    // fixed z15 showed the empty ground between them and neither pin.
+    const south = (id: 'south', lat: 31.1316, lon: 33.7984);
+    const north = (id: 'north', lat: 31.2486, lon: 33.7984);
+    await _pumpMap(
+      tester,
+      locale: const Locale('en'),
+      vendors: [
+        _vendor(south.id, lat: south.lat, lon: south.lon),
+        _vendor(north.id, lat: north.lat, lon: north.lon),
+      ],
+    );
+    final controller = tester
+        .widget<MapPinsView>(find.byType(MapPinsView))
+        .controller;
+    final visible = controller.camera.visibleBounds;
+    expect(
+      visible.contains(LatLng(south.lat, south.lon)),
+      isTrue,
+      reason: 'the opening view has to contain the shops it pins',
+    );
+    expect(visible.contains(LatLng(north.lat, north.lon)), isTrue);
+    expect(
+      controller.camera.zoom,
+      lessThan(VendorMapViewModel.clusterZoom),
+      reason: 'it fitted the pair out, rather than opening at z15',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'without a customer point My location is hidden and labels are localized',
     (tester) async {
@@ -192,8 +225,15 @@ void main() {
       final controller = tester
           .widget<MapPinsView>(find.byType(MapPinsView))
           .controller;
-      expect(controller.camera.center.latitude, closeTo(shop.lat, 1e-6));
+      // One shop is a point to fit, so the fit cannot beat the opening
+      // ceiling. The fit's padding shifts the centre a few metres to keep the
+      // pin inside the padded box, so what matters is that the shop is on
+      // screen, not that it sits on the raw viewport's centre.
       expect(controller.camera.zoom, VendorMapViewModel.clusterZoom);
+      expect(
+        controller.camera.visibleBounds.contains(LatLng(shop.lat, shop.lon)),
+        isTrue,
+      );
       expect(find.byTooltip(l10n.vendorMapFitAll), findsOneWidget);
       expect(l10n.vendorMapFitAll, isNot('Fit all'));
       expect(find.byTooltip(l10n.vendorMapMyLocation), findsNothing);

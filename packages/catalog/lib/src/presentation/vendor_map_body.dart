@@ -211,6 +211,11 @@ class _VendorMapBodyState extends State<VendorMapBody> {
               feed: _load.feed,
               centre: opening.centre,
               zoom: opening.zoom,
+              // framed by the Fit all rule, not by a second one
+              fitBounds: opening.bounds,
+              fitPadding: _fitPadding,
+              fitMinZoom: VendorMapViewModel.fitMinZoom,
+              fitMaxZoom: VendorMapViewModel.openingMaxZoom,
               pins: _pins(),
               creditText: widget.creditText,
               // the card is the panel at the bottom; the credit rides above it
@@ -293,6 +298,7 @@ class _VendorMapBodyState extends State<VendorMapBody> {
       CameraFit.bounds(
         bounds: bounds,
         padding: _fitPadding,
+        minZoom: VendorMapViewModel.fitMinZoom,
         maxZoom: _fitMaxZoom,
       ),
     );
