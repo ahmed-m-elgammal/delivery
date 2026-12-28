@@ -31,7 +31,6 @@ void main() {
       size: size,
       // the dashboard's support number, so the preview shows the Call and
       // WhatsApp row a configured build draws
-      onOpenLink: (_) {},
     );
     await expectLater(
       find.byType(Scaffold),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/cart_localizations.dart';
+import 'clear_cart_button.dart';
 
 /// The order summary card (Ali's reference, 17 Dec): the count in the title, a
 /// small info affordance that opens the line items, the item and delivery rows,
@@ -23,6 +24,8 @@ class OrderSummaryCard extends StatelessWidget {
     required this.pricingFailed,
     required this.onShowLines,
     required this.onRetry,
+    this.onClear,
+    this.canClear = true,
     super.key,
   });
 
@@ -58,6 +61,12 @@ class OrderSummaryCard extends StatelessWidget {
   /// Reads the price again after a failure.
   final VoidCallback onRetry;
 
+  /// Empties the cart. Null where the summary is shown without that option.
+  final VoidCallback? onClear;
+
+  /// False while place_order is on the wire; see [ClearCartButton.enabled].
+  final bool canClear;
+
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
@@ -89,6 +98,16 @@ class OrderSummaryCard extends StatelessWidget {
               ),
             ],
           ),
+          // Clear all sits on its own line under the title. In the title row
+          // it took the width the title needed, and on a 390pt phone the title
+          // wrapped into "Order Summary (2" and "items)".
+          if (onClear != null)
+            ClearCartButton(
+              itemCount: itemCount,
+              onClear: onClear!,
+              enabled: canClear,
+              compact: true,
+            ),
           const Divider(height: AppSpacing.lg),
           if (pricing)
             _PricingLine(text: l10n.pricingWaiting)

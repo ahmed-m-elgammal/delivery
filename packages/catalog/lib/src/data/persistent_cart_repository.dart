@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -101,11 +102,26 @@ class PersistentCartRepository implements CartRepository {
     await _save();
   }
 
+  /// The last write to the device that failed, or null when the last one
+  /// landed. Read by the cart screen: a clear that could not reach the device
+  /// leaves the old cart there to come back on the next launch.
+  @override
+  ValueListenable<Object?> get storeFailure => _storeFailure;
+  final ValueNotifier<Object?> _storeFailure = ValueNotifier<Object?>(null);
+
+  @override
+  Future<void> saveNow() => _save();
+
   /// A placed order spends the cart and the time it was for (0352).
   @override
   void clear() {
+    // the inner clear notifies the parts listener only when there was
+    // something to clear, and that listener is what writes the empty cart:
+    // asking for the write again here made every clear two writes
+    final wasEmpty = _inner.parts.value.isEmpty;
     _savedSlot = null;
     _inner.clear();
+    if (wasEmpty) unawaited(_save());
   }
 
   @override
@@ -260,16 +276,20 @@ class PersistentCartRepository implements CartRepository {
     try {
       if (rows.isEmpty) {
         await store.write(null);
-        return;
+      } else {
+        await store.write(
+          jsonEncode({
+            'lines': rows,
+            if (_savedSlot != null) 'slot': _savedSlot!.toIso8601String(),
+          }),
+        );
       }
-      await store.write(
-        jsonEncode({
-          'lines': rows,
-          if (_savedSlot != null) 'slot': _savedSlot!.toIso8601String(),
-        }),
-      );
-    } on Object {
-      // a full disk must not break adding to the cart
+      _storeFailure.value = null;
+    } on Object catch (error) {
+      // a full disk must not break adding to the cart, but it must not pass in
+      // silence either: the device copy is now older than the cart on screen,
+      // and an empty cart that failed to write comes back on the next launch
+      _storeFailure.value = error;
     }
   }
 }

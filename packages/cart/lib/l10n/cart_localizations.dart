@@ -467,12 +467,6 @@ abstract class CartLocalizations {
   /// **'Cash only. No card, no online payment.'**
   String get cashOnlyNote;
 
-  /// Footer help line above the Call and WhatsApp buttons (tasks 5.13: help always reachable).
-  ///
-  /// In en, this message translates to:
-  /// **'Need help?'**
-  String get supportTitle;
-
   /// Footer Call button; dials the dashboard's support number.
   ///
   /// In en, this message translates to:
@@ -484,12 +478,6 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'WhatsApp us'**
   String get supportWhatsApp;
-
-  /// Prefilled WhatsApp text from the cart, before the order has a number (rules-v1 6.2).
-  ///
-  /// In en, this message translates to:
-  /// **'Hi, I need help with my order'**
-  String get supportWhatsAppMessage;
 
   /// Empty cart state title (Ali 52390653: designed empty states).
   ///
@@ -977,18 +965,6 @@ abstract class CartLocalizations {
   /// **'Place order'**
   String get placeOrderPlain;
 
-  /// Help row: call the shop.
-  ///
-  /// In en, this message translates to:
-  /// **'Call the shop'**
-  String get vendorCall;
-
-  /// Help row: WhatsApp the shop.
-  ///
-  /// In en, this message translates to:
-  /// **'WhatsApp the shop'**
-  String get vendorWhatsApp;
-
   /// Checkout refusal place_order:profile_incomplete.
   ///
   /// In en, this message translates to:
@@ -1036,6 +1012,48 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Remove one {item}'**
   String cartLineRemoveOne(String item);
+
+  /// The control that empties the whole cart (Ali, 27 Dec).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearCart;
+
+  /// The question before the whole cart is emptied.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty the cart?'**
+  String get emptyCartConfirmTitle;
+
+  /// Confirms emptying the whole cart.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get emptyCartConfirmAction;
+
+  /// Leaves the cart exactly as it was.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// The question under the title; the count is the units in the cart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item will be removed.} other{{count} items will be removed.}}'**
+  String emptyCartConfirmBody(int count);
+
+  /// The cart could not be written to the device, so the copy on the phone is out of date.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone could not save the cart. It may come back next time.'**
+  String get cartNotSavedOnDevice;
+
+  /// Writes the cart to the device again after a failed write.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get cartNotSavedRetry;
 }
 
 class _CartLocalizationsDelegate

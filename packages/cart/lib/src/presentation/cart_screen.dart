@@ -16,10 +16,11 @@ import 'profile_gate_screen.dart';
 import 'widgets/cart_delivery_section.dart';
 import 'widgets/cart_order_section.dart';
 import 'widgets/cart_payment_section.dart';
+import 'widgets/cart_store_write_notice.dart';
 import 'widgets/cart_placed_state.dart';
 import 'widgets/cart_schedule_section.dart';
-import 'widgets/checkout_help_row.dart';
 import 'widgets/checkout_bar.dart';
+import 'widgets/clear_cart_button.dart';
 import 'widgets/fulfilment_choice.dart';
 
 /// sticky Place order button carrying the server's total. A layout only: every
@@ -43,7 +44,6 @@ class CartScreen extends StatefulWidget {
     this.onAddMoreItems,
     this.onBrowseVendors,
     this.onTrackOrder,
-    this.onOpenLink,
     this.policy = CheckoutPolicy.unknown,
     super.key,
   });
@@ -100,8 +100,6 @@ class CartScreen extends StatefulWidget {
   /// Success-state action: open order tracking; null pops back home.
   final VoidCallback? onTrackOrder;
 
-  /// The app's one link launcher, for the shop's Call and WhatsApp.
-  final void Function(Uri link)? onOpenLink;
 
   /// The backend's checkout policy, read at start. Nothing in the cart reads it
   /// now: the free-cancel promise is the shop's answer, not a number of minutes
@@ -221,27 +219,46 @@ class _CartScreenState extends State<CartScreen> {
           }
           if (_viewModel.isEmpty) {
             if (_viewModel.refreshing) return const Center(child: AppSpinner());
-            return AppEmptyState(
-              icon: Icons.shopping_cart_outlined,
-              primaryAction: true,
-              title: l10n.emptyCartTitle,
-              message: l10n.emptyCartMessage,
-              actionLabel: l10n.browseVendors,
-              onAction:
-                  widget.onBrowseVendors ??
-                  () => Navigator.of(context).maybePop(),
+            return Column(
+              children: [
+                if (_viewModel.storeWriteFailed)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: CartStoreWriteNotice(
+                      onRetry: _viewModel.retryStoreWrite,
+                    ),
+                  ),
+                Expanded(
+                  child: AppEmptyState(
+                    icon: Icons.shopping_cart_outlined,
+                    primaryAction: true,
+                    title: l10n.emptyCartTitle,
+                    message: l10n.emptyCartMessage,
+                    actionLabel: l10n.browseVendors,
+                    onAction:
+                        widget.onBrowseVendors ??
+                        () => Navigator.of(context).maybePop(),
+                  ),
+                ),
+              ],
             );
           }
           final pickup = _viewModel.pickup;
-          final help = vendorHelpActions(
-            parts: _viewModel.parts,
-            open: widget.onOpenLink,
-            message: l10n.supportWhatsAppMessage,
-          );
           return AppContentWidth(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
+                if (_viewModel.storeWriteFailed)
+                  CartStoreWriteNotice(
+                    onRetry: _viewModel.retryStoreWrite,
+                  ),
+                ClearCartButton(
+                  itemCount: _viewModel.summary.itemCount,
+                  onClear: _viewModel.clearCart,
+                  enabled: !_viewModel.placing,
+                ),
                 FulfilmentChoice(
                   value: _viewModel.fulfilment,
                   pickupAvailable: _viewModel.pickupAvailable,
@@ -272,11 +289,7 @@ class _CartScreenState extends State<CartScreen> {
                   lang: lang,
                   onAddMoreItems: widget.onAddMoreItems,
                 ),
-                CartPaymentSection(
-                  pickup: pickup,
-                  onCall: help.call,
-                  onWhatsApp: help.whatsApp,
-                ),
+                CartPaymentSection(pickup: pickup),
               ],
             ),
           );

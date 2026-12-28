@@ -211,6 +211,17 @@ abstract interface class CartRepository {
   /// Empties the cart after the order is placed (tasks 5.9).
   void clear();
 
+  /// The last write of this cart to the device that failed, or null when the
+  /// last one landed. The lines in memory are right either way; this is what
+  /// lets the screen say the copy on the phone is out of date instead of
+  /// leaving a cart that comes back on the next launch with nothing said.
+  ValueListenable<Object?> get storeFailure;
+
+  /// Writes this cart to the device again, without touching the lines. The
+  /// retry under a failed write: the cart on screen is what the device should
+  /// hold, so re-running the write is the whole repair.
+  Future<void> saveNow();
+
   /// Takes the server's per-line prices from a cart quote: a line shows the
   /// unit price the server charged for exactly its configuration, a line whose
   /// price moved is reported so the customer sees the same notice a menu price

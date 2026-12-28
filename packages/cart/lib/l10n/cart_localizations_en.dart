@@ -258,16 +258,10 @@ class CartLocalizationsEn extends CartLocalizations {
   String get cashOnlyNote => 'Cash only. No card, no online payment.';
 
   @override
-  String get supportTitle => 'Need help?';
-
-  @override
   String get supportCall => 'Call us';
 
   @override
   String get supportWhatsApp => 'WhatsApp us';
-
-  @override
-  String get supportWhatsAppMessage => 'Hi, I need help with my order';
 
   @override
   String get emptyCartTitle => 'Your cart is empty';
@@ -564,12 +558,6 @@ class CartLocalizationsEn extends CartLocalizations {
   String get placeOrderPlain => 'Place order';
 
   @override
-  String get vendorCall => 'Call the shop';
-
-  @override
-  String get vendorWhatsApp => 'WhatsApp the shop';
-
-  @override
   String get orderErrorProfileIncomplete =>
       'Your profile isn\'t complete yet, so the order wasn\'t sent. Add your name and mobile number and try again.';
 
@@ -602,4 +590,34 @@ class CartLocalizationsEn extends CartLocalizations {
   String cartLineRemoveOne(String item) {
     return 'Remove one $item';
   }
+
+  @override
+  String get clearCart => 'Clear all';
+
+  @override
+  String get emptyCartConfirmTitle => 'Empty the cart?';
+
+  @override
+  String get emptyCartConfirmAction => 'Empty';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String emptyCartConfirmBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items will be removed.',
+      one: '1 item will be removed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cartNotSavedOnDevice =>
+      'This phone could not save the cart. It may come back next time.';
+
+  @override
+  String get cartNotSavedRetry => 'Try again';
 }

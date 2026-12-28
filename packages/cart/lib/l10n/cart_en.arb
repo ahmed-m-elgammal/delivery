@@ -291,10 +291,6 @@
   "@cashOnlyNote": {
     "description": "Footer note under the place-order button."
   },
-  "supportTitle": "Need help?",
-  "@supportTitle": {
-    "description": "Footer help line above the Call and WhatsApp buttons (tasks 5.13: help always reachable)."
-  },
   "supportCall": "Call us",
   "@supportCall": {
     "description": "Footer Call button; dials the dashboard's support number."
@@ -302,10 +298,6 @@
   "supportWhatsApp": "WhatsApp us",
   "@supportWhatsApp": {
     "description": "Footer WhatsApp button; opens the dashboard's support number."
-  },
-  "supportWhatsAppMessage": "Hi, I need help with my order",
-  "@supportWhatsAppMessage": {
-    "description": "Prefilled WhatsApp text from the cart, before the order has a number (rules-v1 6.2)."
   },
   "emptyCartTitle": "Your cart is empty",
   "@emptyCartTitle": {
@@ -662,14 +654,6 @@
   "@placeOrderPlain": {
     "description": "Place order button while there is no price to show."
   },
-  "vendorCall": "Call the shop",
-  "@vendorCall": {
-    "description": "Help row: call the shop."
-  },
-  "vendorWhatsApp": "WhatsApp the shop",
-  "@vendorWhatsApp": {
-    "description": "Help row: WhatsApp the shop."
-  },
   "orderErrorProfileIncomplete": "Your profile isn't complete yet, so the order wasn't sent. Add your name and mobile number and try again.",
   "@orderErrorProfileIncomplete": {
     "description": "Checkout refusal place_order:profile_incomplete."
@@ -711,5 +695,38 @@
         "type": "String"
       }
     }
+  },
+  "clearCart": "Clear all",
+  "@clearCart": {
+    "description": "The control that empties the whole cart (Ali, 27 Dec)."
+  },
+  "emptyCartConfirmTitle": "Empty the cart?",
+  "@emptyCartConfirmTitle": {
+    "description": "The question before the whole cart is emptied."
+  },
+  "emptyCartConfirmAction": "Empty",
+  "@emptyCartConfirmAction": {
+    "description": "Confirms emptying the whole cart."
+  },
+  "cancelAction": "Cancel",
+  "@cancelAction": {
+    "description": "Leaves the cart exactly as it was."
+  },
+  "emptyCartConfirmBody": "{count, plural, =1{1 item will be removed.} other{{count} items will be removed.}}",
+  "@emptyCartConfirmBody": {
+    "description": "The question under the title; the count is the units in the cart.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartNotSavedOnDevice": "This phone could not save the cart. It may come back next time.",
+  "@cartNotSavedOnDevice": {
+    "description": "The cart could not be written to the device, so the copy on the phone is out of date."
+  },
+  "cartNotSavedRetry": "Try again",
+  "@cartNotSavedRetry": {
+    "description": "Writes the cart to the device again after a failed write."
   }
 }
