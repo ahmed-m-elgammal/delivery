@@ -10,8 +10,7 @@ import '../data/map_tile_log.dart';
 import '../domain/location_fix.dart';
 import 'map_credit.dart';
 import 'map_first_tile_watch.dart';
-
-const _sourceName = 'protomaps';
+import 'map_vector_tile_layer.dart';
 
 /// Where the credit goes: the page that carries the Open Database License, so
 /// the map's own notice is one tap from the licence it names. A link, not
@@ -89,10 +88,7 @@ class _PinMapCanvasState extends State<PinMapCanvas> {
       builder: (context, constraints) {
         if (_lastSize != constraints.biggest) {
           _lastSize = constraints.biggest;
-          MapTileLog.mapSize?.call(
-            constraints.maxWidth,
-            constraints.maxHeight,
-          );
+          MapTileLog.mapSize?.call(constraints.maxWidth, constraints.maxHeight);
         }
         return _canvas();
       },
@@ -131,7 +127,7 @@ class _PinMapCanvasState extends State<PinMapCanvas> {
         onPositionChanged: widget.onPositionChanged,
       ),
       children: [
-        VectorTileLayer(
+        MapVectorTileLayer(
           // A retry rebuilds the layer from scratch, so the package asks for
           // the first screen again instead of serving the failure it cached.
           key: ValueKey<int>(widget.feed.attempt),
@@ -139,8 +135,7 @@ class _PinMapCanvasState extends State<PinMapCanvas> {
           // the provider itself unless the map bench has installed a tap; the
           // first-tile watch is what keeps the loading indicator up until
           // something is actually drawn
-          tileProviders: TileProviders({_sourceName: widget.source}),
-          maximumTileSubstitutionDifference: 2,
+          source: widget.source,
           maximumZoom: _maxTileZoom.toDouble(),
         ),
         // The spinner above goes the moment the archive and the style are

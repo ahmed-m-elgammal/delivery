@@ -10,8 +10,7 @@ import '../domain/location_fix.dart';
 import '../domain/pin_hit.dart';
 import 'map_credit.dart';
 import 'map_first_tile_watch.dart';
-
-const _sourceName = 'protomaps';
+import 'map_vector_tile_layer.dart';
 
 /// The archive's own last zoom, which is what really holds the map here: the
 /// `maximumZoom` passed to [VectorTileLayer] is read only in raster mode, so
@@ -86,6 +85,7 @@ class MapPinsView extends StatelessWidget {
   final double zoom;
   final List<MapPin> pins;
   final String creditText;
+
   /// Tapping the credit opens the licence page. Null opens the ODbL page this
   /// widget already names, which is what every caller wants.
   final VoidCallback? onCreditTap;
@@ -169,20 +169,15 @@ class MapPinsView extends StatelessWidget {
         onPositionChanged: onPositionChanged,
       ),
       children: [
-        VectorTileLayer(
+        MapVectorTileLayer(
           // a retry rebuilds the layer from scratch, so the package asks for
           // the first screen again instead of serving the failure it cached
           key: ValueKey<int>(feed.attempt),
           theme: theme,
-          tileProviders: TileProviders({_sourceName: source}),
-          maximumTileSubstitutionDifference: 2,
+          source: source,
           maximumZoom: _maxTileZoom.toDouble(),
         ),
-        MapPinsLayer(
-          pins: pins,
-          builder: pinBuilder,
-          labelled: labelled,
-        ),
+        MapPinsLayer(pins: pins, builder: pinBuilder, labelled: labelled),
         MapFirstTileWatch(
           outstanding: feed.outstanding,
           arrived: feed.arrived,
