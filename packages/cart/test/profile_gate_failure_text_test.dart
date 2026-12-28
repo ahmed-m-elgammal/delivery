@@ -26,6 +26,8 @@ void main() {
       'add_address:profile_incomplete': en.profileErrorSignInAgain,
       'add_address:not_signed_in': en.profileErrorSignInAgain,
       'profile_status:failed': en.profileErrorStatusFailed,
+      'profile_status:not_signed_in': en.profileErrorSignInAgain,
+      'add_address:default_conflict': en.addressSaveFailed,
     };
     for (final entry in expected.entries) {
       expect(
@@ -64,11 +66,11 @@ void main() {
     expect(profileGateFailureText(en, code: 'add_address:failed'), en.profileSaveFailed);
   });
 
-  test('the address half is told apart from the profile half', () {
-    expect(profileGateFailureIsAddress('add_address:invalid_line'), isTrue);
-    expect(profileGateFailureIsAddress('add_address:too_many'), isTrue);
-    expect(profileGateFailureIsAddress('save_profile:invalid_phone'), isFalse);
-    expect(profileGateFailureIsAddress('profile_status:failed'), isFalse);
-    expect(profileGateFailureIsAddress(null), isFalse);
+  test('a save that never reached the server lands on the generic line', () {
+    // the gate's own code for a save that failed before the server answered
+    expect(
+      profileGateFailureText(en, code: 'profile:failed'),
+      en.profileSaveFailed,
+    );
   });
 }

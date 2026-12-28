@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/profile_save_failure.dart';
@@ -97,7 +98,13 @@ class ProfileEditViewModel extends ChangeNotifier {
     _failureCode = null;
     _emit();
     try {
-      await _repository.saveProfile(name: _name.trim(), phone: _phone.trim());
+      // the digits, not the shapes the Arabic keypad produced: save_profile
+      // (0039:145-149) stores ASCII digits and refuses anything else, and this
+      // screen refused an Arabic-digit number with no way to learn why
+      await _repository.saveProfile(
+        name: _name.trim(),
+        phone: normalizedPhoneDigits(_phone).trim(),
+      );
       _saved = true;
     } on ProfileSaveFailure catch (failure) {
       _failureCode = failure.code;

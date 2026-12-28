@@ -32,13 +32,16 @@ String profileGateFailureText(
   'add_address:too_many' => l10n.addressErrorTooMany,
   'add_address:not_signed_in' => l10n.profileErrorSignInAgain,
   'add_address:profile_incomplete' => l10n.profileErrorSignInAgain,
+  // 0175:182 - two saves raced for the default address and the server refused
+  // the loser. Nothing the customer typed is wrong, so "try again" is the
+  // honest line and the retry re-picks a default.
+  'add_address:default_conflict' => l10n.addressSaveFailed,
   // nothing was sent: the gate could not read what is missing, so there is no
   // field to name and the honest line is the retry
   'profile_status:failed' => l10n.profileErrorStatusFailed,
+  'profile_status:not_signed_in' => l10n.profileErrorSignInAgain,
+  // the gate's own code for a save that failed before the server answered
+  // (view model save catch), so it lands on the generic line on purpose
+  'profile:failed' => l10n.profileSaveFailed,
   _ => l10n.profileSaveFailed,
 };
-
-/// True when the refusal is about the address half, so the screen knows the
-/// profile half of the same save is already stored and says so.
-bool profileGateFailureIsAddress(String? code) =>
-    code != null && code.startsWith('add_address:');

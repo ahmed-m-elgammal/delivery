@@ -113,7 +113,7 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
-                if (_viewModel.needsPhone || _keepsProfileField(_viewModel.phone)) ...[
+                if (_viewModel.asksPhone || _keepsProfileField(_viewModel.phone)) ...[
                   AppTextField(
                     label: l10n.addressPhoneLabel,
                     controller: _phoneController,
@@ -123,7 +123,10 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                     // the leading + of a phone number jumps to the end of the
                     // line in an Arabic screen unless the field is forced
                     textDirection: TextDirection.ltr,
-                    enabled: !_viewModel.profileSaved,
+                    // a number that is only being read is locked; one the
+                    // address still needs stays editable, because a locked
+                    // field the server refuses is a wall
+                    enabled: !_viewModel.phoneIsLocked,
                     onChanged: _viewModel.setPhone,
                   ),
                   const SizedBox(height: AppSpacing.sm),
