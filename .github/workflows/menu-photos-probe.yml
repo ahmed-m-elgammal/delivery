@@ -36,8 +36,7 @@ jobs:
           q "select 'vendor', v.id::text, v.name::text from public.vendors v where v.name::text ilike '%rokna%' or v.name::text ilike '%pizza%' order by v.name::text"
           q "select 'item', v.name::text, i.name::text, i.image_key from public.items i join public.vendors v on v.id = i.vendor_id where i.image_key is not null and i.image_key <> '' and (v.name::text ilike '%rokna%' or v.name::text ilike '%pizza%') order by v.name::text, i.sort_order limit 60"
           q "select 'items_with_photo', count(*)::text from public.items where image_key is not null and image_key <> ''"
-          q "select 'shop', v.id::text, coalesce(v.name->>'en', v.name::text), coalesce(v.status::text, 'no status column'), coalesce(v.is_active::text, 'no is_active column') from public.vendors v where v.name::text ilike '%pizza corner%' or v.name::text ilike '%crepe corner%' order by 3"
-          q "select 'vendor_columns', string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name='vendors'"
+          q "select 'shop', to_jsonb(v)::text from public.vendors v where v.name::text ilike '%pizza corner%' or v.name::text ilike '%crepe corner%' order by 2"
           cat "$out"
       - uses: actions/upload-artifact@v4
         if: always()
