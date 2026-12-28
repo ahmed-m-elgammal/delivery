@@ -503,6 +503,12 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get vendorMapOpenShop => 'View shop';
 
   @override
+  String get vendorMapFitAll => 'Fit all';
+
+  @override
+  String get vendorMapMyLocation => 'My location';
+
+  @override
   String itemAddNamed(String item) {
     return 'Add $item to cart';
   }

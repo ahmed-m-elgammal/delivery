@@ -21,6 +21,7 @@ dependencies:
     path: ../location
   # the camera the screen owns; the layer itself comes from location
   flutter_map: ^8.4.0
+  latlong2: ^0.9.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

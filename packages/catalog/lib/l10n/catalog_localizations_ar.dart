@@ -515,6 +515,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorMapOpenShop => 'اعرض المتجر';
 
   @override
+  String get vendorMapFitAll => 'اعرض كل المتاجر';
+
+  @override
+  String get vendorMapMyLocation => 'موقعي';
+
+  @override
   String itemAddNamed(String item) {
     return 'أضف $item إلى السلة';
   }

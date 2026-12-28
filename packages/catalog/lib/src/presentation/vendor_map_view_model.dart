@@ -16,7 +16,6 @@ class VendorMapViewModel extends ChangeNotifier {
     this.coverage = MapCoverage.northSinai,
   });
 
-
   final CatalogRepository _repository;
 
   /// The customer's own point, when the caller has one. It is what makes the
@@ -89,20 +88,77 @@ class VendorMapViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// The point the map opens on: the customer's own when it is inside the
-  /// archive, else the nearest pinned shop, else nothing - and a screen with
-  /// nothing has no map to open.
-  LocationFix? get centre {
+  /// How close the map opens when centred on the customer's own point.
+  static const customerZoom = 14.5;
+
+  /// How close the map opens on the densest group of pinned shops.
+  static const clusterZoom = 15.0;
+
+  /// Where the map opens: the customer's own point when it is inside the
+  /// archive, else the densest group of two or three pinned shops, else
+  /// nothing - and a screen with nothing has no map to open.
+  ({LocationFix centre, double zoom})? get opening {
     final own = customerPoint;
     if (own != null &&
         own.isUsable &&
         coverage.covers(lat: own.latitude, lon: own.longitude)) {
-      return own;
+      return (centre: own, zoom: customerZoom);
     }
-    for (final vendor in pinned) {
-      return LocationFix(latitude: vendor.latitude!, longitude: vendor.longitude!);
+    final shops = pinned;
+    if (shops.isEmpty) return null;
+    return (centre: _centroid(_densestCluster(shops)), zoom: clusterZoom);
+  }
+
+  /// The tightest pair of pinned shops, plus the nearest third shop when it
+  /// sits within twice the pair's gap: two shops next door to each other should
+  /// hold the camera even if a third is across the city.
+  List<Vendor> _densestCluster(List<Vendor> shops) {
+    if (shops.length == 1) return shops;
+    var first = 0;
+    var second = 1;
+    var closestKm = double.infinity;
+    for (var i = 0; i < shops.length; i++) {
+      for (var j = i + 1; j < shops.length; j++) {
+        final km = haversineKm(_pointOf(shops[i]), _pointOf(shops[j]));
+        if (km < closestKm) {
+          closestKm = km;
+          first = i;
+          second = j;
+        }
+      }
     }
-    return null;
+    if (shops.length == 2) return [shops[first], shops[second]];
+    final pairCentre = _centroid([shops[first], shops[second]]);
+    var third = -1;
+    var thirdKm = double.infinity;
+    for (var i = 0; i < shops.length; i++) {
+      if (i == first || i == second) continue;
+      final km = haversineKm(pairCentre, _pointOf(shops[i]));
+      if (km < thirdKm) {
+        thirdKm = km;
+        third = i;
+      }
+    }
+    if (thirdKm <= closestKm * 2) {
+      return [shops[first], shops[second], shops[third]];
+    }
+    return [shops[first], shops[second]];
+  }
+
+  LocationFix _pointOf(Vendor vendor) =>
+      LocationFix(latitude: vendor.latitude!, longitude: vendor.longitude!);
+
+  LocationFix _centroid(List<Vendor> shops) {
+    var lat = 0.0;
+    var lon = 0.0;
+    for (final shop in shops) {
+      lat += shop.latitude!;
+      lon += shop.longitude!;
+    }
+    return LocationFix(
+      latitude: lat / shops.length,
+      longitude: lon / shops.length,
+    );
   }
 
   /// Reads the shops to pin. A failure is a state the screen says, not an

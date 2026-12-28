@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -7,8 +8,9 @@ import 'package:shared_ui/shared_ui.dart';
 import '../domain/catalog_repository.dart';
 import '../../l10n/catalog_localizations.dart';
 import 'vendor_map_card.dart';
-import 'vendor_map_label_planner.dart';
+import 'vendor_map_layout.dart';
 import 'vendor_map_pin.dart';
+import 'widgets/vendor_map_controls.dart';
 import 'widgets/vendor_map_pieces.dart';
 import 'vendor_map_view_model.dart';
 
@@ -67,15 +69,14 @@ class _VendorMapBodyState extends State<VendorMapBody> {
   final _cardKey = GlobalKey();
   double _cardHeight = 0;
 
-  /// The zoom used only when there is nothing to fit, which is when no pin has
-  /// a coordinate.
-  static const _fallbackZoom = 14.0;
-
   /// How wide a name may get inside the pin.
   static const _pinWidth = VendorMapPin.maxLabelWidth;
 
   /// Room around the fitted pins for a badge and the name under it.
   static const _fitPadding = EdgeInsets.fromLTRB(56, 56, 56, 64);
+
+  /// The closest the Fit all control zooms in; a single shop lands here.
+  static const _fitMaxZoom = 17.0;
 
   /// What the last plan decided: which side of its dot each shop's name is on,
   /// and how wide each name measured. Written during the map's build and read
@@ -183,11 +184,11 @@ class _VendorMapBodyState extends State<VendorMapBody> {
       builder: (context, snapshot) {
         final archive = snapshot.data;
         final theme = _load.theme;
-        final centre = _viewModel.centre;
+        final opening = _viewModel.opening;
         if (archive == null || theme == null || _viewModel.loading) {
           return AppLoadingState(title: l10n.vendorMapTitle);
         }
-        if (centre == null) {
+        if (opening == null) {
           // Two different nothings: no shop has a point, or every shop is
           // outside the ground the archive covers (the view model keeps both
           // out of the pins, and says how many). Neither is a map failure, so
@@ -199,6 +200,8 @@ class _VendorMapBodyState extends State<VendorMapBody> {
           );
         }
         if (_viewModel.selected != null) _measureCard();
+        final own = _ownPoint;
+        final hasControls = _viewModel.pinned.isNotEmpty || own != null;
         return Stack(
           children: [
             MapPinsView(
@@ -206,10 +209,8 @@ class _VendorMapBodyState extends State<VendorMapBody> {
               theme: theme,
               source: _load.feed.source(archive.provider),
               feed: _load.feed,
-              centre: centre,
-              zoom: _fallbackZoom,
-              fitBounds: _fitBounds(),
-              fitPadding: _fitPadding,
+              centre: opening.centre,
+              zoom: opening.zoom,
               pins: _pins(),
               creditText: widget.creditText,
               // the card is the panel at the bottom; the credit rides above it
@@ -224,8 +225,21 @@ class _VendorMapBodyState extends State<VendorMapBody> {
               PositionedDirectional(
                 top: AppSpacing.md,
                 start: AppSpacing.md,
-                end: AppSpacing.md,
+                end: hasControls
+                    ? AppSpacing.md + AppSize.tapTarget + AppSpacing.xs
+                    : AppSpacing.md,
                 child: UnplacedNote(count: _viewModel.unplaced, l10n: l10n),
+              ),
+            if (hasControls)
+              PositionedDirectional(
+                top: AppSpacing.md,
+                end: AppSpacing.md,
+                child: VendorMapControls(
+                  fitAllLabel: l10n.vendorMapFitAll,
+                  myLocationLabel: l10n.vendorMapMyLocation,
+                  onFitAll: _viewModel.pinned.isEmpty ? null : _fitAll,
+                  onMyLocation: own == null ? null : _goToCustomer,
+                ),
               ),
             if (_viewModel.selected != null) ...[
               PositionedDirectional(
@@ -250,35 +264,47 @@ class _VendorMapBodyState extends State<VendorMapBody> {
 
   /// One marker per pinned shop, with the chosen shop last so its lifted
   /// badge paints over its neighbours.
-  List<MapPin> _pins() {
-    final selected = _viewModel.selected?.id;
-    final ordered = [
-      for (final vendor in _viewModel.pinned)
-        if (vendor.id != selected) vendor,
-      for (final vendor in _viewModel.pinned)
-        if (vendor.id == selected) vendor,
-    ];
-    return [
-      for (final vendor in ordered)
-        MapPin(
-          id: vendor.id,
-          latitude: vendor.latitude!,
-          longitude: vendor.longitude!,
-          width: VendorMapPin.width,
-          height: VendorMapPin.height,
-        ),
-    ];
+  List<MapPin> _pins() => vendorMapPins(
+    pinned: _viewModel.pinned,
+    selectedId: _viewModel.selected?.id,
+  );
+
+  /// The customer's point only when the archive covers it: a control that
+  /// jumps to ground with no tiles would only show a failed map.
+  LocationFix? get _ownPoint {
+    final own = widget.customerPoint;
+    if (own == null || !own.isUsable) return null;
+    return _viewModel.coverage.covers(lat: own.latitude, lon: own.longitude)
+        ? own
+        : null;
   }
 
-  /// Every pin's point, as an area the map opens on.
-  ///
-  /// Null when there is nothing to fit. A fixed opening zoom is what put four
-  /// shops in a town centre on top of each other; the pins themselves decide
-  /// how close the map starts.
+  /// Every pin's point, as an area the Fit all control frames.
   LatLngBounds? _fitBounds() {
     final points = [for (final pin in _pins()) pin.point];
     if (points.isEmpty) return null;
     return LatLngBounds.fromPoints(points);
+  }
+
+  void _fitAll() {
+    final bounds = _fitBounds();
+    if (bounds == null) return;
+    _controller.fitCamera(
+      CameraFit.bounds(
+        bounds: bounds,
+        padding: _fitPadding,
+        maxZoom: _fitMaxZoom,
+      ),
+    );
+  }
+
+  void _goToCustomer() {
+    final own = _ownPoint;
+    if (own == null) return;
+    _controller.move(
+      LatLng(own.latitude, own.longitude),
+      VendorMapViewModel.customerZoom,
+    );
   }
 
   /// The widget for one pin, told whether its name may draw.
@@ -299,48 +325,17 @@ class _VendorMapBodyState extends State<VendorMapBody> {
   /// keeps its, and the rest fall back to the order the list arrived in. The
   /// dots all stay: a shop without a name is still there to tap.
   Set<String> _labelled(MapCamera camera) {
-    final style = labelStyle(context);
-    final widths = <String, double>{};
-    final onScreen = <PinOnScreen>[];
-    for (final pin in _pins()) {
-      final vendor = _viewModel.pinned.firstWhere((v) => v.id == pin.id);
-      final name = vendor.name(Localizations.localeOf(context).languageCode);
-      widths[pin.id] = _labelWidth(name, style);
-      onScreen.add(
-        PinOnScreen(
-          id: vendor.id,
-          name: name,
-          at: camera.latLngToScreenOffset(pin.point),
-          open: !vendor.isClosed,
-          selected: _viewModel.selected?.id == vendor.id,
-        ),
-      );
-    }
-    final input = pinClaims(
-      onScreen,
-      widthOf: (name) => _labelWidth(name, style),
+    final layout = layoutVendorLabels(
+      context: context,
+      camera: camera,
+      pinned: _viewModel.pinned,
+      selectedId: _viewModel.selected?.id,
+      maxPinWidth: _pinWidth,
     );
-    final plan = planPinLabels(input.claims, reserved: input.dots);
     _labelWidths
       ..clear()
-      ..addAll(widths);
-    _slots = {
-      for (final entry in plan.entries)
-        entry.key: PinLabelSlot.values[entry.value],
-    };
-    return plan.keys.toSet();
-  }
-
-  /// How wide a shop's name draws, capped at the pin's own width. Measured
-  /// rather than guessed, because Arabic names are not the same width as their
-  /// English translation and the collision test has to be right in both.
-  double _labelWidth(String name, TextStyle? style) {
-    final painter = TextPainter(
-      text: TextSpan(text: name, style: style),
-      textDirection: Directionality.of(context),
-      maxLines: 1,
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout(maxWidth: _pinWidth - 2 * AppSpacing.xs);
-    return painter.width + 2 * AppSpacing.xs;
+      ..addAll(layout.widths);
+    _slots = layout.slots;
+    return layout.shown;
   }
 }

@@ -13,7 +13,8 @@ class _Repo extends CatalogRepository {
   double? askedLon;
 
   @override
-  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) async => throw UnimplementedError();
+  Future<HomeData> fetchHome({double? nearLat, double? nearLon}) async =>
+      throw UnimplementedError();
 
   @override
   Future<VendorPageData> fetchVendor(String vendorId) async =>
@@ -95,10 +96,13 @@ void main() {
     expect(repository.askedLat, 31.10);
     expect(repository.askedLon, 33.70);
     // and the map opens on the customer, not on a shop
-    expect(model.centre?.latitude, 31.10);
+    final opening = model.opening;
+    expect(opening?.centre.latitude, 31.10);
+    expect(opening?.centre.longitude, 33.70);
+    expect(opening?.zoom, 14.5);
   });
 
-  test('without a customer point the map opens on the nearest shop', () async {
+  test('without a customer point the map opens on the densest pair', () async {
     final model = VendorMapViewModel(
       repository: _Repo([
         _vendor('far', lat: 31.2, lon: 33.9, distance: 4200),
@@ -106,8 +110,72 @@ void main() {
       ]),
     );
     await model.load();
-    expect(model.centre?.latitude, 31.13);
+    final opening = model.opening;
+    expect(opening?.centre.latitude, closeTo(31.165, 1e-6));
+    expect(opening?.centre.longitude, closeTo(33.845, 1e-6));
+    expect(opening?.zoom, 15.0);
   });
+
+  test('a single shop opens on that shop', () async {
+    final model = VendorMapViewModel(
+      repository: _Repo([_vendor('only', lat: 31.1316, lon: 33.7984)]),
+    );
+    await model.load();
+    final opening = model.opening;
+    expect(opening?.centre.latitude, 31.1316);
+    expect(opening?.centre.longitude, 33.7984);
+    expect(opening?.zoom, inInclusiveRange(14.5, 15.0));
+  });
+
+  test(
+    'a distant shop does not drag the opening centre from a tight pair',
+    () async {
+      const aLat = 31.1316;
+      const aLon = 33.7984;
+      const bLat = 31.1322;
+      const bLon = 33.7992;
+      final model = VendorMapViewModel(
+        repository: _Repo([
+          _vendor('a', lat: aLat, lon: aLon),
+          _vendor('far', lat: 31.4, lon: 34.3),
+          _vendor('b', lat: bLat, lon: bLon),
+        ]),
+      );
+      await model.load();
+      final opening = model.opening;
+      expect(opening?.centre.latitude, closeTo((aLat + bLat) / 2, 1e-6));
+      expect(opening?.centre.longitude, closeTo((aLon + bLon) / 2, 1e-6));
+      expect(opening?.zoom, inInclusiveRange(14.5, 15.0));
+    },
+  );
+
+  test(
+    'a third shop beside the tight pair joins the opening cluster',
+    () async {
+      const points = [
+        (lat: 31.13, lon: 33.80),
+        (lat: 31.1305, lon: 33.80),
+        (lat: 31.13, lon: 33.8005),
+      ];
+      final model = VendorMapViewModel(
+        repository: _Repo([
+          for (var i = 0; i < points.length; i++)
+            _vendor('shop$i', lat: points[i].lat, lon: points[i].lon),
+        ]),
+      );
+      await model.load();
+      final opening = model.opening;
+      expect(
+        opening?.centre.latitude,
+        closeTo((points[0].lat + points[1].lat + points[2].lat) / 3, 1e-6),
+      );
+      expect(
+        opening?.centre.longitude,
+        closeTo((points[0].lon + points[1].lon + points[2].lon) / 3, 1e-6),
+      );
+      expect(opening?.zoom, inInclusiveRange(14.5, 15.0));
+    },
+  );
 
   test('a pin tap opens that card, and the same tap closes it', () async {
     final model = VendorMapViewModel(
@@ -137,13 +205,15 @@ void main() {
     expect(model.loading, isFalse);
   });
 
-  test('nothing to pin means no centre, so the screen shows its empty state',
-      () async {
-    final model = VendorMapViewModel(repository: _Repo([_vendor('a')]));
-    await model.load();
-    expect(model.pinned, isEmpty);
-    expect(model.centre, isNull);
-  });
+  test(
+    'nothing to pin means no centre, so the screen shows its empty state',
+    () async {
+      final model = VendorMapViewModel(repository: _Repo([_vendor('a')]));
+      await model.load();
+      expect(model.pinned, isEmpty);
+      expect(model.opening, isNull);
+    },
+  );
 
   // The map draws one tile archive, and the archive holds one box of ground.
   // A shop outside it is not a pin: there are no tiles under it, so a camera
@@ -160,23 +230,33 @@ void main() {
       ]),
     );
     await model.load();
-    expect(model.pinned.map((v) => v.id), ['arish'],
-        reason: 'the camera must not be dragged out to ground with no tiles');
-    expect(model.unplaced, 1,
-        reason: 'the shop is still there, it is just not on this map');
-    expect(model.centre?.latitude, 31.1316,
-        reason: 'the map opens on the pin that can be drawn');
+    expect(model.pinned.map((v) => v.id), [
+      'arish',
+    ], reason: 'the camera must not be dragged out to ground with no tiles');
+    expect(
+      model.unplaced,
+      1,
+      reason: 'the shop is still there, it is just not on this map',
+    );
+    expect(
+      model.opening?.centre.latitude,
+      31.1316,
+      reason: 'the map opens on the pin that can be drawn',
+    );
   });
 
-  test('a customer outside the archive still opens the map where the shops are',
-      () async {
-    final model = VendorMapViewModel(
-      repository: _Repo([_vendor('arish', lat: 31.1316, lon: 33.7984)]),
-      customerPoint: const LocationFix(latitude: 30.0915, longitude: 31.3272),
-    );
-    await model.load();
-    expect(model.centre?.latitude, 31.1316);
-  });
+  test(
+    'a customer outside the archive still opens the map where the shops are',
+    () async {
+      final model = VendorMapViewModel(
+        repository: _Repo([_vendor('arish', lat: 31.1316, lon: 33.7984)]),
+        customerPoint: const LocationFix(latitude: 30.0915, longitude: 31.3272),
+      );
+      await model.load();
+      expect(model.opening?.centre.latitude, 31.1316);
+      expect(model.opening?.zoom, inInclusiveRange(14.5, 15.0));
+    },
+  );
 
   test('no shop on the map area is an empty map, not a failure', () async {
     final model = VendorMapViewModel(
@@ -188,9 +268,16 @@ void main() {
     await model.load();
     expect(model.pinned, isEmpty);
     expect(model.unplaced, 2);
-    expect(model.anyVendors, isTrue,
-        reason: 'the screen says "no shop in the map area", not "no shop has a location"');
-    expect(model.failed, isFalse, reason: 'a map with nothing on it is not a map that failed');
+    expect(
+      model.anyVendors,
+      isTrue,
+      reason: 'the screen says "no shop in the map area", not "no shop has a location"',
+    );
+    expect(
+      model.failed,
+      isFalse,
+      reason: 'a map with nothing on it is not a map that failed',
+    );
   });
 
   test('no shop at all is told apart from no shop on the map', () async {
