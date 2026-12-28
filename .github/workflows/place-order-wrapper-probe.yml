@@ -1,0 +1,72 @@
+name: place_order wrapper probe
+
+# Proves the six-argument place_order still places, on the TEST project, inside
+# a transaction that is rolled back: nothing is created and no shop is told.
+# The live app in customers' hands calls that shape, and 0352 replaced it with a
+# seven-argument function while 0353 put the six back as a wrapper. This is the
+# call, not the signature.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/place-order-wrapper-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: the six-argument call, rolled back
+        run: |
+          set -o pipefail
+          out=/tmp/wrapper.txt
+          : > "$out"
+          CONN="$(source tools/supabase_conn.sh)" || { echo "could not connect" >> "$out"; exit 1; }
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          psql "$CONN" -X -At -v ON_ERROR_STOP=1 --no-psqlrc >> "$out" 2>&1 <<'SQL' || true
+          select 'signatures', p.oid::regprocedure::text
+            from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname = 'place_order'
+           order by p.oid::regprocedure::text;
+          begin;
+          with o as (
+            select o.address_id, a.user_id
+              from orders o join addresses a on a.id = o.address_id
+             where a.user_id is not null
+             order by o.placed_at desc limit 1
+          ), v as (
+            select v.id as variant_id from item_variants v
+              join items i on i.id = v.item_id
+             where i.is_available order by i.created_at desc limit 1
+          )
+          select set_config('request.jwt.claims',
+                   json_build_object('sub', o.user_id::text, 'role', 'authenticated')::text, true),
+                 set_config('marketak.probe_address', o.address_id::text, true),
+                 set_config('marketak.probe_variant', v.variant_id::text, true),
+                 'ctx ' || o.user_id::text || ' ' || o.address_id::text || ' ' || v.variant_id::text
+            from o, v;
+          set local role authenticated;
+          select 'placed', public.place_order(
+                   current_setting('marketak.probe_address')::uuid,
+                   jsonb_build_array(jsonb_build_object(
+                     'variant_id', current_setting('marketak.probe_variant')::uuid,
+                     'quantity', 1)));
+          rollback;
+          select 'after rollback orders', count(*)::text from orders;
+          SQL
+          cat "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wrapper-proof
+          path: /tmp/wrapper.txt
