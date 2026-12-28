@@ -38,8 +38,6 @@ void main() {
 
   testWidgets('the refusal says itself to a screen reader', (tester) async {
     await failedPreview(tester, const Locale('en'), 'cart_failed_en');
-    // the refusal is drawn above the confirm, on the last step
-    await walkToPayment(tester, const Locale('en'));
     // the message appears above the button that was just pressed, so a
     // customer focused there hears nothing unless the message is a live region
     final refusal = find.byWidgetPredicate(
