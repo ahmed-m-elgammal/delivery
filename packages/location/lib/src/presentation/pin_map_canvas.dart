@@ -18,25 +18,15 @@ import 'map_vector_tile_layer.dart';
 const _copyrightUrl = 'https://www.openstreetmap.org/copyright';
 const _defaultZoom = 12.0;
 // The archive ends at zoom 15: the Protomaps basemap itself stops there, and
-// the web map draws the same file past it by overzooming. Here a zoom past 15
-// asks the provider for the tile at the camera's zoom - z16, z17 - the archive
-// has no such tile, the provider answers TileNotFound, and nothing paints
-// (emulator probe, PR 247). So the map and the pin stop at the file's last zoom.
-//
-// Two corrections to what this comment used to say, established on 17 Dec 2026
-// by reading vector_map_tiles 9.0.0-beta.9 rather than the probe's log:
-// - it does not ask for "the right z15 tile". It asks for z16 and gets nothing.
-//   The overzoom path that would draw a fragment of the last tile exists in the
-//   package (SlippyMapTranslator, GridTileSizer) and never runs, because
-//   tile_widgets.dart `_reduce` picks `tile.z` in both arms of its conditional.
-// - the `maximumZoom` passed to VectorTileLayer below does nothing in vector
-//   mode: it is read only by raster mode and by hasRenderDifferences. The
-//   archive's own maxzoom is what really holds this map at 15.
-// Lifting the cap therefore means forking or vendoring a discontinued package;
-// that was considered on 17 Dec and deliberately not done.
+// the web map draws the same file past it by overzooming. The vendored
+// vector_map_tiles copy under third_party/ clamps tile reduction to the
+// provider's maximumZoom, so past 15 the package asks for the z15 tiles the
+// archive holds and scales them. The `maximumZoom` passed to VectorTileLayer
+// below is still read only in raster mode; the provider's own limit is the
+// real tile ceiling.
 const _maxTileZoom = 15;
 const _pinZoom = 15.0;
-const _maxZoom = 15.0;
+const _maxZoom = 18.0;
 
 /// The map itself: the vector layer, the first-tile indicator and the credit.
 ///

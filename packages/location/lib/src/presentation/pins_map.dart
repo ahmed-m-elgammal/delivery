@@ -15,9 +15,7 @@ import 'map_state_surface.dart';
 /// The zoom the map opens on when its pins have no area between them.
 const _fallbackZoom = 14.0;
 
-/// The archive's own last zoom. A fitted map never asks for a tile the file
-/// does not have: past zoom 15 the provider answers nothing and the screen goes
-/// blank, which on a map of two places a street apart is the whole map.
+/// The default fitting ceiling: the archive's own last native zoom.
 const _lastTileZoom = 15.0;
 
 /// A map that shows places instead of choosing one.
@@ -94,7 +92,7 @@ class PinsMap extends StatefulWidget {
   final EdgeInsets fitPadding;
 
   /// A fitted map still has floors and ceilings: 12 is a town, and the ceiling
-  /// is the file's last zoom rather than the street corner nobody can see.
+  /// defaults to the file's last native zoom.
   final double fitMinZoom;
   final double fitMaxZoom;
 

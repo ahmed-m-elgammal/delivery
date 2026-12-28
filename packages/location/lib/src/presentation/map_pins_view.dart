@@ -12,11 +12,12 @@ import 'map_credit.dart';
 import 'map_first_tile_watch.dart';
 import 'map_vector_tile_layer.dart';
 
-/// The archive's own last zoom, which is what really holds the map here: the
-/// `maximumZoom` passed to [VectorTileLayer] is read only in raster mode, so
-/// this value is the one that matters (see pin_map_canvas.dart for the probe
-/// that established it).
+/// The archive's own last zoom. Past it the vendored vector_map_tiles copy
+/// asks the provider for z15 tiles and scales them (see pin_map_canvas.dart).
 const _maxTileZoom = 15;
+
+/// The camera ceiling: the tile layer overzooms so zooming in stays useful.
+const _maxZoom = 18.0;
 
 /// One point drawn on the map, with the widget that marks it.
 ///
@@ -161,7 +162,7 @@ class MapPinsView extends StatelessWidget {
                 controller: controller,
                 onPinTap: onPinTap!,
               ),
-        maxZoom: _maxTileZoom.toDouble(),
+        maxZoom: _maxZoom,
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
         ),

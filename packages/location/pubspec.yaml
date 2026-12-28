@@ -34,6 +34,9 @@ dev_dependencies:
 
 dependency_overrides:
   archive: ^4.0.0
+  # beta.9 `_reduce` asks for z16+ tiles the archive cannot serve; overzoom fix
+  vector_map_tiles:
+    path: ../../third_party/vector_map_tiles
 
 flutter:
   generate: true
