@@ -263,12 +263,12 @@ else
   sleep 4
   dump "04c-second-shop"
   frame "04c-second-shop"
+  # the second shop's menu is the shop's own: the walk asks the screen for its
+  # first add button instead of naming items it hopes are there
   ADD2=""
   for attempt in $(seq 1 8); do
-    for candidate in "Add Margherita to cart" "Add Pepperoni to cart" "Add Chicken to cart" \
-                   "Add Beef kofta to cart" "Add Grilled chicken to cart" "Add Koshary to cart"; do
-      if ui find "$candidate" > /dev/null 2>&1; then ADD2="$candidate"; break 2; fi
-    done
+    if ADD2="$(ui first-add 2>/dev/null)" && [ -n "$ADD2" ]; then break; fi
+    ADD2=""
     scroll_down
     sleep 2
   done

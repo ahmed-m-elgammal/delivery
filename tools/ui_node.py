@@ -106,7 +106,8 @@ def find(xml, wanted):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=['texts', 'find', 'tap', 'wait', 'dump'])
+    parser.add_argument(
+        'action', choices=['texts', 'find', 'tap', 'wait', 'dump', 'first-add'])
     parser.add_argument('target', nargs='?')
     parser.add_argument('--timeout', type=int, default=60)
     parser.add_argument('--gone', action='store_true')
@@ -121,6 +122,17 @@ def main():
                 seen.append(node['label'])
         print('\n'.join(seen) or '(no text on screen)')
         return 0
+
+    if args.action == 'first-add':
+        # The first "Add <something> to cart" control on screen, without knowing
+        # what the shop sells. A menu's row names are the shop's, not the walk's,
+        # so a walk that names them fails on every shop it did not write itself.
+        for node in nodes(dump_xml()):
+            label = node['label'] or ''
+            if label.startswith('Add ') and label.endswith(' to cart'):
+                print(label)
+                return 0
+        raise SystemExit('no add button on screen')
 
     if args.action == 'dump':
         xml = dump_xml()
