@@ -127,6 +127,26 @@ jobs:
             echo "BACKEND_HOST=$HOST"
           } >> "$GITHUB_ENV"
 
+      - name: a store build may not go out on the test backend
+        # This lane exists to upload to Play, so a test pair is refused unless
+        # allow_test_store_build is ticked. APP_ENV is the job's one value - the
+        # same one the build will compile - never a second default of its own.
+        # It sits before the signing key and the build on purpose: a refusal
+        # should cost nothing and should not need signing material at all.
+        env:
+          ALLOWED: ${{ inputs.allow_test_store_build }}
+        run: |
+          if [ "$APP_ENV" != 'test' ]; then
+            echo "app_env=$APP_ENV: a real backend, nothing to refuse"
+            exit 0
+          fi
+          if [ "$ALLOWED" = 'true' ]; then
+            echo "::warning::app_env=test with allow_test_store_build: this run uploads a TEST-backend aab to Play because someone ticked the box"
+            exit 0
+          fi
+          echo "::error::app_env=test would upload a build that talks to the test project to Google Play. Pick app_env=prod, or tick allow_test_store_build if that is really what you want. Nothing built."
+          exit 1
+
       - name: sign with the kept upload key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -237,24 +257,6 @@ jobs:
             echo "VERSION_NAME=$NAME"
             echo "VERSION_CODE=$CODE"
           } >> "$GITHUB_ENV"
-
-      - name: a store build may not go out on the test backend
-        # This lane exists to upload to Play, so a test pair is refused unless
-        # allow_test_store_build is ticked. APP_ENV is the job's one value - the
-        # same one the build compiled - never a second default of its own.
-        env:
-          ALLOWED: ${{ inputs.allow_test_store_build }}
-        run: |
-          if [ "$APP_ENV" != 'test' ]; then
-            echo "app_env=$APP_ENV: a real backend, nothing to refuse"
-            exit 0
-          fi
-          if [ "$ALLOWED" = 'true' ]; then
-            echo "::warning::app_env=test with allow_test_store_build: this run uploads a TEST-backend aab to Play because someone ticked the box"
-            exit 0
-          fi
-          echo "::error::app_env=test would upload a build that talks to the test project to Google Play. Pick app_env=prod, or tick allow_test_store_build if that is really what you want. Nothing built."
-          exit 1
 
       - name: record the backend this release is built with
         # See shorebird-release-ios.yml: the patch lane refuses a version with no
