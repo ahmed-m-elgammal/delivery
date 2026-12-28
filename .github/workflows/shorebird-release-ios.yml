@@ -87,15 +87,17 @@ jobs:
       # expression appeared four times in this file with two different literal
       # defaults - 'test' in two places and 'prod' in two others - which is the
       # android-aab fault waiting for one edit. This lane is dispatch-only and
-      # app_env is a required choice input, so nothing needs refusing today.
+      # app_env is a choice input with a default, so nothing needs refusing
+      # today.
       APP_ENV: ${{ inputs.app_env }}
     steps:
       - uses: actions/checkout@v4
 
       - name: the environment must be named
-        # Defence in depth: app_env is a required choice input, so it always has
-        # a value today. If it ever stops being required, this refuses rather
-        # than letting every step below read whatever an empty string means.
+        # Defence in depth: app_env is a choice input with a default, so it
+        # always has a value today. If that default ever goes away, this refuses
+        # rather than letting every step below read whatever an empty string
+        # means.
         run: |
           case "${APP_ENV:-}" in
             prod|test) echo "app_env=$APP_ENV" ;;

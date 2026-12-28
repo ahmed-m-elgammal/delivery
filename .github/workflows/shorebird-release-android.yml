@@ -47,18 +47,19 @@ jobs:
     env:
       # One value, resolved once, read by every step below: the backend picker,
       # the store guard, the release record and the build itself. This lane is
-      # dispatch-only and app_env is a required choice input, so there is no
-      # push to refuse here - the point is that no step holds a second opinion
-      # about which backend it is building. Five copies with two different
-      # literal defaults is how the two of them drift apart.
+      # dispatch-only and app_env is a choice input with a default, so there is
+      # no push to refuse here. The point is that no step holds a second opinion
+      # about which backend it is building: this file carried the same
+      # expression in five places, and five copies of one rule drift apart.
       APP_ENV: ${{ inputs.app_env }}
     steps:
       - uses: actions/checkout@v4
 
       - name: the environment must be named
-        # Defence in depth: app_env is a required choice input, so it always has
-        # a value today. If it ever stops being required, this refuses rather
-        # than letting every step below read whatever an empty string means.
+        # Defence in depth: app_env is a choice input with a default, so it
+        # always has a value today. If that default ever goes away, this refuses
+        # rather than letting every step below read whatever an empty string
+        # means.
         run: |
           case "${APP_ENV:-}" in
             prod|test) echo "app_env=$APP_ENV" ;;
