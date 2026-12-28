@@ -24,6 +24,8 @@ void main() {
       place: true,
       failPlacement: true,
     );
+    // the refusal is drawn above the confirm
+    await walkToPayment(tester, locale);
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/$name.png'),

@@ -119,6 +119,8 @@ void main() {
     Size size = const Size(1170, 4200),
   }) async {
     await pumpCart(tester, locale, empty: false, size: size, promoCode: code);
+    // the code lives on the confirm step
+    await walkToPayment(tester, locale);
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/$name.png'),
