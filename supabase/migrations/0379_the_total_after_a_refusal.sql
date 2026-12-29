@@ -11,18 +11,19 @@
 -- argument on the customer's doorstep.
 --
 -- Where the truth lives: here, in the column, not in the read. `total_payable`
--- is not a display number. The rider's `cash_collected` ledger line (0105) is
--- built from the part totals, the settlement and KPI reads take the order's,
--- and `place_order`'s guard (0366) compares the next order against what the
--- customer saw. A read-time derivation would leave every one of those readers
--- on the old number and the next reader added wrong again. So one function
--- answers "what does this order owe now", and the column is set to it.
+-- is not a display number. The admin order card (0217) and the KPI average read
+-- the order's own total, and `place_order`'s guard (0366) compares the next
+-- order against what the customer saw. (The settlements are not in that list:
+-- they read per-part money, `vendor_payable` and commission, and no settlement
+-- migration reads `orders.total_payable`.) A read-time derivation would leave
+-- every one of those readers on the old number and the next reader added wrong
+-- again. So one function answers "what does this order owe now", and the column
+-- is set to it.
 --
--- It is a snapshot, not a subtraction. A subtraction would be wrong twice: a
--- second refusal would take its own part's money off a total that already lost
--- the first, and a corrected refusal (0221) would never put the money back. The
--- snapshot counts only the parts still standing, so it gives the same answer
--- however many times it runs, in whatever order the parts end.
+-- It is a snapshot, not a subtraction. A subtraction would be wrong on the
+-- second refusal: the part's money would come off a total that had already lost
+-- it once. The snapshot counts only the parts still standing, so it gives the
+-- same answer however many times it runs, in whatever order the parts end.
 --
 -- What it counts: each live part's own money (its items minus the vendor and
 -- promo shares booked on it, which is the same figure 0105 hands the rider as
@@ -34,12 +35,18 @@
 --
 -- Where it fires: on the order_events insert that ends a part - the vendor's
 -- reject (0315's order_part_advance), the automatic confirmation's reject, and
--- every `refused` outcome through order_part_outcome (0214) - and on any later
--- event for a part that has ever been refused, which is how a corrected refusal
--- (0221) gets its money back. A cancel is deliberately not included: a
--- cancelled order keeps the total it was placed with today, and changing that
--- would move the KPI averages and the settlement figures this file is not
--- asked to touch.
+-- every `refused` outcome through order_part_outcome (0214:146), which is the
+-- door a rider, an admin or the customer comes through. A cancel is deliberately
+-- not included: a cancelled order keeps the total it was placed with today, and
+-- changing that would move the KPI averages this file is not asked to touch.
+--
+-- A correction does not move the total, and that is a stated gap rather than a
+-- mistake. 0221's admin_change_outcome writes no order_events row and leaves the
+-- part refused, so nothing here fires; a corrected part stays refused and its
+-- food is not coming, while whatever the customer still owes on it becomes a
+-- ledger debt through the outcome's payer columns. If un-refusing a part should
+-- put the money back on the total, that is a change to the correction path
+-- itself and Ali's call, not something this trigger can decide.
 --
 -- What it does not do: it never cancels the rest of the order. A refusal ends
 -- its own part and the other parts keep their steps, their riders and their
@@ -102,20 +109,13 @@ security definer
 set search_path to 'public', 'pg_temp'
 as $$
 begin
-  -- Two ways in: the event that ends a part, and any later event for a part
-  -- that has ever been refused - the second is what a corrected refusal
-  -- (0221) looks like from here, and without it the money would never come
-  -- back.
-  if new.status_code in ('rejected', 'refused')
-     or exists (select 1
-                  from order_events e
-                 where e.part_id = new.part_id
-                   and e.status_code in ('rejected', 'refused')) then
+  -- one way in: the event that ends a part. Nothing advances a refused or
+  -- rejected part - both are terminal in the status machine - so a later event
+  -- for the same part is not a path this product has, and the trigger does not
+  -- pretend to handle one.
+  if new.status_code in ('rejected', 'refused') then
     update orders
-       set total_payable = order_total_after_refusal(
-             new.order_id,
-             case when new.status_code in ('rejected', 'refused')
-                  then new.part_id end)
+       set total_payable = order_total_after_refusal(new.order_id, new.part_id)
      where id = new.order_id;
   end if;
   return null;
