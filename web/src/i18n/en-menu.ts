@@ -10,6 +10,8 @@ export const enMenu: Record<string, string> = {
   'menu.importMenu': 'Import',
   'menu.pricePending': 'Price waiting for approval',
   'menu.from': 'from',
+  // a weighed item's figure is the price of a kilo, and the card says so
+  'menu.perKg': 'per kg',
   'quick.savedStock': 'Saved. Stock changes are live now.',
   'quick.savedPrices': 'Sent for approval. New prices go live after an admin approves them.',
   'quick.savedBoth': 'Saved. Stock changes are live now. New prices go live after an admin approves them.',

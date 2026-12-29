@@ -113,7 +113,7 @@ abstract class CatalogLocalizations {
   /// Home search bar hint
   ///
   /// In en, this message translates to:
-  /// **'Search vendors or products'**
+  /// **'Search shops or products'**
   String get searchHint;
 
   /// Vendor section title
@@ -285,7 +285,7 @@ abstract class CatalogLocalizations {
   /// Vendor card: shown only for a vendor that delivers itself
   ///
   /// In en, this message translates to:
-  /// **'Own riders'**
+  /// **'Shop delivery'**
   String get vendorCardOwnRiders;
 
   /// Home vendor-kind card for the restaurant kind
@@ -351,7 +351,7 @@ abstract class CatalogLocalizations {
   /// Vendor page info card: the vendor delivers with its own riders.
   ///
   /// In en, this message translates to:
-  /// **'Delivered by the vendor\'s riders'**
+  /// **'Delivered by the shop\'s riders'**
   String get vendorFleetVendor;
 
   /// Vendor page info card: Marketak fleet delivers.
@@ -452,7 +452,7 @@ abstract class CatalogLocalizations {
   /// Home section title
   ///
   /// In en, this message translates to:
-  /// **'New vendors'**
+  /// **'New shops'**
   String get newVendorsTitle;
 
   /// Snackbar after tapping a promo that carries a code
@@ -488,7 +488,7 @@ abstract class CatalogLocalizations {
   /// Dish search screen.
   ///
   /// In en, this message translates to:
-  /// **'Search a dish or a vendor'**
+  /// **'Search a dish or a shop'**
   String get searchDishesHint;
 
   /// Search: the heading over the last few words this phone remembers
@@ -812,7 +812,7 @@ abstract class CatalogLocalizations {
   /// Vendor map: the screen title
   ///
   /// In en, this message translates to:
-  /// **'Vendors on the map'**
+  /// **'Shops on the map'**
   String get vendorMapTitle;
 
   /// Vendor map: the pin card says the shop is taking orders
@@ -988,6 +988,12 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'This shop has not set a price for this item yet.'**
   String get itemWeightPriceMissing;
+
+  /// No description provided for @itemChooseAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose amount'**
+  String get itemChooseAmount;
 }
 
 class _CatalogLocalizationsDelegate

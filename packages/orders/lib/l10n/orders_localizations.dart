@@ -151,7 +151,7 @@ abstract class OrdersLocalizations {
   /// Home error state message
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load. Please try again.'**
+  /// **'Your orders aren\'t showing right now. Try again.'**
   String get loadError;
 
   /// Error state title when the load failed for lack of a connection (tasks 5.21)
@@ -234,7 +234,7 @@ abstract class OrdersLocalizations {
   /// Past order card: why Order again is disabled for this order (Ali 61983027)
   ///
   /// In en, this message translates to:
-  /// **'We don\'t have what was in this order any more, so it can\'t be reordered.'**
+  /// **'Some items can\'t be reordered.'**
   String get orderAgainUnavailable;
 
   /// Orders empty state title
@@ -462,7 +462,7 @@ abstract class OrdersLocalizations {
   /// Vendor count with plural forms
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{countText} vendor} other{{countText} vendors}}'**
+  /// **'{count, plural, =1{{countText} shop} other{{countText} shops}}'**
   String vendorCountLabel(int count, String countText);
 
   /// Item count with plural forms
@@ -480,7 +480,7 @@ abstract class OrdersLocalizations {
   /// Tracking step label (reject kind).
   ///
   /// In en, this message translates to:
-  /// **'Rejected'**
+  /// **'Not accepted by the shop'**
   String get stepRejected;
 
   /// Cancel confirmation title.
@@ -492,7 +492,7 @@ abstract class OrdersLocalizations {
   /// Cancel confirmation body (no partial cancel, rules-v1 6.1).
   ///
   /// In en, this message translates to:
-  /// **'The whole order is cancelled, for every vendor.'**
+  /// **'The whole order is cancelled, for every shop.'**
   String get cancelConfirmBody;
 
   /// Cancel confirmation action.
@@ -510,7 +510,7 @@ abstract class OrdersLocalizations {
   /// Inline error when the cancel call fails.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t cancel. Try again.'**
+  /// **'We can\'t tell yet whether that went through. Check the order before you assume it\'s cancelled.'**
   String get cancelFailed;
 
   /// Prefilled WhatsApp text for Help (rules-v1 6.2).
@@ -654,7 +654,7 @@ abstract class OrdersLocalizations {
   /// The line that tells the customer to check the bag before paying the rider.
   ///
   /// In en, this message translates to:
-  /// **'Check the bag before you pay. Missing or wrong? Refuse that item and don\'t pay for it.'**
+  /// **'Check the bag before you pay. If something\'s missing or wrong, refuse it and don\'t pay for it.'**
   String get cashCheckBag;
 
   /// The cash line: the note the customer hands over. It names no change.

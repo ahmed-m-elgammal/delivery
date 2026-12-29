@@ -10,6 +10,8 @@ export const arMenu: Record<string, string> = {
   'menu.importMenu': 'استيراد',
   'menu.pricePending': 'السعر مستني الموافقة',
   'menu.from': 'من',
+  // a weighed item's figure is the price of a kilo, and the card says so
+  'menu.perKg': 'للكيلو',
   'quick.savedStock': 'اتحفظ. تغييرات المخزون شغالة دلوقتي.',
   'quick.savedPrices': 'اتبعت للموافقة. الأسعار الجديدة هتشتغل لما الإدارة توافق عليها.',
   'quick.savedBoth': 'اتحفظ. تغييرات المخزون شغالة دلوقتي. الأسعار الجديدة هتشتغل لما الإدارة توافق عليها.',

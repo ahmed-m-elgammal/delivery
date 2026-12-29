@@ -109,7 +109,7 @@ void main() {
       onOrderAgain: (_) {},
     );
 
-    expect(find.textContaining('2 vendors'), findsOneWidget);
+    expect(find.textContaining('2 shops'), findsOneWidget);
     // the order's own total, not a per-vendor slice
     expect(find.textContaining('180'), findsOneWidget);
   });
@@ -131,7 +131,7 @@ void main() {
     );
 
     // Arabic counts two as a dual: متجرين, not "2 متجر"
-    expect(find.textContaining('متجرين'), findsOneWidget);
+    expect(find.textContaining('محلين'), findsOneWidget);
   });
 
   testWidgets('the reason is Arabic in Arabic', (tester) async {

@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/Button';
 import { DateField } from '@/components/ui/DateField';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
-import { formatDate, formatDayInWords } from '@/lib/format';
+import { formatDate, formatDayInWords, localDay } from '@/lib/format';
+import { openingBalance, statementLines } from '../../domain/settlements';
 import type { SettlementsState } from '../useSettlements';
 import styles from './settlements.module.css';
 
@@ -67,6 +68,10 @@ export function AccountStatementList({ state }: { state: SettlementsState }) {
       </>
     );
   }
+  // the whole history reconciles against the balance; a day's rows are a slice
+  // of it, so they carry no running balance
+  const lines =
+    state.day === '' ? statementLines(state.statement.rows, state.statement.balancePiasters) : null;
   return (
     <>
       {dayControl}
@@ -80,9 +85,25 @@ export function AccountStatementList({ state }: { state: SettlementsState }) {
           <span dir="ltr">{formatDayInWords(state.day, locale)}</span>
         </p>
       ) : null}
+      {/* The whole history, so it reconciles: the closing line is the balance
+          the form settles against, every row carries the balance it left
+          behind, and the foot says what it opened on. A day window is a slice
+          of the history and gets none of the three: anchoring the all-time
+          balance to a slice would print figures that do not add up. */}
+      {lines !== null ? (
+        <div className={styles.totals}>
+          <span className={styles.totalsLabel}>{t('admin.settlements.closingBalance')}</span>
+          <span className={styles.totalsValue}>
+            <PriceLabel piasters={state.statement.balancePiasters} />
+          </span>
+        </div>
+      ) : null}
       <ul className={styles.statement}>
-        {state.statement.rows.map((row) => (
-          <li key={row.id} className={styles.entry}>
+        {state.statement.rows.map((row, index) => (
+          <li
+            key={row.id}
+            className={lines !== null ? `${styles.entry} ${styles.entryWithRunning}` : styles.entry}
+          >
             <span className={styles.entryHead}>
               <span>{t(KNOWN.has(row.entryType) ? `admin.settlements.entry.${row.entryType}` : 'admin.settlements.entry.other')}</span>
               <span className={styles.meta}>
@@ -94,16 +115,32 @@ export function AccountStatementList({ state }: { state: SettlementsState }) {
                     {' · '}
                   </>
                 ) : null}
-                <span dir="ltr">{formatDate(row.at.slice(0, 10), locale)}</span>
+                {/* one conversion for the day, the same one the sheet's header
+                    uses: slicing a UTC timestamp printed the day before for
+                    every hand-in after 22:00 UTC */}
+                <span dir="ltr">{formatDate(localDay(row.at), locale)}</span>
                 {row.note ? ` · ${row.note}` : ''}
               </span>
             </span>
             <span className={styles.entryAmount}>
               <PriceLabel piasters={row.amountPiasters} />
             </span>
+            {lines !== null ? (
+              <span className={styles.entryRunning}>
+                <PriceLabel piasters={lines[index]?.runningPiasters ?? 0} />
+              </span>
+            ) : null}
           </li>
         ))}
       </ul>
+      {lines !== null && !state.hasMoreRows ? (
+        <div className={styles.totals}>
+          <span className={styles.totalsLabel}>{t('admin.settlements.openingBalance')}</span>
+          <span className={styles.totalsValue}>
+            <PriceLabel piasters={openingBalance(lines)} />
+          </span>
+        </div>
+      ) : null}
       {state.loadOlderFailed ? (
         // the rows above are current; only the next page is missing, so the
         // retry sits at the foot of the list and nothing above it changes

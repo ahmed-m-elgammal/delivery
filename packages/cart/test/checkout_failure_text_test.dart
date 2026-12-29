@@ -1,20 +1,8 @@
 import 'package:cart/cart.dart';
-import 'package:orders/orders.dart';
 import 'package:cart/src/presentation/checkout_failure_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:test_harness/test_harness.dart';
-
-import 'cart_test_pump.dart';
-
-/// One saved address, so the checkout's address step can be left: the refusal
-/// line is drawn above the confirm, on the last step.
-class _Book implements AddressBook {
-  @override
-  Future<List<CustomerAddress>> addresses() async => const [
-    CustomerAddress(id: 'a1', line: '12 Nile St, Giza', phone: '01000000001'),
-  ];
-}
 
 /// The checkout refusal map: the backend's own code, said in the customer's
 /// language. vendor_busy is the first code beyond the two special cases, so it
@@ -238,21 +226,41 @@ void main() {
       () async {
         final en = await load('en');
         final ar = await load('ar');
-        for (final code in [
-          'place_order:address_no_location',
-          'quote_cart:no_location',
-        ]) {
-          expect(
-            checkoutFailureText(en, code: code, needsAddress: false),
-            en.orderErrorAddressNoPoint,
-            reason: 'en $code',
-          );
-          expect(
-            checkoutFailureText(ar, code: code, needsAddress: false),
-            ar.orderErrorAddressNoPoint,
-            reason: 'ar $code',
-          );
-        }
+        // place_order refuses the address alone, so its line names the
+        // address; the quote's code covers the address OR the shop's branch
+        // (0359), so it keeps the line that names both
+        expect(
+          checkoutFailureText(
+            en,
+            code: 'place_order:address_no_location',
+            needsAddress: false,
+          ),
+          en.orderErrorAddressNoPoint,
+        );
+        expect(
+          checkoutFailureText(
+            ar,
+            code: 'place_order:address_no_location',
+            needsAddress: false,
+          ),
+          ar.orderErrorAddressNoPoint,
+        );
+        expect(
+          checkoutFailureText(
+            en,
+            code: 'quote_cart:no_location',
+            needsAddress: false,
+          ),
+          en.quoteErrorNoPoint,
+        );
+        expect(
+          checkoutFailureText(
+            ar,
+            code: 'quote_cart:no_location',
+            needsAddress: false,
+          ),
+          ar.quoteErrorNoPoint,
+        );
         expect(
           en.orderErrorAddressNoPoint,
           isNot(en.orderPlaceFailed),
@@ -272,77 +280,5 @@ void main() {
         en.addressNeedOne,
       );
     });
-  });
-
-  testWidgets('an already-applied promo refusal shows its own line', (
-    tester,
-  ) async {
-    final en = await load('en');
-    await pumpCart(
-      tester,
-      const Locale('en'),
-      empty: false,
-      size: const Size(1170, 4200),
-      place: true,
-      addressBook: _Book(),
-      failureCode: 'place_order:promo_already_applied',
-    );
-    await walkToPayment(tester, const Locale('en'));
-    expect(find.text(en.promoErrorAlreadyApplied), findsOneWidget);
-    expect(find.text(en.promoErrorInvalid), findsNothing);
-    expect(find.text(en.orderPlaceFailed), findsNothing);
-  });
-
-  testWidgets('a vendor_busy refusal shows its line on the cart', (
-    tester,
-  ) async {
-    final en = await load('en');
-    await pumpCart(
-      tester,
-      const Locale('en'),
-      empty: false,
-      size: const Size(1170, 4200),
-      place: true,
-      addressBook: _Book(),
-      failureCode: 'place_order:vendor_busy',
-    );
-    await walkToPayment(tester, const Locale('en'));
-    expect(find.text(en.orderErrorVendorBusy), findsOneWidget);
-    expect(find.text(en.orderPlaceFailed), findsNothing);
-  });
-
-  testWidgets('an item_unavailable refusal shows its line on the cart', (
-    tester,
-  ) async {
-    final en = await load('en');
-    await pumpCart(
-      tester,
-      const Locale('en'),
-      empty: false,
-      size: const Size(1170, 4200),
-      place: true,
-      addressBook: _Book(),
-      failureCode: 'place_order:item_unavailable',
-    );
-    await walkToPayment(tester, const Locale('en'));
-    expect(find.text(en.orderErrorItemUnavailable), findsOneWidget);
-    expect(find.text(en.orderPlaceFailed), findsNothing);
-  });
-
-  testWidgets('a vendor_busy refusal shows its Arabic line on the cart', (
-    tester,
-  ) async {
-    final ar = await load('ar');
-    await pumpCart(
-      tester,
-      const Locale('ar'),
-      empty: false,
-      size: const Size(1170, 4200),
-      place: true,
-      addressBook: _Book(),
-      failureCode: 'place_order:vendor_busy',
-    );
-    await walkToPayment(tester, const Locale('ar'));
-    expect(find.text(ar.orderErrorVendorBusy), findsOneWidget);
   });
 }

@@ -49,7 +49,7 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get currencyEgp => 'EGP';
 
   @override
-  String get loadError => 'Couldn\'t load. Please try again.';
+  String get loadError => 'Your orders aren\'t showing right now. Try again.';
 
   @override
   String get offlineError => 'You\'re offline. Check your connection.';
@@ -102,8 +102,7 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get orderAgain => 'Order again';
 
   @override
-  String get orderAgainUnavailable =>
-      'We don\'t have what was in this order any more, so it can\'t be reordered.';
+  String get orderAgainUnavailable => 'Some items can\'t be reordered.';
 
   @override
   String get emptyOrdersTitle => 'No orders yet';
@@ -231,8 +230,8 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText vendors',
-      one: '$countText vendor',
+      other: '$countText shops',
+      one: '$countText shop',
     );
     return '$_temp0';
   }
@@ -252,14 +251,14 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get stepCancelled => 'Cancelled';
 
   @override
-  String get stepRejected => 'Rejected';
+  String get stepRejected => 'Not accepted by the shop';
 
   @override
   String get cancelConfirmTitle => 'Cancel this order?';
 
   @override
   String get cancelConfirmBody =>
-      'The whole order is cancelled, for every vendor.';
+      'The whole order is cancelled, for every shop.';
 
   @override
   String get cancelConfirmYes => 'Cancel order';
@@ -268,7 +267,8 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get cancelConfirmNo => 'Keep order';
 
   @override
-  String get cancelFailed => 'Couldn\'t cancel. Try again.';
+  String get cancelFailed =>
+      'We can\'t tell yet whether that went through. Check the order before you assume it\'s cancelled.';
 
   @override
   String helpWhatsAppMessage(String orderId) {
@@ -347,7 +347,7 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
 
   @override
   String get cashCheckBag =>
-      'Check the bag before you pay. Missing or wrong? Refuse that item and don\'t pay for it.';
+      'Check the bag before you pay. If something\'s missing or wrong, refuse it and don\'t pay for it.';
 
   @override
   String cashHaveAmount(String amount) {

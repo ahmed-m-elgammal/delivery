@@ -187,7 +187,7 @@ void main() {
       'way', (tester) async {
     await open(tester, location: _CairoFix());
     // the picker opens on nothing to show, and the button is the way to a point
-    expect(find.text('The map has no point to open on yet.'), findsOneWidget);
+    expect(find.text('Where should the rider go?'), findsOneWidget);
 
     await tester.tap(find.text('Use my current location'));
     await tester.pumpAndSettle();
@@ -220,7 +220,7 @@ void main() {
     await open(tester, location: _CairoFix());
     await tester.tap(find.text('Use my current location'));
     await tester.pumpAndSettle();
-    await pumpUntil(tester, find.text('This point is outside the map.'));
+    await pumpUntil(tester, find.text('That spot is off the map. Move the pin closer to your street.'));
 
     final confirm = tester.widget<AppButton>(
       find.byWidgetPredicate(
@@ -248,7 +248,7 @@ void main() {
 
     expect(find.byType(PinMap), findsOneWidget, reason: 'there is map to show');
     expect(find.text(_outside), findsNothing, reason: 'not a whole-screen notice');
-    expect(find.text('This point is outside the map.'), findsOneWidget);
+    expect(find.text('That spot is off the map. Move the pin closer to your street.'), findsOneWidget);
     // The map is drawn on the phone's position, not on the customer's point: a
     // pin in the middle of it would say the customer's point is there, and
     // their real point is nowhere on the screen.

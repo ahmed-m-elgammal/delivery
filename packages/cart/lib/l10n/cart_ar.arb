@@ -1,5 +1,4 @@
 {
-  "@@locale": "ar",
   "checkoutTitle": "إتمام الطلب",
   "stepCart": "السلة",
   "@stepCart": {
@@ -35,7 +34,7 @@
   "@orderPlacedTitle": {
     "description": "Success state title after the order is placed (tasks 5.9; tracking screen is tasks 5.12)."
   },
-  "orderPlacedMessage": "المحل هيتأكد من طلبك قريب. رقم الطلب: {orderNumber}. إحنا بنأكد الإجمالي.",
+  "orderPlacedMessage": "المحل هيتأكد من طلبك بعد شوية. رقم طلبك {orderNumber}. لسه بنحسب الإجمالي.",
   "@orderPlacedMessage": {
     "description": "Success state message when the order's total could not be read back; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
     "placeholders": {
@@ -44,7 +43,7 @@
       }
     }
   },
-  "orderPlacedMessageWithTotal": "المحل هيتأكد من طلبك قريب. رقم الطلب: {orderNumber}. هتدفع {total} كاش.",
+  "orderPlacedMessageWithTotal": "المحل هيتأكد من طلبك بعد شوية. رقم طلبك {orderNumber}. هتدفع {total} كاش.",
   "@orderPlacedMessageWithTotal": {
     "description": "Success state message with the total the server created the order for, formatted with moneyAmount.",
     "placeholders": {
@@ -56,7 +55,7 @@
       }
     }
   },
-  "orderPlacedTotalChanged": "الإجمالي اتغيّر وانت بتطلب، فممكن يكون مختلف عن اللي شفته قبل كده.",
+  "orderPlacedTotalChanged": "ده مختلف شوية عن الإجمالي اللي شفته. ده اللي هتدفعه.",
   "@orderPlacedTotalChanged": {
     "description": "Success state, second line, only when the total the server set differs from the quote checkout showed."
   },
@@ -64,22 +63,22 @@
   "@orderPlacedTrack": {
     "description": "Success state action that opens order tracking (tasks 5.12)."
   },
-  "orderPlaceFailed": "حصلت مشكلة وإحنا بنبعت طلبك. جرّب تاني.",
+  "orderPlaceFailed": "طلبك ما اتبعتش. جرّب تاني.",
   "@orderPlaceFailed": {
     "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
   },
-  "orderErrorVendorBusy": "المحل مشغول دلوقتي، فالطلب ما اتبعتش. جرّب تاني بعد شوية.",
+  "orderErrorVendorBusy": "المحل مشغول دلوقتي، فطلبك ما اتبعتش. جرّب تاني بعد كام دقيقة.",
   "@orderErrorVendorBusy": {
     "description": "Checkout refusal place_order:vendor_busy: the vendor is too busy to take the order."
   },
-  "orderErrorVendorClosed": "المحل قافل دلوقتي، فالطلب ما اتبعتش. جرّب تاني لما يفتح.",
-  "orderErrorVendorUnavailable": "المحل مش بياخد طلبات دلوقتي، فمافيش حاجة اتبعتت.",
-  "orderErrorItemUnavailable": "صنف من اللي اخترته مش متاح دلوقتي. حدّثنا السلة: بص على الأصناف واطلب تاني.",
-  "orderErrorItemNotFound": "صنف من اللي اخترته بقى مش موجود في المنيو. حدّثنا السلة: بص على الأصناف واطلب تاني.",
-  "orderErrorWeightItem": "الأصناف اللي بتتوزن لسه مش بتنفع تتطلب من التطبيق. شيل الصنف ده وجرّب تاني.",
-  "orderErrorOutstandingDebt": "عليك مبلغ متأخر، فالطلب ما اتبعتش. سدده مع الدعم وجرّب تاني.",
+  "orderErrorVendorClosed": "المحل قافل دلوقتي، فطلبك ما اتبعتش. جرّب تاني لما يفتح.",
+  "orderErrorVendorUnavailable": "المحل مش بياخد طلبات دلوقتي. سلتك لسه زي ما هي.",
+  "orderErrorItemUnavailable": "صنف من اللي اخترته مش متاح دلوقتي. شلناه من سلتك، فبص على الأصناف واطلب تاني.",
+  "orderErrorItemNotFound": "صنف من اللي اخترته بقى مش في المنيو. شلناه من سلتك، فبص على الأصناف واطلب تاني.",
+  "orderErrorWeightItem": "الصنف ده بيتوزن، فمش بينفع يبقى في الطلب. شيله عشان تقدر تطلب.",
+  "orderErrorOutstandingDebt": "عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. كلّمنا وهنظبطه.",
   "orderErrorBlocked": "الحساب ده مش بيقدر يطلب دلوقتي. كلّم الدعم وإحنا نظبطها.",
-  "orderErrorTooManyVendors": "السلة فيها محلات أكتر من اللي الطلب الواحد بياخدهم. اطلب من محل واحد في المرة.",
+  "orderErrorTooManyVendors": "السلة بتاخد كام محل بس. شيل محل واطلب الباقي، وبعدها اطلب منه لوحده.",
   "orderErrorTotalMoved": "الإجمالي بقى {total}، فمفيش طلب اتسجل. شوفه واقبل تاني.",
   "orderErrorSlotFull": "الوقت ده اتاخد. اختار وقت تاني.",
   "orderErrorDayFull": "اليوم ده كامل. جرّب يوم تاني.",
@@ -98,25 +97,25 @@
   "scheduleInHours": "{hours, plural, =1{بعد ساعة} =2{بعد ساعتين} few{بعد {hours} ساعات} many{بعد {hours} ساعة} other{بعد {hours} ساعة}}",
   "scheduleInDays": "{days, plural, =1{بعد يوم} =2{بعد يومين} few{بعد {days} أيام} many{بعد {days} يوم} other{بعد {days} يوم}}",
   "deliverToScheduledAt": "مجدول {time} النهاردة",
-  "orderErrorOneHomeKitchen": "طلب الأكل البيتي بيكون لوحده. شيل المحل التاني من السلة، أو اطلب منه لوحده.",
+  "orderErrorOneHomeKitchen": "الأكل البيتي بيجي لوحده. شيل المحل التاني، أو اطلب منه لوحده.",
   "orderErrorPickupHomeKitchen": "الأكل البيتي بيتوصّل، مش بيتاخد من عندها. حوّل للتوصيل، أو اطلب من محل فيه استلام.",
   "orderErrorSlotTooSoon": "الوقت ده قريب أوي دلوقتي. اختار وقت بعد كده - المحل محتاج وقت يجهّز.",
-  "orderErrorSlotTooFar": "الوقت ده بعد النهاردة. الطلب المجدول بيكون في نفس اليوم، فاختار وقت أقرب.",
-  "orderErrorMixedDeliveryModes": "السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.",
+  "orderErrorSlotTooFar": "الوقت ده بعد النهاردة، والطلب المجدول بيكون في نفس اليوم. اختار وقت أقرب.",
+  "orderErrorMixedDeliveryModes": "المحلات دي مش بتنفع في نفس الطلب. اطلب من كل واحد لوحده.",
   "orderErrorNotSignedIn": "سجّل دخول تاني عشان تقدر تطلب.",
   "promoErrorAlreadyUsed": "الكود ده اتستخدم قبل كده، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
   "promoErrorNotFound": "الكود ده مش موجود خلاص، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
   "promoErrorExhausted": "الكود ده خلص، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
   "promoErrorNotInPeriod": "الكود ده مش شغال دلوقتي، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
   "promoErrorInvalid": "مقدرناش نستخدم الكود ده، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
-  "promoErrorAlreadyApplied": "الكود ده متطبق على الطلب ده بالفعل، فما اتحطش تاني. سلتك زي ما هي بس من غير الخصم.",
+  "promoErrorAlreadyApplied": "الكود ده متطبق على الطلب ده بالفعل. سلتك زي ما هي، من غير الخصم.",
   "cartCheckingAvailability": "بنتأكد من الأسعار والإتاحة...",
-  "cartLinesUpdated": "السلة اتغيّرت: فيه أسعار أو أصناف مش زي ما كانت. بص على الأصناف قبل ما تطلب.",
+  "cartLinesUpdated": "فيه أسعار أو أصناف اتغيرت بعد ما ضفتها. بص عليها قبل ما تطلب.",
   "cashOnlyNote": "كاش بس. مفيش كارت ولا دفع أونلاين.",
   "supportCall": "اتصل بنا",
   "supportWhatsApp": "كلمنا واتساب",
   "emptyCartTitle": "سلتك فاضية",
-  "emptyCartMessage": "اتفرج على المحلات اللي حواليك وضيف للسلة.",
+  "emptyCartMessage": "اتفرج على المحلات اللي حواليك وضيف اللي يعجبك.",
   "browseVendors": "اتفرج على المحلات",
   "currencyEgp": "ج.م",
   "@currencyEgp": {
@@ -179,14 +178,14 @@
   "chooseOnMap": "اختار من الخريطة",
   "pinPickerTitle": "اختار عنوانك",
   "pinConfirm": "استخدم النقطة دي",
-  "pinMapEmptyTitle": "الخريطة مش متاحة.",
-  "pinMapNoPointTitle": "لسه مفيش نقطة نفتح عليها الخريطة.",
+  "pinMapEmptyTitle": "مكان التوصيل",
+  "pinMapNoPointTitle": "الطيار يروح فين؟",
   "pinTypeAddress": "اكتب العنوان بدل كده",
   "locationFound": "تم تحديد موقعك",
   "@locationFound": {
     "description": "Delivery address screen"
   },
-  "locationUnavailable": "مقدرناش نحدد موقعك. اتأكد إن خدمة الموقع مفتوحة واسمح للتطبيق يستخدمها.",
+  "locationUnavailable": "مش لاقيين مكانك. افتح خدمة الموقع للتطبيق وجرّب تاني.",
   "@locationUnavailable": {
     "description": "Delivery address screen"
   },
@@ -266,7 +265,7 @@
   "@profileErrorSignInAgain": {
     "description": "Complete-profile gate: save_profile:not_signed_in or profile_missing, add_address:not_signed_in or profile_incomplete"
   },
-  "profileErrorStatusFailed": "معرفناش نقرا بياناتك. جرّب تاني.",
+  "profileErrorStatusFailed": "بياناتك مش بتظهر دلوقتي. جرّب تاني.",
   "@profileErrorStatusFailed": {
     "description": "Complete-profile gate: profile_status did not answer, so nothing was sent"
   },
@@ -274,8 +273,8 @@
   "@profileHalfSaved": {
     "description": "Complete-profile gate: the profile half of the save landed and the address half was refused"
   },
-  "addressLocationHint": "الطيار بيمشي على نقطة الخريطة. اكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».",
-  "addressNoPointNote": "العنوان ده من غير نقطة على الخريطة. الطيار مش هيقدر يحدد بابك وهيتصل بيك لما يوصل.",
+  "addressLocationHint": "الطيار بيمشي على الدبوس اللي على الخريطة. اكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».",
+  "addressNoPointNote": "الطيار مش هيوصله اتجاهات لبابك، فهيتصل بيك لما يوصل.",
   "addressCityOnlyHint": "لقينا المدينة بس في المكان ده. اكتب اسم الشارع.",
   "profileNeedsName": "اكتب اسمك عشان تكمّل.",
   "profileNeedsPhone": "اكتب رقم موبايلك عشان تكمّل.",
@@ -284,8 +283,8 @@
   "fulfilmentDelivery": "توصيل",
   "fulfilmentPickup": "استلام",
   "pickupPointLabel": "الاستلام من",
-  "pickupBlockedOneVendor": "الاستلام من فرع واحد بس، وسلتك فيها أكتر من فرع.",
-  "pickupBlockedNoBranch": "الفرع ده لسه مالوش عنوان للاستلام.",
+  "pickupBlockedOneVendor": "الاستلام من محل واحد بس. شيل المحلات التانية من السلة.",
+  "pickupBlockedNoBranch": "المحل ده لسه مفيش فرع تستلم منه.",
   "cashAtBranch": "كاش في الفرع",
   "payAtBranch": "ادفع لما تستلم من الفرع",
   "reorderSkipped": "بعض الأصناف لم تعد متاحة. تم استبعاد {count} من الأصناف.",
@@ -301,7 +300,7 @@
   "@reorderNothing": {
     "description": "Snackbar when Order again could add nothing."
   },
-  "reorderSkippedVendors": "تم استبعاد {count, plural, =1{صنف واحد} =2{صنفين} few{{count} أصناف} many{{count} صنفًا} other{{count} صنف}}: السلة تستوعب حتى {max, plural, =1{متجر واحد} =2{متجرين} few{{max} متاجر} many{{max} متجرًا} other{{max} متجر}}.",
+  "reorderSkippedVendors": "تم استبعاد {count, plural, =1{صنف واحد} =2{صنفين} few{{count} أصناف} many{{count} صنفًا} other{{count} صنف}}: السلة تستوعب حتى {max, plural, =1{محل واحد} =2{محلين} few{{max} محلات} many{{max} محلًا} other{{max} محل}}.",
   "addressPickerTitle": "اختر عنوان التوصيل",
   "@addressPickerTitle": {
     "description": "Title of the sheet that picks the address this order goes to"
@@ -310,7 +309,7 @@
   "@addressPickerEmpty": {
     "description": "Address sheet when the customer has no saved address"
   },
-  "addressesLoadFailed": "ما قدرناش نحمّل عناوينك المحفوظة.",
+  "addressesLoadFailed": "عناوينك المحفوظة مش ظاهرة دلوقتي.",
   "@addressesLoadFailed": {
     "description": "Checkout address step: the saved addresses could not be read"
   },
@@ -327,17 +326,17 @@
     "description": "Badge on the address orders use when none is picked"
   },
   "orderErrorAddressNotFound": "العنوان اللي اخترته مش محفوظ خلاص. اختر عنوان تاني.",
-  "orderErrorAddressNoPoint": "العنوان ده من غير نقطة على الخريطة، والتوصيل هنا محسوب بالمسافة. حدد نقطة على الخريطة وجرب تاني.",
   "@orderErrorAddressNotFound": {
     "description": "Checkout refusal: place_order could not find the picked address"
   },
+  "orderErrorAddressNoPoint": "العنوان ده مش هينفع يتوصّل كده. حدد مكانه على الخريطة، أو اختار عنوان تاني.",
   "orderErrorOptionsInvalid": "اختيارات الصنف اتغيرت. راجع الصنف وجرّب تاني.",
-  "orderErrorOptionUnavailable": "في اختيار من اختيارات الصنف خلص.",
+  "orderErrorOptionUnavailable": "اختيار من اختيارات الصنف خلص. اختار غيره.",
   "orderSummaryWithCount": "{count, plural, =1{ملخص الطلب (صنف واحد)} =2{ملخص الطلب (صنفين)} few{ملخص الطلب ({count} أصناف)} many{ملخص الطلب ({count} صنفًا)} other{ملخص الطلب ({count} صنف)}}",
   "orderSummaryDetails": "تفاصيل طلبك",
   "orderSummaryShowItems": "اعرض الأصناف",
-  "pricingWaiting": "بنحسب طلبك...",
-  "pricingFailed": "مقدرناش نحسب طلبك. اتأكد من النت وجرب تاني.",
+  "pricingWaiting": "بنحسب إجمالي طلبك...",
+  "pricingFailed": "معرفناش نجيب الإجمالي دلوقتي. اتأكد من النت وجرّب تاني.",
   "pricingRetry": "جرب تاني",
   "promoCodeTitle": "كود الخصم",
   "promoCodeSubtitle": "عندك كود؟ اكتبه هنا",
@@ -348,12 +347,12 @@
   "paymentMethodTitle": "طريقة الدفع",
   "freeCancelUntilAccepted": "تقدر تلغي مجانًا لحد ما المحل يقبل",
   "placeOrderPlain": "أكّد الطلب",
-  "orderErrorProfileIncomplete": "ملفك لسه مش كامل، فالطلب ما اتبعتش. ضيف اسمك ورقم موبايلك وجرب تاني.",
-  "orderErrorInvalidFulfilment": "مش واضح إذا الطلب توصيل ولا استلام. اختار واحد وجرب تاني.",
-  "orderErrorInvalidLines": "في حاجة في سلتك مقدرناش نقراها. راجع الأصناف وأكّد الطلب تاني.",
+  "orderErrorProfileIncomplete": "لسه محتاجين اسمك ورقم موبايلك قبل ما الطلب يتبعت.",
+  "orderErrorInvalidFulfilment": "اختار توصيل ولا استلام للطلب ده، وبعدها جرّب تاني.",
+  "orderErrorInvalidLines": "مش عارفين نقرا سلتك، فمفيش طلب اتسجل. راجع الأصناف وأكّد الطلب تاني.",
   "orderErrorNoteTooLong": "الطلب الخاص طويل أوي. قصّره وجرب تاني.",
-  "orderErrorInvalidIdempotencyKey": "المحاولة دي ما اتبعتتش. أكّد الطلب تاني.",
-  "orderErrorPickupOneVendor": "الاستلام من محل واحد بس. سلتك فيها أكتر من محل.",
+  "orderErrorInvalidIdempotencyKey": "الضغطة دي ما اتبعتتش، ومفيش طلب اتسجل. اضغط «أكّد الطلب» تاني.",
+  "orderErrorPickupOneVendor": "الاستلام من محل واحد بس. شيل المحلات التانية عشان تستلم الطلب ده.",
   "cartLineAddAnother": "أضف {item} آخر",
   "cartLineRemoveOne": "احذف واحداً من {item}",
   "clearCart": "إفراغ السلة",
@@ -372,16 +371,16 @@
       }
     }
   },
-  "cartNotSavedOnDevice": "مقدرناش نحفظ السلة على الموبايل. ممكن ترجع تاني في المرة الجاية.",
+  "cartNotSavedOnDevice": "سلتك ما اتحفظتش على الموبايل. ممكن ترجع تاني لما تفتح التطبيق.",
   "@cartNotSavedOnDevice": {},
   "cartNotSavedRetry": "جرب تاني",
   "@cartNotSavedRetry": {},
-  "pinOutsideMap": "النقطة دي برّه الخريطة.",
-  "quoteErrorSignedOut": "سجّل دخول تاني عشان نقدر نحسب طلبك.",
+  "pinOutsideMap": "النقطة دي برّه الخريطة. قرّب الدبوس من شارعك.",
+  "quoteErrorSignedOut": "سجّل دخول تاني عشان تشوف الإجمالي.",
   "@quoteErrorSignedOut": {
     "description": "Quote refusal quote_cart:not_signed_in (0359)."
   },
-  "quoteRefusedUnknown": "مقدرناش نحسب طلبك دلوقتي. جرّب تاني بعد شوية.",
+  "quoteRefusedUnknown": "معرفناش نجيب الإجمالي دلوقتي. جرّب تاني بعد شوية.",
   "@quoteRefusedUnknown": {
     "description": "Quote refusal with a code this build does not know."
   },
@@ -409,15 +408,15 @@
   "@promoCodeSignedOut": {
     "description": "Promo Apply refusal not_signed_in (0044)."
   },
-  "quoteErrorItemUnavailable": "صنف في سلتك مش متاح تطلبه دلوقتي. بص على الأصناف وجرّب تاني.",
+  "quoteErrorItemUnavailable": "صنف في سلتك مش متاح دلوقتي. بص على الأصناف وجرّب تاني.",
   "@quoteErrorItemUnavailable": {
     "description": "Quote refusal quote_cart:item_unavailable (0359)."
   },
-  "quoteErrorInvalidLines": "في صنف في سلتك مقدرناش نقراه. اتأكد من الأصناف وجرّب تاني.",
+  "quoteErrorInvalidLines": "مش عارفين نقرا سلتك. راجع الأصناف وجرّب تاني.",
   "@quoteErrorInvalidLines": {
     "description": "Quote refusal quote_cart:invalid_lines (0359)."
   },
-  "quoteErrorNoPoint": "مقدرناش نحسب المسافة للطلب ده: العنوان أو المحل مالوش نقطة على الخريطة. جرّب عنوان تاني، أو جرّب تاني بعد شوية.",
+  "quoteErrorNoPoint": "مش قادرين نوصّل الطلب ده: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو كلّمنا وهنظبطها.",
   "@quoteErrorNoPoint": {
     "description": "Quote refusal quote_cart:no_location (0359)."
   },
@@ -429,7 +428,7 @@
   "@promoCheckFailed": {
     "description": "Promo Apply: the price call threw."
   },
-  "promoNeedsPrice": "الكود بيتأكد لما الطلب يبقى ليه سعر.",
+  "promoNeedsPrice": "تقدر تضيف كود لما الإجمالي يبقى جاهز.",
   "@promoNeedsPrice": {
     "description": "Promo Apply while the cart has no price."
   },
@@ -450,5 +449,6 @@
   "orderErrorWeightPriceMissing": "المحل لسه محددش سعر الكيلو للصنف ده، فمش ينفع يتباع دلوقتي.",
   "cartLineWeightGrams": "{value} جم",
   "cartLineWeightKilograms": "{value} كجم",
-  "cartWeightAmountGone": "الكمية اللي اخترتها مبقتش معروضة."
+  "cartWeightAmountGone": "الكمية اللي اخترتها مبقتش معروضة.",
+  "@@locale": "ar"
 }

@@ -82,7 +82,10 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('We couldn\'t price your order. Check your connection and try again.'),
+      find.text(
+        'We couldn\'t get your total just now. Check your connection and try '
+        'again.',
+      ),
       findsNothing,
     );
   });
@@ -111,7 +114,7 @@ void main() {
     await _pump(tester, const OrderFailure('quote_cart:vendor_unavailable'));
 
     expect(
-      find.text('The vendor can\'t take orders right now, so nothing was sent.'),
+      find.text('The shop can\'t take orders right now. Your cart is still here.'),
       findsOneWidget,
     );
   });
@@ -124,8 +127,8 @@ void main() {
 
     expect(
       find.text(
-        'One of the items in your cart can\'t be ordered right now. Check the '
-        'items and try again.',
+        'One of your items isn\'t available right now. Check the items and try '
+        'again.',
       ),
       findsOneWidget,
     );
@@ -134,7 +137,10 @@ void main() {
   testWidgets('a sold-out option: the choice is sold out', (tester) async {
     await _pump(tester, const OrderFailure('quote_cart:option_unavailable'));
 
-    expect(find.text('One of the choices on this item is sold out.'), findsOneWidget);
+    expect(
+      find.text('One of the choices on this item is sold out. Pick another one.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a selection the item does not sell: the choices changed', (
@@ -155,8 +161,8 @@ void main() {
 
     expect(
       find.text(
-        'A home kitchen\'s order is her food alone. Take the other shop out of '
-        'the cart, or order from it on its own.',
+        'Home food comes on its own. Take the other shop out, or order from it '
+        'separately.',
       ),
       findsOneWidget,
     );
@@ -183,8 +189,8 @@ void main() {
 
     expect(
       find.text(
-        'We can\'t work out the distance for this order: the address or the '
-        'shop has no map point. Try another address, or try again later.',
+        'We can\'t deliver this order: the address or the shop has no spot on '
+        'the map. Try another address, or call us and we\'ll sort it out.',
       ),
       findsOneWidget,
     );
@@ -194,7 +200,7 @@ void main() {
     await _pump(tester, const OrderFailure('quote_cart:not_signed_in'));
 
     expect(
-      find.text('Sign in again to price your order.'),
+      find.text('Sign in again to see your total.'),
       findsOneWidget,
     );
   });
@@ -204,8 +210,7 @@ void main() {
 
     expect(
       find.text(
-        'We couldn\'t tell whether this order is delivered or collected. '
-        'Choose one and try again.',
+        'Choose delivery or pickup for this order, then try again.',
       ),
       findsOneWidget,
     );
@@ -216,8 +221,7 @@ void main() {
 
     expect(
       find.text(
-        'Something in your cart couldn\'t be read. Check the items and try '
-        'again.',
+        'We couldn\'t read your cart. Check the items and try again.',
       ),
       findsOneWidget,
     );
@@ -231,7 +235,9 @@ void main() {
     await _pump(tester, const OrderFailure('quote_cart:brand_new_reason'));
 
     expect(
-      find.text('We couldn\'t price your order just now. Try again in a moment.'),
+      find.text(
+        'We couldn\'t get your total just now. Try again in a moment.',
+      ),
       findsOneWidget,
     );
   });
@@ -242,7 +248,10 @@ void main() {
     await _pump(tester, StateError('offline'));
 
     expect(
-      find.text('We couldn\'t price your order. Check your connection and try again.'),
+      find.text(
+        'We couldn\'t get your total just now. Check your connection and try '
+        'again.',
+      ),
       findsOneWidget,
     );
   });
@@ -267,7 +276,7 @@ void main() {
     );
 
     expect(
-      find.text('سجّل دخول تاني عشان نقدر نحسب طلبك.'),
+      find.text('سجّل دخول تاني عشان تشوف الإجمالي.'),
       findsOneWidget,
     );
   });

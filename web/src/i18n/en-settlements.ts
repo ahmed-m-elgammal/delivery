@@ -7,6 +7,9 @@ export const enSettlements: Record<string, string> = {
   'admin.settlements.noEntriesOnDay': 'No entries on {day}.',
   'admin.settlements.movementTitle': 'Day total (all entries)',
   'admin.settlements.lastSettledLabel': 'Last settled',
+  // the two lines the history reconciles to, either side of the rows
+  'admin.settlements.closingBalance': 'Closing balance',
+  'admin.settlements.openingBalance': 'Opening balance',
   'admin.settlements.statementFailed': 'Could not read the account history.',
   'admin.settlements.statementFailedDay': 'Could not read that day.',
   'admin.settlements.colAccount': 'Account',

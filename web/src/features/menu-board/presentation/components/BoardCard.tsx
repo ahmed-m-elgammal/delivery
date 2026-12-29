@@ -39,6 +39,8 @@ export function BoardCard({
 }) {
   const { t, locale } = useI18n();
   const name = itemName(item, locale);
+  // sold by the kilo: the kilo price is the figure, the variants are anchors
+  const weighed = item.soldByWeight === true && item.pricePerKgPiasters != null;
   const hintId = useId();
   // the item's own picture, at the address a customer's phone reads. No picture
   // draws nothing here: a card without one is how the vendor sees what is left
@@ -66,8 +68,23 @@ export function BoardCard({
       <button type="button" className={styles.cardBody} onClick={() => onOpen(item)} aria-describedby={hintId}>
         <BidiText className={styles.cardName}>{name}</BidiText>
         <span className={styles.cardMeta}>
-          {hasSizes(item) ? <span className={styles.cardSizes}>{t('menu.from')} </span> : null}
-          <PriceLabel piasters={lowestPrice(item)} />
+          {weighed ? (
+            // a weighed item's variant row is priced zero on purpose: the kilo
+            // price is the money, so the card shows that and never the size
+            // price. Without this the shop read 0 EGP for the rice it had just
+            // priced at 45 a kilo.
+            <>
+              <PriceLabel piasters={item.pricePerKgPiasters ?? 0} />
+              <span className={styles.cardSizes}> {t('menu.perKg')}</span>
+            </>
+          ) : (
+            <>
+              {hasSizes(item) ? (
+                <span className={styles.cardSizes}>{t('menu.from')} </span>
+              ) : null}
+              <PriceLabel piasters={lowestPrice(item)} />
+            </>
+          )}
         </span>
         <span className={styles.cardPills}>
           {item.available ? null : <Pill tone="warning">{t('menu.out')}</Pill>}

@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/orders_localizations.dart';
 import '../domain/order_tracking.dart';
 import 'order_labels.dart';
+import 'widgets/meta_line.dart';
 import 'order_tracking_view_model.dart';
 import 'widgets/cancel_row.dart';
 import 'widgets/order_money_card.dart';
@@ -116,8 +117,8 @@ class OrderTrackingBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.activeOrderMeta(
+          MetaLine(
+            text: l10n.activeOrderMeta(
               vendorCountText(l10n, order.vendorCount, languageCode),
               itemCountText(l10n, order.itemCount, languageCode),
               total,

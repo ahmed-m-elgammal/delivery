@@ -205,6 +205,28 @@ void main() {
       );
     });
 
+    testWidgets('no point to open on at all, $lang', (tester) async {
+      // the fifth state, and the one nobody had a frame of: the address has no
+      // point and the phone has not said where it is, so the map has nothing to
+      // open on. The title here is the only thing the screen says.
+      await pumpPicker(
+        tester,
+        locale,
+        tilesUrl: _tiles,
+        open: _covered,
+        initial: null,
+      );
+      expect(find.byType(AppEmptyState), findsOneWidget);
+      expect(find.byType(AppErrorState), findsNothing);
+      expect(find.byIcon(Icons.location_on), findsNothing);
+      // use my location, confirm, and the way out to the address form
+      expect(find.byType(AppButton), findsNWidgets(3));
+      await expectLater(
+        find.byType(PinPickerScreen),
+        matchesGoldenFile('goldens/pin_picker_no_point_$lang.png'),
+      );
+    });
+
     testWidgets('a map that failed, $lang', (tester) async {
       await pumpPicker(tester, locale, tilesUrl: _tiles, open: _throws);
       expect(find.byType(AppErrorState), findsOneWidget);

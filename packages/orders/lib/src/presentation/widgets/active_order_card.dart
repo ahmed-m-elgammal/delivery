@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../../l10n/orders_localizations.dart';
 import '../../domain/order.dart';
 import '../order_labels.dart';
+import 'meta_line.dart';
 
 /// In-flight order card, first thing on the home screen
 /// (wireframe 1-home: status summary with a Track action).
@@ -79,8 +80,8 @@ class ActiveOrderCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.activeOrderMeta(
+                MetaLine(
+                  text: l10n.activeOrderMeta(
                     vendorCountText(l10n, order.vendorCount, languageCode),
                     itemCountText(l10n, order.itemCount, languageCode),
                     _metaThird(l10n, languageCode),

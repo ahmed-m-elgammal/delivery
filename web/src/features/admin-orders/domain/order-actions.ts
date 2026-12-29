@@ -79,13 +79,23 @@ const isFinal = (row: AdminOrderRow, steps: OrderStatusStep[]) =>
  */
 const WITH_RIDER = new Set(['picked_up', 'on_the_way']);
 
-/** Only open delivery orders carried by Marketak riders, not yet picked up, take a rider from the admin. */
+/**
+ * Only open delivery orders carried by Marketak riders, not yet picked up, take
+ * a rider from the admin.
+ *
+ * `anyBagPickedUp` is the two-bag case the order's status cannot show: a bag in
+ * a rider's hands beside a bag still on the counter derives to the earlier step,
+ * so the row reads 'ready' and this used to offer a change the server would
+ * half apply. One bag in a hand is now the whole order's answer (0374), so the
+ * card stops offering it there too.
+ */
 export function canAssign(row: AdminOrderRow, steps: OrderStatusStep[]): boolean {
   return (
     row.fulfilment === 'delivery' &&
     row.deliveryMode === 'platform_riders' &&
     !isFinal(row, steps) &&
-    !WITH_RIDER.has(row.statusCode)
+    !WITH_RIDER.has(row.statusCode) &&
+    row.anyBagPickedUp !== true
   );
 }
 

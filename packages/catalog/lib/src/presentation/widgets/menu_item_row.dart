@@ -138,10 +138,14 @@ class MenuItemRow extends StatelessWidget {
                           ),
                         ),
                       ],
-                      if (hasOptions) ...[
+                      // what the customer still has to pick: an amount for a
+                      // weighed item, the choices for one with options
+                      if (hasOptions || product.soldByWeight) ...[
                         const SizedBox(width: AppSpacing.xs),
                         AppStatusPill(
-                          label: l10n.itemChooseOptions,
+                          label: product.soldByWeight
+                              ? l10n.itemChooseAmount
+                              : l10n.itemChooseOptions,
                           tone: AppStatusTone.inProgress,
                         ),
                       ],

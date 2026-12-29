@@ -1,5 +1,4 @@
 {
-  "@@locale": "en",
   "deliverTo": "Deliver to",
   "@deliverTo": {
     "description": "Home header label above the address"
@@ -8,7 +7,7 @@
   "@chooseAddress": {
     "description": "Home header prompt when the customer has no saved address"
   },
-  "searchHint": "Search vendors or products",
+  "searchHint": "Search shops or products",
   "@searchHint": {
     "description": "Home search bar hint"
   },
@@ -120,6 +119,15 @@
     }
   },
   "vendorCardMetaDistance": "{etaRange} min · {fee} {currency} · {distance} km",
+  "@vendorCardMetaDistance": {
+    "description": "Vendor card: the one meta line, with how far the shop is from the customer when the app knows their point",
+    "placeholders": {
+      "etaRange": {},
+      "fee": {},
+      "currency": {},
+      "distance": {}
+    }
+  },
   "vendorCardMetaDistanceM": "{etaRange} min · {fee} {currency} · {distance} m",
   "@vendorCardMetaDistanceM": {
     "description": "Vendor card: the one meta line, with how far the shop is when it is under a kilometre",
@@ -136,15 +144,6 @@
       "distance": {
         "type": "String"
       }
-    }
-  },
-  "@vendorCardMetaDistance": {
-    "description": "Vendor card: the one meta line, with how far the shop is from the customer when the app knows their point",
-    "placeholders": {
-      "etaRange": {},
-      "fee": {},
-      "currency": {},
-      "distance": {}
     }
   },
   "homeStaleBanner": "No signal. These shops are from {age} ago - prices may have moved.",
@@ -172,7 +171,7 @@
       }
     }
   },
-  "vendorCardOwnRiders": "Own riders",
+  "vendorCardOwnRiders": "Shop delivery",
   "@vendorCardOwnRiders": {
     "description": "Vendor card: shown only for a vendor that delivers itself"
   },
@@ -213,7 +212,7 @@
   },
   "vendorFeeCaption": "Delivery fee",
   "vendorTimeCaption": "Delivery time",
-  "vendorFleetVendor": "Delivered by the vendor's riders",
+  "vendorFleetVendor": "Delivered by the shop's riders",
   "@vendorFleetVendor": {
     "description": "Vendor page info card: the vendor delivers with its own riders."
   },
@@ -293,7 +292,7 @@
   "@popularTitle": {
     "description": "Home section title"
   },
-  "newVendorsTitle": "New vendors",
+  "newVendorsTitle": "New shops",
   "@newVendorsTitle": {
     "description": "Home section title"
   },
@@ -320,7 +319,7 @@
   "@searchTitle": {
     "description": "Dish search screen."
   },
-  "searchDishesHint": "Search a dish or a vendor",
+  "searchDishesHint": "Search a dish or a shop",
   "@searchDishesHint": {
     "description": "Dish search screen."
   },
@@ -602,7 +601,7 @@
   "@itemOptionPrice": {
     "description": "Item page: an option's add-on, e.g. +5 EGP"
   },
-  "vendorMapTitle": "Vendors on the map",
+  "vendorMapTitle": "Shops on the map",
   "@vendorMapTitle": {
     "description": "Vendor map: the screen title"
   },
@@ -782,5 +781,7 @@
   "itemWeightPriceMissing": "This shop has not set a price for this item yet.",
   "@itemWeightPriceMissing": {
     "description": "A weighed item with no kilo price."
-  }
+  },
+  "itemChooseAmount": "Choose amount",
+  "@@locale": "en"
 }

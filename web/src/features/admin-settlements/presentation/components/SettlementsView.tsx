@@ -23,7 +23,7 @@ import { Tabs, panelId, tabId } from '@/components/ui/Tabs';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatClock, formatDate, formatMoney, localDay } from '@/lib/format';
-import { ACCOUNT_TYPES, settleDirectionFor } from '../../domain/settlements';
+import { ACCOUNT_TYPES, lastSettledAtFrom, settleDirectionFor } from '../../domain/settlements';
 import type { SettlementsState } from '../useSettlements';
 import { rowActionLabelKey, rowActionVariant, rowShowsAction } from '../row-action';
 import { AccountStatementList } from './AccountStatementList';
@@ -36,6 +36,9 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
   const { t, locale } = useI18n();
   const name = (account: { nameAr: string; nameEn: string }) =>
     locale === 'ar' ? account.nameAr : account.nameEn;
+  // what the sheet's header says about the last settlement, from the ledger rows
+  // it is about to list rather than from a second figure beside them
+  const lastSettledAt = lastSettledAtFrom(state.statement?.rows ?? [], state.selected?.lastSettledAt ?? null);
 
   if (state.status === 'error') {
     return (
@@ -193,8 +196,11 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
         <Sheet
           title={name(state.selected)}
           description={
-            state.selected.lastSettledAt
-              ? `${t('admin.settlements.lastSettledLabel')} ${formatDate(localDay(state.selected.lastSettledAt), locale)}`
+            // the same rows the history below draws, read one way: the account's
+            // own last_settled_at is a second read of the same hand-in, and the
+            // two disagreed by a day for anything after 22:00 UTC
+            lastSettledAt !== null
+              ? `${t('admin.settlements.lastSettledLabel')} ${formatDate(localDay(lastSettledAt), locale)}`
               : t('admin.settlements.neverSettled')
           }
           onClose={() => state.select(null)}
