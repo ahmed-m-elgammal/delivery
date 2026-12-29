@@ -188,6 +188,7 @@ class CartQuoteReader {
                 variantId: line.product.id,
                 quantity: line.quantity,
                 optionIds: [for (final option in line.options) option.id],
+                weightOptionId: line.weightOption?.id,
               ),
         ],
         fulfilment: fulfilment,
@@ -211,6 +212,7 @@ class CartQuoteReader {
             variantId: line.variantId,
             optionIds: line.optionIds,
             unitPricePiasters: line.unitPricePiasters,
+            weightOptionId: line.weightOptionId,
           ),
       ]);
       if (applied != null && applied.changed) onPricesMoved?.call(applied);

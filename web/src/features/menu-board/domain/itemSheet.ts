@@ -8,6 +8,7 @@
 // reads each key on its own, so a vendor who renames and reprices in one visit
 // sends one row that says both.
 import { checkPrice, priceInputText, type ItemEdit, type MenuItem } from '../../menu/domain/menu.ts';
+import { typedAmounts } from './newItem.ts';
 
 /** What the sheet shows and what the vendor typed. */
 export interface SheetDraft {
@@ -16,9 +17,21 @@ export interface SheetDraft {
   needsPreparation: boolean;
   /** Price text per size id, exactly as typed. */
   prices: Record<string, string>;
+  /** True when the shop sells this by the kilo (rules-v1 section 10). */
+  soldByWeight: boolean;
+  /** The kilo price in pounds, as typed. Only a weighed item has one. */
+  pricePerKilo: string;
+  /** The amounts it is sold in, in grams, as typed: "250, 500, 1000". */
+  amountsGrams: string;
 }
 
-export type SheetProblem = 'noChange' | 'blankName' | 'badPrice';
+export type SheetProblem =
+  | 'noChange'
+  | 'blankName'
+  | 'badPrice'
+  | 'kiloPriceBad'
+  | 'amountsMissing'
+  | 'amountsBad';
 
 export interface SheetResult {
   /** The one pending row to insert, or null when there is nothing to send. */
@@ -34,6 +47,14 @@ export function draftFor(item: MenuItem): SheetDraft {
     prices: Object.fromEntries(
       item.variants.map((variant) => [variant.id, priceInputText(variant.pricePiasters)]),
     ),
+    // what the item is today, so a weighed item opens on its own kilo price and
+    // amounts rather than an empty form that would wipe them on save
+    soldByWeight: item.soldByWeight === true,
+    pricePerKilo:
+      item.pricePerKgPiasters === null || item.pricePerKgPiasters === undefined
+        ? ''
+        : priceInputText(item.pricePerKgPiasters),
+    amountsGrams: (item.weightGrams ?? []).join(', '),
   };
 }
 
@@ -52,7 +73,11 @@ export function sheetEdit(
     return { edit: null, problem: 'blankName' };
   }
   const variants: Array<{ id: string; price: number }> = [];
-  for (const variant of item.variants) {
+  // a weighed item's sizes are not what a customer pays for: the kilo price is,
+  // and the variant row is only what a line points at. So the size prices are
+  // not checked while the item is weighed - they are read again the moment it
+  // is switched back to a plain item.
+  for (const variant of draft.soldByWeight ? [] : item.variants) {
     const text = draft.prices[variant.id];
     if (text === undefined) continue;
     const checked = checkPrice(text, parsePrice);
@@ -60,7 +85,30 @@ export function sheetEdit(
     if (checked.piasters !== variant.pricePiasters) variants.push({ id: variant.id, price: checked.piasters });
   }
   const preparationMoved = draft.needsPreparation !== item.needsPreparation;
-  if (!nameMoved && !preparationMoved && variants.length === 0) {
+
+  // the weight, when the vendor moved it. A weighed item must have a kilo price
+  // and at least one amount, which is what the server refuses at approval, so it
+  // is refused here first.
+  let weightMoved = draft.soldByWeight !== (item.soldByWeight === true);
+  let pricePerKg: number | null = null;
+  let weightGrams: number[] | null = null;
+  if (draft.soldByWeight) {
+    const perKilo = checkPrice(draft.pricePerKilo, parsePrice);
+    if (!perKilo.ok) return { edit: null, problem: 'kiloPriceBad' };
+    const grams = typedAmounts(draft.amountsGrams);
+    if (grams === null) return { edit: null, problem: 'amountsBad' };
+    if (grams.length === 0) return { edit: null, problem: 'amountsMissing' };
+    if (perKilo.piasters !== (item.pricePerKgPiasters ?? null)) {
+      pricePerKg = perKilo.piasters;
+      weightMoved = true;
+    }
+    if (grams.join(',') !== (item.weightGrams ?? []).join(',')) {
+      weightGrams = grams;
+      weightMoved = true;
+    }
+  }
+
+  if (!nameMoved && !preparationMoved && variants.length === 0 && !weightMoved) {
     return { edit: null, problem: 'noChange' };
   }
   return {
@@ -70,6 +118,10 @@ export function sheetEdit(
       name: nameMoved ? { ar: draft.nameAr, en: draft.nameEn } : null,
       needsPreparation: preparationMoved ? draft.needsPreparation : null,
       variants,
+      // false clears all three on the server (0376); true sends what moved
+      soldByWeight: weightMoved ? draft.soldByWeight : null,
+      pricePerKg,
+      weightGrams,
     },
     problem: null,
   };

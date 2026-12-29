@@ -20,6 +20,13 @@ export interface ProposedItem {
     price: number;
     is_available: boolean;
   }>;
+  /** Sold by the kilo (rules-v1 section 10). Absent on a plain item, which is
+   *  what keeps a plain proposal exactly the shape it always was. */
+  sold_by_weight?: boolean;
+  /** Integer piasters for one kilo; required by 0373 when the flag is true. */
+  price_per_kg?: number;
+  /** The amounts the shop sells it in, in grams, in the shop's order. */
+  weight_options?: Array<{ grams: number }>;
 }
 
 const ARABIC_LETTER = /[\u0600-\u06FF]/;
@@ -85,6 +92,15 @@ export function buildProposal(product: ImportProduct): ProposedItem {
       price: variant.pricePiasters,
       is_available: variant.available,
     })),
+    // a weighed item's three keys travel together, and only when the item is
+    // weighed: an approval that received them for a plain item would refuse it
+    ...(product.soldByWeight
+      ? {
+          sold_by_weight: true,
+          price_per_kg: product.pricePerKgPiasters ?? 0,
+          weight_options: (product.weightGrams ?? []).map((grams) => ({ grams })),
+        }
+      : {}),
   };
 }
 

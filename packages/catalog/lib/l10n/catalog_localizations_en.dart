@@ -538,4 +538,38 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
     );
     return 'This shop needs $_temp0 and closes in $_temp1';
   }
+
+  @override
+  String get itemPerKilo => 'per kg';
+
+  @override
+  String get itemWeightTitle => 'How much?';
+
+  @override
+  String weightGrams(String value) {
+    return '$value g';
+  }
+
+  @override
+  String weightKilograms(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String get itemWeightNoAmounts =>
+      'This shop has not set the amounts it sells this item in yet.';
+
+  @override
+  String get itemWeightAmountRequired => 'Choose how much you want first.';
+
+  @override
+  String get itemWeightAmountInvalid =>
+      'This shop does not sell that amount. Pick one of the amounts shown.';
+
+  @override
+  String get itemWeightPriceMissing =>
+      'This shop has not set a price for this item yet.';
+
+  @override
+  String get itemChooseAmount => 'Choose amount';
 }

@@ -4,6 +4,7 @@ import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/product.dart';
 import '../domain/vendor.dart';
+import '../domain/weight_option.dart';
 import '../domain/vendor_page_data.dart';
 import 'fake_catalog_repository.dart';
 
@@ -70,14 +71,20 @@ class InMemoryCartRepository implements CartRepository {
     List<ChosenOption> options = const [],
     int? unitPricePiasters,
     int quantity = 1,
+    WeightOption? weightOption,
   }) {
     if (quantity < 1) return;
-    final key = cartLineKey(product.id, [for (final o in options) o.id]);
+    final key = cartLineKey(
+      product.id,
+      [for (final o in options) o.id],
+      weightOptionId: weightOption?.id,
+    );
     final fresh = CartLine(
       product: product,
       quantity: quantity,
       options: options,
       serverUnitPricePiasters: unitPricePiasters,
+      weightOption: weightOption,
     );
     final parts = List<CartVendorPart>.of(_parts.value);
     final partIndex = parts.indexWhere((p) => p.vendor.id == vendor.id);
@@ -129,7 +136,11 @@ class InMemoryCartRepository implements CartRepository {
     if (lines.isEmpty) return const CartRefresh();
     final byKey = <String, int>{
       for (final line in lines)
-        cartLineKey(line.variantId, line.optionIds): line.unitPricePiasters,
+        cartLineKey(
+          line.variantId,
+          line.optionIds,
+          weightOptionId: line.weightOptionId,
+        ): line.unitPricePiasters,
     };
     final dropped = <String>[];
     var priceChanged = false;

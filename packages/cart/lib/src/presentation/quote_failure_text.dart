@@ -53,5 +53,11 @@ String quoteFailureText(CartLocalizations l10n, {required String? code}) =>
       'quote_cart:not_signed_in' => l10n.quoteErrorSignedOut,
       'quote_cart:invalid_fulfilment' => l10n.orderErrorInvalidFulfilment,
       'quote_cart:invalid_lines' => l10n.quoteErrorInvalidLines,
+      // 0369: a weighed line the server cannot price, and which of the three
+      // things is wrong. Each is its own sentence: "pick an amount" is no help
+      // to a customer whose shop has not set a kilo price.
+      'quote_cart:weight_amount_required' => l10n.orderErrorWeightAmountRequired,
+      'quote_cart:weight_amount_invalid' => l10n.orderErrorWeightAmountInvalid,
+      'quote_cart:weight_price_missing' => l10n.orderErrorWeightPriceMissing,
       _ => l10n.quoteRefusedUnknown,
     };

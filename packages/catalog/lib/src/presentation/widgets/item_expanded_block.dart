@@ -8,7 +8,9 @@ import '../../domain/item_pricing.dart';
 import '../../domain/product.dart';
 import '../../domain/vendor.dart';
 import '../item_view_model.dart';
+import '../weight_refusal_text.dart';
 import 'item_option_group_card.dart';
+import 'item_weight_amounts.dart';
 
 /// The item, opened where its row sits in the vendor's menu list (Ali: no item
 /// page, the row itself becomes the item). Its own summary stays at the top, so
@@ -102,7 +104,10 @@ class _ItemExpandedBlockState extends State<ItemExpandedBlock> {
                   children: [
                     Expanded(
                       child: Text(
-                        l10n.itemPriceFailed,
+                        // a weighed refusal says what to do about it; only an
+                        // unexplained one falls back to the generic sentence
+                        weightRefusalText(l10n, _vm.priceErrorCode) ??
+                            l10n.itemPriceFailed,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: AppColors.primary,
                         ),
@@ -111,6 +116,10 @@ class _ItemExpandedBlockState extends State<ItemExpandedBlock> {
                     TextButton(onPressed: _vm.retry, child: Text(l10n.retry)),
                   ],
                 ),
+              ],
+              if (product.soldByWeight) ...[
+                const SizedBox(height: AppSpacing.md),
+                ItemWeightAmounts(viewModel: _vm),
               ],
               if (_vm.groups.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
@@ -266,8 +275,31 @@ class _AddRow extends StatelessWidget {
             children: [
               // the server's line total for exactly what is selected; a
               // required choice with no answer shows the menu's own price as a
-              // floor, said as "from"
-              if (total == null)
+              // floor, said as "from". A weighed item has no floor to state:
+              // its figure is the price of a kilo, and "from 45" beside three
+              // amounts reads as a discount that is not there.
+              if (total == null && viewModel.product.soldByWeight)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    PriceLabel(
+                      amount: AppNumberFormat.egpFromPiasters(
+                        viewModel.product.pricePerKgPiasters ?? 0,
+                        languageCode,
+                      ),
+                      currency: l10n.currencyEgp,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      l10n.itemPerKilo,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                )
+              else if (total == null)
                 Text(
                   l10n.itemPriceFrom(
                     AppNumberFormat.egpFromPiasters(

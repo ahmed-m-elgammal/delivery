@@ -1,5 +1,4 @@
 {
-  "@@locale": "en",
   "checkoutTitle": "Checkout",
   "@checkoutTitle": {
     "description": "Cart screen title (tasks 5.24: checkout is the cart itself)."
@@ -151,6 +150,9 @@
     "description": "Checkout refusal place_order:blocked: the customer account is blocked."
   },
   "orderErrorTooManyVendors": "A cart holds a few shops at a time. Take one shop out to place the rest, then order from it.",
+  "@orderErrorTooManyVendors": {
+    "description": "Checkout refusal place_order:too_many_vendors: max_vendors_per_cart is exceeded."
+  },
   "orderErrorTotalMoved": "The total is now {total}, so nothing was ordered. Check it and tap again.",
   "@orderErrorTotalMoved": {
     "description": "Checkout refusal place_order:total_moved (0366): the order was priced differently from the total the customer saw, so nothing was placed. Carries the server's own total.",
@@ -254,6 +256,9 @@
     }
   },
   "orderErrorOneHomeKitchen": "Home food comes on its own. Take the other shop out, or order from it separately.",
+  "@orderErrorOneHomeKitchen": {
+    "description": "Shown when a cart holds a home kitchen and another shop, or another shop and a home kitchen (0344)."
+  },
   "orderErrorPickupHomeKitchen": "Home food is delivered, not collected. Switch to delivery, or order from a shop that offers pickup.",
   "@orderErrorPickupHomeKitchen": {
     "description": "Shown when a cart with a home kitchen asks for pickup (0352, 0359): collecting would reveal where she cooks."
@@ -265,12 +270,6 @@
   "orderErrorSlotTooFar": "That time is past tonight, and a scheduled order is for today only. Pick an earlier one.",
   "@orderErrorSlotTooFar": {
     "description": "Checkout refusal place_order:slot_too_far: the chosen time is not today in Africa/Cairo (0351, rules-v1 Q32)."
-  },
-  "@orderErrorOneHomeKitchen": {
-    "description": "Shown when a cart holds a home kitchen and another shop, or another shop and a home kitchen (0344)."
-  },
-  "@orderErrorTooManyVendors": {
-    "description": "Checkout refusal place_order:too_many_vendors: max_vendors_per_cart is exceeded."
   },
   "orderErrorMixedDeliveryModes": "These shops can't be in the same order. Place them one at a time.",
   "@orderErrorMixedDeliveryModes": {
@@ -861,5 +860,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "orderErrorWeightAmountRequired": "Choose how much of this item you want, then try again.",
+  "@orderErrorWeightAmountRequired": {
+    "description": "Refusal weight_amount_required (0369): a weighed line reached the server with no amount on it."
+  },
+  "orderErrorWeightAmountInvalid": "The amount on that line is not one this shop sells. Pick another amount.",
+  "@orderErrorWeightAmountInvalid": {
+    "description": "Refusal weight_amount_invalid (0369): the amount is not one of the shop's weight_options rows."
+  },
+  "orderErrorWeightPriceMissing": "This shop has not set a price per kilo for this item, so it cannot be sold yet.",
+  "@orderErrorWeightPriceMissing": {
+    "description": "Refusal weight_price_missing (0369): a weighed item with no price_per_kg. The shop has to set one."
+  },
+  "cartLineWeightGrams": "{value} g",
+  "@cartLineWeightGrams": {
+    "description": "The amount a cart line is for, in grams.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cartLineWeightKilograms": "{value} kg",
+  "@cartLineWeightKilograms": {
+    "description": "The amount a cart line is for, in whole kilos.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cartWeightAmountGone": "The amount you chose is no longer sold.",
+  "@@locale": "en"
 }

@@ -29,6 +29,7 @@ class FakeItemPricing implements ItemPricing {
     required String variantId,
     List<String> optionIds = const [],
     int quantity = 1,
+    String? weightOptionId,
   }) async {
     calls++;
     final gate = hold;

@@ -167,6 +167,7 @@ class ReorderLine {
     required this.quantity,
     this.optionIds = const [],
     this.unitPricePiasters,
+    this.orderedGrams,
   });
 
   final String vendorId;
@@ -180,6 +181,11 @@ class ReorderLine {
   /// as it is now, and the server prices the order again at checkout; this is
   /// only so a configured line does not go in at the bare variant's price.
   final int? unitPricePiasters;
+
+  /// How much of a weighed line was bought (order_items.ordered_grams, 0369).
+  /// Null on a line sold by the piece. A weighed line without this comes back
+  /// with no amount, and the cart can only refuse it.
+  final int? orderedGrams;
 }
 
 class PastOrderSummary {

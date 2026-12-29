@@ -211,6 +211,9 @@ abstract final class OrdersMapper {
               // what the line cost, so a configured line does not come back at
               // the bare variant's price
               unitPricePiasters: (item['unit_price'] as num?)?.toInt(),
+              // a weighed line's amount (0369): without it Order again puts
+              // back a weighed item with nothing to price
+              orderedGrams: (item['ordered_grams'] as num?)?.toInt(),
             ),
     ];
   }

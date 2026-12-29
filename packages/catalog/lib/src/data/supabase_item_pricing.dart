@@ -15,6 +15,7 @@ class SupabaseItemPricing implements ItemPricing {
     required String variantId,
     List<String> optionIds = const [],
     int quantity = 1,
+    String? weightOptionId,
   }) async {
     try {
       final answer = await _client.rpc(
@@ -23,6 +24,9 @@ class SupabaseItemPricing implements ItemPricing {
           'p_variant_id': variantId,
           'p_option_ids': optionIds,
           'p_quantity': quantity,
+          // 0372: the amount the customer picked, never a number of grams and
+          // never a price - the server reads the shop's own row
+          'p_weight_option_id': weightOptionId,
         },
       );
       return ItemLinePrice.fromJson((answer as Map).cast<String, dynamic>());

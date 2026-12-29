@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
+import { Toggle } from '@/components/ui/Toggle';
 import { useI18n } from '@/i18n';
 import { localName } from '@/features/menu/domain/menu';
 import { columnByKey } from '../../domain/grid';
@@ -21,6 +22,14 @@ export function GridAddItem({ state }: { state: MenuBoardState }) {
   const chosen = columnByKey(state.grid, state.addItem.columnKey);
   const nameProblem = state.newItemProblem === 'nameMissing' ? t('menuBoard.nameMissing') : null;
   const priceProblem = state.newItemProblem === 'priceBad' ? t('menuBoard.priceBad') : null;
+  const kiloProblem = state.newItemProblem === 'kiloPriceBad' ? t('menuBoard.kiloPriceBad') : null;
+  const amountsProblem =
+    state.newItemProblem === 'amountsMissing'
+      ? t('menuBoard.amountsMissing')
+      : state.newItemProblem === 'amountsBad'
+        ? t('menuBoard.amountsBad')
+        : null;
+  const weighed = state.newItem.soldByWeight === true;
 
   return (
     <Sheet open={state.addItem.open} title={t('menuBoard.addItemTitle')} onClose={state.closeAddItem}>
@@ -61,13 +70,51 @@ export function GridAddItem({ state }: { state: MenuBoardState }) {
             />
           </div>
         </div>
-        <TextField
-          label={t('menuBoard.priceLabel')}
-          inputMode="decimal"
-          value={state.newItem.price}
-          error={priceProblem}
-          onChange={(event) => state.editNewItem((form) => ({ ...form, price: event.target.value }))}
+        {/* a supermarket sells some things by the kilo (rules-v1 section 10):
+            the piece price is then the wrong question, so it is replaced by the
+            kilo price and the amounts the shop sells in */}
+        <Toggle
+          checked={weighed}
+          label={t('menuBoard.weightLabel')}
+          hint={t('menuBoard.weightHint')}
+          onChange={() =>
+            state.editNewItem((form) => ({ ...form, soldByWeight: !form.soldByWeight }))
+          }
         />
+        {weighed ? (
+          <div className={styles.formRow}>
+            <div className={styles.formField}>
+              <TextField
+                label={t('menuBoard.kiloPriceLabel')}
+                inputMode="decimal"
+                value={state.newItem.pricePerKilo}
+                error={kiloProblem}
+                onChange={(event) =>
+                  state.editNewItem((form) => ({ ...form, pricePerKilo: event.target.value }))
+                }
+              />
+            </div>
+            <div className={styles.formField}>
+              <TextField
+                label={t('menuBoard.amountsLabel')}
+                value={state.newItem.amountsGrams}
+                error={amountsProblem}
+                onChange={(event) =>
+                  state.editNewItem((form) => ({ ...form, amountsGrams: event.target.value }))
+                }
+              />
+              <p className={styles.formHint}>{t('menuBoard.amountsHint')}</p>
+            </div>
+          </div>
+        ) : (
+          <TextField
+            label={t('menuBoard.priceLabel')}
+            inputMode="decimal"
+            value={state.newItem.price}
+            error={priceProblem}
+            onChange={(event) => state.editNewItem((form) => ({ ...form, price: event.target.value }))}
+          />
+        )}
         <div className={styles.formActions}>
           <Button onClick={state.submitNewItem} disabled={state.addBusy || columns.length === 0}>
             {state.addBusy ? t('menuBoard.sending') : t('menuBoard.addItemSend')}

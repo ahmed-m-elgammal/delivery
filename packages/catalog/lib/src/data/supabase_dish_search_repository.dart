@@ -30,6 +30,7 @@ class SupabaseDishSearchRepository implements DishSearchRepository {
           vendorNameEn: _name(row['vendor_name'], 'en'),
           vendorNameAr: _name(row['vendor_name'], 'ar'),
           pricePiasters: (row['price'] as num).toInt(),
+          soldByWeight: row['sold_by_weight'] == true,
           isOpen: row['is_open'] as bool? ?? false,
           // 0078 does not carry the photo yet; the column is read here so the
           // card's slot fills the day the function returns it, with no layout

@@ -19,6 +19,7 @@ class ItemLinePrice {
     this.available = true,
     required this.quantity,
     required this.lineTotalPiasters,
+    this.orderedGrams,
   });
 
   /// `price_item_line` (0164). A missing `unit_price` throws instead of reading
@@ -35,6 +36,7 @@ class ItemLinePrice {
       available: json['available'] as bool? ?? true,
       quantity: (json['quantity'] as num?)?.toInt() ?? 1,
       lineTotalPiasters: (json['line_total'] as num?)?.toInt() ?? unit,
+      orderedGrams: (json['ordered_grams'] as num?)?.toInt(),
       options: [
         for (final row in (json['options'] as List?) ?? const [])
           if (row is Map)
@@ -67,6 +69,10 @@ class ItemLinePrice {
   /// How many the price was asked for.
   final int quantity;
 
+  /// The grams this line weighs, for a weighed item: the amount times the
+  /// quantity, as the server counted it (0369). Null on a plain line.
+  final int? orderedGrams;
+
   /// What the line costs at [quantity], multiplied by the server, so the figure
   /// on the add button is never the app's arithmetic.
   final int lineTotalPiasters;
@@ -92,6 +98,7 @@ abstract interface class ItemPricing {
     required String variantId,
     List<String> optionIds = const [],
     int quantity = 1,
+    String? weightOptionId,
   });
 }
 

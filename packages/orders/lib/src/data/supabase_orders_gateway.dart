@@ -248,7 +248,10 @@ class SupabaseOrdersGateway implements OrdersGateway {
       // mirror what the read does not carry
       'prep_time_min, accepted_at, cancellable_until, '
       'vendors(name, auto_confirm), '
-      'order_items(variant_id, quantity, unit_price, line_total, options), '
+      // ordered_grams is the weighed line's amount (0369): the read carries it
+      // so a past weighed line comes back weighed and the screen can say 500 g
+      'order_items(variant_id, quantity, unit_price, line_total, ordered_grams, '
+      'options), '
       // the decision, not the status: a refused part is read from the row that
       // says why and who paid (0212), and the customer policy on that table
       // admits the order's own customer

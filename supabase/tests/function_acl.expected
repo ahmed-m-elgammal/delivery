@@ -137,8 +137,8 @@ place_order(uuid,jsonb,text,text,text,text,timestamp with time zone,bigint)|auth
 platform_account_id()|public|EXECUTE
 pool_push_targets(uuid)|service_role|EXECUTE
 price_cart_promo(text,jsonb,bigint,bigint)|authenticated|EXECUTE
-price_item_line(uuid,uuid[],integer)|anon|EXECUTE
-price_item_line(uuid,uuid[],integer)|authenticated|EXECUTE
+price_item_line(uuid,uuid[],integer,uuid)|anon|EXECUTE
+price_item_line(uuid,uuid[],integer,uuid)|authenticated|EXECUTE
 profile_status()|authenticated|EXECUTE
 protect_user_account_fields()|public|EXECUTE
 public_settings_keys()|public|EXECUTE

@@ -126,10 +126,26 @@ class MenuItemRow extends StatelessWidget {
                         ),
                         currency: l10n.currencyEgp,
                       ),
-                      if (hasOptions) ...[
+                      // a weighed item's figure is the price of a kilo, said
+                      // so: the same number beside "per kg" is not the price of
+                      // one bag of rice
+                      if (product.soldByWeight) ...[
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          l10n.itemPerKilo,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                      // what the customer still has to pick: an amount for a
+                      // weighed item, the choices for one with options
+                      if (hasOptions || product.soldByWeight) ...[
                         const SizedBox(width: AppSpacing.xs),
                         AppStatusPill(
-                          label: l10n.itemChooseOptions,
+                          label: product.soldByWeight
+                              ? l10n.itemChooseAmount
+                              : l10n.itemChooseOptions,
                           tone: AppStatusTone.inProgress,
                         ),
                       ],

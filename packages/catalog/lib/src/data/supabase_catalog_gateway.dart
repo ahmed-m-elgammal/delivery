@@ -11,6 +11,9 @@ import '../domain/catalog_gateway.dart';
 /// level security, which already limits options to a live vendor's items
 /// (0022).
 ///
+/// A weighed item's kilo price and the amounts the shop sells (0004:24-25,
+/// 0004:51-59) ride on the item, so one read serves both kinds of row.
+///
 /// Every column named here has to exist in the table it is embedded under, or
 /// PostgREST refuses the whole read ("column ... does not exist") and the menu
 /// page has no items at all. An item's group order lives on the link row,
@@ -19,7 +22,8 @@ import '../domain/catalog_gateway.dart';
 /// packages/catalog/test/item_columns_test.dart pins both halves of that.
 const itemColumns =
     'id, category_id, name, description, is_available, sold_by_weight, '
-    'image_key, sort_order, '
+    'price_per_kg, image_key, sort_order, '
+    'weight_options(id, grams, sort_order), '
     'item_variants(id, label, price, is_available, sort_order), '
     'item_option_groups(sort_order, option_groups(id, name, kind, min_select, '
     'max_select, options(id, name, price, is_available, sort_order, '

@@ -750,4 +750,29 @@ class CartLocalizationsAr extends CartLocalizations {
     );
     return 'المحل محتاج $_temp0 ويقفل بعد $_temp1';
   }
+
+  @override
+  String get orderErrorWeightAmountRequired =>
+      'اختار الكمية اللي عايزها من الصنف ده وجرّب تاني.';
+
+  @override
+  String get orderErrorWeightAmountInvalid =>
+      'الكمية اللي في السطر ده مش من الكميات اللي المحل بيبيعها. اختار كمية تانية.';
+
+  @override
+  String get orderErrorWeightPriceMissing =>
+      'المحل لسه محددش سعر الكيلو للصنف ده، فمش ينفع يتباع دلوقتي.';
+
+  @override
+  String cartLineWeightGrams(String value) {
+    return '$value جم';
+  }
+
+  @override
+  String cartLineWeightKilograms(String value) {
+    return '$value كجم';
+  }
+
+  @override
+  String get cartWeightAmountGone => 'الكمية اللي اخترتها مبقتش معروضة.';
 }

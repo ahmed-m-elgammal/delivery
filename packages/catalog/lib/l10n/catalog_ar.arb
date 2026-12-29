@@ -1,5 +1,4 @@
 {
-  "@@locale": "ar",
   "deliverTo": "التوصيل إلى",
   "chooseAddress": "اختار عنوانك",
   "searchHint": "ابحث عن محلات أو منتجات",
@@ -48,22 +47,30 @@
     }
   },
   "vendorCardMetaDistance": "{etaRange} دقيقة · {fee} {currency} · {distance} كم",
-  "vendorCardMetaDistanceM": "{etaRange} دقيقة · {fee} {currency} · {distance} م",
-  "@vendorCardMetaDistanceM": {
-    "description": "Vendor card: the one meta line, with how far the shop is when it is under a kilometre",
-    "placeholders": {
-      "etaRange": {"type": "String"},
-      "fee": {"type": "String"},
-      "currency": {"type": "String"},
-      "distance": {"type": "String"}
-    }
-  },
   "@vendorCardMetaDistance": {
     "placeholders": {
       "etaRange": {},
       "fee": {},
       "currency": {},
       "distance": {}
+    }
+  },
+  "vendorCardMetaDistanceM": "{etaRange} دقيقة · {fee} {currency} · {distance} م",
+  "@vendorCardMetaDistanceM": {
+    "description": "Vendor card: the one meta line, with how far the shop is when it is under a kilometre",
+    "placeholders": {
+      "etaRange": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
     }
   },
   "homeStaleBanner": "مفيش نت. المحلات دي من {age} - الأسعار ممكن تكون اتغيرت.",
@@ -91,11 +98,11 @@
     "description": "Vendor page info card: the vendor delivers with its own riders."
   },
   "vendorFleetMarketak": "التوصيل بطياري ماركتك",
-  "pharmacyNoticeTitle": "منتجات صحية فقط",
-  "pharmacyNoticeBody": "لا تُباع الأدوية هنا.",
   "@vendorFleetMarketak": {
     "description": "Vendor page info card: Marketak fleet delivers."
   },
+  "pharmacyNoticeTitle": "منتجات صحية فقط",
+  "pharmacyNoticeBody": "لا تُباع الأدوية هنا.",
   "menuAll": "الكل",
   "soldOut": "خلص",
   "cartBarLabel": "{count, plural, =1{منتج واحد} =2{منتجين} few{{countText} منتجات} many{{countText} منتج} other{{countText} منتج}} · {total} {currency}",
@@ -379,5 +386,15 @@
   "vendorPrepPastClose": "المحل محتاج {prep, plural, one{دقيقة واحدة} two{دقيقتين} few{{prep} دقايق} many{{prep} دقيقة} other{{prep} دقيقة}} ويقفل بعد {left, plural, one{دقيقة واحدة} two{دقيقتين} few{{left} دقايق} many{{left} دقيقة} other{{left} دقيقة}}",
   "@vendorPrepPastClose": {
     "description": "Arabic: the kitchen cannot finish this order before the shop shuts. Information, not a warning."
-  }
+  },
+  "itemPerKilo": "للكيلو",
+  "itemWeightTitle": "الكمية؟",
+  "weightGrams": "{value} جم",
+  "weightKilograms": "{value} كجم",
+  "itemWeightNoAmounts": "المحل لسه محددش الكميات اللي بيبيع بيها الصنف ده.",
+  "itemWeightAmountRequired": "اختار الكمية الأول.",
+  "itemWeightAmountInvalid": "المحل مش بيبيع الكمية دي. اختار واحدة من الكميات المعروضة.",
+  "itemWeightPriceMissing": "المحل لسه محطش سعر للصنف ده.",
+  "itemChooseAmount": "اختار الكمية",
+  "@@locale": "ar"
 }
