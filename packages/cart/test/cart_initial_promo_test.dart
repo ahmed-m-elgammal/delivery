@@ -53,9 +53,10 @@ void main() {
   testWidgets('a bad initialPromoCode shows the invalid error', (tester) async {
     await pumpCart(tester, 'NOPE');
     await walkToPayment(tester, const Locale('en'));
-    // same error a typed bad code gets, no applied row
+    // same error a typed bad code gets: the fake backend's own reason for a
+    // code that does not exist, and no applied row
     expect(
-      find.textContaining("doesn't work", skipOffstage: false),
+      find.textContaining("doesn't exist", skipOffstage: false),
       findsOneWidget,
     );
     expect(find.byIcon(Icons.close_rounded, skipOffstage: false), findsNothing);

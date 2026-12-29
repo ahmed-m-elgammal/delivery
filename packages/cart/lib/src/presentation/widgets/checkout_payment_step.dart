@@ -90,6 +90,7 @@ class CheckoutPaymentStep extends StatelessWidget {
               controller: promoController,
               applying: viewModel.promoApplying,
               invalid: viewModel.promoInvalid,
+              refusal: viewModel.promoRefusal,
               appliedCode: viewModel.appliedPromo?.code,
               appliedDescription: viewModel.appliedPromo == null
                   ? null
@@ -100,6 +101,13 @@ class CheckoutPaymentStep extends StatelessWidget {
                       ),
                     ),
               canApply: summary.deliveryPiasters != null,
+              // no price and no refusal: the card explains a dead Apply while
+              // the first read is on the wire, and stays quiet once the summary
+              // above is the thing saying why there is no price
+              needsPrice: promoNeedsPrice(
+                hasPrice: summary.deliveryPiasters != null,
+                refused: viewModel.quoteFailed,
+              ),
               onApply: () => viewModel.applyPromo(promoController.text),
               onRemove: () {
                 viewModel.removePromo();
@@ -135,6 +143,7 @@ class CheckoutPaymentStep extends StatelessWidget {
               showDelivery: !viewModel.pickup,
               pricing: viewModel.quoteReading,
               pricingFailed: viewModel.quoteFailed,
+              failureCode: viewModel.quoteFailureCode,
               // the lines are step 1 and clearing the cart is step 1's job
               onRetry: viewModel.retryQuote,
             ),
@@ -146,6 +155,14 @@ class CheckoutPaymentStep extends StatelessWidget {
     );
   }
 }
+
+/// Whether the promo card has to explain why Apply is not available.
+///
+/// A cart with no price and no refusal is waiting (or can never price), so the
+/// card says a code is checked once there is a price. Once the quote has been
+/// refused the summary above says why, and a second explanation would be noise.
+bool promoNeedsPrice({required bool hasPrice, required bool refused}) =>
+    !hasPrice && !refused;
 
 /// One line of the recap: what it is, and what the customer chose.
 class _RecapRow extends StatelessWidget {

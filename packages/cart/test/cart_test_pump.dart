@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:location/location.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
+import 'package:promo/promo.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:test_harness/test_harness.dart';
@@ -33,6 +34,7 @@ Future<void> pumpCart(
   LocationService? locationService,
   AddressBook? addressBook,
   CartQuoteSource? quoteSource,
+  PromoRepository? promoRepository,
   DateTime Function()? clock,
 }) async {
   tester.view.physicalSize = size;
@@ -63,7 +65,7 @@ Future<void> pumpCart(
         viewModel: () {
           final vm = CartViewModel(
             cartRepository: cartRepository,
-            promoRepository: const FakePromoRepository(),
+            promoRepository: promoRepository ?? const FakePromoRepository(),
             quoteSource: quote,
             ordersRepository: failureCode != null
                 ? _CodedFailingOrdersRepository(failureCode)
@@ -79,7 +81,7 @@ Future<void> pumpCart(
           return vm;
         }(),
         cartRepository: cartRepository,
-        promoRepository: const FakePromoRepository(),
+        promoRepository: promoRepository ?? const FakePromoRepository(),
         quoteSource: quote,
         ordersRepository: InMemoryOrdersRepository(),
         orderPlacement: placement,

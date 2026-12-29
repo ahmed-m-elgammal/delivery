@@ -22,13 +22,19 @@ class CartPricing {
     required void Function(CartRefresh refresh) onPricesMoved,
     required VoidCallback onFeeMoved,
     required this.discount,
+    bool Function()? hasAnotherAddress,
+    VoidCallback? onAddressGone,
   }) : _reader = CartQuoteReader(
          source: source,
          onChanged: onChanged,
          cart: cart,
          onPricesMoved: onPricesMoved,
          onFeeMoved: onFeeMoved,
+         hasAnotherAddress: hasAnotherAddress ?? _noneSaved,
+         onAddressGone: onAddressGone,
        );
+
+  static bool _noneSaved() => false;
 
   final CartQuoteReader _reader;
 
@@ -59,6 +65,9 @@ class CartPricing {
 
   /// True when the last read was refused or never reached the server.
   bool get failed => _reader.failed;
+
+  /// The server's reason for the last refusal, or null when nothing came back.
+  String? get failureCode => _reader.failureCode;
 
   /// True when the last tap found a total the customer never saw (0366).
   bool get moved => _moved;

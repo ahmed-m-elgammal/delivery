@@ -24,6 +24,7 @@ class CartPromo {
   int _token = 0;
   bool _applying = false;
   bool _invalid = false;
+  String? _refusal;
 
   /// The applied promo and what it is worth, or null when none applies.
   PromoPrice? get applied => _applied;
@@ -35,7 +36,12 @@ class CartPromo {
   /// field error until the text changes or a code applies.
   bool get invalid => _invalid;
 
-  Future<PromoPrice?> _price(
+  /// Why the last code was refused, in the backend's own word (`not_found`,
+  /// `already_used`, ...), or null when the refusal named none. The field turns
+  /// it into the sentence the customer reads.
+  String? get refusal => _refusal;
+
+  Future<PromoAnswer> _price(
     String code,
     List<PromoLine> lines,
     int deliveryFeePiasters,
@@ -56,16 +62,34 @@ class CartPromo {
     if (trimmed.isEmpty || _applying) return;
     _applying = true;
     _invalid = false;
+    _refusal = null;
     onChanged();
     final token = ++_token;
-    final promo = await _price(trimmed, lines, deliveryFeePiasters);
+    final PromoAnswer answer;
+    try {
+      answer = await _price(trimmed, lines, deliveryFeePiasters);
+    } on Object {
+      // offline, or the backend never answered. The button must stop loading
+      // and the field must say the check did not happen: a spinner that never
+      // ends is the one state the customer cannot act on.
+      if (token != _token) return;
+      _applying = false;
+      _invalid = true;
+      _refusal = 'failed';
+      onChanged();
+      return;
+    }
     if (token != _token) return;
     _applying = false;
+    final promo = answer.price;
     if (promo == null) {
       _invalid = true;
+      // the backend said why: six reasons used to reach the field as one
+      _refusal = answer.refusal;
     } else {
       _applied = promo;
       _invalid = false;
+      _refusal = null;
     }
     onChanged();
   }
@@ -81,13 +105,23 @@ class CartPromo {
     final applied = _applied;
     if (applied == null) return;
     final token = ++_token;
-    final price = await _price(applied.code, lines, deliveryFeePiasters);
+    final PromoAnswer answer;
+    try {
+      answer = await _price(applied.code, lines, deliveryFeePiasters);
+    } on Object {
+      // a re-price that could not reach the server says nothing about the code,
+      // so the applied discount stands and nothing is claimed
+      return;
+    }
     if (token != _token) return;
+    final price = answer.price;
     if (price == null) {
       _applied = null;
       _invalid = true;
+      _refusal = answer.refusal;
     } else {
       _applied = price;
+      _refusal = null;
     }
     onChanged();
   }
@@ -96,6 +130,7 @@ class CartPromo {
   void textChanged() {
     if (!_invalid) return;
     _invalid = false;
+    _refusal = null;
     onChanged();
   }
 
@@ -109,6 +144,7 @@ class CartPromo {
     _applying = false;
     _applied = null;
     _invalid = false;
+    _refusal = null;
     onChanged();
   }
 
@@ -120,6 +156,7 @@ class CartPromo {
     _applying = false;
     _applied = null;
     _invalid = false;
+    _refusal = null;
   }
 
   /// place_order rolled the whole order back (0045), so the discount the cart
@@ -129,5 +166,7 @@ class CartPromo {
     _applying = false;
     _applied = null;
     _invalid = true;
+    // the reason is already on the checkout line, which names it
+    _refusal = null;
   }
 }

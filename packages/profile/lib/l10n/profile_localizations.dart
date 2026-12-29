@@ -169,6 +169,36 @@ abstract class ProfileLocalizations {
   /// In en, this message translates to:
   /// **'That did not go through. Try again.'**
   String get actionFailed;
+
+  /// A saved-address write was refused because the session ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to change your addresses.'**
+  String get addressWriteSignIn;
+
+  /// A default address write lost a race with another phone (addresses_one_default, 0037).
+  ///
+  /// In en, this message translates to:
+  /// **'Another address became the default at the same moment. Try again.'**
+  String get addressWriteConflict;
+
+  /// The database refused the write on a row rule (0086 addresses_line_is_an_address), so the row cannot be updated until it is repaired.
+  ///
+  /// In en, this message translates to:
+  /// **'One of your saved addresses can\'t be changed right now, so this didn\'t go through. Contact support and we\'ll sort it out.'**
+  String get addressWriteBlocked;
+
+  /// The delete went through and the default step behind it did not, so the line says which half happened.
+  ///
+  /// In en, this message translates to:
+  /// **'The address was deleted, but we couldn\'t pick a new default. Choose one yourself.'**
+  String get addressWriteDefaultAfterDelete;
+
+  /// The delete landed and the session ended before a new default was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'The address was deleted. Sign in again to choose a new default.'**
+  String get addressWriteDeleteSignedOut;
 }
 
 class _ProfileLocalizationsDelegate
