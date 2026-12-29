@@ -687,18 +687,6 @@ abstract class OrdersLocalizations {
   /// **'{shops} didn\'t accept. Those parts are off your order.'**
   String trackingShopRefusedMany(String shops);
 
-  /// The customer refused the food at the door: which shop's order it was.
-  ///
-  /// In en, this message translates to:
-  /// **'You refused your {shop} order.'**
-  String trackingYouRefusedOne(String shop);
-
-  /// The customer refused the food from more than one shop at the door.
-  ///
-  /// In en, this message translates to:
-  /// **'You refused your orders from {shops}.'**
-  String trackingYouRefusedMany(String shops);
-
   /// A part that ended some other way and is not coming: which shop.
   ///
   /// In en, this message translates to:
@@ -710,6 +698,12 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'{shops} aren\'t coming.'**
   String trackingNotComingMany(String shops);
+
+  /// The customer refused the food at the door: one shop or several, named. No amount.
+  ///
+  /// In en, this message translates to:
+  /// **'You refused delivery from {shops}.'**
+  String trackingYouRefused(String shops);
 }
 
 class _OrdersLocalizationsDelegate

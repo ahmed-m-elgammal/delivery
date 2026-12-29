@@ -249,9 +249,8 @@
     "description": "The line under a pickup order's total."
   },
   "trackingShopRefusedOne": "{shop} مقبلش. الجزء ده اتشال من إجمالي طلبك.",
-  "trackingShopRefusedMany": "{shops} مقبلوش. الأجزاء دي اتشالت من إجمالي طلبك.",
-  "trackingYouRefusedOne": "رفضت طلبك من {shop}.",
-  "trackingYouRefusedMany": "رفضت طلباتك من {shops}.",
+  "trackingShopRefusedMany": "{shops} مقبلوش. الطلبات دي اتشالت من إجمالي طلبك.",
   "trackingNotComingOne": "{shop} مش جاي.",
-  "trackingNotComingMany": "{shops} مش جايين."
+  "trackingNotComingMany": "{shops} مش جايين.",
+  "trackingYouRefused": "رفضت استلام الطلب من {shops}."
 }

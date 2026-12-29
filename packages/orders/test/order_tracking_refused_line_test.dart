@@ -89,7 +89,7 @@ void main() {
       ),
     );
 
-    expect(find.text('You refused your Rokna Cafe order.'), findsOneWidget);
+    expect(find.text('You refused delivery from Rokna Cafe.'), findsOneWidget);
     expect(find.textContaining("didn't accept"), findsNothing);
   });
 
@@ -117,7 +117,7 @@ void main() {
       findsOneWidget,
     );
     // the line is drawn once, and carries no number
-    expect(find.text('You refused your Rokna Cafe order.'), findsOneWidget);
+    expect(find.text('You refused delivery from Rokna Cafe.'), findsOneWidget);
     expect(find.textContaining('EGP is off'), findsNothing);
   });
 
@@ -135,7 +135,7 @@ void main() {
       locale: const Locale('ar'),
     );
 
-    expect(find.text('رفضت طلبك من روكنا كافيه.'), findsOneWidget);
+    expect(find.text('رفضت استلام الطلب من روكنا كافيه.'), findsOneWidget);
   });
 
   testWidgets('Arabic names two shops that refused, joined the Arabic way', (
@@ -157,7 +157,7 @@ void main() {
     expect(
       find.text(
         'روكنا كافيه وبيتزا كورنر مقبلوش. '
-        'الأجزاء دي اتشالت من إجمالي طلبك.',
+        'الطلبات دي اتشالت من إجمالي طلبك.',
       ),
       findsOneWidget,
     );

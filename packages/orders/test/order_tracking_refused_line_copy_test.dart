@@ -39,7 +39,7 @@ void main() {
   test('a customer refusal is the customer\'s, not the shop\'s', () {
     expect(
       notComingLine(en, [refusedShop('Rokna Cafe')], 'en'),
-      'You refused your Rokna Cafe order.',
+      'You refused delivery from Rokna Cafe.',
     );
     expect(
       notComingLine(
@@ -47,7 +47,7 @@ void main() {
         [refusedShop('Rokna Cafe'), refusedShop('Al Nour Market')],
         'en',
       ),
-      'You refused your orders from Rokna Cafe and Al Nour Market.',
+      'You refused delivery from Rokna Cafe and Al Nour Market.',
     );
   });
 
@@ -103,14 +103,14 @@ void main() {
         'ar',
       ),
       'سوبر ماركت النور وروكنا كافيه مقبلوش. '
-      'الأجزاء دي اتشالت من إجمالي طلبك.',
+      'الطلبات دي اتشالت من إجمالي طلبك.',
     );
   });
 
   test('Arabic: the customer refused, in the app\'s second person', () {
     expect(
       notComingLine(ar, [refusedShop('سوبر ماركت النور')], 'ar'),
-      'رفضت طلبك من سوبر ماركت النور.',
+      'رفضت استلام الطلب من سوبر ماركت النور.',
     );
     expect(
       notComingLine(
@@ -118,7 +118,7 @@ void main() {
         [refusedShop('سوبر ماركت النور'), refusedShop('روكنا كافيه')],
         'ar',
       ),
-      'رفضت طلباتك من سوبر ماركت النور وروكنا كافيه.',
+      'رفضت استلام الطلب من سوبر ماركت النور وروكنا كافيه.',
     );
   });
 

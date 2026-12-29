@@ -371,16 +371,6 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   }
 
   @override
-  String trackingYouRefusedOne(String shop) {
-    return 'You refused your $shop order.';
-  }
-
-  @override
-  String trackingYouRefusedMany(String shops) {
-    return 'You refused your orders from $shops.';
-  }
-
-  @override
   String trackingNotComingOne(String shop) {
     return '$shop isn\'t coming.';
   }
@@ -388,5 +378,10 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   @override
   String trackingNotComingMany(String shops) {
     return '$shops aren\'t coming.';
+  }
+
+  @override
+  String trackingYouRefused(String shops) {
+    return 'You refused delivery from $shops.';
   }
 }

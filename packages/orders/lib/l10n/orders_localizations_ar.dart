@@ -370,17 +370,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String trackingShopRefusedMany(String shops) {
-    return '$shops مقبلوش. الأجزاء دي اتشالت من إجمالي طلبك.';
-  }
-
-  @override
-  String trackingYouRefusedOne(String shop) {
-    return 'رفضت طلبك من $shop.';
-  }
-
-  @override
-  String trackingYouRefusedMany(String shops) {
-    return 'رفضت طلباتك من $shops.';
+    return '$shops مقبلوش. الطلبات دي اتشالت من إجمالي طلبك.';
   }
 
   @override
@@ -391,5 +381,10 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   @override
   String trackingNotComingMany(String shops) {
     return '$shops مش جايين.';
+  }
+
+  @override
+  String trackingYouRefused(String shops) {
+    return 'رفضت استلام الطلب من $shops.';
   }
 }

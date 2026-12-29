@@ -528,24 +528,6 @@
       }
     }
   },
-  "trackingYouRefusedOne": "You refused your {shop} order.",
-  "@trackingYouRefusedOne": {
-    "description": "The customer refused the food at the door: which shop's order it was.",
-    "placeholders": {
-      "shop": {
-        "type": "String"
-      }
-    }
-  },
-  "trackingYouRefusedMany": "You refused your orders from {shops}.",
-  "@trackingYouRefusedMany": {
-    "description": "The customer refused the food from more than one shop at the door.",
-    "placeholders": {
-      "shops": {
-        "type": "String"
-      }
-    }
-  },
   "trackingNotComingOne": "{shop} isn't coming.",
   "@trackingNotComingOne": {
     "description": "A part that ended some other way and is not coming: which shop.",
@@ -558,6 +540,15 @@
   "trackingNotComingMany": "{shops} aren't coming.",
   "@trackingNotComingMany": {
     "description": "More than one part that ended some other way and is not coming.",
+    "placeholders": {
+      "shops": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingYouRefused": "You refused delivery from {shops}.",
+  "@trackingYouRefused": {
+    "description": "The customer refused the food at the door: one shop or several, named. No amount.",
     "placeholders": {
       "shops": {
         "type": "String"

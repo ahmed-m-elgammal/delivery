@@ -70,9 +70,9 @@ String notComingLine(
           ? l10n.trackingShopRefusedOne(names.single)
           : l10n.trackingShopRefusedMany(joined);
     case NotComingEnding.customerRefused:
-      return single
-          ? l10n.trackingYouRefusedOne(names.single)
-          : l10n.trackingYouRefusedMany(joined);
+      // one form for one shop and for several: the possessive after a verb is
+      // where a plural goes wrong, so there is no plural to get wrong
+      return l10n.trackingYouRefused(joined);
     case NotComingEnding.other:
       return single
           ? l10n.trackingNotComingOne(names.single)
