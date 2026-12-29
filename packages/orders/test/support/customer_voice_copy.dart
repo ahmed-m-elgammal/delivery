@@ -5,8 +5,8 @@
 /// English, exactly as the ARB ships it.
 const copyEn = <String, String>{
   'loadError': "Your orders aren't showing right now. Try again.",
-  'orderAgainUnavailable': "This order can't be repeated.",
-  'cancelFailed': "That didn't go through. Try again.",
+  'orderAgainUnavailable': "Not on the menu any more.",
+  'cancelFailed': "We can't tell yet whether that went through. Check the order before you assume it's cancelled.",
   'stepRejected': "Not accepted by the shop",
   'vendorCountLabel': "{count, plural, =1{{countText} shop} other{{countText} shops}}",
   'activeOrderMeta': "{vendors} · {items} · {payment}",
@@ -18,11 +18,11 @@ const copyEn = <String, String>{
 /// Arabic, exactly as the ARB ships it.
 const copyAr = <String, String>{
   'loadError': "طلباتك مش ظاهرة دلوقتي. جرّب تاني.",
-  'orderAgainUnavailable': "الطلب ده مش هينفع يتكرر.",
-  'cancelFailed': "الإلغاء ما تمش. جرّب تاني.",
+  'orderAgainUnavailable': "مبقاش في المنيو.",
+  'cancelFailed': "لسه مش واضح إذا الإلغاء تم. بص على الطلب قبل ما تفترض إنه اتلغي.",
   'stepRejected': "المحل رفضه",
   'vendorCountLabel': "{count, plural, =1{محل واحد} =2{محلين} few{{countText} محلات} many{{countText} محلًا} other{{countText} محل}}",
-  'activeOrderMeta': "{vendors} · {items}  {payment}",
+  'activeOrderMeta': "{vendors} · {items} · {payment}",
   'cancelConfirmBody': "الطلب كله هيتلغي، لكل المحلات.",
   'cashCheckBag': "اتأكد من الشنطة قبل ما تدفع. حاجة ناقصة أو غلط؟ ارفضها ومتدفعش عنها.",
   'activeOrderTitle': "طلب رقم {orderId} · {status}",

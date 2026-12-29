@@ -79,7 +79,7 @@
   "orderErrorWeightItem": "الصنف ده بيتوزن، فمش بينفع يبقى في الطلب. شيله عشان تقدر تطلب.",
   "orderErrorOutstandingDebt": "عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. كلّمنا وهنظبطه.",
   "orderErrorBlocked": "الحساب ده مش بيقدر يطلب دلوقتي. كلّم الدعم وإحنا نظبطها.",
-  "orderErrorTooManyVendors": "السلة بتاخد لحد 3 محلات. شيل محل واطلب الباقي، وبعدها اطلب منه لوحده.",
+  "orderErrorTooManyVendors": "السلة بتاخد كام محل بس. شيل محل واطلب الباقي، وبعدها اطلب منه لوحده.",
   "orderErrorTotalMoved": "الإجمالي بقى {total}، فمفيش طلب اتسجل. شوفه واقبل تاني.",
   "orderErrorSlotFull": "الوقت ده اتاخد. اختار وقت تاني.",
   "orderErrorDayFull": "اليوم ده كامل. جرّب يوم تاني.",
@@ -179,8 +179,8 @@
   "chooseOnMap": "اختار من الخريطة",
   "pinPickerTitle": "اختار عنوانك",
   "pinConfirm": "استخدم النقطة دي",
-  "pinMapEmptyTitle": "التطبيق ده مفيش فيه خريطة.",
-  "pinMapNoPointTitle": "لسه مفيش مكان نفتح عليه الخريطة.",
+  "pinMapEmptyTitle": "مكان التوصيل",
+  "pinMapNoPointTitle": "الطيار يروح فين؟",
   "pinTypeAddress": "اكتب العنوان بدل كده",
   "locationFound": "تم تحديد موقعك",
   "@locationFound": {
@@ -417,7 +417,7 @@
   "@quoteErrorInvalidLines": {
     "description": "Quote refusal quote_cart:invalid_lines (0359)."
   },
-  "quoteErrorNoPoint": "مش قادرين نوصّل الطلب ده: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني.",
+  "quoteErrorNoPoint": "مش قادرين نوصّل الطلب ده: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو كلّمنا وهنظبطها.",
   "@quoteErrorNoPoint": {
     "description": "Quote refusal quote_cart:no_location (0359)."
   },

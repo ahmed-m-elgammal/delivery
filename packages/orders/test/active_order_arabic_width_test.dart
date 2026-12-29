@@ -5,14 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 import 'package:test_harness/test_harness.dart';
 
-/// The Arabic order card at the widths Ali's customers actually hold.
+/// The order card's meta line at the widths Ali's customers actually hold, in
+/// both languages.
 ///
 /// Two defects a customer read found on the shipped build: the payment line
-/// broke "الدفع عند الاستلام" so "الاستلام" sat alone on its own line, and at
-/// 320 the status word dropped to a second line leaving the "·" dangling at
-/// the end of the first. The Arabic sentence now glues the separator to the
-/// word that follows it and keeps the payment phrase in one piece, so this
-/// test pins both: nothing overflows, and the phrase is never split.
+/// broke "الدفع عند الاستلام" so "الاستلام" sat alone on its own line, and the
+/// separator ended up at a line edge - first at the end of one line, then, when
+/// it was glued to the word after it, at the start of the next. The line is now
+/// drawn whole while it fits and as plain segments when it does not, so no
+/// separator can reach either edge; this pins that, and the payment phrase in
+/// one piece, at 320 and 360 in English and Arabic.
 void main() {
   setUpAll(loadBrandFonts);
 
@@ -26,12 +28,12 @@ void main() {
     bagsArriving: 1,
   );
 
-  Future<void> pumpAt(WidgetTester tester, Size size) async {
+  Future<void> pumpAt(WidgetTester tester, Size size, Locale locale) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
-        locale: const Locale('ar'),
+        locale: locale,
         theme: brandTestTheme(),
         localizationsDelegates: const [
           ...OrdersLocalizations.localizationsDelegates,
@@ -45,60 +47,81 @@ void main() {
     await tester.pump();
   }
 
-  for (final size in const [Size(320, 640), Size(360, 800)]) {
-    testWidgets('the Arabic order card holds at ${size.width.toInt()} dp', (
-      tester,
-    ) async {
-      await pumpAt(tester, size);
-
-      // a RenderFlex overflow is reported as an exception in a widget test
-      expect(tester.takeException(), isNull);
-
-      // the payment phrase is one run, with the non-breaking spaces that keep
-      // it whole: it can move to its own line, but it cannot be split
-      final metaFinder = find.textContaining('الدفع\u00A0عند\u00A0الاستلام');
-      expect(metaFinder, findsOneWidget);
-      final meta = tester.widget<Text>(metaFinder).data ?? '';
-      expect(meta, contains('الدفع\u00A0عند\u00A0الاستلام'));
-      // and the separator never ends the line: it is glued to what follows
-      expect(meta, isNot(contains('· ')));
-
-      // no separator may begin a line either: a wrapped line that starts with
-      // the bullet reads as a stray dot, which is the defect this branch is
-      // fixing, only moved from the end of one line to the start of the next
-      final paragraph = tester.renderObject<RenderParagraph>(metaFinder);
-      final painter = TextPainter(
-        text: TextSpan(text: meta, style: paragraph.text.style),
-        textDirection: TextDirection.rtl,
-      )..layout(maxWidth: paragraph.size.width);
-      final lines = painter.computeLineMetrics();
-      expect(lines.length, greaterThan(0));
-      for (final line in lines) {
-        final first = painter.getPositionForOffset(Offset(0, line.baseline));
-        final end = (first.offset + 1).clamp(0, meta.length);
-        final char = meta.substring(first.offset, end);
-        expect(char, isNot('·'), reason: 'a line starts with the separator: $meta');
-      }
-      painter.dispose();
-
-      // the render Ali reads: the whole card at this width, in Arabic
-      await expectLater(
-        find.byType(OrdersBody),
-        matchesGoldenFile('goldens/active_order_ar_${size.width.toInt()}.png'),
+  /// Every line the meta draws, read from the boxes the paragraph actually
+  /// laid out: no separator at either end. The boxes are the rendered ones, not
+  /// a second layout at some other width, because a second layout can break
+  /// where the screen did not.
+  void expectNoSeparatorAtAnEdge() {
+    final paragraphs = find
+        .byType(RichText)
+        .evaluate()
+        .map((element) => element.renderObject)
+        .whereType<RenderParagraph>()
+        .where((paragraph) => paragraph.text.toPlainText().contains('·'))
+        .toList();
+    expect(paragraphs, isNotEmpty, reason: 'the meta line is not on screen');
+    for (final paragraph in paragraphs) {
+      final text = paragraph.text.toPlainText();
+      final rtl = paragraph.textDirection == TextDirection.rtl;
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: 0, extentOffset: text.length),
       );
-    });
+      expect(boxes, isNotEmpty);
+      // one box per run; a line is the boxes that share a top
+      final lines = <double, List<TextBox>>{};
+      for (final box in boxes) {
+        lines.putIfAbsent(box.top, () => []).add(box);
+      }
+      for (final line in lines.values) {
+        final start = rtl ? line.last : line.first;
+        final end = rtl ? line.first : line.last;
+        for (final edge in [
+          Offset(rtl ? start.right - 1 : start.left + 1,
+              (start.top + start.bottom) / 2),
+          Offset(rtl ? end.left + 1 : end.right - 1,
+              (end.top + end.bottom) / 2),
+        ]) {
+          final offset = paragraph
+              .getPositionForOffset(edge)
+              .offset
+              .clamp(0, text.length - 1);
+          expect(
+            text.substring(offset, offset + 1).trim(),
+            isNot('·'),
+            reason: 'the separator sits at a line edge: $text',
+          );
+        }
+      }
+    }
   }
 
-  testWidgets('the separator is glued to the word after it in the title', (
-    tester,
-  ) async {
-    await pumpAt(tester, const Size(320, 640));
-    final title = find.textContaining('طلب رقم 1042');
-    expect(title, findsOneWidget);
-    final text = tester.widget<Text>(title).data ?? '';
-    expect(text, contains('·\u00A0'));
-    expect(text, isNot(contains('· ')));
-  });
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    for (final size in const [Size(320, 640), Size(360, 800)]) {
+      final width = size.width.toInt();
+      testWidgets('the ${locale.languageCode} order card holds at $width dp', (
+        tester,
+      ) async {
+        await pumpAt(tester, size, locale);
+
+        // a RenderFlex overflow is reported as an exception in a widget test
+        expect(tester.takeException(), isNull);
+        expectNoSeparatorAtAnEdge();
+
+        // the payment phrase is one run, with the non-breaking spaces that keep
+        // it whole: it can move to its own line, but it cannot be split
+        final payment = locale.languageCode == 'ar'
+            ? 'الدفع\u00A0عند\u00A0الاستلام'
+            : 'cash on delivery';
+        expect(find.textContaining(payment), findsOneWidget);
+
+        // the render Ali reads: the whole card at this width, in this language
+        await expectLater(
+          find.byType(OrdersBody),
+          matchesGoldenFile('goldens/active_order_${locale.languageCode}_$width.png'),
+        );
+      });
+    }
+  }
 }
 
 /// One in-flight order and no history, so the active card is the only thing

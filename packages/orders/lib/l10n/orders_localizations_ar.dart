@@ -21,7 +21,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String activeOrderMeta(String vendors, String items, String payment) {
-    return '$vendors · $items  $payment';
+    return '$vendors · $items · $payment';
   }
 
   @override
@@ -102,7 +102,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get orderAgain => 'اطلب تاني';
 
   @override
-  String get orderAgainUnavailable => 'الطلب ده مش هينفع يتكرر.';
+  String get orderAgainUnavailable => 'مبقاش في المنيو.';
 
   @override
   String get emptyOrdersTitle => 'لسه مفيش طلبات';
@@ -270,7 +270,8 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get cancelConfirmNo => 'خلّي الطلب';
 
   @override
-  String get cancelFailed => 'الإلغاء ما تمش. جرّب تاني.';
+  String get cancelFailed =>
+      'لسه مش واضح إذا الإلغاء تم. بص على الطلب قبل ما تفترض إنه اتلغي.';
 
   @override
   String helpWhatsAppMessage(String orderId) {

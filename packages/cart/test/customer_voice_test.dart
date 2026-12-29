@@ -61,6 +61,24 @@ void main() {
     });
   });
 
+  group('the guard reads what a customer would read', () {
+    test('a plural whose arms are single words is read, not skipped', () {
+      // the shape that slipped through the first guard: the arms are the words
+      expect(
+        _words('{count, plural, =1{vendor} other{vendors}}'),
+        allOf(contains('vendor'), contains('vendors')),
+      );
+      expect(
+        _words('{max, plural, =1{متجر واحد} other{{max} متاجر}}'),
+        contains('متاجر'),
+      );
+    });
+
+    test('a placeholder is a value, not a word', () {
+      expect(_words('About your {vendor} bag'), isNot(contains('vendor')));
+    });
+  });
+
   group('the sentences Ali read, in both languages', () {
     test('both languages pin the same keys', () {
       expect(copyAr.keys.toSet(), copyEn.keys.toSet());
@@ -106,9 +124,14 @@ const _arBanned = <String>[
   'نقطة على الخريطة',
   'أكتر من اللي الطلب الواحد بياخدهم',
   'مش بتنفع تتطلب من التطبيق',
-  // the app calls them shops everywhere else; a second name for the same thing
-  // on the same screen reads as a different thing
+  // every name the app might use for a shop, singular and plural, with the
+  // hamza spellings: one list, so a guard cannot miss the form a translator
+  // happened to pick
   'متجر',
+  'متاجر',
+  'سوق',
+  'أسوق',
+  'أسواق',
 ];
 
 Map<String, String> _arb(String path) {
@@ -119,27 +142,67 @@ Map<String, String> _arb(String path) {
   };
 }
 
-/// The words of a line, with the ICU scaffolding taken out: the plural header,
-/// its arm selectors and the braces. The arms themselves stay, because a word
-/// banned in a message is banned inside `{count, plural, ...}` too - the first
-/// version of this guard stripped everything between braces and let
-/// `{count, plural, one{vendor} other{vendors}}` through untouched.
+/// The words of a line, with the ICU scaffolding taken out. A plural's arms are
+/// read, not dropped: `{count, plural, =1{vendor} other{vendors}}` says vendor
+/// twice and the first version of this guard let it through, because it deleted
+/// everything between braces before it looked. A plain placeholder ({vendor},
+/// {countText}) carries a value, not a word, so it goes.
 String _words(String value) {
-  var text = value;
-  // a plain placeholder carries a value, not a word: {vendor}, {countText}
-  text = text.replaceAll(RegExp(r'\{[A-Za-z_][A-Za-z0-9_]*\}'), ' ');
-  // the plural/select header, up to its first arm
-  text = text.replaceAll(
-    RegExp(r'\{[A-Za-z_][A-Za-z0-9_]*\s*,\s*(plural|select|selectordinal)\s*,'),
-    ' ',
-  );
-  // the arm selectors and their names; the words inside each arm stay
-  text = text.replaceAll(RegExp(r'=\d+'), ' ');
-  text = text.replaceAll(
-    RegExp(r'(?<![A-Za-z])(zero|one|two|few|many|other)(?![A-Za-z])'),
-    ' ',
-  );
-  return text.replaceAll(RegExp(r'[{}]'), ' ');
+  final out = StringBuffer();
+  var i = 0;
+  while (i < value.length) {
+    if (value[i] != '{') {
+      out.write(value[i]);
+      i++;
+      continue;
+    }
+    final end = _closingBrace(value, i);
+    if (end < 0) {
+      i++;
+      continue;
+    }
+    final parts = value.substring(i + 1, end).split(',');
+    final isPlural = parts.length >= 3 &&
+        RegExp(r'^\s*(plural|select|selectordinal)\s*$').hasMatch(parts[1]);
+    if (isPlural) {
+      out
+        ..write(' ')
+        ..write(_arms(parts.skip(2).join(',')))
+        ..write(' ');
+    }
+    i = end + 1;
+  }
+  return out.toString();
+}
+
+/// The words inside each arm of a plural, with the arm labels dropped.
+String _arms(String rest) {
+  final out = StringBuffer();
+  var i = 0;
+  while (i < rest.length) {
+    final open = rest.indexOf('{', i);
+    if (open < 0) break;
+    final close = _closingBrace(rest, open);
+    if (close < 0) break;
+    out
+      ..write(' ')
+      ..write(_words(rest.substring(open + 1, close)));
+    i = close + 1;
+  }
+  return out.toString();
+}
+
+/// The index of the brace that closes the one at [open], or -1.
+int _closingBrace(String text, int open) {
+  var depth = 0;
+  for (var i = open; i < text.length; i++) {
+    if (text[i] == '{') depth++;
+    if (text[i] == '}') {
+      depth--;
+      if (depth == 0) return i;
+    }
+  }
+  return -1;
 }
 
 List<String> _hits(Map<String, String> copy, List<String> banned) => [

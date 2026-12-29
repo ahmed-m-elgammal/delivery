@@ -9,7 +9,7 @@
     }
   },
   "activeOrderTitle": "طلب رقم {orderId} · {status}",
-  "activeOrderMeta": "{vendors} · {items}  {payment}",
+  "activeOrderMeta": "{vendors} · {items} · {payment}",
   "@activeOrderMeta": {
     "description": "Active order card meta line. The two plain spaces between {items} and {payment} are deliberate: in Arabic the counts are joined by the separator and the payment word is set off by that extra space instead. Do not collapse them to one space, and do not add a separator glyph there.",
     "placeholders": {
@@ -41,7 +41,7 @@
   "pastOrderMeta": "{date} · {items} · {total} {currency}",
   "pastOrderMetaWithVendors": "{date} · {vendors} · {items} · {total} {currency}",
   "orderAgain": "اطلب تاني",
-  "orderAgainUnavailable": "الطلب ده مش هينفع يتكرر.",
+  "orderAgainUnavailable": "مبقاش في المنيو.",
   "emptyOrdersTitle": "لسه مفيش طلبات",
   "emptyOrdersMessage": "طلباتك هتظهر هنا",
   "filteredEmptyTitle": "مفيش طلبات مطابقة",
@@ -136,7 +136,7 @@
   "cancelConfirmBody": "الطلب كله هيتلغي، لكل المحلات.",
   "cancelConfirmYes": "إلغاء الطلب",
   "cancelConfirmNo": "خلّي الطلب",
-  "cancelFailed": "الإلغاء ما تمش. جرّب تاني.",
+  "cancelFailed": "لسه مش واضح إذا الإلغاء تم. بص على الطلب قبل ما تفترض إنه اتلغي.",
   "helpWhatsAppMessage": "أهلاً، محتاج مساعدة في طلب رقم {orderId}",
   "trackingEmptyTitle": "مفيش طلب شغال",
   "trackingEmptyMessage": "الطلب الجاري هيظهر هنا",

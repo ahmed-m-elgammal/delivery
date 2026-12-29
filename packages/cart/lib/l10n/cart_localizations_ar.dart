@@ -125,7 +125,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorTooManyVendors =>
-      'السلة بتاخد لحد 3 محلات. شيل محل واطلب الباقي، وبعدها اطلب منه لوحده.';
+      'السلة بتاخد كام محل بس. شيل محل واطلب الباقي، وبعدها اطلب منه لوحده.';
 
   @override
   String orderErrorTotalMoved(String total) {
@@ -351,10 +351,10 @@ class CartLocalizationsAr extends CartLocalizations {
   String get pinConfirm => 'استخدم النقطة دي';
 
   @override
-  String get pinMapEmptyTitle => 'التطبيق ده مفيش فيه خريطة.';
+  String get pinMapEmptyTitle => 'مكان التوصيل';
 
   @override
-  String get pinMapNoPointTitle => 'لسه مفيش مكان نفتح عليه الخريطة.';
+  String get pinMapNoPointTitle => 'الطيار يروح فين؟';
 
   @override
   String get pinTypeAddress => 'اكتب العنوان بدل كده';
@@ -707,7 +707,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get quoteErrorNoPoint =>
-      'مش قادرين نوصّل الطلب ده: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني.';
+      'مش قادرين نوصّل الطلب ده: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو كلّمنا وهنظبطها.';
 
   @override
   String get addressErrorBlocked =>

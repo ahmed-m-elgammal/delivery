@@ -125,7 +125,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorTooManyVendors =>
-      'A cart holds up to 3 shops. Take a shop out to place the rest, then order from it.';
+      'A cart holds a few shops at a time. Take one shop out to place the rest, then order from it.';
 
   @override
   String orderErrorTotalMoved(String total) {
@@ -343,11 +343,10 @@ class CartLocalizationsEn extends CartLocalizations {
   String get pinConfirm => 'Use this point';
 
   @override
-  String get pinMapEmptyTitle => 'This app has no map.';
+  String get pinMapEmptyTitle => 'Your delivery spot';
 
   @override
-  String get pinMapNoPointTitle =>
-      'There\'s no spot on the map to open on yet.';
+  String get pinMapNoPointTitle => 'Where should the rider go?';
 
   @override
   String get pinTypeAddress => 'Type the address instead';
@@ -703,7 +702,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get quoteErrorNoPoint =>
-      'We can\'t deliver this order: the address or the shop has no spot on the map. Try another address.';
+      'We can\'t deliver this order: the address or the shop has no spot on the map. Try another address, or call us and we\'ll sort it out.';
 
   @override
   String get addressErrorBlocked =>

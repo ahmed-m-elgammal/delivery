@@ -129,7 +129,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    expect(find.text('This app has no map.'), findsOneWidget);
+    expect(find.text('Your delivery spot'), findsOneWidget);
     await pumpUntil(tester, find.text('Type the address instead'));
     expect(find.text('Type the address instead'), findsOneWidget);
     // the wait's own state must not be on screen at the same time
@@ -209,7 +209,7 @@ void main() {
     tester,
   ) async {
     await open(tester, location: const _NoFix());
-    expect(find.text("There's no spot on the map to open on yet."), findsOneWidget);
+    expect(find.text('Where should the rider go?'), findsOneWidget);
     // no map at a place nobody chose, and the two ways to a point still work
     expect(find.byType(PinMap), findsNothing);
     expect(find.text('Use my current location'), findsOneWidget);
@@ -220,7 +220,7 @@ void main() {
     tester,
   ) async {
     await open(tester, location: const _KnownPosition());
-    expect(find.text("There's no spot on the map to open on yet."), findsNothing);
+    expect(find.text('Where should the rider go?'), findsNothing);
     await pumpUntil(tester, find.byType(PinMap));
     expect(find.byType(PinMap), findsOneWidget);
   });
