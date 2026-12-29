@@ -8,7 +8,7 @@
   "@chooseAddress": {
     "description": "Home header prompt when the customer has no saved address"
   },
-  "searchHint": "Search vendors or products",
+  "searchHint": "Search shops or products",
   "@searchHint": {
     "description": "Home search bar hint"
   },
@@ -164,7 +164,7 @@
       }
     }
   },
-  "vendorCardOwnRiders": "Own riders",
+  "vendorCardOwnRiders": "Shop delivery",
   "@vendorCardOwnRiders": {
     "description": "Vendor card: shown only for a vendor that delivers itself"
   },
@@ -205,7 +205,7 @@
   },
   "vendorFeeCaption": "Delivery fee",
   "vendorTimeCaption": "Delivery time",
-  "vendorFleetVendor": "Delivered by the vendor's riders",
+  "vendorFleetVendor": "Delivered by the shop's riders",
   "@vendorFleetVendor": {
     "description": "Vendor page info card: the vendor delivers with its own riders."
   },
@@ -285,7 +285,7 @@
   "@popularTitle": {
     "description": "Home section title"
   },
-  "newVendorsTitle": "New vendors",
+  "newVendorsTitle": "New shops",
   "@newVendorsTitle": {
     "description": "Home section title"
   },
@@ -312,7 +312,7 @@
   "@searchTitle": {
     "description": "Dish search screen."
   },
-  "searchDishesHint": "Search a dish or a vendor",
+  "searchDishesHint": "Search a dish or a shop",
   "@searchDishesHint": {
     "description": "Dish search screen."
   },
@@ -594,7 +594,7 @@
   "@itemOptionPrice": {
     "description": "Item page: an option's add-on, e.g. +5 EGP"
   },
-  "vendorMapTitle": "Vendors on the map",
+  "vendorMapTitle": "Shops on the map",
   "@vendorMapTitle": {
     "description": "Vendor map: the screen title"
   },

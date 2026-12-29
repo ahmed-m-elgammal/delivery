@@ -83,6 +83,6 @@ void main() {
   ) async {
     await _pump(tester, _vendor(), locale: const Locale('ar'));
     expect(find.textContaining('ج.م'), findsOneWidget);
-    expect(find.text('اعرض المتجر'), findsOneWidget);
+    expect(find.text('اعرض المحل'), findsOneWidget);
   });
 }

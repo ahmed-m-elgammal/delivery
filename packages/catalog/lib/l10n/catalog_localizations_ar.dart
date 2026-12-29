@@ -16,7 +16,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get chooseAddress => 'اختار عنوانك';
 
   @override
-  String get searchHint => 'ابحث عن أسوق أو منتجات';
+  String get searchHint => 'ابحث عن محلات أو منتجات';
 
   @override
   String get openNowTitle => 'مفتوح دلوقتي قريب منك';
@@ -113,7 +113,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String homeStaleBanner(Object age) {
-    return 'مفيش نت. المتاجر دي من $age - الأسعار ممكن تكون اتغيرت.';
+    return 'مفيش نت. المحلات دي من $age - الأسعار ممكن تكون اتغيرت.';
   }
 
   @override
@@ -145,7 +145,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   }
 
   @override
-  String get vendorCardOwnRiders => 'توصيل المتجر';
+  String get vendorCardOwnRiders => 'توصيل المحل';
 
   @override
   String get kindRestaurants => 'مطاعم';
@@ -180,10 +180,10 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorTimeCaption => 'مدة التوصيل';
 
   @override
-  String get vendorFleetVendor => 'التوصيل بعربيات المطعم';
+  String get vendorFleetVendor => 'التوصيل بطياري المحل';
 
   @override
-  String get vendorFleetMarketak => 'التوصيل بعربيات ماركتك';
+  String get vendorFleetMarketak => 'التوصيل بطياري ماركتك';
 
   @override
   String get pharmacyNoticeTitle => 'منتجات صحية فقط';
@@ -244,7 +244,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get popularTitle => 'الأكثر طلبًا قريب منك';
 
   @override
-  String get newVendorsTitle => 'متاجر جديدة';
+  String get newVendorsTitle => 'محلات جديدة';
 
   @override
   String promoCodeSaved(Object code) {
@@ -264,7 +264,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get searchTitle => 'البحث';
 
   @override
-  String get searchDishesHint => 'ابحث عن طبق أو مطعم';
+  String get searchDishesHint => 'ابحث عن طبق أو محل';
 
   @override
   String get searchRecentTitle => 'آخر بحث';
@@ -452,7 +452,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   }
 
   @override
-  String get vendorMapTitle => 'المتاجر على الخريطة';
+  String get vendorMapTitle => 'المحلات على الخريطة';
 
   @override
   String get vendorMapOpenNow => 'مفتوح الآن';
@@ -485,7 +485,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorMapRetry => 'حاول مرة أخرى';
 
   @override
-  String get vendorMapOnTheList => 'كل المتاجر في القائمة';
+  String get vendorMapOnTheList => 'كل المحلات في القائمة';
 
   @override
   String get vendorMapShow => 'اعرض الخريطة';
@@ -494,10 +494,10 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorMapHide => 'اعرض القائمة';
 
   @override
-  String get vendorMapOpenShop => 'اعرض المتجر';
+  String get vendorMapOpenShop => 'اعرض المحل';
 
   @override
-  String get vendorMapFitAll => 'اعرض كل المتاجر';
+  String get vendorMapFitAll => 'اعرض كل المحلات';
 
   @override
   String get vendorMapMyLocation => 'موقعي';
