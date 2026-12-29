@@ -108,7 +108,7 @@ void main() {
     await walkToPayment(tester, const Locale('en'));
 
     expect(
-      find.text('A code is checked once your order has a price.'),
+      find.text('You can add a code once your total is ready.'),
       findsOneWidget,
     );
   });

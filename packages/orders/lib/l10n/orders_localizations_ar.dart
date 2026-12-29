@@ -21,7 +21,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String activeOrderMeta(String vendors, String items, String payment) {
-    return '$vendors · $items  $payment';
+    return '$vendors · $items · $payment';
   }
 
   @override
@@ -49,7 +49,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get currencyEgp => 'ج.م';
 
   @override
-  String get loadError => 'حصلت مشكلة في التحميل. جرّب تاني.';
+  String get loadError => 'طلباتك مش ظاهرة دلوقتي. جرّب تاني.';
 
   @override
   String get offlineError => 'مفيش نت. اتأكد من الاتصال.';
@@ -103,7 +103,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String get orderAgainUnavailable =>
-      'مبقاش عندنا اللي كان في الأوردر ده، فمش هينفع تطلبه تاني.';
+      'الأصناف دي مبقاش موجودة في المنيو، فالطلب ده مش هينفع يتكرر.';
 
   @override
   String get emptyOrdersTitle => 'لسه مفيش طلبات';
@@ -229,11 +229,11 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText متجر',
-      many: '$countText متجرًا',
-      few: '$countText متاجر',
-      two: 'متجرين',
-      one: 'متجر واحد',
+      other: '$countText محل',
+      many: '$countText محلًا',
+      few: '$countText محلات',
+      two: 'محلين',
+      one: 'محل واحد',
     );
     return '$_temp0';
   }
@@ -256,7 +256,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get stepCancelled => 'اتلغى';
 
   @override
-  String get stepRejected => 'اترفض';
+  String get stepRejected => 'المحل رفضه';
 
   @override
   String get cancelConfirmTitle => 'تلغي الطلب؟';
@@ -271,7 +271,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get cancelConfirmNo => 'خلّي الطلب';
 
   @override
-  String get cancelFailed => 'معرفناش نلغي. جرّب تاني.';
+  String get cancelFailed => 'الإلغاء ما تمش، وطلبك لسه شغال. جرّب تاني.';
 
   @override
   String helpWhatsAppMessage(String orderId) {

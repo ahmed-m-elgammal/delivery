@@ -92,8 +92,8 @@ void main() {
 
     expect(
       find.text(
-        "No map point on this address. The rider can't route to your door and "
-        'will call you when they arrive.',
+        "The rider won't get directions to your door, so they'll call you when "
+        'they arrive.',
       ),
       findsOneWidget,
     );
@@ -132,7 +132,7 @@ void main() {
 
     // a point exists, so there is nothing to warn about
     expect(find.text('Location found'), findsOneWidget);
-    expect(find.textContaining('No map point'), findsNothing);
+    expect(find.textContaining('directions to your door'), findsNothing);
   });
 }
 

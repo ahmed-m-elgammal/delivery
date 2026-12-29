@@ -218,19 +218,19 @@ abstract class CartLocalizations {
   /// Success state message when the order was created but its total could not be read back, so the screen says the total is being confirmed rather than printing the number the client sent; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).
   ///
   /// In en, this message translates to:
-  /// **'The vendor will confirm your order shortly. Order number: {orderNumber}. We are confirming your total.'**
+  /// **'The shop will confirm your order in a moment. Your order number is {orderNumber}.'**
   String orderPlacedMessage(String orderNumber);
 
   /// Success state message with the total the server created the order for (read back from the order row, formatted with moneyAmount), so a cash customer reads the number they will hand over.
   ///
   /// In en, this message translates to:
-  /// **'The vendor will confirm your order shortly. Order number: {orderNumber}. You pay {total} in cash.'**
+  /// **'The shop will confirm your order in a moment. Your order number is {orderNumber}. You pay {total} in cash.'**
   String orderPlacedMessageWithTotal(String orderNumber, String total);
 
   /// Success state, second line, only when the total the server set differs from the quote checkout showed. Never replaces the amount: the customer pays the server's number.
   ///
   /// In en, this message translates to:
-  /// **'The total changed while you were ordering, so it may not match what you saw before.'**
+  /// **'That\'s a little different from the total you saw. This is the one you pay.'**
   String get orderPlacedTotalChanged;
 
   /// Success state action that opens order tracking (tasks 5.12).
@@ -242,49 +242,49 @@ abstract class CartLocalizations {
   /// Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError).
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t place your order. Please try again.'**
+  /// **'Your order didn\'t go through, and nothing was charged. Try again.'**
   String get orderPlaceFailed;
 
   /// Checkout refusal place_order:vendor_busy: the vendor is too busy to take the order.
   ///
   /// In en, this message translates to:
-  /// **'The vendor is busy right now, so the order wasn\'t sent. Try again in a little while.'**
+  /// **'The shop is busy right now, so your order didn\'t go through. Try again in a few minutes.'**
   String get orderErrorVendorBusy;
 
   /// Checkout refusal place_order:vendor_closed: the vendor's hours say closed.
   ///
   /// In en, this message translates to:
-  /// **'The vendor is closed right now, so the order wasn\'t sent. Try again when they open.'**
+  /// **'The shop is closed right now, so your order didn\'t go through. Try again when it opens.'**
   String get orderErrorVendorClosed;
 
   /// Checkout refusal place_order:vendor_unavailable: the vendor is not accepting orders.
   ///
   /// In en, this message translates to:
-  /// **'The vendor can\'t take orders right now, so nothing was sent.'**
+  /// **'The shop can\'t take orders right now. Your cart is still here.'**
   String get orderErrorVendorUnavailable;
 
   /// Checkout refusal place_order:item_unavailable: an item is sold out or paused; the app refreshes the menu and drops the line.
   ///
   /// In en, this message translates to:
-  /// **'One of the items you picked isn\'t available right now. We updated your cart: check the items and place the order again.'**
+  /// **'One of your items isn\'t available right now. We took it out of your cart, so check the items and place the order again.'**
   String get orderErrorItemUnavailable;
 
   /// Checkout refusal place_order:item_not_found: the variant is gone from the menu.
   ///
   /// In en, this message translates to:
-  /// **'One of the items you picked is no longer on the menu. We updated your cart: check the items and place the order again.'**
+  /// **'One of your items isn\'t on the menu any more. We took it out of your cart, so check the items and place the order again.'**
   String get orderErrorItemNotFound;
 
   /// Checkout refusal place_order:weight_item_not_supported: sold-by-weight items are not orderable in v1.
   ///
   /// In en, this message translates to:
-  /// **'Items sold by weight can\'t be ordered in the app yet. Remove that line and try again.'**
+  /// **'This item is sold by weight, so it can\'t be part of this order. Take it out and place the rest.'**
   String get orderErrorWeightItem;
 
   /// Checkout refusal place_order:outstanding_debt: the customer owes money from an earlier order.
   ///
   /// In en, this message translates to:
-  /// **'There\'s an unpaid balance on your account, so the order wasn\'t sent. Settle it with support and try again.'**
+  /// **'There\'s an unpaid amount on your account, so this order can\'t go through yet. Call us and we\'ll sort it out.'**
   String get orderErrorOutstandingDebt;
 
   /// Checkout refusal place_order:blocked: the customer account is blocked.
@@ -296,7 +296,7 @@ abstract class CartLocalizations {
   /// Checkout refusal place_order:too_many_vendors: max_vendors_per_cart is exceeded.
   ///
   /// In en, this message translates to:
-  /// **'Your cart has more vendors than one order can take. Order from one vendor at a time.'**
+  /// **'This order has too many shops in it. Take one shop out to place the rest, then order from it separately.'**
   String get orderErrorTooManyVendors;
 
   /// Checkout refusal place_order:total_moved (0366): the order was priced differently from the total the customer saw, so nothing was placed. Carries the server's own total.
@@ -410,7 +410,7 @@ abstract class CartLocalizations {
   /// Shown when a cart holds a home kitchen and another shop, or another shop and a home kitchen (0344).
   ///
   /// In en, this message translates to:
-  /// **'A home kitchen\'s order is her food alone. Take the other shop out of the cart, or order from it on its own.'**
+  /// **'Home food comes on its own. Take the other shop out, or order from it separately.'**
   String get orderErrorOneHomeKitchen;
 
   /// Shown when a cart with a home kitchen asks for pickup (0352, 0359): collecting would reveal where she cooks.
@@ -428,13 +428,13 @@ abstract class CartLocalizations {
   /// Checkout refusal place_order:slot_too_far: the chosen time is not today in Africa/Cairo (0351, rules-v1 Q32).
   ///
   /// In en, this message translates to:
-  /// **'That time is past tonight. A scheduled order is for today only, so pick an earlier one.'**
+  /// **'That time is past tonight. Pick an earlier one.'**
   String get orderErrorSlotTooFar;
 
   /// Checkout refusal place_order:mixed_delivery_modes: vendor fleet and Marketak fleet cannot share one order.
   ///
   /// In en, this message translates to:
-  /// **'Your cart mixes vendors that deliver differently. Order from one vendor at a time.'**
+  /// **'These shops can\'t be in the same order. Place them one at a time.'**
   String get orderErrorMixedDeliveryModes;
 
   /// Checkout refusal place_order:not_signed_in: there is no session, so nothing was placed.
@@ -470,7 +470,7 @@ abstract class CartLocalizations {
   /// Checkout refusal place_order:promo_already_applied: the code was already applied to this order.
   ///
   /// In en, this message translates to:
-  /// **'That code is already on this order, so it wasn\'t placed again. Your cart is still here, without the discount.'**
+  /// **'That code is already on this order. Your cart is still here, without the discount.'**
   String get promoErrorAlreadyApplied;
 
   /// Checkout refusal for any other place_order:promo_* code the map has no line for (for example invalid).
@@ -488,7 +488,7 @@ abstract class CartLocalizations {
   /// Line above the totals after a refresh changed the cart (a price moved, a line dropped).
   ///
   /// In en, this message translates to:
-  /// **'Your cart changed: some prices or items are not what they were. Check the lines before you place the order.'**
+  /// **'Prices or items changed since you added them. Have a look before you order.'**
   String get cartLinesUpdated;
 
   /// Footer note under the place-order button.
@@ -518,13 +518,13 @@ abstract class CartLocalizations {
   /// Empty cart state message.
   ///
   /// In en, this message translates to:
-  /// **'Browse vendors near you and add items to your cart.'**
+  /// **'Have a look at the shops near you and add what you like.'**
   String get emptyCartMessage;
 
   /// Empty cart state action that returns to the home vendors list.
   ///
   /// In en, this message translates to:
-  /// **'Browse vendors'**
+  /// **'Browse shops'**
   String get browseVendors;
 
   /// Currency suffix for money amounts (same value as catalog's currencyEgp).
@@ -632,13 +632,13 @@ abstract class CartLocalizations {
   /// The picker's state when this build has no map file at all, shown where the map would be. It says the map is missing rather than that it failed, because there is nothing to retry.
   ///
   /// In en, this message translates to:
-  /// **'The map isn\'t available.'**
+  /// **'The map isn\'t opening right now. Type your address instead.'**
   String get pinMapEmptyTitle;
 
   /// The picker's map with nothing to open on: the address has no point and the phone has not said where it is. It says that instead of opening the map on a place nobody chose.
   ///
   /// In en, this message translates to:
-  /// **'The map has no point to open on yet.'**
+  /// **'There\'s no spot on the map for this address yet. Type the address instead.'**
   String get pinMapNoPointTitle;
 
   /// The way out of the picker when the map cannot be drawn: it closes the map and goes back to the address form, where the address is typed. Shown only in the empty and failed map states.
@@ -656,7 +656,7 @@ abstract class CartLocalizations {
   /// Delivery address screen
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t get your location. Check that location is on and allow the app to use it.'**
+  /// **'We can\'t find where you are. Turn on location for the app and try again.'**
   String get locationUnavailable;
 
   /// Delivery address screen
@@ -776,7 +776,7 @@ abstract class CartLocalizations {
   /// Complete-profile gate: profile_status did not answer, so nothing was sent
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t read your details. Try again.'**
+  /// **'Your details aren\'t loading right now. Try again.'**
   String get profileErrorStatusFailed;
 
   /// Complete-profile gate: the profile half of the save landed and the address half was refused
@@ -788,13 +788,13 @@ abstract class CartLocalizations {
   /// Hint under the address field on the profile gate
   ///
   /// In en, this message translates to:
-  /// **'The rider drives to the map point. Type the address, then tap Use my current location.'**
+  /// **'The rider drives to the pin on the map. Type the address, then tap Use my current location.'**
   String get addressLocationHint;
 
   /// Said above the save button when the address will be saved without a point (0175): the save goes through, and this is what it costs
   ///
   /// In en, this message translates to:
-  /// **'No map point on this address. The rider can\'t route to your door and will call you when they arrive.'**
+  /// **'The rider won\'t get directions to your door, so they\'ll call you when they arrive.'**
   String get addressNoPointNote;
 
   /// Said under the street field when the lookup named the town and no street, which is the ordinary answer in Arish
@@ -848,13 +848,13 @@ abstract class CartLocalizations {
   /// Why the pickup choice is disabled: multi-vendor cart
   ///
   /// In en, this message translates to:
-  /// **'Pickup is one branch at a time. Your cart has more than one vendor.'**
+  /// **'Pickup is from one shop at a time. Take the other shops out of the cart.'**
   String get pickupBlockedOneVendor;
 
   /// Why the pickup choice is disabled: no active branch
   ///
   /// In en, this message translates to:
-  /// **'This vendor has no branch to collect from yet.'**
+  /// **'This shop has nowhere to collect from yet.'**
   String get pickupBlockedNoBranch;
 
   /// Payment row on a pickup order: the only v1 method
@@ -902,7 +902,7 @@ abstract class CartLocalizations {
   /// Checkout address step: the saved addresses could not be read
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t load your saved addresses.'**
+  /// **'Your saved addresses aren\'t showing right now. Try again.'**
   String get addressesLoadFailed;
 
   /// Checkout address step: read the saved addresses again
@@ -932,7 +932,7 @@ abstract class CartLocalizations {
   /// Checkout refusal: place_order:address_no_location / quote_cart:no_location, the address was saved without a point (0175)
   ///
   /// In en, this message translates to:
-  /// **'This address has no map point, and this delivery is priced by distance. Pick a point on the map and try again.'**
+  /// **'This address can\'t be delivered to as it is. Put its pin on the map, or pick another address.'**
   String get orderErrorAddressNoPoint;
 
   /// Checkout refusal: the chosen options are no longer valid
@@ -944,7 +944,7 @@ abstract class CartLocalizations {
   /// Checkout refusal: a chosen option is unavailable
   ///
   /// In en, this message translates to:
-  /// **'One of the choices on this item is sold out.'**
+  /// **'One of the choices on this item is sold out. Pick another one.'**
   String get orderErrorOptionUnavailable;
 
   /// The summary card title with the number of items (Ali's reference, 17 Dec).
@@ -968,13 +968,13 @@ abstract class CartLocalizations {
   /// The summary card while the server prices the order.
   ///
   /// In en, this message translates to:
-  /// **'Pricing your order...'**
+  /// **'Working out your total...'**
   String get pricingWaiting;
 
   /// The summary and the bottom bar when the price read failed; Place order waits.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t price your order. Check your connection and try again.'**
+  /// **'We couldn\'t get your total just now. Check your connection and try again.'**
   String get pricingFailed;
 
   /// Button that reads the price again.
@@ -1040,19 +1040,19 @@ abstract class CartLocalizations {
   /// Checkout refusal place_order:profile_incomplete.
   ///
   /// In en, this message translates to:
-  /// **'Your profile isn\'t complete yet, so the order wasn\'t sent. Add your name and mobile number and try again.'**
+  /// **'We still need your name and mobile number before this order can go through.'**
   String get orderErrorProfileIncomplete;
 
   /// Checkout refusal place_order:invalid_fulfilment.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t tell whether this order is delivered or collected. Choose one and try again.'**
+  /// **'Choose delivery or pickup for this order, then try again.'**
   String get orderErrorInvalidFulfilment;
 
   /// Checkout refusal place_order:invalid_lines.
   ///
   /// In en, this message translates to:
-  /// **'Something in your cart couldn\'t be read. Check the items and place the order again.'**
+  /// **'Your cart needs another look. Check the items and place the order again.'**
   String get orderErrorInvalidLines;
 
   /// Checkout refusal place_order:note_too_long (orders.note, 0232).
@@ -1064,13 +1064,13 @@ abstract class CartLocalizations {
   /// Checkout refusal place_order:invalid_idempotency_key.
   ///
   /// In en, this message translates to:
-  /// **'That checkout couldn\'t be sent. Place the order again.'**
+  /// **'That tap didn\'t go through, and nothing was ordered. Tap confirm again.'**
   String get orderErrorInvalidIdempotencyKey;
 
   /// Checkout refusal place_order:pickup_one_vendor.
   ///
   /// In en, this message translates to:
-  /// **'Pickup is one shop at a time. Your cart has more than one vendor.'**
+  /// **'Pickup is from one shop at a time. Take the other shops out to collect this order.'**
   String get orderErrorPickupOneVendor;
 
   /// Cart line stepper: names the plus button, with the item it changes.
@@ -1118,7 +1118,7 @@ abstract class CartLocalizations {
   /// The cart could not be written to the device, so the copy on the phone is out of date.
   ///
   /// In en, this message translates to:
-  /// **'This phone could not save the cart. It may come back next time.'**
+  /// **'Your cart didn\'t save on this phone. It may come back next time you open the app.'**
   String get cartNotSavedOnDevice;
 
   /// Writes the cart to the device again after a failed write.
@@ -1130,19 +1130,19 @@ abstract class CartLocalizations {
   /// Shown under the map when the point the customer holds - the phone's fix, a saved point, or a spot they tapped - is on ground the map file does not cover, so the point cannot be confirmed. Short: the map's own notice says why the ground is missing.
   ///
   /// In en, this message translates to:
-  /// **'This point is outside the map.'**
+  /// **'That spot is off the map. Move the pin closer to your street.'**
   String get pinOutsideMap;
 
   /// Quote refusal quote_cart:not_signed_in (0359): the session ended before the cart was priced.
   ///
   /// In en, this message translates to:
-  /// **'Sign in again to price your order.'**
+  /// **'Sign in again to see your total.'**
   String get quoteErrorSignedOut;
 
   /// Quote refusal with a code this build does not know: the server answered, so the connection is not the problem.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t price your order just now. Try again in a moment.'**
+  /// **'We couldn\'t get your total just now. Try again in a moment.'**
   String get quoteRefusedUnknown;
 
   /// Address save refusal add_address:profile_incomplete (0175): the customer has no users row to attach the address to.
@@ -1184,19 +1184,19 @@ abstract class CartLocalizations {
   /// Quote refusal quote_cart:item_unavailable (0359). The cart is not changed by a refusal, so the line does not claim it was.
   ///
   /// In en, this message translates to:
-  /// **'One of the items in your cart can\'t be ordered right now. Check the items and try again.'**
+  /// **'One of your items isn\'t available right now. Check the items and try again.'**
   String get quoteErrorItemUnavailable;
 
   /// Quote refusal quote_cart:invalid_lines (0359): no order was placed, so nothing is asked to be placed again.
   ///
   /// In en, this message translates to:
-  /// **'Something in your cart couldn\'t be read. Check the items and try again.'**
+  /// **'Your cart needs another look. Check the items and try again.'**
   String get quoteErrorInvalidLines;
 
   /// Quote refusal quote_cart:no_location (0359). The server raises it for the address OR the shop branch and does not say which, so the line names both.
   ///
   /// In en, this message translates to:
-  /// **'We can\'t work out the distance for this order: the address or the shop has no map point. Try another address, or try again later.'**
+  /// **'We can\'t deliver to this address right now. Try another address, or try again in a little while.'**
   String get quoteErrorNoPoint;
 
   /// Address save refused by a table rule that is not the line rule (0156, 0173, 0175): nothing the customer typed is wrong.
@@ -1214,7 +1214,7 @@ abstract class CartLocalizations {
   /// Promo Apply while the cart has no price: why the button is not available.
   ///
   /// In en, this message translates to:
-  /// **'A code is checked once your order has a price.'**
+  /// **'You can add a code once your total is ready.'**
   String get promoNeedsPrice;
 
   /// Profile gate: save_profile:profile_missing (0039). The customer is signed in but has no users row, so signing in again recreates it.

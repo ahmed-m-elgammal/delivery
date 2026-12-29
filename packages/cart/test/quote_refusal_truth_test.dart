@@ -45,8 +45,8 @@ void main() {
       expect(text, isNot(contains('updated your cart')));
       expect(
         text,
-        'One of the items in your cart can\'t be ordered right now. Check the '
-        'items and try again.',
+        'One of your items isn\'t available right now. Check the items and try '
+        'again.',
       );
     });
 
@@ -56,8 +56,7 @@ void main() {
       expect(text, isNot(contains('place the order again')));
       expect(
         text,
-        'Something in your cart couldn\'t be read. Check the items and try '
-        'again.',
+        'Your cart needs another look. Check the items and try again.',
       );
     });
   });
@@ -72,8 +71,8 @@ void main() {
       expect(text, isNot(contains('Pick a point on the map')));
       expect(
         text,
-        'We can\'t work out the distance for this order: the address or the '
-        'shop has no map point. Try another address, or try again later.',
+        'We can\'t deliver to this address right now. Try another address, or '
+        'try again in a little while.',
       );
     });
   });
@@ -82,7 +81,7 @@ void main() {
     test('the Arabic quote line has the shape the rest of the app uses', () {
       expect(
         quoteFailureText(ar, code: 'quote_cart:not_signed_in'),
-        'سجّل دخول تاني عشان نقدر نحسب طلبك.',
+        'سجّل دخول تاني عشان تشوف الإجمالي.',
       );
     });
   });
@@ -101,8 +100,8 @@ void main() {
 
     expect(
       find.text(
-        'One of the items in your cart can\'t be ordered right now. Check the '
-        'items and try again.',
+        'One of your items isn\'t available right now. Check the items and try '
+        'again.',
       ),
       findsOneWidget,
     );

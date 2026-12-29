@@ -22,7 +22,7 @@ class _RefusingQuote implements CartQuoteSource {
 void main() {
   setUpAll(loadBrandFonts);
 
-  const hint = 'A code is checked once your order has a price.';
+  const hint = 'You can add a code once your total is ready.';
 
   testWidgets('a refused quote does not also explain the code field', (
     tester,
@@ -38,7 +38,10 @@ void main() {
     await walkToPayment(tester, const Locale('en'));
 
     // the summary card already says why there is no price
-    expect(find.textContaining('can\'t be ordered right now'), findsOneWidget);
+    expect(
+      find.textContaining('isn\'t available right now'),
+      findsOneWidget,
+    );
     expect(find.text(hint), findsNothing);
   });
 

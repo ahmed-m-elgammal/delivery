@@ -73,52 +73,52 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String orderPlacedMessage(String orderNumber) {
-    return 'The vendor will confirm your order shortly. Order number: $orderNumber. We are confirming your total.';
+    return 'The shop will confirm your order in a moment. Your order number is $orderNumber.';
   }
 
   @override
   String orderPlacedMessageWithTotal(String orderNumber, String total) {
-    return 'The vendor will confirm your order shortly. Order number: $orderNumber. You pay $total in cash.';
+    return 'The shop will confirm your order in a moment. Your order number is $orderNumber. You pay $total in cash.';
   }
 
   @override
   String get orderPlacedTotalChanged =>
-      'The total changed while you were ordering, so it may not match what you saw before.';
+      'That\'s a little different from the total you saw. This is the one you pay.';
 
   @override
   String get orderPlacedTrack => 'Track your order';
 
   @override
   String get orderPlaceFailed =>
-      'Couldn\'t place your order. Please try again.';
+      'Your order didn\'t go through, and nothing was charged. Try again.';
 
   @override
   String get orderErrorVendorBusy =>
-      'The vendor is busy right now, so the order wasn\'t sent. Try again in a little while.';
+      'The shop is busy right now, so your order didn\'t go through. Try again in a few minutes.';
 
   @override
   String get orderErrorVendorClosed =>
-      'The vendor is closed right now, so the order wasn\'t sent. Try again when they open.';
+      'The shop is closed right now, so your order didn\'t go through. Try again when it opens.';
 
   @override
   String get orderErrorVendorUnavailable =>
-      'The vendor can\'t take orders right now, so nothing was sent.';
+      'The shop can\'t take orders right now. Your cart is still here.';
 
   @override
   String get orderErrorItemUnavailable =>
-      'One of the items you picked isn\'t available right now. We updated your cart: check the items and place the order again.';
+      'One of your items isn\'t available right now. We took it out of your cart, so check the items and place the order again.';
 
   @override
   String get orderErrorItemNotFound =>
-      'One of the items you picked is no longer on the menu. We updated your cart: check the items and place the order again.';
+      'One of your items isn\'t on the menu any more. We took it out of your cart, so check the items and place the order again.';
 
   @override
   String get orderErrorWeightItem =>
-      'Items sold by weight can\'t be ordered in the app yet. Remove that line and try again.';
+      'This item is sold by weight, so it can\'t be part of this order. Take it out and place the rest.';
 
   @override
   String get orderErrorOutstandingDebt =>
-      'There\'s an unpaid balance on your account, so the order wasn\'t sent. Settle it with support and try again.';
+      'There\'s an unpaid amount on your account, so this order can\'t go through yet. Call us and we\'ll sort it out.';
 
   @override
   String get orderErrorBlocked =>
@@ -126,7 +126,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorTooManyVendors =>
-      'Your cart has more vendors than one order can take. Order from one vendor at a time.';
+      'This order has too many shops in it. Take one shop out to place the rest, then order from it separately.';
 
   @override
   String orderErrorTotalMoved(String total) {
@@ -218,7 +218,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorOneHomeKitchen =>
-      'A home kitchen\'s order is her food alone. Take the other shop out of the cart, or order from it on its own.';
+      'Home food comes on its own. Take the other shop out, or order from it separately.';
 
   @override
   String get orderErrorPickupHomeKitchen =>
@@ -230,11 +230,11 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorSlotTooFar =>
-      'That time is past tonight. A scheduled order is for today only, so pick an earlier one.';
+      'That time is past tonight. Pick an earlier one.';
 
   @override
   String get orderErrorMixedDeliveryModes =>
-      'Your cart mixes vendors that deliver differently. Order from one vendor at a time.';
+      'These shops can\'t be in the same order. Place them one at a time.';
 
   @override
   String get orderErrorNotSignedIn => 'Sign in again to place the order.';
@@ -257,7 +257,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get promoErrorAlreadyApplied =>
-      'That code is already on this order, so it wasn\'t placed again. Your cart is still here, without the discount.';
+      'That code is already on this order. Your cart is still here, without the discount.';
 
   @override
   String get promoErrorInvalid =>
@@ -268,7 +268,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get cartLinesUpdated =>
-      'Your cart changed: some prices or items are not what they were. Check the lines before you place the order.';
+      'Prices or items changed since you added them. Have a look before you order.';
 
   @override
   String get cashOnlyNote => 'Cash only. No card, no online payment.';
@@ -284,10 +284,10 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get emptyCartMessage =>
-      'Browse vendors near you and add items to your cart.';
+      'Have a look at the shops near you and add what you like.';
 
   @override
-  String get browseVendors => 'Browse vendors';
+  String get browseVendors => 'Browse shops';
 
   @override
   String get currencyEgp => 'EGP';
@@ -344,10 +344,12 @@ class CartLocalizationsEn extends CartLocalizations {
   String get pinConfirm => 'Use this point';
 
   @override
-  String get pinMapEmptyTitle => 'The map isn\'t available.';
+  String get pinMapEmptyTitle =>
+      'The map isn\'t opening right now. Type your address instead.';
 
   @override
-  String get pinMapNoPointTitle => 'The map has no point to open on yet.';
+  String get pinMapNoPointTitle =>
+      'There\'s no spot on the map for this address yet. Type the address instead.';
 
   @override
   String get pinTypeAddress => 'Type the address instead';
@@ -357,7 +359,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get locationUnavailable =>
-      'Couldn\'t get your location. Check that location is on and allow the app to use it.';
+      'We can\'t find where you are. Turn on location for the app and try again.';
 
   @override
   String get addressSave => 'Save address';
@@ -422,7 +424,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get profileErrorStatusFailed =>
-      'We couldn\'t read your details. Try again.';
+      'Your details aren\'t loading right now. Try again.';
 
   @override
   String get profileHalfSaved =>
@@ -430,11 +432,11 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get addressLocationHint =>
-      'The rider drives to the map point. Type the address, then tap Use my current location.';
+      'The rider drives to the pin on the map. Type the address, then tap Use my current location.';
 
   @override
   String get addressNoPointNote =>
-      'No map point on this address. The rider can\'t route to your door and will call you when they arrive.';
+      'The rider won\'t get directions to your door, so they\'ll call you when they arrive.';
 
   @override
   String get addressCityOnlyHint =>
@@ -465,11 +467,11 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get pickupBlockedOneVendor =>
-      'Pickup is one branch at a time. Your cart has more than one vendor.';
+      'Pickup is from one shop at a time. Take the other shops out of the cart.';
 
   @override
   String get pickupBlockedNoBranch =>
-      'This vendor has no branch to collect from yet.';
+      'This shop has nowhere to collect from yet.';
 
   @override
   String get cashAtBranch => 'Cash at the branch';
@@ -516,7 +518,8 @@ class CartLocalizationsEn extends CartLocalizations {
       'No saved address yet. Add one to place the order.';
 
   @override
-  String get addressesLoadFailed => 'We couldn\'t load your saved addresses.';
+  String get addressesLoadFailed =>
+      'Your saved addresses aren\'t showing right now. Try again.';
 
   @override
   String get addressesRetry => 'Try again';
@@ -533,7 +536,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorAddressNoPoint =>
-      'This address has no map point, and this delivery is priced by distance. Pick a point on the map and try again.';
+      'This address can\'t be delivered to as it is. Put its pin on the map, or pick another address.';
 
   @override
   String get orderErrorOptionsInvalid =>
@@ -541,7 +544,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorOptionUnavailable =>
-      'One of the choices on this item is sold out.';
+      'One of the choices on this item is sold out. Pick another one.';
 
   @override
   String orderSummaryWithCount(int count) {
@@ -561,11 +564,11 @@ class CartLocalizationsEn extends CartLocalizations {
   String get orderSummaryShowItems => 'Show the items';
 
   @override
-  String get pricingWaiting => 'Pricing your order...';
+  String get pricingWaiting => 'Working out your total...';
 
   @override
   String get pricingFailed =>
-      'We couldn\'t price your order. Check your connection and try again.';
+      'We couldn\'t get your total just now. Check your connection and try again.';
 
   @override
   String get pricingRetry => 'Try again';
@@ -599,15 +602,15 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorProfileIncomplete =>
-      'Your profile isn\'t complete yet, so the order wasn\'t sent. Add your name and mobile number and try again.';
+      'We still need your name and mobile number before this order can go through.';
 
   @override
   String get orderErrorInvalidFulfilment =>
-      'We couldn\'t tell whether this order is delivered or collected. Choose one and try again.';
+      'Choose delivery or pickup for this order, then try again.';
 
   @override
   String get orderErrorInvalidLines =>
-      'Something in your cart couldn\'t be read. Check the items and place the order again.';
+      'Your cart needs another look. Check the items and place the order again.';
 
   @override
   String get orderErrorNoteTooLong =>
@@ -615,11 +618,11 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorInvalidIdempotencyKey =>
-      'That checkout couldn\'t be sent. Place the order again.';
+      'That tap didn\'t go through, and nothing was ordered. Tap confirm again.';
 
   @override
   String get orderErrorPickupOneVendor =>
-      'Pickup is one shop at a time. Your cart has more than one vendor.';
+      'Pickup is from one shop at a time. Take the other shops out to collect this order.';
 
   @override
   String cartLineAddAnother(String item) {
@@ -656,20 +659,21 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get cartNotSavedOnDevice =>
-      'This phone could not save the cart. It may come back next time.';
+      'Your cart didn\'t save on this phone. It may come back next time you open the app.';
 
   @override
   String get cartNotSavedRetry => 'Try again';
 
   @override
-  String get pinOutsideMap => 'This point is outside the map.';
+  String get pinOutsideMap =>
+      'That spot is off the map. Move the pin closer to your street.';
 
   @override
-  String get quoteErrorSignedOut => 'Sign in again to price your order.';
+  String get quoteErrorSignedOut => 'Sign in again to see your total.';
 
   @override
   String get quoteRefusedUnknown =>
-      'We couldn\'t price your order just now. Try again in a moment.';
+      'We couldn\'t get your total just now. Try again in a moment.';
 
   @override
   String get addressErrorProfileIncomplete =>
@@ -693,15 +697,15 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get quoteErrorItemUnavailable =>
-      'One of the items in your cart can\'t be ordered right now. Check the items and try again.';
+      'One of your items isn\'t available right now. Check the items and try again.';
 
   @override
   String get quoteErrorInvalidLines =>
-      'Something in your cart couldn\'t be read. Check the items and try again.';
+      'Your cart needs another look. Check the items and try again.';
 
   @override
   String get quoteErrorNoPoint =>
-      'We can\'t work out the distance for this order: the address or the shop has no map point. Try another address, or try again later.';
+      'We can\'t deliver to this address right now. Try another address, or try again in a little while.';
 
   @override
   String get addressErrorBlocked =>
@@ -712,8 +716,7 @@ class CartLocalizationsEn extends CartLocalizations {
       'We couldn\'t check that code just now. Try again in a moment.';
 
   @override
-  String get promoNeedsPrice =>
-      'A code is checked once your order has a price.';
+  String get promoNeedsPrice => 'You can add a code once your total is ready.';
 
   @override
   String get profileErrorNoAccount =>

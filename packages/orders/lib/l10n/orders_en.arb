@@ -74,7 +74,7 @@
   "@currencyEgp": {
     "description": "Currency label for Egyptian pounds"
   },
-  "loadError": "Couldn't load. Please try again.",
+  "loadError": "Your orders aren't showing right now. Try again.",
   "offlineError": "You're offline. Check your connection.",
   "@offlineError": {
     "description": "Error state title when the load failed for lack of a connection (tasks 5.21)"
@@ -161,7 +161,7 @@
   "@orderAgain": {
     "description": "Past order card action (Ali 52366683: lives on Orders)"
   },
-  "orderAgainUnavailable": "We don't have what was in this order any more, so it can't be reordered.",
+  "orderAgainUnavailable": "Those items aren't on the menu any more, so this order can't be repeated.",
   "@orderAgainUnavailable": {
     "description": "Past order card: why Order again is disabled for this order (Ali 61983027)"
   },
@@ -330,7 +330,7 @@
       }
     }
   },
-  "vendorCountLabel": "{count, plural, =1{{countText} vendor} other{{countText} vendors}}",
+  "vendorCountLabel": "{count, plural, =1{{countText} shop} other{{countText} shops}}",
   "@vendorCountLabel": {
     "description": "Vendor count with plural forms",
     "placeholders": {
@@ -358,7 +358,7 @@
   "@stepCancelled": {
     "description": "Tracking step label (cancel kind)."
   },
-  "stepRejected": "Rejected",
+  "stepRejected": "Not accepted",
   "@stepRejected": {
     "description": "Tracking step label (reject kind)."
   },
@@ -366,7 +366,7 @@
   "@cancelConfirmTitle": {
     "description": "Cancel confirmation title."
   },
-  "cancelConfirmBody": "The whole order is cancelled, for every vendor.",
+  "cancelConfirmBody": "The whole order is cancelled, for every shop.",
   "@cancelConfirmBody": {
     "description": "Cancel confirmation body (no partial cancel, rules-v1 6.1)."
   },
@@ -378,7 +378,7 @@
   "@cancelConfirmNo": {
     "description": "Cancel confirmation dismiss."
   },
-  "cancelFailed": "Couldn't cancel. Try again.",
+  "cancelFailed": "That didn't go through, and your order is still on. Try again.",
   "@cancelFailed": {
     "description": "Inline error when the cancel call fails."
   },
@@ -489,7 +489,7 @@
   "@cashExact": {
     "description": "The chip for paying the exact total, so no change comes back."
   },
-  "cashCheckBag": "Check the bag before you pay. Missing or wrong? Refuse that item and don't pay for it.",
+  "cashCheckBag": "Check the bag before you pay. If something's missing or wrong, refuse it and don't pay for it.",
   "@cashCheckBag": {
     "description": "The line that tells the customer to check the bag before paying the rider."
   },
