@@ -9,6 +9,7 @@ import '../data/map_tile_feed.dart';
 import '../data/map_tile_log.dart';
 import '../domain/location_fix.dart';
 import 'map_credit.dart';
+import 'map_ground.dart';
 import 'map_first_tile_watch.dart';
 import 'map_vector_tile_layer.dart';
 
@@ -42,6 +43,7 @@ class PinMapCanvas extends StatefulWidget {
     required this.feed,
     required this.pin,
     required this.centre,
+    required this.ground,
     required this.creditText,
     required this.onMapReady,
     required this.onTap,
@@ -60,6 +62,11 @@ class PinMapCanvas extends StatefulWidget {
   /// position the phone already knows. A caller with neither does not build
   /// this widget, so the map is never opened on a place nobody chose.
   final LocationFix centre;
+
+  /// Where the archive's tiles stop. The camera's middle - which is where the
+  /// pin is - is kept inside it, so the point a customer confirms is always a
+  /// point the map has ground for.
+  final MapGround ground;
   final String creditText;
   final VoidCallback onMapReady;
   final void Function(TapPosition tap, LatLng point) onTap;
@@ -108,6 +115,7 @@ class _PinMapCanvasState extends State<PinMapCanvas> {
         initialCenter: LatLng(start.latitude, start.longitude),
         initialZoom: pin == null ? _defaultZoom : _pinZoom,
         maxZoom: _maxZoom,
+        cameraConstraint: widget.ground.constraint,
         // a pin chosen on a map does not need the map turned under it
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.all & ~InteractiveFlag.rotate,

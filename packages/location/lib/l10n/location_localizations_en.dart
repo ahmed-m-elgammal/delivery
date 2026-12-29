@@ -25,4 +25,11 @@ class LocationLocalizationsEn extends LocationLocalizations {
 
   @override
   String get mapLoadingHint => 'This usually takes a few seconds.';
+
+  @override
+  String get mapOutsideCoverage => 'This area isn\'t on the map.';
+
+  @override
+  String get mapOutsideCoverageDetail =>
+      'That\'s the map\'s own limit, not your connection.';
 }

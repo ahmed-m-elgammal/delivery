@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
@@ -7,20 +8,49 @@ import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
+import 'package:vector_map_tiles/vector_map_tiles.dart';
 
-/// The picker's three map states, in both languages, at a phone's size.
+/// The picker's four map states, in both languages, at a phone's size.
 ///
 /// They are captured together on purpose. The point of the change was that the
-/// wait, the missing map and the failed one read as one screen in three moods
-/// rather than three different screens, and that none of them strands the
-/// customer: the two buttons under the map work in all three, and when the map
-/// cannot be drawn a third one goes back to the address form. A picture is the
-/// only way to check the first of those, and the assertions below check the
-/// second.
+/// wait, the missing map, the failed one and the point outside the map's
+/// coverage read as one screen in four moods rather than four different
+/// screens, and that none of them strands the customer: the two buttons under
+/// the map work in all four, and when the map cannot be drawn a third one goes
+/// back to the address form. A picture is the only way to check the first of
+/// those, and the assertions below check the second.
 
 /// The point the picker's screenshots open on, as a test's own fixture: the app
 /// no longer names one, so a test that needs a saved point says so itself.
 const _savedPoint = LocationFix(latitude: 31.1316, longitude: 33.7984);
+
+/// A point on ground the archive was never cut over: the customer is in Cairo,
+/// the map file is a North Sinai extract.
+const _outsidePoint = LocationFix(latitude: 30.0444, longitude: 31.2357);
+
+class _NoTiles implements VectorTileProvider {
+  @override
+  Future<Uint8List> provide(TileIdentity tile) => Completer<Uint8List>().future;
+
+  @override
+  int get maximumZoom => 15;
+
+  @override
+  int get minimumZoom => 0;
+
+  @override
+  TileOffset get tileOffset => TileOffset.DEFAULT;
+
+  @override
+  TileProviderType get type => TileProviderType.vector;
+}
+
+/// The archive the app opens, with the box its header states.
+Future<MapArchive> _covered(String url) async => MapArchive(
+  provider: _NoTiles(),
+  close: () async {},
+  coverage: MapCoverage.northSinai,
+);
 
 class _NoFix implements LocationService {
   @override
@@ -46,6 +76,7 @@ void main() {
     Locale locale, {
     required String tilesUrl,
     MapArchiveOpen? open,
+    LocationFix? initial = _savedPoint,
     Size size = const Size(1170, 2532),
     double ratio = 3.0,
   }) async {
@@ -54,7 +85,7 @@ void main() {
     addTearDown(tester.view.reset);
     final vm = PinPickerViewModel(
       locationService: _NoFix(),
-      initial: _savedPoint,
+      initial: initial,
     );
     addTearDown(vm.dispose);
     await tester.pumpWidget(
@@ -150,6 +181,27 @@ void main() {
       await expectLater(
         find.byType(PinPickerScreen),
         matchesGoldenFile('goldens/pin_picker_empty_$lang.png'),
+      );
+    });
+
+    testWidgets('a point outside the map, $lang', (tester) async {
+      await pumpPicker(
+        tester,
+        locale,
+        tilesUrl: _tiles,
+        open: _covered,
+        initial: _outsidePoint,
+      );
+      // the quiet state, not the error one: the map is fine, this place is
+      // simply past the end of it, so there is no retry to offer
+      expect(find.byType(AppEmptyState), findsOneWidget);
+      expect(find.byType(AppErrorState), findsNothing);
+      expect(find.byIcon(Icons.location_on), findsNothing);
+      // use my location, confirm, and the way out to the address form
+      expect(find.byType(AppButton), findsNWidgets(3));
+      await expectLater(
+        find.byType(PinPickerScreen),
+        matchesGoldenFile('goldens/pin_picker_outside_$lang.png'),
       );
     });
 

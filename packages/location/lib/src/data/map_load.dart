@@ -100,6 +100,7 @@ class MapLoad {
   void Function()? onChanged;
 
   Future<MapArchive>? _opening;
+  MapCoverage? _coverage;
   ({vtr.Theme theme, int? placeholderRgb})? _style;
   String? _language;
   MapFailure? _failure;
@@ -108,6 +109,14 @@ class MapLoad {
   /// The open in flight or finished, or null before it starts and after a
   /// close.
   Future<MapArchive>? get opening => _opening;
+
+  /// The area the open archive has tiles for, or null while it is still opening
+  /// and when its header states no bounds.
+  ///
+  /// Both nulls mean the same thing to a screen - nothing to refuse a point on
+  /// - which is why one nullable field answers for both. A file that did not
+  /// say where it ends must still draw every point handed to it.
+  MapCoverage? get coverage => _coverage;
 
   vtr.Theme? get theme => _style?.theme;
 
@@ -145,8 +154,12 @@ class MapLoad {
     });
     opening
         .then(
-          (_) {
+          (archive) {
             _boundTimer?.cancel();
+            // the box the file states, kept for the screens that have to know
+            // where its tiles stop. A superseded open must not answer for the
+            // one that replaced it.
+            if (identical(_opening, opening)) _coverage = archive.coverage;
             // A success that lands after the bound fired is still a map: the notice
             // said it did not arrive and it did. Clearing it here is the difference
             // between a map that shows up late and a map that stays behind a notice
@@ -225,6 +238,7 @@ class MapLoad {
   void _closeArchive() {
     final replaced = _opening;
     _opening = null;
+    _coverage = null;
     if (replaced == null) return;
     replaced
         .then((archive) => archive.close(), onError: (Object _) {})

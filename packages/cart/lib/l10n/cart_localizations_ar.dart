@@ -665,4 +665,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get cartNotSavedRetry => 'جرب تاني';
+
+  @override
+  String get pinOutsideMap => 'النقطة دي برّه الخريطة.';
 }

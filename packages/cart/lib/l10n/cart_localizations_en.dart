@@ -661,4 +661,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get cartNotSavedRetry => 'Try again';
+
+  @override
+  String get pinOutsideMap => 'This point is outside the map.';
 }

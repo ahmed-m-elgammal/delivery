@@ -72,7 +72,7 @@
   "@payTheRider": {
     "description": "Payment method row subtitle."
   },
-    "placeOrder": "Confirm order · {total}",
+  "placeOrder": "Confirm order · {total}",
   "@placeOrder": {
     "description": "Place order button with the grand total (tasks 5.9).",
     "placeholders": {
@@ -781,5 +781,9 @@
   "cartNotSavedRetry": "Try again",
   "@cartNotSavedRetry": {
     "description": "Writes the cart to the device again after a failed write."
+  },
+  "pinOutsideMap": "This point is outside the map.",
+  "@pinOutsideMap": {
+    "description": "Shown under the map when the point the customer holds - the phone's fix, a saved point, or a spot they tapped - is on ground the map file does not cover, so the point cannot be confirmed. Short: the map's own notice says why the ground is missing."
   }
 }

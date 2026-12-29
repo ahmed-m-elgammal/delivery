@@ -1126,6 +1126,12 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get cartNotSavedRetry;
+
+  /// Shown under the map when the point the customer holds - the phone's fix, a saved point, or a spot they tapped - is on ground the map file does not cover, so the point cannot be confirmed. Short: the map's own notice says why the ground is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'This point is outside the map.'**
+  String get pinOutsideMap;
 }
 
 class _CartLocalizationsDelegate
