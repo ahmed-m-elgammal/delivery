@@ -56,7 +56,7 @@ void main() {
       expect(text, isNot(contains('place the order again')));
       expect(
         text,
-        'Your cart needs another look. Check the items and try again.',
+        'We couldn\'t read your cart. Check the items and try again.',
       );
     });
   });
@@ -71,8 +71,8 @@ void main() {
       expect(text, isNot(contains('Pick a point on the map')));
       expect(
         text,
-        'We can\'t deliver to this address right now. Try another address, or '
-        'try again in a little while.',
+        'We can\'t deliver this order: the address or the shop has no spot on '
+        'the map. Try another address.',
       );
     });
   });

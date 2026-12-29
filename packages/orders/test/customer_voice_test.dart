@@ -3,12 +3,15 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/customer_voice_copy.dart';
+
 /// The orders screens, held to the same rule as the cart (Ali, 29 Dec 2026): a
 /// customer reads what happened to their order and what to do next, never a
 /// report on the app's own state.
 ///
 /// Read from the ARB files themselves, so a new status or a new refusal is
-/// covered the day it is added, and pinned on the lines that were rewritten.
+/// covered the day it is added, and the rewritten sentences are pinned in
+/// support/customer_voice_copy.dart, one map per language.
 void main() {
   final en = _arb('lib/l10n/orders_en.arb');
   final ar = _arb('lib/l10n/orders_ar.arb');
@@ -40,7 +43,8 @@ void main() {
       // reads the same in both languages and has no words to translate
       final copied = [
         for (final key in en.keys)
-          if (en[key] == ar[key] && RegExp(r'[A-Za-z\u0600-\u06FF]').hasMatch(_bare(en[key]!)))
+          if (en[key] == ar[key] &&
+              RegExp(r'[A-Za-z\u0600-\u06FF]').hasMatch(_words(en[key]!)))
             '$key: ${en[key]}',
       ];
       expect(copied, isEmpty, reason: 'untranslated:\n${copied.join('\n')}');
@@ -49,7 +53,7 @@ void main() {
     test('Arabic carries no Latin letters outside its placeholders', () {
       final hits = [
         for (final entry in ar.entries)
-          if (RegExp('[A-Za-z]').hasMatch(_bare(entry.value)))
+          if (RegExp('[A-Za-z]').hasMatch(_words(entry.value)))
             '${entry.key}: ${entry.value}',
       ];
       expect(hits, isEmpty, reason: 'Latin in the Arabic:\n${hits.join('\n')}');
@@ -57,10 +61,13 @@ void main() {
   });
 
   group('the sentences Ali read, in both languages', () {
-    for (final entry in _copy.entries) {
+    test('both languages pin the same keys', () {
+      expect(copyAr.keys.toSet(), copyEn.keys.toSet());
+    });
+    for (final entry in copyEn.entries) {
       test(entry.key, () {
-        expect(en[entry.key], entry.value.$1, reason: '${entry.key} (en)');
-        expect(ar[entry.key], entry.value.$2, reason: '${entry.key} (ar)');
+        expect(en[entry.key], entry.value, reason: '${entry.key} (en)');
+        expect(ar[entry.key], copyAr[entry.key], reason: '${entry.key} (ar)');
       });
     }
   });
@@ -81,44 +88,8 @@ const _arBanned = <String>[
   'معرفناش نلغي',
   'السيرفر',
   'نظام',
+  'متجر',
 ];
-
-const _copy = <String, (String, String)>{
-  'loadError': (
-    "Your orders aren't showing right now. Try again.",
-    'طلباتك مش ظاهرة دلوقتي. جرّب تاني.',
-  ),
-  'orderAgainUnavailable': (
-    "Those items aren't on the menu any more, so this order can't be repeated.",
-    'الأصناف دي مبقاش موجودة في المنيو، فالطلب ده مش هينفع يتكرر.',
-  ),
-  'cancelFailed': (
-    "That didn't go through, and your order is still on. Try again.",
-    'الإلغاء ما تمش، وطلبك لسه شغال. جرّب تاني.',
-  ),
-  'stepRejected': (
-    'Not accepted',
-    'المحل رفضه',
-  ),
-  'vendorCountLabel': (
-    '{count, plural, =1{{countText} shop} other{{countText} shops}}',
-    '{count, plural, =1{محل واحد} =2{محلين} few{{countText} محلات} '
-        'many{{countText} محلًا} other{{countText} محل}}',
-  ),
-  'activeOrderMeta': (
-    '{vendors} · {items} · {payment}',
-    '{vendors} · {items} · {payment}',
-  ),
-  'cancelConfirmBody': (
-    'The whole order is cancelled, for every shop.',
-    'الطلب كله هيتلغي، لكل المحلات.',
-  ),
-  'cashCheckBag': (
-    "Check the bag before you pay. If something's missing or wrong, refuse it "
-        "and don't pay for it.",
-    'اتأكد من الشنطة قبل ما تدفع. حاجة ناقصة أو غلط؟ ارفضها ومتدفعش عنها.',
-  ),
-};
 
 Map<String, String> _arb(String path) {
   final raw = json.decode(File(path).readAsStringSync()) as Map<String, Object?>;
@@ -128,26 +99,27 @@ Map<String, String> _arb(String path) {
   };
 }
 
-/// A line without its placeholders, so a `{vendor}` placeholder is not read as
-/// the word and a plural branch is not read as Latin in the Arabic.
-String _bare(String value) {
-  final out = StringBuffer();
-  var depth = 0;
-  for (final unit in value.codeUnits) {
-    if (unit == 0x7B) {
-      depth++;
-    } else if (unit == 0x7D) {
-      if (depth > 0) depth--;
-    } else if (depth == 0) {
-      out.writeCharCode(unit);
-    }
-  }
-  return out.toString();
+/// The words of a line, with the ICU scaffolding taken out: the plural header,
+/// its arm selectors and the braces. The arms themselves stay, because a word
+/// banned in a message is banned inside `{count, plural, ...}` too.
+String _words(String value) {
+  var text = value;
+  text = text.replaceAll(RegExp(r'\{[A-Za-z_][A-Za-z0-9_]*\}'), ' ');
+  text = text.replaceAll(
+    RegExp(r'\{[A-Za-z_][A-Za-z0-9_]*\s*,\s*(plural|select|selectordinal)\s*,'),
+    ' ',
+  );
+  text = text.replaceAll(RegExp(r'=\d+'), ' ');
+  text = text.replaceAll(
+    RegExp(r'(?<![A-Za-z])(zero|one|two|few|many|other)(?![A-Za-z])'),
+    ' ',
+  );
+  return text.replaceAll(RegExp(r'[{}]'), ' ');
 }
 
 List<String> _hits(Map<String, String> copy, List<String> banned) => [
   for (final entry in copy.entries)
     for (final phrase in banned)
-      if (_bare(entry.value).toLowerCase().contains(phrase.toLowerCase()))
+      if (_words(entry.value).toLowerCase().contains(phrase.toLowerCase()))
         '${entry.key}: "${entry.value}" ($phrase)',
 ];

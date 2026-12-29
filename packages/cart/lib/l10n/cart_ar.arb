@@ -35,7 +35,7 @@
   "@orderPlacedTitle": {
     "description": "Success state title after the order is placed (tasks 5.9; tracking screen is tasks 5.12)."
   },
-  "orderPlacedMessage": "المحل هيتأكد من طلبك بعد شوية. رقم طلبك {orderNumber}.",
+  "orderPlacedMessage": "المحل هيتأكد من طلبك بعد شوية. رقم طلبك {orderNumber}. لسه بنحسب الإجمالي.",
   "@orderPlacedMessage": {
     "description": "Success state message when the order's total could not be read back; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
     "placeholders": {
@@ -64,7 +64,7 @@
   "@orderPlacedTrack": {
     "description": "Success state action that opens order tracking (tasks 5.12)."
   },
-  "orderPlaceFailed": "طلبك ما اتبعتش، ومتحسبش عليك حاجة. جرّب تاني.",
+  "orderPlaceFailed": "طلبك ما اتبعتش. جرّب تاني.",
   "@orderPlaceFailed": {
     "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
   },
@@ -76,10 +76,10 @@
   "orderErrorVendorUnavailable": "المحل مش بياخد طلبات دلوقتي. سلتك لسه زي ما هي.",
   "orderErrorItemUnavailable": "صنف من اللي اخترته مش متاح دلوقتي. شلناه من سلتك، فبص على الأصناف واطلب تاني.",
   "orderErrorItemNotFound": "صنف من اللي اخترته بقى مش في المنيو. شلناه من سلتك، فبص على الأصناف واطلب تاني.",
-  "orderErrorWeightItem": "الصنف ده بيتوزن، فمش بينفع يبقى في الطلب. شيله واطلب الباقي.",
+  "orderErrorWeightItem": "الصنف ده بيتوزن، فمش بينفع يبقى في الطلب. شيله عشان تقدر تطلب.",
   "orderErrorOutstandingDebt": "عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. كلّمنا وهنظبطه.",
   "orderErrorBlocked": "الحساب ده مش بيقدر يطلب دلوقتي. كلّم الدعم وإحنا نظبطها.",
-  "orderErrorTooManyVendors": "الطلب فيه محلات أكتر من اللازم. شيل محل واحد عشان تطلب الباقي، وبعدها اطلب منه لوحده.",
+  "orderErrorTooManyVendors": "السلة بتاخد لحد 3 محلات. شيل محل واطلب الباقي، وبعدها اطلب منه لوحده.",
   "orderErrorTotalMoved": "الإجمالي بقى {total}، فمفيش طلب اتسجل. شوفه واقبل تاني.",
   "orderErrorSlotFull": "الوقت ده اتاخد. اختار وقت تاني.",
   "orderErrorDayFull": "اليوم ده كامل. جرّب يوم تاني.",
@@ -101,7 +101,7 @@
   "orderErrorOneHomeKitchen": "الأكل البيتي بيجي لوحده. شيل المحل التاني، أو اطلب منه لوحده.",
   "orderErrorPickupHomeKitchen": "الأكل البيتي بيتوصّل، مش بيتاخد من عندها. حوّل للتوصيل، أو اطلب من محل فيه استلام.",
   "orderErrorSlotTooSoon": "الوقت ده قريب أوي دلوقتي. اختار وقت بعد كده - المحل محتاج وقت يجهّز.",
-  "orderErrorSlotTooFar": "الوقت ده بعد النهاردة. اختار وقت أقرب.",
+  "orderErrorSlotTooFar": "الوقت ده بعد النهاردة، والطلب المجدول بيكون في نفس اليوم. اختار وقت أقرب.",
   "orderErrorMixedDeliveryModes": "المحلات دي مش بتنفع في نفس الطلب. اطلب من كل واحد لوحده.",
   "orderErrorNotSignedIn": "سجّل دخول تاني عشان تقدر تطلب.",
   "promoErrorAlreadyUsed": "الكود ده اتستخدم قبل كده، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
@@ -179,8 +179,8 @@
   "chooseOnMap": "اختار من الخريطة",
   "pinPickerTitle": "اختار عنوانك",
   "pinConfirm": "استخدم النقطة دي",
-  "pinMapEmptyTitle": "الخريطة مش فاتحة دلوقتي. اكتب عنوانك بدلها.",
-  "pinMapNoPointTitle": "لسه مفيش مكان على الخريطة للعنوان ده. اكتب العنوان بدل كده.",
+  "pinMapEmptyTitle": "التطبيق ده مفيش فيه خريطة.",
+  "pinMapNoPointTitle": "لسه مفيش مكان نفتح عليه الخريطة.",
   "pinTypeAddress": "اكتب العنوان بدل كده",
   "locationFound": "تم تحديد موقعك",
   "@locationFound": {
@@ -301,7 +301,7 @@
   "@reorderNothing": {
     "description": "Snackbar when Order again could add nothing."
   },
-  "reorderSkippedVendors": "تم استبعاد {count, plural, =1{صنف واحد} =2{صنفين} few{{count} أصناف} many{{count} صنفًا} other{{count} صنف}}: السلة تستوعب حتى {max, plural, =1{متجر واحد} =2{متجرين} few{{max} متاجر} many{{max} متجرًا} other{{max} متجر}}.",
+  "reorderSkippedVendors": "تم استبعاد {count, plural, =1{صنف واحد} =2{صنفين} few{{count} أصناف} many{{count} صنفًا} other{{count} صنف}}: السلة تستوعب حتى {max, plural, =1{محل واحد} =2{محلين} few{{max} محلات} many{{max} محلًا} other{{max} محل}}.",
   "addressPickerTitle": "اختر عنوان التوصيل",
   "@addressPickerTitle": {
     "description": "Title of the sheet that picks the address this order goes to"
@@ -310,7 +310,7 @@
   "@addressPickerEmpty": {
     "description": "Address sheet when the customer has no saved address"
   },
-  "addressesLoadFailed": "عناوينك المحفوظة مش ظاهرة دلوقتي. جرّب تاني.",
+  "addressesLoadFailed": "عناوينك المحفوظة مش ظاهرة دلوقتي.",
   "@addressesLoadFailed": {
     "description": "Checkout address step: the saved addresses could not be read"
   },
@@ -350,9 +350,9 @@
   "placeOrderPlain": "أكّد الطلب",
   "orderErrorProfileIncomplete": "لسه محتاجين اسمك ورقم موبايلك قبل ما الطلب يتبعت.",
   "orderErrorInvalidFulfilment": "اختار توصيل ولا استلام للطلب ده، وبعدها جرّب تاني.",
-  "orderErrorInvalidLines": "سلتك محتاجة نظرة تانية. راجع الأصناف وأكّد الطلب تاني.",
+  "orderErrorInvalidLines": "مش عارفين نقرا سلتك، فمفيش طلب اتسجل. راجع الأصناف وأكّد الطلب تاني.",
   "orderErrorNoteTooLong": "الطلب الخاص طويل أوي. قصّره وجرب تاني.",
-  "orderErrorInvalidIdempotencyKey": "الضغطة دي ما اتبعتتش، ومفيش طلب اتسجل. اضغط «أكّد» تاني.",
+  "orderErrorInvalidIdempotencyKey": "الضغطة دي ما اتبعتتش، ومفيش طلب اتسجل. اضغط «أكّد الطلب» تاني.",
   "orderErrorPickupOneVendor": "الاستلام من محل واحد بس. شيل المحلات التانية عشان تستلم الطلب ده.",
   "cartLineAddAnother": "أضف {item} آخر",
   "cartLineRemoveOne": "احذف واحداً من {item}",
@@ -413,11 +413,11 @@
   "@quoteErrorItemUnavailable": {
     "description": "Quote refusal quote_cart:item_unavailable (0359)."
   },
-  "quoteErrorInvalidLines": "سلتك محتاجة نظرة تانية. راجع الأصناف وجرّب تاني.",
+  "quoteErrorInvalidLines": "مش عارفين نقرا سلتك. راجع الأصناف وجرّب تاني.",
   "@quoteErrorInvalidLines": {
     "description": "Quote refusal quote_cart:invalid_lines (0359)."
   },
-  "quoteErrorNoPoint": "مش قادرين نوصّل للعنوان ده دلوقتي. جرّب عنوان تاني، أو جرّب تاني بعد شوية.",
+  "quoteErrorNoPoint": "مش قادرين نوصّل الطلب ده: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني.",
   "@quoteErrorNoPoint": {
     "description": "Quote refusal quote_cart:no_location (0359)."
   },

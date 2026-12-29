@@ -102,8 +102,7 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get orderAgain => 'Order again';
 
   @override
-  String get orderAgainUnavailable =>
-      'Those items aren\'t on the menu any more, so this order can\'t be repeated.';
+  String get orderAgainUnavailable => 'This order can\'t be repeated.';
 
   @override
   String get emptyOrdersTitle => 'No orders yet';
@@ -252,7 +251,7 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get stepCancelled => 'Cancelled';
 
   @override
-  String get stepRejected => 'Not accepted';
+  String get stepRejected => 'Not accepted by the shop';
 
   @override
   String get cancelConfirmTitle => 'Cancel this order?';
@@ -268,8 +267,7 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get cancelConfirmNo => 'Keep order';
 
   @override
-  String get cancelFailed =>
-      'That didn\'t go through, and your order is still on. Try again.';
+  String get cancelFailed => 'That didn\'t go through. Try again.';
 
   @override
   String helpWhatsAppMessage(String orderId) {

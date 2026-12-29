@@ -187,7 +187,7 @@ void main() {
       'way', (tester) async {
     await open(tester, location: _CairoFix());
     // the picker opens on nothing to show, and the button is the way to a point
-    expect(find.text("There's no spot on the map for this address yet. Type the address instead."), findsOneWidget);
+    expect(find.text("There's no spot on the map to open on yet."), findsOneWidget);
 
     await tester.tap(find.text('Use my current location'));
     await tester.pumpAndSettle();

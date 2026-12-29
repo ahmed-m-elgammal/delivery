@@ -47,8 +47,11 @@ String checkoutFailureText(
     // The quote says the same thing a step earlier (0167:126). The cart reader
     // stays silent on a quote refusal and falls back to the card's fee, so this
     // arm is here for the day a caller hands the code over, not because the
-    // screen sees it today.
-    'quote_cart:no_location' => l10n.orderErrorAddressNoPoint,
+    // screen sees it today. It uses the quote's own line, not the address one:
+    // 0359 raises this code for a missing point on the address OR on the shop's
+    // branch and does not say which, so the line must name both (the two lines
+    // drifted apart once already).
+    'quote_cart:no_location' => l10n.quoteErrorNoPoint,
     'place_order:weight_item_not_supported' => l10n.orderErrorWeightItem,
     'place_order:options_invalid' => l10n.orderErrorOptionsInvalid,
     'place_order:option_unavailable' => l10n.orderErrorOptionUnavailable,

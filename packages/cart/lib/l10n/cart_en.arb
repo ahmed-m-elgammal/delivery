@@ -85,7 +85,7 @@
   "@orderPlacedTitle": {
     "description": "Success state title after the order is placed (tasks 5.9; tracking screen is tasks 5.12)."
   },
-  "orderPlacedMessage": "The shop will confirm your order in a moment. Your order number is {orderNumber}.",
+  "orderPlacedMessage": "The shop will confirm your order in a moment. Your order number is {orderNumber}. Your total is still being worked out.",
   "@orderPlacedMessage": {
     "description": "Success state message when the order was created but its total could not be read back, so the screen says the total is being confirmed rather than printing the number the client sent; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
     "placeholders": {
@@ -114,7 +114,7 @@
   "@orderPlacedTrack": {
     "description": "Success state action that opens order tracking (tasks 5.12)."
   },
-  "orderPlaceFailed": "Your order didn't go through, and nothing was charged. Try again.",
+  "orderPlaceFailed": "Your order didn't go through. Try again.",
   "@orderPlaceFailed": {
     "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
   },
@@ -138,7 +138,7 @@
   "@orderErrorItemNotFound": {
     "description": "Checkout refusal place_order:item_not_found: the variant is gone from the menu."
   },
-  "orderErrorWeightItem": "This item is sold by weight, so it can't be part of this order. Take it out and place the rest.",
+  "orderErrorWeightItem": "This item is sold by weight, so it can't be part of this order. Take it out to place the order.",
   "@orderErrorWeightItem": {
     "description": "Checkout refusal place_order:weight_item_not_supported: sold-by-weight items are not orderable in v1."
   },
@@ -150,7 +150,7 @@
   "@orderErrorBlocked": {
     "description": "Checkout refusal place_order:blocked: the customer account is blocked."
   },
-  "orderErrorTooManyVendors": "This order has too many shops in it. Take one shop out to place the rest, then order from it separately.",
+  "orderErrorTooManyVendors": "A cart holds up to 3 shops. Take a shop out to place the rest, then order from it.",
   "orderErrorTotalMoved": "The total is now {total}, so nothing was ordered. Check it and tap again.",
   "@orderErrorTotalMoved": {
     "description": "Checkout refusal place_order:total_moved (0366): the order was priced differently from the total the customer saw, so nothing was placed. Carries the server's own total.",
@@ -262,7 +262,7 @@
   "@orderErrorSlotTooSoon": {
     "description": "Checkout refusal place_order:slot_too_soon: the chosen time is inside scheduled_min_lead_min (0351)."
   },
-  "orderErrorSlotTooFar": "That time is past tonight. Pick an earlier one.",
+  "orderErrorSlotTooFar": "That time is past tonight, and a scheduled order is for today only. Pick an earlier one.",
   "@orderErrorSlotTooFar": {
     "description": "Checkout refusal place_order:slot_too_far: the chosen time is not today in Africa/Cairo (0351, rules-v1 Q32)."
   },
@@ -412,11 +412,11 @@
   "@pinConfirm": {
     "description": "Confirms the point under the pin and hands it back to the address form."
   },
-  "pinMapEmptyTitle": "The map isn't opening right now. Type your address instead.",
+  "pinMapEmptyTitle": "This app has no map.",
   "@pinMapEmptyTitle": {
     "description": "The picker's state when this build has no map file at all, shown where the map would be. It says the map is missing rather than that it failed, because there is nothing to retry."
   },
-  "pinMapNoPointTitle": "There's no spot on the map for this address yet. Type the address instead.",
+  "pinMapNoPointTitle": "There's no spot on the map to open on yet.",
   "@pinMapNoPointTitle": {
     "description": "The picker's map with nothing to open on: the address has no point and the phone has not said where it is. It says that instead of opening the map on a place nobody chose."
   },
@@ -610,7 +610,7 @@
   "@addressPickerEmpty": {
     "description": "Address sheet when the customer has no saved address"
   },
-  "addressesLoadFailed": "Your saved addresses aren't showing right now. Try again.",
+  "addressesLoadFailed": "Your saved addresses aren't showing right now.",
   "@addressesLoadFailed": {
     "description": "Checkout address step: the saved addresses could not be read"
   },
@@ -715,7 +715,7 @@
   "@orderErrorInvalidFulfilment": {
     "description": "Checkout refusal place_order:invalid_fulfilment."
   },
-  "orderErrorInvalidLines": "Your cart needs another look. Check the items and place the order again.",
+  "orderErrorInvalidLines": "We couldn't read your cart, so nothing was ordered. Check the items and place the order again.",
   "@orderErrorInvalidLines": {
     "description": "Checkout refusal place_order:invalid_lines."
   },
@@ -822,11 +822,11 @@
   "@quoteErrorItemUnavailable": {
     "description": "Quote refusal quote_cart:item_unavailable (0359). The cart is not changed by a refusal, so the line does not claim it was."
   },
-  "quoteErrorInvalidLines": "Your cart needs another look. Check the items and try again.",
+  "quoteErrorInvalidLines": "We couldn't read your cart. Check the items and try again.",
   "@quoteErrorInvalidLines": {
     "description": "Quote refusal quote_cart:invalid_lines (0359): no order was placed, so nothing is asked to be placed again."
   },
-  "quoteErrorNoPoint": "We can't deliver to this address right now. Try another address, or try again in a little while.",
+  "quoteErrorNoPoint": "We can't deliver this order: the address or the shop has no spot on the map. Try another address.",
   "@quoteErrorNoPoint": {
     "description": "Quote refusal quote_cart:no_location (0359). The server raises it for the address OR the shop branch and does not say which, so the line names both."
   },

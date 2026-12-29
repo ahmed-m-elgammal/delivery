@@ -238,21 +238,41 @@ void main() {
       () async {
         final en = await load('en');
         final ar = await load('ar');
-        for (final code in [
-          'place_order:address_no_location',
-          'quote_cart:no_location',
-        ]) {
-          expect(
-            checkoutFailureText(en, code: code, needsAddress: false),
-            en.orderErrorAddressNoPoint,
-            reason: 'en $code',
-          );
-          expect(
-            checkoutFailureText(ar, code: code, needsAddress: false),
-            ar.orderErrorAddressNoPoint,
-            reason: 'ar $code',
-          );
-        }
+        // place_order refuses the address alone, so its line names the
+        // address; the quote's code covers the address OR the shop's branch
+        // (0359), so it keeps the line that names both
+        expect(
+          checkoutFailureText(
+            en,
+            code: 'place_order:address_no_location',
+            needsAddress: false,
+          ),
+          en.orderErrorAddressNoPoint,
+        );
+        expect(
+          checkoutFailureText(
+            ar,
+            code: 'place_order:address_no_location',
+            needsAddress: false,
+          ),
+          ar.orderErrorAddressNoPoint,
+        );
+        expect(
+          checkoutFailureText(
+            en,
+            code: 'quote_cart:no_location',
+            needsAddress: false,
+          ),
+          en.quoteErrorNoPoint,
+        );
+        expect(
+          checkoutFailureText(
+            ar,
+            code: 'quote_cart:no_location',
+            needsAddress: false,
+          ),
+          ar.quoteErrorNoPoint,
+        );
         expect(
           en.orderErrorAddressNoPoint,
           isNot(en.orderPlaceFailed),

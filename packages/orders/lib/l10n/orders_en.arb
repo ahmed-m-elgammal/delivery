@@ -161,7 +161,7 @@
   "@orderAgain": {
     "description": "Past order card action (Ali 52366683: lives on Orders)"
   },
-  "orderAgainUnavailable": "Those items aren't on the menu any more, so this order can't be repeated.",
+  "orderAgainUnavailable": "This order can't be repeated.",
   "@orderAgainUnavailable": {
     "description": "Past order card: why Order again is disabled for this order (Ali 61983027)"
   },
@@ -358,7 +358,7 @@
   "@stepCancelled": {
     "description": "Tracking step label (cancel kind)."
   },
-  "stepRejected": "Not accepted",
+  "stepRejected": "Not accepted by the shop",
   "@stepRejected": {
     "description": "Tracking step label (reject kind)."
   },
@@ -378,7 +378,7 @@
   "@cancelConfirmNo": {
     "description": "Cancel confirmation dismiss."
   },
-  "cancelFailed": "That didn't go through, and your order is still on. Try again.",
+  "cancelFailed": "That didn't go through. Try again.",
   "@cancelFailed": {
     "description": "Inline error when the cancel call fails."
   },

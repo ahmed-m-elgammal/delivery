@@ -43,7 +43,7 @@ void main() {
     final rejected = _step('rejected', 'status.rejected');
     expect(trackingStepLabel(en, cancelled), 'Cancelled');
     expect(trackingStepLabel(ar, cancelled), 'اتلغى');
-    expect(trackingStepLabel(en, rejected), 'Not accepted');
+    expect(trackingStepLabel(en, rejected), 'Not accepted by the shop');
     expect(trackingStepLabel(ar, rejected), 'المحل رفضه');
   });
 

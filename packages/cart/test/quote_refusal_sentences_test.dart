@@ -189,8 +189,8 @@ void main() {
 
     expect(
       find.text(
-        'We can\'t deliver to this address right now. Try another address, or '
-        'try again in a little while.',
+        'We can\'t deliver this order: the address or the shop has no spot on '
+        'the map. Try another address.',
       ),
       findsOneWidget,
     );
@@ -221,7 +221,7 @@ void main() {
 
     expect(
       find.text(
-        'Your cart needs another look. Check the items and try again.',
+        'We couldn\'t read your cart. Check the items and try again.',
       ),
       findsOneWidget,
     );

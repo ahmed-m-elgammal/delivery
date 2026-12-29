@@ -73,7 +73,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String orderPlacedMessage(String orderNumber) {
-    return 'The shop will confirm your order in a moment. Your order number is $orderNumber.';
+    return 'The shop will confirm your order in a moment. Your order number is $orderNumber. Your total is still being worked out.';
   }
 
   @override
@@ -89,8 +89,7 @@ class CartLocalizationsEn extends CartLocalizations {
   String get orderPlacedTrack => 'Track your order';
 
   @override
-  String get orderPlaceFailed =>
-      'Your order didn\'t go through, and nothing was charged. Try again.';
+  String get orderPlaceFailed => 'Your order didn\'t go through. Try again.';
 
   @override
   String get orderErrorVendorBusy =>
@@ -114,7 +113,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorWeightItem =>
-      'This item is sold by weight, so it can\'t be part of this order. Take it out and place the rest.';
+      'This item is sold by weight, so it can\'t be part of this order. Take it out to place the order.';
 
   @override
   String get orderErrorOutstandingDebt =>
@@ -126,7 +125,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorTooManyVendors =>
-      'This order has too many shops in it. Take one shop out to place the rest, then order from it separately.';
+      'A cart holds up to 3 shops. Take a shop out to place the rest, then order from it.';
 
   @override
   String orderErrorTotalMoved(String total) {
@@ -230,7 +229,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorSlotTooFar =>
-      'That time is past tonight. Pick an earlier one.';
+      'That time is past tonight, and a scheduled order is for today only. Pick an earlier one.';
 
   @override
   String get orderErrorMixedDeliveryModes =>
@@ -344,12 +343,11 @@ class CartLocalizationsEn extends CartLocalizations {
   String get pinConfirm => 'Use this point';
 
   @override
-  String get pinMapEmptyTitle =>
-      'The map isn\'t opening right now. Type your address instead.';
+  String get pinMapEmptyTitle => 'This app has no map.';
 
   @override
   String get pinMapNoPointTitle =>
-      'There\'s no spot on the map for this address yet. Type the address instead.';
+      'There\'s no spot on the map to open on yet.';
 
   @override
   String get pinTypeAddress => 'Type the address instead';
@@ -519,7 +517,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get addressesLoadFailed =>
-      'Your saved addresses aren\'t showing right now. Try again.';
+      'Your saved addresses aren\'t showing right now.';
 
   @override
   String get addressesRetry => 'Try again';
@@ -610,7 +608,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorInvalidLines =>
-      'Your cart needs another look. Check the items and place the order again.';
+      'We couldn\'t read your cart, so nothing was ordered. Check the items and place the order again.';
 
   @override
   String get orderErrorNoteTooLong =>
@@ -701,11 +699,11 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get quoteErrorInvalidLines =>
-      'Your cart needs another look. Check the items and try again.';
+      'We couldn\'t read your cart. Check the items and try again.';
 
   @override
   String get quoteErrorNoPoint =>
-      'We can\'t deliver to this address right now. Try another address, or try again in a little while.';
+      'We can\'t deliver this order: the address or the shop has no spot on the map. Try another address.';
 
   @override
   String get addressErrorBlocked =>

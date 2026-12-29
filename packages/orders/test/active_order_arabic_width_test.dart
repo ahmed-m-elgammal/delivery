@@ -93,7 +93,7 @@ void main() {
     tester,
   ) async {
     await pumpAt(tester, const Size(320, 640));
-    final title = find.textContaining('طلب #1042');
+    final title = find.textContaining('طلب رقم 1042');
     expect(title, findsOneWidget);
     final text = tester.widget<Text>(title).data ?? '';
     expect(text, contains('·\u00A0'));

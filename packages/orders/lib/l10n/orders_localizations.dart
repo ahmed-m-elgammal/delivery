@@ -234,7 +234,7 @@ abstract class OrdersLocalizations {
   /// Past order card: why Order again is disabled for this order (Ali 61983027)
   ///
   /// In en, this message translates to:
-  /// **'Those items aren\'t on the menu any more, so this order can\'t be repeated.'**
+  /// **'This order can\'t be repeated.'**
   String get orderAgainUnavailable;
 
   /// Orders empty state title
@@ -480,7 +480,7 @@ abstract class OrdersLocalizations {
   /// Tracking step label (reject kind).
   ///
   /// In en, this message translates to:
-  /// **'Not accepted'**
+  /// **'Not accepted by the shop'**
   String get stepRejected;
 
   /// Cancel confirmation title.
@@ -510,7 +510,7 @@ abstract class OrdersLocalizations {
   /// Inline error when the cancel call fails.
   ///
   /// In en, this message translates to:
-  /// **'That didn\'t go through, and your order is still on. Try again.'**
+  /// **'That didn\'t go through. Try again.'**
   String get cancelFailed;
 
   /// Prefilled WhatsApp text for Help (rules-v1 6.2).
