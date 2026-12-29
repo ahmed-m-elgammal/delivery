@@ -1,8 +1,8 @@
-/// The lines the customer-voice pass rewrote, in both languages, kept in
-/// one place so the next pass (the Arabic one) edits the words here
-/// rather than inside the test that reads them.
+// The lines the customer-voice pass rewrote, in both languages, kept in
+// one place so the next pass (the Arabic one) edits the words here
+// rather than inside the test that reads them.
 
-/// English, exactly as the ARB ships it.
+// English, exactly as the ARB ships it.
 const copyEn = <String, String>{
   'loadError': "Your orders aren't showing right now. Try again.",
   'orderAgainUnavailable': "Some items can't be reordered.",

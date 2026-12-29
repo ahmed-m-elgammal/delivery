@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The order card's meta line: the shops, the items and how it is paid.

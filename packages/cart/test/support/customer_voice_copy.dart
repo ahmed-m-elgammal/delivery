@@ -1,8 +1,8 @@
-/// The lines the customer-voice pass rewrote, in both languages, kept in
-/// one place so the next pass (the Arabic one) edits the words here
-/// rather than inside the test that reads them.
+// The lines the customer-voice pass rewrote, in both languages, kept in
+// one place so the next pass (the Arabic one) edits the words here
+// rather than inside the test that reads them.
 
-/// English, exactly as the ARB ships it.
+// English, exactly as the ARB ships it.
 const copyEn = <String, String>{
   'orderPlacedMessage': "The shop will confirm your order in a moment. Your order number is {orderNumber}. Your total is still being worked out.",
   'orderPlacedMessageWithTotal': "The shop will confirm your order in a moment. Your order number is {orderNumber}. You pay {total} in cash.",
