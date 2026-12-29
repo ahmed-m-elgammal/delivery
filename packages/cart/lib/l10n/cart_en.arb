@@ -849,5 +849,17 @@
   "quoteErrorAddressGone": "The address this order was going to is no longer saved. Choose another address, or add one.",
   "@quoteErrorAddressGone": {
     "description": "Quote refusal: the address the cart named is gone. The cart re-reads the book, so the picker is accurate and adding one is a real option."
+  },
+  "checkoutPrepPastClose": "This shop needs {prep, plural, one{1 minute} other{{prep} minutes}} and closes in {left, plural, one{1 minute} other{{left} minutes}}",
+  "@checkoutPrepPastClose": {
+    "description": "Checkout confirm step, under the delivery time: the kitchen's prep time runs past the shop's closing time for this order. The same sentence the vendor page says, in the same quiet voice: nothing is refused and the customer can place the order (Ali, 29 Dec 2026).",
+    "placeholders": {
+      "prep": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
+import '../../domain/prep_past_close.dart';
 import '../../domain/vendor_page_data.dart';
 import '../../domain/vendor_page_read_failure.dart';
 import '../vendor_kind_glyph.dart';
@@ -18,9 +19,13 @@ import 'vendor_status_pill.dart';
 /// address line from wireframe 2-vendor. No phone line and no Call or
 /// WhatsApp button: the customer app shows the address only (Ali, 27 Dec).
 class VendorInfoCard extends StatelessWidget {
-  const VendorInfoCard({required this.data, super.key});
+  const VendorInfoCard({required this.data, this.now, super.key});
 
   final VendorPageData data;
+
+  /// The clock the prep-versus-closing line counts from; tests pin it. A page
+  /// that has nothing to say never reads it.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +34,10 @@ class VendorInfoCard extends StatelessWidget {
     final languageCode = Localizations.localeOf(context).languageCode;
     final vendor = data.vendor;
     final fleetLabel = vendorFleetLabel(l10n, vendor.fleet);
+    // the delivery-time tile says how long the kitchen needs; when that runs
+    // past the closing time, the same quiet line says so here rather than
+    // letting the customer find out from a kitchen that had to choose
+    final prepPastClose = PrepPastClose.of(vendor, now ?? DateTime.now());
     // the address a customer may read, or the one honest line when the branch
     // has none: a page that prints nothing where the address belongs reads as
     // a page that forgot it
@@ -98,6 +107,18 @@ class VendorInfoCard extends StatelessWidget {
               ),
             ],
           ),
+          if (prepPastClose != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.vendorPrepPastClose(
+                prepPastClose.prepMinutes,
+                prepPastClose.minutesLeft,
+              ),
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
           AppBidiText(
             // a branch read that failed is not a vendor without an address:

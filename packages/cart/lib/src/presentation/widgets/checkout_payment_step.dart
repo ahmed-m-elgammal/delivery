@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/cart_localizations.dart';
+import '../../domain/prep_close_in_cart.dart';
 import '../cart_view_model.dart';
 import 'cancel_window_note.dart';
 import 'order_summary_card.dart';
@@ -23,6 +24,7 @@ class CheckoutPaymentStep extends StatelessWidget {
     required this.viewModel,
     required this.promoController,
     required this.onEditAddress,
+    this.now,
     super.key,
   });
 
@@ -34,6 +36,10 @@ class CheckoutPaymentStep extends StatelessWidget {
 
   /// Back to step 2, where the address and the time are chosen.
   final VoidCallback onEditAddress;
+
+  /// The clock the prep-versus-closing line counts from; tests pin it, and a
+  /// cart with nothing to say never reads it.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +56,12 @@ class CheckoutPaymentStep extends StatelessWidget {
         // request he cannot check. Nothing when he wrote nothing, rather than an
         // empty row that reads like a missing value.
         final note = viewModel.note.trim();
+        // the kitchen that cannot finish before it shuts says so here, beside
+        // the time this order is for, and the order still goes through
+        final prepPastClose = prepPastCloseIn(
+          viewModel.parts,
+          now ?? DateTime.now(),
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -80,6 +92,18 @@ class CheckoutPaymentStep extends StatelessWidget {
                               AppDateFormat.time(slot.toLocal(), lang),
                             ),
                     ),
+                  if (prepPastClose != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      l10n.checkoutPrepPastClose(
+                        prepPastClose.prepMinutes,
+                        prepPastClose.minutesLeft,
+                      ),
+                      style: theme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

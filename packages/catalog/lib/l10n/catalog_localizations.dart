@@ -934,6 +934,12 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'{minutes} min left'**
   String vendorCardClosingSoon(String minutes);
+
+  /// Vendor page info card, under the delivery time: the kitchen's prep time runs past the shop's closing time for this order. Information, not a warning - nothing is refused and the customer can order (Ali, 29 Dec 2026). Both numbers are the card read's own, never rounded.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop needs {prep, plural, one{1 minute} other{{prep} minutes}} and closes in {left, plural, one{1 minute} other{{left} minutes}}'**
+  String vendorPrepPastClose(int prep, int left);
 }
 
 class _CatalogLocalizationsDelegate

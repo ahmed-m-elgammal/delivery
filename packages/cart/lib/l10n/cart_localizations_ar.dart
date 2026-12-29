@@ -724,4 +724,27 @@ class CartLocalizationsAr extends CartLocalizations {
   @override
   String get quoteErrorAddressGone =>
       'العنوان اللي الطلب كان رايحه مش محفوظ خلاص. اختار عنوان تاني، أو ضيف واحد.';
+
+  @override
+  String checkoutPrepPastClose(int prep, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      prep,
+      locale: localeName,
+      other: '$prep دقيقة',
+      many: '$prep دقيقة',
+      few: '$prep دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة واحدة',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$left دقيقة',
+      many: '$left دقيقة',
+      few: '$left دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة واحدة',
+    );
+    return 'المحل محتاج $_temp0 ويقفل بعد $_temp1';
+  }
 }

@@ -440,5 +440,9 @@
   "quoteErrorAddressGone": "العنوان اللي الطلب كان رايحه مش محفوظ خلاص. اختار عنوان تاني، أو ضيف واحد.",
   "@quoteErrorAddressGone": {
     "description": "Quote refusal: the address the cart named is gone."
+  },
+  "checkoutPrepPastClose": "المحل محتاج {prep, plural, one{دقيقة واحدة} two{دقيقتين} few{{prep} دقايق} many{{prep} دقيقة} other{{prep} دقيقة}} ويقفل بعد {left, plural, one{دقيقة واحدة} two{دقيقتين} few{{left} دقايق} many{{left} دقيقة} other{{left} دقيقة}}",
+  "@checkoutPrepPastClose": {
+    "description": "Arabic: the kitchen cannot finish this order before the shop shuts. Information, not a warning."
   }
 }
