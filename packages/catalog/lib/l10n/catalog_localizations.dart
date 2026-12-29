@@ -851,18 +851,6 @@ abstract class CatalogLocalizations {
   /// **'Offer'**
   String get vendorMapOffer;
 
-  /// Vendor map: nothing can be pinned
-  ///
-  /// In en, this message translates to:
-  /// **'No shop has a location yet'**
-  String get vendorMapEmpty;
-
-  /// Vendor map: shops exist but none is inside the ground the tile archive covers
-  ///
-  /// In en, this message translates to:
-  /// **'No shop is in the map area yet'**
-  String get vendorMapOutside;
-
   /// Vendor map: the tiles or the style failed
   ///
   /// In en, this message translates to:
@@ -875,11 +863,11 @@ abstract class CatalogLocalizations {
   /// **'Try again'**
   String get vendorMapRetry;
 
-  /// Vendor map: how many vendors have no branch point to draw
+  /// Vendor map: not one shop can be placed on the map, so the screen says where they all are instead of why the map is empty. Never a count of what the map lacks
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 shop is not on the map yet} other{{count} shops are not on the map yet}}'**
-  String vendorMapUnplaced(int count);
+  /// **'All the shops are in the list'**
+  String get vendorMapOnTheList;
 
   /// Home header: the toggle that switches the vendor list to the map
   ///

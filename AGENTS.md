@@ -111,6 +111,28 @@ Nothing new is built for one side and left for the others to discover.
 
 Why: refusal was built one side at a time, and the other sides arrived as an afterthought. A permission is not a screen, and a rule that lives on one side of the system is a rule the other three sides break by accident.
 
+## Rule 8: A customer-facing line talks to the customer, never about the system
+
+Every line a customer can read answers a question the customer has. It never reports what the platform is
+missing, how much data we hold, how the app decided what to show, or what a screen could not do.
+
+- Ali, 29 Dec 2026, on a screenshot of the map with a pill reading "5 shops are not on the map yet": "why me as
+  customer want to see this." A shop the map cannot place is still a shop the customer can order from, so the
+  map draws the shops it can place and the list carries every one of them. How many the map could not place is
+  our gap to carry, not a number to hand a customer.
+- The test before a line ships: **what can the customer do with this sentence?** If the only honest answer is
+  "nothing, that is a shame", it does not go on their screen. Fix the data, or show them the next best thing,
+  and say nothing about the gap.
+- Errors the customer can act on stay, because they are about the thing the customer asked for and not about
+  our data: "The map could not load" with Try again is theirs. "No shop has a location yet" is not.
+- A line that only makes sense to someone who knows how the app works is a bug in the copy. Counts of things,
+  words like "yet" about our own data, and anything a customer could not act on belong in the admin console.
+- Both languages in the same commit: a line removed comes out of `catalog_en.arb` and `catalog_ar.arb` together,
+  and the generated files come from `flutter gen-l10n`, never by hand.
+
+Why: the pill was written by someone answering the question "what did the map leave out?" when the customer
+was asking "where can I order from?". Two different questions, one screen, and the customer read ours.
+
 ## Backend, data and security
 
 - Postgres on Supabase. Every schema change is a migration file in `supabase/migrations`, reviewed in a PR. Never edit the live database by hand.

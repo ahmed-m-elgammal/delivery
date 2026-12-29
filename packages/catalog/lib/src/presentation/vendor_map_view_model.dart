@@ -50,9 +50,10 @@ class VendorMapViewModel extends ChangeNotifier {
   ///
   /// A vendor is drawable when it has a branch point and that point is inside
   /// [coverage]. A vendor with no point is not a pin, and neither is one whose
-  /// point the archive does not cover: both are counted in [unplaced] and the
-  /// screen says how many, rather than pinning one at zero degrees and dragging
-  /// the camera out to ground with no tiles.
+  /// point the archive does not cover: pinning one at zero degrees would drag
+  /// the camera out to ground with no tiles. Neither is a thing the screen
+  /// counts out loud - the shop is still orderable from the list, and the count
+  /// is the platform's gap, not the customer's information.
   List<Vendor> get pinned {
     final withPoint = _vendors.where(_isDrawable).toList();
     withPoint.sort((a, b) {
@@ -63,14 +64,6 @@ class VendorMapViewModel extends ChangeNotifier {
     });
     return withPoint;
   }
-
-  /// How many shops cannot be drawn: no branch point, or a point outside the
-  /// ground the archive covers.
-  int get unplaced => _vendors.where((v) => !_isDrawable(v)).length;
-
-  /// Whether the map has any shop at all, drawn or not. A screen with none says
-  /// something different from one whose shops are all off the map.
-  bool get anyVendors => _vendors.isNotEmpty;
 
   bool _isDrawable(Vendor vendor) =>
       vendor.hasPoint &&

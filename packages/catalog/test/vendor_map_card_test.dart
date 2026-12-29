@@ -1,6 +1,4 @@
 import 'package:catalog/catalog.dart';
-import 'package:catalog/l10n/catalog_localizations_ar.dart';
-import 'package:catalog/l10n/catalog_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:test_harness/test_harness.dart';
@@ -86,16 +84,5 @@ void main() {
     await _pump(tester, _vendor(), locale: const Locale('ar'));
     expect(find.textContaining('ج.م'), findsOneWidget);
     expect(find.text('اعرض المتجر'), findsOneWidget);
-  });
-
-  test('the unplaced note counts in real plural forms', () {
-    final en = CatalogLocalizationsEn();
-    expect(en.vendorMapUnplaced(1), '1 shop is not on the map yet');
-    expect(en.vendorMapUnplaced(3), '3 shops are not on the map yet');
-    final ar = CatalogLocalizationsAr();
-    expect(ar.vendorMapUnplaced(1), contains('متجر واحد'));
-    expect(ar.vendorMapUnplaced(2), contains('متجران'));
-    expect(ar.vendorMapUnplaced(3), contains('3 متاجر'));
-    expect(ar.vendorMapUnplaced(11), contains('11 متجرًا'));
   });
 }
