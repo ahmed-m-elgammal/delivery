@@ -75,6 +75,49 @@ export interface AccountStatement {
 
 export const STATEMENT_PAGE_SIZE = 20;
 
+/** A row and the balance the account stood at just after it. */
+export interface StatementLine extends StatementEntry {
+  runningPiasters: number;
+}
+
+/** Rows newest first, with the account's own balance on the newest one.
+ *
+ *  The balance is the sum of every entry, so walking down from it gives each
+ *  row the figure it left behind: an admin can add the movements to the row at
+ *  the foot and land on the balance at the top. That only holds when the rows
+ *  are the whole history. A day window is a slice of it, and anchoring the
+ *  all-time balance to a slice would print a figure nothing adds up to. */
+export function statementLines(rows: StatementEntry[], balancePiasters: number): StatementLine[] {
+  let running = balancePiasters;
+  return rows.map((row) => {
+    const line = { ...row, runningPiasters: running };
+    running -= row.amountPiasters;
+    return line;
+  });
+}
+
+/** What the account opened on, given the oldest row on screen: its running
+ *  balance less its own amount. Only the whole history's opening, so the caller
+ *  draws it only once nothing older is left to load. */
+export function openingBalance(lines: StatementLine[]): number {
+  const oldest = lines[lines.length - 1];
+  return oldest ? oldest.runningPiasters - oldest.amountPiasters : 0;
+}
+
+/** The moment of the newest settlement among the rows the list shows.
+ *
+ *  The sheet's header and the row under it name one event, so they read it from
+ *  one place: the account's last_settled_at comes from the settlements table
+ *  while the rows come from the ledger, two reads of the same hand-in that a
+ *  timezone can put on two different days. The rows win, because they are what
+ *  the admin can see and check. The account's figure answers when the loaded
+ *  rows hold no settlement (a day window, or a page of later entries), and null
+ *  when neither knows. */
+export function lastSettledAtFrom(rows: StatementEntry[], lastSettledAt: string | null): string | null {
+  const newest = rows.find((row) => row.entryType === 'settlement');
+  return newest?.at ?? lastSettledAt;
+}
+
 export interface AccountRow {
   account_id: string;
   name: { ar?: unknown; en?: unknown } | null;

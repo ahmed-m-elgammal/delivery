@@ -69,10 +69,19 @@ let nextId = 100;
 const seeded = new Map<string, StatementEntry[]>();
 function seededHistory(accountId: string): StatementEntry[] {
   if (!seeded.has(accountId)) {
+    // The account's own last settlement dates the oldest of the three rows, and
+    // the two movements sit between it and now. The sheet reads "last settled"
+    // from these rows, so a fixture dated from somewhere else would show one day
+    // in the header and another in the row under it - the very defect the sheet
+    // is being fixed for.
+    const row = [...accounts.rider, ...accounts.vendor].find((candidate) => candidate.accountId === accountId);
+    const settledMs = row?.lastSettledAt ? Date.parse(row.lastSettledAt) : Date.now() - 1.1 * DAY_MS;
+    const span = Math.max(Date.now() - settledMs, 0);
+    const after = (share: number) => new Date(settledMs + span * share).toISOString();
     seeded.set(accountId, [
-      { id: 3, entryType: 'rider_earning', amountPiasters: 1800, note: '', at: new Date(Date.now() - 3_600_000).toISOString(), orderCode: 'MK-1042' },
-      { id: 2, entryType: 'cash_collected', amountPiasters: 12000, note: '', at: ago(1), orderCode: 'MK-1041' },
-      { id: 1, entryType: 'settlement', amountPiasters: -5000, note: '', at: ago(1.1), orderCode: null },
+      { id: 3, entryType: 'rider_earning', amountPiasters: 1800, note: '', at: after(0.9), orderCode: 'MK-1042' },
+      { id: 2, entryType: 'cash_collected', amountPiasters: 12000, note: '', at: after(0.5), orderCode: 'MK-1041' },
+      { id: 1, entryType: 'settlement', amountPiasters: -5000, note: '', at: new Date(settledMs).toISOString(), orderCode: null },
     ]);
   }
   return seeded.get(accountId) ?? [];

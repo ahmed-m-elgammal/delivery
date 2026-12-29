@@ -135,6 +135,26 @@
   max-width: var(--settings-field-width);
 }
 
+/* The two lines the history reconciles to: the balance it closes on above the
+   rows and what it opened on below them. */
+.totals {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block: var(--space-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.totalsLabel {
+  color: var(--color-chrome-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.totalsValue {
+  font-weight: var(--weight-bold);
+}
+
 .statement {
   display: flex;
   flex-direction: column;
@@ -152,6 +172,11 @@
   border-block-end: var(--hairline) solid var(--color-chrome-line);
 }
 
+/* a row that carries the balance it left behind has a third column */
+.entryWithRunning {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
 .entry:last-child {
   border-block-end: none;
 }
@@ -166,6 +191,14 @@
 .entryAmount {
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+/* the balance after this entry: quieter than the movement itself, because the
+   admin reads the movement first and checks the balance second */
+.entryRunning {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-chrome-text-secondary);
   white-space: nowrap;
 }
 

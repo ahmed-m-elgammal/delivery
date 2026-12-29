@@ -8,6 +8,9 @@ export const arSettlements: Record<string, string> = {
   'admin.settlements.noEntriesOnDay': 'مفيش حركة يوم {day}.',
   'admin.settlements.movementTitle': 'إجمالي اليوم (كل الحركات)',
   'admin.settlements.lastSettledLabel': 'آخر تسوية',
+  // الرصيد اللي الحركات بتوصله: سطر فوق الحركات وسطر تحتها
+  'admin.settlements.closingBalance': 'الرصيد بعد آخر حركة',
+  'admin.settlements.openingBalance': 'الرصيد قبل أول حركة',
   'admin.settlements.statementFailed': 'مقدرناش نقرا كشف الحساب.',
   'admin.settlements.statementFailedDay': 'مقدرناش نقرا اليوم ده.',
   'admin.settlements.colAccount': 'الحساب',
