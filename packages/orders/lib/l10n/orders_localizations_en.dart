@@ -361,12 +361,12 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get cashPayAtBranch => 'Pay when you collect your order';
 
   @override
-  String get trackingNotComing => 'Not coming';
+  String trackingRefusedLineOne(String vendor, String amount) {
+    return '$vendor didn\'t accept. $amount is off your order.';
+  }
 
   @override
-  String get partNotComingMoney => 'This part is off your order total.';
-
-  @override
-  String get partNotComingChargeStays =>
-      'The charge for this part stays on your order.';
+  String trackingRefusedLineMany(String vendors, String amount) {
+    return '$vendors didn\'t accept. $amount is off your order.';
+  }
 }

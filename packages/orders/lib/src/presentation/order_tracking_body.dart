@@ -10,7 +10,7 @@ import 'order_tracking_view_model.dart';
 import 'widgets/cancel_row.dart';
 import 'widgets/order_money_card.dart';
 import 'widgets/part_tabs.dart';
-import 'widgets/not_coming_block.dart';
+import 'widgets/not_coming_line.dart';
 import 'widgets/part_timeline.dart';
 import 'widgets/scheduled_for_line.dart';
 import 'widgets/tracking_part_card.dart';
@@ -216,7 +216,7 @@ class OrderTrackingBody extends StatelessWidget {
           // this shape (Ali, 29 Dec 2026).
           if (order.partsNotComing.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
-            NotComingBlock(order: order),
+            NotComingLine(order: order),
           ],
           const SizedBox(height: AppSpacing.md),
           // What the order costs and how it gets paid; every number on it is

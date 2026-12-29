@@ -364,12 +364,12 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get cashPayAtBranch => 'ادفع لما تستلم من الفرع';
 
   @override
-  String get trackingNotComing => 'مش جاي';
+  String trackingRefusedLineOne(String vendor, String amount) {
+    return '$vendor مقبلش. $amount اتشالوا من إجمالي طلبك.';
+  }
 
   @override
-  String get partNotComingMoney => 'الجزء ده اتشال من إجمالي طلبك.';
-
-  @override
-  String get partNotComingChargeStays =>
-      'المبلغ اللي اتحسب على الجزء ده لسه على طلبك.';
+  String trackingRefusedLineMany(String vendors, String amount) {
+    return '$vendors مقبلوش. $amount اتشالوا من إجمالي طلبك.';
+  }
 }
