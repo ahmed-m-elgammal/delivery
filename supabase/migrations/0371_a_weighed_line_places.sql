@@ -1,24 +1,19 @@
 -- 0371: an order with a weighed line is placed, not refused.
 --
 -- 0352's body with two code changes; everything else that differs is comment.
--- The first change: the by-weight refusal becomes the resolver's own error, so
--- a line that cannot be priced raises place_order:weight_amount_required (and
--- the other weight codes the app has a sentence for, in both languages)
--- instead of refusing the whole order with weight_item_not_supported. The
--- second: the order-line insert gains ordered_grams and estimated_total for the
--- vendor's final weight (rules-v1 section 10).
+-- First: the by-weight refusal becomes the resolver's own error, so a line that
+-- cannot be priced raises place_order:weight_amount_required (and the other
+-- weight codes the app has a sentence for, in both languages) instead of
+-- refusing the whole order with weight_item_not_supported. Second: the
+-- order-line insert gains ordered_grams and estimated_total for the vendor's
+-- final weight (rules-v1 section 10).
 --
--- Nothing on the money path moves. The fee legs, calc_delivery_fee, the
--- commission and the totals are 0352's, unchanged, and items_total is still
--- sum(unit_price x quantity). 38 comment lines inside the body changed with
--- them, and three of 0352's notes are not carried over at all: the ordering
--- rule (the checks run before the first write), the 100-line cap on a basket,
--- and the Q23 wording. Read those three out of 0352 itself - they are lost
--- here, not reworded.
+-- Nothing on the money path moves: the fee legs, calc_delivery_fee, the
+-- commission, the totals and items_total are 0352's, unchanged. 38 body comment
+-- lines changed; three of 0352's notes are not carried over (the ordering rule,
+-- the 100-line cap on a basket, the Q23 wording) - read those out of 0352.
 --
--- The function is place_order_priced because 0366 renamed it: it is the pricing
--- engine, and the guarded eight-argument place_order above it is what a phone
--- calls. The drops and the grants move with that name.
+-- place_order_priced is 0366's name for it; the drops and grants move with it.
 
 create or replace function public.place_order_priced(p_address_id uuid, p_lines jsonb, p_promo_code text, p_fulfilment text, p_idempotency_key text, p_note text, p_scheduled_for timestamptz )
  RETURNS uuid
