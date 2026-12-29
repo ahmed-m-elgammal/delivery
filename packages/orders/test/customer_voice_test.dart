@@ -107,7 +107,7 @@ const _copy = <String, (String, String)>{
   ),
   'activeOrderMeta': (
     '{vendors} · {items} · {payment}',
-    '{vendors} · {items} · {payment}',
+    '{vendors} · {items} · {payment}',
   ),
   'cancelConfirmBody': (
     'The whole order is cancelled, for every shop.',
