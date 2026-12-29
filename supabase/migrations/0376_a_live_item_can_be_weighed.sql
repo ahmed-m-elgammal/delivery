@@ -138,6 +138,17 @@ begin
   -- the item's choices, replaced as a set (0167 validates and writes them).
   -- Options carry prices, so they ride the same approval as a price change.
   if v_p ? 'option_groups' then
+    -- the third door (QA): choices arriving on an item that is ALREADY weighed.
+    -- The guard in the weight block below only runs when a weight key comes
+    -- with the edit, so this is checked here, against the item's own state.
+    -- The rule is the resulting state, not the direction of the edit: a weighed
+    -- item never carries choices, because the resolver prices a weighed line by
+    -- the kilo and adds nothing for them (reviewer fault A3).
+    if jsonb_typeof(v_p -> 'option_groups') = 'array'
+       and jsonb_array_length(v_p -> 'option_groups') > 0
+       and (select sold_by_weight from items where id = p_edit.item_id) then
+      raise exception 'a weighed item cannot carry choices' using errcode = '22023';
+    end if;
     perform apply_item_option_groups(p_edit.vendor_id, p_edit.item_id, v_p -> 'option_groups');
   end if;
 
@@ -240,5 +251,18 @@ begin
         end if;
       end loop;
     end if;
+  end if;
+
+  -- the rule is the state the item is in after the edit, whichever keys the
+  -- proposal happened to carry: a weighed item never carries choices, because
+  -- the resolver prices a weighed line by the kilo and adds nothing for them
+  -- (reviewer fault A3, QA's third door). The guards above catch the three
+  -- shapes we know; this one catches the item as it now stands, so a path
+  -- nobody thought of still ends refused rather than giving an extra away.
+  if exists (select 1 from items
+              where id = p_edit.item_id and sold_by_weight)
+     and exists (select 1 from item_option_groups
+                  where item_id = p_edit.item_id) then
+    raise exception 'a weighed item cannot carry choices' using errcode = '22023';
   end if;
 end $$;

@@ -124,11 +124,22 @@ class ReorderUseCase {
             : _chosenOptions(product, line.optionIds);
         // the amount a weighed line was bought at, matched by grams: the ids
         // are the shop's and can be re-made, the grams are what the customer
-        // chose (reviewer's fourth site)
-        final amount = product == null || line.orderedGrams == null
+        // chose (reviewer's fourth site).
+        //
+        // ordered_grams is the amount TIMES the quantity (0369 writes
+        // w.grams * l.qty), so the match is on the per-unit amount. Matching
+        // the total would find a 1 kg amount for a 2 x 500 g line and charge
+        // two kilos for one; a total that does not divide evenly has no
+        // per-unit amount at all and the line is skipped.
+        final perUnitGrams = line.orderedGrams == null || line.quantity <= 0
+            ? null
+            : (line.orderedGrams! % line.quantity == 0
+                  ? line.orderedGrams! ~/ line.quantity
+                  : null);
+        final amount = product == null || perUnitGrams == null
             ? null
             : product.weightOptions
-                  .where((option) => option.grams == line.orderedGrams)
+                  .where((option) => option.grams == perUnitGrams)
                   .firstOrNull;
         // a choice the menu no longer sells is a line that cannot come back:
         // re-adding it without the choice would be a different item. The same

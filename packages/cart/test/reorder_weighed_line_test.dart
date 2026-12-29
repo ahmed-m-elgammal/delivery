@@ -44,6 +44,7 @@ const _rice = Product(
   weightOptions: [
     WeightOption(id: 'w-250', grams: 250),
     WeightOption(id: 'w-500', grams: 500),
+    WeightOption(id: 'w-1000', grams: 1000),
   ],
 );
 
@@ -104,6 +105,33 @@ void main() {
     expect(cart.cart.value.totalPiasters, 2250);
   });
 
+  test('a line of two 500 g comes back as two 500 g, not as one kilo', () async {
+    // ordered_grams is the amount TIMES the quantity (0369 writes
+    // w.grams * l.qty): a 2 x 500 g line carries 1000. Matching that against
+    // the amounts on offer finds the 1 kg amount, and re-adding it at quantity
+    // 2 charges 2 kg for a kilo - a clean double charge, because the quote
+    // prices what the cart holds. The quantity has to be part of the match.
+    final cart = InMemoryCartRepository();
+    await ReorderUseCase(catalog: const _Market(), cart: cart)(
+      _order(const [
+        ReorderLine(
+          vendorId: 'v1',
+          variantId: 'rice-v',
+          quantity: 2,
+          // order_items.unit_price is per unit: 2250 for 500 g, line_total 4500
+          orderedGrams: 1000,
+          unitPricePiasters: 2250,
+        ),
+      ]),
+    );
+
+    final line = cart.parts.value.single.lines.single;
+    expect(line.weightOption?.grams, 500, reason: 'per unit, not the total');
+    expect(line.quantity, 2);
+    expect(cart.cart.value.totalPiasters, 4500,
+        reason: 'what the customer paid: 2 x 500 g, not 2 x 1 kg');
+  });
+
   test('an amount the shop stopped selling is skipped, not added bare',
       () async {
     final cart = InMemoryCartRepository();
@@ -113,8 +141,8 @@ void main() {
           vendorId: 'v1',
           variantId: 'rice-v',
           quantity: 1,
-          orderedGrams: 1000,
-          unitPricePiasters: 4500,
+          orderedGrams: 750,
+          unitPricePiasters: 3375,
         ),
       ]),
     );
