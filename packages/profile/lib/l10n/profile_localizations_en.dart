@@ -45,4 +45,15 @@ class ProfileLocalizationsEn extends ProfileLocalizations {
 
   @override
   String get actionFailed => 'That did not go through. Try again.';
+
+  @override
+  String get addressWriteSignIn => 'Sign in again to change your addresses.';
+
+  @override
+  String get addressWriteConflict =>
+      'Another address became the default at the same moment. Try again.';
+
+  @override
+  String get addressWriteBlocked =>
+      'This address can\'t be changed right now. Contact support and we\'ll sort it out.';
 }

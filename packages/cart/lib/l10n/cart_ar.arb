@@ -375,5 +375,37 @@
   "cartNotSavedOnDevice": "مقدرناش نحفظ السلة على الموبايل. ممكن ترجع تاني في المرة الجاية.",
   "@cartNotSavedOnDevice": {},
   "cartNotSavedRetry": "جرب تاني",
-  "@cartNotSavedRetry": {}
+  "@cartNotSavedRetry": {},
+  "quoteErrorSignedOut": "انت مسجل خروج، فمش قادرين نحسب طلبك. سجّل دخول وجرّب تاني.",
+  "@quoteErrorSignedOut": {
+    "description": "Quote refusal quote_cart:not_signed_in (0359)."
+  },
+  "quoteRefusedUnknown": "مقدرناش نحسب طلبك دلوقتي. جرّب تاني بعد شوية.",
+  "@quoteRefusedUnknown": {
+    "description": "Quote refusal with a code this build does not know."
+  },
+  "addressErrorProfileIncomplete": "بياناتك لسه مش محفوظة، فالعنوان ده مش هيتحفط. اكتب اسمك ورقمك الأول.",
+  "@addressErrorProfileIncomplete": {
+    "description": "Address save refusal add_address:profile_incomplete (0175)."
+  },
+  "promoCodeNotFound": "الكود ده مش موجود. اتأكد منه وجرّب تاني.",
+  "@promoCodeNotFound": {
+    "description": "Promo Apply refusal not_found (0029)."
+  },
+  "promoCodeNotInPeriod": "الكود ده مش شغال دلوقتي.",
+  "@promoCodeNotInPeriod": {
+    "description": "Promo Apply refusal not_in_period (0029)."
+  },
+  "promoCodeAlreadyUsed": "انت استخدمت الكود ده قبل كده.",
+  "@promoCodeAlreadyUsed": {
+    "description": "Promo Apply refusal already_used (0029)."
+  },
+  "promoCodeExhausted": "الكود ده خلص.",
+  "@promoCodeExhausted": {
+    "description": "Promo Apply refusal exhausted (0029)."
+  },
+  "promoCodeSignedOut": "سجّل دخول تاني عشان تستخدم كود.",
+  "@promoCodeSignedOut": {
+    "description": "Promo Apply refusal not_signed_in (0044)."
+  }
 }

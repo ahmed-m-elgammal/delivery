@@ -30,6 +30,7 @@ class CartPromoFlow {
   PromoPrice? get applied => promo.applied;
   bool get applying => promo.applying;
   bool get invalid => promo.invalid;
+  String? get refusal => promo.refusal;
 
   void textChanged() => promo.textChanged();
   void remove() => promo.remove();

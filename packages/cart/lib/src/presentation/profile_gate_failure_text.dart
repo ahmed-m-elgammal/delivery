@@ -16,6 +16,7 @@ import '../../l10n/cart_localizations.dart';
 String profileGateFailureText(
   CartLocalizations l10n, {
   required String? code,
+  String? unknown,
 }) => switch (code) {
   // the profile half (0039)
   'save_profile:invalid_name' => l10n.profileErrorInvalidName,
@@ -43,5 +44,7 @@ String profileGateFailureText(
   // the gate's own code for a save that failed before the server answered
   // (view model save catch), so it lands on the generic line on purpose
   'profile:failed' => l10n.profileSaveFailed,
-  _ => l10n.profileSaveFailed,
+  // [unknown] lets a caller with its own fallback line use this one mapping:
+  // the address form says the address did not save, not the profile
+  _ => unknown ?? l10n.profileSaveFailed,
 };

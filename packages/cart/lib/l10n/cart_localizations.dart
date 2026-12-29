@@ -1126,6 +1126,54 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get cartNotSavedRetry;
+
+  /// Quote refusal quote_cart:not_signed_in (0359): the session ended before the cart was priced.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed out, so we can\'t price your order. Sign in and try again.'**
+  String get quoteErrorSignedOut;
+
+  /// Quote refusal with a code this build does not know: the server answered, so the connection is not the problem.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t price your order just now. Try again in a moment.'**
+  String get quoteRefusedUnknown;
+
+  /// Address save refusal add_address:profile_incomplete (0175): the customer has no users row to attach the address to.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details aren\'t saved yet, so this address can\'t be saved. Add your name and number first.'**
+  String get addressErrorProfileIncomplete;
+
+  /// Promo Apply refusal price_cart_promo not_found (0029).
+  ///
+  /// In en, this message translates to:
+  /// **'That code doesn\'t exist. Check it and try again.'**
+  String get promoCodeNotFound;
+
+  /// Promo Apply refusal price_cart_promo not_in_period (0029).
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t valid right now.'**
+  String get promoCodeNotInPeriod;
+
+  /// Promo Apply refusal price_cart_promo already_used (0029).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already used this code.'**
+  String get promoCodeAlreadyUsed;
+
+  /// Promo Apply refusal price_cart_promo exhausted (0029).
+  ///
+  /// In en, this message translates to:
+  /// **'That code has been used up.'**
+  String get promoCodeExhausted;
+
+  /// Promo Apply refusal price_cart_promo not_signed_in (0044).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to use a code.'**
+  String get promoCodeSignedOut;
 }
 
 class _CartLocalizationsDelegate

@@ -156,7 +156,9 @@ void main() {
     await walkToPayment(tester, const Locale('en'));
     // the message lives inside the field's decoration and the customer is on
     // Apply, so nothing moves focus to it
-    expect(said, contains("This code doesn't work. Check it and try again."));
+    // the fake backend refuses an unknown code the way the real one does, so
+    // the announcement carries the reason the customer can act on
+    expect(said, contains("That code doesn't exist. Check it and try again."));
   });
 
   testWidgets('cart preview English with an applied promo', (tester) async {

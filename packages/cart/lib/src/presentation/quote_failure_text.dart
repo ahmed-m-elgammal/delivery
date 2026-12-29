@@ -1,0 +1,44 @@
+/// The quote's refusal codes, said in the customer's language. One place for
+/// the mapping, the same shape checkout_failure_text.dart uses for place_order,
+/// so a new quote code is added once and an unknown code falls back to a line
+/// that does not blame the customer's connection.
+library;
+
+import '../../l10n/cart_localizations.dart';
+
+/// The line the summary card shows when the server would not price the cart.
+///
+/// [code] is the server's own (`quote_cart:<code>`, 0359), `quote_cart:address_gone`
+/// for an address deleted on another phone, or null when the read never reached
+/// the server at all.
+///
+/// Every arm names what happened and what the customer can do about it. The
+/// last two are the honest fallbacks: a read that never arrived is a connection
+/// problem and says so; a refusal with a code this build does not know is the
+/// server answering, so it does not pretend the phone is offline.
+String quoteFailureText(CartLocalizations l10n, {required String? code}) =>
+    switch (code) {
+      // nothing came back from the server: offline, or the request never left
+      null => l10n.pricingFailed,
+      // 0359: the customer has no address to deliver to
+      'quote_cart:no_address' => l10n.addressNeedOne,
+      // 0359 raises no_address for this one too, but the read asked for an
+      // address, so the address it asked about is the one that went away
+      'quote_cart:address_gone' => l10n.orderErrorAddressNotFound,
+      // 0359: the shop has no active branch to send from
+      'quote_cart:vendor_unavailable' => l10n.orderErrorVendorUnavailable,
+      // 0359 raises one code for an item gone from the menu, an item sold out
+      // and a shop that is switched off. The customer cannot tell them apart
+      // and the cart refreshes the menu either way, so one honest line covers
+      // all three.
+      'quote_cart:item_unavailable' => l10n.orderErrorItemUnavailable,
+      'quote_cart:option_unavailable' => l10n.orderErrorOptionUnavailable,
+      'quote_cart:options_invalid' => l10n.orderErrorOptionsInvalid,
+      'quote_cart:one_home_kitchen' => l10n.orderErrorOneHomeKitchen,
+      'quote_cart:pickup_home_kitchen' => l10n.orderErrorPickupHomeKitchen,
+      'quote_cart:no_location' => l10n.orderErrorAddressNoPoint,
+      'quote_cart:not_signed_in' => l10n.quoteErrorSignedOut,
+      'quote_cart:invalid_fulfilment' => l10n.orderErrorInvalidFulfilment,
+      'quote_cart:invalid_lines' => l10n.orderErrorInvalidLines,
+      _ => l10n.quoteRefusedUnknown,
+    };

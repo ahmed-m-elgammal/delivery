@@ -781,5 +781,37 @@
   "cartNotSavedRetry": "Try again",
   "@cartNotSavedRetry": {
     "description": "Writes the cart to the device again after a failed write."
+  },
+  "quoteErrorSignedOut": "You're signed out, so we can't price your order. Sign in and try again.",
+  "@quoteErrorSignedOut": {
+    "description": "Quote refusal quote_cart:not_signed_in (0359): the session ended before the cart was priced."
+  },
+  "quoteRefusedUnknown": "We couldn't price your order just now. Try again in a moment.",
+  "@quoteRefusedUnknown": {
+    "description": "Quote refusal with a code this build does not know: the server answered, so the connection is not the problem."
+  },
+  "addressErrorProfileIncomplete": "Your details aren't saved yet, so this address can't be saved. Add your name and number first.",
+  "@addressErrorProfileIncomplete": {
+    "description": "Address save refusal add_address:profile_incomplete (0175): the customer has no users row to attach the address to."
+  },
+  "promoCodeNotFound": "That code doesn't exist. Check it and try again.",
+  "@promoCodeNotFound": {
+    "description": "Promo Apply refusal price_cart_promo not_found (0029)."
+  },
+  "promoCodeNotInPeriod": "That code isn't valid right now.",
+  "@promoCodeNotInPeriod": {
+    "description": "Promo Apply refusal price_cart_promo not_in_period (0029)."
+  },
+  "promoCodeAlreadyUsed": "You've already used this code.",
+  "@promoCodeAlreadyUsed": {
+    "description": "Promo Apply refusal price_cart_promo already_used (0029)."
+  },
+  "promoCodeExhausted": "That code has been used up.",
+  "@promoCodeExhausted": {
+    "description": "Promo Apply refusal price_cart_promo exhausted (0029)."
+  },
+  "promoCodeSignedOut": "Sign in again to use a code.",
+  "@promoCodeSignedOut": {
+    "description": "Promo Apply refusal price_cart_promo not_signed_in (0044)."
   }
 }

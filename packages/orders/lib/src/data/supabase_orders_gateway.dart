@@ -83,7 +83,7 @@ class SupabaseOrdersGateway implements OrdersGateway {
       );
       return id as String;
     } on PostgrestException catch (e) {
-      throw _failure(e.message);
+      throw _failure(_addAddressCode(e));
     }
   }
 
@@ -112,18 +112,31 @@ class SupabaseOrdersGateway implements OrdersGateway {
     required String fulfilment,
     String? addressId,
   }) async {
-    final result = await _client.rpc(
-      'quote_cart',
-      params: {
-        // the address the order will go to, so the fee is priced for the one
-        // the customer picked and not the default behind their back (0079)
-        'p_address_id': addressId,
-        'p_lines': lines,
-        'p_fulfilment': fulfilment,
-      },
-    );
-    return (result as Map).cast<String, dynamic>();
+    try {
+      final result = await _client.rpc(
+        'quote_cart',
+        params: {
+          // the address the order will go to, so the fee is priced for the one
+          // the customer picked and not the default behind their back (0079)
+          'p_address_id': addressId,
+          'p_lines': lines,
+          'p_fulfilment': fulfilment,
+        },
+      );
+      return (result as Map).cast<String, dynamic>();
+    } on PostgrestException catch (e) {
+      // 0359 refuses the cart with `quote_cart:<code>`. Without this the cart
+      // sees an anonymous failure and can only say the connection broke.
+      throw _failure(e.message);
+    }
   }
+
+  /// `add_address` raises its own code for every rule it checks (0175), so a
+  /// check violation reaching here is the table's rule for the same thing: the
+  /// line is not an address (0086 `addresses_line_is_an_address`). The raw
+  /// Postgres prose is not a code any screen can say.
+  static String _addAddressCode(PostgrestException error) =>
+      error.code == '23514' ? 'add_address:invalid_line' : error.message;
 
   @override
   Future<String> placeOrder({

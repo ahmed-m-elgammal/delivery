@@ -72,6 +72,7 @@ class CheckoutCartStep extends StatelessWidget {
               showDelivery: !viewModel.pickup,
               pricing: viewModel.quoteReading,
               pricingFailed: viewModel.quoteFailed,
+              failureCode: viewModel.quoteFailureCode,
               // the lines are this step: there is nowhere for the info button
               // to take the customer that is not already on screen
               onClear: viewModel.clearCart,

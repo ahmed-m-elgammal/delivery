@@ -15,7 +15,7 @@ class SupabasePromoRepository implements PromoRepository {
   final SupabaseClient _client;
 
   @override
-  Future<PromoPrice?> price({
+  Future<PromoAnswer> price({
     required String code,
     required List<PromoLine> lines,
     required int deliveryFeePiasters,
@@ -30,6 +30,9 @@ class SupabasePromoRepository implements PromoRepository {
         'p_vendor_discount': vendorDiscountPiasters,
       },
     );
-    return PromoPrice.fromJson(code, (result as Map).cast<String, dynamic>());
+    return PromoAnswer.fromJson(
+      code,
+      (result as Map).cast<String, dynamic>(),
+    );
   }
 }

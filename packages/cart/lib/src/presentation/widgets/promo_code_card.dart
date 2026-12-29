@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/cart_localizations.dart';
+import '../promo_refusal_text.dart';
 
 /// The promo code row (Ali's reference, 17 Dec): its own card, a title and a
 /// one-line hint, and Apply on the trailing side. Tapping Apply opens the field
@@ -17,6 +18,7 @@ class PromoCodeCard extends StatefulWidget {
     required this.controller,
     required this.applying,
     required this.invalid,
+    this.refusal,
     required this.appliedCode,
     required this.appliedDescription,
     required this.canApply,
@@ -34,6 +36,10 @@ class PromoCodeCard extends StatefulWidget {
 
   /// The last code failed; the field shows the error.
   final bool invalid;
+
+  /// Why it failed, in the backend's own word, so the field says the reason
+  /// instead of one sentence for all of them. Null when the refusal named none.
+  final String? refusal;
 
   /// The applied code and what the backend says it is worth, or null.
   final String? appliedCode;
@@ -77,9 +83,10 @@ class _PromoCodeCardState extends State<PromoCodeCard> {
   void _announceRejection() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final l10n = CartLocalizations.of(context);
       SemanticsService.sendAnnouncement(
         View.of(context),
-        CartLocalizations.of(context).invalidPromo,
+        promoRefusalText(l10n, reason: widget.refusal),
         Directionality.of(context),
       );
     });
@@ -162,7 +169,9 @@ class _PromoCodeCardState extends State<PromoCodeCard> {
             label: l10n.promoCodeHint,
             controller: widget.controller,
             enabled: !widget.applying,
-            error: widget.invalid ? l10n.invalidPromo : null,
+            error: widget.invalid
+                ? promoRefusalText(l10n, reason: widget.refusal)
+                : null,
             onChanged: (_) => widget.onTextChanged(),
           ),
           const SizedBox(height: AppSpacing.sm),

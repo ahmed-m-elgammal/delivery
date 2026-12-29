@@ -71,14 +71,13 @@ class CartViewModel extends ChangeNotifier {
       addressId: () => _address.selected?.id,
       onChanged: _emit,
       onPricesMoved: (_) => _refresher.noteLinesMoved(),
-      // a fee the quote moved re-prices an applied code, which is priced
-      // against the fee: the cart must show what place_order will charge
+      // a fee the quote moved re-prices a code priced against that fee
       onFeeMoved: _repricePromo,
       discount: () => _choices.discount,
     );
     _pricing.read();
     _address.load();
-    // a time came back with the cart: say it once, with every field in place
+    // a time came back with the cart: say it once, every field in place
     if (_choices.restoredSlot) _emit();
   }
 
@@ -96,8 +95,7 @@ class CartViewModel extends ChangeNotifier {
   /// Emptying the cart, and whether the device took the empty one.
   late final CartClear _clear;
 
-  /// Asks the server which times this bag can be ordered for, when the picker
-  /// opens, so a list drawn an hour ago is not drawn again.
+  /// Asks the server which times this bag can be ordered for, when the picker opens.
   Future<void> loadScheduleSlots() => _choices.loadSlots(parts);
 
   /// Placing the order, and what the server said about it.
@@ -138,8 +136,8 @@ class CartViewModel extends ChangeNotifier {
     // a changed cart is a different checkout, so a retry must not be answered
     // with an order for the cart as it was before
     _checkoutKey.reset();
-    // pickup collects from one branch: a cart that grew a second vendor falls
-    // back to delivery rather than sending an order the backend will refuse
+    // pickup is one branch: a cart that grew a second vendor falls back to
+    // delivery rather than sending an order the backend will refuse
     if (!pickupAvailable) _fulfilment = Fulfilment.delivery;
     _emit();
     _pricing.read();
@@ -191,11 +189,12 @@ class CartViewModel extends ChangeNotifier {
 
   bool get quoteFailed => _pricing.failed;
 
-  bool get totalMoved => _pricing.moved || _placement.totalMoved;
+  String? get quoteFailureCode => _pricing.failureCode;
 
+  bool get totalMoved => _pricing.moved || _placement.totalMoved;
   void retryQuote() => _pricing.retry();
 
-  /// Prices the cart again when the screen comes back from the background.
+  /// Prices the cart again when the screen comes back from the background
   void refreshQuote() {
     if (isEmpty || _placement.placed != null) return;
     _pricing.refresh();
@@ -209,6 +208,8 @@ class CartViewModel extends ChangeNotifier {
   bool get promoApplying => _choices.promoFlow.applying;
 
   bool get promoInvalid => _choices.promoFlow.invalid;
+
+  String? get promoRefusal => _choices.promoFlow.refusal;
 
   /// Apply: empty input is ignored, a new code replaces the applied one.
   Future<void> applyPromo(String code) => _choices.promoFlow.apply(code);
@@ -234,12 +235,12 @@ class CartViewModel extends ChangeNotifier {
 
   void retryAddresses() => _address.load();
 
-  /// The order-level special request, sent as place_order's p_choices.note (0232).
+  /// The order-level special request, sent as place_order's note (0232).
   String get note => _choices.note.note;
 
   void setNote(String note) => _choices.note.set(note);
 
-  /// Quantity stepper; 0 removes the line (tasks 1.10 needs editing).
+  /// Quantity stepper; 0 removes the line.
   void setQuantity(String vendorId, String productId, int quantity) {
     _cartRepository.setQuantity(vendorId, productId, quantity);
   }
@@ -270,7 +271,7 @@ class CartViewModel extends ChangeNotifier {
 
   bool get needsProfile => !pickup && _placement.needsProfile;
 
-  /// Empty the cart on the customer's word: lines, code, note, time, device copy.
+  /// Empty the cart on the customer's word: lines, code, note, time, device.
   void clearCart() {
     // not while place_order is on the wire: an emptied cart resets the key
     // that protects a retry, and the order may already exist on the server.

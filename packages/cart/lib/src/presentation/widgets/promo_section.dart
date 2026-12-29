@@ -33,6 +33,7 @@ class PromoSection extends StatelessWidget {
       controller: controller,
       applying: viewModel.promoApplying,
       invalid: viewModel.promoInvalid,
+      refusal: viewModel.promoRefusal,
       appliedCode: applied?.code,
       appliedDescription: applied == null
           ? null

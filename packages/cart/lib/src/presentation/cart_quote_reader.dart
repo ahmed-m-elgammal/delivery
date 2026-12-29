@@ -43,6 +43,7 @@ class CartQuoteReader {
 
   bool _reading = false;
   bool _failed = false;
+  String? _failureCode;
   CartQuote? _quote;
 
   /// The fee the last quote answered, to tell a fee that moved from one that
@@ -61,6 +62,12 @@ class CartQuoteReader {
   /// True when the last read was refused or never reached the server. The
   /// screen says so and offers a retry; it does not fall back to a number.
   bool get failed => _failed;
+
+  /// Why the last read was refused, in the server's own words (`quote_cart:<code>`
+  /// from 0359), or null when nothing came back at all. The screen turns it into
+  /// the one sentence that reason deserves; a bare [failed] could only say the
+  /// same thing for all nine of them.
+  String? get failureCode => _failureCode;
 
   /// The server's answer for the cart as it stands, or null before one lands.
   CartQuote? get quote => _quote;
@@ -117,6 +124,15 @@ class CartQuoteReader {
     }
   }
 
+  /// The code the screen maps. 0359 raises `no_address` both for a customer
+  /// with no address and for an address deleted on another phone; a read that
+  /// named an address can only be the second one, and the customer with other
+  /// addresses saved needs the line that says to pick another.
+  static String _refusalCode(String code, String? addressId) =>
+      code == 'quote_cart:no_address' && addressId != null
+      ? 'quote_cart:address_gone'
+      : code;
+
   Future<void> _readNow(
     List<CartVendorPart> parts,
     Fulfilment fulfilment, {
@@ -136,12 +152,14 @@ class CartQuoteReader {
       _quote = null;
       _lastFee = null;
       _failed = false;
+      _failureCode = null;
       onChanged();
       return;
     }
     final token = ++_token;
     _reading = true;
     _failed = false;
+    _failureCode = null;
     onChanged();
     try {
       final quote = await who.quoteCart(
@@ -164,6 +182,7 @@ class CartQuoteReader {
           _lastFee != null && _lastFee != quote.deliveryFeePiasters;
       _lastFee = quote.deliveryFeePiasters;
       _quote = quote;
+      _failureCode = null;
       // the server's price for each line, for exactly the choices it was asked
       // about: a line whose add-on moved shows the new number, and a line the
       // quote refused leaves the cart
@@ -181,12 +200,21 @@ class CartQuoteReader {
       // a quote that only moved the fee has nothing else to do it, and the code
       // would keep a discount taken off the old fee
       if (feeMoved && !(applied?.changed ?? false)) onFeeMoved?.call();
+    } on OrderFailure catch (refusal) {
+      // the server answered and refused the cart: the code it sent is the only
+      // thing that tells the nine refusals of 0359 apart, so it is kept
+      if (token != _token) return;
+      _quote = null;
+      _failed = true;
+      _failureCode = _refusalCode(refusal.code, addressId);
     } on Object {
       // offline, or the cart is not quotable right now: no total, and the
       // screen says so. A number here would be one the server never agreed to.
       if (token != _token) return;
       _quote = null;
       _failed = true;
+      // nothing came back, so there is no reason to name
+      _failureCode = null;
     }
     _reading = false;
     onChanged();

@@ -169,6 +169,24 @@ abstract class ProfileLocalizations {
   /// In en, this message translates to:
   /// **'That did not go through. Try again.'**
   String get actionFailed;
+
+  /// A saved-address write was refused because the session ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to change your addresses.'**
+  String get addressWriteSignIn;
+
+  /// A default address write lost a race with another phone (addresses_one_default, 0037).
+  ///
+  /// In en, this message translates to:
+  /// **'Another address became the default at the same moment. Try again.'**
+  String get addressWriteConflict;
+
+  /// The database refused the write on a row rule (0086 addresses_line_is_an_address), so the row cannot be updated until it is repaired.
+  ///
+  /// In en, this message translates to:
+  /// **'This address can\'t be changed right now. Contact support and we\'ll sort it out.'**
+  String get addressWriteBlocked;
 }
 
 class _ProfileLocalizationsDelegate

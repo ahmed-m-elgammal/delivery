@@ -157,4 +157,72 @@ void main() {
       isTrue,
     );
   });
+
+  test('a refused quote keeps the code the server raised', () async {
+    // PostgREST answers a raised `quote_cart:<code>` with 400 and the code in
+    // the message. Without this the cart sees an anonymous failure and can only
+    // blame the connection for all nine refusals of 0359.
+    recorded = RecordedPostgrest(
+      {quote: '{"message":"quote_cart:no_address"}'},
+      status: 400,
+    );
+    client = SupabaseClient(
+      'https://recorded.supabase.co',
+      'anon-key',
+      httpClient: recorded,
+    );
+    addTearDown(client.dispose);
+
+    await expectLater(
+      SupabaseOrdersGateway(client).quoteCart(
+        lines: [
+          {'variant_id': 'c0a1f000-0000-4000-8000-00000000000a', 'quantity': 1},
+        ],
+        fulfilment: 'delivery',
+      ),
+      throwsA(
+        isA<OrderFailure>().having(
+          (failure) => failure.code,
+          'code',
+          'quote_cart:no_address',
+        ),
+      ),
+    );
+  });
+
+  test('a check violation on an address is the line rule, not raw prose', () async {
+    // 0086's constraint reaches PostgREST as 23514 with Postgres' own sentence.
+    // No screen can say that sentence, and the rule it breaks is the line rule
+    // the app already has a line for.
+    const add = '/rest/v1/rpc/add_address';
+    recorded = RecordedPostgrest(
+      {
+        add:
+            '{"message":"new row for relation \\"addresses\\" violates '
+            'check constraint \\"addresses_line_is_an_address\\"",'
+            '"code":"23514"}',
+      },
+      status: 400,
+    );
+    client = SupabaseClient(
+      'https://recorded.supabase.co',
+      'anon-key',
+      httpClient: recorded,
+    );
+    addTearDown(client.dispose);
+
+    await expectLater(
+      SupabaseOrdersGateway(client).addAddress(
+        line: '25-',
+        phone: '01000000001',
+      ),
+      throwsA(
+        isA<OrderFailure>().having(
+          (failure) => failure.code,
+          'code',
+          'add_address:invalid_line',
+        ),
+      ),
+    );
+  });
 }

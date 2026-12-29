@@ -90,6 +90,7 @@ class CheckoutPaymentStep extends StatelessWidget {
               controller: promoController,
               applying: viewModel.promoApplying,
               invalid: viewModel.promoInvalid,
+              refusal: viewModel.promoRefusal,
               appliedCode: viewModel.appliedPromo?.code,
               appliedDescription: viewModel.appliedPromo == null
                   ? null
@@ -135,6 +136,7 @@ class CheckoutPaymentStep extends StatelessWidget {
               showDelivery: !viewModel.pickup,
               pricing: viewModel.quoteReading,
               pricingFailed: viewModel.quoteFailed,
+              failureCode: viewModel.quoteFailureCode,
               // the lines are step 1 and clearing the cart is step 1's job
               onRetry: viewModel.retryQuote,
             ),

@@ -661,4 +661,32 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get cartNotSavedRetry => 'Try again';
+
+  @override
+  String get quoteErrorSignedOut =>
+      'You\'re signed out, so we can\'t price your order. Sign in and try again.';
+
+  @override
+  String get quoteRefusedUnknown =>
+      'We couldn\'t price your order just now. Try again in a moment.';
+
+  @override
+  String get addressErrorProfileIncomplete =>
+      'Your details aren\'t saved yet, so this address can\'t be saved. Add your name and number first.';
+
+  @override
+  String get promoCodeNotFound =>
+      'That code doesn\'t exist. Check it and try again.';
+
+  @override
+  String get promoCodeNotInPeriod => 'That code isn\'t valid right now.';
+
+  @override
+  String get promoCodeAlreadyUsed => 'You\'ve already used this code.';
+
+  @override
+  String get promoCodeExhausted => 'That code has been used up.';
+
+  @override
+  String get promoCodeSignedOut => 'Sign in again to use a code.';
 }

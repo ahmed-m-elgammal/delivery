@@ -665,4 +665,31 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get cartNotSavedRetry => 'جرب تاني';
+
+  @override
+  String get quoteErrorSignedOut =>
+      'انت مسجل خروج، فمش قادرين نحسب طلبك. سجّل دخول وجرّب تاني.';
+
+  @override
+  String get quoteRefusedUnknown =>
+      'مقدرناش نحسب طلبك دلوقتي. جرّب تاني بعد شوية.';
+
+  @override
+  String get addressErrorProfileIncomplete =>
+      'بياناتك لسه مش محفوظة، فالعنوان ده مش هيتحفط. اكتب اسمك ورقمك الأول.';
+
+  @override
+  String get promoCodeNotFound => 'الكود ده مش موجود. اتأكد منه وجرّب تاني.';
+
+  @override
+  String get promoCodeNotInPeriod => 'الكود ده مش شغال دلوقتي.';
+
+  @override
+  String get promoCodeAlreadyUsed => 'انت استخدمت الكود ده قبل كده.';
+
+  @override
+  String get promoCodeExhausted => 'الكود ده خلص.';
+
+  @override
+  String get promoCodeSignedOut => 'سجّل دخول تاني عشان تستخدم كود.';
 }

@@ -8,6 +8,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/cart_localizations.dart';
 import '../domain/address_autofill.dart';
+import 'address_save_failure_text.dart';
 import 'address_view_model.dart';
 import 'pin_picker_screen.dart';
 
@@ -313,14 +314,9 @@ class _AddressScreenState extends State<AddressScreen> {
     );
   }
 
-  /// The backend's code, said in the customer's language. An unknown code
-  /// falls back to the generic line, never to server prose.
-  String _failureText(CartLocalizations l10n, String code) => switch (code) {
-    'add_address:invalid_line' => l10n.addressErrorInvalidLine,
-    'add_address:invalid_phone' => l10n.addressErrorInvalidPhone,
-    'add_address:invalid_location' => l10n.addressErrorInvalidLocation,
-    'add_address:label_too_long' => l10n.addressErrorLabelTooLong,
-    'add_address:details_too_long' => l10n.addressErrorDetailsTooLong,
-    _ => l10n.addressSaveFailed,
-  };
+  /// The backend's code, said in the customer's language: every refusal 0175
+  /// can send, in the same words the profile gate uses, and the form's own line
+  /// for anything it cannot name.
+  String _failureText(CartLocalizations l10n, String code) =>
+      addressSaveFailureText(l10n, code: code);
 }

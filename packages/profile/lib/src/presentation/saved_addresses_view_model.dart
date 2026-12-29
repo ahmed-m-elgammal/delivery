@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/address_repository.dart';
+import '../domain/address_write_failure.dart';
 import '../domain/saved_address.dart';
 
 /// Saved addresses screen state. The view renders this and forwards taps.
@@ -13,6 +14,7 @@ class SavedAddressesViewModel extends ChangeNotifier {
   bool _failed = false;
   bool _busy = false;
   bool _actionFailed = false;
+  String? _actionFailure;
   bool _disposed = false;
 
   /// Null until the first load finishes.
@@ -24,6 +26,10 @@ class SavedAddressesViewModel extends ChangeNotifier {
   /// [clearActionFailed].
   bool get actionFailed => _actionFailed;
 
+  /// Why the last write failed, so the snackbar can say the cause instead of
+  /// one line for all of them. Null before a failure.
+  String? get actionFailure => _actionFailure;
+
   @override
   void dispose() {
     _disposed = true;
@@ -34,7 +40,10 @@ class SavedAddressesViewModel extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  void clearActionFailed() => _actionFailed = false;
+  void clearActionFailed() {
+    _actionFailed = false;
+    _actionFailure = null;
+  }
 
   Future<void> load() async {
     _failed = false;
@@ -51,12 +60,18 @@ class SavedAddressesViewModel extends ChangeNotifier {
     if (_busy) return;
     _busy = true;
     _actionFailed = false;
+    _actionFailure = null;
     _emit();
     try {
       await write();
       _addresses = await _repository.fetch();
-    } on Object {
+    } on AddressWriteFailure catch (failure) {
       _actionFailed = true;
+      _actionFailure = failure.code;
+    } on Object {
+      // offline, or a failure that never named a cause
+      _actionFailed = true;
+      _actionFailure = AddressWriteFailure.failed;
     }
     _busy = false;
     _emit();

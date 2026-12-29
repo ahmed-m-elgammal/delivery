@@ -6,7 +6,7 @@ class CountingPromoRepository implements PromoRepository {
   int calls = 0;
 
   @override
-  Future<PromoPrice?> price({
+  Future<PromoAnswer> price({
     required String code,
     required List<PromoLine> lines,
     required int deliveryFeePiasters,
