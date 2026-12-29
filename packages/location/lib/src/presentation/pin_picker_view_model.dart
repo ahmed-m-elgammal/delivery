@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/location_fix.dart';
+import '../domain/map_coverage.dart';
 import '../domain/location_service.dart';
 
 enum PinPickerFailure { unavailable }
@@ -32,6 +33,52 @@ class PinPickerViewModel extends ChangeNotifier {
   /// else the position the phone already knows. Null when it has neither, and
   /// the picker then says so instead of opening the map on a guess.
   LocationFix? get centre => _pin ?? _known;
+
+  /// The box the map's archive states, once the map has opened it, or null
+  /// while it is unknown and when the file states no bounds. Unknown covers
+  /// everything: nothing is refused on a map that has not said where it ends.
+  MapCoverage? get coverage => _coverage;
+  MapCoverage? _coverage;
+
+  void setCoverage(MapCoverage? box) {
+    if (box == _coverage) return;
+    _coverage = box;
+    _emit();
+  }
+
+  /// Whether [point] is ground the map can draw.
+  bool covers(LocationFix point) =>
+      _coverage == null ||
+      _coverage!.covers(lat: point.latitude, lon: point.longitude);
+
+  /// Whether the point the customer holds is one the map refused to show. It is
+  /// still their point - it came from the phone or from a saved address - but
+  /// it cannot be confirmed on a screen that never drew it.
+  bool get pinOutside {
+    final pin = _pin;
+    return pin != null && !covers(pin);
+  }
+
+  /// Where the map can open: the pin when the map holds it, else the position
+  /// the phone knows when the map holds that. Null when neither is on ground the
+  /// map has, and the screen says so instead of drawing an empty grid.
+  LocationFix? get openingPoint {
+    final pin = _pin;
+    if (pin != null && covers(pin)) return pin;
+    final known = _known;
+    if (known != null && covers(known)) return known;
+    return null;
+  }
+
+  /// Whether the customer aimed at ground the map does not hold, so the screen
+  /// can say why nothing happened.
+  bool get outsideTap => _outsideTap;
+  bool _outsideTap = false;
+
+  void markOutsideTap() {
+    _outsideTap = true;
+    _emit();
+  }
   bool get locating => _locating;
   PinPickerFailure? get failure => _failure;
 
@@ -59,6 +106,7 @@ class PinPickerViewModel extends ChangeNotifier {
     if (!point.isUsable) return;
     _failure = null;
     _located = false;
+    _outsideTap = false;
     _pin = point;
     _emit();
   }
@@ -66,6 +114,7 @@ class PinPickerViewModel extends ChangeNotifier {
   void clear() {
     _failure = null;
     _located = false;
+    _outsideTap = false;
     _pin = null;
     _emit();
   }
@@ -75,7 +124,10 @@ class PinPickerViewModel extends ChangeNotifier {
   /// will not say leaves [centre] as it was, and the picker draws its own
   /// empty state.
   Future<void> openOnKnownPosition() async {
-    if (_pin != null || _known != null) return;
+    // read even when a point exists: a point outside the map's ground leaves
+    // the map nowhere to open, and the phone's own position is the one place
+    // it can still draw
+    if (_known != null) return;
     LocationFix? known;
     try {
       known = await _locationService.lastKnownFix();
@@ -99,6 +151,7 @@ class PinPickerViewModel extends ChangeNotifier {
       fix = null;
     }
     _locating = false;
+    _outsideTap = false;
     if (fix != null && fix.isUsable) {
       _pin = fix;
       _located = true;

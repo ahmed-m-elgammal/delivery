@@ -25,4 +25,11 @@ class LocationLocalizationsAr extends LocationLocalizations {
 
   @override
   String get mapLoadingHint => 'ممكن ياخد كام ثانية.';
+
+  @override
+  String get mapOutsideCoverage => 'المنطقة دي مش على الخريطة.';
+
+  @override
+  String get mapOutsideCoverageDetail =>
+      'ده حدّ الخريطة نفسها، مش مشكلة في الاتصال.';
 }

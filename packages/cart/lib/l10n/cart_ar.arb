@@ -376,6 +376,7 @@
   "@cartNotSavedOnDevice": {},
   "cartNotSavedRetry": "جرب تاني",
   "@cartNotSavedRetry": {},
+  "pinOutsideMap": "النقطة دي برّه الخريطة.",
   "quoteErrorSignedOut": "سجّل دخول تاني عشان نقدر نحسب طلبك.",
   "@quoteErrorSignedOut": {
     "description": "Quote refusal quote_cart:not_signed_in (0359)."
