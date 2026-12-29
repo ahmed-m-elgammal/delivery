@@ -8,42 +8,43 @@ void main() {
 
   group('FakePromoRepository', () {
     test('prices a delivery code from the fee, case-insensitively', () async {
-      final price = await repository.price(
+      final answer = await repository.price(
         code: ' jaylak20 ',
         lines: lines,
         deliveryFeePiasters: 1499,
       );
-      expect(price?.code, 'JAYLAK20');
+      expect(answer.price?.code, 'JAYLAK20');
       // 20% of 1499 = 299.8, rounded nearest half up
-      expect(price?.discountDeliveryPiasters, 300);
-      expect(price?.discountProductsPiasters, 0);
-      expect(price?.discountTotalPiasters, 300);
+      expect(answer.price?.discountDeliveryPiasters, 300);
+      expect(answer.price?.discountProductsPiasters, 0);
+      expect(answer.price?.discountTotalPiasters, 300);
     });
 
     test('prices an items code from the lines, never above them', () async {
-      final price = await repository.price(
+      final answer = await repository.price(
         code: 'MARKETAK50',
         lines: lines,
         deliveryFeePiasters: 2500,
       );
-      expect(price?.discountProductsPiasters, 5000);
-      expect(price?.discountTotalPiasters, 5000);
+      expect(answer.price?.discountProductsPiasters, 5000);
+      expect(answer.price?.discountTotalPiasters, 5000);
 
       final small = await repository.price(
         code: 'MARKETAK50',
         lines: const [PromoLine(vendorId: 'v1', lineTotalPiasters: 1200)],
         deliveryFeePiasters: 2500,
       );
-      expect(small?.discountProductsPiasters, 1200);
+      expect(small.price?.discountProductsPiasters, 1200);
     });
 
-    test('returns null for an unknown code', () async {
-      final price = await repository.price(
+    test('refuses an unknown code with the reason the backend gives', () async {
+      final answer = await repository.price(
         code: 'NOPE',
         lines: lines,
         deliveryFeePiasters: 2500,
       );
-      expect(price, isNull);
+      expect(answer.price, isNull);
+      expect(answer.refusal, 'not_found');
     });
   });
 

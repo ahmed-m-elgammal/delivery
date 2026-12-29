@@ -36,12 +36,16 @@ CartViewModel _vm(
 
 /// A code whose answer has not come back yet.
 class _SlowPromo implements PromoRepository {
-  final _completer = Completer<PromoPrice?>();
+  final _completer = Completer<PromoAnswer>();
 
-  void answer(PromoPrice? price) => _completer.complete(price);
+  void answer(PromoPrice? price) => _completer.complete(
+    price == null
+        ? const PromoAnswer.refused('invalid')
+        : PromoAnswer.priced(price),
+  );
 
   @override
-  Future<PromoPrice?> price({
+  Future<PromoAnswer> price({
     required String code,
     required List<PromoLine> lines,
     required int deliveryFeePiasters,

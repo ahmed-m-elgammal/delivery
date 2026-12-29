@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_ui/shared_ui.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 
 import '../../l10n/location_localizations.dart';
@@ -11,11 +10,17 @@ import '../data/map_load.dart';
 import '../data/map_theme.dart';
 import '../data/map_tile_log.dart';
 import '../domain/location_fix.dart';
+import '../domain/map_coverage.dart';
 import '../domain/pin_tap.dart';
 import 'map_draw_watch.dart';
+import 'map_ground.dart';
 import 'map_loading_state.dart';
+import 'map_notice.dart';
 import 'map_state_surface.dart';
 import 'pin_map_canvas.dart';
+import 'pin_map_status.dart';
+
+part 'pin_map_camera.dart';
 
 const _pinZoom = 15.0;
 
@@ -27,26 +32,6 @@ const _pinZoom = 15.0;
 /// source of truth, so the pin can never show a point the map is not on, and no
 /// marker gesture has to fight the map's own pan.
 ///
-/// What the map can put on screen right now.
-///
-/// It is four states, not a broken flag, because the three that are not [ready]
-/// look different to a customer and are drawn differently: a wait says what it
-/// is waiting for, a build with no map file says the map is missing, and a map
-/// that failed says so and offers the one control that can change it.
-enum PinMapStatus {
-  /// The archive is opening or the style is being read: nothing to draw yet.
-  loading,
-
-  /// The map is drawn.
-  ready,
-
-  /// This build has no map file at all. Nothing to retry.
-  unavailable,
-
-  /// The map file is configured and could not be drawn.
-  failed,
-}
-
 /// It also carries the credit the Open Database License requires, always
 /// visible in a corner, one tap from the licence. [unavailable] is shown when
 /// no map file is configured at all.
@@ -65,6 +50,8 @@ class PinMap extends StatefulWidget {
     required this.unavailable,
     this.tilesUrl = MapEndpoints.tilesUrl,
     this.onStatus,
+    this.onCoverage,
+    this.onOutsideTap,
     this.openArchive,
     this.readStyle,
     this.openBound = AppDuration.mapOpenBound,
@@ -91,11 +78,21 @@ class PinMap extends StatefulWidget {
   final Widget unavailable;
   final String tilesUrl;
 
+  /// Called with the box the archive states, once it is open (and null when
+  /// the header states none), so the screen can ask the same question of a
+  /// point it holds but the map was not asked to show.
+  final ValueChanged<MapCoverage?>? onCoverage;
+
   /// Called with what the map can draw, and again on every change. The picker
   /// draws its pin over this widget, so it has to know: a pin floating in the
   /// middle of a wait or a failure notice reads as a map that has a point on
   /// it.
   final ValueChanged<PinMapStatus>? onStatus;
+
+  /// Called when a tap lands on ground this build's archive has no tiles for.
+  /// The tap is refused - the camera does not move and no point is reported -
+  /// and this is how the screen hears that the customer aimed at nothing.
+  final VoidCallback? onOutsideTap;
 
   /// How the archive is opened. Null means the real one, which is a network
   /// read of the file's header; a test hands in one that throws or never
@@ -131,6 +128,17 @@ class _PinMapState extends State<PinMap> {
   /// What the caller was last told, so it is told once per change.
   PinMapStatus? _reportedStatus;
 
+  /// The ground the archive holds, as the last build read it.
+  MapGround _ground = const MapGround(null);
+
+  /// Whether the last build drew the map. A canvas that was taken away (the
+  /// point left the archive, or the map failed) comes back with the camera it
+  /// had, because the controller outlives it.
+  bool _drawn = false;
+
+  /// Whether the archive's box has been handed to the caller.
+  bool _coverageReported = false;
+
   @override
   void initState() {
     super.initState();
@@ -144,6 +152,7 @@ class _PinMapState extends State<PinMap> {
 
   /// Opens the archive and reads the style again, from the failure notice.
   void _retry() {
+    _coverageReported = false;
     _load.retry(widget.tilesUrl, Localizations.localeOf(context).languageCode);
   }
 
@@ -164,6 +173,11 @@ class _PinMapState extends State<PinMap> {
     if (_mapReady && pin != null && pin.isUsable && pin != old.pin && pin != _reported) {
       _moveTo(pin);
     }
+    // a caller with no pin that hands a new centre (the screen moved the map
+    // to ground it can draw) moves the camera with it
+    if (_mapReady && pin == null && widget.centre != old.centre) {
+      _moveTo(widget.centre);
+    }
   }
 
   @override
@@ -171,34 +185,6 @@ class _PinMapState extends State<PinMap> {
     _controller.dispose();
     _load.close();
     super.dispose();
-  }
-
-  void _moveTo(LocationFix point) {
-    final zoom = _mapReady ? _controller.camera.zoom : _pinZoom;
-    _controller.move(LatLng(point.latitude, point.longitude), zoom);
-  }
-
-  void _onMapReady() {
-    _mapReady = true;
-  }
-
-  /// Tapping the map brings that point to the middle, which is where the pin is.
-  ///
-  /// The point is reported here rather than left to [onPositionChanged], because
-  /// a tap that lands on the pin itself resolves to the centre the map is
-  /// already on: the camera does not move, no position change fires, and the
-  /// first tap a customer makes, on the pin, would do nothing at all. A real
-  /// move reports the same point again, which the guard below swallows.
-  void _onTap(TapPosition _, LatLng point) {
-    if (!_mapReady) return;
-    final target = LocationFix(
-      latitude: point.latitude,
-      longitude: point.longitude,
-    );
-    _moveTo(target);
-    if (!tapReportsPoint(target, _reported)) return;
-    _reported = target;
-    widget.onPinChanged(target);
   }
 
   void _onPositionChanged(MapCamera camera, bool hasGesture) {
@@ -218,27 +204,30 @@ class _PinMapState extends State<PinMap> {
       _load.feed.moved();
       if (first) setState(() {});
     }
-    final centre = LocationFix(
-      latitude: camera.center.latitude,
-      longitude: camera.center.longitude,
+    final centre = _ground.nearest(
+      LocationFix(
+        latitude: camera.center.latitude,
+        longitude: camera.center.longitude,
+      ),
     );
     if (centre == _reported) return;
     _reported = centre;
     widget.onPinChanged(centre);
   }
-
   @override
   Widget build(BuildContext context) {
     final opening = _load.opening;
     // no map file configured: the caller's state, on the map's own surface
     if (opening == null) {
+      _drawn = false;
       _reportStatus(PinMapStatus.unavailable);
       return MapStateSurface(child: widget.unavailable);
     }
     final failure = _load.shown;
     if (failure != null) {
+      _drawn = false;
       _reportStatus(PinMapStatus.failed);
-      return MapStateSurface(child: _failed(context));
+      return MapStateSurface(child: MapFailedNotice(onRetry: _retry));
     }
     return FutureBuilder<MapArchive>(
       future: opening,
@@ -246,17 +235,36 @@ class _PinMapState extends State<PinMap> {
         // the error is reported once, from the listener in MapLoad: a failed
         // open is the same notice whether it threw or timed out
         if (snapshot.hasError) {
+          _drawn = false;
           _reportStatus(PinMapStatus.failed);
-          return MapStateSurface(child: _failed(context));
+          return MapStateSurface(child: MapFailedNotice(onRetry: _retry));
         }
         final archive = snapshot.data;
         final theme = _load.theme;
         if (archive == null || theme == null) {
+          _drawn = false;
           _reportStatus(PinMapStatus.loading);
           MapTileLog.spinner?.call();
           return const MapStateSurface(child: MapLoadingState());
         }
+        // Where the archive's ground ends, read now that the file is open: a
+        // point outside it has no map behind it, whatever the connection does.
+        _ground = MapGround(archive.coverage);
+        _reportCoverage(_ground.coverage);
+        // The camera can only open on ground the file holds. Whether the pin
+        // is usable is the caller's question, not the map's: the map keeps
+        // drawing while it has a place to draw.
+        final point = widget.centre;
+        if (!_ground.holds(point)) {
+          _drawn = false;
+          _reportStatus(PinMapStatus.outsideCoverage);
+          return const MapStateSurface(child: MapOutsideNotice());
+        }
         _reportStatus(PinMapStatus.ready);
+        if (!_drawn) {
+          _drawn = true;
+          _afterMount(point);
+        }
         // The draw watch is a bench diagnostic now, not the indicator's signal.
         // It reads the map's own pixels and logs every reading, and it is
         // mounted only when the bench installed a reader, so the app never
@@ -272,21 +280,14 @@ class _PinMapState extends State<PinMap> {
     );
   }
 
-  /// The map's own failure, in the design system's error state: what happened,
-  /// why, and the one control that can change it.
-  ///
-  /// It deliberately says nothing about the other ways to set a point. Those
-  /// belong to whoever is showing the map - the picker's own buttons - and a map
-  /// that wrote them into its own notice would be guessing at a screen it does
-  /// not own.
-  Widget _failed(BuildContext context) {
-    final l10n = LocationLocalizations.of(context);
-    return AppErrorState(
-      message: l10n.mapFailed,
-      detail: l10n.mapFailedDetail,
-      retryLabel: l10n.mapRetry,
-      onRetry: _retry,
-    );
+  /// Tells the caller the box once, after the frame: the caller rebuilds on it,
+  /// and a callback during build would have it set state inside ours.
+  void _reportCoverage(MapCoverage? coverage) {
+    if (_coverageReported) return;
+    _coverageReported = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onCoverage?.call(coverage);
+    });
   }
 
   /// Tells the caller once per change, after the frame: the picker draws the
@@ -309,6 +310,7 @@ class _PinMapState extends State<PinMap> {
       feed: _load.feed,
       pin: widget.pin,
       centre: widget.centre,
+      ground: _ground,
       creditText: LocationLocalizations.of(context).mapAttribution,
       onMapReady: _onMapReady,
       onTap: _onTap,

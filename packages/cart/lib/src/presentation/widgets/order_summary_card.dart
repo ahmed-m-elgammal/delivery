@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/cart_localizations.dart';
+import '../quote_failure_text.dart';
 import 'clear_cart_button.dart';
 
 /// The order summary card (Ali's reference, 17 Dec): the count in the title, a
@@ -22,6 +23,7 @@ class OrderSummaryCard extends StatelessWidget {
     required this.showDelivery,
     required this.pricing,
     required this.pricingFailed,
+    this.failureCode,
     this.onShowLines,
     required this.onRetry,
     this.onClear,
@@ -54,6 +56,11 @@ class OrderSummaryCard extends StatelessWidget {
 
   /// The last price read failed; the card offers a retry.
   final bool pricingFailed;
+
+  /// Why it failed, in the server's own code (`quote_cart:<code>`, 0359), or
+  /// null when nothing came back. Nine refusals used to read as one sentence
+  /// about the connection; this is what tells them apart.
+  final String? failureCode;
 
   /// Opens the line items. Null on the three-step checkout, whose first step
   /// draws them itself: the info button goes with the sheet it opened.
@@ -115,9 +122,13 @@ class OrderSummaryCard extends StatelessWidget {
             _PricingLine(text: l10n.pricingWaiting)
           else if (pricingFailed)
             _PricingFailed(
-              text: l10n.pricingFailed,
+              text: quoteFailureText(l10n, code: failureCode),
               label: l10n.pricingRetry,
-              onRetry: onRetry,
+              // some refusals are not a connection problem: re-reading prices
+              // the same cart for the same missing address and answers the same
+              // thing, so no button is offered and the sentence names the way
+              // out instead
+              onRetry: quoteFailureNeedsNoRetry(failureCode) ? null : onRetry,
             )
           else ...[
             _SummaryRow(
@@ -238,7 +249,9 @@ class _PricingFailed extends StatelessWidget {
 
   final String text;
   final String label;
-  final VoidCallback onRetry;
+
+  /// Null when trying again cannot change the answer.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -247,7 +260,8 @@ class _PricingFailed extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(text, style: theme.bodySmall?.copyWith(color: AppColors.error)),
-        AppButton(label: label, kind: AppButtonKind.text, onPressed: onRetry),
+        if (onRetry != null)
+          AppButton(label: label, kind: AppButtonKind.text, onPressed: onRetry),
       ],
     );
   }

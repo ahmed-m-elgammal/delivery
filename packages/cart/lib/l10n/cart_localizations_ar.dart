@@ -245,8 +245,7 @@ class CartLocalizationsAr extends CartLocalizations {
       'السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.';
 
   @override
-  String get orderErrorNotSignedIn =>
-      'انت مش مسجل دخول، فالطلب ما اتحطش. سجّل الدخول وجرّب تاني.';
+  String get orderErrorNotSignedIn => 'سجّل دخول تاني عشان تقدر تطلب.';
 
   @override
   String get promoErrorAlreadyUsed =>
@@ -665,6 +664,66 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get cartNotSavedRetry => 'جرب تاني';
+
+  @override
+  String get pinOutsideMap => 'النقطة دي برّه الخريطة.';
+
+  @override
+  String get quoteErrorSignedOut => 'سجّل دخول تاني عشان نقدر نحسب طلبك.';
+
+  @override
+  String get quoteRefusedUnknown =>
+      'مقدرناش نحسب طلبك دلوقتي. جرّب تاني بعد شوية.';
+
+  @override
+  String get addressErrorProfileIncomplete =>
+      'بياناتك لسه مش محفوظة، فالعنوان ده مش هيتحفط. اكتب اسمك ورقمك الأول.';
+
+  @override
+  String get promoCodeNotFound => 'الكود ده مش موجود. اتأكد منه وجرّب تاني.';
+
+  @override
+  String get promoCodeNotInPeriod => 'الكود ده مش شغال دلوقتي.';
+
+  @override
+  String get promoCodeAlreadyUsed => 'انت استخدمت الكود ده قبل كده.';
+
+  @override
+  String get promoCodeExhausted => 'الكود ده خلص.';
+
+  @override
+  String get promoCodeSignedOut => 'سجّل دخول تاني عشان تستخدم كود.';
+
+  @override
+  String get quoteErrorItemUnavailable =>
+      'صنف في سلتك مش متاح تطلبه دلوقتي. بص على الأصناف وجرّب تاني.';
+
+  @override
+  String get quoteErrorInvalidLines =>
+      'في صنف في سلتك مقدرناش نقراه. اتأكد من الأصناف وجرّب تاني.';
+
+  @override
+  String get quoteErrorNoPoint =>
+      'مقدرناش نحسب المسافة للطلب ده: العنوان أو المحل مالوش نقطة على الخريطة. جرّب عنوان تاني، أو جرّب تاني بعد شوية.';
+
+  @override
+  String get addressErrorBlocked =>
+      'العنوان ده مش قادرين نحفظه دلوقتي. كلّم الدعم وهنظبطه.';
+
+  @override
+  String get promoCheckFailed =>
+      'مقدرناش نتأكد من الكود ده دلوقتي. جرّب تاني بعد شوية.';
+
+  @override
+  String get promoNeedsPrice => 'الكود بيتأكد لما الطلب يبقى ليه سعر.';
+
+  @override
+  String get profileErrorNoAccount =>
+      'بيانات حسابك مش موجودة. اخرج وسجّل دخول تاني.';
+
+  @override
+  String get quoteErrorAddressGone =>
+      'العنوان اللي الطلب كان رايحه مش محفوظ خلاص. اختار عنوان تاني، أو ضيف واحد.';
 
   @override
   String checkoutPrepPastClose(int prep, int left) {

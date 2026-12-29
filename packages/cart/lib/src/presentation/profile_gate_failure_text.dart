@@ -16,12 +16,16 @@ import '../../l10n/cart_localizations.dart';
 String profileGateFailureText(
   CartLocalizations l10n, {
   required String? code,
+  String? unknown,
 }) => switch (code) {
   // the profile half (0039)
   'save_profile:invalid_name' => l10n.profileErrorInvalidName,
   'save_profile:invalid_phone' => l10n.addressErrorInvalidPhone,
   'save_profile:not_signed_in' => l10n.profileErrorSignInAgain,
-  'save_profile:profile_missing' => l10n.profileErrorSignInAgain,
+  // the gate saves the profile before an address, so a signed-in customer
+  // with no users row arrives here and never as add_address:profile_incomplete.
+  // "Sign in again to save your details" told them nothing they could act on.
+  'save_profile:profile_missing' => l10n.profileErrorNoAccount,
   // the address half (0175): the same codes and the same words the address
   // screen next door already uses, so the two screens cannot drift apart
   'add_address:invalid_line' => l10n.addressErrorInvalidLine,
@@ -31,7 +35,10 @@ String profileGateFailureText(
   'add_address:details_too_long' => l10n.addressErrorDetailsTooLong,
   'add_address:too_many' => l10n.addressErrorTooMany,
   'add_address:not_signed_in' => l10n.profileErrorSignInAgain,
-  'add_address:profile_incomplete' => l10n.profileErrorSignInAgain,
+  // a customer who is signed in and has no users row yet: "sign in again" is
+  // useless to them, and the address form next door already says what is
+  // missing, so both screens use that one line
+  'add_address:profile_incomplete' => l10n.addressErrorProfileIncomplete,
   // 0175:182 - two saves raced for the default address and the server refused
   // the loser. Nothing the customer typed is wrong, so "try again" is the
   // honest line and the retry re-picks a default.
@@ -43,5 +50,7 @@ String profileGateFailureText(
   // the gate's own code for a save that failed before the server answered
   // (view model save catch), so it lands on the generic line on purpose
   'profile:failed' => l10n.profileSaveFailed,
-  _ => l10n.profileSaveFailed,
+  // [unknown] lets a caller with its own fallback line use this one mapping:
+  // the address form says the address did not save, not the profile
+  _ => unknown ?? l10n.profileSaveFailed,
 };

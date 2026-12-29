@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/profile_localizations.dart';
 import '../domain/address_repository.dart';
+import 'address_write_failure_text.dart';
 import 'saved_addresses_view_model.dart';
 import 'widgets/address_tile.dart';
 
@@ -49,12 +50,10 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
 
   void _showFailure() {
     if (!_viewModel.actionFailed || !mounted) return;
+    final l10n = ProfileLocalizations.of(context);
+    final text = addressWriteFailureText(l10n, code: _viewModel.actionFailure);
     _viewModel.clearActionFailed();
-    AppSnackBar.show(
-      context,
-      ProfileLocalizations.of(context).actionFailed,
-      isError: true,
-    );
+    AppSnackBar.show(context, text, isError: true);
   }
 
   Future<void> _confirmDelete(String id) async {

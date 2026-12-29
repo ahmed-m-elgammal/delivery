@@ -63,13 +63,15 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
   bool get _mapDrawn => _mapStatus == PinMapStatus.ready;
 
   /// The map will not be drawn this time round: there is no point to open it
-  /// on, there is no map file, or the one there is failed. The wait is not
-  /// this - a wait that offered its own escape would put a button on the bar
-  /// and take it away again on every single open.
+  /// on, there is no map file, the one there is failed, or the point is on
+  /// ground the map was never cut over. The wait is not this - a wait that
+  /// offered its own escape would put a button on the bar and take it away
+  /// again on every single open.
   bool get _mapStuck =>
-      _viewModel.centre == null ||
+      _viewModel.openingPoint == null ||
       _mapStatus == PinMapStatus.unavailable ||
-      _mapStatus == PinMapStatus.failed;
+      _mapStatus == PinMapStatus.failed ||
+      _mapStatus == PinMapStatus.outsideCoverage;
 
   @override
   void initState() {
@@ -122,7 +124,10 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
         animation: _viewModel,
         builder: (context, _) {
           final pin = _viewModel.pin;
-          final centre = _viewModel.centre;
+          final centre = _viewModel.openingPoint;
+          // a point the map refused to show is still the customer's, but the
+          // map is not asked to open on it: it would draw nothing
+          final shown = _viewModel.pinOutside ? null : pin;
           return Column(
             children: [
               // the map ends above the bar, so the credit in its corner is
@@ -132,20 +137,32 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
                   children: [
                     Positioned.fill(
                       child: centre == null
-                          ? MapStateSurface(child: _noPoint(l10n))
+                          ? MapStateSurface(
+                              child: _viewModel.centre == null
+                                  ? _noPoint(l10n)
+                                  : const MapOutsideNotice(),
+                            )
                           : PinMap(
-                              pin: pin,
+                              pin: shown,
                               centre: centre,
                               onPinChanged: _viewModel.setPin,
                               onStatus: _onMapStatus,
+                              onCoverage: _viewModel.setCoverage,
+                              onOutsideTap: _viewModel.markOutsideTap,
                               tilesUrl: widget.tilesUrl,
                               openArchive: widget.openArchive,
                               readStyle: widget.readStyle,
                               unavailable: _mapMissing(l10n),
                             ),
                     ),
-                    // the pin is the middle of the map: the map moves under it
-                    if (_mapDrawn)
+                    // The pin is the middle of the map: the map moves under
+                    // it. Drawn only when the middle of the map is the
+                    // customer's own point. When it is not - the point is
+                    // outside the archive and the map is standing on the
+                    // phone's position instead - a pin there would say the
+                    // point is somewhere it is not, and the line under the map
+                    // would be contradicting the picture.
+                    if (_mapDrawn && !_viewModel.pinOutside)
                       Positioned.fill(
                         child: IgnorePointer(
                           child: Center(
@@ -155,7 +172,7 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
                               // pin over a point nobody chose would read as
                               // chosen
                               child: Opacity(
-                                opacity: pin == null ? 0.4 : 1,
+                                opacity: shown == null ? 0.4 : 1,
                                 child: const Icon(
                                   Icons.location_on,
                                   color: AppColors.primary,
@@ -176,7 +193,15 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (_viewModel.failure != null) ...[
+                      if (_viewModel.pinOutside ||
+                          _viewModel.outsideTap) ...[
+                        Text(
+                          l10n.pinOutsideMap,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.error),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ] else if (_viewModel.failure != null) ...[
                         Text(
                           l10n.locationUnavailable,
                           style: Theme.of(context).textTheme.bodySmall
@@ -209,7 +234,7 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
                         kind: _mapDrawn
                             ? AppButtonKind.primary
                             : AppButtonKind.secondary,
-                        onPressed: pin == null
+                        onPressed: pin == null || _viewModel.pinOutside
                             ? null
                             : () => Navigator.of(context).pop(pin),
                       ),

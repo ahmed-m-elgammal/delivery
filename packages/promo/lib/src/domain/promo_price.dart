@@ -37,6 +37,39 @@ class PromoPrice {
   }
 }
 
+/// What the backend answered for a code: either what it is worth, or the
+/// reason it cannot be used.
+///
+/// The refusal used to be dropped on the way in (0029 sends `valid: false` and
+/// the reason, 0044 wraps it for the cart), so six different problems reached
+/// the customer as one sentence.
+class PromoAnswer {
+  const PromoAnswer.priced(PromoPrice this.price) : refusal = null;
+
+  const PromoAnswer.refused(String this.refusal) : price = null;
+
+  /// The discount, when the code can be used.
+  final PromoPrice? price;
+
+  /// The backend's reason when it cannot: `not_found`, `not_in_period`,
+  /// `already_used`, `exhausted`, `invalid`, or `not_signed_in`. Null when the
+  /// code priced.
+  final String? refusal;
+
+  /// Reads the reply. An answer that is not valid and names no reason is
+  /// `invalid`, the same word place_order uses for that case (0035).
+  factory PromoAnswer.fromJson(String code, Map<String, dynamic> json) {
+    if (json['valid'] == true) {
+      final priced = PromoPrice.fromJson(code, json);
+      if (priced != null) return PromoAnswer.priced(priced);
+    }
+    final reason = json['error'];
+    return PromoAnswer.refused(
+      reason is String && reason.trim().isNotEmpty ? reason.trim() : 'invalid',
+    );
+  }
+}
+
 /// One vendor's share of the cart, in the shape `price_promo` takes:
 /// vendor id and that part's line total in integer piasters.
 class PromoLine {

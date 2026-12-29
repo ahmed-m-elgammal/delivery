@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
-import 'package:catalog/src/presentation/widgets/vendor_map_pieces.dart';
 import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,10 +129,6 @@ void main() {
       final myLocation = find.byTooltip(l10n.vendorMapMyLocation);
       expect(fitAll, findsOneWidget);
       expect(myLocation, findsOneWidget);
-      final note = find.byType(UnplacedNote);
-      expect(note, findsOneWidget);
-      expect(tester.getRect(note).overlaps(tester.getRect(fitAll)), isFalse);
-
       // Tap a pin to open its card and check the card stays clear of the
       // controls as well.
       final mapRect = tester.getRect(find.byType(MapPinsView));

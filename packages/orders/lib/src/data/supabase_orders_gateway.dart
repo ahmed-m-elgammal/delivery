@@ -83,7 +83,7 @@ class SupabaseOrdersGateway implements OrdersGateway {
       );
       return id as String;
     } on PostgrestException catch (e) {
-      throw _failure(e.message);
+      throw _failure(_addAddressCode(e));
     }
   }
 
@@ -112,17 +112,62 @@ class SupabaseOrdersGateway implements OrdersGateway {
     required String fulfilment,
     String? addressId,
   }) async {
-    final result = await _client.rpc(
-      'quote_cart',
-      params: {
-        // the address the order will go to, so the fee is priced for the one
-        // the customer picked and not the default behind their back (0079)
-        'p_address_id': addressId,
-        'p_lines': lines,
-        'p_fulfilment': fulfilment,
-      },
-    );
-    return (result as Map).cast<String, dynamic>();
+    final Object? result;
+    try {
+      result = await _client.rpc(
+        'quote_cart',
+        params: {
+          // the address the order will go to, so the fee is priced for the one
+          // the customer picked and not the default behind their back (0079)
+          'p_address_id': addressId,
+          'p_lines': lines,
+          'p_fulfilment': fulfilment,
+        },
+      );
+    } on PostgrestException catch (e) {
+      // 0359 refuses the cart with `quote_cart:<code>`. Without this the cart
+      // sees an anonymous failure and can only say the connection broke.
+      throw _failure(_quoteCode(e));
+    }
+    // A body that is not the quote's shape is a refusal, not a price: `{}` used
+    // to parse into zeros, which drew EGP 0.00 and enabled Place order on a
+    // total no server ever agreed to. A network failure never reaches here, so
+    // it keeps its own honest line.
+    if (result is! Map) throw const OrderFailure('quote_cart:invalid_body');
+    final quote = result.cast<String, dynamic>();
+    for (final key in const ['items_total', 'delivery_fee', 'total']) {
+      if (quote[key] is! num) {
+        throw const OrderFailure('quote_cart:invalid_body');
+      }
+    }
+    return quote;
+  }
+
+  /// The quote's own code, or the one PostgREST sends when the session ended.
+  ///
+  /// `quote_cart` is granted to authenticated only, so a signed-out call is
+  /// refused before the function runs and carries no `quote_cart:` code at all:
+  /// 42501 is a permission refusal and PGRST301 an expired session.
+  static String _quoteCode(PostgrestException error) =>
+      error.code == '42501' || error.code == 'PGRST301'
+      ? 'quote_cart:not_signed_in'
+      : error.message;
+
+  /// `add_address` raises its own code for every rule it checks (0175), so a
+  /// check violation reaching here is one of the table's four rules. Only the
+  /// line rule is named in the message; the rest are a row the customer cannot
+  /// fix by retyping, so they are `blocked` rather than blamed on a field.
+  /// The constraint 0086 puts on the address line. The migration owns the
+  /// name and a test pins the two together; anything else is a rule the
+  /// customer cannot fix by retyping, so it is `blocked` rather than blamed on
+  /// a field. A loose match would name the wrong field on a lookalike name.
+  static const lineConstraint = 'addresses_line_is_an_address';
+
+  static String _addAddressCode(PostgrestException error) {
+    if (error.code != '23514') return error.message;
+    return error.message.contains(lineConstraint)
+        ? 'add_address:invalid_line'
+        : 'add_address:blocked';
   }
 
   @override

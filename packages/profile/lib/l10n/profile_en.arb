@@ -23,5 +23,25 @@
   "loadError": "We could not load your addresses.",
   "@loadError": {"description": "Load failure"},
   "actionFailed": "That did not go through. Try again.",
-  "@actionFailed": {"description": "Write failure snackbar"}
+  "@actionFailed": {"description": "Write failure snackbar"},
+  "addressWriteSignIn": "Sign in again to change your addresses.",
+  "@addressWriteSignIn": {
+    "description": "A saved-address write was refused because the session ended."
+  },
+  "addressWriteConflict": "Another address became the default at the same moment. Try again.",
+  "@addressWriteConflict": {
+    "description": "A default address write lost a race with another phone (addresses_one_default, 0037)."
+  },
+  "addressWriteBlocked": "One of your saved addresses can't be changed right now, so this didn't go through. Contact support and we'll sort it out.",
+  "@addressWriteBlocked": {
+    "description": "The database refused the write on a row rule (0086 addresses_line_is_an_address), so the row cannot be updated until it is repaired."
+  },
+  "addressWriteDefaultAfterDelete": "The address was deleted, but we couldn't pick a new default. Choose one yourself.",
+  "@addressWriteDefaultAfterDelete": {
+    "description": "The delete went through and the default step behind it did not, so the line says which half happened."
+  },
+  "addressWriteDeleteSignedOut": "The address was deleted. Sign in again to choose a new default.",
+  "@addressWriteDeleteSignedOut": {
+    "description": "The delete landed and the session ended before a new default was picked."
+  }
 }

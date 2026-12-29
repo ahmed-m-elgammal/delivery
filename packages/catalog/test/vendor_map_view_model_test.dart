@@ -60,7 +60,7 @@ Vendor _vendor(
 );
 
 void main() {
-  test('only vendors with a point are pins, the rest are counted', () async {
+  test('only vendors with a point are pins, and the rest are not', () async {
     final model = VendorMapViewModel(
       repository: _Repo([
         _vendor('a', lat: 31.13, lon: 33.79),
@@ -70,7 +70,6 @@ void main() {
     );
     await model.load();
     expect(model.pinned.map((v) => v.id), ['a', 'c']);
-    expect(model.unplaced, 1);
     expect(model.loading, isFalse);
     expect(model.failed, isFalse);
   });
@@ -232,7 +231,7 @@ void main() {
   // fitted to it opens on blank ground and the screen can only report that the
   // map did not load. That is the report this rule answers.
 
-  test('a shop outside the archive is not a pin, and is counted', () async {
+  test('a shop outside the archive is not a pin', () async {
     final model = VendorMapViewModel(
       repository: _Repo([
         // Arish, inside the archive
@@ -245,11 +244,8 @@ void main() {
     expect(model.pinned.map((v) => v.id), [
       'arish',
     ], reason: 'the camera must not be dragged out to ground with no tiles');
-    expect(
-      model.unplaced,
-      1,
-      reason: 'the shop is still there, it is just not on this map',
-    );
+    // the shop is still there, it is just not on this map: the list keeps it,
+    // and the map says nothing about it (vendor_map_customer_words_test)
     expect(
       model.opening?.centre.latitude,
       31.1316,
@@ -279,24 +275,23 @@ void main() {
     );
     await model.load();
     expect(model.pinned, isEmpty);
-    expect(model.unplaced, 2);
-    expect(
-      model.anyVendors,
-      isTrue,
-      reason: 'the screen says "no shop in the map area", not "no shop has a location"',
-    );
     expect(
       model.failed,
       isFalse,
       reason: 'a map with nothing on it is not a map that failed',
     );
+    expect(
+      model.opening,
+      isNull,
+      reason: 'no pin means no camera, so the screen points at the list',
+    );
   });
 
-  test('no shop at all is told apart from no shop on the map', () async {
+  test('no shop at all opens nothing either', () async {
     final model = VendorMapViewModel(repository: _Repo(const []));
     await model.load();
-    expect(model.unplaced, 0);
-    expect(model.anyVendors, isFalse);
+    expect(model.pinned, isEmpty);
+    expect(model.opening, isNull);
   });
 
   test('the box is the one the archive was cut over', () {

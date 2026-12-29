@@ -25,6 +25,7 @@ class _FakeService implements LocationService {
   }
 }
 
+const _cairo = LocationFix(latitude: 30.0444, longitude: 31.2357);
 const _arish = LocationFix(latitude: 31.1316, longitude: 33.7984);
 
 void main() {
@@ -147,12 +148,16 @@ void main() {
     expect(vm.located, isFalse);
   });
 
-  test('an address point opens the map, so the phone is not asked at all', () async {
+  test('an address point opens the map and the phone does not replace it', () async {
+    // the phone's own position is still read: it is the one piece of ground the
+    // map can open on when the address's point turns out to be outside the
+    // map's coverage. It never becomes the point.
     final service = _FakeService(null, known: _arish);
     final vm = PinPickerViewModel(locationService: service, initial: _arish);
     await vm.openOnKnownPosition();
     expect(vm.centre, _arish);
-    expect(service.knownCalls, 0);
+    expect(vm.pin, _arish);
+    expect(service.knownCalls, 1);
   });
 
   test('a known position arriving after dispose does not notify', () async {
@@ -169,5 +174,48 @@ void main() {
     await vm.useMyLocation();
     expect(vm.located, isFalse);
     expect(vm.failure, PinPickerFailure.unavailable);
+  });
+
+  test('a tap on ground the map does not hold is said and makes no point', () {
+    final vm = PinPickerViewModel(locationService: _FakeService(null));
+    vm.setCoverage(MapCoverage.northSinai);
+
+    vm.markOutsideTap();
+
+    expect(vm.outsideTap, isTrue, reason: 'the screen has something to say');
+    expect(vm.pin, isNull, reason: 'a tap on nothing is not a point');
+    expect(vm.pinOutside, isFalse, reason: 'and it is not a point outside either');
+
+    // a point that is real answers the question the tap raised
+    vm.setPin(_arish);
+    expect(vm.outsideTap, isFalse);
+    expect(vm.pin, _arish);
+  });
+
+  test('a point outside the coverage is held but cannot be confirmed', () {
+    final vm = PinPickerViewModel(locationService: _FakeService(null));
+    vm.setCoverage(MapCoverage.northSinai);
+
+    vm.setPin(_cairo);
+
+    expect(vm.pin, _cairo, reason: 'it is still the customer\'s own point');
+    expect(vm.pinOutside, isTrue);
+    expect(vm.openingPoint, isNull, reason: 'the map has no ground to open on');
+  });
+
+  test('a point outside the coverage leaves the map the phone can still show', () async {
+    final vm = PinPickerViewModel(
+      locationService: _FakeService(null, known: _arish),
+      initial: _cairo,
+    );
+    await vm.openOnKnownPosition();
+    vm.setCoverage(MapCoverage.northSinai);
+
+    expect(vm.pinOutside, isTrue);
+    expect(
+      vm.openingPoint,
+      _arish,
+      reason: 'the map opens on the one place it can still draw',
+    );
   });
 }

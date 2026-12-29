@@ -103,7 +103,7 @@
   "orderErrorSlotTooSoon": "الوقت ده قريب أوي دلوقتي. اختار وقت بعد كده - المحل محتاج وقت يجهّز.",
   "orderErrorSlotTooFar": "الوقت ده بعد النهاردة. الطلب المجدول بيكون في نفس اليوم، فاختار وقت أقرب.",
   "orderErrorMixedDeliveryModes": "السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.",
-  "orderErrorNotSignedIn": "انت مش مسجل دخول، فالطلب ما اتحطش. سجّل الدخول وجرّب تاني.",
+  "orderErrorNotSignedIn": "سجّل دخول تاني عشان تقدر تطلب.",
   "promoErrorAlreadyUsed": "الكود ده اتستخدم قبل كده، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
   "promoErrorNotFound": "الكود ده مش موجود خلاص، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
   "promoErrorExhausted": "الكود ده خلص، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
@@ -376,6 +376,71 @@
   "@cartNotSavedOnDevice": {},
   "cartNotSavedRetry": "جرب تاني",
   "@cartNotSavedRetry": {},
+  "pinOutsideMap": "النقطة دي برّه الخريطة.",
+  "quoteErrorSignedOut": "سجّل دخول تاني عشان نقدر نحسب طلبك.",
+  "@quoteErrorSignedOut": {
+    "description": "Quote refusal quote_cart:not_signed_in (0359)."
+  },
+  "quoteRefusedUnknown": "مقدرناش نحسب طلبك دلوقتي. جرّب تاني بعد شوية.",
+  "@quoteRefusedUnknown": {
+    "description": "Quote refusal with a code this build does not know."
+  },
+  "addressErrorProfileIncomplete": "بياناتك لسه مش محفوظة، فالعنوان ده مش هيتحفط. اكتب اسمك ورقمك الأول.",
+  "@addressErrorProfileIncomplete": {
+    "description": "Address save refusal add_address:profile_incomplete (0175)."
+  },
+  "promoCodeNotFound": "الكود ده مش موجود. اتأكد منه وجرّب تاني.",
+  "@promoCodeNotFound": {
+    "description": "Promo Apply refusal not_found (0029)."
+  },
+  "promoCodeNotInPeriod": "الكود ده مش شغال دلوقتي.",
+  "@promoCodeNotInPeriod": {
+    "description": "Promo Apply refusal not_in_period (0029)."
+  },
+  "promoCodeAlreadyUsed": "انت استخدمت الكود ده قبل كده.",
+  "@promoCodeAlreadyUsed": {
+    "description": "Promo Apply refusal already_used (0029)."
+  },
+  "promoCodeExhausted": "الكود ده خلص.",
+  "@promoCodeExhausted": {
+    "description": "Promo Apply refusal exhausted (0029)."
+  },
+  "promoCodeSignedOut": "سجّل دخول تاني عشان تستخدم كود.",
+  "@promoCodeSignedOut": {
+    "description": "Promo Apply refusal not_signed_in (0044)."
+  },
+  "quoteErrorItemUnavailable": "صنف في سلتك مش متاح تطلبه دلوقتي. بص على الأصناف وجرّب تاني.",
+  "@quoteErrorItemUnavailable": {
+    "description": "Quote refusal quote_cart:item_unavailable (0359)."
+  },
+  "quoteErrorInvalidLines": "في صنف في سلتك مقدرناش نقراه. اتأكد من الأصناف وجرّب تاني.",
+  "@quoteErrorInvalidLines": {
+    "description": "Quote refusal quote_cart:invalid_lines (0359)."
+  },
+  "quoteErrorNoPoint": "مقدرناش نحسب المسافة للطلب ده: العنوان أو المحل مالوش نقطة على الخريطة. جرّب عنوان تاني، أو جرّب تاني بعد شوية.",
+  "@quoteErrorNoPoint": {
+    "description": "Quote refusal quote_cart:no_location (0359)."
+  },
+  "addressErrorBlocked": "العنوان ده مش قادرين نحفظه دلوقتي. كلّم الدعم وهنظبطه.",
+  "@addressErrorBlocked": {
+    "description": "Address save refused by a table rule that is not the line rule."
+  },
+  "promoCheckFailed": "مقدرناش نتأكد من الكود ده دلوقتي. جرّب تاني بعد شوية.",
+  "@promoCheckFailed": {
+    "description": "Promo Apply: the price call threw."
+  },
+  "promoNeedsPrice": "الكود بيتأكد لما الطلب يبقى ليه سعر.",
+  "@promoNeedsPrice": {
+    "description": "Promo Apply while the cart has no price."
+  },
+  "profileErrorNoAccount": "بيانات حسابك مش موجودة. اخرج وسجّل دخول تاني.",
+  "@profileErrorNoAccount": {
+    "description": "Profile gate: save_profile:profile_missing (0039)."
+  },
+  "quoteErrorAddressGone": "العنوان اللي الطلب كان رايحه مش محفوظ خلاص. اختار عنوان تاني، أو ضيف واحد.",
+  "@quoteErrorAddressGone": {
+    "description": "Quote refusal: the address the cart named is gone."
+  },
   "checkoutPrepPastClose": "المحل محتاج {prep, plural, one{دقيقة واحدة} two{دقيقتين} few{{prep} دقايق} many{{prep} دقيقة} other{{prep} دقيقة}} ويقفل بعد {left, plural, one{دقيقة واحدة} two{دقيقتين} few{{left} دقايق} many{{left} دقيقة} other{{left} دقيقة}}",
   "@checkoutPrepPastClose": {
     "description": "Arabic: the kitchen cannot finish this order before the shop shuts. Information, not a warning."

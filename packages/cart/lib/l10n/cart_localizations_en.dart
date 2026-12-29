@@ -106,11 +106,11 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorItemUnavailable =>
-      'One of the items you picked isn\'t available right now. We updated your cart: check the lines and place the order again.';
+      'One of the items you picked isn\'t available right now. We updated your cart: check the items and place the order again.';
 
   @override
   String get orderErrorItemNotFound =>
-      'One of the items you picked is no longer on the menu. We updated your cart: check the lines and place the order again.';
+      'One of the items you picked is no longer on the menu. We updated your cart: check the items and place the order again.';
 
   @override
   String get orderErrorWeightItem =>
@@ -237,8 +237,7 @@ class CartLocalizationsEn extends CartLocalizations {
       'Your cart mixes vendors that deliver differently. Order from one vendor at a time.';
 
   @override
-  String get orderErrorNotSignedIn =>
-      'You\'re signed out, so the order wasn\'t placed. Sign in and try again.';
+  String get orderErrorNotSignedIn => 'Sign in again to place the order.';
 
   @override
   String get promoErrorAlreadyUsed =>
@@ -661,6 +660,68 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get cartNotSavedRetry => 'Try again';
+
+  @override
+  String get pinOutsideMap => 'This point is outside the map.';
+
+  @override
+  String get quoteErrorSignedOut => 'Sign in again to price your order.';
+
+  @override
+  String get quoteRefusedUnknown =>
+      'We couldn\'t price your order just now. Try again in a moment.';
+
+  @override
+  String get addressErrorProfileIncomplete =>
+      'Your details aren\'t saved yet, so this address can\'t be saved. Add your name and number first.';
+
+  @override
+  String get promoCodeNotFound =>
+      'That code doesn\'t exist. Check it and try again.';
+
+  @override
+  String get promoCodeNotInPeriod => 'That code isn\'t valid right now.';
+
+  @override
+  String get promoCodeAlreadyUsed => 'You\'ve already used this code.';
+
+  @override
+  String get promoCodeExhausted => 'That code has been used up.';
+
+  @override
+  String get promoCodeSignedOut => 'Sign in again to use a code.';
+
+  @override
+  String get quoteErrorItemUnavailable =>
+      'One of the items in your cart can\'t be ordered right now. Check the items and try again.';
+
+  @override
+  String get quoteErrorInvalidLines =>
+      'Something in your cart couldn\'t be read. Check the items and try again.';
+
+  @override
+  String get quoteErrorNoPoint =>
+      'We can\'t work out the distance for this order: the address or the shop has no map point. Try another address, or try again later.';
+
+  @override
+  String get addressErrorBlocked =>
+      'This address can\'t be saved right now. Contact support and we\'ll sort it out.';
+
+  @override
+  String get promoCheckFailed =>
+      'We couldn\'t check that code just now. Try again in a moment.';
+
+  @override
+  String get promoNeedsPrice =>
+      'A code is checked once your order has a price.';
+
+  @override
+  String get profileErrorNoAccount =>
+      'Your account details are missing. Sign out and sign in again.';
+
+  @override
+  String get quoteErrorAddressGone =>
+      'The address this order was going to is no longer saved. Choose another address, or add one.';
 
   @override
   String checkoutPrepPastClose(int prep, int left) {

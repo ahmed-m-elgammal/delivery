@@ -8,6 +8,10 @@ import '../domain/address_corrections.dart';
 import '../domain/address_filler.dart';
 import '../domain/address_line.dart';
 
+/// What the form is still missing before Save opens, so the view can say it
+/// instead of leaving a dead button with no reason under it.
+enum AddressSaveGap { none, line, phone }
+
 /// Address screen state: the form, the device fix, and the save. The view
 /// renders this and forwards events; no business logic or navigation lives in
 /// the view (MVVM audit).
@@ -124,6 +128,17 @@ class AddressViewModel extends ChangeNotifier {
   /// means while the button is still in front of the customer: the rider has no
   /// pin to route to and will call on arrival.
   bool get savesWithoutPoint => canSave && _fix == null;
+
+  /// What is missing before [canSave] opens. An untouched form says nothing: an
+  /// empty form is not a mistake the customer has made yet.
+  AddressSaveGap get saveGap {
+    final noLine = _line.trim().isEmpty;
+    final noPhone = _phone.trim().isEmpty;
+    if (noLine && noPhone) return AddressSaveGap.none;
+    if (!looksLikeAnAddress(_line)) return AddressSaveGap.line;
+    if (noPhone) return AddressSaveGap.phone;
+    return AddressSaveGap.none;
+  }
 
   void setLine(String value) {
     if (value.trim().isNotEmpty) {

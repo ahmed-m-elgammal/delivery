@@ -471,27 +471,13 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get vendorMapOffer => 'Offer';
 
   @override
-  String get vendorMapEmpty => 'No shop has a location yet';
-
-  @override
-  String get vendorMapOutside => 'No shop is in the map area yet';
-
-  @override
   String get vendorMapFailed => 'The map could not load';
 
   @override
   String get vendorMapRetry => 'Try again';
 
   @override
-  String vendorMapUnplaced(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count shops are not on the map yet',
-      one: '1 shop is not on the map yet',
-    );
-    return '$_temp0';
-  }
+  String get vendorMapOnTheList => 'All the shops are in the list';
 
   @override
   String get vendorMapShow => 'Show the map';

@@ -72,7 +72,7 @@
   "@payTheRider": {
     "description": "Payment method row subtitle."
   },
-    "placeOrder": "Confirm order · {total}",
+  "placeOrder": "Confirm order · {total}",
   "@placeOrder": {
     "description": "Place order button with the grand total (tasks 5.9).",
     "placeholders": {
@@ -130,11 +130,11 @@
   "@orderErrorVendorUnavailable": {
     "description": "Checkout refusal place_order:vendor_unavailable: the vendor is not accepting orders."
   },
-  "orderErrorItemUnavailable": "One of the items you picked isn't available right now. We updated your cart: check the lines and place the order again.",
+  "orderErrorItemUnavailable": "One of the items you picked isn't available right now. We updated your cart: check the items and place the order again.",
   "@orderErrorItemUnavailable": {
     "description": "Checkout refusal place_order:item_unavailable: an item is sold out or paused; the app refreshes the menu and drops the line."
   },
-  "orderErrorItemNotFound": "One of the items you picked is no longer on the menu. We updated your cart: check the lines and place the order again.",
+  "orderErrorItemNotFound": "One of the items you picked is no longer on the menu. We updated your cart: check the items and place the order again.",
   "@orderErrorItemNotFound": {
     "description": "Checkout refusal place_order:item_not_found: the variant is gone from the menu."
   },
@@ -276,7 +276,7 @@
   "@orderErrorMixedDeliveryModes": {
     "description": "Checkout refusal place_order:mixed_delivery_modes: vendor fleet and Marketak fleet cannot share one order."
   },
-  "orderErrorNotSignedIn": "You're signed out, so the order wasn't placed. Sign in and try again.",
+  "orderErrorNotSignedIn": "Sign in again to place the order.",
   "@orderErrorNotSignedIn": {
     "description": "Checkout refusal place_order:not_signed_in: there is no session, so nothing was placed."
   },
@@ -781,6 +781,74 @@
   "cartNotSavedRetry": "Try again",
   "@cartNotSavedRetry": {
     "description": "Writes the cart to the device again after a failed write."
+  },
+  "pinOutsideMap": "This point is outside the map.",
+  "@pinOutsideMap": {
+    "description": "Shown under the map when the point the customer holds - the phone's fix, a saved point, or a spot they tapped - is on ground the map file does not cover, so the point cannot be confirmed. Short: the map's own notice says why the ground is missing."
+  },
+  "quoteErrorSignedOut": "Sign in again to price your order.",
+  "@quoteErrorSignedOut": {
+    "description": "Quote refusal quote_cart:not_signed_in (0359): the session ended before the cart was priced."
+  },
+  "quoteRefusedUnknown": "We couldn't price your order just now. Try again in a moment.",
+  "@quoteRefusedUnknown": {
+    "description": "Quote refusal with a code this build does not know: the server answered, so the connection is not the problem."
+  },
+  "addressErrorProfileIncomplete": "Your details aren't saved yet, so this address can't be saved. Add your name and number first.",
+  "@addressErrorProfileIncomplete": {
+    "description": "Address save refusal add_address:profile_incomplete (0175): the customer has no users row to attach the address to."
+  },
+  "promoCodeNotFound": "That code doesn't exist. Check it and try again.",
+  "@promoCodeNotFound": {
+    "description": "Promo Apply refusal price_cart_promo not_found (0029)."
+  },
+  "promoCodeNotInPeriod": "That code isn't valid right now.",
+  "@promoCodeNotInPeriod": {
+    "description": "Promo Apply refusal price_cart_promo not_in_period (0029)."
+  },
+  "promoCodeAlreadyUsed": "You've already used this code.",
+  "@promoCodeAlreadyUsed": {
+    "description": "Promo Apply refusal price_cart_promo already_used (0029)."
+  },
+  "promoCodeExhausted": "That code has been used up.",
+  "@promoCodeExhausted": {
+    "description": "Promo Apply refusal price_cart_promo exhausted (0029)."
+  },
+  "promoCodeSignedOut": "Sign in again to use a code.",
+  "@promoCodeSignedOut": {
+    "description": "Promo Apply refusal price_cart_promo not_signed_in (0044)."
+  },
+  "quoteErrorItemUnavailable": "One of the items in your cart can't be ordered right now. Check the items and try again.",
+  "@quoteErrorItemUnavailable": {
+    "description": "Quote refusal quote_cart:item_unavailable (0359). The cart is not changed by a refusal, so the line does not claim it was."
+  },
+  "quoteErrorInvalidLines": "Something in your cart couldn't be read. Check the items and try again.",
+  "@quoteErrorInvalidLines": {
+    "description": "Quote refusal quote_cart:invalid_lines (0359): no order was placed, so nothing is asked to be placed again."
+  },
+  "quoteErrorNoPoint": "We can't work out the distance for this order: the address or the shop has no map point. Try another address, or try again later.",
+  "@quoteErrorNoPoint": {
+    "description": "Quote refusal quote_cart:no_location (0359). The server raises it for the address OR the shop branch and does not say which, so the line names both."
+  },
+  "addressErrorBlocked": "This address can't be saved right now. Contact support and we'll sort it out.",
+  "@addressErrorBlocked": {
+    "description": "Address save refused by a table rule that is not the line rule (0156, 0173, 0175): nothing the customer typed is wrong."
+  },
+  "promoCheckFailed": "We couldn't check that code just now. Try again in a moment.",
+  "@promoCheckFailed": {
+    "description": "Promo Apply: the price call threw, so the code was never checked."
+  },
+  "promoNeedsPrice": "A code is checked once your order has a price.",
+  "@promoNeedsPrice": {
+    "description": "Promo Apply while the cart has no price: why the button is not available."
+  },
+  "profileErrorNoAccount": "Your account details are missing. Sign out and sign in again.",
+  "@profileErrorNoAccount": {
+    "description": "Profile gate: save_profile:profile_missing (0039). The customer is signed in but has no users row, so signing in again recreates it."
+  },
+  "quoteErrorAddressGone": "The address this order was going to is no longer saved. Choose another address, or add one.",
+  "@quoteErrorAddressGone": {
+    "description": "Quote refusal: the address the cart named is gone. The cart re-reads the book, so the picker is accurate and adding one is a real option."
   },
   "checkoutPrepPastClose": "This shop needs {prep, plural, one{1 minute} other{{prep} minutes}} and closes in {left, plural, one{1 minute} other{{left} minutes}}",
   "@checkoutPrepPastClose": {

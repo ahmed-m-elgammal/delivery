@@ -133,6 +133,18 @@ abstract class LocationLocalizations {
   /// In en, this message translates to:
   /// **'This usually takes a few seconds.'**
   String get mapLoadingHint;
+
+  /// Shown in place of the map when the point the map was asked to show - the pin, the address's saved point, or the position the phone reports - is outside the ground the map file holds. Not a failure: nothing is wrong with the connection, the file simply does not reach this far. Short, and never a raw error.
+  ///
+  /// In en, this message translates to:
+  /// **'This area isn\'t on the map.'**
+  String get mapOutsideCoverage;
+
+  /// The second line under mapOutsideCoverage. It exists because the first thing a customer does with a map that shows nothing is blame the signal and try again, which cannot help: the map is a regional extract and this place is outside it. Says what it is not, so the customer stops retrying.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s the map\'s own limit, not your connection.'**
+  String get mapOutsideCoverageDetail;
 }
 
 class _LocationLocalizationsDelegate

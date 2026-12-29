@@ -22,8 +22,9 @@ abstract class CatalogRepository {
   /// The vendors to draw as pins: the same active vendors the home list shows,
   /// each carrying its branch's point, and - when [nearLat] and [nearLon] are
   /// given - how far that point is from the customer's own address. Vendors
-  /// without a point come back too, with [Vendor.hasPoint] false, so the screen
-  /// decides whether to say how many it could not place.
+  /// without a point come back too, with [Vendor.hasPoint] false: the map draws
+  /// the ones it can place and says nothing about the rest, which are still on
+  /// the list and still orderable.
   ///
   /// The default is the home list without a point, which is what a fake or a
   /// preview wants: it compiles, it draws the screen's empty state, and it does

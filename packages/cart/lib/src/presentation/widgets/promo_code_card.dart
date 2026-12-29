@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/cart_localizations.dart';
+import '../promo_refusal_text.dart';
 
 /// The promo code row (Ali's reference, 17 Dec): its own card, a title and a
 /// one-line hint, and Apply on the trailing side. Tapping Apply opens the field
@@ -17,9 +18,11 @@ class PromoCodeCard extends StatefulWidget {
     required this.controller,
     required this.applying,
     required this.invalid,
+    this.refusal,
     required this.appliedCode,
     required this.appliedDescription,
     required this.canApply,
+    this.needsPrice = false,
     required this.onApply,
     required this.onRemove,
     required this.onTextChanged,
@@ -35,6 +38,10 @@ class PromoCodeCard extends StatefulWidget {
   /// The last code failed; the field shows the error.
   final bool invalid;
 
+  /// Why it failed, in the backend's own word, so the field says the reason
+  /// instead of one sentence for all of them. Null when the refusal named none.
+  final String? refusal;
+
   /// The applied code and what the backend says it is worth, or null.
   final String? appliedCode;
   final String? appliedDescription;
@@ -42,6 +49,12 @@ class PromoCodeCard extends StatefulWidget {
   /// False while the order has no price yet: a code is priced against the fee,
   /// so there is nothing to price it against.
   final bool canApply;
+
+  /// True only when there is no price and none is coming, so the card explains
+  /// the dead button. A quote that is still loading, or one that was refused,
+  /// is already explained by the summary above: this stays false so the same
+  /// state never carries two explanations.
+  final bool needsPrice;
 
   final VoidCallback onApply;
   final VoidCallback onRemove;
@@ -77,9 +90,10 @@ class _PromoCodeCardState extends State<PromoCodeCard> {
   void _announceRejection() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final l10n = CartLocalizations.of(context);
       SemanticsService.sendAnnouncement(
         View.of(context),
-        CartLocalizations.of(context).invalidPromo,
+        promoRefusalText(l10n, reason: widget.refusal),
         Directionality.of(context),
       );
     });
@@ -140,6 +154,16 @@ class _PromoCodeCardState extends State<PromoCodeCard> {
                       color: AppColors.textSecondary,
                     ),
                   ),
+                  // a code is priced against the delivery fee, so there is
+                  // nothing to check it against yet: said, rather than left as
+                  // a button that does nothing
+                  if (widget.needsPrice)
+                    Text(
+                      l10n.promoNeedsPrice,
+                      style: theme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -162,9 +186,18 @@ class _PromoCodeCardState extends State<PromoCodeCard> {
             label: l10n.promoCodeHint,
             controller: widget.controller,
             enabled: !widget.applying,
-            error: widget.invalid ? l10n.invalidPromo : null,
+            error: widget.invalid
+                ? promoRefusalText(l10n, reason: widget.refusal)
+                : null,
             onChanged: (_) => widget.onTextChanged(),
           ),
+          if (widget.needsPrice)
+            Text(
+              l10n.promoNeedsPrice,
+              style: theme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [

@@ -266,13 +266,13 @@ abstract class CartLocalizations {
   /// Checkout refusal place_order:item_unavailable: an item is sold out or paused; the app refreshes the menu and drops the line.
   ///
   /// In en, this message translates to:
-  /// **'One of the items you picked isn\'t available right now. We updated your cart: check the lines and place the order again.'**
+  /// **'One of the items you picked isn\'t available right now. We updated your cart: check the items and place the order again.'**
   String get orderErrorItemUnavailable;
 
   /// Checkout refusal place_order:item_not_found: the variant is gone from the menu.
   ///
   /// In en, this message translates to:
-  /// **'One of the items you picked is no longer on the menu. We updated your cart: check the lines and place the order again.'**
+  /// **'One of the items you picked is no longer on the menu. We updated your cart: check the items and place the order again.'**
   String get orderErrorItemNotFound;
 
   /// Checkout refusal place_order:weight_item_not_supported: sold-by-weight items are not orderable in v1.
@@ -440,7 +440,7 @@ abstract class CartLocalizations {
   /// Checkout refusal place_order:not_signed_in: there is no session, so nothing was placed.
   ///
   /// In en, this message translates to:
-  /// **'You\'re signed out, so the order wasn\'t placed. Sign in and try again.'**
+  /// **'Sign in again to place the order.'**
   String get orderErrorNotSignedIn;
 
   /// Checkout refusal place_order:promo_already_used: place_order rolls the order back and the cart drops the discount.
@@ -1126,6 +1126,108 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get cartNotSavedRetry;
+
+  /// Shown under the map when the point the customer holds - the phone's fix, a saved point, or a spot they tapped - is on ground the map file does not cover, so the point cannot be confirmed. Short: the map's own notice says why the ground is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'This point is outside the map.'**
+  String get pinOutsideMap;
+
+  /// Quote refusal quote_cart:not_signed_in (0359): the session ended before the cart was priced.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to price your order.'**
+  String get quoteErrorSignedOut;
+
+  /// Quote refusal with a code this build does not know: the server answered, so the connection is not the problem.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t price your order just now. Try again in a moment.'**
+  String get quoteRefusedUnknown;
+
+  /// Address save refusal add_address:profile_incomplete (0175): the customer has no users row to attach the address to.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details aren\'t saved yet, so this address can\'t be saved. Add your name and number first.'**
+  String get addressErrorProfileIncomplete;
+
+  /// Promo Apply refusal price_cart_promo not_found (0029).
+  ///
+  /// In en, this message translates to:
+  /// **'That code doesn\'t exist. Check it and try again.'**
+  String get promoCodeNotFound;
+
+  /// Promo Apply refusal price_cart_promo not_in_period (0029).
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t valid right now.'**
+  String get promoCodeNotInPeriod;
+
+  /// Promo Apply refusal price_cart_promo already_used (0029).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already used this code.'**
+  String get promoCodeAlreadyUsed;
+
+  /// Promo Apply refusal price_cart_promo exhausted (0029).
+  ///
+  /// In en, this message translates to:
+  /// **'That code has been used up.'**
+  String get promoCodeExhausted;
+
+  /// Promo Apply refusal price_cart_promo not_signed_in (0044).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to use a code.'**
+  String get promoCodeSignedOut;
+
+  /// Quote refusal quote_cart:item_unavailable (0359). The cart is not changed by a refusal, so the line does not claim it was.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the items in your cart can\'t be ordered right now. Check the items and try again.'**
+  String get quoteErrorItemUnavailable;
+
+  /// Quote refusal quote_cart:invalid_lines (0359): no order was placed, so nothing is asked to be placed again.
+  ///
+  /// In en, this message translates to:
+  /// **'Something in your cart couldn\'t be read. Check the items and try again.'**
+  String get quoteErrorInvalidLines;
+
+  /// Quote refusal quote_cart:no_location (0359). The server raises it for the address OR the shop branch and does not say which, so the line names both.
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t work out the distance for this order: the address or the shop has no map point. Try another address, or try again later.'**
+  String get quoteErrorNoPoint;
+
+  /// Address save refused by a table rule that is not the line rule (0156, 0173, 0175): nothing the customer typed is wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This address can\'t be saved right now. Contact support and we\'ll sort it out.'**
+  String get addressErrorBlocked;
+
+  /// Promo Apply: the price call threw, so the code was never checked.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t check that code just now. Try again in a moment.'**
+  String get promoCheckFailed;
+
+  /// Promo Apply while the cart has no price: why the button is not available.
+  ///
+  /// In en, this message translates to:
+  /// **'A code is checked once your order has a price.'**
+  String get promoNeedsPrice;
+
+  /// Profile gate: save_profile:profile_missing (0039). The customer is signed in but has no users row, so signing in again recreates it.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account details are missing. Sign out and sign in again.'**
+  String get profileErrorNoAccount;
+
+  /// Quote refusal: the address the cart named is gone. The cart re-reads the book, so the picker is accurate and adding one is a real option.
+  ///
+  /// In en, this message translates to:
+  /// **'The address this order was going to is no longer saved. Choose another address, or add one.'**
+  String get quoteErrorAddressGone;
 
   /// Checkout confirm step, under the delivery time: the kitchen's prep time runs past the shop's closing time for this order. The same sentence the vendor page says, in the same quiet voice: nothing is refused and the customer can place the order (Ali, 29 Dec 2026).
   ///

@@ -44,4 +44,23 @@ class ProfileLocalizationsAr extends ProfileLocalizations {
 
   @override
   String get actionFailed => 'ما تمتش العملية. جرب تاني.';
+
+  @override
+  String get addressWriteSignIn => 'سجّل دخول تاني عشان تعدّل عناوينك.';
+
+  @override
+  String get addressWriteConflict =>
+      'عنوان تاني بقى الافتراضي في نفس اللحظة. جرّب تاني.';
+
+  @override
+  String get addressWriteBlocked =>
+      'عنوان من عناوينك مش قادرين نعدّله دلوقتي، فالتغيير ما تمّش. كلّم الدعم وهنظبطه.';
+
+  @override
+  String get addressWriteDefaultAfterDelete =>
+      'العنوان اتمسح، بس مقدرناش نختار عنوان افتراضي جديد. اختار واحد انت.';
+
+  @override
+  String get addressWriteDeleteSignedOut =>
+      'العنوان اتمسح. سجّل دخول تاني عشان تختار عنوان افتراضي جديد.';
 }

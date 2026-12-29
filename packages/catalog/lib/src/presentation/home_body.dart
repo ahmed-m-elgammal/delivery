@@ -164,6 +164,9 @@ class HomeBody extends StatelessWidget {
                   tilesUrl: mapTilesUrl,
                   customerPoint: customerPoint,
                   onOpenVendor: (id) => _openVendor(context, id),
+                  // a map with nothing to place hands the customer back to the
+                  // list, which holds every shop
+                  onShowList: vm.toggleMap,
                 ),
               ),
             ],
