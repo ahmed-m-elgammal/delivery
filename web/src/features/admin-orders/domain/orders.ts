@@ -52,6 +52,18 @@ export interface AdminOrderRow {
    */
   waitingForRider?: boolean;
   /**
+   * Some open bag of this order is already picked up or on the way, so the rider
+   * cannot be changed (rules-v1 Q52: the reassignment stops at pickup, and the
+   * server refuses the whole call - 0374). `statusCode` cannot say it: it is the
+   * earliest open bag, so a bag at ready beside a bag in a rider's hands reads
+   * 'ready'.
+   *
+   * Undefined means the server did not say, which is what a web build running
+   * ahead of 0374 sees. That is not the same as false, so [canAssign] only stops
+   * offering the change when the field is true; the server still refuses it.
+   */
+  anyBagPickedUp?: boolean;
+  /**
    * Why the order was cancelled, as the admin typed it (orders.cancel_reason).
    * Free text, not localized; '' when nobody gave a reason, which is the case
    * for every customer's own cancel.
