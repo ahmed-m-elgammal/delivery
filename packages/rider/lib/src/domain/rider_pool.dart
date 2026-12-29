@@ -52,6 +52,7 @@ class RiderPoolOrder {
     required this.deliveryFeePiasters,
     required this.deliveryFeeCollected,
     this.readyAt,
+    this.scheduledFor,
     this.distanceM,
     this.needsPreparation = true,
   });
@@ -60,6 +61,8 @@ class RiderPoolOrder {
     orderId: json['order_id'] as String,
     number: (json['number'] ?? '') as String,
     readyAt: AppInstant.parse(json['ready_at']),
+    // absent from an older server, and then the card says nothing about a slot
+    scheduledFor: AppInstant.parse(json['scheduled_for']),
     // absent from an older server, and then the card keeps its old wording
     needsPreparation: json['needs_preparation'] != false,
     distanceM: (json['distance_m'] as num?)?.round(),
@@ -76,6 +79,13 @@ class RiderPoolOrder {
   final String orderId;
   final String number;
   final DateTime? readyAt;
+
+  /// The slot the customer chose for the order (`orders.scheduled_for`, 0352),
+  /// null for an order for now. A home kitchen cooks to a time (0342), and the
+  /// part reaches the pool an hour before its slot (0355), so the rider is
+  /// deciding between "now" and "for 19:00" when he looks at this card.
+  final DateTime? scheduledFor;
+
   final List<RiderPoolVendor> vendors;
 
   /// Nearest branch of the order, or null when no distance is known.

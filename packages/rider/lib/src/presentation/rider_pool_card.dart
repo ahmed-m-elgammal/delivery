@@ -98,6 +98,19 @@ class RiderPoolCard extends StatelessWidget {
               Expanded(child: Text(ago, style: muted)),
             ],
           ),
+          // when a scheduled order is for (0356, the job card's line, reused):
+          // this part only reaches the pool an hour before its slot (0355), so
+          // the rider is choosing between now and 19:00 right here
+          if (order.scheduledFor != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.riderScheduledFor(
+                AppDateFormat.time(order.scheduledFor!.toLocal(), locale),
+              ),
+              key: Key('rider_pool_scheduled_for_${order.orderId}'),
+              style: muted?.copyWith(color: AppColors.primary),
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
           const Divider(height: AppSize.hairline),
           const SizedBox(height: AppSpacing.sm),

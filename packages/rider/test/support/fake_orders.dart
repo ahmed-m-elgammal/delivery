@@ -8,6 +8,10 @@ Map<String, dynamic> card({
   String number = 'MK-4821',
   String status = 'ready',
   String? readyAt = '2026-12-05T09:48:00+00:00',
+
+  /// The slot the order is for (0356). Null is an order for now, which is what
+  /// most payloads are.
+  String? scheduledFor,
   String vendorAr = 'مطعم النيل',
   String vendorEn = 'Nile Grill',
   int cash = 18500,
@@ -64,6 +68,7 @@ Map<String, dynamic> card({
   'order_cash_piasters': orderCash,
   'status': status,
   'ready_at': readyAt,
+  'scheduled_for': scheduledFor,
   'vendor_name_ar': vendorAr,
   'vendor_name_en': vendorEn,
   'branch_name': branchName,
