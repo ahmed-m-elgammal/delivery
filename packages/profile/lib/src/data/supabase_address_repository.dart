@@ -81,10 +81,14 @@ class SupabaseAddressRepository implements AddressRepository {
       // past here, out to the outer guard, and the customer read "blocked"
       // over a list that still held the row they had deleted
       await setDefault(left.first['id'] as String);
-    } on AddressWriteFailure {
-      // the row is already gone; only the new default is missing, and that is
-      // what the line has to say
-      throw const AddressWriteFailure(AddressWriteFailure.defaultAfterDelete);
+    } on AddressWriteFailure catch (failure) {
+      // the row is already gone; only the new default is missing, and which
+      // half failed decides what the customer can do about it
+      throw AddressWriteFailure(
+        failure.code == AddressWriteFailure.notSignedIn
+            ? AddressWriteFailure.deleteSignedOut
+            : AddressWriteFailure.defaultAfterDelete,
+      );
     }
   });
 

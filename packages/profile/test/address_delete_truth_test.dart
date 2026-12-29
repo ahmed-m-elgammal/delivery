@@ -79,6 +79,34 @@ void main() {
     );
   });
 
+  test('a session that ended at the default step says to sign in', () async {
+    // the delete landed, then the session ended: telling the customer to choose
+    // a new default is advice they cannot follow until they sign in
+    final client = _Scripted([
+      (status: 204, body: ''),
+      (
+        status: 200,
+        body: '[{"id":"a2","label":"Work","line":"4 Port Said St","phone":'
+            '"01000000002","is_default":false,"lat":null,"lon":null}]',
+      ),
+      (
+        status: 401,
+        body: '{"message":"JWT expired","code":"PGRST301"}',
+      ),
+    ]);
+
+    await expectLater(
+      _repository(client).delete('a1'),
+      throwsA(
+        isA<AddressWriteFailure>().having(
+          (failure) => failure.code,
+          'code',
+          AddressWriteFailure.deleteSignedOut,
+        ),
+      ),
+    );
+  });
+
   test('a delete the row rule refuses is blocked, not a half delete', () async {
     final client = _Scripted([
       (

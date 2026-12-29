@@ -60,4 +60,8 @@ class ProfileLocalizationsEn extends ProfileLocalizations {
   @override
   String get addressWriteDefaultAfterDelete =>
       'The address was deleted, but we couldn\'t pick a new default. Choose one yourself.';
+
+  @override
+  String get addressWriteDeleteSignedOut =>
+      'The address was deleted. Sign in again to choose a new default.';
 }

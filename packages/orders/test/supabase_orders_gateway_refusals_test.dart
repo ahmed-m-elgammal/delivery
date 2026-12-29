@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orders/orders.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -111,20 +113,30 @@ void main() {
     );
   });
 
-  test('a renamed line constraint is still the line rule', () async {
-    // the name is the only thing Postgres gives us, so the match is on the rule
-    // it describes, not on one spelling: a rename that keeps the words keeps
-    // the field the customer can fix out of a support ticket
+  test('a lookalike constraint name is not the line rule', () async {
+    // a loose match on the words would fire here: 0175's constraint is one
+    // rename away from carrying both, and a customer would be told to rewrite
+    // a line that is fine
     final orders = gateway(
       add,
       '{"message":"new row for relation \\"addresses\\" violates check '
-          'constraint \\"addresses_line_must_be_an_address\\"","code":"23514"}',
+          'constraint \\"addresses_line_or_an_address\\"","code":"23514"}',
     );
 
     await expectLater(
-      orders.addAddress(line: '25-', phone: '01000000001'),
-      refuses('add_address:invalid_line'),
+      orders.addAddress(line: '12 Nile street', phone: '01000000001'),
+      refuses('add_address:blocked'),
     );
+  });
+
+  test('the constraint the gateway names is the one 0086 creates', () {
+    // the name is the contract between the migration and the app, so it is
+    // pinned against the migration itself rather than against a copy of it
+    final sql = File(
+      '../../supabase/migrations/0086_address_line_must_be_an_address.sql',
+    ).readAsStringSync();
+
+    expect(sql, contains(SupabaseOrdersGateway.lineConstraint));
   });
 
   test('another check constraint is not called the line rule', () async {

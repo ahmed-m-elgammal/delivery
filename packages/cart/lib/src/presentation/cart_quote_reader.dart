@@ -18,7 +18,14 @@ class CartQuoteReader {
     this.onPricesMoved,
     this.onFeeMoved,
     this.hasAnotherAddress = _noneSaved,
+    this.onAddressGone,
   });
+
+  /// Told when the server says the address this order named is gone, so the
+  /// cart can read the book again: the customer is about to be sent to a
+  /// picker, and a picker built from a stale list offers a choice that is not
+  /// there.
+  final VoidCallback? onAddressGone;
 
   /// Whether the customer has an address besides the one the read named. A
   /// `no_address` answer with a name is only "the address went away, pick
@@ -137,12 +144,12 @@ class CartQuoteReader {
   /// with no address and for an address deleted on another phone; a read that
   /// named an address can only be the second one, and the customer with other
   /// addresses saved needs the line that says to pick another.
-  String _refusalCode(String code, String? addressId) =>
-      code == 'quote_cart:no_address' &&
-          addressId != null &&
-          hasAnotherAddress()
-      ? 'quote_cart:address_gone'
-      : code;
+  String _refusalCode(String code, String? addressId) {
+    if (code != 'quote_cart:no_address' || addressId == null) return code;
+    if (!hasAnotherAddress()) return code;
+    onAddressGone?.call();
+    return 'quote_cart:address_gone';
+  }
 
   Future<void> _readNow(
     List<CartVendorPart> parts,

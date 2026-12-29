@@ -22,7 +22,10 @@ String profileGateFailureText(
   'save_profile:invalid_name' => l10n.profileErrorInvalidName,
   'save_profile:invalid_phone' => l10n.addressErrorInvalidPhone,
   'save_profile:not_signed_in' => l10n.profileErrorSignInAgain,
-  'save_profile:profile_missing' => l10n.profileErrorSignInAgain,
+  // the gate saves the profile before an address, so a signed-in customer
+  // with no users row arrives here and never as add_address:profile_incomplete.
+  // "Sign in again to save your details" told them nothing they could act on.
+  'save_profile:profile_missing' => l10n.profileErrorNoAccount,
   // the address half (0175): the same codes and the same words the address
   // screen next door already uses, so the two screens cannot drift apart
   'add_address:invalid_line' => l10n.addressErrorInvalidLine,

@@ -23,6 +23,7 @@ class CartPricing {
     required VoidCallback onFeeMoved,
     required this.discount,
     bool Function()? hasAnotherAddress,
+    VoidCallback? onAddressGone,
   }) : _reader = CartQuoteReader(
          source: source,
          onChanged: onChanged,
@@ -30,6 +31,7 @@ class CartPricing {
          onPricesMoved: onPricesMoved,
          onFeeMoved: onFeeMoved,
          hasAnotherAddress: hasAnotherAddress ?? _noneSaved,
+         onAddressGone: onAddressGone,
        );
 
   static bool _noneSaved() => false;

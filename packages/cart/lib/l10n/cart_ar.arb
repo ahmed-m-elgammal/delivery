@@ -408,11 +408,11 @@
   "@promoCodeSignedOut": {
     "description": "Promo Apply refusal not_signed_in (0044)."
   },
-  "quoteErrorItemUnavailable": "حاجة في سلتك مش متاحة تتحسب دلوقتي. بص على الحاجات وجرّب تاني.",
+  "quoteErrorItemUnavailable": "صنف في سلتك مش متاح تطلبه دلوقتي. بص على الأصناف وجرّب تاني.",
   "@quoteErrorItemUnavailable": {
     "description": "Quote refusal quote_cart:item_unavailable (0359)."
   },
-  "quoteErrorInvalidLines": "في حاجة في سلتك مقدرناش نقراها. اتأكد من الحاجات وجرّب تاني.",
+  "quoteErrorInvalidLines": "في صنف في سلتك مقدرناش نقراه. اتأكد من الأصناف وجرّب تاني.",
   "@quoteErrorInvalidLines": {
     "description": "Quote refusal quote_cart:invalid_lines (0359)."
   },
@@ -431,5 +431,13 @@
   "promoNeedsPrice": "الكود بيتأكد لما الطلب يبقى ليه سعر.",
   "@promoNeedsPrice": {
     "description": "Promo Apply while the cart has no price."
+  },
+  "profileErrorNoAccount": "بيانات حسابك مش موجودة. اخرج وسجّل دخول تاني.",
+  "@profileErrorNoAccount": {
+    "description": "Profile gate: save_profile:profile_missing (0039)."
+  },
+  "quoteErrorAddressGone": "العنوان اللي الطلب كان رايحه مش محفوظ خلاص. اختار عنوان تاني، أو ضيف واحد.",
+  "@quoteErrorAddressGone": {
+    "description": "Quote refusal: the address the cart named is gone."
   }
 }

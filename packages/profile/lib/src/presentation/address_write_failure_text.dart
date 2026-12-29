@@ -24,5 +24,8 @@ String addressWriteFailureText(
   // so the refused row may be one the customer never tapped
   AddressWriteFailure.blocked => l10n.addressWriteBlocked,
   AddressWriteFailure.defaultAfterDelete => l10n.addressWriteDefaultAfterDelete,
+  // the delete landed and the session ended: "choose a new default" is advice
+  // they cannot follow until they sign in
+  AddressWriteFailure.deleteSignedOut => l10n.addressWriteDeleteSignedOut,
   _ => l10n.actionFailed,
 };

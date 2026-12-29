@@ -157,15 +157,15 @@ class SupabaseOrdersGateway implements OrdersGateway {
   /// check violation reaching here is one of the table's four rules. Only the
   /// line rule is named in the message; the rest are a row the customer cannot
   /// fix by retyping, so they are `blocked` rather than blamed on a field.
+  /// The constraint 0086 puts on the address line. The migration owns the
+  /// name and a test pins the two together; anything else is a rule the
+  /// customer cannot fix by retyping, so it is `blocked` rather than blamed on
+  /// a field. A loose match would name the wrong field on a lookalike name.
+  static const lineConstraint = 'addresses_line_is_an_address';
+
   static String _addAddressCode(PostgrestException error) {
     if (error.code != '23514') return error.message;
-    // the constraint name is all Postgres gives us, and 0086's is
-    // `addresses_line_is_an_address`. Matching the rule's own words rather than
-    // that exact string keeps a fixable field out of a support ticket if the
-    // constraint is ever renamed.
-    final named = error.message.contains('line');
-    final isAddress = error.message.contains('an_address');
-    return named && isAddress
+    return error.message.contains(lineConstraint)
         ? 'add_address:invalid_line'
         : 'add_address:blocked';
   }

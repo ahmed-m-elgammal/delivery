@@ -28,6 +28,10 @@ class AddressWriteFailure implements Exception {
   /// through" over a list that no longer holds the address.
   static const defaultAfterDelete = 'default_after_delete';
 
+  /// The delete landed and the session ended before a new default was picked,
+  /// so the customer has to sign in before the advice can be followed.
+  static const deleteSignedOut = 'delete_signed_out';
+
   /// Anything else: offline, or a refusal this build cannot name.
   static const failed = 'failed';
 

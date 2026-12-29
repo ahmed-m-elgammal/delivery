@@ -193,6 +193,12 @@ abstract class ProfileLocalizations {
   /// In en, this message translates to:
   /// **'The address was deleted, but we couldn\'t pick a new default. Choose one yourself.'**
   String get addressWriteDefaultAfterDelete;
+
+  /// The delete landed and the session ended before a new default was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'The address was deleted. Sign in again to choose a new default.'**
+  String get addressWriteDeleteSignedOut;
 }
 
 class _ProfileLocalizationsDelegate

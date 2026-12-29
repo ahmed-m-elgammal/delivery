@@ -185,6 +185,18 @@ class _AddressScreenState extends State<AddressScreen> {
                     ),
                   ),
                 ],
+                // the line rule, under the line field, before the save can be
+                // tapped: the customer should not have to press a dead button
+                // to find out why it is dead
+                if (_viewModel.saveGap == AddressSaveGap.line) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.addressErrorInvalidLine,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   label: l10n.addressPhoneLabel,
@@ -200,14 +212,12 @@ class _AddressScreenState extends State<AddressScreen> {
                 // the save is not available yet, and the form says what it is
                 // waiting for, under the field it is about: a disabled button
                 // with no words is the defect this whole screen set out to end
-                if (_viewModel.saveGap != AddressSaveGap.none) ...[
+                if (_viewModel.saveGap == AddressSaveGap.phone) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     // the same words the form uses for a refused save: the
                     // rule is the same rule, only found before the round trip
-                    _viewModel.saveGap == AddressSaveGap.line
-                        ? l10n.addressErrorInvalidLine
-                        : l10n.addressErrorInvalidPhone,
+                    l10n.addressErrorInvalidPhone,
                     style: textTheme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
                     ),

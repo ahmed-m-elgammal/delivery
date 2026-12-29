@@ -78,6 +78,9 @@ class CartViewModel extends ChangeNotifier with CartPriceSurface {
       discount: () => _choices.discount,
       // a gone address is only "pick another" when there is another saved
       hasAnotherAddress: () => _address.addresses.length > 1,
+      // and the picker is read again, so it never offers a list the server has
+      // already emptied
+      onAddressGone: _address.load,
     );
     _pricing.read();
     _address.load();

@@ -97,7 +97,10 @@ void main() {
     );
 
     expect(
-      find.text('The address you picked is no longer saved. Choose another one.'),
+      find.text(
+        'The address this order was going to is no longer saved. Choose '
+        'another address, or add one.',
+      ),
       findsOneWidget,
     );
   });

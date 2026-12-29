@@ -27,5 +27,9 @@
   "addressWriteDefaultAfterDelete": "العنوان اتمسح، بس مقدرناش نختار عنوان افتراضي جديد. اختار واحد انت.",
   "@addressWriteDefaultAfterDelete": {
     "description": "The delete went through and the default step behind it did not."
+  },
+  "addressWriteDeleteSignedOut": "العنوان اتمسح. سجّل دخول تاني عشان تختار عنوان افتراضي جديد.",
+  "@addressWriteDeleteSignedOut": {
+    "description": "The delete landed and the session ended before a new default was picked."
   }
 }

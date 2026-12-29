@@ -266,13 +266,13 @@ abstract class CartLocalizations {
   /// Checkout refusal place_order:item_unavailable: an item is sold out or paused; the app refreshes the menu and drops the line.
   ///
   /// In en, this message translates to:
-  /// **'One of the items you picked isn\'t available right now. We updated your cart: check the lines and place the order again.'**
+  /// **'One of the items you picked isn\'t available right now. We updated your cart: check the items and place the order again.'**
   String get orderErrorItemUnavailable;
 
   /// Checkout refusal place_order:item_not_found: the variant is gone from the menu.
   ///
   /// In en, this message translates to:
-  /// **'One of the items you picked is no longer on the menu. We updated your cart: check the lines and place the order again.'**
+  /// **'One of the items you picked is no longer on the menu. We updated your cart: check the items and place the order again.'**
   String get orderErrorItemNotFound;
 
   /// Checkout refusal place_order:weight_item_not_supported: sold-by-weight items are not orderable in v1.
@@ -1210,6 +1210,18 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'A code is checked once your order has a price.'**
   String get promoNeedsPrice;
+
+  /// Profile gate: save_profile:profile_missing (0039). The customer is signed in but has no users row, so signing in again recreates it.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account details are missing. Sign out and sign in again.'**
+  String get profileErrorNoAccount;
+
+  /// Quote refusal: the address the cart named is gone. The cart re-reads the book, so the picker is accurate and adding one is a real option.
+  ///
+  /// In en, this message translates to:
+  /// **'The address this order was going to is no longer saved. Choose another address, or add one.'**
+  String get quoteErrorAddressGone;
 }
 
 class _CartLocalizationsDelegate

@@ -106,11 +106,11 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorItemUnavailable =>
-      'One of the items you picked isn\'t available right now. We updated your cart: check the lines and place the order again.';
+      'One of the items you picked isn\'t available right now. We updated your cart: check the items and place the order again.';
 
   @override
   String get orderErrorItemNotFound =>
-      'One of the items you picked is no longer on the menu. We updated your cart: check the lines and place the order again.';
+      'One of the items you picked is no longer on the menu. We updated your cart: check the items and place the order again.';
 
   @override
   String get orderErrorWeightItem =>
@@ -711,4 +711,12 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get promoNeedsPrice =>
       'A code is checked once your order has a price.';
+
+  @override
+  String get profileErrorNoAccount =>
+      'Your account details are missing. Sign out and sign in again.';
+
+  @override
+  String get quoteErrorAddressGone =>
+      'The address this order was going to is no longer saved. Choose another address, or add one.';
 }

@@ -1,7 +1,11 @@
 import 'dart:ui' show Locale, Size;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:cart/cart.dart';
+import 'package:catalog/catalog_testing.dart';
 import 'package:orders/orders.dart';
+import 'package:orders/orders_testing.dart';
+import 'package:promo/promo_testing.dart';
 import 'package:test_harness/test_harness.dart';
 
 import 'cart_test_pump.dart';
@@ -75,8 +79,43 @@ void main() {
     await _pump(tester, const [_home, _work]);
 
     expect(
-      find.text('The address you picked is no longer saved. Choose another one.'),
+      find.text(
+        'The address this order was going to is no longer saved. Choose '
+        'another address, or add one.',
+      ),
       findsOneWidget,
     );
   });
+
+  test('the list is read again, so an empty list is not called a choice', () async {
+    // the second address was deleted on another phone: the cart's copy still
+    // holds it, and telling the customer to pick one from an empty list is the
+    // same defect in a smaller place
+    final book = _ShrinkingBook();
+    final cart = InMemoryCartRepository.fixture();
+    final vm = CartViewModel(
+      cartRepository: cart,
+      promoRepository: const FakePromoRepository(),
+      ordersRepository: InMemoryOrdersRepository(),
+      quoteSource: _RefusingQuote(),
+      addressBook: book,
+    );
+    await pumpEventQueue();
+
+    // the refusal re-reads the book, so the picker the customer is sent to
+    // holds what the server holds, not the copy from before the delete
+    expect(book.reads, greaterThan(1));
+    expect(vm.addresses, hasLength(1));
+    vm.dispose();
+  });
+}
+
+class _ShrinkingBook implements AddressBook {
+  int reads = 0;
+
+  @override
+  Future<List<CustomerAddress>> addresses() async {
+    reads++;
+    return reads == 1 ? const [_home, _work] : const [_home];
+  }
 }

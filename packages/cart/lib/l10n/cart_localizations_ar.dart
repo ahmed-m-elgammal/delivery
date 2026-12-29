@@ -693,11 +693,11 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get quoteErrorItemUnavailable =>
-      'حاجة في سلتك مش متاحة تتحسب دلوقتي. بص على الحاجات وجرّب تاني.';
+      'صنف في سلتك مش متاح تطلبه دلوقتي. بص على الأصناف وجرّب تاني.';
 
   @override
   String get quoteErrorInvalidLines =>
-      'في حاجة في سلتك مقدرناش نقراها. اتأكد من الحاجات وجرّب تاني.';
+      'في صنف في سلتك مقدرناش نقراه. اتأكد من الأصناف وجرّب تاني.';
 
   @override
   String get quoteErrorNoPoint =>
@@ -713,4 +713,12 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get promoNeedsPrice => 'الكود بيتأكد لما الطلب يبقى ليه سعر.';
+
+  @override
+  String get profileErrorNoAccount =>
+      'بيانات حسابك مش موجودة. اخرج وسجّل دخول تاني.';
+
+  @override
+  String get quoteErrorAddressGone =>
+      'العنوان اللي الطلب كان رايحه مش محفوظ خلاص. اختار عنوان تاني، أو ضيف واحد.';
 }

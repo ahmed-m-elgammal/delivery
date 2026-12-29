@@ -15,7 +15,7 @@ void main() {
     final expected = <String, String>{
       'save_profile:invalid_phone': en.addressErrorInvalidPhone,
       'save_profile:invalid_name': en.profileErrorInvalidName,
-      'save_profile:profile_missing': en.profileErrorSignInAgain,
+      'save_profile:profile_missing': en.profileErrorNoAccount,
       'save_profile:not_signed_in': en.profileErrorSignInAgain,
       'add_address:invalid_line': en.addressErrorInvalidLine,
       'add_address:invalid_phone': en.addressErrorInvalidPhone,

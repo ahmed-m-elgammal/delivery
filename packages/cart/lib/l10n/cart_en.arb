@@ -130,11 +130,11 @@
   "@orderErrorVendorUnavailable": {
     "description": "Checkout refusal place_order:vendor_unavailable: the vendor is not accepting orders."
   },
-  "orderErrorItemUnavailable": "One of the items you picked isn't available right now. We updated your cart: check the lines and place the order again.",
+  "orderErrorItemUnavailable": "One of the items you picked isn't available right now. We updated your cart: check the items and place the order again.",
   "@orderErrorItemUnavailable": {
     "description": "Checkout refusal place_order:item_unavailable: an item is sold out or paused; the app refreshes the menu and drops the line."
   },
-  "orderErrorItemNotFound": "One of the items you picked is no longer on the menu. We updated your cart: check the lines and place the order again.",
+  "orderErrorItemNotFound": "One of the items you picked is no longer on the menu. We updated your cart: check the items and place the order again.",
   "@orderErrorItemNotFound": {
     "description": "Checkout refusal place_order:item_not_found: the variant is gone from the menu."
   },
@@ -837,5 +837,13 @@
   "promoNeedsPrice": "A code is checked once your order has a price.",
   "@promoNeedsPrice": {
     "description": "Promo Apply while the cart has no price: why the button is not available."
+  },
+  "profileErrorNoAccount": "Your account details are missing. Sign out and sign in again.",
+  "@profileErrorNoAccount": {
+    "description": "Profile gate: save_profile:profile_missing (0039). The customer is signed in but has no users row, so signing in again recreates it."
+  },
+  "quoteErrorAddressGone": "The address this order was going to is no longer saved. Choose another address, or add one.",
+  "@quoteErrorAddressGone": {
+    "description": "Quote refusal: the address the cart named is gone. The cart re-reads the book, so the picker is accurate and adding one is a real option."
   }
 }

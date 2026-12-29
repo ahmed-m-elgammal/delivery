@@ -128,16 +128,34 @@ void main() {
     );
   });
 
-  testWidgets('the hint sits under the fields, not under the map buttons', (
+  testWidgets('the line hint sits under the line field, not the phone', (
     tester,
   ) async {
     await _pumpForm(tester);
     await tester.enterText(find.byType(TextField).first, '25-');
+    await tester.enterText(find.byType(TextField).at(1), '01000000001');
     await tester.pumpAndSettle();
 
     final hint = tester.getTopLeft(find.text('Write the address.')).dy;
+    final line = tester.getTopLeft(find.byType(TextField).first).dy;
+    final phone = tester.getTopLeft(find.byType(TextField).at(1)).dy;
     final map = tester.getTopLeft(find.text('Choose on map')).dy;
-    expect(hint, lessThan(map), reason: 'the line is about the line field');
+    // under the line field it is about, and above the phone field
+    expect(hint, greaterThan(line));
+    expect(hint, lessThan(phone));
+    expect(hint, lessThan(map));
+  });
+
+  testWidgets('the phone hint sits under the phone field', (tester) async {
+    await _pumpForm(tester);
+    await tester.enterText(find.byType(TextField).first, '12 Nile street');
+    await tester.pumpAndSettle();
+
+    final hint = tester
+        .getTopLeft(find.text('Write a phone number a rider can call.'))
+        .dy;
+    final phone = tester.getTopLeft(find.byType(TextField).at(1)).dy;
+    expect(hint, greaterThan(phone));
   });
 
   testWidgets('a table rule the customer cannot fix says support can', (

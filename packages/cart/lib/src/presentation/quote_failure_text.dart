@@ -33,7 +33,7 @@ String quoteFailureText(CartLocalizations l10n, {required String? code}) =>
       'quote_cart:no_address' => l10n.addressNeedOne,
       // 0359 raises no_address for this one too, but the read asked for an
       // address, so the address it asked about is the one that went away
-      'quote_cart:address_gone' => l10n.orderErrorAddressNotFound,
+      'quote_cart:address_gone' => l10n.quoteErrorAddressGone,
       // 0359: the shop has no active branch to send from
       'quote_cart:vendor_unavailable' => l10n.orderErrorVendorUnavailable,
       // 0359 raises one code for an item gone from the menu, an item sold out

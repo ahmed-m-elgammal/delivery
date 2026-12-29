@@ -59,4 +59,8 @@ class ProfileLocalizationsAr extends ProfileLocalizations {
   @override
   String get addressWriteDefaultAfterDelete =>
       'العنوان اتمسح، بس مقدرناش نختار عنوان افتراضي جديد. اختار واحد انت.';
+
+  @override
+  String get addressWriteDeleteSignedOut =>
+      'العنوان اتمسح. سجّل دخول تاني عشان تختار عنوان افتراضي جديد.';
 }
