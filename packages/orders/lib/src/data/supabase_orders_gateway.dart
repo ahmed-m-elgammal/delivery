@@ -44,7 +44,12 @@ class SupabaseOrdersGateway implements OrdersGateway {
         .from('addresses')
         // lat and lon are generated from the point (0230), so the address list
         // already carries the point without a second read or a WKB parser
-        .select('id, label, line, phone, is_default, lat, lon')
+        // the four parts of the door (0156) come back with the rest of the
+        // address: a customer who typed floor 3 and flat 12 must be able to
+        // read them again and correct them, not only at the moment they typed
+        // them
+        .select('id, label, line, phone, is_default, lat, lon, '
+            'floor, apartment, landmark, note')
         .filter('deleted_at', 'is', null)
         .order('is_default', ascending: false)
         .order('created_at');

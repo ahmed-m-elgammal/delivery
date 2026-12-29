@@ -119,12 +119,20 @@ Map<String, dynamic> _address({
   String id = 'a1',
   bool isDefault = true,
   String? label,
+  String? floor,
+  String? apartment,
+  String? landmark,
+  String? note,
 }) => {
   'id': id,
   'line': 'A street',
   'phone': '01000000001',
   'is_default': isDefault,
   'label': label,
+  'floor': floor,
+  'apartment': apartment,
+  'landmark': landmark,
+  'note': note,
 };
 
 void main() {
@@ -296,5 +304,44 @@ void main() {
     expect(saved.first.isDefault, isTrue);
     expect(saved.last.label, isNull);
     expect(saved.last.isDefault, isFalse);
+  });
+
+  // 0156 saves the floor, the flat, the landmark and the note, and the read used
+  // to drop all four: a customer who typed floor 3 and flat 12 could never see
+  // them again, let alone correct them.
+  test('the address list carries the four parts of the door', () async {
+    final gateway = _Gateway(
+      addressRows: [
+        _address(
+          floor: '3',
+          apartment: '12',
+          landmark: 'by the bakery',
+          note: 'call on arrival',
+        ),
+        _address(id: 'a2', isDefault: false),
+      ],
+    );
+    final saved = await SupabaseOrderPlacement(gateway).addresses();
+    expect(saved.first.floor, '3');
+    expect(saved.first.apartment, '12');
+    expect(saved.first.landmark, 'by the bakery');
+    expect(saved.first.note, 'call on arrival');
+    // an address saved before 0156, or with the boxes left blank, reads as
+    // nothing at all rather than as an empty string the card would draw a gap
+    // for
+    expect(saved.last.floor, isNull);
+    expect(saved.last.apartment, isNull);
+    expect(saved.last.landmark, isNull);
+    expect(saved.last.note, isNull);
+  });
+
+  test('a blank door part is nothing, not a space', () async {
+    final gateway = _Gateway(
+      addressRows: [_address(floor: '   ', apartment: '', landmark: ' ')],
+    );
+    final saved = await SupabaseOrderPlacement(gateway).addresses();
+    expect(saved.single.floor, isNull);
+    expect(saved.single.apartment, isNull);
+    expect(saved.single.landmark, isNull);
   });
 }

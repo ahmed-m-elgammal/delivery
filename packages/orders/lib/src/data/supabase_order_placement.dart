@@ -39,6 +39,11 @@ class SupabaseOrderPlacement
   /// words and may be missing; the default flag is the server's, and the point
   /// comes from the generated lat/lon columns (0230) so the address form can
   /// match a new pin to a door it already knows.
+  ///
+  /// The four parts of the door come back with it (0156): they are the only
+  /// record of what the customer typed about their floor, flat, the building
+  /// beside theirs and what the rider should know, and the picker draws them so
+  /// a wrong one can be seen and fixed.
   CustomerAddress _address(Map<String, dynamic> row) => CustomerAddress(
     id: row['id'] as String,
     line: (row['line'] as String?) ?? '',
@@ -47,7 +52,18 @@ class SupabaseOrderPlacement
     isDefault: row['is_default'] as bool? ?? false,
     latitude: (row['lat'] as num?)?.toDouble(),
     longitude: (row['lon'] as num?)?.toDouble(),
+    floor: _orNull(row['floor'] as String?),
+    apartment: _orNull(row['apartment'] as String?),
+    landmark: _orNull(row['landmark'] as String?),
+    note: _orNull(row['note'] as String?),
   );
+
+  /// Trimmed, or null when there is nothing but spaces: an address saved before
+  /// 0156 and one saved with the fields left blank read the same way here.
+  static String? _orNull(String? value) {
+    final trimmed = (value ?? '').trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
 
   @override
   Future<CustomerAddress?> defaultAddress() async {
