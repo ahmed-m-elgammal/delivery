@@ -7,6 +7,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # the two scheduled-time tests format the slot with DateFormat, and the
+  # generated l10n the package already imports uses it too; lib/l10n is
+  # excluded from analysis, so only the tests tripped
+  # depend_on_referenced_packages.
+  intl: ^0.20.3
   material_ui: ^1.12.0
   core:
     path: ../core
