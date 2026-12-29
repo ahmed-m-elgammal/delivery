@@ -43,8 +43,8 @@ void main() {
     final rejected = _step('rejected', 'status.rejected');
     expect(trackingStepLabel(en, cancelled), 'Cancelled');
     expect(trackingStepLabel(ar, cancelled), 'اتلغى');
-    expect(trackingStepLabel(en, rejected), 'Rejected');
-    expect(trackingStepLabel(ar, rejected), 'اترفض');
+    expect(trackingStepLabel(en, rejected), 'Not accepted by the shop');
+    expect(trackingStepLabel(ar, rejected), 'المحل رفضه');
   });
 
   test('an unknown key falls back to the step code', () {

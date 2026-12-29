@@ -28,7 +28,7 @@ void main() {
       ]),
     );
     await pumpScreen(t, repo);
-    expect(find.textContaining('1 vendor ·'), findsOneWidget);
+    expect(find.textContaining('1 shop ·'), findsOneWidget);
     expect(find.textContaining('1 item'), findsWidgets);
     expect(find.textContaining('1 items'), findsNothing);
   });
