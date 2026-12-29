@@ -674,6 +674,48 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'Pay when you collect your order'**
   String get cashPayAtBranch;
+
+  /// One shop refused the order: who, and that the part is off the order. No amount.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} didn\'t accept. That part is off your order.'**
+  String trackingShopRefusedOne(String shop);
+
+  /// More than one shop refused: who, and that those parts are off the order. No amount.
+  ///
+  /// In en, this message translates to:
+  /// **'{shops} didn\'t accept. Those parts are off your order.'**
+  String trackingShopRefusedMany(String shops);
+
+  /// A part that ended some other way and is not coming: which shop.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} isn\'t coming.'**
+  String trackingNotComingOne(String shop);
+
+  /// More than one part that ended some other way and is not coming.
+  ///
+  /// In en, this message translates to:
+  /// **'{shops} aren\'t coming.'**
+  String trackingNotComingMany(String shops);
+
+  /// The customer refused the food at the door: one shop or several, named. No amount.
+  ///
+  /// In en, this message translates to:
+  /// **'You refused delivery from {shops}.'**
+  String trackingYouRefused(String shops);
+
+  /// Separates the names in a list of shops, before the last one.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get listSeparator;
+
+  /// Joins the last shop's name to the list, with a space before it.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get listAndLast;
 }
 
 class _OrdersLocalizationsDelegate

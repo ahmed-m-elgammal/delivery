@@ -10,6 +10,7 @@ import 'order_tracking_view_model.dart';
 import 'widgets/cancel_row.dart';
 import 'widgets/order_money_card.dart';
 import 'widgets/part_tabs.dart';
+import 'widgets/not_coming_line.dart';
 import 'widgets/part_timeline.dart';
 import 'widgets/scheduled_for_line.dart';
 import 'widgets/tracking_part_card.dart';
@@ -208,6 +209,16 @@ class OrderTrackingBody extends StatelessWidget {
             ),
           const SizedBox(height: AppSpacing.md),
           PartTimeline(part: selected),
+          // The food that is not coming, said in one line, and only when there
+          // is any. It sits under the tracker and above the money: what
+          // happened first, then what the order costs now. It is a sentence,
+          // not a card - the bags above already carry the pill and the shop's
+          // own money - and nothing above or below it moved, which is the
+          // whole point of this shape (Ali, 30 Dec 2026).
+          if (order.partsNotComing.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            NotComingLine(order: order),
+          ],
           const SizedBox(height: AppSpacing.md),
           // What the order costs and how it gets paid; every number on it is
           // the server's, and the card itself decides which shape it may draw.

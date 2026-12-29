@@ -33,6 +33,10 @@ abstract final class OrderStepCodes {
   /// The rider is on his way to the door (0242), the other half of the same
   /// line: the bag and the cash are his from pickup on.
   static const onTheWay = 'on_the_way';
+
+  /// The customer refused the food at the door (0212). Terminal, like the
+  /// vendor's reject: nothing advances a refused part (0379).
+  static const refused = 'refused';
 }
 
 /// The flows the config names (`flows.code`, 0005).
@@ -273,6 +277,19 @@ class OrderPartTracking {
   /// A cancel or reject step was reached; the part is finished.
   bool get isStopped => currentStep.kind != OrderStepKind.normal;
 
+  /// This bag's food is not coming: the shop rejected it, or the customer
+  /// refused it at the door. Both are terminal in the status machine (0379)
+  /// and both end this part without ending the rest of the order, which is why
+  /// the tracking screen splits them out instead of drawing them as a step.
+  ///
+  /// A cancelled part is not here: a cancel is the whole order ending, and the
+  /// screen says that in its own words rather than in a section called
+  /// "not coming".
+  bool get isNotComing =>
+      refusal != null ||
+      currentStep.code == OrderStepCodes.refused ||
+      currentStep.kind == OrderStepKind.reject;
+
   /// The part reached the last step of its flow and did not stop early, so
   /// it is finished: its timeline dot rests instead of breathing.
   bool get isFinished => !isStopped && currentStep.isTerminal;
@@ -349,6 +366,7 @@ class OrderTrackingDetail {
   /// 0352), on the device's clock. Null is an order placed for now, which is
   /// every order placed before the picker existed.
   final DateTime? scheduledFor;
+
   /// The order's items total (`orders.items_total`), integer piasters: the
   /// server's number, shown on the cash card as its own line and never derived
   /// by subtracting the delivery fee from the total.
@@ -468,6 +486,15 @@ class OrderTrackingDetail {
   /// The parts that carry a refusal decision.
   List<OrderPartTracking> get refusedParts =>
       parts.where((part) => part.refusal != null).toList();
+
+  /// The bags whose food is not coming (a rejected or refused part).
+  ///
+  /// This is the split the tracking screen draws: these go under "not
+  /// coming", everything else stays under "still coming". A rejected part has
+  /// no refusal decision row, which is why this reads the step as well as the
+  /// decision - [refusedParts] alone would miss every shop rejection.
+  List<OrderPartTracking> get partsNotComing =>
+      parts.where((part) => part.isNotComing).toList();
 
   /// Whether the one headline line needs a vendor beside it.
   ///

@@ -66,6 +66,7 @@ Future<void> pumpScreen(
   OrdersRepository repository, {
   void Function(Uri)? onOpenLink,
   Size size = const Size(390, 1400),
+  Locale locale = const Locale('en'),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -77,6 +78,7 @@ Future<void> pumpScreen(
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: OrdersLocalizations.supportedLocales,
+      locale: locale,
       home: OrderTrackingScreen(repository: repository, onOpenLink: onOpenLink),
     ),
   );

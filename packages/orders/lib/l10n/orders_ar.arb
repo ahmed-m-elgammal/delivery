@@ -247,5 +247,12 @@
   "cashPayAtBranch": "ادفع لما تستلم من الفرع",
   "@cashPayAtBranch": {
     "description": "The line under a pickup order's total."
-  }
+  },
+  "trackingShopRefusedOne": "{shop} مقبلش. الجزء ده اتشال من إجمالي طلبك.",
+  "trackingShopRefusedMany": "{shops} مقبلوش. الطلبات دي اتشالت من إجمالي طلبك.",
+  "trackingNotComingOne": "{shop} مش جاي.",
+  "trackingNotComingMany": "{shops} مش جايين.",
+  "trackingYouRefused": "رفضت استلام الطلب من {shops}.",
+  "listSeparator": "، ",
+  "listAndLast": " و"
 }
