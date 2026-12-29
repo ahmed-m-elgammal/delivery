@@ -24,6 +24,12 @@ import 'vendor_map_view_model.dart';
 /// time, the delivery fee, any offer and how far it is from the customer's own
 /// point. The map is the same archive, style and credit as the pin picker; this
 /// screen only adds what sits on top.
+///
+/// It draws the shops it can place and says nothing about the ones it cannot:
+/// each of those is still a shop the customer can order from, the list beside
+/// this map holds every one of them, and how many the map could not place is our
+/// gap, not the customer's (Ali, 29 Dec 2026: "why me as customer want to see
+/// this. 5 shops are not on the map.").
 class VendorMapBody extends StatefulWidget {
   const VendorMapBody({
     super.key,
@@ -31,6 +37,7 @@ class VendorMapBody extends StatefulWidget {
     required this.creditText,
     this.customerPoint,
     this.onOpenVendor,
+    this.onShowList,
     this.tilesUrl = MapEndpoints.tilesUrl,
     this.openArchive,
     this.readStyle,
@@ -49,6 +56,11 @@ class VendorMapBody extends StatefulWidget {
   /// Opens the vendor page for the chosen shop. Null leaves the card without
   /// its button, which is what a preview shows.
   final void Function(String vendorId)? onOpenVendor;
+
+  /// Switches back to the list, which is where every shop is. Only offered
+  /// when the map has nothing at all to place: a map with no pin on it says
+  /// there are no shops, and that is not true.
+  final VoidCallback? onShowList;
 
   final String tilesUrl;
 
@@ -165,16 +177,13 @@ class _VendorMapBodyState extends State<VendorMapBody> {
       _body(context, CatalogLocalizations.of(context));
 
   Widget _body(BuildContext context, CatalogLocalizations l10n) {
-    // no map file in this build: the pins have nowhere to sit, and saying so is
-    // better than an empty grey box
-    if (widget.tilesUrl.isEmpty) {
-      return AppEmptyState(title: l10n.vendorMapEmpty);
-    }
+    // no map file in this build: the pins have nowhere to sit, and the shops
+    // are all in the list, which is where this screen sends the customer
+    if (widget.tilesUrl.isEmpty) return _nothingToPlace(l10n);
     final failure = _load.shown;
     if (failure != null) {
       return AppErrorState(
         message: l10n.vendorMapFailed,
-        detail: l10n.vendorMapEmpty,
         retryLabel: l10n.vendorMapRetry,
         onRetry: _retry,
       );
@@ -188,17 +197,10 @@ class _VendorMapBodyState extends State<VendorMapBody> {
         if (archive == null || theme == null || _viewModel.loading) {
           return AppLoadingState(title: l10n.vendorMapTitle);
         }
-        if (opening == null) {
-          // Two different nothings: no shop has a point, or every shop is
-          // outside the ground the archive covers (the view model keeps both
-          // out of the pins, and says how many). Neither is a map failure, so
-          // neither is worded as one.
-          return AppEmptyState(
-            title: _viewModel.anyVendors
-                ? l10n.vendorMapOutside
-                : l10n.vendorMapEmpty,
-          );
-        }
+        // not one shop can be placed: no point, or every point outside the
+        // ground the archive covers. An empty map would say there are no shops,
+        // so the screen points at the list instead and says nothing about why.
+        if (opening == null) return _nothingToPlace(l10n);
         if (_viewModel.selected != null) _measureCard();
         final own = _ownPoint;
         final hasControls = _viewModel.pinned.isNotEmpty || own != null;
@@ -226,15 +228,6 @@ class _VendorMapBodyState extends State<VendorMapBody> {
               pinBuilder: _pin,
               labelled: _labelled,
             ),
-            if (_viewModel.unplaced > 0)
-              PositionedDirectional(
-                top: AppSpacing.md,
-                start: AppSpacing.md,
-                end: hasControls
-                    ? AppSpacing.md + AppSize.tapTarget + AppSpacing.xs
-                    : AppSpacing.md,
-                child: UnplacedNote(count: _viewModel.unplaced, l10n: l10n),
-              ),
             if (hasControls)
               PositionedDirectional(
                 top: AppSpacing.md,
@@ -266,6 +259,14 @@ class _VendorMapBodyState extends State<VendorMapBody> {
       },
     );
   }
+
+  /// The map has no shop to show, so the screen hands the customer to the list
+  /// that has them all. No count, no reason: nothing there is theirs to act on.
+  Widget _nothingToPlace(CatalogLocalizations l10n) => AppEmptyState(
+    title: l10n.vendorMapOnTheList,
+    actionLabel: widget.onShowList == null ? null : l10n.vendorMapHide,
+    onAction: widget.onShowList,
+  );
 
   /// One marker per pinned shop, with the chosen shop last so its lifted
   /// badge paints over its neighbours.

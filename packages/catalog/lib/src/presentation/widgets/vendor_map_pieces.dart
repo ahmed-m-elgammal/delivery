@@ -1,42 +1,16 @@
-import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../l10n/catalog_localizations.dart';
 import '../../domain/vendor.dart';
 import '../vendor_map_pin.dart';
 
-/// The two things that sit on the map rather than being the map: the note that
-/// says some shops are not on it, and one shop's marker.
+/// The thing that sits on the map rather than being the map: one shop's marker.
 ///
 /// Split out of the map body so that file keeps to the map itself - loading the
-/// archive, the camera and the label plan - and each of these reads as what it
-/// is.
-
-/// Says how many shops have no point to draw, or sit outside the ground the
-/// archive covers. Not a map failure, so it is a note and not an error.
-class UnplacedNote extends StatelessWidget {
-  const UnplacedNote({required this.count, required this.l10n, super.key});
-
-  final int count;
-  final CatalogLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Text(
-          l10n.vendorMapUnplaced(count),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ),
-    );
-  }
-}
+/// archive, the camera and the label plan - and this reads as what it is.
+///
+/// A note that said how many shops the map could not place used to live here.
+/// It is gone: that is the platform's gap, and the customer can do nothing with
+/// the number (Ali, 29 Dec 2026).
 
 /// One shop's marker: a small status-ringed badge with its label.
 ///
