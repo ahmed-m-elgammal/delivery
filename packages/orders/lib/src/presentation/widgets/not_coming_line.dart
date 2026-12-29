@@ -6,14 +6,14 @@ import '../../domain/order_tracking.dart';
 
 /// The shops that said no, read out the way a person would say them.
 ///
-/// Two are "A and B", three are "A, B and C". Arabic joins the last name with
-/// its own waw and separates the others with its own comma.
-String refusedVendorsJoined(List<String> names, String languageCode) {
+/// Two are "A and B", three are "A, B and C". The separator and the word before
+/// the last name are copy, so they come from the localizations: Arabic uses its
+/// own comma and attaches its waw to the last name.
+String refusedVendorsJoined(OrdersLocalizations l10n, List<String> names) {
   if (names.isEmpty) return '';
   if (names.length == 1) return names.single;
-  final arabic = languageCode == 'ar';
-  final head = names.sublist(0, names.length - 1).join(arabic ? '، ' : ', ');
-  return '$head${arabic ? ' و' : ' and '}${names.last}';
+  final head = names.sublist(0, names.length - 1).join(l10n.listSeparator);
+  return '$head${l10n.listAndLast}${names.last}';
 }
 
 /// How a part that is not coming ended, which is what the line has to say.
@@ -57,7 +57,7 @@ String notComingLine(
 ) {
   final names = [for (final part in parts) part.vendorName(languageCode)];
   final single = names.length == 1;
-  final joined = refusedVendorsJoined(names, languageCode);
+  final joined = refusedVendorsJoined(l10n, names);
 
   final endings = {for (final part in parts) endingOf(part)};
   // A mixed order has no single ending to report, so it takes the neutral

@@ -252,5 +252,7 @@
   "trackingShopRefusedMany": "{shops} مقبلوش. الطلبات دي اتشالت من إجمالي طلبك.",
   "trackingNotComingOne": "{shop} مش جاي.",
   "trackingNotComingMany": "{shops} مش جايين.",
-  "trackingYouRefused": "رفضت استلام الطلب من {shops}."
+  "trackingYouRefused": "رفضت استلام الطلب من {shops}.",
+  "listSeparator": "، ",
+  "listAndLast": " و"
 }

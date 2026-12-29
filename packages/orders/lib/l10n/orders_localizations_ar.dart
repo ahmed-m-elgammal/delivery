@@ -387,4 +387,10 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String trackingYouRefused(String shops) {
     return 'رفضت استلام الطلب من $shops.';
   }
+
+  @override
+  String get listSeparator => '، ';
+
+  @override
+  String get listAndLast => ' و';
 }

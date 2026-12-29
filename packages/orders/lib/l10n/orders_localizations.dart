@@ -704,6 +704,18 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'You refused delivery from {shops}.'**
   String trackingYouRefused(String shops);
+
+  /// Separates the names in a list of shops, before the last one.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get listSeparator;
+
+  /// Joins the last shop's name to the list, with a space before it.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get listAndLast;
 }
 
 class _OrdersLocalizationsDelegate

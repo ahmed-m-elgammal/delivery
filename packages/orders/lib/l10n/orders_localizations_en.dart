@@ -384,4 +384,10 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String trackingYouRefused(String shops) {
     return 'You refused delivery from $shops.';
   }
+
+  @override
+  String get listSeparator => ', ';
+
+  @override
+  String get listAndLast => ' and ';
 }

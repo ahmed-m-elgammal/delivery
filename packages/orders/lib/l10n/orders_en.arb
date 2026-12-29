@@ -554,5 +554,13 @@
         "type": "String"
       }
     }
+  },
+  "listSeparator": ", ",
+  "@listSeparator": {
+    "description": "Separates the names in a list of shops, before the last one."
+  },
+  "listAndLast": " and ",
+  "@listAndLast": {
+    "description": "Joins the last shop's name to the list, with a space before it."
   }
 }
