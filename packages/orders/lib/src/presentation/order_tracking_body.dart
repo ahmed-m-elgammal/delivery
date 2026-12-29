@@ -10,6 +10,7 @@ import 'order_tracking_view_model.dart';
 import 'widgets/cancel_row.dart';
 import 'widgets/order_money_card.dart';
 import 'widgets/part_tabs.dart';
+import 'widgets/not_coming_block.dart';
 import 'widgets/part_timeline.dart';
 import 'widgets/scheduled_for_line.dart';
 import 'widgets/tracking_part_card.dart';
@@ -208,6 +209,15 @@ class OrderTrackingBody extends StatelessWidget {
             ),
           const SizedBox(height: AppSpacing.md),
           PartTimeline(part: selected),
+          // The food that is not coming, in one block of its own, and only when
+          // there is any. It sits under the bag cards and the journey, and
+          // above the money: what happened first, then what the order costs
+          // now. Nothing above or below it moved, which is the whole point of
+          // this shape (Ali, 29 Dec 2026).
+          if (order.partsNotComing.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            NotComingBlock(order: order),
+          ],
           const SizedBox(height: AppSpacing.md),
           // What the order costs and how it gets paid; every number on it is
           // the server's, and the card itself decides which shape it may draw.

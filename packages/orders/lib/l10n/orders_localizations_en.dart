@@ -359,4 +359,14 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
 
   @override
   String get cashPayAtBranch => 'Pay when you collect your order';
+
+  @override
+  String get trackingNotComing => 'Not coming';
+
+  @override
+  String get partNotComingMoney => 'This part is off your order total.';
+
+  @override
+  String get partNotComingChargeStays =>
+      'The charge for this part stays on your order.';
 }

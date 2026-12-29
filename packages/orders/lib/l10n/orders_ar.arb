@@ -247,5 +247,17 @@
   "cashPayAtBranch": "ادفع لما تستلم من الفرع",
   "@cashPayAtBranch": {
     "description": "The line under a pickup order's total."
+  },
+  "trackingNotComing": "مش جاي",
+  "@trackingNotComing": {
+    "description": "Section heading on a tracking screen where one shop is not coming: the food that is not."
+  },
+  "partNotComingMoney": "الجزء ده اتشال من إجمالي طلبك.",
+  "@partNotComingMoney": {
+    "description": "Under a refused or rejected shop card: its food is not coming and its money is no longer in what the customer pays."
+  },
+  "partNotComingChargeStays": "المبلغ اللي اتحسب على الجزء ده لسه على طلبك.",
+  "@partNotComingChargeStays": {
+    "description": "Under a refused part the customer was charged for: the charge is not refunded, so it cannot be described as off the total."
   }
 }

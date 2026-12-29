@@ -674,6 +674,24 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'Pay when you collect your order'**
   String get cashPayAtBranch;
+
+  /// Section heading on a tracking screen where one shop is not coming: the food that is not.
+  ///
+  /// In en, this message translates to:
+  /// **'Not coming'**
+  String get trackingNotComing;
+
+  /// Under a refused or rejected shop card: its food is not coming and its money is no longer in what the customer pays.
+  ///
+  /// In en, this message translates to:
+  /// **'This part is off your order total.'**
+  String get partNotComingMoney;
+
+  /// Under a refused part the customer was charged for: the charge is not refunded, so it cannot be described as off the total.
+  ///
+  /// In en, this message translates to:
+  /// **'The charge for this part stays on your order.'**
+  String get partNotComingChargeStays;
 }
 
 class _OrdersLocalizationsDelegate

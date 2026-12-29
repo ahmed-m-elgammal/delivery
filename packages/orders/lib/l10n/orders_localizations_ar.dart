@@ -362,4 +362,14 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String get cashPayAtBranch => 'ادفع لما تستلم من الفرع';
+
+  @override
+  String get trackingNotComing => 'مش جاي';
+
+  @override
+  String get partNotComingMoney => 'الجزء ده اتشال من إجمالي طلبك.';
+
+  @override
+  String get partNotComingChargeStays =>
+      'المبلغ اللي اتحسب على الجزء ده لسه على طلبك.';
 }
