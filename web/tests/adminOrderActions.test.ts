@@ -68,6 +68,20 @@ test('an order every bag of which is with its rider offers neither assign nor ca
   assert.equal(canAssign(row({ statusCode: 'ready' }), steps), true);
 });
 
+test('a two-bag order with one bag in a rider\'s hands offers no change of rider', () => {
+  // 0368: the order's status is its earliest open bag, so a bag at ready beside
+  // a bag at picked_up reads 'ready'. The server refuses the whole call there -
+  // moving the other bag would leave one order on two riders - so the card must
+  // not offer it.
+  const twoBags = row({ statusCode: 'ready', rider: { name: 'A', phone: '010 0000 0002' }, anyBagPickedUp: true });
+  assert.equal(canAssign(twoBags, steps), false);
+  // and the one-bag order at ready is untouched: the change is offered there
+  const oneBag = row({ statusCode: 'ready', rider: { name: 'A', phone: '010 0000 0002' }, anyBagPickedUp: false });
+  assert.equal(canAssign(oneBag, steps), true);
+  // a server that has not said (before 0368) keeps today's answer
+  assert.equal(canAssign(row({ statusCode: 'ready', anyBagPickedUp: undefined }), steps), true);
+});
+
 test('a bag on the counter with a rider on it is still cancellable', () => {
   // no money has been written at ready, and the rider can hand the bag back
   // himself (0155), so the cancel costs him nothing
