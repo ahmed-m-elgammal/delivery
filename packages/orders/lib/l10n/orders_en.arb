@@ -510,26 +510,56 @@
   "@cashPayAtBranch": {
     "description": "The line under a pickup order's total."
   },
-  "trackingRefusedLineOne": "{vendor} didn't accept. {amount} is off your order.",
-  "@trackingRefusedLineOne": {
-    "description": "One shop refused or rejected: who, and how much of the order that takes off.",
+  "trackingShopRefusedOne": "{shop} didn't accept. That part is off your order.",
+  "@trackingShopRefusedOne": {
+    "description": "One shop refused the order: who, and that the part is off the order. No amount.",
     "placeholders": {
-      "vendor": {
-        "type": "String"
-      },
-      "amount": {
+      "shop": {
         "type": "String"
       }
     }
   },
-  "trackingRefusedLineMany": "{vendors} didn't accept. {amount} is off your order.",
-  "@trackingRefusedLineMany": {
-    "description": "More than one shop refused or rejected: who, and how much of the order that takes off in total.",
+  "trackingShopRefusedMany": "{shops} didn't accept. Those parts are off your order.",
+  "@trackingShopRefusedMany": {
+    "description": "More than one shop refused: who, and that those parts are off the order. No amount.",
     "placeholders": {
-      "vendors": {
+      "shops": {
         "type": "String"
-      },
-      "amount": {
+      }
+    }
+  },
+  "trackingYouRefusedOne": "You refused your {shop} order.",
+  "@trackingYouRefusedOne": {
+    "description": "The customer refused the food at the door: which shop's order it was.",
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingYouRefusedMany": "You refused your orders from {shops}.",
+  "@trackingYouRefusedMany": {
+    "description": "The customer refused the food from more than one shop at the door.",
+    "placeholders": {
+      "shops": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNotComingOne": "{shop} isn't coming.",
+  "@trackingNotComingOne": {
+    "description": "A part that ended some other way and is not coming: which shop.",
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNotComingMany": "{shops} aren't coming.",
+  "@trackingNotComingMany": {
+    "description": "More than one part that ended some other way and is not coming.",
+    "placeholders": {
+      "shops": {
         "type": "String"
       }
     }

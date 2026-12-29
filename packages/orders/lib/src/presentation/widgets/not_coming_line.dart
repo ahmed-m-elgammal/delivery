@@ -16,16 +16,79 @@ String refusedVendorsJoined(List<String> names, String languageCode) {
   return '$head${arabic ? ' و' : ' and '}${names.last}';
 }
 
+/// How a part that is not coming ended, which is what the line has to say.
+///
+/// The difference matters: a shop that refused did not accept the order, while
+/// a customer refusal means the shop did accept, cooked, and handed the food
+/// over. One sentence for both blames the wrong side.
+enum NotComingEnding {
+  /// The shop said no. Nothing was cooked.
+  shopRefused,
+
+  /// The customer refused the food at the door (0212).
+  customerRefused,
+
+  /// Any other ending that leaves the food not coming: a cancel, or a step this
+  /// build has no sentence for. It is the safe net, and it says the least.
+  other,
+}
+
+/// Which of the three endings this part had.
+NotComingEnding endingOf(OrderPartTracking part) {
+  final step = part.currentStep;
+  if (step.kind == OrderStepKind.reject) return NotComingEnding.shopRefused;
+  if (part.refusal != null || step.code == OrderStepCodes.refused) {
+    return NotComingEnding.customerRefused;
+  }
+  return NotComingEnding.other;
+}
+
+/// The one line the tracking screen draws for what is not coming.
+///
+/// The sentence is chosen by what happened: a shop that refused must not be
+/// blamed for a refusal the customer made. There is no amount in it at all -
+/// Ali's call, 30 Dec 2026 - because the money card below carries the only
+/// figure on the screen, and a number in the line beside it invites the
+/// customer to subtract.
+String notComingLine(
+  OrdersLocalizations l10n,
+  List<OrderPartTracking> parts,
+  String languageCode,
+) {
+  final names = [for (final part in parts) part.vendorName(languageCode)];
+  final single = names.length == 1;
+  final joined = refusedVendorsJoined(names, languageCode);
+
+  final endings = {for (final part in parts) endingOf(part)};
+  // A mixed order has no single ending to report, so it takes the neutral
+  // sentence rather than blaming one side for both.
+  final ending = endings.length == 1 ? endings.single : NotComingEnding.other;
+
+  switch (ending) {
+    case NotComingEnding.shopRefused:
+      return single
+          ? l10n.trackingShopRefusedOne(names.single)
+          : l10n.trackingShopRefusedMany(joined);
+    case NotComingEnding.customerRefused:
+      return single
+          ? l10n.trackingYouRefusedOne(names.single)
+          : l10n.trackingYouRefusedMany(joined);
+    case NotComingEnding.other:
+      return single
+          ? l10n.trackingNotComingOne(names.single)
+          : l10n.trackingNotComingMany(joined);
+  }
+}
+
 /// One line under the tracker saying what is not coming (Ali, 30 Dec 2026).
 ///
-/// This is all the screen adds for a refused or rejected part: a sentence,
-/// no card, no pill, no border. The bag cards above already carry the pill,
-/// the shop and its own money, and the money card below carries the total, so
-/// the line only has to say what happened and what it cost.
+/// This is all the screen adds for a refused or rejected part: a sentence, no
+/// card, no pill, no border. The bag cards above already carry the pill, the
+/// shop and its own money, and the money card below carries the total, so the
+/// line only has to say what happened and what it cost.
 ///
-/// It draws nothing when every part is still coming, and its amount is the sum
-/// of the not-coming parts' own `items_total` with no other arithmetic - the
-/// server's numbers, added, nothing inferred.
+/// It draws nothing when every part is still coming, and it carries no number:
+/// the money card below is the one place the screen states a figure.
 class NotComingLine extends StatelessWidget {
   const NotComingLine({required this.order, super.key});
 
@@ -33,23 +96,11 @@ class NotComingLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = OrdersLocalizations.of(context);
     final parts = order.partsNotComing;
     if (parts.isEmpty) return const SizedBox.shrink();
     final languageCode = Localizations.localeOf(context).languageCode;
-    final off = parts.fold<int>(0, (sum, part) => sum + part.totalPiasters);
-    final amount = l10n.moneyAmount(
-      AppNumberFormat.egpFromPiasters(off, languageCode),
-      l10n.currencyEgp,
-    );
-    final names = [for (final part in parts) part.vendorName(languageCode)];
     return Text(
-      names.length == 1
-          ? l10n.trackingRefusedLineOne(names.single, amount)
-          : l10n.trackingRefusedLineMany(
-              refusedVendorsJoined(names, languageCode),
-              amount,
-            ),
+      notComingLine(OrdersLocalizations.of(context), parts, languageCode),
       style: Theme.of(
         context,
       ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),

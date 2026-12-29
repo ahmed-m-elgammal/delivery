@@ -364,12 +364,32 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get cashPayAtBranch => 'ادفع لما تستلم من الفرع';
 
   @override
-  String trackingRefusedLineOne(String vendor, String amount) {
-    return '$vendor مقبلش. $amount اتشالوا من إجمالي طلبك.';
+  String trackingShopRefusedOne(String shop) {
+    return '$shop مقبلش. الجزء ده اتشال من إجمالي طلبك.';
   }
 
   @override
-  String trackingRefusedLineMany(String vendors, String amount) {
-    return '$vendors مقبلوش. $amount اتشالوا من إجمالي طلبك.';
+  String trackingShopRefusedMany(String shops) {
+    return '$shops مقبلوش. الأجزاء دي اتشالت من إجمالي طلبك.';
+  }
+
+  @override
+  String trackingYouRefusedOne(String shop) {
+    return 'رفضت طلبك من $shop.';
+  }
+
+  @override
+  String trackingYouRefusedMany(String shops) {
+    return 'رفضت طلباتك من $shops.';
+  }
+
+  @override
+  String trackingNotComingOne(String shop) {
+    return '$shop مش جاي.';
+  }
+
+  @override
+  String trackingNotComingMany(String shops) {
+    return '$shops مش جايين.';
   }
 }

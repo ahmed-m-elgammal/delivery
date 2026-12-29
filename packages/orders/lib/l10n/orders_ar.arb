@@ -248,28 +248,10 @@
   "@cashPayAtBranch": {
     "description": "The line under a pickup order's total."
   },
-  "trackingRefusedLineOne": "{vendor} مقبلش. {amount} اتشالوا من إجمالي طلبك.",
-  "@trackingRefusedLineOne": {
-    "description": "One shop refused or rejected: who, and how much of the order that takes off.",
-    "placeholders": {
-      "vendor": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "trackingRefusedLineMany": "{vendors} مقبلوش. {amount} اتشالوا من إجمالي طلبك.",
-  "@trackingRefusedLineMany": {
-    "description": "More than one shop refused or rejected: who, and how much of the order that takes off in total.",
-    "placeholders": {
-      "vendors": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  }
+  "trackingShopRefusedOne": "{shop} مقبلش. الجزء ده اتشال من إجمالي طلبك.",
+  "trackingShopRefusedMany": "{shops} مقبلوش. الأجزاء دي اتشالت من إجمالي طلبك.",
+  "trackingYouRefusedOne": "رفضت طلبك من {shop}.",
+  "trackingYouRefusedMany": "رفضت طلباتك من {shops}.",
+  "trackingNotComingOne": "{shop} مش جاي.",
+  "trackingNotComingMany": "{shops} مش جايين."
 }

@@ -675,17 +675,41 @@ abstract class OrdersLocalizations {
   /// **'Pay when you collect your order'**
   String get cashPayAtBranch;
 
-  /// One shop refused or rejected: who, and how much of the order that takes off.
+  /// One shop refused the order: who, and that the part is off the order. No amount.
   ///
   /// In en, this message translates to:
-  /// **'{vendor} didn\'t accept. {amount} is off your order.'**
-  String trackingRefusedLineOne(String vendor, String amount);
+  /// **'{shop} didn\'t accept. That part is off your order.'**
+  String trackingShopRefusedOne(String shop);
 
-  /// More than one shop refused or rejected: who, and how much of the order that takes off in total.
+  /// More than one shop refused: who, and that those parts are off the order. No amount.
   ///
   /// In en, this message translates to:
-  /// **'{vendors} didn\'t accept. {amount} is off your order.'**
-  String trackingRefusedLineMany(String vendors, String amount);
+  /// **'{shops} didn\'t accept. Those parts are off your order.'**
+  String trackingShopRefusedMany(String shops);
+
+  /// The customer refused the food at the door: which shop's order it was.
+  ///
+  /// In en, this message translates to:
+  /// **'You refused your {shop} order.'**
+  String trackingYouRefusedOne(String shop);
+
+  /// The customer refused the food from more than one shop at the door.
+  ///
+  /// In en, this message translates to:
+  /// **'You refused your orders from {shops}.'**
+  String trackingYouRefusedMany(String shops);
+
+  /// A part that ended some other way and is not coming: which shop.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} isn\'t coming.'**
+  String trackingNotComingOne(String shop);
+
+  /// More than one part that ended some other way and is not coming.
+  ///
+  /// In en, this message translates to:
+  /// **'{shops} aren\'t coming.'**
+  String trackingNotComingMany(String shops);
 }
 
 class _OrdersLocalizationsDelegate

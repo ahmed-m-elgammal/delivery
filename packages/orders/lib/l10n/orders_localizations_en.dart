@@ -361,12 +361,32 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get cashPayAtBranch => 'Pay when you collect your order';
 
   @override
-  String trackingRefusedLineOne(String vendor, String amount) {
-    return '$vendor didn\'t accept. $amount is off your order.';
+  String trackingShopRefusedOne(String shop) {
+    return '$shop didn\'t accept. That part is off your order.';
   }
 
   @override
-  String trackingRefusedLineMany(String vendors, String amount) {
-    return '$vendors didn\'t accept. $amount is off your order.';
+  String trackingShopRefusedMany(String shops) {
+    return '$shops didn\'t accept. Those parts are off your order.';
+  }
+
+  @override
+  String trackingYouRefusedOne(String shop) {
+    return 'You refused your $shop order.';
+  }
+
+  @override
+  String trackingYouRefusedMany(String shops) {
+    return 'You refused your orders from $shops.';
+  }
+
+  @override
+  String trackingNotComingOne(String shop) {
+    return '$shop isn\'t coming.';
+  }
+
+  @override
+  String trackingNotComingMany(String shops) {
+    return '$shops aren\'t coming.';
   }
 }
