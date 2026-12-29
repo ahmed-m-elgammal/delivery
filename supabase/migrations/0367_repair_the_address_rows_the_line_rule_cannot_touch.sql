@@ -50,6 +50,9 @@
 -- The repair rule, per row. The point decides, because the point is what a
 -- rider navigates to and 0175 already allows a live address with a point and no
 -- line:
+--   * a line that is only too long, and still has a letter inside the cap, is
+--     cut to the cap: every word of it is real, and its length was the only
+--     thing wrong with it. A 201-character street is not '25-';
 --   * a live row whose line the rule refuses, with a usable point, keeps the
 --     address: only the line is erased. The customer keeps the pin, the phone,
 --     the floor, the landmark and the default, and has to retype nothing;
@@ -105,6 +108,7 @@ declare
   v_live_bad int;
   v_dead_bad int;
   v_no_where int;
+  v_long     int;
   v_details  int;
   v_no_default int;
 begin
@@ -122,6 +126,11 @@ begin
                '', 'g') = '');
   select count(*) into v_no_where from addresses
    where deleted_at is null and line is null and location is null;
+  select count(*) into v_long from addresses
+   where line is not null and length(btrim(line)) > 200
+     and regexp_replace(left(btrim(line), 200),
+          '[[:digit:][:punct:][:space:]٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹،؛؟٪٫٬۔«»]',
+          '', 'g') <> '';
   select count(*) into v_details from addresses
    where (floor is not null and length(btrim(floor)) not between 1 and 20)
       or (apartment is not null and length(btrim(apartment)) not between 1 and 20)
@@ -131,8 +140,8 @@ begin
    where a.deleted_at is null
      and not exists (select 1 from addresses d
                       where d.user_id = a.user_id and d.deleted_at is null and d.is_default);
-  raise notice '0367: % live address row(s) hold a line the rule refuses (those with a point keep the address and lose the line, those without stop being live), % deleted row(s) still hold one and lose it, % live row(s) have neither line nor point, % row(s) hold a detail over its cap, % live row(s) are in a set with no default',
-    v_live_bad, v_dead_bad, v_no_where, v_details, v_no_default;
+  raise notice '0367: % row(s) hold a real address that is only too long and is cut to 200, % live address row(s) hold a line the rule refuses (those with a point keep the address and lose the line, those without stop being live), % deleted row(s) still hold one and lose it, % live row(s) have neither line nor point, % row(s) hold a detail over its cap, % live row(s) are in a set with no default',
+    v_long, v_live_bad, v_dead_bad, v_no_where, v_details, v_no_default;
 end $$;
 
 -- ===== the rules off =====
@@ -141,6 +150,19 @@ alter table addresses drop constraint if exists addresses_details_are_short;
 alter table addresses drop constraint if exists addresses_line_when_live;
 
 -- ===== the repair =====
+
+-- a line that is only too long is still a real address. Cut it to the cap
+-- rather than call it a line with no address in it, and cut it wherever the cut
+-- still leaves a letter - a line whose only letter sits past the cap has
+-- nothing to cut down to, and the passes below deal with it. This runs before
+-- them, so a long line is never erased or deleted for its length.
+update addresses
+   set line = left(btrim(line), 200)
+ where line is not null
+   and length(btrim(line)) > 200
+   and regexp_replace(left(btrim(line), 200),
+        '[[:digit:][:punct:][:space:]٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹،؛؟٪٫٬۔«»]',
+        '', 'g') <> '';
 
 -- a live row whose line is not an address, and which still has a point: the
 -- point is where the rider goes, so the address is kept and only the line goes.

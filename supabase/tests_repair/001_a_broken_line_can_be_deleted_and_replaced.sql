@@ -82,6 +82,22 @@ select t_assert(
       and deleted_at is null) = 0,
   'that customer has no live address left, and a clean slate');
 
+-- a real address that is only too long is cut to the cap, not treated as a
+-- line that is not an address: every word of it is real
+select t_assert(
+  (select line = left(btrim('Villa 7, ' || repeat('12 Nile street, ', 13)), 200)
+          and deleted_at is null and is_default and location is not null
+     from addresses where id = 'ad000000-0000-4000-8000-0000000000c6'),
+  'a line that is only too long is cut to 200 and the address stays live, but ' ||
+  t_row('ad000000-0000-4000-8000-0000000000c6'));
+
+select t_assert(
+  (select line = left(btrim(repeat('7 El Nasr street, ', 13)), 200)
+          and deleted_at is null and is_default
+     from addresses where id = 'ad000000-0000-4000-8000-0000000000d6'),
+  'a too-long line with no point is cut and the address stays live, but ' ||
+  t_row('ad000000-0000-4000-8000-0000000000d6'));
+
 -- the customer whose only address was broken keeps it: the point is still the
 -- pin the rider goes to, so nothing has to be retyped or re-pinned
 select t_assert(

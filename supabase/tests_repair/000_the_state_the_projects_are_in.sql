@@ -17,6 +17,8 @@
 --   E  live with no line and no point, which 0175 refuses
 --   F  already deleted, and still holding a line and a note the rules refuse
 --   G  a broken line and no point at all, which is nothing left to deliver to
+--   H  a real address that is only too long, with a point
+--   I  a real address that is only too long, with no point
 --
 -- Run by tools/test_address_repair.mjs, which applies this, then the repair
 -- migration, then 001. Never part of supabase/tests: the suite runs after every
@@ -35,7 +37,9 @@ insert into auth.users (id) values
   ('ad000000-0000-4000-8000-00000000000d'),
   ('ad000000-0000-4000-8000-00000000000e'),
   ('ad000000-0000-4000-8000-00000000000f'),
-  ('ad000000-0000-4000-8000-00000000009a');
+  ('ad000000-0000-4000-8000-00000000009a'),
+  ('ad000000-0000-4000-8000-0000000000c5'),
+  ('ad000000-0000-4000-8000-0000000000d5');
 insert into users (id, auth_provider, profile_complete) values
   ('ad000000-0000-4000-8000-00000000000a', 'google', true),
   ('ad000000-0000-4000-8000-00000000000b', 'google', true),
@@ -43,7 +47,9 @@ insert into users (id, auth_provider, profile_complete) values
   ('ad000000-0000-4000-8000-00000000000d', 'google', true),
   ('ad000000-0000-4000-8000-00000000000e', 'google', true),
   ('ad000000-0000-4000-8000-00000000000f', 'google', true),
-  ('ad000000-0000-4000-8000-00000000009a', 'google', true);
+  ('ad000000-0000-4000-8000-00000000009a', 'google', true),
+  ('ad000000-0000-4000-8000-0000000000c5', 'google', true),
+  ('ad000000-0000-4000-8000-0000000000d5', 'google', true);
 
 -- A: the row this whole migration is about - line '25-' is the one Ali's own
 -- account holds, and it is the default, so every path that clears a default
@@ -90,6 +96,16 @@ insert into addresses (id, user_id, label, line, phone, location, is_default)
 values
   ('ad000000-0000-4000-8000-00000000009b', 'ad000000-0000-4000-8000-00000000009a',
    'home', '25-', '01000000007', null, true);
+
+-- H and I: the same street address, written out past the 200 characters the
+-- rule allows. Every word of it is real, so the only thing wrong is the length.
+insert into addresses (id, user_id, label, line, phone, location, is_default)
+values
+  ('ad000000-0000-4000-8000-0000000000c6', 'ad000000-0000-4000-8000-0000000000c5',
+   'home', 'Villa 7, ' || repeat('12 Nile street, ', 13), '01000000008',
+   st_geogfromtext('SRID=4326;POINT(31.10 31.29)'), true),
+  ('ad000000-0000-4000-8000-0000000000d6', 'ad000000-0000-4000-8000-0000000000d5',
+   'home', repeat('7 El Nasr street, ', 13), '01000000009', null, true);
 
 -- the rules go back on exactly as 0086, 0156 and 0175 left them: NOT VALID, so
 -- they bind the next write and grandfather these rows
