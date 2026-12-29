@@ -733,5 +733,17 @@
         "type": "String"
       }
     }
+  },
+  "vendorPrepPastClose": "This shop needs {prep, plural, one{1 minute} other{{prep} minutes}} and closes in {left, plural, one{1 minute} other{{left} minutes}}",
+  "@vendorPrepPastClose": {
+    "description": "Vendor page info card, under the delivery time: the kitchen's prep time runs past the shop's closing time for this order. Information, not a warning - nothing is refused and the customer can order (Ali, 29 Dec 2026). Both numbers are the card read's own, never rounded.",
+    "placeholders": {
+      "prep": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
   }
 }

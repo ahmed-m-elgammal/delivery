@@ -88,6 +88,7 @@ Future<void> pumpCart(
         // what a configured build hands over: the two dashboard windows, read
         // at start. The cart prints no number from them any more (0363), so the
         // frames show the promise whether or not they were read.
+        now: clock?.call(),
         policy: const CheckoutPolicy(
           cancelWindowMinutes: 5,
           scheduledFreeCancelMinutes: 60,
