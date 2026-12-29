@@ -92,7 +92,7 @@ void main() {
       response.complete([]);
       await tester.pumpAndSettle();
       expect(find.byType(CartScreen), findsOneWidget);
-      await tester.tap(find.text('Browse vendors'));
+      await tester.tap(find.text('Browse shops'));
       await tester.pumpAndSettle();
       expect(find.byType(CartScreen), findsNothing);
       expect(find.byType(SearchScreen), findsOneWidget);
