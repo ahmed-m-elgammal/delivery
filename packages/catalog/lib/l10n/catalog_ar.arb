@@ -2,7 +2,7 @@
   "@@locale": "ar",
   "deliverTo": "التوصيل إلى",
   "chooseAddress": "اختار عنوانك",
-  "searchHint": "ابحث عن أسوق أو منتجات",
+  "searchHint": "ابحث عن محلات أو منتجات",
   "openNowTitle": "مفتوح دلوقتي قريب منك",
   "closedNowTitle": "مغلق دلوقتي",
   "openWhenLastCheckedTitle": "كانت مفتوحة آخر مرة",
@@ -66,10 +66,10 @@
       "distance": {}
     }
   },
-  "homeStaleBanner": "مفيش نت. المتاجر دي من {age} - الأسعار ممكن تكون اتغيرت.",
+  "homeStaleBanner": "مفيش نت. المحلات دي من {age} - الأسعار ممكن تكون اتغيرت.",
   "homeStaleAgeMinutes": "{count, plural, =1{دقيقة} =2{دقيقتين} few{{count} دقايق} many{{count} دقيقة} other{{count} دقيقة}}",
   "homeStaleAgeHours": "{count, plural, =1{ساعة} =2{ساعتين} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
-  "vendorCardOwnRiders": "توصيل المتجر",
+  "vendorCardOwnRiders": "توصيل المحل",
   "kindRestaurants": "مطاعم",
   "kindRestaurantsSubtitle": "كل مطاعم مدينتك",
   "kindMarket": "ماركت",
@@ -86,11 +86,11 @@
   },
   "vendorFeeCaption": "رسوم التوصيل",
   "vendorTimeCaption": "مدة التوصيل",
-  "vendorFleetVendor": "التوصيل بعربيات المطعم",
+  "vendorFleetVendor": "التوصيل بطياري المحل",
   "@vendorFleetVendor": {
     "description": "Vendor page info card: the vendor delivers with its own riders."
   },
-  "vendorFleetMarketak": "التوصيل بعربيات ماركتك",
+  "vendorFleetMarketak": "التوصيل بطياري ماركتك",
   "pharmacyNoticeTitle": "منتجات صحية فقط",
   "pharmacyNoticeBody": "لا تُباع الأدوية هنا.",
   "@vendorFleetMarketak": {
@@ -117,7 +117,7 @@
     "description": "Sign-in call to action on guest states"
   },
   "popularTitle": "الأكثر طلبًا قريب منك",
-  "newVendorsTitle": "متاجر جديدة",
+  "newVendorsTitle": "محلات جديدة",
   "promoCodeSaved": "كود {code} اتحفظ. هيتطبق في السلة.",
   "offerCodeLabel": "كود الخصم",
   "offerUseCode": "استخدم الكود",
@@ -126,7 +126,7 @@
   "@searchTitle": {
     "description": "Dish search screen."
   },
-  "searchDishesHint": "ابحث عن طبق أو مطعم",
+  "searchDishesHint": "ابحث عن طبق أو محل",
   "@searchDishesHint": {
     "description": "Dish search screen."
   },
@@ -339,7 +339,7 @@
   "itemPickOneFirst": "اختار واحد عشان تكمّل",
   "itemSoldOutOption": "خلص",
   "itemOptionPrice": "+{price} {currency}",
-  "vendorMapTitle": "المتاجر على الخريطة",
+  "vendorMapTitle": "المحلات على الخريطة",
   "vendorMapOpenNow": "مفتوح الآن",
   "vendorMapClosed": "مغلق",
   "vendorMapPrepMinutes": "{minutes} دقيقة",
@@ -348,11 +348,11 @@
   "vendorMapOffer": "عرض",
   "vendorMapFailed": "تعذّر تحميل الخريطة",
   "vendorMapRetry": "حاول مرة أخرى",
-  "vendorMapOnTheList": "كل المتاجر في القائمة",
+  "vendorMapOnTheList": "كل المحلات في القائمة",
   "vendorMapShow": "اعرض الخريطة",
   "vendorMapHide": "اعرض القائمة",
-  "vendorMapOpenShop": "اعرض المتجر",
-  "vendorMapFitAll": "اعرض كل المتاجر",
+  "vendorMapOpenShop": "اعرض المحل",
+  "vendorMapFitAll": "اعرض كل المحلات",
   "vendorMapMyLocation": "موقعي",
   "itemAddNamed": "أضف {item} إلى السلة",
   "itemAddAnotherNamed": "أضف {item} آخر",

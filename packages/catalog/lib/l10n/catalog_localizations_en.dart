@@ -16,7 +16,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get chooseAddress => 'Choose address';
 
   @override
-  String get searchHint => 'Search vendors or products';
+  String get searchHint => 'Search shops or products';
 
   @override
   String get openNowTitle => 'Open now near you';
@@ -139,7 +139,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   }
 
   @override
-  String get vendorCardOwnRiders => 'Own riders';
+  String get vendorCardOwnRiders => 'Shop delivery';
 
   @override
   String get kindRestaurants => 'Restaurants';
@@ -174,7 +174,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get vendorTimeCaption => 'Delivery time';
 
   @override
-  String get vendorFleetVendor => 'Delivered by the vendor\'s riders';
+  String get vendorFleetVendor => 'Delivered by the shop\'s riders';
 
   @override
   String get vendorFleetMarketak => 'Delivered by Marketak riders';
@@ -236,7 +236,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get popularTitle => 'Popular near you';
 
   @override
-  String get newVendorsTitle => 'New vendors';
+  String get newVendorsTitle => 'New shops';
 
   @override
   String promoCodeSaved(Object code) {
@@ -256,7 +256,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get searchTitle => 'Search';
 
   @override
-  String get searchDishesHint => 'Search a dish or a vendor';
+  String get searchDishesHint => 'Search a dish or a shop';
 
   @override
   String get searchRecentTitle => 'Recent';
@@ -444,7 +444,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   }
 
   @override
-  String get vendorMapTitle => 'Vendors on the map';
+  String get vendorMapTitle => 'Shops on the map';
 
   @override
   String get vendorMapOpenNow => 'Open now';
