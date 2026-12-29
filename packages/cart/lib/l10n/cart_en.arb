@@ -85,7 +85,7 @@
   "@orderPlacedTitle": {
     "description": "Success state title after the order is placed (tasks 5.9; tracking screen is tasks 5.12)."
   },
-  "orderPlacedMessage": "The vendor will confirm your order shortly. Order number: {orderNumber}. We are confirming your total.",
+  "orderPlacedMessage": "The shop will confirm your order in a moment. Your order number is {orderNumber}. Your total is still being worked out.",
   "@orderPlacedMessage": {
     "description": "Success state message when the order was created but its total could not be read back, so the screen says the total is being confirmed rather than printing the number the client sent; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
     "placeholders": {
@@ -94,7 +94,7 @@
       }
     }
   },
-  "orderPlacedMessageWithTotal": "The vendor will confirm your order shortly. Order number: {orderNumber}. You pay {total} in cash.",
+  "orderPlacedMessageWithTotal": "The shop will confirm your order in a moment. Your order number is {orderNumber}. You pay {total} in cash.",
   "@orderPlacedMessageWithTotal": {
     "description": "Success state message with the total the server created the order for (read back from the order row, formatted with moneyAmount), so a cash customer reads the number they will hand over.",
     "placeholders": {
@@ -106,7 +106,7 @@
       }
     }
   },
-  "orderPlacedTotalChanged": "The total changed while you were ordering, so it may not match what you saw before.",
+  "orderPlacedTotalChanged": "That's a little different from the total you saw. This is the one you pay.",
   "@orderPlacedTotalChanged": {
     "description": "Success state, second line, only when the total the server set differs from the quote checkout showed. Never replaces the amount: the customer pays the server's number."
   },
@@ -114,35 +114,35 @@
   "@orderPlacedTrack": {
     "description": "Success state action that opens order tracking (tasks 5.12)."
   },
-  "orderPlaceFailed": "Couldn't place your order. Please try again.",
+  "orderPlaceFailed": "Your order didn't go through. Try again.",
   "@orderPlaceFailed": {
     "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
   },
-  "orderErrorVendorBusy": "The vendor is busy right now, so the order wasn't sent. Try again in a little while.",
+  "orderErrorVendorBusy": "The shop is busy right now, so your order didn't go through. Try again in a few minutes.",
   "@orderErrorVendorBusy": {
     "description": "Checkout refusal place_order:vendor_busy: the vendor is too busy to take the order."
   },
-  "orderErrorVendorClosed": "The vendor is closed right now, so the order wasn't sent. Try again when they open.",
+  "orderErrorVendorClosed": "The shop is closed right now, so your order didn't go through. Try again when it opens.",
   "@orderErrorVendorClosed": {
     "description": "Checkout refusal place_order:vendor_closed: the vendor's hours say closed."
   },
-  "orderErrorVendorUnavailable": "The vendor can't take orders right now, so nothing was sent.",
+  "orderErrorVendorUnavailable": "The shop can't take orders right now. Your cart is still here.",
   "@orderErrorVendorUnavailable": {
     "description": "Checkout refusal place_order:vendor_unavailable: the vendor is not accepting orders."
   },
-  "orderErrorItemUnavailable": "One of the items you picked isn't available right now. We updated your cart: check the items and place the order again.",
+  "orderErrorItemUnavailable": "One of your items isn't available right now. We took it out of your cart, so check the items and place the order again.",
   "@orderErrorItemUnavailable": {
     "description": "Checkout refusal place_order:item_unavailable: an item is sold out or paused; the app refreshes the menu and drops the line."
   },
-  "orderErrorItemNotFound": "One of the items you picked is no longer on the menu. We updated your cart: check the items and place the order again.",
+  "orderErrorItemNotFound": "One of your items isn't on the menu any more. We took it out of your cart, so check the items and place the order again.",
   "@orderErrorItemNotFound": {
     "description": "Checkout refusal place_order:item_not_found: the variant is gone from the menu."
   },
-  "orderErrorWeightItem": "Items sold by weight can't be ordered in the app yet. Remove that line and try again.",
+  "orderErrorWeightItem": "This item is sold by weight, so it can't be part of this order. Take it out to place the order.",
   "@orderErrorWeightItem": {
     "description": "Checkout refusal place_order:weight_item_not_supported: sold-by-weight items are not orderable in v1."
   },
-  "orderErrorOutstandingDebt": "There's an unpaid balance on your account, so the order wasn't sent. Settle it with support and try again.",
+  "orderErrorOutstandingDebt": "There's an unpaid amount on your account, so this order can't go through yet. Call us and we'll sort it out.",
   "@orderErrorOutstandingDebt": {
     "description": "Checkout refusal place_order:outstanding_debt: the customer owes money from an earlier order."
   },
@@ -150,7 +150,7 @@
   "@orderErrorBlocked": {
     "description": "Checkout refusal place_order:blocked: the customer account is blocked."
   },
-  "orderErrorTooManyVendors": "Your cart has more vendors than one order can take. Order from one vendor at a time.",
+  "orderErrorTooManyVendors": "A cart holds a few shops at a time. Take one shop out to place the rest, then order from it.",
   "orderErrorTotalMoved": "The total is now {total}, so nothing was ordered. Check it and tap again.",
   "@orderErrorTotalMoved": {
     "description": "Checkout refusal place_order:total_moved (0366): the order was priced differently from the total the customer saw, so nothing was placed. Carries the server's own total.",
@@ -253,7 +253,7 @@
       }
     }
   },
-  "orderErrorOneHomeKitchen": "A home kitchen's order is her food alone. Take the other shop out of the cart, or order from it on its own.",
+  "orderErrorOneHomeKitchen": "Home food comes on its own. Take the other shop out, or order from it separately.",
   "orderErrorPickupHomeKitchen": "Home food is delivered, not collected. Switch to delivery, or order from a shop that offers pickup.",
   "@orderErrorPickupHomeKitchen": {
     "description": "Shown when a cart with a home kitchen asks for pickup (0352, 0359): collecting would reveal where she cooks."
@@ -262,7 +262,7 @@
   "@orderErrorSlotTooSoon": {
     "description": "Checkout refusal place_order:slot_too_soon: the chosen time is inside scheduled_min_lead_min (0351)."
   },
-  "orderErrorSlotTooFar": "That time is past tonight. A scheduled order is for today only, so pick an earlier one.",
+  "orderErrorSlotTooFar": "That time is past tonight, and a scheduled order is for today only. Pick an earlier one.",
   "@orderErrorSlotTooFar": {
     "description": "Checkout refusal place_order:slot_too_far: the chosen time is not today in Africa/Cairo (0351, rules-v1 Q32)."
   },
@@ -272,7 +272,7 @@
   "@orderErrorTooManyVendors": {
     "description": "Checkout refusal place_order:too_many_vendors: max_vendors_per_cart is exceeded."
   },
-  "orderErrorMixedDeliveryModes": "Your cart mixes vendors that deliver differently. Order from one vendor at a time.",
+  "orderErrorMixedDeliveryModes": "These shops can't be in the same order. Place them one at a time.",
   "@orderErrorMixedDeliveryModes": {
     "description": "Checkout refusal place_order:mixed_delivery_modes: vendor fleet and Marketak fleet cannot share one order."
   },
@@ -296,7 +296,7 @@
   "@promoErrorNotInPeriod": {
     "description": "Checkout refusal place_order:promo_not_in_period: the code expired or has not started."
   },
-  "promoErrorAlreadyApplied": "That code is already on this order, so it wasn't placed again. Your cart is still here, without the discount.",
+  "promoErrorAlreadyApplied": "That code is already on this order. Your cart is still here, without the discount.",
   "@promoErrorAlreadyApplied": {
     "description": "Checkout refusal place_order:promo_already_applied: the code was already applied to this order."
   },
@@ -308,7 +308,7 @@
   "@cartCheckingAvailability": {
     "description": "Line under the cart while the cart re-reads the live menu when the screen opens, before Place order is enabled."
   },
-  "cartLinesUpdated": "Your cart changed: some prices or items are not what they were. Check the lines before you place the order.",
+  "cartLinesUpdated": "Prices or items changed since you added them. Have a look before you order.",
   "@cartLinesUpdated": {
     "description": "Line above the totals after a refresh changed the cart (a price moved, a line dropped)."
   },
@@ -328,11 +328,11 @@
   "@emptyCartTitle": {
     "description": "Empty cart state title (Ali 52390653: designed empty states)."
   },
-  "emptyCartMessage": "Browse vendors near you and add items to your cart.",
+  "emptyCartMessage": "Have a look at the shops near you and add what you like.",
   "@emptyCartMessage": {
     "description": "Empty cart state message."
   },
-  "browseVendors": "Browse vendors",
+  "browseVendors": "Browse shops",
   "@browseVendors": {
     "description": "Empty cart state action that returns to the home vendors list."
   },
@@ -412,11 +412,11 @@
   "@pinConfirm": {
     "description": "Confirms the point under the pin and hands it back to the address form."
   },
-  "pinMapEmptyTitle": "The map isn't available.",
+  "pinMapEmptyTitle": "Your delivery spot",
   "@pinMapEmptyTitle": {
     "description": "The picker's state when this build has no map file at all, shown where the map would be. It says the map is missing rather than that it failed, because there is nothing to retry."
   },
-  "pinMapNoPointTitle": "The map has no point to open on yet.",
+  "pinMapNoPointTitle": "Where should the rider go?",
   "@pinMapNoPointTitle": {
     "description": "The picker's map with nothing to open on: the address has no point and the phone has not said where it is. It says that instead of opening the map on a place nobody chose."
   },
@@ -428,7 +428,7 @@
   "@locationFound": {
     "description": "Delivery address screen"
   },
-  "locationUnavailable": "Couldn't get your location. Check that location is on and allow the app to use it.",
+  "locationUnavailable": "We can't find where you are. Turn on location for the app and try again.",
   "@locationUnavailable": {
     "description": "Delivery address screen"
   },
@@ -508,7 +508,7 @@
   "@profileErrorSignInAgain": {
     "description": "Complete-profile gate: save_profile:not_signed_in or profile_missing, add_address:not_signed_in or profile_incomplete"
   },
-  "profileErrorStatusFailed": "We couldn't read your details. Try again.",
+  "profileErrorStatusFailed": "Your details aren't loading right now. Try again.",
   "@profileErrorStatusFailed": {
     "description": "Complete-profile gate: profile_status did not answer, so nothing was sent"
   },
@@ -516,11 +516,11 @@
   "@profileHalfSaved": {
     "description": "Complete-profile gate: the profile half of the save landed and the address half was refused"
   },
-  "addressLocationHint": "The rider drives to the map point. Type the address, then tap Use my current location.",
+  "addressLocationHint": "The rider drives to the pin on the map. Type the address, then tap Use my current location.",
   "@addressLocationHint": {
     "description": "Hint under the address field on the profile gate"
   },
-  "addressNoPointNote": "No map point on this address. The rider can't route to your door and will call you when they arrive.",
+  "addressNoPointNote": "The rider won't get directions to your door, so they'll call you when they arrive.",
   "@addressNoPointNote": {
     "description": "Said above the save button when the address will be saved without a point (0175): the save goes through, and this is what it costs"
   },
@@ -561,11 +561,11 @@
   "@pickupPointLabel": {
     "description": "Label over the branch name on the pickup card"
   },
-  "pickupBlockedOneVendor": "Pickup is one branch at a time. Your cart has more than one vendor.",
+  "pickupBlockedOneVendor": "Pickup is from one shop at a time. Take the other shops out of the cart.",
   "@pickupBlockedOneVendor": {
     "description": "Why the pickup choice is disabled: multi-vendor cart"
   },
-  "pickupBlockedNoBranch": "This vendor has no branch to collect from yet.",
+  "pickupBlockedNoBranch": "This shop has nowhere to collect from yet.",
   "@pickupBlockedNoBranch": {
     "description": "Why the pickup choice is disabled: no active branch"
   },
@@ -610,7 +610,7 @@
   "@addressPickerEmpty": {
     "description": "Address sheet when the customer has no saved address"
   },
-  "addressesLoadFailed": "We couldn't load your saved addresses.",
+  "addressesLoadFailed": "Your saved addresses aren't showing right now.",
   "@addressesLoadFailed": {
     "description": "Checkout address step: the saved addresses could not be read"
   },
@@ -630,7 +630,7 @@
   "@orderErrorAddressNotFound": {
     "description": "Checkout refusal: place_order could not find the picked address"
   },
-  "orderErrorAddressNoPoint": "This address has no map point, and this delivery is priced by distance. Pick a point on the map and try again.",
+  "orderErrorAddressNoPoint": "This address can't be delivered to as it is. Put its pin on the map, or pick another address.",
   "@orderErrorAddressNoPoint": {
     "description": "Checkout refusal: place_order:address_no_location / quote_cart:no_location, the address was saved without a point (0175)"
   },
@@ -638,7 +638,7 @@
   "@orderErrorOptionsInvalid": {
     "description": "Checkout refusal: the chosen options are no longer valid"
   },
-  "orderErrorOptionUnavailable": "One of the choices on this item is sold out.",
+  "orderErrorOptionUnavailable": "One of the choices on this item is sold out. Pick another one.",
   "@orderErrorOptionUnavailable": {
     "description": "Checkout refusal: a chosen option is unavailable"
   },
@@ -659,11 +659,11 @@
   "@orderSummaryShowItems": {
     "description": "Accessibility label of the info button on the summary card."
   },
-  "pricingWaiting": "Pricing your order...",
+  "pricingWaiting": "Working out your total...",
   "@pricingWaiting": {
     "description": "The summary card while the server prices the order."
   },
-  "pricingFailed": "We couldn't price your order. Check your connection and try again.",
+  "pricingFailed": "We couldn't get your total just now. Check your connection and try again.",
   "@pricingFailed": {
     "description": "The summary and the bottom bar when the price read failed; Place order waits."
   },
@@ -707,15 +707,15 @@
   "@placeOrderPlain": {
     "description": "Place order button while there is no price to show."
   },
-  "orderErrorProfileIncomplete": "Your profile isn't complete yet, so the order wasn't sent. Add your name and mobile number and try again.",
+  "orderErrorProfileIncomplete": "We still need your name and mobile number before this order can go through.",
   "@orderErrorProfileIncomplete": {
     "description": "Checkout refusal place_order:profile_incomplete."
   },
-  "orderErrorInvalidFulfilment": "We couldn't tell whether this order is delivered or collected. Choose one and try again.",
+  "orderErrorInvalidFulfilment": "Choose delivery or pickup for this order, then try again.",
   "@orderErrorInvalidFulfilment": {
     "description": "Checkout refusal place_order:invalid_fulfilment."
   },
-  "orderErrorInvalidLines": "Something in your cart couldn't be read. Check the items and place the order again.",
+  "orderErrorInvalidLines": "We couldn't read your cart, so nothing was ordered. Check the items and place the order again.",
   "@orderErrorInvalidLines": {
     "description": "Checkout refusal place_order:invalid_lines."
   },
@@ -723,11 +723,11 @@
   "@orderErrorNoteTooLong": {
     "description": "Checkout refusal place_order:note_too_long (orders.note, 0232)."
   },
-  "orderErrorInvalidIdempotencyKey": "That checkout couldn't be sent. Place the order again.",
+  "orderErrorInvalidIdempotencyKey": "That tap didn't go through, and nothing was ordered. Tap confirm again.",
   "@orderErrorInvalidIdempotencyKey": {
     "description": "Checkout refusal place_order:invalid_idempotency_key."
   },
-  "orderErrorPickupOneVendor": "Pickup is one shop at a time. Your cart has more than one vendor.",
+  "orderErrorPickupOneVendor": "Pickup is from one shop at a time. Take the other shops out to collect this order.",
   "@orderErrorPickupOneVendor": {
     "description": "Checkout refusal place_order:pickup_one_vendor."
   },
@@ -774,7 +774,7 @@
       }
     }
   },
-  "cartNotSavedOnDevice": "This phone could not save the cart. It may come back next time.",
+  "cartNotSavedOnDevice": "Your cart didn't save on this phone. It may come back next time you open the app.",
   "@cartNotSavedOnDevice": {
     "description": "The cart could not be written to the device, so the copy on the phone is out of date."
   },
@@ -782,15 +782,15 @@
   "@cartNotSavedRetry": {
     "description": "Writes the cart to the device again after a failed write."
   },
-  "pinOutsideMap": "This point is outside the map.",
+  "pinOutsideMap": "That spot is off the map. Move the pin closer to your street.",
   "@pinOutsideMap": {
     "description": "Shown under the map when the point the customer holds - the phone's fix, a saved point, or a spot they tapped - is on ground the map file does not cover, so the point cannot be confirmed. Short: the map's own notice says why the ground is missing."
   },
-  "quoteErrorSignedOut": "Sign in again to price your order.",
+  "quoteErrorSignedOut": "Sign in again to see your total.",
   "@quoteErrorSignedOut": {
     "description": "Quote refusal quote_cart:not_signed_in (0359): the session ended before the cart was priced."
   },
-  "quoteRefusedUnknown": "We couldn't price your order just now. Try again in a moment.",
+  "quoteRefusedUnknown": "We couldn't get your total just now. Try again in a moment.",
   "@quoteRefusedUnknown": {
     "description": "Quote refusal with a code this build does not know: the server answered, so the connection is not the problem."
   },
@@ -818,15 +818,15 @@
   "@promoCodeSignedOut": {
     "description": "Promo Apply refusal price_cart_promo not_signed_in (0044)."
   },
-  "quoteErrorItemUnavailable": "One of the items in your cart can't be ordered right now. Check the items and try again.",
+  "quoteErrorItemUnavailable": "One of your items isn't available right now. Check the items and try again.",
   "@quoteErrorItemUnavailable": {
     "description": "Quote refusal quote_cart:item_unavailable (0359). The cart is not changed by a refusal, so the line does not claim it was."
   },
-  "quoteErrorInvalidLines": "Something in your cart couldn't be read. Check the items and try again.",
+  "quoteErrorInvalidLines": "We couldn't read your cart. Check the items and try again.",
   "@quoteErrorInvalidLines": {
     "description": "Quote refusal quote_cart:invalid_lines (0359): no order was placed, so nothing is asked to be placed again."
   },
-  "quoteErrorNoPoint": "We can't work out the distance for this order: the address or the shop has no map point. Try another address, or try again later.",
+  "quoteErrorNoPoint": "We can't deliver this order: the address or the shop has no spot on the map. Try another address, or call us and we'll sort it out.",
   "@quoteErrorNoPoint": {
     "description": "Quote refusal quote_cart:no_location (0359). The server raises it for the address OR the shop branch and does not say which, so the line names both."
   },
@@ -838,7 +838,7 @@
   "@promoCheckFailed": {
     "description": "Promo Apply: the price call threw, so the code was never checked."
   },
-  "promoNeedsPrice": "A code is checked once your order has a price.",
+  "promoNeedsPrice": "You can add a code once your total is ready.",
   "@promoNeedsPrice": {
     "description": "Promo Apply while the cart has no price: why the button is not available."
   },
@@ -849,5 +849,17 @@
   "quoteErrorAddressGone": "The address this order was going to is no longer saved. Choose another address, or add one.",
   "@quoteErrorAddressGone": {
     "description": "Quote refusal: the address the cart named is gone. The cart re-reads the book, so the picker is accurate and adding one is a real option."
+  },
+  "checkoutPrepPastClose": "This shop needs {prep, plural, one{1 minute} other{{prep} minutes}} and closes in {left, plural, one{1 minute} other{{left} minutes}}",
+  "@checkoutPrepPastClose": {
+    "description": "Checkout confirm step, under the delivery time: the kitchen's prep time runs past the shop's closing time for this order. The same sentence the vendor page says, in the same quiet voice: nothing is refused and the customer can place the order (Ali, 29 Dec 2026).",
+    "placeholders": {
+      "prep": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
   }
 }

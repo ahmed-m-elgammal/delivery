@@ -35,6 +35,7 @@ export 'src/domain/seen_offers.dart';
 export 'src/domain/product.dart';
 export 'src/domain/promo.dart';
 export 'src/domain/recent_searches.dart';
+export 'src/domain/prep_past_close.dart';
 export 'src/domain/vendor.dart';
 export 'src/domain/vendor_kind.dart';
 export 'src/domain/vendor_page_data.dart';

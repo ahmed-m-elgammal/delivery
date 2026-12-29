@@ -49,7 +49,7 @@ void main() {
       onBrowse: () => browsed = true,
     );
     expect(find.byType(AppEmptyState), findsOneWidget);
-    await tester.tap(find.text('Browse vendors'));
+    await tester.tap(find.text('Browse shops'));
     expect(browsed, isTrue);
   });
 

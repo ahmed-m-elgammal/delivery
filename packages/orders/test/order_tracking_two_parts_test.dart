@@ -89,7 +89,7 @@ void main() {
     expect(cards.last.part.totalPiasters, 5000);
 
     // the order's own line: two vendors, eleven items, 91.25 EGP
-    expect(find.textContaining('2 vendors'), findsOneWidget);
+    expect(find.textContaining('2 shops'), findsOneWidget);
     expect(find.textContaining('11 items'), findsWidgets);
     expect(find.textContaining('91.25'), findsWidgets);
 

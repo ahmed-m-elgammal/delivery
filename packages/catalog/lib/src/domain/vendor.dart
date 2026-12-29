@@ -83,6 +83,13 @@ class Vendor {
   final int etaMinMinutes;
   final int etaMaxMinutes;
 
+  /// How long the kitchen needs to cook this order: the card read's
+  /// `prep_time_min`, which the mapper carries in both ETA bounds (no address
+  /// yet, so no travel allowance is invented). A shop whose read carried none
+  /// answers zero, which is why the prep-versus-closing comparison treats zero
+  /// as "nothing to say" rather than as a kitchen that needs no time.
+  int get prepMinutes => etaMinMinutes;
+
   /// Integer piasters, never a float (the repo money rule). Format for
   /// display with AppNumberFormat.egpFromPiasters, never ad hoc.
   final int deliveryFeePiasters;

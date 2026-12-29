@@ -73,51 +73,51 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String orderPlacedMessage(String orderNumber) {
-    return 'المحل هيتأكد من طلبك قريب. رقم الطلب: $orderNumber. إحنا بنأكد الإجمالي.';
+    return 'المحل هيتأكد من طلبك بعد شوية. رقم طلبك $orderNumber. لسه بنحسب الإجمالي.';
   }
 
   @override
   String orderPlacedMessageWithTotal(String orderNumber, String total) {
-    return 'المحل هيتأكد من طلبك قريب. رقم الطلب: $orderNumber. هتدفع $total كاش.';
+    return 'المحل هيتأكد من طلبك بعد شوية. رقم طلبك $orderNumber. هتدفع $total كاش.';
   }
 
   @override
   String get orderPlacedTotalChanged =>
-      'الإجمالي اتغيّر وانت بتطلب، فممكن يكون مختلف عن اللي شفته قبل كده.';
+      'ده مختلف شوية عن الإجمالي اللي شفته. ده اللي هتدفعه.';
 
   @override
   String get orderPlacedTrack => 'تتبّع طلبك';
 
   @override
-  String get orderPlaceFailed => 'حصلت مشكلة وإحنا بنبعت طلبك. جرّب تاني.';
+  String get orderPlaceFailed => 'طلبك ما اتبعتش. جرّب تاني.';
 
   @override
   String get orderErrorVendorBusy =>
-      'المحل مشغول دلوقتي، فالطلب ما اتبعتش. جرّب تاني بعد شوية.';
+      'المحل مشغول دلوقتي، فطلبك ما اتبعتش. جرّب تاني بعد كام دقيقة.';
 
   @override
   String get orderErrorVendorClosed =>
-      'المحل قافل دلوقتي، فالطلب ما اتبعتش. جرّب تاني لما يفتح.';
+      'المحل قافل دلوقتي، فطلبك ما اتبعتش. جرّب تاني لما يفتح.';
 
   @override
   String get orderErrorVendorUnavailable =>
-      'المحل مش بياخد طلبات دلوقتي، فمافيش حاجة اتبعتت.';
+      'المحل مش بياخد طلبات دلوقتي. سلتك لسه زي ما هي.';
 
   @override
   String get orderErrorItemUnavailable =>
-      'صنف من اللي اخترته مش متاح دلوقتي. حدّثنا السلة: بص على الأصناف واطلب تاني.';
+      'صنف من اللي اخترته مش متاح دلوقتي. شلناه من سلتك، فبص على الأصناف واطلب تاني.';
 
   @override
   String get orderErrorItemNotFound =>
-      'صنف من اللي اخترته بقى مش موجود في المنيو. حدّثنا السلة: بص على الأصناف واطلب تاني.';
+      'صنف من اللي اخترته بقى مش في المنيو. شلناه من سلتك، فبص على الأصناف واطلب تاني.';
 
   @override
   String get orderErrorWeightItem =>
-      'الأصناف اللي بتتوزن لسه مش بتنفع تتطلب من التطبيق. شيل الصنف ده وجرّب تاني.';
+      'الصنف ده بيتوزن، فمش بينفع يبقى في الطلب. شيله عشان تقدر تطلب.';
 
   @override
   String get orderErrorOutstandingDebt =>
-      'عليك مبلغ متأخر، فالطلب ما اتبعتش. سدده مع الدعم وجرّب تاني.';
+      'عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. كلّمنا وهنظبطه.';
 
   @override
   String get orderErrorBlocked =>
@@ -125,7 +125,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorTooManyVendors =>
-      'السلة فيها محلات أكتر من اللي الطلب الواحد بياخدهم. اطلب من محل واحد في المرة.';
+      'السلة بتاخد كام محل بس. شيل محل واطلب الباقي، وبعدها اطلب منه لوحده.';
 
   @override
   String orderErrorTotalMoved(String total) {
@@ -226,7 +226,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorOneHomeKitchen =>
-      'طلب الأكل البيتي بيكون لوحده. شيل المحل التاني من السلة، أو اطلب منه لوحده.';
+      'الأكل البيتي بيجي لوحده. شيل المحل التاني، أو اطلب منه لوحده.';
 
   @override
   String get orderErrorPickupHomeKitchen =>
@@ -238,11 +238,11 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorSlotTooFar =>
-      'الوقت ده بعد النهاردة. الطلب المجدول بيكون في نفس اليوم، فاختار وقت أقرب.';
+      'الوقت ده بعد النهاردة، والطلب المجدول بيكون في نفس اليوم. اختار وقت أقرب.';
 
   @override
   String get orderErrorMixedDeliveryModes =>
-      'السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.';
+      'المحلات دي مش بتنفع في نفس الطلب. اطلب من كل واحد لوحده.';
 
   @override
   String get orderErrorNotSignedIn => 'سجّل دخول تاني عشان تقدر تطلب.';
@@ -265,7 +265,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get promoErrorAlreadyApplied =>
-      'الكود ده متطبق على الطلب ده بالفعل، فما اتحطش تاني. سلتك زي ما هي بس من غير الخصم.';
+      'الكود ده متطبق على الطلب ده بالفعل. سلتك زي ما هي، من غير الخصم.';
 
   @override
   String get promoErrorInvalid =>
@@ -276,7 +276,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get cartLinesUpdated =>
-      'السلة اتغيّرت: فيه أسعار أو أصناف مش زي ما كانت. بص على الأصناف قبل ما تطلب.';
+      'فيه أسعار أو أصناف اتغيرت بعد ما ضفتها. بص عليها قبل ما تطلب.';
 
   @override
   String get cashOnlyNote => 'كاش بس. مفيش كارت ولا دفع أونلاين.';
@@ -291,7 +291,8 @@ class CartLocalizationsAr extends CartLocalizations {
   String get emptyCartTitle => 'سلتك فاضية';
 
   @override
-  String get emptyCartMessage => 'اتفرج على المحلات اللي حواليك وضيف للسلة.';
+  String get emptyCartMessage =>
+      'اتفرج على المحلات اللي حواليك وضيف اللي يعجبك.';
 
   @override
   String get browseVendors => 'اتفرج على المحلات';
@@ -350,10 +351,10 @@ class CartLocalizationsAr extends CartLocalizations {
   String get pinConfirm => 'استخدم النقطة دي';
 
   @override
-  String get pinMapEmptyTitle => 'الخريطة مش متاحة.';
+  String get pinMapEmptyTitle => 'مكان التوصيل';
 
   @override
-  String get pinMapNoPointTitle => 'لسه مفيش نقطة نفتح عليها الخريطة.';
+  String get pinMapNoPointTitle => 'الطيار يروح فين؟';
 
   @override
   String get pinTypeAddress => 'اكتب العنوان بدل كده';
@@ -363,7 +364,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get locationUnavailable =>
-      'مقدرناش نحدد موقعك. اتأكد إن خدمة الموقع مفتوحة واسمح للتطبيق يستخدمها.';
+      'مش لاقيين مكانك. افتح خدمة الموقع للتطبيق وجرّب تاني.';
 
   @override
   String get addressSave => 'احفظ العنوان';
@@ -425,18 +426,18 @@ class CartLocalizationsAr extends CartLocalizations {
   String get profileErrorSignInAgain => 'سجّل دخول تاني عشان نحفظ بياناتك.';
 
   @override
-  String get profileErrorStatusFailed => 'معرفناش نقرا بياناتك. جرّب تاني.';
+  String get profileErrorStatusFailed => 'بياناتك مش بتظهر دلوقتي. جرّب تاني.';
 
   @override
   String get profileHalfSaved => 'اسمك ورقمك اتحفظوا. فاضل العنوان بس.';
 
   @override
   String get addressLocationHint =>
-      'الطيار بيمشي على نقطة الخريطة. اكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».';
+      'الطيار بيمشي على الدبوس اللي على الخريطة. اكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».';
 
   @override
   String get addressNoPointNote =>
-      'العنوان ده من غير نقطة على الخريطة. الطيار مش هيقدر يحدد بابك وهيتصل بيك لما يوصل.';
+      'الطيار مش هيوصله اتجاهات لبابك، فهيتصل بيك لما يوصل.';
 
   @override
   String get addressCityOnlyHint =>
@@ -467,10 +468,10 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get pickupBlockedOneVendor =>
-      'الاستلام من فرع واحد بس، وسلتك فيها أكتر من فرع.';
+      'الاستلام من محل واحد بس. شيل المحلات التانية من السلة.';
 
   @override
-  String get pickupBlockedNoBranch => 'الفرع ده لسه مالوش عنوان للاستلام.';
+  String get pickupBlockedNoBranch => 'المحل ده لسه مفيش فرع تستلم منه.';
 
   @override
   String get cashAtBranch => 'كاش في الفرع';
@@ -500,11 +501,11 @@ class CartLocalizationsAr extends CartLocalizations {
     String _temp1 = intl.Intl.pluralLogic(
       max,
       locale: localeName,
-      other: '$max متجر',
-      many: '$max متجرًا',
-      few: '$max متاجر',
-      two: 'متجرين',
-      one: 'متجر واحد',
+      other: '$max محل',
+      many: '$max محلًا',
+      few: '$max محلات',
+      two: 'محلين',
+      one: 'محل واحد',
     );
     return 'تم استبعاد $_temp0: السلة تستوعب حتى $_temp1.';
   }
@@ -517,7 +518,7 @@ class CartLocalizationsAr extends CartLocalizations {
       'مفيش عنوان محفوظ. أضف عنوان عشان تعمل الطلب.';
 
   @override
-  String get addressesLoadFailed => 'ما قدرناش نحمّل عناوينك المحفوظة.';
+  String get addressesLoadFailed => 'عناوينك المحفوظة مش ظاهرة دلوقتي.';
 
   @override
   String get addressesRetry => 'جرّب تاني';
@@ -534,14 +535,15 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorAddressNoPoint =>
-      'العنوان ده من غير نقطة على الخريطة، والتوصيل هنا محسوب بالمسافة. حدد نقطة على الخريطة وجرب تاني.';
+      'العنوان ده مش هينفع يتوصّل كده. حدد مكانه على الخريطة، أو اختار عنوان تاني.';
 
   @override
   String get orderErrorOptionsInvalid =>
       'اختيارات الصنف اتغيرت. راجع الصنف وجرّب تاني.';
 
   @override
-  String get orderErrorOptionUnavailable => 'في اختيار من اختيارات الصنف خلص.';
+  String get orderErrorOptionUnavailable =>
+      'اختيار من اختيارات الصنف خلص. اختار غيره.';
 
   @override
   String orderSummaryWithCount(int count) {
@@ -564,10 +566,11 @@ class CartLocalizationsAr extends CartLocalizations {
   String get orderSummaryShowItems => 'اعرض الأصناف';
 
   @override
-  String get pricingWaiting => 'بنحسب طلبك...';
+  String get pricingWaiting => 'بنحسب إجمالي طلبك...';
 
   @override
-  String get pricingFailed => 'مقدرناش نحسب طلبك. اتأكد من النت وجرب تاني.';
+  String get pricingFailed =>
+      'معرفناش نجيب الإجمالي دلوقتي. اتأكد من النت وجرّب تاني.';
 
   @override
   String get pricingRetry => 'جرب تاني';
@@ -601,26 +604,26 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorProfileIncomplete =>
-      'ملفك لسه مش كامل، فالطلب ما اتبعتش. ضيف اسمك ورقم موبايلك وجرب تاني.';
+      'لسه محتاجين اسمك ورقم موبايلك قبل ما الطلب يتبعت.';
 
   @override
   String get orderErrorInvalidFulfilment =>
-      'مش واضح إذا الطلب توصيل ولا استلام. اختار واحد وجرب تاني.';
+      'اختار توصيل ولا استلام للطلب ده، وبعدها جرّب تاني.';
 
   @override
   String get orderErrorInvalidLines =>
-      'في حاجة في سلتك مقدرناش نقراها. راجع الأصناف وأكّد الطلب تاني.';
+      'مش عارفين نقرا سلتك، فمفيش طلب اتسجل. راجع الأصناف وأكّد الطلب تاني.';
 
   @override
   String get orderErrorNoteTooLong => 'الطلب الخاص طويل أوي. قصّره وجرب تاني.';
 
   @override
   String get orderErrorInvalidIdempotencyKey =>
-      'المحاولة دي ما اتبعتتش. أكّد الطلب تاني.';
+      'الضغطة دي ما اتبعتتش، ومفيش طلب اتسجل. اضغط «أكّد الطلب» تاني.';
 
   @override
   String get orderErrorPickupOneVendor =>
-      'الاستلام من محل واحد بس. سلتك فيها أكتر من محل.';
+      'الاستلام من محل واحد بس. شيل المحلات التانية عشان تستلم الطلب ده.';
 
   @override
   String cartLineAddAnother(String item) {
@@ -660,20 +663,20 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get cartNotSavedOnDevice =>
-      'مقدرناش نحفظ السلة على الموبايل. ممكن ترجع تاني في المرة الجاية.';
+      'سلتك ما اتحفظتش على الموبايل. ممكن ترجع تاني لما تفتح التطبيق.';
 
   @override
   String get cartNotSavedRetry => 'جرب تاني';
 
   @override
-  String get pinOutsideMap => 'النقطة دي برّه الخريطة.';
+  String get pinOutsideMap => 'النقطة دي برّه الخريطة. قرّب الدبوس من شارعك.';
 
   @override
-  String get quoteErrorSignedOut => 'سجّل دخول تاني عشان نقدر نحسب طلبك.';
+  String get quoteErrorSignedOut => 'سجّل دخول تاني عشان تشوف الإجمالي.';
 
   @override
   String get quoteRefusedUnknown =>
-      'مقدرناش نحسب طلبك دلوقتي. جرّب تاني بعد شوية.';
+      'معرفناش نجيب الإجمالي دلوقتي. جرّب تاني بعد شوية.';
 
   @override
   String get addressErrorProfileIncomplete =>
@@ -696,15 +699,15 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get quoteErrorItemUnavailable =>
-      'صنف في سلتك مش متاح تطلبه دلوقتي. بص على الأصناف وجرّب تاني.';
+      'صنف في سلتك مش متاح دلوقتي. بص على الأصناف وجرّب تاني.';
 
   @override
   String get quoteErrorInvalidLines =>
-      'في صنف في سلتك مقدرناش نقراه. اتأكد من الأصناف وجرّب تاني.';
+      'مش عارفين نقرا سلتك. راجع الأصناف وجرّب تاني.';
 
   @override
   String get quoteErrorNoPoint =>
-      'مقدرناش نحسب المسافة للطلب ده: العنوان أو المحل مالوش نقطة على الخريطة. جرّب عنوان تاني، أو جرّب تاني بعد شوية.';
+      'مش قادرين نوصّل الطلب ده: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو كلّمنا وهنظبطها.';
 
   @override
   String get addressErrorBlocked =>
@@ -715,7 +718,7 @@ class CartLocalizationsAr extends CartLocalizations {
       'مقدرناش نتأكد من الكود ده دلوقتي. جرّب تاني بعد شوية.';
 
   @override
-  String get promoNeedsPrice => 'الكود بيتأكد لما الطلب يبقى ليه سعر.';
+  String get promoNeedsPrice => 'تقدر تضيف كود لما الإجمالي يبقى جاهز.';
 
   @override
   String get profileErrorNoAccount =>
@@ -724,4 +727,27 @@ class CartLocalizationsAr extends CartLocalizations {
   @override
   String get quoteErrorAddressGone =>
       'العنوان اللي الطلب كان رايحه مش محفوظ خلاص. اختار عنوان تاني، أو ضيف واحد.';
+
+  @override
+  String checkoutPrepPastClose(int prep, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      prep,
+      locale: localeName,
+      other: '$prep دقيقة',
+      many: '$prep دقيقة',
+      few: '$prep دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة واحدة',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$left دقيقة',
+      many: '$left دقيقة',
+      few: '$left دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة واحدة',
+    );
+    return 'المحل محتاج $_temp0 ويقفل بعد $_temp1';
+  }
 }
