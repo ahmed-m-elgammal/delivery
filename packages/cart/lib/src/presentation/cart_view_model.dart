@@ -10,6 +10,8 @@ import 'checkout_summary.dart';
 import '../domain/pickup_rules.dart';
 import 'cart_clear.dart';
 import 'cart_placer.dart';
+import 'cart_price_surface.dart';
+import 'cart_promo_flow.dart';
 import 'cart_pricing.dart';
 import 'cart_refresher.dart';
 import 'checkout_address_view_model.dart';
@@ -18,7 +20,7 @@ import 'placed_order_for.dart';
 
 /// Cart screen state: the view renders this and forwards events; no business
 /// logic or navigation lives in the view. Money is integer piasters throughout.
-class CartViewModel extends ChangeNotifier {
+class CartViewModel extends ChangeNotifier with CartPriceSurface {
   CartViewModel({
     required this._cartRepository,
     required this._promoRepository,
@@ -89,6 +91,12 @@ class CartViewModel extends ChangeNotifier {
 
   /// The fee the server will charge (0079), and when it is taken again.
   late final CartPricing _pricing;
+
+  @override
+  CartPricing get pricing => _pricing;
+
+  @override
+  CartPromoFlow get promoFlow => _choices.promoFlow;
 
   late final CheckoutChoices _choices;
 
@@ -183,16 +191,7 @@ class CartViewModel extends ChangeNotifier {
 
   bool get isEmpty => parts.isEmpty;
 
-  CartQuote? get quote => _pricing.quote;
-
-  bool get quoteReading => _pricing.reading;
-
-  bool get quoteFailed => _pricing.failed;
-
-  String? get quoteFailureCode => _pricing.failureCode;
-
   bool get totalMoved => _pricing.moved || _placement.totalMoved;
-  void retryQuote() => _pricing.retry();
 
   /// Prices the cart again when the screen comes back from the background
   void refreshQuote() {
@@ -202,21 +201,6 @@ class CartViewModel extends ChangeNotifier {
 
   CheckoutSummary get summary =>
       CheckoutSummary.of(parts: parts, quote: quote, discount: _choices.discount);
-
-  PromoPrice? get appliedPromo => _choices.promoFlow.applied;
-
-  bool get promoApplying => _choices.promoFlow.applying;
-
-  bool get promoInvalid => _choices.promoFlow.invalid;
-
-  String? get promoRefusal => _choices.promoFlow.refusal;
-
-  /// Apply: empty input is ignored, a new code replaces the applied one.
-  Future<void> applyPromo(String code) => _choices.promoFlow.apply(code);
-
-  void promoTextChanged() => _choices.promoFlow.textChanged();
-
-  void removePromo() => _choices.promoFlow.remove();
 
   List<CustomerAddress> get addresses => _address.addresses;
 
