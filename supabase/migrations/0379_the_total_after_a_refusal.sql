@@ -122,6 +122,23 @@ begin
 end;
 $$;
 
+-- A trigger function carries the default PUBLIC EXECUTE like every function
+-- Postgres creates, and this one is definer-rights and writes money: no app
+-- role has any business calling it. Revoked in the same shape 0060 uses for
+-- order_events_write_ledger, the nearest neighbour on this table. A trigger
+-- does not need EXECUTE to fire - it runs as the function's owner - so the app
+-- loses nothing, and with no grant the ACL snapshot has no line to record.
+do $$
+begin
+  revoke all on function order_events_reprice_the_order() from public;
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on function order_events_reprice_the_order() from anon;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke all on function order_events_reprice_the_order() from authenticated;
+  end if;
+end $$;
+
 drop trigger if exists order_events_reprice on order_events;
 create trigger order_events_reprice
   after insert on order_events
