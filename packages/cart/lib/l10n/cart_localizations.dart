@@ -1229,6 +1229,12 @@ abstract class CartLocalizations {
   /// **'The address this order was going to is no longer saved. Choose another address, or add one.'**
   String get quoteErrorAddressGone;
 
+  /// Checkout confirm step, under the delivery time: the kitchen's prep time runs past the shop's closing time for this order. The same sentence the vendor page says, in the same quiet voice: nothing is refused and the customer can place the order (Ali, 29 Dec 2026).
+  ///
+  /// In en, this message translates to:
+  /// **'This shop needs {prep, plural, one{1 minute} other{{prep} minutes}} and closes in {left, plural, one{1 minute} other{{left} minutes}}'**
+  String checkoutPrepPastClose(int prep, int left);
+
   /// Refusal weight_amount_required (0369): a weighed line reached the server with no amount on it.
   ///
   /// In en, this message translates to:

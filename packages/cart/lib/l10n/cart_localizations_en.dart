@@ -724,6 +724,23 @@ class CartLocalizationsEn extends CartLocalizations {
       'The address this order was going to is no longer saved. Choose another address, or add one.';
 
   @override
+  String checkoutPrepPastClose(int prep, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      prep,
+      locale: localeName,
+      other: '$prep minutes',
+      one: '1 minute',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$left minutes',
+      one: '1 minute',
+    );
+    return 'This shop needs $_temp0 and closes in $_temp1';
+  }
+
+  @override
   String get orderErrorWeightAmountRequired =>
       'Choose how much of this item you want, then try again.';
 

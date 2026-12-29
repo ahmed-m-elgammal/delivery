@@ -43,6 +43,7 @@ class CartScreen extends StatefulWidget {
     this.onBrowseVendors,
     this.onTrackOrder,
     this.policy = CheckoutPolicy.unknown,
+    this.now,
     super.key,
   });
 
@@ -99,6 +100,10 @@ class CartScreen extends StatefulWidget {
 
   /// The backend's checkout policy; nothing in the cart reads it now (0363).
   final CheckoutPolicy policy;
+
+  /// The clock the confirm step's prep-versus-closing line counts from; tests
+  /// pin it, and a cart with nothing to say never reads it.
+  final DateTime? now;
 
   @override
   State<CartScreen> createState() => _CartScreenState();
@@ -212,6 +217,7 @@ class _CartScreenState extends State<CartScreen> with WidgetsBindingObserver {
       viewModel: _viewModel,
       promoController: _promoController,
       onEditAddress: () => _steps.goTo(CheckoutStep.address),
+      now: widget.now,
     ),
     _ => CheckoutCartStep(
       viewModel: _viewModel,
