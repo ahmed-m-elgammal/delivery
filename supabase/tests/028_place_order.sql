@@ -181,7 +181,10 @@ begin
       'the closed vendor is refused with the closed code');
   end loop;
 end $agree$;
-select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-000000000010", "quantity": 1}]')$q$) = 'place_order:weight_item_not_supported', 'weight item');
+-- a weighed item is orderable now (0371). This one has no price per kilo, so
+-- the order says which thing is wrong instead of refusing the whole cart with
+-- weight_item_not_supported and nothing else.
+select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-000000000010", "quantity": 1}]')$q$) = 'place_order:weight_price_missing', 'a weighed item with no kilo price says so');
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 1}, {"variant_id": "f8d00000-0000-4000-8000-00000000000e", "quantity": 1}]')$q$) = 'place_order:mixed_delivery_modes', 'platform plus own rider is blocked');
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 1}, {"variant_id": "f8d00000-0000-4000-8000-00000000000b", "quantity": 1}, {"variant_id": "f8d00000-0000-4000-8000-00000000000c", "quantity": 1}]')$q$) = 'place_order:too_many_vendors', 'three vendors with a max of two');
 

@@ -26,6 +26,7 @@ class OrderLine {
     required this.quantity,
     this.note = '',
     this.optionIds = const [],
+    this.weightOptionId,
   });
 
   /// The item variant id. The catalog's product id IS the variant id, which is
@@ -41,11 +42,17 @@ class OrderLine {
   /// old payload without the key is a plain line to the server.
   final List<String> optionIds;
 
+  /// The amount a weighed line is for: one of the shop's weight_options rows
+  /// (0369). The server reads the grams and the kilo price from that row, so a
+  /// phone never sends either. Null on a plain line.
+  final String? weightOptionId;
+
   Map<String, dynamic> toJson() => {
     'variant_id': variantId,
     'quantity': quantity,
     if (note.trim().isNotEmpty) 'note': note.trim(),
     if (optionIds.isNotEmpty) 'options': optionIds,
+    if (weightOptionId != null) 'weight_option_id': weightOptionId,
   };
 }
 

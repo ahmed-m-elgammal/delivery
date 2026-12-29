@@ -1,4 +1,5 @@
 import 'item_options.dart';
+import 'weight_option.dart';
 
 /// A menu section tab on the vendor page (wireframe 2-vendor: All,
 /// Popular, Grills, Drinks, Sides).
@@ -31,6 +32,9 @@ class Product {
     this.soldOut = false,
     this.optionGroups = const [],
     this.imageKey,
+    this.soldByWeight = false,
+    this.pricePerKgPiasters,
+    this.weightOptions = const [],
   });
 
   final String id;
@@ -53,6 +57,30 @@ class Product {
   /// for this variant (flow 1.4). Empty for a plain item, which is what keeps
   /// the one-tap add on the menu row.
   final List<ItemOptionGroup> optionGroups;
+
+  /// True when the shop sells this by the kilo: the customer picks an amount
+  /// from [weightOptions] and the line is priced by weight (0369), never by
+  /// this product's [pricePiasters], which for a weighed item is the kilo price.
+  final bool soldByWeight;
+
+  /// The shop's price for one kilo, in integer piasters. Only a weighed item
+  /// has one.
+  final int? pricePerKgPiasters;
+
+  /// The amounts the shop sells this in, in the shop's order. Empty on a plain
+  /// item, and empty on a weighed item the shop has not set amounts for - which
+  /// is why a weighed item with no amounts cannot be added.
+  final List<WeightOption> weightOptions;
+
+  /// True when the customer has to choose something before this can go in the
+  /// cart: the amounts of a weighed item, or the choices of a configured one.
+  /// Either way the row opens the item instead of adding itself.
+  bool get needsChoice => soldByWeight || optionGroups.isNotEmpty;
+
+  /// True when a weighed item has no amount to pick, so it cannot be sold until
+  /// the shop sets one. Said plainly rather than hidden: this is the same
+  /// silence the by-weight work exists to end.
+  bool get weightAmountsMissing => soldByWeight && weightOptions.isEmpty;
 
   /// The stored menu photo key (`menus/<vendor>/<uuid>.<ext>`), or null when
   /// the vendor has no photo for this item. The customer app turns it into a

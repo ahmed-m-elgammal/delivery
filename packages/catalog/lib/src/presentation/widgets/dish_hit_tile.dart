@@ -51,12 +51,27 @@ class DishHitTile extends StatelessWidget {
                   style: textTheme.titleSmall,
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                PriceLabel(
-                  amount: AppNumberFormat.egpFromPiasters(
-                    hit.pricePiasters,
-                    languageCode,
-                  ),
-                  currency: l10n.currencyEgp,
+                Row(
+                  children: [
+                    PriceLabel(
+                      amount: AppNumberFormat.egpFromPiasters(
+                        hit.pricePiasters,
+                        languageCode,
+                      ),
+                      currency: l10n.currencyEgp,
+                    ),
+                    // a weighed dish's number is the price of a kilo: printed
+                    // bare it reads as the price of a bag of rice
+                    if (hit.soldByWeight) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        l10n.itemPerKilo,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),

@@ -9,6 +9,7 @@ import '../domain/catalog_repository.dart';
 import '../domain/item_options.dart';
 import '../domain/product.dart';
 import '../domain/vendor.dart';
+import '../domain/weight_option.dart';
 import 'in_memory_cart_repository.dart';
 
 /// One line as the device keeps it between launches. Only the identity and the
@@ -20,6 +21,7 @@ class _SavedLine {
     required this.vendorId,
     required this.productId,
     required this.quantity,
+    this.weightOptionId,
     this.optionIds = const [],
     this.unitPricePiasters,
   });
@@ -27,6 +29,9 @@ class _SavedLine {
   final String vendorId;
   final String productId;
   final int quantity;
+
+  /// The amount a weighed line was for (weight_options.id), or null.
+  final String? weightOptionId;
   final List<String> optionIds;
   final int? unitPricePiasters;
 }
@@ -137,12 +142,14 @@ class PersistentCartRepository implements CartRepository {
     List<ChosenOption> options = const [],
     int? unitPricePiasters,
     int quantity = 1,
+    WeightOption? weightOption,
   }) => _inner.addItem(
     vendor,
     product,
     options: options,
     unitPricePiasters: unitPricePiasters,
     quantity: quantity,
+    weightOption: weightOption,
   );
 
   @override
@@ -202,12 +209,27 @@ class PersistentCartRepository implements CartRepository {
               );
             }
             if (chosen.length != line.optionIds.length) continue;
+            WeightOption? amount;
+            if (line.weightOptionId != null) {
+              for (final option in product.weightOptions) {
+                if (option.id == line.weightOptionId) amount = option;
+              }
+              // the shop stopped selling that amount (QA fault 4): the line is
+              // kept with no amount, so the quote refuses it and the customer
+              // is told which amount to pick. Dropping it would delete their
+              // choice without a word, and a cart that changes under them is
+              // the one thing they cannot act on (Ali's rule on the banner).
+            }
             _inner.addItem(
               page.vendor,
               product,
               options: chosen,
-              unitPricePiasters: chosen.isEmpty ? null : line.unitPricePiasters,
+              unitPricePiasters:
+                  chosen.isEmpty && amount == null
+                      ? null
+                      : line.unitPricePiasters,
               quantity: line.quantity,
+              weightOption: amount,
             );
           }
         } on Object {
@@ -246,6 +268,7 @@ class PersistentCartRepository implements CartRepository {
                     if (id is String) id,
                 ],
                 unitPricePiasters: (row['u'] as num?)?.toInt(),
+                weightOptionId: row['w'] is String ? row['w'] as String : null,
               ),
         ],
         // the device's own wall clock, saved and read back as it was: a time
@@ -270,7 +293,16 @@ class PersistentCartRepository implements CartRepository {
             'q': line.quantity,
             if (line.options.isNotEmpty)
               'o': [for (final option in line.options) option.id],
-            if (line.options.isNotEmpty) 'u': line.unitPricePiasters,
+            // the price is kept whenever there is one, not only for a line with
+            // choices: a weighed line usually has none, and without this a
+            // restart read its price back as null and fell back to the kilo
+            // price (reviewer fault A2)
+            if (line.options.isNotEmpty || line.weightOption != null)
+              'u': line.unitPricePiasters,
+            // the amount a weighed line is for: without it a cart that comes
+            // back after a restart would be a weighed line with no amount,
+            // which the server refuses
+            if (line.weightOption != null) 'w': line.weightOption!.id,
           },
     ];
     try {

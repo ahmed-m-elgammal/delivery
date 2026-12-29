@@ -12,6 +12,7 @@ class DishHit {
     required this.pricePiasters,
     required this.isOpen,
     this.imageKey,
+    this.soldByWeight = false,
   });
 
   final String itemId;
@@ -24,6 +25,11 @@ class DishHit {
   final String vendorNameEn;
   final String vendorNameAr;
   final int pricePiasters;
+
+  /// True when [pricePiasters] is the price of one kilo, not of a bag (0378).
+  /// The card prints the unit beside it, because the same number means two
+  /// different things and the row is where the customer reads it.
+  final bool soldByWeight;
   final bool isOpen;
 
   /// The dish photo the vendor uploaded, when there is one the app can load

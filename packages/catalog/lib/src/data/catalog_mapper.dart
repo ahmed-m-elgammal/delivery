@@ -1,6 +1,7 @@
 import '../domain/branch_hours.dart';
 import '../domain/item_options.dart';
 import '../domain/product.dart';
+import '../domain/weight_option.dart';
 import '../domain/vendor.dart';
 import '../domain/vendor_kind.dart';
 
@@ -132,8 +133,13 @@ abstract final class CatalogMapper {
 
   /// One product per variant: the product id is the variant id, because
   /// that is what an order line points at (schema-v1 item_variants). A
-  /// labelled variant reads "Item - label". Items sold by weight are left
-  /// out until weight ordering exists.
+  /// labelled variant reads "Item - label".
+  ///
+  /// A weighed item is one product, not one per variant: the customer buys an
+  /// amount, not a size (rules-v1 section 10). Its id is the item's first
+  /// variant, which is the row a line points at, and its price is the kilo
+  /// price the shop set. This used to skip every sold-by-weight item, so a
+  /// supermarket's rice was not on its own page and nothing said why.
   ///
   /// Each variant carries the item's choices with the add-on resolved for
   /// that variant: the vendor's override where there is one
@@ -142,8 +148,12 @@ abstract final class CatalogMapper {
   static List<Product> products(List<Map<String, dynamic>> items) {
     final out = <Product>[];
     for (final item in items) {
-      if (item['sold_by_weight'] == true) continue;
       final itemAvailable = item['is_available'] as bool? ?? true;
+      if (item['sold_by_weight'] == true) {
+        final weighed = _weighedProduct(item, itemAvailable);
+        if (weighed != null) out.add(weighed);
+        continue;
+      }
       final variants = [
         ...((item['item_variants'] as List?) ?? const []).cast<Map>(),
       ]..sort((a, b) => _order(a).compareTo(_order(b)));
@@ -165,6 +175,49 @@ abstract final class CatalogMapper {
       }
     }
     return out;
+  }
+
+  /// A weighed item as one product: the first variant is the row a line points
+  /// at, the kilo price is the figure the row prints, and the amounts are the
+  /// shop's own rows. Null when the item has no variant at all: a line cannot
+  /// name one, so the item cannot be sold, and inventing a variant here would
+  /// hide that from everyone (see 0369's note on the same limit).
+  static Product? _weighedProduct(Map item, bool itemAvailable) {
+    final variants = [
+      ...((item['item_variants'] as List?) ?? const []).cast<Map>(),
+    ]..sort((a, b) => _order(a).compareTo(_order(b)));
+    if (variants.isEmpty) return null;
+    final anchor = variants.first;
+    final amounts = [
+      ...((item['weight_options'] as List?) ?? const []).cast<Map>(),
+    ]..sort((a, b) => _order(a).compareTo(_order(b)));
+    return Product(
+      id: anchor['id'] as String,
+      nameEn: text(item['name'], 'en'),
+      nameAr: text(item['name'], 'ar'),
+      sectionId: (item['category_id'] as String?) ?? '',
+      // the kilo price, which is what a weighed row prints beside its unit
+      pricePiasters: (item['price_per_kg'] as num?)?.toInt() ?? 0,
+      descriptionEn: text(item['description'], 'en'),
+      descriptionAr: text(item['description'], 'ar'),
+      // the variant is the row a line points at, so an item whose variant is
+      // switched off cannot be sold either: the plain path below reads the same
+      // two flags, and a row that ignored this one offered a dish the quote
+      // then refused (reviewer fault A4)
+      soldOut: !itemAvailable || anchor['is_available'] == false,
+      optionGroups: optionGroups(item['item_option_groups'], anchor['id']),
+      imageKey: item['image_key'] as String?,
+      soldByWeight: true,
+      pricePerKgPiasters: (item['price_per_kg'] as num?)?.toInt(),
+      weightOptions: [
+        for (final row in amounts)
+          if (row['id'] is String && (row['grams'] as num?) != null)
+            WeightOption(
+              id: row['id'] as String,
+              grams: (row['grams'] as num).toInt(),
+            ),
+      ],
+    );
   }
 
   /// The choices an item offers, with [variantId]'s price for each one. A group

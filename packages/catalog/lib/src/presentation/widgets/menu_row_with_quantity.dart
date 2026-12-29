@@ -34,20 +34,18 @@ class MenuRowWithQuantity extends StatelessWidget {
     return ValueListenableBuilder<List<CartVendorPart>>(
       valueListenable: parts,
       builder: (context, cartParts, _) {
-        // an item sold with choices has no row stepper: its lines can hold
-        // different choices, so its quantity is set on the item page
-        final quantity = product.hasOptions
-            ? 0
-            : quantityOf(cartParts, product.id);
+        // an item sold with choices or by weight has no row stepper: its lines
+        // can hold different choices or amounts, so its quantity is set on the
+        // item itself (flow 1.4, rules-v1 section 10)
+        final chooses = product.needsChoice;
+        final quantity = chooses ? 0 : quantityOf(cartParts, product.id);
         return MenuItemRow(
           product: product,
-          hasOptions: product.hasOptions,
+          hasOptions: chooses,
           onTap: () => onOpen(product),
-          onAdd: product.hasOptions
-              ? () => onOpen(product)
-              : () => onAdd(product),
+          onAdd: chooses ? () => onOpen(product) : () => onAdd(product),
           quantity: quantity,
-          onQuantityChanged: product.hasOptions
+          onQuantityChanged: chooses
               ? null
               : (value) => onQuantity(product, value),
         );

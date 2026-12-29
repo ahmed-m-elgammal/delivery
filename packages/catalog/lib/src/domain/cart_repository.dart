@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'catalog_repository.dart';
 import 'product.dart';
+import 'weight_option.dart';
 import 'vendor.dart';
 
 /// The separator between a variant id and the option ids in a cart line key.
@@ -14,9 +15,20 @@ const cartLineSeparator = '|';
 /// A plain line is keyed by its variant id alone, which is what every line was
 /// before options existed: an old saved cart and every existing test keep
 /// working unchanged.
-String cartLineKey(String variantId, Iterable<String> optionIds) {
+String cartLineKey(
+  String variantId,
+  Iterable<String> optionIds, {
+  String? weightOptionId,
+}) {
   final ids = optionIds.toList()..sort();
-  return ids.isEmpty ? variantId : '$variantId$cartLineSeparator${ids.join(',')}';
+  // a weighed line is the item at one amount: 500 g and 1 kg of the same rice
+  // are two lines, exactly as two selections of one variant are
+  final parts = [
+    variantId,
+    if (weightOptionId != null) 'w:$weightOptionId',
+    ...ids,
+  ];
+  return parts.length == 1 ? variantId : parts.join(cartLineSeparator);
 }
 
 /// One choice the customer made for a line, as the server priced it.
@@ -61,6 +73,7 @@ class CartLine {
     required this.quantity,
     this.options = const [],
     this.serverUnitPricePiasters,
+    this.weightOption,
   });
 
   final Product product;
@@ -73,21 +86,37 @@ class CartLine {
   /// plain line, whose price is the variant's own from the live menu.
   final int? serverUnitPricePiasters;
 
+  /// The amount this line is for, when the item is sold by weight (rules-v1
+  /// section 10). Null on a plain line. The line's money is still the server's:
+  /// [unitPricePiasters] is what it charged for this amount, and the app never
+  /// multiplies grams by a kilo price itself.
+  final WeightOption? weightOption;
+
   /// Integer piasters, never a float (the repo money rule).
-  int get unitPricePiasters => serverUnitPricePiasters ?? product.pricePiasters;
+  ///
+  /// A weighed line's price is only ever the server's figure for the amount it
+  /// carries. The product's own price is the kilo price, so it never stands in:
+  /// that is how 500 g of rice read 45.00 (reviewer fault A2), and a line with
+  /// no amount at all reads 0 until the quote answers - or refuses it.
+  int get unitPricePiasters =>
+      serverUnitPricePiasters ?? (product.soldByWeight ? 0 : product.pricePiasters);
 
   /// Integer piasters: the server's unit price times the quantity.
   int get totalPiasters => unitPricePiasters * quantity;
 
   /// This line's identity; two selections of one item are two lines.
-  String get key =>
-      cartLineKey(product.id, [for (final option in options) option.id]);
+  String get key => cartLineKey(
+    product.id,
+    [for (final option in options) option.id],
+    weightOptionId: weightOption?.id,
+  );
 
   CartLine copyWith({int? quantity}) => CartLine(
     product: product,
     quantity: quantity ?? this.quantity,
     options: options,
     serverUnitPricePiasters: serverUnitPricePiasters,
+    weightOption: weightOption,
   );
 
   /// The same line at the unit price the server charged for it.
@@ -96,6 +125,7 @@ class CartLine {
     quantity: quantity,
     options: options,
     serverUnitPricePiasters: unitPricePiasters,
+    weightOption: weightOption,
   );
 
   /// The same line with the live menu's product, keeping what the customer
@@ -105,6 +135,7 @@ class CartLine {
     quantity: quantity,
     options: options,
     serverUnitPricePiasters: serverUnitPricePiasters,
+    weightOption: weightOption,
   );
 
   /// True when [product] still offers every choice this line made, at a price
@@ -131,11 +162,17 @@ class QuotedLinePrice {
     required this.variantId,
     required this.unitPricePiasters,
     this.optionIds = const [],
+    this.weightOptionId,
   });
 
   final String variantId;
   final List<String> optionIds;
   final int unitPricePiasters;
+
+  /// The amount the quote priced, for a weighed line; null on a plain one. It
+  /// is part of the line's identity, so the price lands on the 500 g line and
+  /// not on the kilo one.
+  final String? weightOptionId;
 }
 
 /// One vendor's slice of the cart (schema-v1: an order has one part
@@ -202,6 +239,7 @@ abstract interface class CartRepository {
     List<ChosenOption> options = const [],
     int? unitPricePiasters,
     int quantity = 1,
+    WeightOption? weightOption,
   });
 
   /// Sets the quantity of one line by its [CartLine.key]; 0 removes the line,

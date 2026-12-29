@@ -849,5 +849,28 @@
   "quoteErrorAddressGone": "The address this order was going to is no longer saved. Choose another address, or add one.",
   "@quoteErrorAddressGone": {
     "description": "Quote refusal: the address the cart named is gone. The cart re-reads the book, so the picker is accurate and adding one is a real option."
-  }
+  },
+  "orderErrorWeightAmountRequired": "Choose how much of this item you want, then try again.",
+  "@orderErrorWeightAmountRequired": {
+    "description": "Refusal weight_amount_required (0369): a weighed line reached the server with no amount on it."
+  },
+  "orderErrorWeightAmountInvalid": "The amount on that line is not one this shop sells. Pick another amount.",
+  "@orderErrorWeightAmountInvalid": {
+    "description": "Refusal weight_amount_invalid (0369): the amount is not one of the shop's weight_options rows."
+  },
+  "orderErrorWeightPriceMissing": "This shop has not set a price per kilo for this item, so it cannot be sold yet.",
+  "@orderErrorWeightPriceMissing": {
+    "description": "Refusal weight_price_missing (0369): a weighed item with no price_per_kg. The shop has to set one."
+  },
+  "cartLineWeightGrams": "{value} g",
+  "@cartLineWeightGrams": {
+    "description": "The amount a cart line is for, in grams.",
+    "placeholders": {"value": {"type": "String"}}
+  },
+  "cartLineWeightKilograms": "{value} kg",
+  "@cartLineWeightKilograms": {
+    "description": "The amount a cart line is for, in whole kilos.",
+    "placeholders": {"value": {"type": "String"}}
+  },
+  "cartWeightAmountGone": "The amount you chose is no longer sold."
 }

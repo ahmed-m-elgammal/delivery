@@ -720,5 +720,43 @@
         "type": "String"
       }
     }
+  },
+  "itemPerKilo": "per kg",
+  "@itemPerKilo": {
+    "description": "Unit beside a weighed item's price: 45.00 EGP per kg."
+  },
+  "itemWeightTitle": "How much?",
+  "@itemWeightTitle": {
+    "description": "Heading above the amounts a shop sells a weighed item in."
+  },
+  "weightGrams": "{value} g",
+  "@weightGrams": {
+    "description": "An amount in grams. The number stays Western in both languages.",
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "weightKilograms": "{value} kg",
+  "@weightKilograms": {
+    "description": "An amount in whole kilos.",
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "itemWeightNoAmounts": "This shop has not set the amounts it sells this item in yet.",
+  "@itemWeightNoAmounts": {
+    "description": "A weighed item with no weight_options rows: nothing can be added until the shop sets them."
+  },
+  "itemWeightAmountRequired": "Choose how much you want first.",
+  "@itemWeightAmountRequired": {
+    "description": "A weighed line with no amount chosen."
+  },
+  "itemWeightAmountInvalid": "This shop does not sell that amount. Pick one of the amounts shown.",
+  "@itemWeightAmountInvalid": {
+    "description": "An amount the shop does not sell."
+  },
+  "itemWeightPriceMissing": "This shop has not set a price for this item yet.",
+  "@itemWeightPriceMissing": {
+    "description": "A weighed item with no kilo price."
   }
 }

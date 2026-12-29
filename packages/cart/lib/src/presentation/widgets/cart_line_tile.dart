@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/cart_localizations.dart';
+import '../cart_weight_label.dart';
 
 /// One cart row: photo, name, unit price, line total and the quantity
 /// stepper (tasks 1.10: quantity edit; stepping down to 0 removes the
@@ -60,6 +61,26 @@ class CartLineTile extends StatelessWidget {
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                // how much of a weighed item this line is: the amount is the
+                // line, so it is said beside the name, not left to the price
+                if (line.weightOption != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    cartWeightLabel(l10n, line.weightOption!.grams),
+                    style: theme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+                // the amount this line was bought at is gone from the shop: the
+                // line is kept, and this says why it has no price
+                if (weightAmountGoneText(l10n, line) case final gone?) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    gone,
+                    style: theme.bodySmall?.copyWith(color: AppColors.primary),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.xs),

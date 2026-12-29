@@ -29,6 +29,10 @@ test('the sheet opens on what the item says now', () => {
     nameEn: 'Kebab',
     needsPreparation: true,
     prices: { 'v-half': '70', 'v-full': '140' },
+    // the item's own weight state (0373/0376): not weighed, so false and empty
+    soldByWeight: false,
+    pricePerKilo: '',
+    amountsGrams: '',
   });
 });
 
@@ -47,6 +51,10 @@ test('a rename alone carries the name and no price', () => {
       itemId: 'kebab',
       name: { ar: 'كباب', en: ' Grilled kebab ' },
       needsPreparation: null,
+      // a rename says nothing about weight (0376): null, not false
+      soldByWeight: null,
+      pricePerKg: null,
+      weightGrams: null,
       variants: [],
     },
     problem: null,
@@ -79,6 +87,9 @@ test('the preparation switch rides the same proposal as the name', () => {
       itemId: 'kebab',
       name: { ar: 'كباب', en: 'Kebab plate' },
       needsPreparation: false,
+      soldByWeight: null,
+      pricePerKg: null,
+      weightGrams: null,
       variants: [],
     },
     problem: null,

@@ -150,9 +150,11 @@ void main() {
     expect(vm.groups.fold(0, (sum, g) => sum + g.products.length), 2);
   });
 
-  test('a dish in three sizes is three rows, so it counts three', () {
+  test('a dish in three sizes is three rows, a weighed one is one row', () {
     // the same rule as the chips: count what you can tap. The mapper makes one
-    // product per variant, which is what the list draws.
+    // product per variant, which is what the list draws - except a weighed
+    // item, which is one row whatever its variants are, because the customer
+    // buys an amount and not a size (0369).
     final rows = CatalogMapper.products([
       {
         'id': 'shawarma',
@@ -179,8 +181,10 @@ void main() {
         ],
       },
     ]);
-    expect(rows, hasLength(3));
-    expect(rows.every((p) => p.nameEn.startsWith('Shawarma')), isTrue);
+    expect(rows, hasLength(4));
+    expect(rows.where((p) => p.nameEn.startsWith('Shawarma')), hasLength(3));
+    expect(rows.where((p) => p.nameEn == 'Olives'), hasLength(1));
+    expect(rows.last.soldByWeight, isTrue);
   });
 
   test('every chip the page draws has a count behind it', () async {

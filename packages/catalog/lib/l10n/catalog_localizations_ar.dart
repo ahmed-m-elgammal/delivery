@@ -529,4 +529,34 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String vendorCardClosingSoon(String minutes) {
     return 'فاضل $minutes دقيقة';
   }
+
+  @override
+  String get itemPerKilo => 'للكيلو';
+
+  @override
+  String get itemWeightTitle => 'الكمية؟';
+
+  @override
+  String weightGrams(String value) {
+    return '$value جم';
+  }
+
+  @override
+  String weightKilograms(String value) {
+    return '$value كجم';
+  }
+
+  @override
+  String get itemWeightNoAmounts =>
+      'المحل لسه محددش الكميات اللي بيبيع بيها الصنف ده.';
+
+  @override
+  String get itemWeightAmountRequired => 'اختار الكمية الأول.';
+
+  @override
+  String get itemWeightAmountInvalid =>
+      'المحل مش بيبيع الكمية دي. اختار واحدة من الكميات المعروضة.';
+
+  @override
+  String get itemWeightPriceMissing => 'المحل لسه محطش سعر للصنف ده.';
 }

@@ -67,6 +67,12 @@ export interface ImportProduct {
   category: string;
   photoRef: string | null;
   variants: ImportVariant[];
+  /** True when the shop sells this by the kilo rather than by the piece (0373). */
+  soldByWeight?: boolean;
+  /** Integer piasters for one kilo; only a weighed item has one. */
+  pricePerKgPiasters?: number;
+  /** The amounts the shop sells it in, in grams, in the shop's order. */
+  weightGrams?: number[];
 }
 
 export interface ImportRowResult {

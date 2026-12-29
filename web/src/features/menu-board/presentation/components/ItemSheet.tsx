@@ -74,7 +74,41 @@ export function ItemSheet({
           value={sheet.draft.nameEn}
           onChange={(event) => onEdit((draft) => ({ ...draft, nameEn: event.target.value }))}
         />
-        {sheet.item.variants.map((variant) => (
+        {/* a supermarket sells some things by the kilo (rules-v1 section 10):
+            the kilo price and the amounts replace the price of a bag */}
+        <Toggle
+          checked={sheet.draft.soldByWeight}
+          label={t('menuBoard.weightLabel')}
+          hint={t('menuBoard.weightHint')}
+          onChange={() => onEdit((draft) => ({ ...draft, soldByWeight: !draft.soldByWeight }))}
+        />
+        {sheet.draft.soldByWeight ? (
+          <>
+            <TextField
+              label={`${t('menuBoard.kiloPriceLabel')} (${t('common.egp')})`}
+              inputMode="decimal"
+              dir="ltr"
+              value={sheet.draft.pricePerKilo}
+              error={problem === 'kiloPriceBad' ? t('menuBoard.kiloPriceBad') : null}
+              onChange={(event) => onEdit((draft) => ({ ...draft, pricePerKilo: event.target.value }))}
+            />
+            <TextField
+              label={t('menuBoard.amountsLabel')}
+              dir="ltr"
+              value={sheet.draft.amountsGrams}
+              error={
+                problem === 'amountsMissing'
+                  ? t('menuBoard.amountsMissing')
+                  : problem === 'amountsBad'
+                    ? t('menuBoard.amountsBad')
+                    : null
+              }
+              onChange={(event) => onEdit((draft) => ({ ...draft, amountsGrams: event.target.value }))}
+            />
+            <p className={styles.formHint}>{t('menuBoard.amountsHint')}</p>
+          </>
+        ) : null}
+        {sheet.draft.soldByWeight ? null : sheet.item.variants.map((variant) => (
           <TextField
             key={variant.id}
             label={`${hasSizes(sheet.item) ? variantLabel(variant, locale) : t('menuBoard.priceLabel')} (${t('common.egp')})`}

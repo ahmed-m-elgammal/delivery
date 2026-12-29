@@ -722,4 +722,29 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get quoteErrorAddressGone =>
       'The address this order was going to is no longer saved. Choose another address, or add one.';
+
+  @override
+  String get orderErrorWeightAmountRequired =>
+      'Choose how much of this item you want, then try again.';
+
+  @override
+  String get orderErrorWeightAmountInvalid =>
+      'The amount on that line is not one this shop sells. Pick another amount.';
+
+  @override
+  String get orderErrorWeightPriceMissing =>
+      'This shop has not set a price per kilo for this item, so it cannot be sold yet.';
+
+  @override
+  String cartLineWeightGrams(String value) {
+    return '$value g';
+  }
+
+  @override
+  String cartLineWeightKilograms(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String get cartWeightAmountGone => 'The amount you chose is no longer sold.';
 }

@@ -49,7 +49,12 @@ String checkoutFailureText(
     // arm is here for the day a caller hands the code over, not because the
     // screen sees it today.
     'quote_cart:no_location' => l10n.orderErrorAddressNoPoint,
+    // 0371: the old blanket refusal is gone; a weighed line is placed, and the
+    // three reasons it cannot be priced are said in the customer's words
     'place_order:weight_item_not_supported' => l10n.orderErrorWeightItem,
+    'place_order:weight_amount_required' => l10n.orderErrorWeightAmountRequired,
+    'place_order:weight_amount_invalid' => l10n.orderErrorWeightAmountInvalid,
+    'place_order:weight_price_missing' => l10n.orderErrorWeightPriceMissing,
     'place_order:options_invalid' => l10n.orderErrorOptionsInvalid,
     'place_order:option_unavailable' => l10n.orderErrorOptionUnavailable,
     'place_order:outstanding_debt' => l10n.orderErrorOutstandingDebt,

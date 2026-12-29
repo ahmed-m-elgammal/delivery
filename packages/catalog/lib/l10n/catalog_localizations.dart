@@ -934,6 +934,54 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'{minutes} min left'**
   String vendorCardClosingSoon(String minutes);
+
+  /// Unit beside a weighed item's price: 45.00 EGP per kg.
+  ///
+  /// In en, this message translates to:
+  /// **'per kg'**
+  String get itemPerKilo;
+
+  /// Heading above the amounts a shop sells a weighed item in.
+  ///
+  /// In en, this message translates to:
+  /// **'How much?'**
+  String get itemWeightTitle;
+
+  /// An amount in grams. The number stays Western in both languages.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} g'**
+  String weightGrams(String value);
+
+  /// An amount in whole kilos.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kg'**
+  String weightKilograms(String value);
+
+  /// A weighed item with no weight_options rows: nothing can be added until the shop sets them.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop has not set the amounts it sells this item in yet.'**
+  String get itemWeightNoAmounts;
+
+  /// A weighed line with no amount chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how much you want first.'**
+  String get itemWeightAmountRequired;
+
+  /// An amount the shop does not sell.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop does not sell that amount. Pick one of the amounts shown.'**
+  String get itemWeightAmountInvalid;
+
+  /// A weighed item with no kilo price.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop has not set a price for this item yet.'**
+  String get itemWeightPriceMissing;
 }
 
 class _CatalogLocalizationsDelegate

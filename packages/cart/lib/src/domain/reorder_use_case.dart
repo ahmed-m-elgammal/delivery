@@ -103,7 +103,8 @@ class ReorderUseCase {
       }
     }
 
-    final buyable = <(Vendor, Product, int, List<ChosenOption>, int?)>[];
+    final buyable =
+        <(Vendor, Product, int, List<ChosenOption>, int?, WeightOption?)>[];
     var skipped = 0;
     var skippedVendors = 0;
     for (final entry in byVendor.entries) {
@@ -121,9 +122,22 @@ class ReorderUseCase {
         final chosen = product == null
             ? const <ChosenOption>[]
             : _chosenOptions(product, line.optionIds);
+        // the amount a weighed line was bought at, matched by grams: the ids
+        // are the shop's and can be re-made, the grams are what the customer
+        // chose (reviewer's fourth site)
+        final amount = product == null || line.orderedGrams == null
+            ? null
+            : product.weightOptions
+                  .where((option) => option.grams == line.orderedGrams)
+                  .firstOrNull;
         // a choice the menu no longer sells is a line that cannot come back:
-        // re-adding it without the choice would be a different item
-        if (menu == null || product == null || chosen == null) {
+        // re-adding it without the choice would be a different item. The same
+        // for an amount the shop stopped selling - a weighed line is never
+        // re-added without one, because the quote would refuse the whole cart
+        if (menu == null ||
+            product == null ||
+            chosen == null ||
+            (line.orderedGrams != null && amount == null)) {
           skipped += line.quantity;
         } else {
           buyable.add((
@@ -132,6 +146,7 @@ class ReorderUseCase {
             line.quantity,
             chosen,
             line.unitPricePiasters,
+            amount,
           ));
         }
       }
@@ -145,16 +160,19 @@ class ReorderUseCase {
     }
     cart.clear();
     var added = 0;
-    for (final (vendor, product, quantity, chosen, unitPrice) in buyable) {
+    for (final (vendor, product, quantity, chosen, unitPrice, amount)
+        in buyable) {
       // the price is the server's to give: the cart re-reads it when it opens,
-      // and what the past line cost keeps a configured line from coming back at
-      // the bare variant's price in the meantime
+      // and what the past line cost keeps a configured or weighed line from
+      // coming back at the bare variant's price in the meantime. For a weighed
+      // item that price is the kilo price, so the amount is what carries it.
       cart.addItem(
         vendor,
         product,
         options: chosen,
-        unitPricePiasters: chosen.isEmpty ? null : unitPrice,
+        unitPricePiasters: chosen.isEmpty && amount == null ? null : unitPrice,
         quantity: quantity,
+        weightOption: amount,
       );
       added += quantity;
     }

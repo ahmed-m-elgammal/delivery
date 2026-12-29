@@ -91,6 +91,7 @@ class PreviewPricing implements ItemPricing {
     required String variantId,
     List<String> optionIds = const [],
     int quantity = 1,
+    String? weightOptionId,
   }) async {
     final chosen = <ChosenOption>[];
     for (final group in product.optionGroups) {

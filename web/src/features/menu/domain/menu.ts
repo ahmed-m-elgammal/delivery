@@ -58,6 +58,13 @@ export interface MenuItem {
   /** Keyset order, with the id as tie-breaker. */
   sortOrder: number;
   variants: MenuVariant[];
+  /** True when the shop sells this by the kilo (rules-v1 section 10). Absent
+   *  on a row read before 0377, which is a plain item. */
+  soldByWeight?: boolean;
+  /** Integer piasters for one kilo; null or absent on a plain item. */
+  pricePerKgPiasters?: number | null;
+  /** The amounts it is sold in, in grams, in the shop's order. */
+  weightGrams?: number[];
 }
 
 /** Items per page. The server sends one page at a time, never the whole menu. */
@@ -152,6 +159,9 @@ export interface MenuRow {
   pending_photo_key?: string | null;
   pending_photo_removed?: boolean;
   variants: Array<{ id: string; label: Localized; price: number }> | null;
+  sold_by_weight?: boolean | null;
+  price_per_kg?: number | string | null;
+  weight_options?: Array<{ grams: number }> | null;
 }
 
 /**
@@ -180,6 +190,13 @@ export type ItemEdit =
       needsPreparation: boolean | null;
       /** Only the sizes whose price the vendor changed. */
       variants: Array<{ id: string; price: number }>;
+      /** The weight, when the vendor moved it: false means it is a plain item
+       *  again, and null means this proposal does not touch it. */
+      soldByWeight?: boolean | null;
+      /** The kilo price in piasters, or null when this proposal leaves it. */
+      pricePerKg?: number | null;
+      /** The amounts in grams, replaced as a set; null leaves them alone. */
+      weightGrams?: number[] | null;
     }
   | { kind: 'move'; itemId: string; categoryId: string }
   | { kind: 'archive'; itemId: string };
@@ -197,6 +214,18 @@ export function itemEditProposal(edit: ItemEdit): Record<string, unknown> {
   }
   if (edit.needsPreparation !== null) proposed.needs_preparation = edit.needsPreparation;
   if (edit.variants.length > 0) proposed.variants = edit.variants;
+  // the three weight keys travel together when the item is weighed (0376), and
+  // a switch to plain sends the flag alone, which clears the other two
+  if (edit.soldByWeight === false) proposed.sold_by_weight = false;
+  else if (edit.soldByWeight === true) {
+    proposed.sold_by_weight = true;
+    if (edit.pricePerKg !== null && edit.pricePerKg !== undefined) {
+      proposed.price_per_kg = edit.pricePerKg;
+    }
+    if (edit.weightGrams !== null && edit.weightGrams !== undefined) {
+      proposed.weight_options = edit.weightGrams.map((grams) => ({ grams }));
+    }
+  }
   return proposed;
 }
 
@@ -221,6 +250,16 @@ export function parseMenuRow(row: MenuRow): MenuItem {
     pendingPhotoKey: text(row.pending_photo_key),
     pendingPhotoRemoved: row.pending_photo_removed === true,
     sortOrder: row.sort_order,
+    // a row from a build before 0377 says nothing about weight, and the safe
+    // answer is a plain item: it is what that item was
+    soldByWeight: row.sold_by_weight === true,
+    pricePerKgPiasters:
+      row.price_per_kg === null || row.price_per_kg === undefined
+        ? null
+        : Number(row.price_per_kg),
+    weightGrams: (row.weight_options ?? [])
+      .map((option) => Number(option.grams))
+      .filter((grams) => Number.isFinite(grams) && grams > 0),
     variants: (row.variants ?? []).map((variant) => ({
       id: variant.id,
       labelAr: text(variant.label?.ar),

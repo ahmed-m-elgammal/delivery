@@ -1228,6 +1228,42 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'The address this order was going to is no longer saved. Choose another address, or add one.'**
   String get quoteErrorAddressGone;
+
+  /// Refusal weight_amount_required (0369): a weighed line reached the server with no amount on it.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how much of this item you want, then try again.'**
+  String get orderErrorWeightAmountRequired;
+
+  /// Refusal weight_amount_invalid (0369): the amount is not one of the shop's weight_options rows.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount on that line is not one this shop sells. Pick another amount.'**
+  String get orderErrorWeightAmountInvalid;
+
+  /// Refusal weight_price_missing (0369): a weighed item with no price_per_kg. The shop has to set one.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop has not set a price per kilo for this item, so it cannot be sold yet.'**
+  String get orderErrorWeightPriceMissing;
+
+  /// The amount a cart line is for, in grams.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} g'**
+  String cartLineWeightGrams(String value);
+
+  /// The amount a cart line is for, in whole kilos.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kg'**
+  String cartLineWeightKilograms(String value);
+
+  /// No description provided for @cartWeightAmountGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount you chose is no longer sold.'**
+  String get cartWeightAmountGone;
 }
 
 class _CartLocalizationsDelegate

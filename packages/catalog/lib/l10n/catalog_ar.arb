@@ -375,5 +375,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "itemPerKilo": "للكيلو",
+  "itemWeightTitle": "الكمية؟",
+  "weightGrams": "{value} جم",
+  "weightKilograms": "{value} كجم",
+  "itemWeightNoAmounts": "المحل لسه محددش الكميات اللي بيبيع بيها الصنف ده.",
+  "itemWeightAmountRequired": "اختار الكمية الأول.",
+  "itemWeightAmountInvalid": "المحل مش بيبيع الكمية دي. اختار واحدة من الكميات المعروضة.",
+  "itemWeightPriceMissing": "المحل لسه محطش سعر للصنف ده."
 }

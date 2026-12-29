@@ -53,6 +53,8 @@ class CartQuoteLine {
     required this.lineTotalPiasters,
     this.quantity = 1,
     this.optionIds = const [],
+    this.weightOptionId,
+    this.grams,
     this.nameEn,
     this.nameAr,
     this.variantLabelEn,
@@ -61,6 +63,16 @@ class CartQuoteLine {
 
   final String variantId;
   final List<String> optionIds;
+
+  /// The amount the quote priced, for a weighed line (0369); null on a plain
+  /// one. It is part of the line's identity in the cart, so the price lands on
+  /// the 500 g line and not on the kilo one.
+  final String? weightOptionId;
+
+  /// What that line weighs, as the server counted it: the amount times the
+  /// quantity. Null on a plain line.
+  final int? grams;
+
   final int quantity;
   final int unitPricePiasters;
 
@@ -98,6 +110,8 @@ class CartQuoteLine {
       lineTotalPiasters:
           (json['line_total'] as num?)?.toInt() ?? unit * quantity,
       quantity: quantity,
+      weightOptionId: json['weight_option_id'] as String?,
+      grams: (json['grams'] as num?)?.toInt(),
       nameEn: _localized(json['name'], 'en'),
       nameAr: _localized(json['name'], 'ar'),
       variantLabelEn: _localized(json['variant_label'], 'en'),

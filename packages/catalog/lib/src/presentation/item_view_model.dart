@@ -4,6 +4,7 @@ import '../domain/cart_repository.dart';
 import '../domain/item_options.dart';
 import '../domain/item_pricing.dart';
 import '../domain/product.dart';
+import '../domain/weight_option.dart';
 import '../domain/vendor.dart';
 
 /// The item page's state: what the customer has chosen, and what the server
@@ -20,8 +21,14 @@ class ItemViewModel extends ChangeNotifier {
     required this.cartRepository,
     this.pricing,
   }) {
-    _readPrice();
+    // a weighed item has nothing to price until an amount is chosen, and asking
+    // the server anyway answers weight_amount_required, which the page painted
+    // as "we could not price this just now" above the amounts (QA fault 1)
+    if (!_waitingForWeight) _readPrice();
   }
+
+  /// True while the customer has not picked an amount for a weighed item.
+  bool get _waitingForWeight => product.soldByWeight && _weightOption == null;
 
   /// The vendor the item belongs to; the cart part it lands in.
   final Vendor vendor;
@@ -41,6 +48,11 @@ class ItemViewModel extends ChangeNotifier {
 
   final Map<String, Set<String>> _chosen = {};
   int _quantity = 1;
+
+  /// The amount the customer picked for a weighed item, or null before one is
+  /// picked. A weighed line is priced from it (0369), so Add stays closed until
+  /// the server has priced that exact amount.
+  WeightOption? _weightOption;
   ItemLinePrice? _price;
 
   /// The selection [_price] answers for. A read in flight leaves the previous
@@ -49,6 +61,7 @@ class ItemViewModel extends ChangeNotifier {
   /// because the alternative is a cart line the customer did not choose.
   List<String>? _pricedOptionIds;
   int? _pricedQuantity;
+  String? _pricedWeightOptionId;
   bool _pricing = false;
   bool _priceFailed = false;
   String? _priceError;
@@ -57,6 +70,25 @@ class ItemViewModel extends ChangeNotifier {
 
   /// The groups this item is sold with, in the order the vendor sorted them.
   List<ItemOptionGroup> get groups => product.optionGroups;
+
+  /// The amounts this item is sold in, in the shop's order. Empty on a plain
+  /// item.
+  List<WeightOption> get weightOptions => product.weightOptions;
+
+  /// The amount picked, or null.
+  WeightOption? get weightOption => _weightOption;
+
+  /// True when [option] is the amount picked.
+  bool isWeightChosen(WeightOption option) => _weightOption?.id == option.id;
+
+  /// Picks the amount a weighed line is for. A tap on the picked one keeps it:
+  /// a weighed line is always one amount, never none.
+  void chooseWeight(WeightOption option) {
+    if (_weightOption?.id == option.id) return;
+    _weightOption = option;
+    _emit();
+    _readPrice();
+  }
 
   int get quantity => _quantity;
 
@@ -85,6 +117,7 @@ class ItemViewModel extends ChangeNotifier {
   ItemLinePrice? get _priced =>
       _price != null &&
           _pricedQuantity == _quantity &&
+          _pricedWeightOptionId == _weightOption?.id &&
           listEquals(_pricedOptionIds, optionIds)
       ? _price
       : null;
@@ -137,6 +170,10 @@ class ItemViewModel extends ChangeNotifier {
       !product.soldOut &&
       !product.optionsUnsellable &&
       unansweredGroup == null &&
+      // a weighed item with no amount picked has no price to charge: the shop's
+      // amounts are what a line names, so nothing is added until one is picked
+      (!product.soldByWeight ||
+          (_weightOption != null && !product.weightAmountsMissing)) &&
       (_priced != null || pricing == null) &&
       (_priced?.available ?? true);
 
@@ -179,9 +216,14 @@ class ItemViewModel extends ChangeNotifier {
       vendor,
       product,
       options: priced?.options ?? const [],
-      // without a seam there is no server figure: the menu's price is the line
-      unitPricePiasters: priced?.unitPricePiasters ?? product.pricePiasters,
+      // without a seam there is no server figure: the menu's price is the line,
+      // except on a weighed item, where the menu's price is the kilo price and
+      // standing it in for an amount would charge a kilo for 500 g
+      unitPricePiasters:
+          priced?.unitPricePiasters ??
+          (product.soldByWeight ? null : product.pricePiasters),
       quantity: _quantity,
+      weightOption: _weightOption,
     );
   }
 
@@ -200,6 +242,17 @@ class ItemViewModel extends ChangeNotifier {
   Future<void> _readPrice() async {
     final seam = pricing;
     if (seam == null) return;
+    if (_waitingForWeight) {
+      // nothing to ask: an amount is what a weighed line is priced from
+      _price = null;
+      _pricedOptionIds = null;
+      _pricedQuantity = null;
+      _pricedWeightOptionId = null;
+      _priceFailed = false;
+      _priceError = null;
+      _emit();
+      return;
+    }
     final token = ++_token;
     _pricing = true;
     _priceFailed = false;
@@ -210,17 +263,20 @@ class ItemViewModel extends ChangeNotifier {
         variantId: product.id,
         optionIds: optionIds,
         quantity: _quantity,
+        weightOptionId: _weightOption?.id,
       );
       if (token != _token) return;
       _price = answer;
       // the selection this answer belongs to, so a later tap cannot ride on it
       _pricedOptionIds = optionIds;
       _pricedQuantity = _quantity;
+      _pricedWeightOptionId = _weightOption?.id;
     } on ItemPriceFailure catch (failure) {
       if (token != _token) return;
       _price = null;
       _pricedOptionIds = null;
       _pricedQuantity = null;
+      _pricedWeightOptionId = null;
       // a required group with no answer yet is the page asking, not a fault
       if (!failure.code.endsWith('group_min')) {
         _priceFailed = true;
@@ -231,6 +287,7 @@ class ItemViewModel extends ChangeNotifier {
       _price = null;
       _pricedOptionIds = null;
       _pricedQuantity = null;
+      _pricedWeightOptionId = null;
       _priceFailed = true;
     }
     if (token != _token) return;

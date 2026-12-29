@@ -440,5 +440,11 @@
   "quoteErrorAddressGone": "العنوان اللي الطلب كان رايحه مش محفوظ خلاص. اختار عنوان تاني، أو ضيف واحد.",
   "@quoteErrorAddressGone": {
     "description": "Quote refusal: the address the cart named is gone."
-  }
+  },
+  "orderErrorWeightAmountRequired": "اختار الكمية اللي عايزها من الصنف ده وجرّب تاني.",
+  "orderErrorWeightAmountInvalid": "الكمية اللي في السطر ده مش من الكميات اللي المحل بيبيعها. اختار كمية تانية.",
+  "orderErrorWeightPriceMissing": "المحل لسه محددش سعر الكيلو للصنف ده، فمش ينفع يتباع دلوقتي.",
+  "cartLineWeightGrams": "{value} جم",
+  "cartLineWeightKilograms": "{value} كجم",
+  "cartWeightAmountGone": "الكمية اللي اخترتها مبقتش معروضة."
 }
