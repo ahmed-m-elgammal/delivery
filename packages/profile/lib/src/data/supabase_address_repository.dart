@@ -30,7 +30,11 @@ class SupabaseAddressRepository implements AddressRepository {
   Future<List<Map<String, dynamic>>> _rows() async {
     final rows = await _client
         .from('addresses')
-        .select('id, label, line, phone, is_default, lat, lon')
+        // the four parts of the door (0156) come with the rest: the home
+        // header's picker draws the same card as the checkout, so it has to
+        // hold the same address
+        .select('id, label, line, phone, is_default, lat, lon, '
+            'floor, apartment, landmark, note')
         .filter('deleted_at', 'is', null)
         .order('is_default', ascending: false)
         .order('created_at', ascending: false);
@@ -48,8 +52,19 @@ class SupabaseAddressRepository implements AddressRepository {
         isDefault: r['is_default'] as bool? ?? false,
         latitude: (r['lat'] as num?)?.toDouble(),
         longitude: (r['lon'] as num?)?.toDouble(),
+        floor: _orNull(r['floor'] as String?),
+        apartment: _orNull(r['apartment'] as String?),
+        landmark: _orNull(r['landmark'] as String?),
+        note: _orNull(r['note'] as String?),
       ),
   ];
+
+  /// Trimmed, or null when there is nothing but spaces: an address saved before
+  /// 0156 and one saved with the boxes left blank read the same way.
+  static String? _orNull(String? value) {
+    final trimmed = (value ?? '').trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
 
   @override
   Future<void> setDefault(String id) => _guarded(() => _setDefault(id));

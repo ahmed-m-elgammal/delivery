@@ -60,6 +60,10 @@ CustomerAddress _checkoutAddress(SavedAddress address) => CustomerAddress(
   phone: address.phone ?? '',
   label: address.label,
   isDefault: address.isDefault,
+  floor: address.floor,
+  apartment: address.apartment,
+  landmark: address.landmark,
+  note: address.note,
 );
 
 String? _defaultAddressId(List<SavedAddress> saved) {
