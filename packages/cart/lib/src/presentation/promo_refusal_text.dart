@@ -20,6 +20,9 @@ String promoRefusalText(CartLocalizations l10n, {required String? reason}) =>
       'already_used' => l10n.promoCodeAlreadyUsed,
       'exhausted' => l10n.promoCodeExhausted,
       'not_signed_in' => l10n.promoCodeSignedOut,
+      // the price call threw: the code was never checked, so the line says that
+      // rather than pretending the code is wrong
+      'failed' => l10n.promoCheckFailed,
       // 'invalid' and anything this build does not know: the honest line that
       // does not claim to know why
       _ => l10n.invalidPromo,

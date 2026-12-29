@@ -1174,6 +1174,42 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Sign in again to use a code.'**
   String get promoCodeSignedOut;
+
+  /// Quote refusal quote_cart:item_unavailable (0359). The cart is not changed by a refusal, so the line does not claim it was.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the items in your cart can\'t be ordered right now. Check the lines and try again.'**
+  String get quoteErrorItemUnavailable;
+
+  /// Quote refusal quote_cart:invalid_lines (0359): no order was placed, so nothing is asked to be placed again.
+  ///
+  /// In en, this message translates to:
+  /// **'Something in your cart couldn\'t be read. Check the items and try again.'**
+  String get quoteErrorInvalidLines;
+
+  /// Quote refusal quote_cart:no_location (0359). The server raises it for the address OR the shop branch and does not say which, so the line names both.
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t work out the distance for this order: the address or the shop has no map point. Try another address, or try again later.'**
+  String get quoteErrorNoPoint;
+
+  /// Address save refused by a table rule that is not the line rule (0156, 0173, 0175): nothing the customer typed is wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This address can\'t be saved right now. Contact support and we\'ll sort it out.'**
+  String get addressErrorBlocked;
+
+  /// Promo Apply: the price call threw, so the code was never checked.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t check that code just now. Try again in a moment.'**
+  String get promoCheckFailed;
+
+  /// Promo Apply while the cart has no price: why the button is not available.
+  ///
+  /// In en, this message translates to:
+  /// **'A code is checked once your order has a price.'**
+  String get promoNeedsPrice;
 }
 
 class _CartLocalizationsDelegate

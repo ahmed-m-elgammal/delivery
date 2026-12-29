@@ -20,7 +20,9 @@ String addressWriteFailureText(
   // means another phone set a default in between: nothing the customer typed
   // is wrong, so the retry is the honest line
   AddressWriteFailure.conflict => l10n.addressWriteConflict,
-  // 0086: the row cannot be updated at all, so trying again changes nothing
+  // a row rule refused the write, and setDefault clears every live row first,
+  // so the refused row may be one the customer never tapped
   AddressWriteFailure.blocked => l10n.addressWriteBlocked,
+  AddressWriteFailure.defaultAfterDelete => l10n.addressWriteDefaultAfterDelete,
   _ => l10n.actionFailed,
 };

@@ -667,8 +667,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get cartNotSavedRetry => 'جرب تاني';
 
   @override
-  String get quoteErrorSignedOut =>
-      'انت مسجل خروج، فمش قادرين نحسب طلبك. سجّل دخول وجرّب تاني.';
+  String get quoteErrorSignedOut => 'سجّل دخول تاني عشان نقدر نحسب طلبك.';
 
   @override
   String get quoteRefusedUnknown =>
@@ -692,4 +691,27 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get promoCodeSignedOut => 'سجّل دخول تاني عشان تستخدم كود.';
+
+  @override
+  String get quoteErrorItemUnavailable =>
+      'حاجة في سلتك مش متاحة تتحسب دلوقتي. بص على السطور وجرّب تاني.';
+
+  @override
+  String get quoteErrorInvalidLines =>
+      'في حاجة في سلتك مقدرناش نقراها. اتأكد من السطور وجرّب تاني.';
+
+  @override
+  String get quoteErrorNoPoint =>
+      'مقدرناش نحسب المسافة للطلب ده: العنوان أو المحل مالوش نقطة على الخريطة. جرّب عنوان تاني، أو جرّب تاني بعد شوية.';
+
+  @override
+  String get addressErrorBlocked =>
+      'العنوان ده مش قادرين نحفظه دلوقتي. كلّم الدعم وهنظبطه.';
+
+  @override
+  String get promoCheckFailed =>
+      'مقدرناش نتأكد من الكود ده دلوقتي. جرّب تاني بعد شوية.';
+
+  @override
+  String get promoNeedsPrice => 'الكود بيتأكد لما الطلب يبقى ليه سعر.';
 }

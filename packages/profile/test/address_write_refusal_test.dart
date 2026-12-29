@@ -66,11 +66,13 @@ void main() {
       );
     });
 
-    test('a row the line rule will not update says support can sort it', () {
+    test('a row a table rule will not update says support can sort it', () {
+      // the blocked row can be one the customer never tapped, so the line does
+      // not say "this address"
       expect(
         addressWriteFailureText(en, code: 'blocked'),
-        'This address can\'t be changed right now. Contact support and we\'ll '
-        'sort it out.',
+        'One of your saved addresses can\'t be changed right now, so this '
+        'didn\'t go through. Contact support and we\'ll sort it out.',
       );
     });
 
@@ -125,8 +127,8 @@ void main() {
 
       expect(
         find.text(
-          'This address can\'t be changed right now. Contact support and '
-          'we\'ll sort it out.',
+          'One of your saved addresses can\'t be changed right now, so this '
+          'didn\'t go through. Contact support and we\'ll sort it out.',
         ),
         findsOneWidget,
       );
@@ -169,7 +171,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('مش قادرين نعدّل العنوان ده دلوقتي. كلّم الدعم وهنظبطه.'),
+        find.text(
+          'عنوان من عناوينك مش قادرين نعدّله دلوقتي، فالتغيير ما تمّش. كلّم الدعم '
+          'وهنظبطه.',
+        ),
         findsOneWidget,
       );
     });

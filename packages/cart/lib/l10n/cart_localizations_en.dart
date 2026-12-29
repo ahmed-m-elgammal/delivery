@@ -689,4 +689,28 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get promoCodeSignedOut => 'Sign in again to use a code.';
+
+  @override
+  String get quoteErrorItemUnavailable =>
+      'One of the items in your cart can\'t be ordered right now. Check the lines and try again.';
+
+  @override
+  String get quoteErrorInvalidLines =>
+      'Something in your cart couldn\'t be read. Check the items and try again.';
+
+  @override
+  String get quoteErrorNoPoint =>
+      'We can\'t work out the distance for this order: the address or the shop has no map point. Try another address, or try again later.';
+
+  @override
+  String get addressErrorBlocked =>
+      'This address can\'t be saved right now. Contact support and we\'ll sort it out.';
+
+  @override
+  String get promoCheckFailed =>
+      'We couldn\'t check that code just now. Try again in a moment.';
+
+  @override
+  String get promoNeedsPrice =>
+      'A code is checked once your order has a price.';
 }

@@ -28,17 +28,21 @@ String quoteFailureText(CartLocalizations l10n, {required String? code}) =>
       // 0359: the shop has no active branch to send from
       'quote_cart:vendor_unavailable' => l10n.orderErrorVendorUnavailable,
       // 0359 raises one code for an item gone from the menu, an item sold out
-      // and a shop that is switched off. The customer cannot tell them apart
-      // and the cart refreshes the menu either way, so one honest line covers
-      // all three.
-      'quote_cart:item_unavailable' => l10n.orderErrorItemUnavailable,
+      // and a shop that is switched off, and it names no line, so a refusal
+      // cannot drop the line it refused. The line says what is true: the item
+      // cannot be ordered, and the customer checks the lines. It does not claim
+      // the cart was updated, which is the place-order sentence's job.
+      'quote_cart:item_unavailable' => l10n.quoteErrorItemUnavailable,
       'quote_cart:option_unavailable' => l10n.orderErrorOptionUnavailable,
       'quote_cart:options_invalid' => l10n.orderErrorOptionsInvalid,
       'quote_cart:one_home_kitchen' => l10n.orderErrorOneHomeKitchen,
       'quote_cart:pickup_home_kitchen' => l10n.orderErrorPickupHomeKitchen,
-      'quote_cart:no_location' => l10n.orderErrorAddressNoPoint,
+      // 0359 raises this for a missing point on the address OR on the shop's
+      // branch, and the server does not say which, so the line names both
+      // instead of sending a customer who has a point back to the map
+      'quote_cart:no_location' => l10n.quoteErrorNoPoint,
       'quote_cart:not_signed_in' => l10n.quoteErrorSignedOut,
       'quote_cart:invalid_fulfilment' => l10n.orderErrorInvalidFulfilment,
-      'quote_cart:invalid_lines' => l10n.orderErrorInvalidLines,
+      'quote_cart:invalid_lines' => l10n.quoteErrorInvalidLines,
       _ => l10n.quoteRefusedUnknown,
     };

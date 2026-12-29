@@ -16,12 +16,16 @@
   "@addressWriteSignIn": {
     "description": "A saved-address write was refused because the session ended."
   },
-  "addressWriteConflict": "عنوان تاني بقى الافتراضي في نفس اللحطة. جرّب تاني.",
+  "addressWriteConflict": "عنوان تاني بقى الافتراضي في نفس اللحظة. جرّب تاني.",
   "@addressWriteConflict": {
     "description": "A default address write lost a race with another phone (0037)."
   },
-  "addressWriteBlocked": "مش قادرين نعدّل العنوان ده دلوقتي. كلّم الدعم وهنظبطه.",
+  "addressWriteBlocked": "عنوان من عناوينك مش قادرين نعدّله دلوقتي، فالتغيير ما تمّش. كلّم الدعم وهنظبطه.",
   "@addressWriteBlocked": {
     "description": "The database refused the write on a row rule (0086)."
+  },
+  "addressWriteDefaultAfterDelete": "العنوان اتمسح، بس مقدرناش نختار عنوان افتراضي جديد. اختار واحد انت.",
+  "@addressWriteDefaultAfterDelete": {
+    "description": "The delete went through and the default step behind it did not."
   }
 }

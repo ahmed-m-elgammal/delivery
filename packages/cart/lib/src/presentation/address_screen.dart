@@ -292,6 +292,22 @@ class _AddressScreenState extends State<AddressScreen> {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.md),
+                // the save is not available yet, and the form says what it is
+                // waiting for: a disabled button with no words is the defect
+                // this whole screen set out to end
+                if (_viewModel.saveGap != AddressSaveGap.none) ...[
+                  Text(
+                    // the same words the form uses for a refused save: the
+                    // rule is the same rule, only found before the round trip
+                    _viewModel.saveGap == AddressSaveGap.line
+                        ? l10n.addressErrorInvalidLine
+                        : l10n.addressErrorInvalidPhone,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
                 if (_viewModel.failureCode != null) ...[
                   Text(
                     _failureText(l10n, _viewModel.failureCode!),

@@ -20,6 +20,9 @@ String addressSaveFailureText(CartLocalizations l10n, {required String? code}) {
   if (code == 'add_address:profile_incomplete') {
     return l10n.addressErrorProfileIncomplete;
   }
+  // a table rule that is not the line rule (0156, 0173, 0175): nothing the
+  // customer typed is wrong, so no field is named
+  if (code == 'add_address:blocked') return l10n.addressErrorBlocked;
   return profileGateFailureText(
     l10n,
     code: code,

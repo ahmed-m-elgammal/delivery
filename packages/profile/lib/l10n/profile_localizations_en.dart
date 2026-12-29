@@ -55,5 +55,9 @@ class ProfileLocalizationsEn extends ProfileLocalizations {
 
   @override
   String get addressWriteBlocked =>
-      'This address can\'t be changed right now. Contact support and we\'ll sort it out.';
+      'One of your saved addresses can\'t be changed right now, so this didn\'t go through. Contact support and we\'ll sort it out.';
+
+  @override
+  String get addressWriteDefaultAfterDelete =>
+      'The address was deleted, but we couldn\'t pick a new default. Choose one yourself.';
 }

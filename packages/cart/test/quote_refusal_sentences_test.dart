@@ -108,16 +108,15 @@ void main() {
   });
 
   // one code covers three situations the customer cannot tell apart: an item
-  // gone from the menu, an item sold out, and a shop that is switched off
-  testWidgets('an item that cannot be sold: the cart was updated', (
-    tester,
-  ) async {
+  // gone from the menu, an item sold out, and a shop that is switched off. A
+  // refusal changes nothing in the cart, so the line does not say it did.
+  testWidgets('an item that cannot be sold: check the lines', (tester) async {
     await _pump(tester, const OrderFailure('quote_cart:item_unavailable'));
 
     expect(
       find.text(
-        'One of the items you picked isn\'t available right now. We updated '
-        'your cart: check the lines and place the order again.',
+        'One of the items in your cart can\'t be ordered right now. Check the '
+        'lines and try again.',
       ),
       findsOneWidget,
     );
@@ -168,15 +167,15 @@ void main() {
     );
   });
 
-  testWidgets('an address with no map point: pick a point on the map', (
-    tester,
-  ) async {
+  // the same code covers a missing point on the address and one on the shop's
+  // branch, and the server does not say which
+  testWidgets('no map point: the line names both sides', (tester) async {
     await _pump(tester, const OrderFailure('quote_cart:no_location'));
 
     expect(
       find.text(
-        'This address has no map point, and this delivery is priced by '
-        'distance. Pick a point on the map and try again.',
+        'We can\'t work out the distance for this order: the address or the '
+        'shop has no map point. Try another address, or try again later.',
       ),
       findsOneWidget,
     );
@@ -208,8 +207,8 @@ void main() {
 
     expect(
       find.text(
-        'Something in your cart couldn\'t be read. Check the items and place '
-        'the order again.',
+        'Something in your cart couldn\'t be read. Check the items and try '
+        'again.',
       ),
       findsOneWidget,
     );
@@ -259,7 +258,7 @@ void main() {
     );
 
     expect(
-      find.text('انت مسجل خروج، فمش قادرين نحسب طلبك. سجّل دخول وجرّب تاني.'),
+      find.text('سجّل دخول تاني عشان نقدر نحسب طلبك.'),
       findsOneWidget,
     );
   });

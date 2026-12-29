@@ -32,8 +32,12 @@
   "@addressWriteConflict": {
     "description": "A default address write lost a race with another phone (addresses_one_default, 0037)."
   },
-  "addressWriteBlocked": "This address can't be changed right now. Contact support and we'll sort it out.",
+  "addressWriteBlocked": "One of your saved addresses can't be changed right now, so this didn't go through. Contact support and we'll sort it out.",
   "@addressWriteBlocked": {
     "description": "The database refused the write on a row rule (0086 addresses_line_is_an_address), so the row cannot be updated until it is repaired."
+  },
+  "addressWriteDefaultAfterDelete": "The address was deleted, but we couldn't pick a new default. Choose one yourself.",
+  "@addressWriteDefaultAfterDelete": {
+    "description": "The delete went through and the default step behind it did not, so the line says which half happened."
   }
 }

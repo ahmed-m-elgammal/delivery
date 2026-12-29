@@ -185,8 +185,14 @@ abstract class ProfileLocalizations {
   /// The database refused the write on a row rule (0086 addresses_line_is_an_address), so the row cannot be updated until it is repaired.
   ///
   /// In en, this message translates to:
-  /// **'This address can\'t be changed right now. Contact support and we\'ll sort it out.'**
+  /// **'One of your saved addresses can\'t be changed right now, so this didn\'t go through. Contact support and we\'ll sort it out.'**
   String get addressWriteBlocked;
+
+  /// The delete went through and the default step behind it did not, so the line says which half happened.
+  ///
+  /// In en, this message translates to:
+  /// **'The address was deleted, but we couldn\'t pick a new default. Choose one yourself.'**
+  String get addressWriteDefaultAfterDelete;
 }
 
 class _ProfileLocalizationsDelegate

@@ -68,6 +68,11 @@ class SavedAddressesViewModel extends ChangeNotifier {
     } on AddressWriteFailure catch (failure) {
       _actionFailed = true;
       _actionFailure = failure.code;
+      // the delete went through and only the default behind it did not: the
+      // list has to show the row gone, or the customer reads the opposite
+      if (failure.code == AddressWriteFailure.defaultAfterDelete) {
+        await _reload();
+      }
     } on Object {
       // offline, or a failure that never named a cause
       _actionFailed = true;
@@ -75,6 +80,15 @@ class SavedAddressesViewModel extends ChangeNotifier {
     }
     _busy = false;
     _emit();
+  }
+
+  /// Reads the list again without touching the busy flag or the failure.
+  Future<void> _reload() async {
+    try {
+      _addresses = await _repository.fetch();
+    } on Object {
+      // the failure already on screen is the one worth saying
+    }
   }
 
   Future<void> makeDefault(String id) => _run(() => _repository.setDefault(id));

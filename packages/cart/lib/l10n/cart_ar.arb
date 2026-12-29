@@ -376,7 +376,7 @@
   "@cartNotSavedOnDevice": {},
   "cartNotSavedRetry": "جرب تاني",
   "@cartNotSavedRetry": {},
-  "quoteErrorSignedOut": "انت مسجل خروج، فمش قادرين نحسب طلبك. سجّل دخول وجرّب تاني.",
+  "quoteErrorSignedOut": "سجّل دخول تاني عشان نقدر نحسب طلبك.",
   "@quoteErrorSignedOut": {
     "description": "Quote refusal quote_cart:not_signed_in (0359)."
   },
@@ -407,5 +407,29 @@
   "promoCodeSignedOut": "سجّل دخول تاني عشان تستخدم كود.",
   "@promoCodeSignedOut": {
     "description": "Promo Apply refusal not_signed_in (0044)."
+  },
+  "quoteErrorItemUnavailable": "حاجة في سلتك مش متاحة تتحسب دلوقتي. بص على السطور وجرّب تاني.",
+  "@quoteErrorItemUnavailable": {
+    "description": "Quote refusal quote_cart:item_unavailable (0359)."
+  },
+  "quoteErrorInvalidLines": "في حاجة في سلتك مقدرناش نقراها. اتأكد من السطور وجرّب تاني.",
+  "@quoteErrorInvalidLines": {
+    "description": "Quote refusal quote_cart:invalid_lines (0359)."
+  },
+  "quoteErrorNoPoint": "مقدرناش نحسب المسافة للطلب ده: العنوان أو المحل مالوش نقطة على الخريطة. جرّب عنوان تاني، أو جرّب تاني بعد شوية.",
+  "@quoteErrorNoPoint": {
+    "description": "Quote refusal quote_cart:no_location (0359)."
+  },
+  "addressErrorBlocked": "العنوان ده مش قادرين نحفظه دلوقتي. كلّم الدعم وهنظبطه.",
+  "@addressErrorBlocked": {
+    "description": "Address save refused by a table rule that is not the line rule."
+  },
+  "promoCheckFailed": "مقدرناش نتأكد من الكود ده دلوقتي. جرّب تاني بعد شوية.",
+  "@promoCheckFailed": {
+    "description": "Promo Apply: the price call threw."
+  },
+  "promoNeedsPrice": "الكود بيتأكد لما الطلب يبقى ليه سعر.",
+  "@promoNeedsPrice": {
+    "description": "Promo Apply while the cart has no price."
   }
 }

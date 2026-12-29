@@ -147,6 +147,16 @@ class _PromoCodeCardState extends State<PromoCodeCard> {
                       color: AppColors.textSecondary,
                     ),
                   ),
+                  // a code is priced against the delivery fee, so there is
+                  // nothing to check it against yet: said, rather than left as
+                  // a button that does nothing
+                  if (!widget.canApply)
+                    Text(
+                      l10n.promoNeedsPrice,
+                      style: theme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -174,6 +184,13 @@ class _PromoCodeCardState extends State<PromoCodeCard> {
                 : null,
             onChanged: (_) => widget.onTextChanged(),
           ),
+          if (!widget.canApply)
+            Text(
+              l10n.promoNeedsPrice,
+              style: theme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [

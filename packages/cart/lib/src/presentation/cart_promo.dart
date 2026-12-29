@@ -65,7 +65,20 @@ class CartPromo {
     _refusal = null;
     onChanged();
     final token = ++_token;
-    final answer = await _price(trimmed, lines, deliveryFeePiasters);
+    final PromoAnswer answer;
+    try {
+      answer = await _price(trimmed, lines, deliveryFeePiasters);
+    } on Object {
+      // offline, or the backend never answered. The button must stop loading
+      // and the field must say the check did not happen: a spinner that never
+      // ends is the one state the customer cannot act on.
+      if (token != _token) return;
+      _applying = false;
+      _invalid = true;
+      _refusal = 'failed';
+      onChanged();
+      return;
+    }
     if (token != _token) return;
     _applying = false;
     final promo = answer.price;
@@ -92,7 +105,14 @@ class CartPromo {
     final applied = _applied;
     if (applied == null) return;
     final token = ++_token;
-    final answer = await _price(applied.code, lines, deliveryFeePiasters);
+    final PromoAnswer answer;
+    try {
+      answer = await _price(applied.code, lines, deliveryFeePiasters);
+    } on Object {
+      // a re-price that could not reach the server says nothing about the code,
+      // so the applied discount stands and nothing is claimed
+      return;
+    }
     if (token != _token) return;
     final price = answer.price;
     if (price == null) {

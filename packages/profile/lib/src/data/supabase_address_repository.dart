@@ -75,7 +75,15 @@ class SupabaseAddressRepository implements AddressRepository {
         .eq('id', id);
     final left = await _rows();
     if (left.isNotEmpty && !left.any((r) => r['is_default'] == true)) {
-      await _setDefault(left.first['id'] as String);
+      try {
+        await _setDefault(left.first['id'] as String);
+      } on AddressWriteFailure {
+        // the row is already gone: a line that says nothing changed would be
+        // the one thing the customer can check and see to be false
+        throw const AddressWriteFailure(
+          AddressWriteFailure.defaultAfterDelete,
+        );
+      }
     }
   });
 

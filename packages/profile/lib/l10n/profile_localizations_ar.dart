@@ -50,9 +50,13 @@ class ProfileLocalizationsAr extends ProfileLocalizations {
 
   @override
   String get addressWriteConflict =>
-      'عنوان تاني بقى الافتراضي في نفس اللحطة. جرّب تاني.';
+      'عنوان تاني بقى الافتراضي في نفس اللحظة. جرّب تاني.';
 
   @override
   String get addressWriteBlocked =>
-      'مش قادرين نعدّل العنوان ده دلوقتي. كلّم الدعم وهنظبطه.';
+      'عنوان من عناوينك مش قادرين نعدّله دلوقتي، فالتغيير ما تمّش. كلّم الدعم وهنظبطه.';
+
+  @override
+  String get addressWriteDefaultAfterDelete =>
+      'العنوان اتمسح، بس مقدرناش نختار عنوان افتراضي جديد. اختار واحد انت.';
 }

@@ -19,9 +19,14 @@ class AddressWriteFailure implements Exception {
   /// (`addresses_one_default`, 0037).
   static const conflict = 'conflict';
 
-  /// The row cannot be written at all: the database refuses it on a row rule
-  /// (0086 `addresses_line_is_an_address`), so support has to repair it.
+  /// A row rule refused the write: one of the four constraints on `addresses`
+  /// (0086, 0156, 0173, 0175), so support has to repair the row.
   static const blocked = 'blocked';
+
+  /// The address was deleted and choosing a new default behind it was not, so
+  /// the customer is told which half happened instead of "that did not go
+  /// through" over a list that no longer holds the address.
+  static const defaultAfterDelete = 'default_after_delete';
 
   /// Anything else: offline, or a refusal this build cannot name.
   static const failed = 'failed';
