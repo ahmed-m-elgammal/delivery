@@ -32,7 +32,10 @@ String profileGateFailureText(
   'add_address:details_too_long' => l10n.addressErrorDetailsTooLong,
   'add_address:too_many' => l10n.addressErrorTooMany,
   'add_address:not_signed_in' => l10n.profileErrorSignInAgain,
-  'add_address:profile_incomplete' => l10n.profileErrorSignInAgain,
+  // a customer who is signed in and has no users row yet: "sign in again" is
+  // useless to them, and the address form next door already says what is
+  // missing, so both screens use that one line
+  'add_address:profile_incomplete' => l10n.addressErrorProfileIncomplete,
   // 0175:182 - two saves raced for the default address and the server refused
   // the loser. Nothing the customer typed is wrong, so "try again" is the
   // honest line and the retry re-picks a default.

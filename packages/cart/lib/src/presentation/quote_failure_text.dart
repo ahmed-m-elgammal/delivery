@@ -6,6 +6,15 @@ library;
 
 import '../../l10n/cart_localizations.dart';
 
+/// True when trying the same read again cannot change the answer: there is no
+/// address to price for, the address this order named is gone, or the session
+/// ended. The card offers no retry for these, because a retry re-sends the same
+/// request and draws the same sentence; the line itself names the way out.
+bool quoteFailureNeedsNoRetry(String? code) =>
+    code == 'quote_cart:no_address' ||
+    code == 'quote_cart:address_gone' ||
+    code == 'quote_cart:not_signed_in';
+
 /// The line the summary card shows when the server would not price the cart.
 ///
 /// [code] is the server's own (`quote_cart:<code>`, 0359), `quote_cart:address_gone`

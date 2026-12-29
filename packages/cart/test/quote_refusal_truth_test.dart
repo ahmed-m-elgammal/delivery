@@ -46,7 +46,7 @@ void main() {
       expect(
         text,
         'One of the items in your cart can\'t be ordered right now. Check the '
-        'lines and try again.',
+        'items and try again.',
       );
     });
 
@@ -102,7 +102,7 @@ void main() {
     expect(
       find.text(
         'One of the items in your cart can\'t be ordered right now. Check the '
-        'lines and try again.',
+        'items and try again.',
       ),
       findsOneWidget,
     );

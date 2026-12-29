@@ -76,6 +76,8 @@ class CartViewModel extends ChangeNotifier with CartPriceSurface {
       // a fee the quote moved re-prices a code priced against that fee
       onFeeMoved: _repricePromo,
       discount: () => _choices.discount,
+      // a gone address is only "pick another" when there is another saved
+      hasAnotherAddress: () => _address.addresses.length > 1,
     );
     _pricing.read();
     _address.load();

@@ -74,16 +74,17 @@ class SupabaseAddressRepository implements AddressRepository {
         })
         .eq('id', id);
     final left = await _rows();
-    if (left.isNotEmpty && !left.any((r) => r['is_default'] == true)) {
-      try {
-        await _setDefault(left.first['id'] as String);
-      } on AddressWriteFailure {
-        // the row is already gone: a line that says nothing changed would be
-        // the one thing the customer can check and see to be false
-        throw const AddressWriteFailure(
-          AddressWriteFailure.defaultAfterDelete,
-        );
-      }
+    if (left.isEmpty || left.any((r) => r['is_default'] == true)) return;
+    try {
+      // the guarded writer, so a refusal arrives as an AddressWriteFailure and
+      // this catch can see it: calling the raw one let a PostgrestException
+      // past here, out to the outer guard, and the customer read "blocked"
+      // over a list that still held the row they had deleted
+      await setDefault(left.first['id'] as String);
+    } on AddressWriteFailure {
+      // the row is already gone; only the new default is missing, and that is
+      // what the line has to say
+      throw const AddressWriteFailure(AddressWriteFailure.defaultAfterDelete);
     }
   });
 

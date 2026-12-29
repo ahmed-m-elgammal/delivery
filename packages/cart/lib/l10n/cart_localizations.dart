@@ -440,7 +440,7 @@ abstract class CartLocalizations {
   /// Checkout refusal place_order:not_signed_in: there is no session, so nothing was placed.
   ///
   /// In en, this message translates to:
-  /// **'You\'re signed out, so the order wasn\'t placed. Sign in and try again.'**
+  /// **'Sign in again to place the order.'**
   String get orderErrorNotSignedIn;
 
   /// Checkout refusal place_order:promo_already_used: place_order rolls the order back and the cart drops the discount.
@@ -1130,7 +1130,7 @@ abstract class CartLocalizations {
   /// Quote refusal quote_cart:not_signed_in (0359): the session ended before the cart was priced.
   ///
   /// In en, this message translates to:
-  /// **'You\'re signed out, so we can\'t price your order. Sign in and try again.'**
+  /// **'Sign in again to price your order.'**
   String get quoteErrorSignedOut;
 
   /// Quote refusal with a code this build does not know: the server answered, so the connection is not the problem.
@@ -1178,7 +1178,7 @@ abstract class CartLocalizations {
   /// Quote refusal quote_cart:item_unavailable (0359). The cart is not changed by a refusal, so the line does not claim it was.
   ///
   /// In en, this message translates to:
-  /// **'One of the items in your cart can\'t be ordered right now. Check the lines and try again.'**
+  /// **'One of the items in your cart can\'t be ordered right now. Check the items and try again.'**
   String get quoteErrorItemUnavailable;
 
   /// Quote refusal quote_cart:invalid_lines (0359): no order was placed, so nothing is asked to be placed again.

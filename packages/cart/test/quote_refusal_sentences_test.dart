@@ -31,8 +31,8 @@ class _RefusingQuote implements CartQuoteSource {
   }) async => throw failure;
 }
 
-/// An address book with one saved address, so the quote is asked for that
-/// address and a `no_address` answer means it went away.
+/// An address book with a second address saved, so the quote is asked for the
+/// first and a `no_address` answer means it went away with another one to pick.
 class _Book implements AddressBook {
   @override
   Future<List<CustomerAddress>> addresses() async => const [
@@ -42,6 +42,12 @@ class _Book implements AddressBook {
       phone: '01000000001',
       label: 'Home',
       isDefault: true,
+    ),
+    CustomerAddress(
+      id: 'a2',
+      line: '4 Port Said St, Arish',
+      phone: '01000000002',
+      label: 'Work',
     ),
   ];
 }
@@ -116,7 +122,7 @@ void main() {
     expect(
       find.text(
         'One of the items in your cart can\'t be ordered right now. Check the '
-        'lines and try again.',
+        'items and try again.',
       ),
       findsOneWidget,
     );
@@ -185,7 +191,7 @@ void main() {
     await _pump(tester, const OrderFailure('quote_cart:not_signed_in'));
 
     expect(
-      find.text('You\'re signed out, so we can\'t price your order. Sign in and try again.'),
+      find.text('Sign in again to price your order.'),
       findsOneWidget,
     );
   });

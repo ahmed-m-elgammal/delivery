@@ -124,7 +124,11 @@ class OrderSummaryCard extends StatelessWidget {
             _PricingFailed(
               text: quoteFailureText(l10n, code: failureCode),
               label: l10n.pricingRetry,
-              onRetry: onRetry,
+              // some refusals are not a connection problem: re-reading prices
+              // the same cart for the same missing address and answers the same
+              // thing, so no button is offered and the sentence names the way
+              // out instead
+              onRetry: quoteFailureNeedsNoRetry(failureCode) ? null : onRetry,
             )
           else ...[
             _SummaryRow(
@@ -245,7 +249,9 @@ class _PricingFailed extends StatelessWidget {
 
   final String text;
   final String label;
-  final VoidCallback onRetry;
+
+  /// Null when trying again cannot change the answer.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -254,7 +260,8 @@ class _PricingFailed extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(text, style: theme.bodySmall?.copyWith(color: AppColors.error)),
-        AppButton(label: label, kind: AppButtonKind.text, onPressed: onRetry),
+        if (onRetry != null)
+          AppButton(label: label, kind: AppButtonKind.text, onPressed: onRetry),
       ],
     );
   }

@@ -44,6 +44,7 @@ class PromoSection extends StatelessWidget {
               ),
             ),
       canApply: canApply,
+      needsPrice: !canApply,
       onApply: () => viewModel.applyPromo(controller.text),
       onRemove: () {
         viewModel.removePromo();

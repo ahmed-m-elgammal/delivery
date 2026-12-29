@@ -15,11 +15,6 @@ import 'profile_gate_failure_text.dart';
 /// [code] is the backend's own (`add_address:<code>` from 0175), or the form's
 /// own when the save never reached the server.
 String addressSaveFailureText(CartLocalizations l10n, {required String? code}) {
-  // 0175:91 - the customer has no users row for the address to point at, so
-  // "sign in again" is not the answer: the details have to be saved first
-  if (code == 'add_address:profile_incomplete') {
-    return l10n.addressErrorProfileIncomplete;
-  }
   // a table rule that is not the line rule (0156, 0173, 0175): nothing the
   // customer typed is wrong, so no field is named
   if (code == 'add_address:blocked') return l10n.addressErrorBlocked;

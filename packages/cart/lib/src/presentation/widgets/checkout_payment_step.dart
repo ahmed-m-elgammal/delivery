@@ -101,6 +101,11 @@ class CheckoutPaymentStep extends StatelessWidget {
                       ),
                     ),
               canApply: summary.deliveryPiasters != null,
+              // no price and none on the way: the only case the card explains
+              needsPrice:
+                  summary.deliveryPiasters == null &&
+                  !viewModel.quoteReading &&
+                  !viewModel.quoteFailed,
               onApply: () => viewModel.applyPromo(promoController.text),
               onRemove: () {
                 viewModel.removePromo();

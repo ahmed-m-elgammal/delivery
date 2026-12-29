@@ -237,8 +237,7 @@ class CartLocalizationsEn extends CartLocalizations {
       'Your cart mixes vendors that deliver differently. Order from one vendor at a time.';
 
   @override
-  String get orderErrorNotSignedIn =>
-      'You\'re signed out, so the order wasn\'t placed. Sign in and try again.';
+  String get orderErrorNotSignedIn => 'Sign in again to place the order.';
 
   @override
   String get promoErrorAlreadyUsed =>
@@ -663,8 +662,7 @@ class CartLocalizationsEn extends CartLocalizations {
   String get cartNotSavedRetry => 'Try again';
 
   @override
-  String get quoteErrorSignedOut =>
-      'You\'re signed out, so we can\'t price your order. Sign in and try again.';
+  String get quoteErrorSignedOut => 'Sign in again to price your order.';
 
   @override
   String get quoteRefusedUnknown =>
@@ -692,7 +690,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get quoteErrorItemUnavailable =>
-      'One of the items in your cart can\'t be ordered right now. Check the lines and try again.';
+      'One of the items in your cart can\'t be ordered right now. Check the items and try again.';
 
   @override
   String get quoteErrorInvalidLines =>

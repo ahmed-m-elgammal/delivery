@@ -20,6 +20,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # the address repository's tests script HTTP answers, so a delete whose
+  # second step fails is proved at the wire rather than assumed
+  http: ^1.2.0
   test_harness:
     path: ../test_harness
 flutter:

@@ -17,7 +17,16 @@ class CartQuoteReader {
     this.cart,
     this.onPricesMoved,
     this.onFeeMoved,
+    this.hasAnotherAddress = _noneSaved,
   });
+
+  /// Whether the customer has an address besides the one the read named. A
+  /// `no_address` answer with a name is only "the address went away, pick
+  /// another" when there is another one to pick; for a customer whose only
+  /// address is gone, it is "you need an address" like any other.
+  final bool Function() hasAnotherAddress;
+
+  static bool _noneSaved() => false;
 
   /// Who prices the order; null on a build without a backend, which therefore
   /// cannot price an order and cannot place one either.
@@ -128,8 +137,10 @@ class CartQuoteReader {
   /// with no address and for an address deleted on another phone; a read that
   /// named an address can only be the second one, and the customer with other
   /// addresses saved needs the line that says to pick another.
-  static String _refusalCode(String code, String? addressId) =>
-      code == 'quote_cart:no_address' && addressId != null
+  String _refusalCode(String code, String? addressId) =>
+      code == 'quote_cart:no_address' &&
+          addressId != null &&
+          hasAnotherAddress()
       ? 'quote_cart:address_gone'
       : code;
 

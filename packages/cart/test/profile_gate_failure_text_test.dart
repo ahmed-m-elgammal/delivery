@@ -23,7 +23,7 @@ void main() {
       'add_address:label_too_long': en.addressErrorLabelTooLong,
       'add_address:details_too_long': en.addressErrorDetailsTooLong,
       'add_address:too_many': en.addressErrorTooMany,
-      'add_address:profile_incomplete': en.profileErrorSignInAgain,
+      'add_address:profile_incomplete': en.addressErrorProfileIncomplete,
       'add_address:not_signed_in': en.profileErrorSignInAgain,
       'profile_status:failed': en.profileErrorStatusFailed,
       'profile_status:not_signed_in': en.profileErrorSignInAgain,

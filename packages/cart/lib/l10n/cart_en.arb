@@ -276,7 +276,7 @@
   "@orderErrorMixedDeliveryModes": {
     "description": "Checkout refusal place_order:mixed_delivery_modes: vendor fleet and Marketak fleet cannot share one order."
   },
-  "orderErrorNotSignedIn": "You're signed out, so the order wasn't placed. Sign in and try again.",
+  "orderErrorNotSignedIn": "Sign in again to place the order.",
   "@orderErrorNotSignedIn": {
     "description": "Checkout refusal place_order:not_signed_in: there is no session, so nothing was placed."
   },
@@ -782,7 +782,7 @@
   "@cartNotSavedRetry": {
     "description": "Writes the cart to the device again after a failed write."
   },
-  "quoteErrorSignedOut": "You're signed out, so we can't price your order. Sign in and try again.",
+  "quoteErrorSignedOut": "Sign in again to price your order.",
   "@quoteErrorSignedOut": {
     "description": "Quote refusal quote_cart:not_signed_in (0359): the session ended before the cart was priced."
   },
@@ -814,7 +814,7 @@
   "@promoCodeSignedOut": {
     "description": "Promo Apply refusal price_cart_promo not_signed_in (0044)."
   },
-  "quoteErrorItemUnavailable": "One of the items in your cart can't be ordered right now. Check the lines and try again.",
+  "quoteErrorItemUnavailable": "One of the items in your cart can't be ordered right now. Check the items and try again.",
   "@quoteErrorItemUnavailable": {
     "description": "Quote refusal quote_cart:item_unavailable (0359). The cart is not changed by a refusal, so the line does not claim it was."
   },

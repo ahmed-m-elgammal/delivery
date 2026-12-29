@@ -245,8 +245,7 @@ class CartLocalizationsAr extends CartLocalizations {
       'السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.';
 
   @override
-  String get orderErrorNotSignedIn =>
-      'انت مش مسجل دخول، فالطلب ما اتحطش. سجّل الدخول وجرّب تاني.';
+  String get orderErrorNotSignedIn => 'سجّل دخول تاني عشان تقدر تطلب.';
 
   @override
   String get promoErrorAlreadyUsed =>
@@ -694,11 +693,11 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get quoteErrorItemUnavailable =>
-      'حاجة في سلتك مش متاحة تتحسب دلوقتي. بص على السطور وجرّب تاني.';
+      'حاجة في سلتك مش متاحة تتحسب دلوقتي. بص على الحاجات وجرّب تاني.';
 
   @override
   String get quoteErrorInvalidLines =>
-      'في حاجة في سلتك مقدرناش نقراها. اتأكد من السطور وجرّب تاني.';
+      'في حاجة في سلتك مقدرناش نقراها. اتأكد من الحاجات وجرّب تاني.';
 
   @override
   String get quoteErrorNoPoint =>

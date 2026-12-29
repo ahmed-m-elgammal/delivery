@@ -159,7 +159,13 @@ class SupabaseOrdersGateway implements OrdersGateway {
   /// fix by retyping, so they are `blocked` rather than blamed on a field.
   static String _addAddressCode(PostgrestException error) {
     if (error.code != '23514') return error.message;
-    return error.message.contains('addresses_line_is_an_address')
+    // the constraint name is all Postgres gives us, and 0086's is
+    // `addresses_line_is_an_address`. Matching the rule's own words rather than
+    // that exact string keeps a fixable field out of a support ticket if the
+    // constraint is ever renamed.
+    final named = error.message.contains('line');
+    final isAddress = error.message.contains('an_address');
+    return named && isAddress
         ? 'add_address:invalid_line'
         : 'add_address:blocked';
   }

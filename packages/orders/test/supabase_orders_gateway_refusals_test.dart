@@ -111,6 +111,22 @@ void main() {
     );
   });
 
+  test('a renamed line constraint is still the line rule', () async {
+    // the name is the only thing Postgres gives us, so the match is on the rule
+    // it describes, not on one spelling: a rename that keeps the words keeps
+    // the field the customer can fix out of a support ticket
+    final orders = gateway(
+      add,
+      '{"message":"new row for relation \\"addresses\\" violates check '
+          'constraint \\"addresses_line_must_be_an_address\\"","code":"23514"}',
+    );
+
+    await expectLater(
+      orders.addAddress(line: '25-', phone: '01000000001'),
+      refuses('add_address:invalid_line'),
+    );
+  });
+
   test('another check constraint is not called the line rule', () async {
     // addresses carries four rules (0086, 0156, 0173, 0175). Naming the line
     // rule for a details violation tells the customer to rewrite a line that is

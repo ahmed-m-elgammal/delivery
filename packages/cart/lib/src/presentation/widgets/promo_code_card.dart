@@ -22,6 +22,7 @@ class PromoCodeCard extends StatefulWidget {
     required this.appliedCode,
     required this.appliedDescription,
     required this.canApply,
+    this.needsPrice = false,
     required this.onApply,
     required this.onRemove,
     required this.onTextChanged,
@@ -48,6 +49,12 @@ class PromoCodeCard extends StatefulWidget {
   /// False while the order has no price yet: a code is priced against the fee,
   /// so there is nothing to price it against.
   final bool canApply;
+
+  /// True only when there is no price and none is coming, so the card explains
+  /// the dead button. A quote that is still loading, or one that was refused,
+  /// is already explained by the summary above: this stays false so the same
+  /// state never carries two explanations.
+  final bool needsPrice;
 
   final VoidCallback onApply;
   final VoidCallback onRemove;
@@ -150,7 +157,7 @@ class _PromoCodeCardState extends State<PromoCodeCard> {
                   // a code is priced against the delivery fee, so there is
                   // nothing to check it against yet: said, rather than left as
                   // a button that does nothing
-                  if (!widget.canApply)
+                  if (widget.needsPrice)
                     Text(
                       l10n.promoNeedsPrice,
                       style: theme.bodySmall?.copyWith(
@@ -184,7 +191,7 @@ class _PromoCodeCardState extends State<PromoCodeCard> {
                 : null,
             onChanged: (_) => widget.onTextChanged(),
           ),
-          if (!widget.canApply)
+          if (widget.needsPrice)
             Text(
               l10n.promoNeedsPrice,
               style: theme.bodySmall?.copyWith(

@@ -22,13 +22,17 @@ class CartPricing {
     required void Function(CartRefresh refresh) onPricesMoved,
     required VoidCallback onFeeMoved,
     required this.discount,
+    bool Function()? hasAnotherAddress,
   }) : _reader = CartQuoteReader(
          source: source,
          onChanged: onChanged,
          cart: cart,
          onPricesMoved: onPricesMoved,
          onFeeMoved: onFeeMoved,
+         hasAnotherAddress: hasAnotherAddress ?? _noneSaved,
        );
+
+  static bool _noneSaved() => false;
 
   final CartQuoteReader _reader;
 

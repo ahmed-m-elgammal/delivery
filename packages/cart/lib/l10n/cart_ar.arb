@@ -103,7 +103,7 @@
   "orderErrorSlotTooSoon": "الوقت ده قريب أوي دلوقتي. اختار وقت بعد كده - المحل محتاج وقت يجهّز.",
   "orderErrorSlotTooFar": "الوقت ده بعد النهاردة. الطلب المجدول بيكون في نفس اليوم، فاختار وقت أقرب.",
   "orderErrorMixedDeliveryModes": "السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.",
-  "orderErrorNotSignedIn": "انت مش مسجل دخول، فالطلب ما اتحطش. سجّل الدخول وجرّب تاني.",
+  "orderErrorNotSignedIn": "سجّل دخول تاني عشان تقدر تطلب.",
   "promoErrorAlreadyUsed": "الكود ده اتستخدم قبل كده، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
   "promoErrorNotFound": "الكود ده مش موجود خلاص، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
   "promoErrorExhausted": "الكود ده خلص، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.",
@@ -408,11 +408,11 @@
   "@promoCodeSignedOut": {
     "description": "Promo Apply refusal not_signed_in (0044)."
   },
-  "quoteErrorItemUnavailable": "حاجة في سلتك مش متاحة تتحسب دلوقتي. بص على السطور وجرّب تاني.",
+  "quoteErrorItemUnavailable": "حاجة في سلتك مش متاحة تتحسب دلوقتي. بص على الحاجات وجرّب تاني.",
   "@quoteErrorItemUnavailable": {
     "description": "Quote refusal quote_cart:item_unavailable (0359)."
   },
-  "quoteErrorInvalidLines": "في حاجة في سلتك مقدرناش نقراها. اتأكد من السطور وجرّب تاني.",
+  "quoteErrorInvalidLines": "في حاجة في سلتك مقدرناش نقراها. اتأكد من الحاجات وجرّب تاني.",
   "@quoteErrorInvalidLines": {
     "description": "Quote refusal quote_cart:invalid_lines (0359)."
   },
