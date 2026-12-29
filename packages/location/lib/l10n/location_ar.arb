@@ -5,5 +5,7 @@
   "mapFailedDetail": "غالبًا المشكلة في الاتصال.",
   "mapRetry": "جرّب تاني",
   "mapLoading": "بنحمّل الخريطة...",
-  "mapLoadingHint": "ممكن ياخد كام ثانية."
+  "mapLoadingHint": "ممكن ياخد كام ثانية.",
+  "mapOutsideCoverage": "المنطقة دي مش على الخريطة.",
+  "mapOutsideCoverageDetail": "ده حدّ الخريطة نفسها، مش مشكلة في الاتصال."
 }

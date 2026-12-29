@@ -375,5 +375,6 @@
   "cartNotSavedOnDevice": "مقدرناش نحفظ السلة على الموبايل. ممكن ترجع تاني في المرة الجاية.",
   "@cartNotSavedOnDevice": {},
   "cartNotSavedRetry": "جرب تاني",
-  "@cartNotSavedRetry": {}
+  "@cartNotSavedRetry": {},
+  "pinOutsideMap": "النقطة دي برّه الخريطة."
 }

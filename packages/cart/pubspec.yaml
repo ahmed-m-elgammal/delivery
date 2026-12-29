@@ -30,6 +30,11 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   test_harness:
     path: ../test_harness
+  # the picker's coverage tests build the map's own archive fake, which is a
+  # VectorTileProvider and a vtr.Theme: both already reach this module through
+  # location, and the map's box is only checkable from the archive it opens
+  vector_map_tiles: ^9.0.0-beta.9
+  vector_tile_renderer: ^6.1.0
 # pmtiles (map reader in packages/location) asks for archive 3, lottie (shared_ui) needs 4;
 # a real tile read with archive 4 is covered by packages/location/test/pmtiles_archive_test.dart
 dependency_overrides:
