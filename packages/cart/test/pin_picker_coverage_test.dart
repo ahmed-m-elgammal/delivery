@@ -240,10 +240,23 @@ void main() {
     // the address is pinned in Cairo, the phone is in Arish
     await open(tester, initial: _cairo, location: _ArishFix());
     await pumpUntil(tester, find.byType(PinMap));
+    // let the archive and the style land, so the map is actually drawn: the
+    // pin is drawn only over a drawn map, and a test that read the screen
+    // before that would pass whatever the pin does
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
 
     expect(find.byType(PinMap), findsOneWidget, reason: 'there is map to show');
     expect(find.text(_outside), findsNothing, reason: 'not a whole-screen notice');
     expect(find.text('This point is outside the map.'), findsOneWidget);
+    // The map is drawn on the phone's position, not on the customer's point: a
+    // pin in the middle of it would say the customer's point is there, and
+    // their real point is nowhere on the screen.
+    expect(
+      find.byIcon(Icons.location_on),
+      findsNothing,
+      reason: 'no pin where the customer\'s point is not',
+    );
     await drain(tester);
   });
 }

@@ -155,8 +155,14 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
                               unavailable: _mapMissing(l10n),
                             ),
                     ),
-                    // the pin is the middle of the map: the map moves under it
-                    if (_mapDrawn)
+                    // The pin is the middle of the map: the map moves under
+                    // it. Drawn only when the middle of the map is the
+                    // customer's own point. When it is not - the point is
+                    // outside the archive and the map is standing on the
+                    // phone's position instead - a pin there would say the
+                    // point is somewhere it is not, and the line under the map
+                    // would be contradicting the picture.
+                    if (_mapDrawn && !_viewModel.pinOutside)
                       Positioned.fill(
                         child: IgnorePointer(
                           child: Center(
@@ -166,7 +172,7 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
                               // pin over a point nobody chose would read as
                               // chosen
                               child: Opacity(
-                                opacity: pin == null ? 0.4 : 1,
+                                opacity: shown == null ? 0.4 : 1,
                                 child: const Icon(
                                   Icons.location_on,
                                   color: AppColors.primary,
