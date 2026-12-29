@@ -5,7 +5,7 @@
 /// English, exactly as the ARB ships it.
 const copyEn = <String, String>{
   'loadError': "Your orders aren't showing right now. Try again.",
-  'orderAgainUnavailable': "Not on the menu any more.",
+  'orderAgainUnavailable': "Some items can't be reordered.",
   'cancelFailed': "We can't tell yet whether that went through. Check the order before you assume it's cancelled.",
   'stepRejected': "Not accepted by the shop",
   'vendorCountLabel': "{count, plural, =1{{countText} shop} other{{countText} shops}}",
@@ -18,7 +18,7 @@ const copyEn = <String, String>{
 /// Arabic, exactly as the ARB ships it.
 const copyAr = <String, String>{
   'loadError': "طلباتك مش ظاهرة دلوقتي. جرّب تاني.",
-  'orderAgainUnavailable': "مبقاش في المنيو.",
+  'orderAgainUnavailable': "فيه أصناف مش هينفع تتطلب تاني.",
   'cancelFailed': "لسه مش واضح إذا الإلغاء تم. بص على الطلب قبل ما تفترض إنه اتلغي.",
   'stepRejected': "المحل رفضه",
   'vendorCountLabel': "{count, plural, =1{محل واحد} =2{محلين} few{{countText} محلات} many{{countText} محلًا} other{{countText} محل}}",

@@ -161,7 +161,7 @@
   "@orderAgain": {
     "description": "Past order card action (Ali 52366683: lives on Orders)"
   },
-  "orderAgainUnavailable": "Not on the menu any more.",
+  "orderAgainUnavailable": "Some items can't be reordered.",
   "@orderAgainUnavailable": {
     "description": "Past order card: why Order again is disabled for this order (Ali 61983027)"
   },

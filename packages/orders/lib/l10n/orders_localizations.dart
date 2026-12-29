@@ -234,7 +234,7 @@ abstract class OrdersLocalizations {
   /// Past order card: why Order again is disabled for this order (Ali 61983027)
   ///
   /// In en, this message translates to:
-  /// **'Not on the menu any more.'**
+  /// **'Some items can\'t be reordered.'**
   String get orderAgainUnavailable;
 
   /// Orders empty state title

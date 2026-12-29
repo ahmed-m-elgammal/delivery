@@ -41,7 +41,7 @@
   "pastOrderMeta": "{date} · {items} · {total} {currency}",
   "pastOrderMetaWithVendors": "{date} · {vendors} · {items} · {total} {currency}",
   "orderAgain": "اطلب تاني",
-  "orderAgainUnavailable": "مبقاش في المنيو.",
+  "orderAgainUnavailable": "فيه أصناف مش هينفع تتطلب تاني.",
   "emptyOrdersTitle": "لسه مفيش طلبات",
   "emptyOrdersMessage": "طلباتك هتظهر هنا",
   "filteredEmptyTitle": "مفيش طلبات مطابقة",
