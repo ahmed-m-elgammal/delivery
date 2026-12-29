@@ -51,12 +51,17 @@ class NotComingBlock extends StatelessWidget {
   }
 }
 
-/// One shop whose food is not coming: who it was, what it was worth, why, and
-/// what that did to the money.
+/// One shop whose food is not coming: who it was, what it was worth, and what
+/// that did to the money.
+///
+/// It deliberately does not say why, or what was charged: the part card above
+/// already prints both, and two identical lines about one refusal read as a
+/// bug. Those sentences stay on the card; this block adds the shop and the
+/// money, and nothing else.
 ///
 /// The money sentence is chosen by what the refusal actually charged, because
 /// the two halves have to agree: a part the customer was charged for cannot
-/// also be described as off the total, or the card says two opposite things in
+/// also be described as off the total, or the block says two opposite things in
 /// two lines. A shop rejection has no decision row at all (0212 only writes one
 /// for a refusal at the door), so it takes the plain sentence.
 class _NotComingCard extends StatelessWidget {
@@ -109,45 +114,15 @@ class _NotComingCard extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
-          if (refusal != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.partRefusedReason(
-                refusalReasonLabel(l10n, refusal.reasonCode),
-              ),
-              style: textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
-            ),
-          ],
           const SizedBox(height: AppSpacing.xs),
-          if (refusal == null)
-            Text(
-              l10n.partNotComingMoney,
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            )
-          else if (charged > 0) ...[
-            Text(
-              l10n.partRefusedCharged(money(charged)),
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+          Text(
+            charged > 0
+                ? l10n.partNotComingChargeStays
+                : l10n.partNotComingMoney,
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
             ),
-            Text(
-              l10n.partNotComingChargeStays,
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ] else
-            Text(
-              l10n.partRefusedNoCharge,
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
+          ),
         ],
       ),
     );

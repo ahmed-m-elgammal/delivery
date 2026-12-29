@@ -99,8 +99,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.partRefusedNoCharge), findsOneWidget);
-    // the two sentences that would contradict it are not drawn
-    expect(find.text(l10n.partNotComingMoney), findsNothing);
+    // the block adds the money sentence and stops there: nothing was charged,
+    // so the part is off the total, and the charge-stays line is never drawn
+    expect(find.text(l10n.partNotComingMoney), findsOneWidget);
     expect(find.text(l10n.partNotComingChargeStays), findsNothing);
   });
 
