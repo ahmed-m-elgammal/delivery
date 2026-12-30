@@ -74,7 +74,7 @@ STATUS=""
 RESP=""
 api() {
   local out
-  out=$(curl -s -w '\n%{http_code}' -H "Authorization: Bearer $TOKEN" "$@")
+  out=$(curl -s -w '\n%{http_code}' -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' "$@")
   STATUS=$(printf '%s' "$out" | tail -n 1)
   RESP=$(printf '%s' "$out" | sed '$d')
 }
@@ -96,7 +96,20 @@ case "$STATUS" in
   401|403) fallback "the App Store Connect key cannot read bundle ids (HTTP $STATUS). Apple said: $(body_error "$BODY")" ;;
   *) fallback "reading bundle ids from App Store Connect failed (HTTP $STATUS): $(body_error "$BODY")" ;;
 esac
-BID=$(printf '%s' "$BODY" | python3 -c 'import json,sys; d=json.load(sys.stdin)["data"]; print(d[0]["id"] if d else "")')
+# The parse is defensive on purpose: on 52771160702 this line died with
+# "JSONDecodeError: Extra data" and the log said nothing about what Apple
+# actually sent, which cost a whole run to not learn. It now names the body.
+BID=$(printf '%s' "$BODY" | python3 -c '
+import json, sys
+raw = sys.stdin.read()
+try:
+    data = json.loads(raw).get("data", [])
+except Exception as exc:
+    sys.stderr.write("::error::the bundle id list did not come back as JSON: %s\n" % exc)
+    sys.stderr.write("the body was: %s\n" % " ".join(raw.split())[:500])
+    sys.exit(3)
+print(data[0]["id"] if data else "")
+')
 if [ -n "$BID" ]; then say "bundle id $BUNDLE exists ($BID)"; else say "bundle id $BUNDLE is not registered yet"; fi
 
 api GET "$API/certificates?filter%5BcertificateType%5D=DISTRIBUTION&limit=200"
