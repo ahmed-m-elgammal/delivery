@@ -52,8 +52,8 @@ on:
         options: [staging, stable]
         default: staging
       flutter_version:
-        description: 'Flutter version for a release (patch uses the release version)'
-        default: latest
+        description: 'Flutter version for a release (patch uses the release version). Pinned to the CI version: Android and iOS of one release must share it'
+        default: 3.50.2
       runner:
         description: 'Runner image. macos-15 for a new release: it carries Xcode 26.3 and has far more capacity than macos-26. The -intel images are x64 and sit on a different hardware pool: macos-26-intel carries Xcode 26.6, the same Xcode the 1.0.0 line was built with. Pass macos-26 only to patch a release that was built there.'
         type: choice
@@ -447,6 +447,14 @@ jobs:
           fi
           cat > app/ios/Flutter/ExtensionSigning.xcconfig <<XCCONFIG
           // Written on the runner by shorebird-release-ios.yml. Not a secret.
+          // Generated.xcconfig is what defines FLUTTER_BUILD_NAME and
+          // FLUTTER_BUILD_NUMBER, and the extension's Info.plist reads
+          // MARKETING_VERSION and CURRENT_PROJECT_VERSION from them. Without
+          // this line both resolve to empty, the extension ships with no
+          // version at all, and App Store Connect refuses the upload with
+          // "Missing Info.plist value ... CFBundleShortVersionString ...
+          // NotificationService.appex" - which is what 52798457558 hit.
+          #include "Generated.xcconfig"
           CODE_SIGN_STYLE = Manual
           CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
           DEVELOPMENT_TEAM = $TEAM

@@ -28,8 +28,8 @@ on:
         options: [aab, apk]
         default: aab
       flutter_version:
-        description: 'Flutter version to build with (latest, or a version from `shorebird flutter versions list`)'
-        default: latest
+        description: 'Flutter version to build with (a version from `shorebird flutter versions list`). Pinned to the CI version: Android and iOS of one release must share it'
+        default: 3.50.2
 
 # One release at a time: two overlapping releases of the same version confuse
 # the patch history, and a release uploads artifacts to Shorebird's servers.

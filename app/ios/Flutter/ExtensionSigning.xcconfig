@@ -2,10 +2,10 @@
 // the same reason Signing.xcconfig exists: the values belong to Ali's Apple
 // account, are written on the runner, and are never committed.
 //
-// Empty on purpose. `.github/workflows/shorebird-release-ios.yml` writes this
-// file on the macOS runner, from the repository variables IOS_DEVELOPMENT_TEAM
-// and IOS_PROVISIONING_PROFILE_NAME_EXTENSION, before it builds. Nothing
-// written here is a secret: the certificate and the profile stay in repository
+// `.github/workflows/shorebird-release-ios.yml` overwrites this file on the
+// macOS runner, from the repository variables IOS_DEVELOPMENT_TEAM and
+// IOS_PROVISIONING_PROFILE_NAME_EXTENSION, before it builds. Nothing written
+// there is a secret: the certificate and the profile stay in repository
 // secrets.
 //
 // It is the base configuration of the NotificationService target, so the team,
@@ -15,5 +15,9 @@
 // bundle id is com.jaylak.mobile.NotificationService, so it needs its own App
 // Store profile, named by IOS_PROVISIONING_PROFILE_NAME_EXTENSION.
 //
-// Empty means a local checkout builds exactly as it did before this file
-// existed. docs/ota-updates.md has the setup order.
+// Generated.xcconfig carries FLUTTER_BUILD_NAME and FLUTTER_BUILD_NUMBER,
+// which the extension's Info.plist reads for its CFBundleShortVersionString
+// and CFBundleVersion. Both Runner configs include it; without the include
+// here a local build ships the extension with no version and App Store Connect
+// refuses the upload. The runner's generated copy includes it too.
+#include "Generated.xcconfig"

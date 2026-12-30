@@ -140,9 +140,10 @@ pubspec, so the stores cannot drift apart.
 Actions -> **Shorebird release (Android)** -> Run workflow.
 
 - `artifact`: `aab` for Google Play, `apk` for a rehearsal on a real phone.
-- `flutter_version`: `latest`, or a version from
-  `shorebird flutter versions list`. Keep the same version for later releases
-  where you can; a patch always builds with its release's version.
+- `flutter_version`: pinned to `3.50.2`, the same version `ci.yml` builds
+  with. Leave it alone: Android and iOS releases of the same version must use
+  the same Flutter, or Shorebird refuses the second platform ("was built with
+  Flutter ..., not ..."). A patch always builds with its release's version.
 
 The workflow keeps the `.aab` (or `.apk`) and the release log as artifacts.
 Upload the `.aab` to Play Console by hand for now; automating that needs a Play
@@ -273,6 +274,22 @@ run that has everything prints `all iOS inputs are set`.
 The lane needs no Mac of its own. A build off CI, on a Mac with Xcode, is the
 other way to get the first signed IPA, and needs the same team id, certificate
 and profile installed locally.
+
+Two things in the project keep the extension buildable and uploadable; do not
+undo them when editing `Runner.xcodeproj`:
+
+- **Embed Foundation Extensions** sits right after **Embed Frameworks**, before
+  **Thin Binary** and **Crashlytics**. A copy phase placed after those script
+  phases makes Xcode 26 fail the archive with "Cycle inside Runner".
+- The extension's base configuration (`Flutter/ExtensionSigning.xcconfig`)
+  includes `Generated.xcconfig`, so its Info.plist gets the app's version.
+  Without that include App Store Connect refuses the upload with a missing
+  `CFBundleShortVersionString` in `NotificationService.appex`.
+
+`flutter_version` defaults to `3.50.2` here as well; keep it equal to the
+Android release's version. If a run fails at the App Store upload, Shorebird
+has already claimed the version as an iOS release; raise the build number in
+`app/pubspec.yaml` before the next attempt.
 
 ## Not built here
 
