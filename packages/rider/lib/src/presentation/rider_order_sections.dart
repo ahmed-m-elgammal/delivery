@@ -221,7 +221,12 @@ class ItemsSection extends StatelessWidget {
                 // bag at the counter is picked by this, so it sits under the
                 // name and above the variant. A line sold by the piece has no
                 // amount and draws nothing.
-                if (line.orderedGrams case final grams?)
+                // what ONE of them weighs: the line already starts with the
+                // count, and the total would read as two of them at that
+                // weight. A positive amount only - the model folds zero and
+                // negative to null, and this is the second guard, for a line
+                // built in code rather than read from a payload
+                if (line.perUnitGrams case final grams? when grams > 0)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(
                       start: AppSpacing.md,

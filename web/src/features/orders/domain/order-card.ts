@@ -124,6 +124,26 @@ const grams = (value: number | string | null | undefined): number | null => {
   return whole > 0 ? whole : null;
 };
 
+/**
+ * What one of a line weighs, which is the number the card prints.
+ *
+ * `ordered_grams` is the amount TIMES the quantity (0369 writes w.grams *
+ * l.qty), so a line of two 500 g bags carries 1000. The card already starts
+ * that line with the count, so printing the total would read as two of them at
+ * that weight - "2× Vine tomatoes / 1 kg" puts two kilos in the bag - and the
+ * customer's own cart shows the per-unit amount beside the same "2×".
+ *
+ * The division is exact by construction: both sides are integers and the total
+ * was multiplied from the unit, so nothing is rounded. A stored total that does
+ * not divide by the count can only come from a hand-written row, and it reads
+ * as no amount rather than as a number that is not what one of them weighs.
+ */
+export function perUnitGrams(line: Pick<OrderLine, 'orderedGrams' | 'quantity'>): number | null {
+  const total = line.orderedGrams ?? null;
+  if (total === null || line.quantity <= 0) return null;
+  return total % line.quantity === 0 ? total / line.quantity : null;
+}
+
 export function parseCard(raw: RawCard): VendorOrder {
   const lines: OrderLine[] = (raw.lines ?? []).map((line) => {
     const ar = text(line.name_ar);

@@ -81,6 +81,20 @@ test('the Arabic card says the amount in Arabic, in Western digits', () => {
   assert.match(html, /500 جم/);
 });
 
+test('two bags show what one weighs, not the line total', () => {
+  // ordered_grams is the amount TIMES the quantity (0369 writes w.grams *
+  // l.qty) and the line already starts with the count: "2× Vine tomatoes" with
+  // "1 kg" under it reads as two kilos, and the customer's cart shows 500 g
+  // beside the same count.
+  const html = markup(
+    placedOrder([
+      { nameAr: 'طماطم بلدي', nameEn: 'Vine tomatoes', quantity: 2, orderedGrams: 1000 },
+    ]),
+  );
+  assert.match(html, /500 g/);
+  assert.doesNotMatch(html, /1 kg/);
+});
+
 test('a line sold by the piece carries no amount, not a zero', () => {
   const html = markup(placedOrder([KOFTA]));
   assert.match(html, /Kofta/);

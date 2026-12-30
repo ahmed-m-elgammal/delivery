@@ -17,7 +17,7 @@ import {
   waitsForRider,
   type CardAction,
 } from '../../domain/card-view';
-import { nextVendorStep } from '../../domain/order-card';
+import { nextVendorStep, perUnitGrams } from '../../domain/order-card';
 import type { VendorOrder, VendorStep } from '../../domain/types';
 import styles from './orders.module.css';
 
@@ -91,9 +91,11 @@ export function OrderCard({
     key: `${line.nameEn}-${line.quantity}-${index}`,
     text: `${formatCount(line.quantity, locale)}× ${locale === 'ar' ? line.nameAr : line.nameEn}`,
     note: line.note ?? null,
-    // what to put on the scale for a weighed line (0381). A line sold by the
-    // piece has no amount, and the card then says nothing rather than "0 g".
-    weight: weightLabel(line.orderedGrams ?? null, locale, t),
+    // what to put on the scale for ONE of them: the line already starts with
+    // the count, so the total would read as that many at that weight (0381).
+    // A line sold by the piece has no amount, and the card then says nothing
+    // rather than "0 g".
+    weight: weightLabel(perUnitGrams(line), locale, t),
   }));
 
   const secondsLeft =

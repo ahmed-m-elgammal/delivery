@@ -70,6 +70,42 @@ void main() {
     expect(find.text('500 جم'), findsOneWidget);
   });
 
+  testWidgets('two bags show what one weighs, not the line total', (t) async {
+    // ordered_grams is the amount TIMES the quantity (0369 writes w.grams *
+    // l.qty), and the line already starts with the count. A packer reading
+    // "2 x Vine tomatoes / 1 kg" puts two kilos in the bag, and the customer's
+    // cart shows the per-unit amount beside the same "2 x", so one order would
+    // read 500 g in the cart and a kilo on the rider's phone.
+    await show(t, [
+      {
+        'name_ar': 'طماطم بلدي',
+        'name_en': 'Vine tomatoes',
+        'quantity': 2,
+        'ordered_grams': 1000,
+      },
+    ]);
+    await t.scrollUntilVisible(find.text('2 × Vine tomatoes'), 120);
+    expect(find.text('500 g'), findsOneWidget);
+    expect(find.text('1 kg'), findsNothing);
+  });
+
+  testWidgets('a zero amount is no amount, not "0 g"', (t) async {
+    // 0369 leaves the column NULL for a piece line and weight_options.grams is
+    // checked > 0, so no write can produce a zero today. The card still refuses
+    // to print one: a zero is a wrong weight, not a missing one, and the next
+    // writer of that column must not be able to put "0 g" on a packer's card.
+    await show(t, [weighed(0)]);
+    await t.scrollUntilVisible(find.text('1 × Egyptian rice'), 120);
+    expect(find.textContaining('0 g'), findsNothing);
+  });
+
+  testWidgets('a negative amount is no amount either', (t) async {
+    await show(t, [weighed(-500)]);
+    await t.scrollUntilVisible(find.text('1 × Egyptian rice'), 120);
+    expect(find.textContaining('500 g'), findsNothing);
+    expect(find.textContaining('-500'), findsNothing);
+  });
+
   testWidgets('a line sold by the piece says no amount', (t) async {
     await show(t, [
       {'name_ar': 'كفتة', 'name_en': 'Kofta', 'quantity': 2},
