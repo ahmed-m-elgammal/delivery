@@ -8,7 +8,9 @@ before App Store Connect rejected the IPA). `shorebird releases list --json`
 answers both questions before Xcode or Gradle starts.
 
 Reads the JSON envelope on stdin and takes the platform, version and Flutter
-version as arguments.
+version as arguments. Shorebird prints progress lines such as "Fetching
+releases..." beside the JSON, so the script finds the envelope in the stream
+rather than assuming the whole output parses as one JSON document.
 """
 
 from __future__ import annotations
@@ -29,10 +31,23 @@ PLATFORM, VERSION, FLUTTER = sys.argv[1], sys.argv[2], sys.argv[3]
 if not VERSION or not FLUTTER:
     fail("a platform, version and Flutter version are required to check a release")
 
-try:
-    payload = json.load(sys.stdin)
-except json.JSONDecodeError as exc:
-    fail(f"shorebird releases list --json did not return JSON: {exc}")
+raw = sys.stdin.read()
+decoder = json.JSONDecoder()
+payload = None
+pos = raw.find("{")
+while pos != -1:
+    try:
+        candidate, _ = decoder.raw_decode(raw, pos)
+    except json.JSONDecodeError:
+        candidate = None
+    if isinstance(candidate, dict) and "status" in candidate and (
+        "data" in candidate or "error" in candidate
+    ):
+        payload = candidate
+        break
+    pos = raw.find("{", pos + 1)
+if payload is None:
+    fail(f"shorebird releases list --json did not return its JSON envelope: {raw.strip()[:300]}")
 
 if payload.get("status") != "success":
     fail(f"shorebird releases list --json failed: {payload.get('error')}")

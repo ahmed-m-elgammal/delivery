@@ -88,6 +88,10 @@ jobs:
         # Thin Binary. Each is a one-line edit away and invisible until a
         # release, so check them on the pull request instead.
         run: python3 tools/check_ios_extension.py
+      - name: the Shorebird release guard reads past CLI progress lines
+        # `shorebird releases list --json` prints progress before the envelope;
+        # treating the whole stdout as JSON failed the first 1.1.0+11 run.
+        run: python3 tools/test_check_shorebird_release.py
       - name: no duplicated widgets
         run: python3 tools/check_duplicate_widgets.py
       - name: brand colors pass WCAG AA contrast
