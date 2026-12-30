@@ -12,9 +12,11 @@
   is unset. The placeholders stay in the committed file on purpose, so a build
   that skips that step fails loudly instead of shipping an unsigned IPA.
 
-  The profile name below has to be the profile's exact name in the Apple
-  Developer portal, and that profile has to cover com.jaylak.mobile with push
-  enabled (Runner.entitlements asks for aps-environment).
+  The profile names below have to be the profiles' exact names in the Apple
+  Developer portal: one covering com.jaylak.mobile with push enabled
+  (Runner.entitlements asks for aps-environment), and one covering the
+  com.jaylak.mobile.NotificationService extension, which cannot be signed with
+  the app's profile.
 
   manageAppVersionAndBuildNumber must stay false: Shorebird refuses a file
   that sets it to true, because Xcode would then change the build number of
@@ -31,6 +33,11 @@
   <dict>
     <key>com.jaylak.mobile</key>
     <string>YOUR_PROFILE_NAME</string>
+    <!-- the NotificationService extension is its own app id and needs its own
+         App Store profile; the lane substitutes this on the runner from
+         IOS_PROVISIONING_PROFILE_NAME_EXTENSION -->
+    <key>com.jaylak.mobile.NotificationService</key>
+    <string>YOUR_EXTENSION_PROFILE_NAME</string>
   </dict>
   <key>manageAppVersionAndBuildNumber</key>
   <false/>

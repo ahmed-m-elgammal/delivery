@@ -70,6 +70,7 @@ physical iPhone only, never the simulator.
 | `ANDROID_KEY_PASSWORD` | its key password |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | already set; a release refuses to build without them, because that build would be a demo app |
 | `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISION_PROFILE_BASE64`, `IOS_KEYCHAIN_PASSWORD` | iOS signing, only for the iOS lane |
+| `IOS_PROVISION_PROFILE_EXTENSION_BASE64` | the NotificationService extension's App Store profile, base64. An app extension is its own app id (`com.jaylak.mobile.NotificationService`) and cannot be signed with the app's profile, so the lane needs this second profile as well |
 | `APPSTORE_CONNECT_KEY_ID`, `APPSTORE_CONNECT_ISSUER_ID`, `APPSTORE_CONNECT_KEY_P8_BASE64` | optional: uploads the IPA to App Store Connect instead of keeping it as an artifact |
 
 ### Repository variables for the iOS lane
@@ -82,10 +83,16 @@ tab), not secrets: they are account identifiers, not credentials.
 | `IOS_RELEASE_ENABLED` | `true` turns the iOS lane on. Set it last, once everything below exists |
 | `IOS_DEVELOPMENT_TEAM` | Ali's Apple team id, 10 characters (Apple Developer account -> Membership details) |
 | `IOS_PROVISIONING_PROFILE_NAME` | the App Store provisioning profile's exact name in the Apple Developer portal, for `com.jaylak.mobile` with push enabled |
+| `IOS_PROVISIONING_PROFILE_NAME_EXTENSION` | the same, for `com.jaylak.mobile.NotificationService`: the extension's own App Store profile's exact name |
 
 They are not written into the repo: the lane writes them into
-`app/ios/Flutter/Signing.xcconfig` and `app/ios/ExportOptions.plist` on the
-runner, so no team id is committed and nobody has to edit the Xcode project.
+`app/ios/Flutter/Signing.xcconfig`, `app/ios/Flutter/ExtensionSigning.xcconfig`
+and `app/ios/ExportOptions.plist` on the runner, so no team id is committed and
+nobody has to edit the Xcode project. The extension file exists because the
+NotificationService target needs the same team and signing style but its own
+profile: with only one profile the archive stops at "Signing for
+NotificationService requires a development team", which is what happened on
+28 December.
 The committed copies keep `YOUR_TEAM_ID` / `YOUR_PROFILE_NAME` placeholders,
 which the lane replaces and then checks.
 

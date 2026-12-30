@@ -280,10 +280,12 @@ jobs:
         env:
           TEAM: ${{ vars.IOS_DEVELOPMENT_TEAM }}
           PROFILE: ${{ vars.IOS_PROVISIONING_PROFILE_NAME }}
+          EXT_PROFILE: ${{ vars.IOS_PROVISIONING_PROFILE_NAME_EXTENSION }}
           SHOREBIRD: ${{ secrets.SHOREBIRD_TOKEN }}
           CERT: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           CERT_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
           PROFILE_FILE: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          EXT_PROFILE_FILE: ${{ secrets.IOS_PROVISION_PROFILE_EXTENSION_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
         run: |
           # An unset secret or variable reaches the runner as an empty string and
@@ -292,10 +294,12 @@ jobs:
           missing=""
           [ -n "$TEAM" ] || missing="$missing\n  variable IOS_DEVELOPMENT_TEAM - the 10-character Apple team id"
           [ -n "$PROFILE" ] || missing="$missing\n  variable IOS_PROVISIONING_PROFILE_NAME - the App Store profile's name in the Apple Developer portal"
+          [ -n "$EXT_PROFILE" ] || missing="$missing\n  variable IOS_PROVISIONING_PROFILE_NAME_EXTENSION - the App Store profile's name for the NotificationService extension (com.jaylak.mobile.NotificationService); an extension cannot be signed with the app's profile"
           [ -n "$SHOREBIRD" ] || missing="$missing\n  secret SHOREBIRD_TOKEN"
           [ -n "$CERT" ] || missing="$missing\n  secret IOS_CERTIFICATE_BASE64 - the distribution certificate, base64"
           [ -n "$CERT_PASSWORD" ] || missing="$missing\n  secret IOS_CERTIFICATE_PASSWORD"
           [ -n "$PROFILE_FILE" ] || missing="$missing\n  secret IOS_PROVISION_PROFILE_BASE64 - the App Store profile, base64"
+          [ -n "$EXT_PROFILE_FILE" ] || missing="$missing\n  secret IOS_PROVISION_PROFILE_EXTENSION_BASE64 - the extension's App Store profile (com.jaylak.mobile.NotificationService), base64"
           [ -n "$KEYCHAIN_PASSWORD" ] || missing="$missing\n  secret IOS_KEYCHAIN_PASSWORD - any value, it only unlocks the runner's temporary keychain"
           # The backend pair is not listed here: the step above already refused a
           # build whose selected pair is empty, and which pair that is depends on
@@ -316,6 +320,7 @@ jobs:
         env:
           TEAM: ${{ vars.IOS_DEVELOPMENT_TEAM }}
           PROFILE: ${{ vars.IOS_PROVISIONING_PROFILE_NAME }}
+          EXT_PROFILE: ${{ vars.IOS_PROVISIONING_PROFILE_NAME_EXTENSION }}
         run: |
           # DEVELOPMENT_TEAM, CODE_SIGN_STYLE and the profile specifier reach
           # Xcode through Flutter/Release.xcconfig, which includes this file
@@ -331,14 +336,27 @@ jobs:
           PROVISIONING_PROFILE_SPECIFIER = $PROFILE
           XCCONFIG
 
+          # The NotificationService extension is a target of its own and cannot
+          # be signed with the app's profile, so it reads its own base
+          # configuration. Same team, same style, same identity: the only
+          # difference is the profile, because the bundle id differs.
+          cat > app/ios/Flutter/ExtensionSigning.xcconfig <<XCCONFIG
+          // Written on the runner by shorebird-release-ios.yml. Not a secret.
+          CODE_SIGN_STYLE = Manual
+          CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
+          DEVELOPMENT_TEAM = $TEAM
+          PROVISIONING_PROFILE_SPECIFIER = $EXT_PROFILE
+          XCCONFIG
+
           /usr/libexec/PlistBuddy -c "Set :teamID $TEAM" app/ios/ExportOptions.plist
           /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:com.jaylak.mobile $PROFILE" app/ios/ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:com.jaylak.mobile.NotificationService $EXT_PROFILE" app/ios/ExportOptions.plist
           plutil -lint app/ios/ExportOptions.plist
-          if grep -q 'YOUR_TEAM_ID\|YOUR_PROFILE_NAME' app/ios/ExportOptions.plist; then
+          if grep -q 'YOUR_TEAM_ID\|YOUR_PROFILE_NAME\|YOUR_EXTENSION_PROFILE_NAME' app/ios/ExportOptions.plist; then
             echo "::error::ExportOptions.plist still holds a placeholder after the substitution; the export would fail."
             exit 1
           fi
-          echo "signing with team $TEAM and profile \"$PROFILE\"" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "signing with team $TEAM, profile \"$PROFILE\" and extension profile \"$EXT_PROFILE\"" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: select Xcode
         env:
@@ -357,6 +375,7 @@ jobs:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           P12_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          EXTENSION_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_EXTENSION_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
         run: |
           if [ -z "$BUILD_CERTIFICATE_BASE64" ]; then
@@ -377,6 +396,9 @@ jobs:
 
           mkdir -p "$PROFILES_DIR"
           printf '%s' "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode -o "$PROFILES_DIR/app_store.mobileprovision"
+          # the extension's own App Store profile: without it the archive stops
+          # at "Signing for NotificationService requires a development team"
+          printf '%s' "$EXTENSION_PROVISION_PROFILE_BASE64" | base64 --decode -o "$PROFILES_DIR/app_store_extension.mobileprovision"
 
       - name: the menu photo gateway address
         id: photos
