@@ -10,7 +10,7 @@ class CartLocalizationsAr extends CartLocalizations {
   CartLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get checkoutTitle => 'إتمام الطلب';
+  String get checkoutTitle => 'كمّل طلبك';
 
   @override
   String get stepCart => 'السلة';
@@ -25,16 +25,16 @@ class CartLocalizationsAr extends CartLocalizations {
   String get stepContinue => 'كمّل';
 
   @override
-  String get deliverTo => 'التوصيل إلى';
+  String get deliverTo => 'التوصيل لـ';
 
   @override
-  String get changeAddress => 'تغيير';
+  String get changeAddress => 'غيّر';
 
   @override
-  String get addMoreItems => 'أضف منتجات تانية';
+  String get addMoreItems => 'ضيف أصناف تانية';
 
   @override
-  String get itemsLabel => 'المنتجات';
+  String get itemsLabel => 'الأصناف';
 
   @override
   String get deliveryLabel => 'التوصيل';
@@ -49,7 +49,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get promoCodeHint => 'كود الخصم';
 
   @override
-  String get applyPromo => 'طبّق';
+  String get applyPromo => 'استخدم';
 
   @override
   String get invalidPromo => 'الكود ده مش شغال. اتأكد منه وجرّب تاني.';
@@ -69,7 +69,7 @@ class CartLocalizationsAr extends CartLocalizations {
   }
 
   @override
-  String get orderPlacedTitle => 'تم إرسال طلبك!';
+  String get orderPlacedTitle => 'طلبك اتبعت!';
 
   @override
   String orderPlacedMessage(String orderNumber) {
@@ -86,7 +86,7 @@ class CartLocalizationsAr extends CartLocalizations {
       'ده مختلف شوية عن الإجمالي اللي شفته. ده اللي هتدفعه.';
 
   @override
-  String get orderPlacedTrack => 'تتبّع طلبك';
+  String get orderPlacedTrack => 'تابع طلبك';
 
   @override
   String get orderPlaceFailed => 'طلبك ما اتبعتش. جرّب تاني.';
@@ -164,10 +164,10 @@ class CartLocalizationsAr extends CartLocalizations {
       'الوقت اللي اخترته للطلب ده عدّى، فبقى في أقرب وقت. تقدر تختار وقت تاني.';
 
   @override
-  String get scheduleEarlier => 'أبكر';
+  String get scheduleEarlier => 'بدري';
 
   @override
-  String get scheduleLater => 'أحدث';
+  String get scheduleLater => 'بعد كده';
 
   @override
   String scheduleBy(String time) {
@@ -282,7 +282,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get cashOnlyNote => 'كاش بس. مفيش كارت ولا دفع أونلاين.';
 
   @override
-  String get supportCall => 'اتصل بنا';
+  String get supportCall => 'اتصل بينا';
 
   @override
   String get supportWhatsApp => 'كلمنا واتساب';
@@ -360,7 +360,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get pinTypeAddress => 'اكتب العنوان بدل كده';
 
   @override
-  String get locationFound => 'تم تحديد موقعك';
+  String get locationFound => 'لقينا موقعك';
 
   @override
   String get locationUnavailable =>
@@ -373,7 +373,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get addressSaving => 'بيتحفظ...';
 
   @override
-  String get addressSaveFailed => 'العنوان ما اتحفظش. جرب تاني.';
+  String get addressSaveFailed => 'العنوان ما اتحفظش. جرّب تاني.';
 
   @override
   String get addressErrorInvalidLine => 'اكتب العنوان.';
@@ -382,7 +382,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get addressErrorInvalidPhone => 'اكتب رقم يقدر الطيار يتصل بيه.';
 
   @override
-  String get addressErrorInvalidLocation => 'الموقع ده مش صالح. جرب تاني.';
+  String get addressErrorInvalidLocation => 'الموقع ده مش هينفع. جرّب تاني.';
 
   @override
   String get addressErrorLabelTooLong => 'الاسم ده طويل.';
@@ -402,7 +402,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get addressAdded => 'العنوان اتحفظ';
 
   @override
-  String get addressAddTitle => 'أضف عنوان توصيل';
+  String get addressAddTitle => 'ضيف عنوان توصيل';
 
   @override
   String get addressDefaultLabel => 'عنواني';
@@ -433,7 +433,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get addressLocationHint =>
-      'الطيار بيمشي على الدبوس اللي على الخريطة. اكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».';
+      'الطيار بيمشي على الدبوس اللي على الخريطة. اكتب العنوان وبعدها دوس «استخدم موقعي الحالي».';
 
   @override
   String get addressNoPointNote =>
@@ -481,11 +481,20 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String reorderSkipped(int count) {
-    return 'بعض الأصناف لم تعد متاحة. تم استبعاد $count من الأصناف.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'شيلنا $count صنف.',
+      many: 'شيلنا $count صنف.',
+      few: 'شيلنا $count أصناف.',
+      two: 'شيلنا صنفين.',
+      one: 'شيلنا صنف واحد.',
+    );
+    return 'بعض الأصناف مبقتش متاحة. $_temp0';
   }
 
   @override
-  String get reorderNothing => 'لا توجد أي من هذه الأصناف متاحة الآن.';
+  String get reorderNothing => 'مفيش أي صنف من دول متاح دلوقتي.';
 
   @override
   String reorderSkippedVendors(int count, int max) {
@@ -493,7 +502,7 @@ class CartLocalizationsAr extends CartLocalizations {
       count,
       locale: localeName,
       other: '$count صنف',
-      many: '$count صنفًا',
+      many: '$count صنف',
       few: '$count أصناف',
       two: 'صنفين',
       one: 'صنف واحد',
@@ -502,20 +511,20 @@ class CartLocalizationsAr extends CartLocalizations {
       max,
       locale: localeName,
       other: '$max محل',
-      many: '$max محلًا',
+      many: '$max محل',
       few: '$max محلات',
       two: 'محلين',
       one: 'محل واحد',
     );
-    return 'تم استبعاد $_temp0: السلة تستوعب حتى $_temp1.';
+    return 'شيلنا $_temp0: السلة بتاخد لحد $_temp1.';
   }
 
   @override
-  String get addressPickerTitle => 'اختر عنوان التوصيل';
+  String get addressPickerTitle => 'اختار عنوان التوصيل';
 
   @override
   String get addressPickerEmpty =>
-      'مفيش عنوان محفوظ. أضف عنوان عشان تعمل الطلب.';
+      'مفيش عنوان محفوظ. ضيف عنوان عشان تعمل الطلب.';
 
   @override
   String get addressesLoadFailed => 'عناوينك المحفوظة مش ظاهرة دلوقتي.';
@@ -524,14 +533,14 @@ class CartLocalizationsAr extends CartLocalizations {
   String get addressesRetry => 'جرّب تاني';
 
   @override
-  String get addNewAddress => 'أضف عنوان جديد';
+  String get addNewAddress => 'ضيف عنوان جديد';
 
   @override
-  String get addressIsDefault => 'الافتراضي';
+  String get addressIsDefault => 'الأساسي';
 
   @override
   String get orderErrorAddressNotFound =>
-      'العنوان اللي اخترته مش محفوظ خلاص. اختر عنوان تاني.';
+      'العنوان اللي اخترته بقى مش محفوظ. اختار عنوان تاني.';
 
   @override
   String get orderErrorAddressNoPoint =>
@@ -550,11 +559,11 @@ class CartLocalizationsAr extends CartLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ملخص الطلب ($count صنف)',
-      many: 'ملخص الطلب ($count صنفًا)',
-      few: 'ملخص الطلب ($count أصناف)',
-      two: 'ملخص الطلب (صنفين)',
-      one: 'ملخص الطلب (صنف واحد)',
+      other: 'ملخص طلبك ($count صنف)',
+      many: 'ملخص طلبك ($count صنف)',
+      few: 'ملخص طلبك ($count أصناف)',
+      two: 'ملخص طلبك (صنفين)',
+      one: 'ملخص طلبك (صنف واحد)',
     );
     return '$_temp0';
   }
@@ -563,7 +572,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get orderSummaryDetails => 'تفاصيل طلبك';
 
   @override
-  String get orderSummaryShowItems => 'اعرض الأصناف';
+  String get orderSummaryShowItems => 'شوف الأصناف';
 
   @override
   String get pricingWaiting => 'بنحسب إجمالي طلبك...';
@@ -573,7 +582,7 @@ class CartLocalizationsAr extends CartLocalizations {
       'معرفناش نجيب الإجمالي دلوقتي. اتأكد من النت وجرّب تاني.';
 
   @override
-  String get pricingRetry => 'جرب تاني';
+  String get pricingRetry => 'جرّب تاني';
 
   @override
   String get promoCodeTitle => 'كود الخصم';
@@ -619,7 +628,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorInvalidIdempotencyKey =>
-      'الضغطة دي ما اتبعتتش، ومفيش طلب اتسجل. اضغط «أكّد الطلب» تاني.';
+      'الضغطة دي ما اتبعتتش، ومفيش طلب اتسجل. دوس «أكّد الطلب» تاني.';
 
   @override
   String get orderErrorPickupOneVendor =>
@@ -627,22 +636,22 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String cartLineAddAnother(String item) {
-    return 'أضف $item آخر';
+    return 'ضيف $item كمان';
   }
 
   @override
   String cartLineRemoveOne(String item) {
-    return 'احذف واحداً من $item';
+    return 'شيل واحد من $item';
   }
 
   @override
-  String get clearCart => 'إفراغ السلة';
+  String get clearCart => 'فضّي السلة';
 
   @override
-  String get emptyCartConfirmTitle => 'إفراغ السلة؟';
+  String get emptyCartConfirmTitle => 'تفضي السلة؟';
 
   @override
-  String get emptyCartConfirmAction => 'إفراغ';
+  String get emptyCartConfirmAction => 'فضّي';
 
   @override
   String get cancelAction => 'إلغاء';
@@ -652,11 +661,11 @@ class CartLocalizationsAr extends CartLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'سيتم حذف $count صنف من السلة.',
-      many: 'سيتم حذف $count صنفًا من السلة.',
-      few: 'سيتم حذف $count أصناف من السلة.',
-      two: 'سيتم حذف صنفين من السلة.',
-      one: 'سيتم حذف صنف واحد من السلة.',
+      other: 'هنشيل $count صنف من السلة.',
+      many: 'هنشيل $count صنف من السلة.',
+      few: 'هنشيل $count أصناف من السلة.',
+      two: 'هنشيل صنفين من السلة.',
+      one: 'هنشيل صنف واحد من السلة.',
     );
     return '$_temp0';
   }
@@ -666,7 +675,7 @@ class CartLocalizationsAr extends CartLocalizations {
       'سلتك ما اتحفظتش على الموبايل. ممكن ترجع تاني لما تفتح التطبيق.';
 
   @override
-  String get cartNotSavedRetry => 'جرب تاني';
+  String get cartNotSavedRetry => 'جرّب تاني';
 
   @override
   String get pinOutsideMap => 'النقطة دي برّه الخريطة. قرّب الدبوس من شارعك.';

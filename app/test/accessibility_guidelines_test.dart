@@ -239,7 +239,7 @@ void main() {
           locale,
           LegalScreen(
             document: LegalDocument.privacy,
-            retryLabel: lang == 'ar' ? 'حاول مرة أخرى' : 'Try again',
+            retryLabel: lang == 'ar' ? 'جرّب تاني' : 'Try again',
             source: const _FakeSource(),
           ),
         );

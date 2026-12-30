@@ -16,9 +16,9 @@ void main() {
     'en_1': '1 item · 95 EGP',
     'en_2': '2 items · 95 EGP',
     'en_11': '11 items · 95 EGP',
-    'ar_1': 'منتج واحد · 95 ج.م',
-    'ar_2': 'منتجين · 95 ج.م',
-    'ar_11': '11 منتج · 95 ج.م',
+    'ar_1': 'صنف واحد · 95 ج.م',
+    'ar_2': 'صنفين · 95 ج.م',
+    'ar_11': '11 صنف · 95 ج.م',
   };
 
   Future<void> frame(WidgetTester tester, Locale locale, int count) async {
@@ -57,7 +57,7 @@ void main() {
       expect(find.textContaining('items'), findsNothing);
     }
     if (key == 'ar_2') {
-      expect(find.textContaining('منتجان'), findsNothing);
+      expect(find.textContaining('صنفان'), findsNothing);
     }
 
     await expectLater(

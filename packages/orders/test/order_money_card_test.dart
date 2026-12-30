@@ -281,9 +281,9 @@ void main() {
     await _pump(t, _detail(), locale: const Locale('ar'));
 
     expect(find.text('الكاش عند الباب'), findsOneWidget);
-    expect(find.text('المنتجات'), findsOneWidget);
+    expect(find.text('الأصناف'), findsOneWidget);
     expect(find.text('مظبوط'), findsOneWidget);
-    expect(find.text('خلي 240 ج.م جاهزة.'), findsOneWidget);
+    expect(find.text('خلي 240 ج.م جاهزة معاك.'), findsOneWidget);
     expect(
       Directionality.of(t.element(find.text('الكاش عند الباب'))),
       TextDirection.rtl,

@@ -1,6 +1,6 @@
 {
   "pushTitleOrder": "طلبك",
-  "pushStatusPlaced": "وصلنا",
+  "pushStatusPlaced": "وصلنا طلبك",
   "pushStatusAccepted": "اتقبل",
   "pushStatusPreparing": "بيتحضّر",
   "pushStatusReady": "جاهز",
@@ -18,10 +18,10 @@
   "pushStatusRiderReady": "الأكل جاهز للاستلام",
   "pushStatusRiderHeld": "موقوف مؤقتًا، متروحش المحل دلوقتي",
   "pushTitleNewOrder": "طلب جديد قريب منك",
-  "pushBodyNewOrder": "اضغط تشوفه وتاخده",
+  "pushBodyNewOrder": "دوس تشوفه وتاخده",
   "riderPushPromptTitle": "تحديثات الطلب",
   "riderPushPromptBody": "ماركتك بيطلب إذن الإشعارات عشان يبلّغك لما تيجي لك شنطة تانية على نفس الطلب. تقدر تغيّر الإذن في أي وقت من إعدادات الموبايل.",
   "pushPromptTitle": "تحديثات الطلب",
   "pushPromptBody": "ماركتك بيطلب إذن الإشعارات عشان يبلّغك لما طلبك يتقبل ويبقى في الطريق ويوصل. تقدر تغيّر الإذن في أي وقت من إعدادات الموبايل.",
-  "pushPromptAllow": "متابعة"
+  "pushPromptAllow": "كمّل"
 }

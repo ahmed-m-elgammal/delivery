@@ -56,16 +56,17 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
   String get deleteConfirmTitle => 'تحذف حسابك؟';
 
   @override
-  String get deleteConfirmBody => 'هنمسح بياناتك الشخصية ومش هتقدر ترجع فيها.';
+  String get deleteConfirmBody =>
+      'هنمسح بياناتك الشخصية، ومش هينفع نرجّعها تاني.';
 
   @override
   String get confirmCancel => 'إلغاء';
 
   @override
-  String get actionFailed => 'حصلت مشكلة. جرّب تاني.';
+  String get actionFailed => 'في مشكلة. جرّب تاني.';
 
   @override
-  String get loadError => 'ماقدرناش نحمّل إعداداتك.';
+  String get loadError => 'معرفناش نحمّل إعداداتك.';
 
   @override
   String get signInLabel => 'ادخل بحسابك';

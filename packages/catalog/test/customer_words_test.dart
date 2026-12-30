@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:test_harness/test_harness.dart';
 
 /// The words this package uses for the shops a customer orders from.
 ///
@@ -14,11 +15,9 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// The Arabic file is also being rewritten by a separate pass, so this test
 /// only guards the shop word and says nothing about the rest of either file.
-/// Every way the file could still name a shop's market instead of the shop.
-/// One pattern, used by the guard and by the test that checks the guard, so a
-/// form cannot be added to one and forgotten in the other.
-final RegExp _market = RegExp(r'متجر|متاجر|أسواق|أسوق|سوق');
-
+/// The list itself lives in `test_harness` (src/customer_words.dart), so the
+/// cart, the orders and this file cannot drift apart again: a form added for
+/// one of them is a form all of them check.
 Map<String, String> _messages(String path) {
   final decoded = jsonDecode(File(path).readAsStringSync());
   final all = Map<String, dynamic>.from(decoded as Map);
@@ -50,7 +49,7 @@ void main() {
   test('no customer-facing line in Arabic says متجر or سوق', () {
     final wrong = {
       for (final entry in ar.entries)
-        if (_market.hasMatch(entry.value))
+        if (shopWordAr.hasMatch(entry.value))
           entry.key: entry.value,
     };
     expect(
@@ -60,16 +59,13 @@ void main() {
     );
   });
 
-  test('the guard catches every way the file could say market', () {
-    // أسواق is أ س و ا ق, so سوق never matches inside it: the plural that slips
-    // through a pattern of متجر|متاجر|أسوق|سوق (reviewer, #901). Every form
-    // below has to be caught, so the guard is checked as well as the file.
-    for (final wrong in ['متجر', 'متاجر', 'أسوق', 'أسواق', 'سوق', 'المتاجر']) {
-      expect(_market.hasMatch(wrong), isTrue, reason: '$wrong slipped through');
-    }
-    for (final fine in ['محل', 'محلات', 'المحل']) {
-      expect(_market.hasMatch(fine), isFalse, reason: '$fine is not the word');
-    }
+  test('this guard reads the shared list, not a copy of it', () {
+    // أسواق is أ س و ا ق, so سوق never matches inside it: the form that slipped
+    // through #901's own pattern. The list is checked in test_harness, and
+    // because this file imports it, that check is the one this guard gets.
+    expect(shopWordAr.hasMatch('أسواق'), isTrue);
+    expect(shopWordAr.hasMatch('متجر'), isTrue);
+    expect(shopWordAr.hasMatch('محل'), isFalse);
   });
 
   test('the two search hints name the shops in the same number', () {

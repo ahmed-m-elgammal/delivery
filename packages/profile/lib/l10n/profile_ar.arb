@@ -11,12 +11,12 @@
   "deleteBody": "الطلبات القديمة بتفضل محتفظة بعنوان التوصيل.",
   "cancel": "إلغاء",
   "loadError": "معرفناش نحمّل عناوينك.",
-  "actionFailed": "ما تمتش العملية. جرب تاني.",
+  "actionFailed": "ما تمتش العملية. جرّب تاني.",
   "addressWriteSignIn": "سجّل دخول تاني عشان تعدّل عناوينك.",
   "@addressWriteSignIn": {
     "description": "A saved-address write was refused because the session ended."
   },
-  "addressWriteConflict": "عنوان تاني بقى الافتراضي في نفس اللحظة. جرّب تاني.",
+  "addressWriteConflict": "عنوان تاني بقى الأساسي في نفس اللحظة. جرّب تاني.",
   "@addressWriteConflict": {
     "description": "A default address write lost a race with another phone (0037)."
   },

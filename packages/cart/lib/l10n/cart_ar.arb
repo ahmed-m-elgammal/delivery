@@ -1,5 +1,5 @@
 {
-  "checkoutTitle": "إتمام الطلب",
+  "checkoutTitle": "كمّل طلبك",
   "stepCart": "السلة",
   "@stepCart": {
     "description": "Checkout step strip: what the customer is buying"
@@ -16,21 +16,21 @@
   "@stepContinue": {
     "description": "Checkout bottom bar: forward to the next step"
   },
-  "deliverTo": "التوصيل إلى",
-  "changeAddress": "تغيير",
-  "addMoreItems": "أضف منتجات تانية",
-  "itemsLabel": "المنتجات",
+  "deliverTo": "التوصيل لـ",
+  "changeAddress": "غيّر",
+  "addMoreItems": "ضيف أصناف تانية",
+  "itemsLabel": "الأصناف",
   "deliveryLabel": "التوصيل",
   "discountLabel": "الخصم",
   "totalLabel": "الإجمالي",
   "promoCodeHint": "كود الخصم",
-  "applyPromo": "طبّق",
+  "applyPromo": "استخدم",
   "invalidPromo": "الكود ده مش شغال. اتأكد منه وجرّب تاني.",
   "removePromo": "شيل",
   "cashOnDelivery": "الدفع عند الاستلام",
   "payTheRider": "ادفع للطيار لما يوصل",
   "placeOrder": "أكّد الطلب · {total}",
-  "orderPlacedTitle": "تم إرسال طلبك!",
+  "orderPlacedTitle": "طلبك اتبعت!",
   "@orderPlacedTitle": {
     "description": "Success state title after the order is placed (tasks 5.9; tracking screen is tasks 5.12)."
   },
@@ -59,7 +59,7 @@
   "@orderPlacedTotalChanged": {
     "description": "Success state, second line, only when the total the server set differs from the quote checkout showed."
   },
-  "orderPlacedTrack": "تتبّع طلبك",
+  "orderPlacedTrack": "تابع طلبك",
   "@orderPlacedTrack": {
     "description": "Success state action that opens order tracking (tasks 5.12)."
   },
@@ -89,8 +89,8 @@
   "scheduleTimeGone": "الوقت ده بقى مش متاح، فاخترنا أقرب وقت. تقدر تغيّره من تحت.",
   "scheduleTapGone": "الوقت ده عدّى. دي الأوقات اللي المحل لسه بياخدها دلوقتي.",
   "scheduleRestoredGone": "الوقت اللي اخترته للطلب ده عدّى، فبقى في أقرب وقت. تقدر تختار وقت تاني.",
-  "scheduleEarlier": "أبكر",
-  "scheduleLater": "أحدث",
+  "scheduleEarlier": "بدري",
+  "scheduleLater": "بعد كده",
   "scheduleBy": "الساعة {time}",
   "scheduleInMinutes": "{minutes, plural, =1{بعد دقيقة} =2{بعد دقيقتين} few{بعد {minutes} دقايق} many{بعد {minutes} دقيقة} other{بعد {minutes} دقيقة}}",
   "scheduleInHalfHour": "بعد نص ساعة",
@@ -112,7 +112,7 @@
   "cartCheckingAvailability": "بنتأكد من الأسعار والإتاحة...",
   "cartLinesUpdated": "فيه أسعار أو أصناف اتغيرت بعد ما ضفتها. بص عليها قبل ما تطلب.",
   "cashOnlyNote": "كاش بس. مفيش كارت ولا دفع أونلاين.",
-  "supportCall": "اتصل بنا",
+  "supportCall": "اتصل بينا",
   "supportWhatsApp": "كلمنا واتساب",
   "emptyCartTitle": "سلتك فاضية",
   "emptyCartMessage": "اتفرج على المحلات اللي حواليك وضيف اللي يعجبك.",
@@ -181,7 +181,7 @@
   "pinMapEmptyTitle": "مكان التوصيل",
   "pinMapNoPointTitle": "الطيار يروح فين؟",
   "pinTypeAddress": "اكتب العنوان بدل كده",
-  "locationFound": "تم تحديد موقعك",
+  "locationFound": "لقينا موقعك",
   "@locationFound": {
     "description": "Delivery address screen"
   },
@@ -197,7 +197,7 @@
   "@addressSaving": {
     "description": "Delivery address screen"
   },
-  "addressSaveFailed": "العنوان ما اتحفظش. جرب تاني.",
+  "addressSaveFailed": "العنوان ما اتحفظش. جرّب تاني.",
   "@addressSaveFailed": {
     "description": "Delivery address screen"
   },
@@ -209,7 +209,7 @@
   "@addressErrorInvalidPhone": {
     "description": "Delivery address screen"
   },
-  "addressErrorInvalidLocation": "الموقع ده مش صالح. جرب تاني.",
+  "addressErrorInvalidLocation": "الموقع ده مش هينفع. جرّب تاني.",
   "@addressErrorInvalidLocation": {
     "description": "Delivery address screen"
   },
@@ -233,7 +233,7 @@
   "@addressAdded": {
     "description": "Delivery address screen"
   },
-  "addressAddTitle": "أضف عنوان توصيل",
+  "addressAddTitle": "ضيف عنوان توصيل",
   "@addressAddTitle": {
     "description": "زر السلة اللي يفتح شاشة العنوان"
   },
@@ -273,7 +273,7 @@
   "@profileHalfSaved": {
     "description": "Complete-profile gate: the profile half of the save landed and the address half was refused"
   },
-  "addressLocationHint": "الطيار بيمشي على الدبوس اللي على الخريطة. اكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».",
+  "addressLocationHint": "الطيار بيمشي على الدبوس اللي على الخريطة. اكتب العنوان وبعدها دوس «استخدم موقعي الحالي».",
   "addressNoPointNote": "الطيار مش هيوصله اتجاهات لبابك، فهيتصل بيك لما يوصل.",
   "addressCityOnlyHint": "لقينا المدينة بس في المكان ده. اكتب اسم الشارع.",
   "profileNeedsName": "اكتب اسمك عشان تكمّل.",
@@ -287,7 +287,7 @@
   "pickupBlockedNoBranch": "المحل ده لسه مفيش فرع تستلم منه.",
   "cashAtBranch": "كاش في الفرع",
   "payAtBranch": "ادفع لما تستلم من الفرع",
-  "reorderSkipped": "بعض الأصناف لم تعد متاحة. تم استبعاد {count} من الأصناف.",
+  "reorderSkipped": "بعض الأصناف مبقتش متاحة. {count, plural, =1{شيلنا صنف واحد.} =2{شيلنا صنفين.} few{شيلنا {count} أصناف.} many{شيلنا {count} صنف.} other{شيلنا {count} صنف.}}",
   "@reorderSkipped": {
     "description": "Snackbar after Order again when some items could not be added.",
     "placeholders": {
@@ -296,16 +296,16 @@
       }
     }
   },
-  "reorderNothing": "لا توجد أي من هذه الأصناف متاحة الآن.",
+  "reorderNothing": "مفيش أي صنف من دول متاح دلوقتي.",
   "@reorderNothing": {
     "description": "Snackbar when Order again could add nothing."
   },
-  "reorderSkippedVendors": "تم استبعاد {count, plural, =1{صنف واحد} =2{صنفين} few{{count} أصناف} many{{count} صنفًا} other{{count} صنف}}: السلة تستوعب حتى {max, plural, =1{محل واحد} =2{محلين} few{{max} محلات} many{{max} محلًا} other{{max} محل}}.",
-  "addressPickerTitle": "اختر عنوان التوصيل",
+  "reorderSkippedVendors": "شيلنا {count, plural, =1{صنف واحد} =2{صنفين} few{{count} أصناف} many{{count} صنف} other{{count} صنف}}: السلة بتاخد لحد {max, plural, =1{محل واحد} =2{محلين} few{{max} محلات} many{{max} محل} other{{max} محل}}.",
+  "addressPickerTitle": "اختار عنوان التوصيل",
   "@addressPickerTitle": {
     "description": "Title of the sheet that picks the address this order goes to"
   },
-  "addressPickerEmpty": "مفيش عنوان محفوظ. أضف عنوان عشان تعمل الطلب.",
+  "addressPickerEmpty": "مفيش عنوان محفوظ. ضيف عنوان عشان تعمل الطلب.",
   "@addressPickerEmpty": {
     "description": "Address sheet when the customer has no saved address"
   },
@@ -317,27 +317,27 @@
   "@addressesRetry": {
     "description": "Checkout address step: read the saved addresses again"
   },
-  "addNewAddress": "أضف عنوان جديد",
+  "addNewAddress": "ضيف عنوان جديد",
   "@addNewAddress": {
     "description": "Address sheet action that opens the address form"
   },
-  "addressIsDefault": "الافتراضي",
+  "addressIsDefault": "الأساسي",
   "@addressIsDefault": {
     "description": "Badge on the address orders use when none is picked"
   },
-  "orderErrorAddressNotFound": "العنوان اللي اخترته مش محفوظ خلاص. اختر عنوان تاني.",
+  "orderErrorAddressNotFound": "العنوان اللي اخترته بقى مش محفوظ. اختار عنوان تاني.",
   "@orderErrorAddressNotFound": {
     "description": "Checkout refusal: place_order could not find the picked address"
   },
   "orderErrorAddressNoPoint": "العنوان ده مش هينفع يتوصّل كده. حدد مكانه على الخريطة، أو اختار عنوان تاني.",
   "orderErrorOptionsInvalid": "اختيارات الصنف اتغيرت. راجع الصنف وجرّب تاني.",
   "orderErrorOptionUnavailable": "اختيار من اختيارات الصنف خلص. اختار غيره.",
-  "orderSummaryWithCount": "{count, plural, =1{ملخص الطلب (صنف واحد)} =2{ملخص الطلب (صنفين)} few{ملخص الطلب ({count} أصناف)} many{ملخص الطلب ({count} صنفًا)} other{ملخص الطلب ({count} صنف)}}",
+  "orderSummaryWithCount": "{count, plural, =1{ملخص طلبك (صنف واحد)} =2{ملخص طلبك (صنفين)} few{ملخص طلبك ({count} أصناف)} many{ملخص طلبك ({count} صنف)} other{ملخص طلبك ({count} صنف)}}",
   "orderSummaryDetails": "تفاصيل طلبك",
-  "orderSummaryShowItems": "اعرض الأصناف",
+  "orderSummaryShowItems": "شوف الأصناف",
   "pricingWaiting": "بنحسب إجمالي طلبك...",
   "pricingFailed": "معرفناش نجيب الإجمالي دلوقتي. اتأكد من النت وجرّب تاني.",
-  "pricingRetry": "جرب تاني",
+  "pricingRetry": "جرّب تاني",
   "promoCodeTitle": "كود الخصم",
   "promoCodeSubtitle": "عندك كود؟ اكتبه هنا",
   "promoCodeCancel": "إلغاء",
@@ -351,19 +351,19 @@
   "orderErrorInvalidFulfilment": "اختار توصيل ولا استلام للطلب ده، وبعدها جرّب تاني.",
   "orderErrorInvalidLines": "مش عارفين نقرا سلتك، فمفيش طلب اتسجل. راجع الأصناف وأكّد الطلب تاني.",
   "orderErrorNoteTooLong": "الطلب الخاص طويل أوي. قصّره وجرب تاني.",
-  "orderErrorInvalidIdempotencyKey": "الضغطة دي ما اتبعتتش، ومفيش طلب اتسجل. اضغط «أكّد الطلب» تاني.",
+  "orderErrorInvalidIdempotencyKey": "الضغطة دي ما اتبعتتش، ومفيش طلب اتسجل. دوس «أكّد الطلب» تاني.",
   "orderErrorPickupOneVendor": "الاستلام من محل واحد بس. شيل المحلات التانية عشان تستلم الطلب ده.",
-  "cartLineAddAnother": "أضف {item} آخر",
-  "cartLineRemoveOne": "احذف واحداً من {item}",
-  "clearCart": "إفراغ السلة",
+  "cartLineAddAnother": "ضيف {item} كمان",
+  "cartLineRemoveOne": "شيل واحد من {item}",
+  "clearCart": "فضّي السلة",
   "@clearCart": {},
-  "emptyCartConfirmTitle": "إفراغ السلة؟",
+  "emptyCartConfirmTitle": "تفضي السلة؟",
   "@emptyCartConfirmTitle": {},
-  "emptyCartConfirmAction": "إفراغ",
+  "emptyCartConfirmAction": "فضّي",
   "@emptyCartConfirmAction": {},
   "cancelAction": "إلغاء",
   "@cancelAction": {},
-  "emptyCartConfirmBody": "{count, plural, =1{سيتم حذف صنف واحد من السلة.} =2{سيتم حذف صنفين من السلة.} few{سيتم حذف {count} أصناف من السلة.} many{سيتم حذف {count} صنفًا من السلة.} other{سيتم حذف {count} صنف من السلة.}}",
+  "emptyCartConfirmBody": "{count, plural, =1{هنشيل صنف واحد من السلة.} =2{هنشيل صنفين من السلة.} few{هنشيل {count} أصناف من السلة.} many{هنشيل {count} صنف من السلة.} other{هنشيل {count} صنف من السلة.}}",
   "@emptyCartConfirmBody": {
     "placeholders": {
       "count": {
@@ -373,7 +373,7 @@
   },
   "cartNotSavedOnDevice": "سلتك ما اتحفظتش على الموبايل. ممكن ترجع تاني لما تفتح التطبيق.",
   "@cartNotSavedOnDevice": {},
-  "cartNotSavedRetry": "جرب تاني",
+  "cartNotSavedRetry": "جرّب تاني",
   "@cartNotSavedRetry": {},
   "pinOutsideMap": "النقطة دي برّه الخريطة. قرّب الدبوس من شارعك.",
   "quoteErrorSignedOut": "سجّل دخول تاني عشان تشوف الإجمالي.",
