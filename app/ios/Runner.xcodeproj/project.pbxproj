@@ -739,8 +739,8 @@
 		};
 		5A1F1B10000000000000010B /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5A1F1B100000000000000201 /* ExtensionSigning.xcconfig */;
 			buildSettings = {
-				baseConfigurationReference = 5A1F1B100000000000000201 /* ExtensionSigning.xcconfig */;
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				GENERATE_INFOPLIST_FILE = NO;
@@ -757,8 +757,8 @@
 		};
 		5A1F1B10000000000000010C /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5A1F1B100000000000000201 /* ExtensionSigning.xcconfig */;
 			buildSettings = {
-				baseConfigurationReference = 5A1F1B100000000000000201 /* ExtensionSigning.xcconfig */;
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				GENERATE_INFOPLIST_FILE = NO;
@@ -775,8 +775,8 @@
 		};
 		5A1F1B10000000000000010D /* Profile */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5A1F1B100000000000000201 /* ExtensionSigning.xcconfig */;
 			buildSettings = {
-				baseConfigurationReference = 5A1F1B100000000000000201 /* ExtensionSigning.xcconfig */;
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				GENERATE_INFOPLIST_FILE = NO;
