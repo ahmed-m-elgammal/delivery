@@ -133,7 +133,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           OVERRIDE: ${{ vars.MENU_PHOTOS_URL }}
         run: |
-          url="${OVERRIDE:-}"
+          url="$(printf '%s' "${OVERRIDE:-}" | tr -d '[:space:]')"
           if [ -z "$url" ]; then url=$(tools/cf_worker_url.sh marketak-menu-photos); fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "MENU_PHOTO_BASE_URL=$url" >> "$GITHUB_ENV"

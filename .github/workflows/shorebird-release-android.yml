@@ -203,6 +203,18 @@ jobs:
         with:
           cache: true
 
+      - name: refuse a version Shorebird already has
+        # Shorebird refuses a duplicate release (and a second platform built
+        # with another Flutter) only after the build; ask the API first so a
+        # bumped build number is mandatory before Gradle starts.
+        working-directory: app
+        env:
+          V: ${{ steps.version.outputs.value }}
+          FLUTTER: ${{ inputs.flutter_version }}
+        run: |
+          set -o pipefail
+          shorebird releases list --json | python3 ../tools/check_shorebird_release.py android "$V" "$FLUTTER"
+
       - name: install the upload keystore and prove the alias works
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -293,7 +305,7 @@ jobs:
             test) WORKER="marketak-menu-photos"; OVERRIDE="$TEST_OVERRIDE"; VAR="MENU_PHOTOS_URL" ;;
             *) echo "::error::app_env must be test or prod, not '$APP_ENV'"; exit 1 ;;
           esac
-          url="${OVERRIDE:-}"
+          url="$(printf '%s' "${OVERRIDE:-}" | tr -d '[:space:]')"
           if [ -z "$url" ]; then url=$(tools/cf_worker_url.sh "$WORKER"); fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "MENU_PHOTO_BASE_URL=$url" >> "$GITHUB_ENV"

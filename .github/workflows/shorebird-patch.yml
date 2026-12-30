@@ -221,7 +221,7 @@ jobs:
             test) WORKER="marketak-menu-photos"; OVERRIDE="$TEST_OVERRIDE"; VAR="MENU_PHOTOS_URL" ;;
             *) echo "::error::app_env must be test or prod, not '$APP_ENV'"; exit 1 ;;
           esac
-          url="${OVERRIDE:-}"
+          url="$(printf '%s' "${OVERRIDE:-}" | tr -d '[:space:]')"
           if [ -z "$url" ]; then url=$(tools/cf_worker_url.sh "$WORKER"); fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "MENU_PHOTO_BASE_URL=$url" >> "$GITHUB_ENV"

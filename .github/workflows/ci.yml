@@ -80,6 +80,14 @@ jobs:
         # silent: too big draws pins on ground with no tiles and the screen says
         # the map did not load, too small hides shops that could be drawn.
         run: python3 tools/check_map_coverage.py
+      - name: the iOS extension keeps its version keys, generated config and embed order
+        # App Store Connect refused 1.1.0+10 after Shorebird had already
+        # published it: NotificationService/Info.plist had no
+        # CFBundleExecutable, the runner's ExtensionSigning.xcconfig did not
+        # include Generated.xcconfig, and Embed Foundation Extensions sat after
+        # Thin Binary. Each is a one-line edit away and invisible until a
+        # release, so check them on the pull request instead.
+        run: python3 tools/check_ios_extension.py
       - name: no duplicated widgets
         run: python3 tools/check_duplicate_widgets.py
       - name: brand colors pass WCAG AA contrast

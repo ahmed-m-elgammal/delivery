@@ -162,7 +162,7 @@ import json, sys
 bundle, path = sys.argv[1], sys.argv[2]
 for p in json.load(open(path))["data"]:
     a = p.get("attributes", {})
-    if a.get("name", "").startswith(bundle):
+    if a.get("name", "").startswith(bundle) and a.get("profileState") == "ACTIVE":
         print(p["id"])
 PY
 )

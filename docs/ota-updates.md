@@ -226,13 +226,16 @@ When the lane's Flutter version is next raised, check that the Intel bundle
 still exists; if it does not, the image goes back to an arm64 one and the
 queue comes back with it.
 
-A new release defaults to `macos-15` with `/Applications/Xcode_26.3.app`. That
-image carries Xcode 26.3 and has far more capacity than `macos-26`, whose macOS
-arm64 queue cancelled two dispatches on 30 December after fifteen minutes each
-without ever assigning a runner ("The job was not acquired by Runner of type
-hosted even after multiple attempts"). Pass `runner: macos-26` with
-`xcode: /Applications/Xcode_26.6.app` only to patch a release that was built
-there - the 1.0.0 line was, so its patches stay on that image.
+A new release defaults to `macos-15`. The lane derives Xcode from the runner
+image unless the `xcode` input overrides it: `macos-15*` uses
+`/Applications/Xcode_26.3.app` and `macos-26*` uses `/Applications/Xcode_26.6.app`.
+Before selecting Xcode it checks that the path exists, so a runner/Xcode pair
+that does not match fails in seconds with the installed Xcodes named. That
+`macos-15` image has far more capacity than `macos-26`, whose macOS arm64 queue
+cancelled two dispatches on 30 December after fifteen minutes each without ever
+assigning a runner ("The job was not acquired by Runner of type hosted even
+after multiple attempts"). Pass `runner: macos-26` only to patch a release
+that was built there - the 1.0.0 line was, so its patches stay on that image.
 
 What the repo already has, so Ali's steps below are the only ones left: the
 `ios/` project with bundle id `com.jaylak.mobile`, the app icon set, the push
@@ -275,7 +278,7 @@ The lane needs no Mac of its own. A build off CI, on a Mac with Xcode, is the
 other way to get the first signed IPA, and needs the same team id, certificate
 and profile installed locally.
 
-Two things in the project keep the extension buildable and uploadable; do not
+Three things in the project keep the extension buildable and uploadable; do not
 undo them when editing `Runner.xcodeproj`:
 
 - **Embed Foundation Extensions** sits right after **Embed Frameworks**, before
@@ -285,11 +288,19 @@ undo them when editing `Runner.xcodeproj`:
   includes `Generated.xcconfig`, so its Info.plist gets the app's version.
   Without that include App Store Connect refuses the upload with a missing
   `CFBundleShortVersionString` in `NotificationService.appex`.
+- `NotificationService/Info.plist` carries `CFBundleExecutable` and
+  `CFBundleInfoDictionaryVersion`; App Store Connect refused 1.1.0+10 without
+  them (errors 90056/90057/90360). `tools/check_ios_extension.py` checks all
+  three in CI on every pull request and again on the runner before Shorebird
+  builds.
 
-`flutter_version` defaults to `3.50.2` here as well; keep it equal to the
-Android release's version. If a run fails at the App Store upload, Shorebird
-has already claimed the version as an iOS release; raise the build number in
-`app/pubspec.yaml` before the next attempt.
+Both release lanes check `shorebird releases list --json` before building: a
+version that already exists for that platform, or that exists on the other
+platform with a different Flutter version, stops the run before Xcode or Gradle
+starts. `flutter_version` defaults to `3.50.2` on both lanes; keep them equal.
+If a run fails after Shorebird has published the version (for example at the
+App Store upload), raise the build number in `app/pubspec.yaml` before the next
+attempt; the preflight refuses the old number.
 
 ## Not built here
 
