@@ -39,6 +39,8 @@ export interface RawCard {
         name_en?: string | null;
         quantity: number;
         note?: string | null;
+        /** order_items.ordered_grams (0369), sent from 0381. */
+        ordered_grams?: number | string | null;
       }[]
     | null;
   rider: { name: string | null; phone: string | null; assigned_at: string } | null;
@@ -108,6 +110,40 @@ export function nextVendorStep(order: {
 
 const text = (value: string | null | undefined): string => value?.trim() ?? '';
 
+/**
+ * A grams count from the payload: a positive whole number, or null.
+ *
+ * A card from a server before 0381 sends no field, a line sold by the piece
+ * sends null, and a zero is not a weight anyone packed - all three read null,
+ * so the card draws no amount rather than "0 g".
+ */
+const grams = (value: number | string | null | undefined): number | null => {
+  const number = typeof value === 'string' ? Number(value) : value;
+  if (typeof number !== 'number' || !Number.isFinite(number)) return null;
+  const whole = Math.round(number);
+  return whole > 0 ? whole : null;
+};
+
+/**
+ * What one of a line weighs, which is the number the card prints.
+ *
+ * `ordered_grams` is the amount TIMES the quantity (0369 writes w.grams *
+ * l.qty), so a line of two 500 g bags carries 1000. The card already starts
+ * that line with the count, so printing the total would read as two of them at
+ * that weight - "2× Vine tomatoes / 1 kg" puts two kilos in the bag - and the
+ * customer's own cart shows the per-unit amount beside the same "2×".
+ *
+ * The division is exact by construction: both sides are integers and the total
+ * was multiplied from the unit, so nothing is rounded. A stored total that does
+ * not divide by the count can only come from a hand-written row, and it reads
+ * as no amount rather than as a number that is not what one of them weighs.
+ */
+export function perUnitGrams(line: Pick<OrderLine, 'orderedGrams' | 'quantity'>): number | null {
+  const total = line.orderedGrams ?? null;
+  if (total === null || line.quantity <= 0) return null;
+  return total % line.quantity === 0 ? total / line.quantity : null;
+}
+
 export function parseCard(raw: RawCard): VendorOrder {
   const lines: OrderLine[] = (raw.lines ?? []).map((line) => {
     const ar = text(line.name_ar);
@@ -117,6 +153,7 @@ export function parseCard(raw: RawCard): VendorOrder {
       nameEn: en || ar,
       quantity: line.quantity,
       note: text(line.note) || null,
+      orderedGrams: grams(line.ordered_grams),
     };
   });
   const area = text(raw.area);

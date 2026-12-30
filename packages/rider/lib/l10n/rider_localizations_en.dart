@@ -373,6 +373,16 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderItemsSection => 'Items';
 
   @override
+  String riderItemWeightGrams(String value) {
+    return '$value g';
+  }
+
+  @override
+  String riderItemWeightKilograms(String value) {
+    return '$value kg';
+  }
+
+  @override
   String riderJobPickups(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
