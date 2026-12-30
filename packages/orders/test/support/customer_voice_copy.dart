@@ -17,7 +17,7 @@ const copyEn = <String, String>{
 
 /// Arabic, exactly as the ARB ships it.
 const copyAr = <String, String>{
-  'loadError': "في مشكلة في التحميل. جرّب تاني.",
+  'loadError': "طلباتك مش ظاهرة دلوقتي. جرّب تاني.",
   'orderAgainUnavailable': "فيه أصناف مش هينفع تتطلب تاني.",
   'cancelFailed': "لسه مش عارفين الطلب اتلغى ولا لأ. بص على الطلب قبل ما تفترض إنه اتلغي.",
   'stepRejected': "المحل رفضه",

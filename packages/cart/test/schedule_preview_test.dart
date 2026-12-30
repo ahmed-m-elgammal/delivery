@@ -71,7 +71,7 @@ void main() {
     );
     viewModelOf(tester).setScheduledFor(slot);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('كمّل').first);
+    await tester.tap(find.text('كمّل الطلب').first);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(Scaffold),

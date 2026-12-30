@@ -93,7 +93,7 @@
   },
   "vendorFeeCaption": "رسوم التوصيل",
   "vendorTimeCaption": "مدة التوصيل",
-  "vendorFleetVendor": "التوصيل بطياري المحل",
+  "vendorFleetVendor": "المحل بيوصّل بنفسه",
   "@vendorFleetVendor": {
     "description": "Vendor page info card: the vendor delivers with its own riders."
   },
@@ -359,7 +359,7 @@
   "vendorMapShow": "شوف الخريطة",
   "vendorMapHide": "شوف القائمة",
   "vendorMapOpenShop": "شوف المحل",
-  "vendorMapFitAll": "شوف كل المحلات",
+  "vendorMapFitAll": "شوف الكل",
   "vendorMapMyLocation": "موقعي",
   "itemAddNamed": "ضيف {item} للسلة",
   "itemAddAnotherNamed": "ضيف {item} كمان",

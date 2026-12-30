@@ -22,10 +22,10 @@ class CartLocalizationsAr extends CartLocalizations {
   String get stepPayment => 'الدفع';
 
   @override
-  String get stepContinue => 'كمّل';
+  String get stepContinue => 'كمّل الطلب';
 
   @override
-  String get deliverTo => 'التوصيل لـ';
+  String get deliverTo => 'التوصيل على';
 
   @override
   String get changeAddress => 'غيّر';

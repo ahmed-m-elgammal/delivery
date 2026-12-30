@@ -50,7 +50,7 @@ class ProfileLocalizationsAr extends ProfileLocalizations {
 
   @override
   String get addressWriteConflict =>
-      'عنوان تاني بقى الأساسي في نفس اللحظة. جرّب تاني.';
+      'عنوان تاني بقى الأساسي في نفس الوقت. جرّب تاني.';
 
   @override
   String get addressWriteBlocked =>

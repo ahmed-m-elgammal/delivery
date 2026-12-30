@@ -13,7 +13,7 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get pushTitleOrder => 'طلبك';
 
   @override
-  String get pushStatusPlaced => 'وصلنا طلبك';
+  String get pushStatusPlaced => 'وصلك طلب جديد';
 
   @override
   String get pushStatusAccepted => 'اتقبل';

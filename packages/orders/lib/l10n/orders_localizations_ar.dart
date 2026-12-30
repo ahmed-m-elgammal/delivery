@@ -11,7 +11,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String headlineBagNote(String vendor) {
-    return 'عن شنطة $vendor';
+    return 'الشنطة بتاعة $vendor';
   }
 
   @override
@@ -49,7 +49,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get currencyEgp => 'ج.م';
 
   @override
-  String get loadError => 'في مشكلة في التحميل. جرّب تاني.';
+  String get loadError => 'طلباتك مش ظاهرة دلوقتي. جرّب تاني.';
 
   @override
   String get offlineError => 'مفيش نت. اتأكد من الاتصال.';
@@ -64,7 +64,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get filterAll => 'الكل';
 
   @override
-  String get filterActive => 'الجارية';
+  String get filterActive => 'اللي شغالة';
 
   @override
   String get filterDelivered => 'اتسلم';

@@ -30,8 +30,8 @@ void main() {
     expect(reorderMessage(over, 1, en), isNot(contains('1 shops')));
     expect(reorderMessage(over, 2, en), contains('up to 2 shops.'));
     // Arabic carries its own plural for the same two numbers
-    expect(reorderMessage(over, 1, ar), contains('حتى محل واحد.'));
-    expect(reorderMessage(over, 2, ar), contains('حتى محلين.'));
+    expect(reorderMessage(over, 1, ar), contains('لحد محل واحد.'));
+    expect(reorderMessage(over, 2, ar), contains('لحد محلين.'));
   });
 
   test('a menu that lost the items still says so', () {

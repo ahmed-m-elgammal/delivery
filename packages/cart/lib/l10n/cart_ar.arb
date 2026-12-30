@@ -12,11 +12,11 @@
   "@stepPayment": {
     "description": "Checkout step strip: what the customer pays, and the confirm"
   },
-  "stepContinue": "كمّل",
+  "stepContinue": "كمّل الطلب",
   "@stepContinue": {
     "description": "Checkout bottom bar: forward to the next step"
   },
-  "deliverTo": "التوصيل لـ",
+  "deliverTo": "التوصيل على",
   "changeAddress": "غيّر",
   "addMoreItems": "ضيف أصناف تانية",
   "itemsLabel": "الأصناف",

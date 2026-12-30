@@ -1,5 +1,5 @@
 {
-  "headlineBagNote": "عن شنطة {vendor}",
+  "headlineBagNote": "الشنطة بتاعة {vendor}",
   "@headlineBagNote": {
     "description": "Which bag the tracking headline names, when the order's parts are on different steps.",
     "placeholders": {
@@ -29,12 +29,12 @@
   "lastOrderMeta": "{vendor} · {items} · {total} {currency}",
   "lastOrderDelivered": "اتسلم {date}",
   "currencyEgp": "ج.م",
-  "loadError": "في مشكلة في التحميل. جرّب تاني.",
+  "loadError": "طلباتك مش ظاهرة دلوقتي. جرّب تاني.",
   "offlineError": "مفيش نت. اتأكد من الاتصال.",
   "retry": "جرّب تاني",
   "ordersTitle": "الطلبات",
   "filterAll": "الكل",
-  "filterActive": "الجارية",
+  "filterActive": "اللي شغالة",
   "filterDelivered": "اتسلم",
   "pastOrdersTitle": "طلبات سابقة",
   "activeOrderBagsArrived": "وصل {done} من {total} شنطة",

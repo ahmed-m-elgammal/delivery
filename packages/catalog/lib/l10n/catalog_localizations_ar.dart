@@ -180,7 +180,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorTimeCaption => 'مدة التوصيل';
 
   @override
-  String get vendorFleetVendor => 'التوصيل بطياري المحل';
+  String get vendorFleetVendor => 'المحل بيوصّل بنفسه';
 
   @override
   String get vendorFleetMarketak => 'التوصيل بطياري ماركتك';
@@ -497,7 +497,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorMapOpenShop => 'شوف المحل';
 
   @override
-  String get vendorMapFitAll => 'شوف كل المحلات';
+  String get vendorMapFitAll => 'شوف الكل';
 
   @override
   String get vendorMapMyLocation => 'موقعي';

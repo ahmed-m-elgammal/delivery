@@ -96,9 +96,17 @@ void main() {
         reason: '$key gives the rider a car',
       );
     }
-    for (final key in ['vendorFleetVendor', 'vendorFleetMarketak']) {
-      expect(ar[key], contains('طيار'), reason: '$key does not say riders');
-    }
+    // The shop page's own line names the shop, not the rider: "التوصيل بطيار
+    // المحل" reads as pilot in a compound (QA, 30 Dec 2026), so the shop says
+    // it delivers itself. Marketak's own line keeps its riders, where the
+    // possessive carries the meaning.
+    expect(ar['vendorFleetVendor'], 'المحل بيوصّل بنفسه');
+    expect(
+      ar['vendorFleetVendor'],
+      isNot(contains('طيار')),
+      reason: 'a compound طيار reads as pilot',
+    );
+    expect(ar['vendorFleetMarketak'], contains('طياري'));
   });
 
   test('the card and the shop page call the delivery the same thing', () {
