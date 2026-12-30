@@ -95,6 +95,21 @@ test('two bags show what one weighs, not the line total', () => {
   assert.doesNotMatch(html, /1 kg/);
 });
 
+test('a total that does not divide shows no amount, not a rounded one', () => {
+  // 0369 writes w.grams * l.qty, so a stored total always divides by the count.
+  // A row that does not - hand-written, or written by a later path that forgets
+  // the rule - has no per-unit amount, and a rounded one is a number the packer
+  // would weigh to. The card says nothing instead.
+  const html = markup(
+    placedOrder([
+      { nameAr: 'طماطم بلدي', nameEn: 'Vine tomatoes', quantity: 2, orderedGrams: 1001 },
+    ]),
+  );
+  assert.match(html, /Vine tomatoes/);
+  assert.doesNotMatch(html, /\d+ g\b/);
+  assert.doesNotMatch(html, /\d+ kg\b/);
+});
+
 test('a line sold by the piece carries no amount, not a zero', () => {
   const html = markup(placedOrder([KOFTA]));
   assert.match(html, /Kofta/);

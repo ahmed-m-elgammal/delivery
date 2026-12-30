@@ -89,6 +89,28 @@ void main() {
     expect(find.text('1 kg'), findsNothing);
   });
 
+  testWidgets('a total that does not divide shows no amount, not a rounded one', (
+    t,
+  ) async {
+    // 0369 writes w.grams * l.qty, so a stored total always divides by the
+    // count. A row that does not - a hand-written one, or a writer added later
+    // that forgets the rule - has no per-unit amount to print, and a rounded
+    // one is a number the rider would weigh to. The card says nothing instead.
+    await show(t, [
+      {
+        'name_ar': 'طماطم بلدي',
+        'name_en': 'Vine tomatoes',
+        'quantity': 2,
+        'ordered_grams': 1001,
+      },
+    ]);
+    await t.scrollUntilVisible(find.text('2 × Vine tomatoes'), 120);
+    expect(find.textContaining('500'), findsNothing);
+    expect(find.textContaining('501'), findsNothing);
+    expect(find.textContaining('1001'), findsNothing);
+    expect(find.textContaining(' g'), findsNothing);
+  });
+
   testWidgets('a zero amount is no amount, not "0 g"', (t) async {
     // 0369 leaves the column NULL for a piece line and weight_options.grams is
     // checked > 0, so no write can produce a zero today. The card still refuses
