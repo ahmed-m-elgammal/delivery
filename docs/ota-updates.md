@@ -70,6 +70,7 @@ physical iPhone only, never the simulator.
 | `ANDROID_KEY_PASSWORD` | its key password |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | already set; a release refuses to build without them, because that build would be a demo app |
 | `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISION_PROFILE_BASE64`, `IOS_KEYCHAIN_PASSWORD` | iOS signing, only for the iOS lane |
+| `IOS_PROVISION_PROFILE_EXTENSION_BASE64` | the NotificationService extension's App Store profile, base64. An app extension is its own app id (`com.jaylak.mobile.NotificationService`) and cannot be signed with the app's profile, so the lane needs this second profile as well |
 | `APPSTORE_CONNECT_KEY_ID`, `APPSTORE_CONNECT_ISSUER_ID`, `APPSTORE_CONNECT_KEY_P8_BASE64` | optional: uploads the IPA to App Store Connect instead of keeping it as an artifact |
 
 ### Repository variables for the iOS lane
@@ -82,10 +83,16 @@ tab), not secrets: they are account identifiers, not credentials.
 | `IOS_RELEASE_ENABLED` | `true` turns the iOS lane on. Set it last, once everything below exists |
 | `IOS_DEVELOPMENT_TEAM` | Ali's Apple team id, 10 characters (Apple Developer account -> Membership details) |
 | `IOS_PROVISIONING_PROFILE_NAME` | the App Store provisioning profile's exact name in the Apple Developer portal, for `com.jaylak.mobile` with push enabled |
+| `IOS_PROVISIONING_PROFILE_NAME_EXTENSION` | the same, for `com.jaylak.mobile.NotificationService`: the extension's own App Store profile's exact name |
 
 They are not written into the repo: the lane writes them into
-`app/ios/Flutter/Signing.xcconfig` and `app/ios/ExportOptions.plist` on the
-runner, so no team id is committed and nobody has to edit the Xcode project.
+`app/ios/Flutter/Signing.xcconfig`, `app/ios/Flutter/ExtensionSigning.xcconfig`
+and `app/ios/ExportOptions.plist` on the runner, so no team id is committed and
+nobody has to edit the Xcode project. The extension file exists because the
+NotificationService target needs the same team and signing style but its own
+profile: with only one profile the archive stops at "Signing for
+NotificationService requires a development team", which is what happened on
+28 December.
 The committed copies keep `YOUR_TEAM_ID` / `YOUR_PROFILE_NAME` placeholders,
 which the lane replaces and then checks.
 
@@ -133,9 +140,10 @@ pubspec, so the stores cannot drift apart.
 Actions -> **Shorebird release (Android)** -> Run workflow.
 
 - `artifact`: `aab` for Google Play, `apk` for a rehearsal on a real phone.
-- `flutter_version`: `latest`, or a version from
-  `shorebird flutter versions list`. Keep the same version for later releases
-  where you can; a patch always builds with its release's version.
+- `flutter_version`: pinned to `3.50.2`, the same version `ci.yml` builds
+  with. Leave it alone: Android and iOS releases of the same version must use
+  the same Flutter, or Shorebird refuses the second platform ("was built with
+  Flutter ..., not ..."). A patch always builds with its release's version.
 
 The workflow keeps the `.aab` (or `.apk`) and the release log as artifacts.
 Upload the `.aab` to Play Console by hand for now; automating that needs a Play
@@ -199,10 +207,35 @@ check. That is the policy this repo follows.
 ## The iOS lane
 
 `.github/workflows/shorebird-release-ios.yml` is written and switched off. It
-runs on `macos-26`, so no Mac of our own is needed for a release. A release and
-every patch to it must use the same Xcode on the same runner image, or
-Shorebird can report asset or native changes that were never made; the workflow
-takes the Xcode path as an input so both can be kept identical.
+runs on a GitHub macOS runner, so no Mac of our own is needed for a release. A
+release and every patch to it must use the same Xcode on the same runner image,
+or Shorebird can report asset or native changes that were never made; the
+workflow takes both the runner image and the Xcode path as inputs so the two can
+be kept identical.
+
+The image the lane actually gets is `macos-26-intel` (Xcode 26.6, the same
+Xcode the 1.0.0 line was built with): on 30 December the arm64 images
+(`macos-15` and `macos-26`) both cancelled three dispatches after fifteen
+minutes with zero steps - "The job was not acquired by Runner of type hosted
+even after multiple attempts" - while `macos-26-intel` had a machine in
+eighteen seconds and ran the whole lane.
+
+That lane has a shelf life worth knowing about: Flutter 3.50.2 still ships an
+Intel host bundle, and Flutter has said future releases require Apple Silicon.
+When the lane's Flutter version is next raised, check that the Intel bundle
+still exists; if it does not, the image goes back to an arm64 one and the
+queue comes back with it.
+
+A new release defaults to `macos-15`. The lane derives Xcode from the runner
+image unless the `xcode` input overrides it: `macos-15*` uses
+`/Applications/Xcode_26.3.app` and `macos-26*` uses `/Applications/Xcode_26.6.app`.
+Before selecting Xcode it checks that the path exists, so a runner/Xcode pair
+that does not match fails in seconds with the installed Xcodes named. That
+`macos-15` image has far more capacity than `macos-26`, whose macOS arm64 queue
+cancelled two dispatches on 30 December after fifteen minutes each without ever
+assigning a runner ("The job was not acquired by Runner of type hosted even
+after multiple attempts"). Pass `runner: macos-26` only to patch a release
+that was built there - the 1.0.0 line was, so its patches stay on that image.
 
 What the repo already has, so Ali's steps below are the only ones left: the
 `ios/` project with bundle id `com.jaylak.mobile`, the app icon set, the push
@@ -244,6 +277,30 @@ run that has everything prints `all iOS inputs are set`.
 The lane needs no Mac of its own. A build off CI, on a Mac with Xcode, is the
 other way to get the first signed IPA, and needs the same team id, certificate
 and profile installed locally.
+
+Three things in the project keep the extension buildable and uploadable; do not
+undo them when editing `Runner.xcodeproj`:
+
+- **Embed Foundation Extensions** sits right after **Embed Frameworks**, before
+  **Thin Binary** and **Crashlytics**. A copy phase placed after those script
+  phases makes Xcode 26 fail the archive with "Cycle inside Runner".
+- The extension's base configuration (`Flutter/ExtensionSigning.xcconfig`)
+  includes `Generated.xcconfig`, so its Info.plist gets the app's version.
+  Without that include App Store Connect refuses the upload with a missing
+  `CFBundleShortVersionString` in `NotificationService.appex`.
+- `NotificationService/Info.plist` carries `CFBundleExecutable` and
+  `CFBundleInfoDictionaryVersion`; App Store Connect refused 1.1.0+10 without
+  them (errors 90056/90057/90360). `tools/check_ios_extension.py` checks all
+  three in CI on every pull request and again on the runner before Shorebird
+  builds.
+
+Both release lanes check `shorebird releases list --json` before building: a
+version that already exists for that platform, or that exists on the other
+platform with a different Flutter version, stops the run before Xcode or Gradle
+starts. `flutter_version` defaults to `3.50.2` on both lanes; keep them equal.
+If a run fails after Shorebird has published the version (for example at the
+App Store upload), raise the build number in `app/pubspec.yaml` before the next
+attempt; the preflight refuses the old number.
 
 ## Not built here
 

@@ -52,11 +52,16 @@ on:
         options: [staging, stable]
         default: staging
       flutter_version:
-        description: 'Flutter version for a release (patch uses the release version)'
-        default: latest
+        description: 'Flutter version for a release (patch uses the release version). Pinned to the CI version: Android and iOS of one release must share it'
+        default: 3.50.2
+      runner:
+        description: 'Runner image. macos-15 for a new release: it carries Xcode 26.3 and has far more capacity than macos-26. The -intel images are x64 and sit on a different hardware pool: macos-26-intel carries Xcode 26.6, the same Xcode the 1.0.0 line was built with. Pass macos-26 only to patch a release that was built there.'
+        type: choice
+        options: [macos-15, macos-26, macos-15-intel, macos-26-intel]
+        default: macos-15
       xcode:
-        description: 'Xcode to build with, as installed on the runner image'
-        default: /Applications/Xcode_26.6.app
+        description: 'Optional Xcode override on the chosen runner image. Leave empty to derive it from runner: macos-15* uses /Applications/Xcode_26.3.app, macos-26* uses /Applications/Xcode_26.6.app.'
+        required: false
 
 concurrency:
   group: shorebird-ios
@@ -80,7 +85,7 @@ jobs:
   ios:
     needs: gate
     if: vars.IOS_RELEASE_ENABLED == 'true'
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 90
     env:
       # One value, resolved once, read by every step below. Before this the same
@@ -280,10 +285,12 @@ jobs:
         env:
           TEAM: ${{ vars.IOS_DEVELOPMENT_TEAM }}
           PROFILE: ${{ vars.IOS_PROVISIONING_PROFILE_NAME }}
+          EXT_PROFILE: ${{ vars.IOS_PROVISIONING_PROFILE_NAME_EXTENSION }}
           SHOREBIRD: ${{ secrets.SHOREBIRD_TOKEN }}
           CERT: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           CERT_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
           PROFILE_FILE: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          EXT_PROFILE_FILE: ${{ secrets.IOS_PROVISION_PROFILE_EXTENSION_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
         run: |
           # An unset secret or variable reaches the runner as an empty string and
@@ -292,10 +299,15 @@ jobs:
           missing=""
           [ -n "$TEAM" ] || missing="$missing\n  variable IOS_DEVELOPMENT_TEAM - the 10-character Apple team id"
           [ -n "$PROFILE" ] || missing="$missing\n  variable IOS_PROVISIONING_PROFILE_NAME - the App Store profile's name in the Apple Developer portal"
+          # the extension's profile is not required here: the step after this one
+          # provisions it from the App Store Connect API when it can, and only
+          # falls back to the variable and secret below. So a missing pair is a
+          # note, not a stop.
           [ -n "$SHOREBIRD" ] || missing="$missing\n  secret SHOREBIRD_TOKEN"
           [ -n "$CERT" ] || missing="$missing\n  secret IOS_CERTIFICATE_BASE64 - the distribution certificate, base64"
           [ -n "$CERT_PASSWORD" ] || missing="$missing\n  secret IOS_CERTIFICATE_PASSWORD"
           [ -n "$PROFILE_FILE" ] || missing="$missing\n  secret IOS_PROVISION_PROFILE_BASE64 - the App Store profile, base64"
+          [ -n "$EXT_PROFILE_FILE" ] || echo "::notice::no IOS_PROVISION_PROFILE_EXTENSION_BASE64 on this repository: the lane will try to provision the extension's profile from the App Store Connect API instead"
           [ -n "$KEYCHAIN_PASSWORD" ] || missing="$missing\n  secret IOS_KEYCHAIN_PASSWORD - any value, it only unlocks the runner's temporary keychain"
           # The backend pair is not listed here: the step above already refused a
           # build whose selected pair is empty, and which pair that is depends on
@@ -334,6 +346,12 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :teamID $TEAM" app/ios/ExportOptions.plist
           /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:com.jaylak.mobile $PROFILE" app/ios/ExportOptions.plist
           plutil -lint app/ios/ExportOptions.plist
+          # The extension's profile name is deliberately not in this guard: it
+          # is provisioned two steps below, from the App Store Connect API, and
+          # written into the plist by the step after that. Guarding it here
+          # failed every run at the first signing step, before the API was
+          # asked anything. The whole file is checked again there, once both
+          # names have been substituted.
           if grep -q 'YOUR_TEAM_ID\|YOUR_PROFILE_NAME' app/ios/ExportOptions.plist; then
             echo "::error::ExportOptions.plist still holds a placeholder after the substitution; the export would fail."
             exit 1
@@ -341,22 +359,50 @@ jobs:
           echo "signing with team $TEAM and profile \"$PROFILE\"" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: select Xcode
+        id: xcode
         env:
-          XCODE: ${{ inputs.xcode }}
+          RUNNER: ${{ inputs.runner }}
+          ASKED: ${{ inputs.xcode }}
         run: |
+          case "$RUNNER" in
+            macos-15*) XCODE=/Applications/Xcode_26.3.app ;;
+            macos-26*) XCODE=/Applications/Xcode_26.6.app ;;
+            *) echo "::error::runner '$RUNNER' has no default Xcode in this workflow; add one to the select Xcode step."; exit 1 ;;
+          esac
+          if [ -n "$ASKED" ]; then XCODE="$ASKED"; fi
+          if [ ! -d "$XCODE" ]; then
+            echo "::error::Xcode is not installed at $XCODE on $RUNNER. Installed Xcodes: $(ls -d /Applications/Xcode*.app 2>/dev/null | tr '\n' ' ')"
+            exit 1
+          fi
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
+          echo "path=$XCODE" >> "$GITHUB_OUTPUT"
 
       - name: setup Shorebird
         uses: shorebirdtech/setup-shorebird@v1
         with:
           cache: true
 
+      - name: refuse a version Shorebird already has
+        # Shorebird used to publish 1.1.0+10 and only then let App Store Connect
+        # reject the IPA, burning the build number. Ask the API before the
+        # signing and build steps: a duplicate iOS release, or a Flutter version
+        # that disagrees with the other platform, stops the run now.
+        if: inputs.mode == 'release'
+        working-directory: app
+        env:
+          V: ${{ steps.version.outputs.value }}
+          FLUTTER: ${{ inputs.flutter_version }}
+        run: |
+          set -o pipefail
+          shorebird releases list --json | python3 ../tools/check_shorebird_release.py ios "$V" "$FLUTTER"
+
       - name: install the distribution certificate and provisioning profile
         env:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           P12_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          EXTENSION_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_EXTENSION_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
         run: |
           if [ -z "$BUILD_CERTIFICATE_BASE64" ]; then
@@ -377,6 +423,85 @@ jobs:
 
           mkdir -p "$PROFILES_DIR"
           printf '%s' "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode -o "$PROFILES_DIR/app_store.mobileprovision"
+          # the extension's own App Store profile: without it the archive stops
+          # at "Signing for NotificationService requires a development team"
+          # only when the secret exists: an empty file in this directory is a
+          # profile Xcode reads and rejects, which is worse than no file, and
+          # the API step below is the path when this secret is absent
+          if [ -n "$EXTENSION_PROVISION_PROFILE_BASE64" ]; then
+            printf '%s' "$EXTENSION_PROVISION_PROFILE_BASE64" | base64 --decode -o "$PROFILES_DIR/app_store_extension.mobileprovision"
+          fi
+
+      - name: the extension's App Store profile
+        id: extprofile
+        # After the certificate and profile install, because the profile has to
+        # be created against the certificate this runner actually holds. The
+        # work itself is in tools/ios_extension_profile.sh: reads first, one
+        # write at most, and the repository variable as the fallback.
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPSTORE_CONNECT_ISSUER_ID }}
+          KEY_P8_BASE64: ${{ secrets.APPSTORE_CONNECT_KEY_P8_BASE64 }}
+          BUNDLE: com.jaylak.mobile.NotificationService
+          FALLBACK_NAME: ${{ vars.IOS_PROVISIONING_PROFILE_NAME_EXTENSION }}
+          FALLBACK_FILE: ${{ secrets.IOS_PROVISION_PROFILE_EXTENSION_BASE64 }}
+        run: |
+          set -euo pipefail
+          # $HOME, not ${{ env.HOME }}: the env context holds only what this
+          # workflow defines, so env.HOME is empty and the profile would have
+          # been written to /Library/Developer/... and failed on permission.
+          export PROFILES_DIR="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          export KEY_P8="$RUNNER_TEMP/AuthKey.p8"
+          if [ -n "${KEY_P8_BASE64:-}" ]; then
+            printf '%s' "$KEY_P8_BASE64" | base64 --decode > "$KEY_P8"
+          fi
+          tools/ios_extension_profile.sh | tee "$RUNNER_TEMP/ext.out"
+          grep '^name=' "$RUNNER_TEMP/ext.out" >> "$GITHUB_OUTPUT"
+          grep '^source=' "$RUNNER_TEMP/ext.out" >> "$GITHUB_OUTPUT"
+
+      - name: sign the extension with that profile
+        env:
+          TEAM: ${{ vars.IOS_DEVELOPMENT_TEAM }}
+          EXT_PROFILE: ${{ steps.extprofile.outputs.name }}
+        run: |
+          # The extension is a target of its own and cannot be signed with the
+          # app's profile, so it reads its own base configuration. Same team,
+          # same style, same identity; only the profile differs, because the
+          # bundle id differs.
+          if [ -z "$EXT_PROFILE" ]; then
+            echo "::error::no extension profile name came back from the step before, so the extension cannot be signed. Read that step's output."
+            exit 1
+          fi
+          cat > app/ios/Flutter/ExtensionSigning.xcconfig <<XCCONFIG
+          // Written on the runner by shorebird-release-ios.yml. Not a secret.
+          // Generated.xcconfig is what defines FLUTTER_BUILD_NAME and
+          // FLUTTER_BUILD_NUMBER, and the extension's Info.plist reads
+          // MARKETING_VERSION and CURRENT_PROJECT_VERSION from them. Without
+          // this line both resolve to empty, the extension ships with no
+          // version at all, and App Store Connect refuses the upload with
+          // "Missing Info.plist value ... CFBundleShortVersionString ...
+          // NotificationService.appex" - which is what 52798457558 hit.
+          #include "Generated.xcconfig"
+          CODE_SIGN_STYLE = Manual
+          CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
+          DEVELOPMENT_TEAM = $TEAM
+          PROVISIONING_PROFILE_SPECIFIER = $EXT_PROFILE
+          XCCONFIG
+          /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:com.jaylak.mobile.NotificationService $EXT_PROFILE" app/ios/ExportOptions.plist
+          plutil -lint app/ios/ExportOptions.plist
+          # Both names are in the file now, so this is the last place a
+          # placeholder can be caught before shorebird reads it.
+          if grep -q 'YOUR_' app/ios/ExportOptions.plist; then
+            echo "::error::ExportOptions.plist still holds a placeholder after both substitutions; the export would fail."
+            grep -n 'YOUR_' app/ios/ExportOptions.plist
+            exit 1
+          fi
+          echo "extension signing: profile \"$EXT_PROFILE\" for com.jaylak.mobile.NotificationService" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: the extension can be archived with its version
+        # ci.yml runs the same script on every pull request; this lane reads the
+        # files just written on the runner, before Shorebird starts the build.
+        run: python3 tools/check_ios_extension.py
 
       - name: the menu photo gateway address
         id: photos
@@ -405,7 +530,7 @@ jobs:
             test) WORKER="marketak-menu-photos"; OVERRIDE="$TEST_OVERRIDE"; VAR="MENU_PHOTOS_URL" ;;
             *) echo "::error::app_env must be test or prod, not '$APP_ENV'"; exit 1 ;;
           esac
-          url="${OVERRIDE:-}"
+          url="$(printf '%s' "${OVERRIDE:-}" | tr -d '[:space:]')"
           if [ -z "$url" ]; then url=$(tools/cf_worker_url.sh "$WORKER"); fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "MENU_PHOTO_BASE_URL=$url" >> "$GITHUB_ENV"
@@ -626,7 +751,7 @@ jobs:
             if [ -n "$DESCRIPTION" ]; then echo ""; printf '%s\n' "$DESCRIPTION"; fi
             echo ""
             echo "backend: $APP_ENV"
-            echo "Xcode: ${{ inputs.xcode }} on macos-26 (keep both for every patch to this release)"
+            echo "Xcode: ${{ steps.xcode.outputs.path }} on ${{ inputs.runner }} (keep both for every patch to this release)"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
