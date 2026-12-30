@@ -70,6 +70,7 @@ physical iPhone only, never the simulator.
 | `ANDROID_KEY_PASSWORD` | its key password |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | already set; a release refuses to build without them, because that build would be a demo app |
 | `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISION_PROFILE_BASE64`, `IOS_KEYCHAIN_PASSWORD` | iOS signing, only for the iOS lane |
+| `IOS_PROVISION_PROFILE_EXTENSION_BASE64` | the NotificationService extension's App Store profile, base64. An app extension is its own app id (`com.jaylak.mobile.NotificationService`) and cannot be signed with the app's profile, so the lane needs this second profile as well |
 | `APPSTORE_CONNECT_KEY_ID`, `APPSTORE_CONNECT_ISSUER_ID`, `APPSTORE_CONNECT_KEY_P8_BASE64` | optional: uploads the IPA to App Store Connect instead of keeping it as an artifact |
 
 ### Repository variables for the iOS lane
@@ -82,10 +83,16 @@ tab), not secrets: they are account identifiers, not credentials.
 | `IOS_RELEASE_ENABLED` | `true` turns the iOS lane on. Set it last, once everything below exists |
 | `IOS_DEVELOPMENT_TEAM` | Ali's Apple team id, 10 characters (Apple Developer account -> Membership details) |
 | `IOS_PROVISIONING_PROFILE_NAME` | the App Store provisioning profile's exact name in the Apple Developer portal, for `com.jaylak.mobile` with push enabled |
+| `IOS_PROVISIONING_PROFILE_NAME_EXTENSION` | the same, for `com.jaylak.mobile.NotificationService`: the extension's own App Store profile's exact name |
 
 They are not written into the repo: the lane writes them into
-`app/ios/Flutter/Signing.xcconfig` and `app/ios/ExportOptions.plist` on the
-runner, so no team id is committed and nobody has to edit the Xcode project.
+`app/ios/Flutter/Signing.xcconfig`, `app/ios/Flutter/ExtensionSigning.xcconfig`
+and `app/ios/ExportOptions.plist` on the runner, so no team id is committed and
+nobody has to edit the Xcode project. The extension file exists because the
+NotificationService target needs the same team and signing style but its own
+profile: with only one profile the archive stops at "Signing for
+NotificationService requires a development team", which is what happened on
+28 December.
 The committed copies keep `YOUR_TEAM_ID` / `YOUR_PROFILE_NAME` placeholders,
 which the lane replaces and then checks.
 
@@ -199,10 +206,32 @@ check. That is the policy this repo follows.
 ## The iOS lane
 
 `.github/workflows/shorebird-release-ios.yml` is written and switched off. It
-runs on `macos-26`, so no Mac of our own is needed for a release. A release and
-every patch to it must use the same Xcode on the same runner image, or
-Shorebird can report asset or native changes that were never made; the workflow
-takes the Xcode path as an input so both can be kept identical.
+runs on a GitHub macOS runner, so no Mac of our own is needed for a release. A
+release and every patch to it must use the same Xcode on the same runner image,
+or Shorebird can report asset or native changes that were never made; the
+workflow takes both the runner image and the Xcode path as inputs so the two can
+be kept identical.
+
+The image the lane actually gets is `macos-26-intel` (Xcode 26.6, the same
+Xcode the 1.0.0 line was built with): on 30 December the arm64 images
+(`macos-15` and `macos-26`) both cancelled three dispatches after fifteen
+minutes with zero steps - "The job was not acquired by Runner of type hosted
+even after multiple attempts" - while `macos-26-intel` had a machine in
+eighteen seconds and ran the whole lane.
+
+That lane has a shelf life worth knowing about: Flutter 3.50.2 still ships an
+Intel host bundle, and Flutter has said future releases require Apple Silicon.
+When the lane's Flutter version is next raised, check that the Intel bundle
+still exists; if it does not, the image goes back to an arm64 one and the
+queue comes back with it.
+
+A new release defaults to `macos-15` with `/Applications/Xcode_26.3.app`. That
+image carries Xcode 26.3 and has far more capacity than `macos-26`, whose macOS
+arm64 queue cancelled two dispatches on 30 December after fifteen minutes each
+without ever assigning a runner ("The job was not acquired by Runner of type
+hosted even after multiple attempts"). Pass `runner: macos-26` with
+`xcode: /Applications/Xcode_26.6.app` only to patch a release that was built
+there - the 1.0.0 line was, so its patches stay on that image.
 
 What the repo already has, so Ali's steps below are the only ones left: the
 `ios/` project with bundle id `com.jaylak.mobile`, the app icon set, the push
