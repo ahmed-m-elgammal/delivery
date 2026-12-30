@@ -54,9 +54,14 @@ on:
       flutter_version:
         description: 'Flutter version for a release (patch uses the release version)'
         default: latest
+      runner:
+        description: 'Runner image. macos-15 for a new release: it carries Xcode 26.3 and has far more capacity than macos-26, whose macOS arm64 queue is where two runs were cancelled at fifteen minutes without a machine. Pass macos-26 only to patch a release that was built there.'
+        type: choice
+        options: [macos-15, macos-26]
+        default: macos-15
       xcode:
-        description: 'Xcode to build with, as installed on the runner image'
-        default: /Applications/Xcode_26.6.app
+        description: 'Xcode to build with, as installed on the chosen runner image. macos-15 carries 26.3; macos-26 carries 26.6.'
+        default: /Applications/Xcode_26.3.app
 
 concurrency:
   group: shorebird-ios
@@ -80,7 +85,7 @@ jobs:
   ios:
     needs: gate
     if: vars.IOS_RELEASE_ENABLED == 'true'
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 90
     env:
       # One value, resolved once, read by every step below. Before this the same
@@ -706,7 +711,7 @@ jobs:
             if [ -n "$DESCRIPTION" ]; then echo ""; printf '%s\n' "$DESCRIPTION"; fi
             echo ""
             echo "backend: $APP_ENV"
-            echo "Xcode: ${{ inputs.xcode }} on macos-26 (keep both for every patch to this release)"
+            echo "Xcode: ${{ inputs.xcode }} on ${{ inputs.runner }} (keep both for every patch to this release)"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4

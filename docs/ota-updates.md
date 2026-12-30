@@ -206,10 +206,19 @@ check. That is the policy this repo follows.
 ## The iOS lane
 
 `.github/workflows/shorebird-release-ios.yml` is written and switched off. It
-runs on `macos-26`, so no Mac of our own is needed for a release. A release and
-every patch to it must use the same Xcode on the same runner image, or
-Shorebird can report asset or native changes that were never made; the workflow
-takes the Xcode path as an input so both can be kept identical.
+runs on a GitHub macOS runner, so no Mac of our own is needed for a release. A
+release and every patch to it must use the same Xcode on the same runner image,
+or Shorebird can report asset or native changes that were never made; the
+workflow takes both the runner image and the Xcode path as inputs so the two can
+be kept identical.
+
+A new release defaults to `macos-15` with `/Applications/Xcode_26.3.app`. That
+image carries Xcode 26.3 and has far more capacity than `macos-26`, whose macOS
+arm64 queue cancelled two dispatches on 30 December after fifteen minutes each
+without ever assigning a runner ("The job was not acquired by Runner of type
+hosted even after multiple attempts"). Pass `runner: macos-26` with
+`xcode: /Applications/Xcode_26.6.app` only to patch a release that was built
+there - the 1.0.0 line was, so its patches stay on that image.
 
 What the repo already has, so Ali's steps below are the only ones left: the
 `ios/` project with bundle id `com.jaylak.mobile`, the app icon set, the push
