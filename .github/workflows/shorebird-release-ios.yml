@@ -55,9 +55,9 @@ on:
         description: 'Flutter version for a release (patch uses the release version)'
         default: latest
       runner:
-        description: 'Runner image. macos-15 for a new release: it carries Xcode 26.3 and has far more capacity than macos-26, whose macOS arm64 queue is where two runs were cancelled at fifteen minutes without a machine. Pass macos-26 only to patch a release that was built there.'
+        description: 'Runner image. macos-15 for a new release: it carries Xcode 26.3 and has far more capacity than macos-26. The -intel images are x64 and sit on a different hardware pool: macos-26-intel carries Xcode 26.6, the same Xcode the 1.0.0 line was built with. Pass macos-26 only to patch a release that was built there.'
         type: choice
-        options: [macos-15, macos-26]
+        options: [macos-15, macos-26, macos-15-intel, macos-26-intel]
         default: macos-15
       xcode:
         description: 'Xcode to build with, as installed on the chosen runner image. macos-15 carries 26.3; macos-26 carries 26.6.'
