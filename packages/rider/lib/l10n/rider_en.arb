@@ -338,6 +338,22 @@
   "@riderItemsSection": {
     "description": "Section: items in this order"
   },
+  "@riderItemWeightGrams": {
+    "description": "The amount a weighed line is for, in grams (0369). A rider picks the bag at the counter by it.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderItemWeightKilograms": {
+    "description": "The amount a weighed line is for, in whole kilos (0369).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "@riderJobPickups": {
     "description": "How many shops are left to collect from on one order. One order can hold more than one vendor, and each vendor is one pickup.",
     "placeholders": {
@@ -1023,6 +1039,8 @@
   "riderHomeTitle": "Orders",
   "riderItemLine": "{quantity} × {name}",
   "riderItemsSection": "Items",
+  "riderItemWeightGrams": "{value} g",
+  "riderItemWeightKilograms": "{value} kg",
   "riderJobPickups": "{count, plural, =1{1 pickup} other{{count} pickups}}",
   "riderJobPickupsAgo": "{pickups} · {ago}",
   "riderScheduledFor": "Scheduled for {time}",

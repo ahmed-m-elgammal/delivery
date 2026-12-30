@@ -1,0 +1,81 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rider/rider.dart';
+import 'package:test_harness/test_harness.dart';
+
+import 'support/fake_orders.dart';
+
+/// Selling by the kilo reaches the rider's card.
+///
+/// 0369 writes the amount a weighed line was bought at (order_items
+/// .ordered_grams, the amount times the quantity) and the customer picks it in
+/// the cart. The rider's line carried the name, the variant, the note and the
+/// quantity only, so a rider collecting 500 g and one collecting 1 kg were told
+/// exactly the same thing: "1 × Egyptian rice". He has to see the amount before
+/// he picks the bag.
+void main() {
+  setUpAll(loadBrandFonts);
+
+  Future<void> show(
+    WidgetTester t,
+    List<Map<String, dynamic>> lines, {
+    Locale locale = const Locale('en'),
+  }) async {
+    t.view.physicalSize = const Size(1170, 2532);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    final json = card();
+    json['lines'] = lines;
+    await t.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        theme: brandTestTheme(),
+        localizationsDelegates: RiderLocalizations.localizationsDelegates,
+        supportedLocales: RiderLocalizations.supportedLocales,
+        home: RiderOrderScreen(
+          order: RiderOrder.fromJson(json),
+          actions: FakeActions([card()]),
+          onCall: null,
+        ),
+      ),
+    );
+    await t.pump();
+  }
+
+  /// One weighed line as rider_card_json sends it: the name, the count and the
+  /// amount the customer picked.
+  Map<String, dynamic> weighed(int grams) => {
+    'name_ar': 'أرز',
+    'name_en': 'Egyptian rice',
+    'quantity': 1,
+    'ordered_grams': grams,
+  };
+
+  testWidgets('the rider reads 500 g on the line he collects', (t) async {
+    await show(t, [weighed(500)]);
+    await t.scrollUntilVisible(find.text('1 × Egyptian rice'), 120);
+    expect(find.text('1 × Egyptian rice'), findsOneWidget);
+    expect(find.text('500 g'), findsOneWidget);
+  });
+
+  testWidgets('a kilo reads as a kilo, not as 1000 g', (t) async {
+    await show(t, [weighed(1000)]);
+    await t.scrollUntilVisible(find.text('1 × Egyptian rice'), 120);
+    expect(find.text('1 kg'), findsOneWidget);
+  });
+
+  testWidgets('the Arabic line carries the amount too', (t) async {
+    await show(t, [weighed(500)], locale: const Locale('ar'));
+    await t.scrollUntilVisible(find.text('1 × أرز'), 120);
+    expect(find.text('500 جم'), findsOneWidget);
+  });
+
+  testWidgets('a line sold by the piece says no amount', (t) async {
+    await show(t, [
+      {'name_ar': 'كفتة', 'name_en': 'Kofta', 'quantity': 2},
+    ]);
+    await t.scrollUntilVisible(find.text('2 × Kofta'), 120);
+    expect(find.textContaining(' g'), findsNothing);
+    expect(find.textContaining(' كجم'), findsNothing);
+  });
+}

@@ -11,6 +11,7 @@ class RiderOrderLine {
     this.variantAr,
     this.variantEn,
     this.note,
+    this.orderedGrams,
   });
 
   factory RiderOrderLine.fromJson(Map<String, dynamic> json) => RiderOrderLine(
@@ -20,6 +21,7 @@ class RiderOrderLine {
     variantEn: json['variant_en'] as String?,
     note: json['note'] as String?,
     quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+    orderedGrams: (json['ordered_grams'] as num?)?.toInt(),
   );
 
   final String nameAr;
@@ -28,6 +30,13 @@ class RiderOrderLine {
   final String? variantEn;
   final String? note;
   final int quantity;
+
+  /// How much of a weighed line the customer bought (order_items
+  /// .ordered_grams, 0369). It is the amount times the quantity, so two 500 g
+  /// bags are 1000 g. Null on a line sold by the piece, and on a server older
+  /// than 0380 that does not send it - the card then draws no amount rather
+  /// than a zero, because a zero would be a wrong weight, not a missing one.
+  final int? orderedGrams;
 }
 
 /// A rider's delivery card: one vendor's bag of an order, as the backend's

@@ -351,6 +351,8 @@
   "riderHomeTitle": "الطلبات",
   "riderItemLine": "{quantity} × {name}",
   "riderItemsSection": "الأصناف",
+  "riderItemWeightGrams": "{value} جم",
+  "riderItemWeightKilograms": "{value} كجم",
   "riderJobPickups": "{count, plural, =1{استلام واحد} =2{استلامين} few{{count} استلامات} many{{count} استلامًا} other{{count} استلام}}",
   "riderJobPickupsAgo": "{pickups} · {ago}",
   "riderScheduledFor": "مجدول الساعة {time}",
