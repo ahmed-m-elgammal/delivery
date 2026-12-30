@@ -157,27 +157,37 @@ BODY=$RESP
 [ "$STATUS" = "200" ] || fallback "listing profiles failed (HTTP $STATUS): $(body_error "$BODY")"
 RESPFILE=$(mktemp)
 printf '%s' "$BODY" > "$RESPFILE"
-REUSE=$(python3 - "$BUNDLE" "$CERT" "$RESPFILE" <<'PY'
+CANDS=$(python3 - "$BUNDLE" "$RESPFILE" <<'PY'
 import json, sys
-bundle, cert = sys.argv[1], sys.argv[2]
-for p in json.load(open(sys.argv[3]))["data"]:
-    a = p["attributes"]
-    rel = json.dumps(p.get("relationships", {}))
-    if a.get("name", "").startswith(bundle) and cert in rel:
-        print("%s\t%s" % (p["id"], a["name"]))
-        break
+bundle, path = sys.argv[1], sys.argv[2]
+for p in json.load(open(path))["data"]:
+    a = p.get("attributes", {})
+    if a.get("name", "").startswith(bundle):
+        print(p["id"])
 PY
 )
 rm -f "$RESPFILE"
 
+# The list does not carry each profile's certificates, so every candidate is
+# asked for its own: a profile made against a different certificate cannot
+# sign this build, and choosing one on its name alone is how a run tried to
+# create a second profile with a name Apple already had twice.
+PID=""
+for candidate in $CANDS; do
+  api GET "$API/profiles/$candidate/relationships/certificates"
+  if [ "$STATUS" = "200" ] && printf '%s' "$RESP" | grep -q "\"$CERT\""; then
+    PID=$candidate
+    break
+  fi
+done
+
 # ---- one write at most, and only what is absent --------------------------
-if [ -n "$REUSE" ]; then
-  PID=${REUSE%%	*}
-  PNAME=${REUSE#*	}
-  say "reusing the existing App Store profile \"$PNAME\" ($PID)"
+if [ -n "$PID" ]; then
   api GET "$API/profiles/$PID"
   BODY=$RESP
   [ "$STATUS" = "200" ] || fallback "downloading the existing profile failed (HTTP $STATUS): $(body_error "$BODY")"
+  PNAME=$(printf '%s' "$BODY" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["attributes"]["name"])')
+  say "reusing the existing App Store profile \"$PNAME\" ($PID), which already carries this certificate"
   SOURCE=reused
 else
   if [ -z "$BID" ]; then
@@ -192,11 +202,21 @@ else
       *) fallback "registering the bundle id failed (HTTP $STATUS): $(body_error "$BODY")" ;;
     esac
   fi
+  # Apple refuses a create when two profiles already carry the name, so a
+  # refusal is answered once with a name that cannot collide.
   PNAME="$BUNDLE App Store"
   api POST -H 'Content-Type: application/json' \
     -d "{\"data\":{\"type\":\"profiles\",\"attributes\":{\"name\":\"$PNAME\",\"profileType\":\"IOS_APP_STORE\"},\"relationships\":{\"bundleId\":{\"data\":{\"type\":\"bundleIds\",\"id\":\"$BID\"}},\"certificates\":{\"data\":[{\"type\":\"certificates\",\"id\":\"$CERT\"}]}}}}" \
     "$API/profiles"
   BODY=$RESP
+  if [ "$STATUS" = "409" ]; then
+    say "Apple refused the name \"$PNAME\" ($(body_error "$BODY")); trying one that cannot collide"
+    PNAME="$BUNDLE App Store $(printf '%s' "$CERT" | cut -c1-6)"
+    api POST -H 'Content-Type: application/json' \
+      -d "{\"data\":{\"type\":\"profiles\",\"attributes\":{\"name\":\"$PNAME\",\"profileType\":\"IOS_APP_STORE\"},\"relationships\":{\"bundleId\":{\"data\":{\"type\":\"bundleIds\",\"id\":\"$BID\"}},\"certificates\":{\"data\":[{\"type\":\"certificates\",\"id\":\"$CERT\"}]}}}}" \
+      "$API/profiles"
+    BODY=$RESP
+  fi
   case "$STATUS" in
     201) ;;
     401|403) fallback "the App Store Connect key can read the account but cannot create a provisioning profile (HTTP $STATUS). Apple said: $(body_error "$BODY")" ;;

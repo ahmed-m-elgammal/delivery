@@ -212,6 +212,19 @@ or Shorebird can report asset or native changes that were never made; the
 workflow takes both the runner image and the Xcode path as inputs so the two can
 be kept identical.
 
+The image the lane actually gets is `macos-26-intel` (Xcode 26.6, the same
+Xcode the 1.0.0 line was built with): on 30 December the arm64 images
+(`macos-15` and `macos-26`) both cancelled three dispatches after fifteen
+minutes with zero steps - "The job was not acquired by Runner of type hosted
+even after multiple attempts" - while `macos-26-intel` had a machine in
+eighteen seconds and ran the whole lane.
+
+That lane has a shelf life worth knowing about: Flutter 3.50.2 still ships an
+Intel host bundle, and Flutter has said future releases require Apple Silicon.
+When the lane's Flutter version is next raised, check that the Intel bundle
+still exists; if it does not, the image goes back to an arm64 one and the
+queue comes back with it.
+
 A new release defaults to `macos-15` with `/Applications/Xcode_26.3.app`. That
 image carries Xcode 26.3 and has far more capacity than `macos-26`, whose macOS
 arm64 queue cancelled two dispatches on 30 December after fifteen minutes each
