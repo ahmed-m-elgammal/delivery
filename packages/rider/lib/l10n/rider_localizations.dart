@@ -701,6 +701,18 @@ abstract class RiderLocalizations {
   /// **'Items'**
   String get riderItemsSection;
 
+  /// The amount a weighed line is for, in grams (0369). A rider picks the bag at the counter by it.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} g'**
+  String riderItemWeightGrams(String value);
+
+  /// The amount a weighed line is for, in whole kilos (0369).
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kg'**
+  String riderItemWeightKilograms(String value);
+
   /// How many shops are left to collect from on one order. One order can hold more than one vendor, and each vendor is one pickup.
   ///
   /// In en, this message translates to:

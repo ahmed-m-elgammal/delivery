@@ -11,7 +11,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String headlineBagNote(String vendor) {
-    return 'بخصوص شنطة $vendor';
+    return 'الشنطة بتاعة $vendor';
   }
 
   @override
@@ -25,7 +25,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   }
 
   @override
-  String get track => 'تتبع';
+  String get track => 'تابع';
 
   @override
   String get lastOrderTitle => 'طلبك الأخير';
@@ -64,7 +64,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get filterAll => 'الكل';
 
   @override
-  String get filterActive => 'نشطة';
+  String get filterActive => 'اللي شغالة';
 
   @override
   String get filterDelivered => 'اتسلم';
@@ -117,10 +117,10 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get filteredEmptyMessage => 'جرّب فلتر تاني.';
 
   @override
-  String get filteredEmptyAction => 'اعرض كل الطلبات';
+  String get filteredEmptyAction => 'شوف كل الطلبات';
 
   @override
-  String get emptyOrdersAction => 'اطلب أول أوردر';
+  String get emptyOrdersAction => 'اطلب أول مرة';
 
   @override
   String moneyAmount(String amount, String currency) {
@@ -137,7 +137,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get signIn => 'تسجيل الدخول';
 
   @override
-  String get orderStatusPreparing => 'قيد التحضير';
+  String get orderStatusPreparing => 'بيتحضّر';
 
   @override
   String get orderStatusOnTheWay => 'في الطريق';
@@ -198,16 +198,16 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get nowLabel => 'دلوقتي';
 
   @override
-  String get itemsAndTotal => 'المنتجات والإجمالي';
+  String get itemsAndTotal => 'الأصناف والإجمالي';
 
   @override
   String get cancelOrder => 'إلغاء الطلب';
 
   @override
-  String get cancelUnavailable => 'المحل استلم طلبك. للإلغاء، كلّمنا.';
+  String get cancelUnavailable => 'المحل استلم طلبك. عشان تلغي، كلّمنا.';
 
   @override
-  String get cancelUnavailableOnItsWay => 'طلبك في الطريق. للإلغاء، كلّمنا.';
+  String get cancelUnavailableOnItsWay => 'طلبك في الطريق. عشان تلغي، كلّمنا.';
 
   @override
   String get cancelFreeUntilAccepted => 'تقدر تلغي مجانًا لحد ما المحل يقبل';
@@ -242,11 +242,11 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText منتج',
-      many: '$countText منتجًا',
-      few: '$countText منتجات',
-      two: 'منتجين',
-      one: 'منتج واحد',
+      other: '$countText صنف',
+      many: '$countText صنف',
+      few: '$countText أصناف',
+      two: 'صنفين',
+      one: 'صنف واحد',
     );
     return '$_temp0';
   }
@@ -271,7 +271,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String get cancelFailed =>
-      'لسه مش واضح إذا الإلغاء تم. بص على الطلب قبل ما تفترض إنه اتلغي.';
+      'لسه مش عارفين الطلب اتلغى ولا لأ. بص على الطلب قبل ما تفترض إنه اتلغي.';
 
   @override
   String helpWhatsAppMessage(String orderId) {
@@ -297,7 +297,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get refusalReasonMissingItem => 'كان فيه صنف ناقص';
 
   @override
-  String get refusalReasonDamaged => 'الأكل كان تالف';
+  String get refusalReasonDamaged => 'الأكل كان بايظ';
 
   @override
   String get refusalReasonColdOrNotAsDescribed => 'بارد أو مش زي الوصف';
@@ -315,7 +315,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get refusalReasonWrongAddress => 'العنوان كان غلط';
 
   @override
-  String get refusalReasonRiderNeverArrived => 'المندوب مجاش';
+  String get refusalReasonRiderNeverArrived => 'الطيار مجاش';
 
   @override
   String partRefusedReason(String reason) {
@@ -334,7 +334,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get cashAtTheDoorTitle => 'الكاش عند الباب';
 
   @override
-  String get cashItemsLabel => 'المنتجات';
+  String get cashItemsLabel => 'الأصناف';
 
   @override
   String get cashDeliveryLabel => 'التوصيل';
@@ -354,7 +354,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String cashHaveAmount(String amount) {
-    return 'خلي $amount جاهزة.';
+    return 'خلي $amount جاهزة معاك.';
   }
 
   @override

@@ -11,6 +11,7 @@ class RiderOrderLine {
     this.variantAr,
     this.variantEn,
     this.note,
+    this.orderedGrams,
   });
 
   factory RiderOrderLine.fromJson(Map<String, dynamic> json) => RiderOrderLine(
@@ -20,6 +21,7 @@ class RiderOrderLine {
     variantEn: json['variant_en'] as String?,
     note: json['note'] as String?,
     quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+    orderedGrams: _grams(json['ordered_grams']),
   );
 
   final String nameAr;
@@ -28,6 +30,45 @@ class RiderOrderLine {
   final String? variantEn;
   final String? note;
   final int quantity;
+
+  /// How much of a weighed line the customer bought (order_items
+  /// .ordered_grams, 0369). It is the amount times the quantity, so two 500 g
+  /// bags are 1000 g. Null on a line sold by the piece, on a server older than
+  /// 0380 that does not send it, and for any value that is not a positive
+  /// number - the card then draws no amount rather than a zero, because a zero
+  /// is a wrong weight, not a missing one. 0369 leaves the column null for a
+  /// piece line and weight_options.grams is checked > 0, so nothing can write a
+  /// zero today; [RiderOrderLine.fromJson] folds one anyway, the same way the
+  /// dashboard's order-card.ts reads it, so the next writer of that column
+  /// cannot put "0 g" on a packer's card.
+  final int? orderedGrams;
+
+  /// What one of them weighs: the amount the cart shows beside the same "2 x",
+  /// and the number a rider picks the bag by.
+  ///
+  /// [orderedGrams] is the amount TIMES the quantity (0369 writes w.grams *
+  /// l.qty), so a line of two 500 g bags carries 1000 and the caption under
+  /// "2 x tomatoes" is 500 g, not a kilo. The division is exact by
+  /// construction - both sides are integers and the total was multiplied from
+  /// the unit - so nothing is rounded here. A stored total that does not divide
+  /// by the count can only come from a hand-written row, and it reads as no
+  /// amount rather than as a number that is not what one of them weighs; the
+  /// cart's own reorder path (reorder_use_case.dart) refuses such a line on the
+  /// same rule.
+  int? get perUnitGrams {
+    final total = orderedGrams;
+    if (total == null || quantity <= 0) return null;
+    return total % quantity == 0 ? total ~/ quantity : null;
+  }
+}
+
+/// A grams count from the payload: a positive whole number, or null.
+///
+/// Absent, null, zero and negative all read null. A zero is a wrong weight and
+/// not a missing one, so the card says nothing rather than "0 g".
+int? _grams(Object? value) {
+  final number = (value as num?)?.toInt();
+  return number != null && number > 0 ? number : null;
 }
 
 /// A rider's delivery card: one vendor's bag of an order, as the backend's

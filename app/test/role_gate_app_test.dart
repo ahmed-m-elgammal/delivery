@@ -139,7 +139,7 @@ void main() {
     await _signIn(tester, const Locale('ar'));
     await tester.tap(find.text('حسابي'));
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('وضع المندوب'));
+    await tester.tap(find.text('وضع الطيار'));
     await tester.pump();
     expect(find.byType(RiderHomeScreen), findsOneWidget);
   });

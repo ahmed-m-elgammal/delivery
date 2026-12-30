@@ -6,6 +6,7 @@ import '../../l10n/rider_localizations.dart';
 import '../domain/rider_order.dart';
 import '../domain/rider_whatsapp.dart';
 import 'rider_door_details.dart';
+import 'rider_weight_label.dart';
 
 /// One block of the order, in the one card the screen uses.
 ///
@@ -216,6 +217,25 @@ class ItemsSection extends StatelessWidget {
                     ar ? line.nameAr : line.nameEn,
                   ),
                 ),
+                // How much of it he is collecting (0369, sent from 0380): the
+                // bag at the counter is picked by this, so it sits under the
+                // name and above the variant. A line sold by the piece has no
+                // amount and draws nothing.
+                // what ONE of them weighs: the line already starts with the
+                // count, and the total would read as two of them at that
+                // weight. A positive amount only - the model folds zero and
+                // negative to null, and this is the second guard, for a line
+                // built in code rather than read from a payload
+                if (line.perUnitGrams case final grams? when grams > 0)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: AppSpacing.md,
+                    ),
+                    child: Text(
+                      riderWeightLabel(l10n, grams),
+                      style: text.bodySmall,
+                    ),
+                  ),
                 if ((ar ? line.variantAr : line.variantEn) != null)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(

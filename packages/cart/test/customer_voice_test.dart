@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:test_harness/test_harness.dart';
 
 import 'support/customer_voice_copy.dart';
 
@@ -29,7 +30,7 @@ void main() {
     });
 
     test('Arabic names no internals', () {
-      final hits = _hits(ar, _arBanned);
+      final hits = _hits(ar, [..._arBanned, ...shopWordsAr]);
       expect(
         hits,
         isEmpty,
@@ -124,14 +125,8 @@ const _arBanned = <String>[
   'نقطة على الخريطة',
   'أكتر من اللي الطلب الواحد بياخدهم',
   'مش بتنفع تتطلب من التطبيق',
-  // every name the app might use for a shop, singular and plural, with the
-  // hamza spellings: one list, so a guard cannot miss the form a translator
-  // happened to pick
-  'متجر',
-  'متاجر',
-  'سوق',
-  'أسوق',
-  'أسواق',
+  // the shop words are not here: they are shopWordsAr in test_harness, shared
+  // with every other guard so no package can miss a form the others check
 ];
 
 Map<String, String> _arb(String path) {

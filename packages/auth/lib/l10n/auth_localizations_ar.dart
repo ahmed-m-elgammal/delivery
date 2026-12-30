@@ -33,19 +33,19 @@ class AuthLocalizationsAr extends AuthLocalizations {
   String get signInNetwork => 'مقدرناش نوصل للسيرفر. اتأكد من النت وجرّب تاني.';
 
   @override
-  String get continueWithApple => 'المتابعة عبر Apple';
+  String get continueWithApple => 'كمّل بـ Apple';
 
   @override
-  String get continueWithGoogle => 'المتابعة عبر Google';
+  String get continueWithGoogle => 'كمّل بـ Google';
 
   @override
-  String get orContinueWith => 'أو تابع عبر';
+  String get orContinueWith => 'أو كمّل بـ';
 
   @override
-  String get exploreAsGuest => 'تصفح كزائر';
+  String get exploreAsGuest => 'اتفرج كزائر';
 
   @override
-  String get fastSecureLogin => 'تسجيل دخول سريع وآمن';
+  String get fastSecureLogin => 'دخول سريع وآمن';
 
   @override
   String get termsPrefix => 'بالمتابعة، أنت توافق على ';

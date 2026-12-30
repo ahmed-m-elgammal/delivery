@@ -93,7 +93,7 @@ void main() {
 
   testWidgets('a branch with no address says so in Arabic', (tester) async {
     await _open(tester, const Locale('ar'), '');
-    expect(find.text('العنوان غير متاح'), findsOneWidget);
+    expect(find.text('مفيش عنوان'), findsOneWidget);
   });
 
   testWidgets('a failed branch read says the address could not be loaded', (
@@ -108,8 +108,8 @@ void main() {
 
   testWidgets('a failed branch read says so in Arabic too', (tester) async {
     await _open(tester, const Locale('ar'), '', branchUnavailable: true);
-    expect(find.text('تعذر تحميل العنوان'), findsOneWidget);
-    expect(find.text('العنوان غير متاح'), findsNothing);
+    expect(find.text('معرفناش نحمّل العنوان'), findsOneWidget);
+    expect(find.text('مفيش عنوان'), findsNothing);
   });
 
   testWidgets('the page shows the address and never the shop number', (

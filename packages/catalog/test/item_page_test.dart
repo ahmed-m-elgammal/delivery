@@ -236,6 +236,6 @@ void main() {
     await settleItem(tester);
     expect(find.text('إضافات'), findsOneWidget);
     expect(find.text('اختار واحد'), findsOneWidget);
-    expect(find.text('أضف للسلة'), findsOneWidget);
+    expect(find.text('ضيف للسلة'), findsOneWidget);
   });
 }

@@ -213,12 +213,12 @@ void main() {
 
   testWidgets('the question reads in Arabic', (tester) async {
     await pumpCart(tester, const Locale('ar'), empty: false, size: _phone);
-    await tester.tap(find.text('إفراغ السلة').first);
+    await tester.tap(find.text('فضّي السلة').first);
     await tester.pumpAndSettle();
-    expect(find.text('إفراغ السلة؟'), findsOneWidget);
+    expect(find.text('تفضي السلة؟'), findsOneWidget);
     // the fixture holds two items, so this is the dual form: asserting the
     // whole sentence is what keeps a regression to a fixed "عنصر" from passing
-    expect(find.text('سيتم حذف صنفين من السلة.'), findsOneWidget);
+    expect(find.text('هنشيل صنفين من السلة.'), findsOneWidget);
     expect(find.text('إلغاء'), findsOneWidget);
   });
 

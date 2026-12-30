@@ -90,6 +90,9 @@ export const en: Record<string, string> = {
   'order.pickupAtBranch': 'Pickup, paid at the branch',
   // the customer's own words on the order (0232) and on a line (0006)
   'order.note': 'Customer note',
+  // the amount a weighed line is for (order_items.ordered_grams, 0381)
+  'order.lineGrams': '{value} g',
+  'order.lineKilograms': '{value} kg',
   'order.acceptedAt': 'Accepted {time} · prep {minutes} min',
   'order.scheduledFor': 'Scheduled for {time}',
   'order.rider': 'Rider: {name}',

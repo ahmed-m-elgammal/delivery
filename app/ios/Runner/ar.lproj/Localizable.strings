@@ -1,6 +1,6 @@
 /* Sent by name from the send-push function. Same words as packages/notifications/lib/l10n, checked by a test there. */
 "push_title_order" = "طلبك";
-"push_status_placed" = "وصلنا";
+"push_status_placed" = "وصلك طلب جديد";
 "push_status_accepted" = "اتقبل";
 "push_status_preparing" = "بيتحضّر";
 "push_status_ready" = "جاهز";
@@ -18,4 +18,4 @@
 "push_status_rider_ready" = "الأكل جاهز للاستلام";
 "push_status_rider_held" = "موقوف مؤقتًا، متروحش المحل دلوقتي";
 "push_title_new_order" = "طلب جديد قريب منك";
-"push_body_new_order" = "اضغط تشوفه وتاخده";
+"push_body_new_order" = "دوس تشوفه وتاخده";

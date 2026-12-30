@@ -58,7 +58,7 @@ void main() {
   test('the Arabic for a lost default race spells the word correctly', () {
     expect(
       ar.addressWriteConflict,
-      'عنوان تاني بقى الافتراضي في نفس اللحظة. جرّب تاني.',
+      'عنوان تاني بقى الأساسي في نفس الوقت. جرّب تاني.',
     );
   });
 

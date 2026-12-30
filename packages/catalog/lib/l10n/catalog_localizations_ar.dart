@@ -16,7 +16,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get chooseAddress => 'اختار عنوانك';
 
   @override
-  String get searchHint => 'ابحث عن محلات أو منتجات';
+  String get searchHint => 'دوّر على محلات أو أصناف';
 
   @override
   String get openNowTitle => 'مفتوح دلوقتي قريب منك';
@@ -55,10 +55,10 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get navProfile => 'حسابي';
 
   @override
-  String get comingSoon => 'قريبًا';
+  String get comingSoon => 'قريب';
 
   @override
-  String get loadError => 'حصلت مشكلة في التحميل. جرّب تاني.';
+  String get loadError => 'في مشكلة في التحميل. جرّب تاني.';
 
   @override
   String get offlineError => 'مفيش نت. اتأكد من الاتصال.';
@@ -157,7 +157,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get kindMarket => 'ماركت';
 
   @override
-  String get kindMarketSubtitle => 'بقالة وأكثر';
+  String get kindMarketSubtitle => 'بقالة وحاجات تانية';
 
   @override
   String get kindPharmacy => 'صيدلية';
@@ -180,7 +180,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorTimeCaption => 'مدة التوصيل';
 
   @override
-  String get vendorFleetVendor => 'التوصيل بطياري المحل';
+  String get vendorFleetVendor => 'المحل بيوصّل بنفسه';
 
   @override
   String get vendorFleetMarketak => 'التوصيل بطياري ماركتك';
@@ -189,7 +189,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get pharmacyNoticeTitle => 'منتجات صحية فقط';
 
   @override
-  String get pharmacyNoticeBody => 'لا تُباع الأدوية هنا.';
+  String get pharmacyNoticeBody => 'إحنا مش بنبيع أدوية هنا.';
 
   @override
   String get menuAll => 'الكل';
@@ -207,11 +207,11 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText منتج',
-      many: '$countText منتج',
-      few: '$countText منتجات',
-      two: 'منتجين',
-      one: 'منتج واحد',
+      other: '$countText صنف',
+      many: '$countText صنف',
+      few: '$countText أصناف',
+      two: 'صنفين',
+      one: 'صنف واحد',
     );
     return '$_temp0 · $total $currency';
   }
@@ -261,10 +261,10 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get offerClose => 'إغلاق';
 
   @override
-  String get searchTitle => 'البحث';
+  String get searchTitle => 'دوّر';
 
   @override
-  String get searchDishesHint => 'ابحث عن طبق أو محل';
+  String get searchDishesHint => 'دوّر على طبق أو محل';
 
   @override
   String get searchRecentTitle => 'آخر بحث';
@@ -276,7 +276,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get searchOpenNow => 'مفتوح الآن';
 
   @override
-  String get searchPromptTitle => 'ابحث عن أي طبق';
+  String get searchPromptTitle => 'دوّر على أي طبق';
 
   @override
   String get searchPromptMessage => 'اكتب اسم طبق أو محل، أو دوس على قسم فوق.';
@@ -288,7 +288,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get searchTypeAction => 'اكتب هنا';
 
   @override
-  String get searchAgain => 'بحث جديد';
+  String get searchAgain => 'دوّر تاني';
 
   @override
   String get searchNoResultsTitle => 'مفيش نتائج';
@@ -306,10 +306,10 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get searchRetry => 'جرّب تاني';
 
   @override
-  String get vendorNoAddress => 'العنوان غير متاح';
+  String get vendorNoAddress => 'مفيش عنوان';
 
   @override
-  String get vendorAddressUnavailable => 'تعذر تحميل العنوان';
+  String get vendorAddressUnavailable => 'معرفناش نحمّل العنوان';
 
   @override
   String get vendorHoursTitle => 'ساعات العمل';
@@ -333,14 +333,14 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorWindowSeparator => '، ';
 
   @override
-  String get vendorNextDay => ' (اليوم التالي)';
+  String get vendorNextDay => ' (تاني يوم)';
 
   @override
-  String get vendorAllDay => '٢٤ ساعة';
+  String get vendorAllDay => '24 ساعة';
 
   @override
   String vendorClosedUntil(String time) {
-    return 'مغلق اليوم حتى $time';
+    return 'مغلق النهارده لحد $time';
   }
 
   @override
@@ -377,12 +377,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String vendorClosedTomorrow(String time) {
-    return 'مغلق حتى الغد $time';
+    return 'مغلق لحد بكرة $time';
   }
 
   @override
   String vendorClosedOn(String day, String time) {
-    return 'مغلق حتى $day $time';
+    return 'مغلق لحد $day $time';
   }
 
   @override
@@ -421,7 +421,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get itemRequired => 'مطلوب';
 
   @override
-  String get itemAddToCart => 'أضف للسلة';
+  String get itemAddToCart => 'ضيف للسلة';
 
   @override
   String get itemChooseOptions => 'اختار الاختيارات';
@@ -479,42 +479,42 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorMapOffer => 'عرض';
 
   @override
-  String get vendorMapFailed => 'تعذّر تحميل الخريطة';
+  String get vendorMapFailed => 'معرفناش نحمّل الخريطة';
 
   @override
-  String get vendorMapRetry => 'حاول مرة أخرى';
+  String get vendorMapRetry => 'جرّب تاني';
 
   @override
   String get vendorMapOnTheList => 'كل المحلات في القائمة';
 
   @override
-  String get vendorMapShow => 'اعرض الخريطة';
+  String get vendorMapShow => 'شوف الخريطة';
 
   @override
-  String get vendorMapHide => 'اعرض القائمة';
+  String get vendorMapHide => 'شوف القائمة';
 
   @override
-  String get vendorMapOpenShop => 'اعرض المحل';
+  String get vendorMapOpenShop => 'شوف المحل';
 
   @override
-  String get vendorMapFitAll => 'اعرض كل المحلات';
+  String get vendorMapFitAll => 'شوف الكل';
 
   @override
   String get vendorMapMyLocation => 'موقعي';
 
   @override
   String itemAddNamed(String item) {
-    return 'أضف $item إلى السلة';
+    return 'ضيف $item للسلة';
   }
 
   @override
   String itemAddAnotherNamed(String item) {
-    return 'أضف $item آخر';
+    return 'ضيف $item كمان';
   }
 
   @override
   String itemRemoveOneNamed(String item) {
-    return 'احذف واحداً من $item';
+    return 'شيل واحد من $item';
   }
 
   @override

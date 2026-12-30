@@ -25,6 +25,15 @@ export interface OrderLine {
    * payload recorded before 0233.
    */
   note?: string | null;
+  /**
+   * How much of a weighed line the customer bought (order_items.ordered_grams,
+   * 0369), read through vendor_card_json from 0381. It is the amount times the
+   * quantity, so two 500 g bags are 1000 g. Null on a line sold by the piece,
+   * and absent from a payload recorded before 0381: the card then draws no
+   * amount rather than a zero, because a zero is a wrong weight, not a missing
+   * one.
+   */
+  orderedGrams?: number | null;
 }
 
 export interface RiderInfo {

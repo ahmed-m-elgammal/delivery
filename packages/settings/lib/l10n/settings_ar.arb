@@ -60,7 +60,7 @@
   "@deleteConfirmTitle": {
     "description": "Delete dialog title"
   },
-  "deleteConfirmBody": "هنمسح بياناتك الشخصية ومش هتقدر ترجع فيها.",
+  "deleteConfirmBody": "هنمسح بياناتك الشخصية، ومش هينفع نرجّعها تاني.",
   "@deleteConfirmBody": {
     "description": "Delete dialog body: what deletion does, with no retention explanation"
   },
@@ -68,11 +68,11 @@
   "@confirmCancel": {
     "description": "Dialog dismiss button"
   },
-  "actionFailed": "حصلت مشكلة. جرّب تاني.",
+  "actionFailed": "في مشكلة. جرّب تاني.",
   "@actionFailed": {
     "description": "Snackbar when a settings action fails"
   },
-  "loadError": "ماقدرناش نحمّل إعداداتك.",
+  "loadError": "معرفناش نحمّل إعداداتك.",
   "@loadError": {
     "description": "Error state message"
   },

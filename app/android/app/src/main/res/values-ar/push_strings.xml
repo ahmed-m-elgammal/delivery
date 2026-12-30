@@ -2,7 +2,7 @@
 <!-- Sent by name from the send-push function (supabase/functions/send-push). Same words as packages/notifications/lib/l10n, checked by a test there. -->
 <resources>
     <string name="push_title_order">طلبك</string>
-    <string name="push_status_placed">وصلنا</string>
+    <string name="push_status_placed">وصلك طلب جديد</string>
     <string name="push_status_accepted">اتقبل</string>
     <string name="push_status_preparing">بيتحضّر</string>
     <string name="push_status_ready">جاهز</string>
@@ -20,5 +20,5 @@
     <string name="push_status_rider_ready">الأكل جاهز للاستلام</string>
     <string name="push_status_rider_held">موقوف مؤقتًا، متروحش المحل دلوقتي</string>
     <string name="push_title_new_order">طلب جديد قريب منك</string>
-    <string name="push_body_new_order">اضغط تشوفه وتاخده</string>
+    <string name="push_body_new_order">دوس تشوفه وتاخده</string>
 </resources>

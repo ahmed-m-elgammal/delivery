@@ -1,7 +1,7 @@
 {
   "deliverTo": "التوصيل إلى",
   "chooseAddress": "اختار عنوانك",
-  "searchHint": "ابحث عن محلات أو منتجات",
+  "searchHint": "دوّر على محلات أو أصناف",
   "openNowTitle": "مفتوح دلوقتي قريب منك",
   "closedNowTitle": "مغلق دلوقتي",
   "openWhenLastCheckedTitle": "كانت مفتوحة آخر مرة",
@@ -14,8 +14,8 @@
   "navOrders": "الطلبات",
   "navOrdersLive": "في طلب في الطريق",
   "navProfile": "حسابي",
-  "comingSoon": "قريبًا",
-  "loadError": "حصلت مشكلة في التحميل. جرّب تاني.",
+  "comingSoon": "قريب",
+  "loadError": "في مشكلة في التحميل. جرّب تاني.",
   "offlineError": "مفيش نت. اتأكد من الاتصال.",
   "retry": "جرّب تاني",
   "vendorPageMeta": "{etaRange} دقيقة · توصيل {fee} {currency}",
@@ -80,7 +80,7 @@
   "kindRestaurants": "مطاعم",
   "kindRestaurantsSubtitle": "كل مطاعم مدينتك",
   "kindMarket": "ماركت",
-  "kindMarketSubtitle": "بقالة وأكثر",
+  "kindMarketSubtitle": "بقالة وحاجات تانية",
   "kindPharmacy": "صيدلية",
   "kindPharmacySubtitle": "منتجات صحية",
   "kindHomeFoodMade": "الأكل البيتي",
@@ -93,7 +93,7 @@
   },
   "vendorFeeCaption": "رسوم التوصيل",
   "vendorTimeCaption": "مدة التوصيل",
-  "vendorFleetVendor": "التوصيل بطياري المحل",
+  "vendorFleetVendor": "المحل بيوصّل بنفسه",
   "@vendorFleetVendor": {
     "description": "Vendor page info card: the vendor delivers with its own riders."
   },
@@ -102,10 +102,10 @@
     "description": "Vendor page info card: Marketak fleet delivers."
   },
   "pharmacyNoticeTitle": "منتجات صحية فقط",
-  "pharmacyNoticeBody": "لا تُباع الأدوية هنا.",
+  "pharmacyNoticeBody": "إحنا مش بنبيع أدوية هنا.",
   "menuAll": "الكل",
   "soldOut": "خلص",
-  "cartBarLabel": "{count, plural, =1{منتج واحد} =2{منتجين} few{{countText} منتجات} many{{countText} منتج} other{{countText} منتج}} · {total} {currency}",
+  "cartBarLabel": "{count, plural, =1{صنف واحد} =2{صنفين} few{{countText} أصناف} many{{countText} صنف} other{{countText} صنف}} · {total} {currency}",
   "viewCart": "شوف السلة",
   "emptySectionTitle": "القسم ده فاضي لسه",
   "emptyMenuTitle": "المحل ده لسه مفيش فيه حاجة تتطلب",
@@ -129,11 +129,11 @@
   "offerCodeLabel": "كود الخصم",
   "offerUseCode": "استخدم الكود",
   "offerClose": "إغلاق",
-  "searchTitle": "البحث",
+  "searchTitle": "دوّر",
   "@searchTitle": {
     "description": "Dish search screen."
   },
-  "searchDishesHint": "ابحث عن طبق أو محل",
+  "searchDishesHint": "دوّر على طبق أو محل",
   "@searchDishesHint": {
     "description": "Dish search screen."
   },
@@ -143,7 +143,7 @@
   "@searchOpenNow": {
     "description": "Dish search screen."
   },
-  "searchPromptTitle": "ابحث عن أي طبق",
+  "searchPromptTitle": "دوّر على أي طبق",
   "@searchPromptTitle": {
     "description": "Dish search screen."
   },
@@ -153,7 +153,7 @@
   },
   "searchPromptWithoutCategories": "اكتب اسم طبق أو محل.",
   "searchTypeAction": "اكتب هنا",
-  "searchAgain": "بحث جديد",
+  "searchAgain": "دوّر تاني",
   "searchNoResultsTitle": "مفيش نتائج",
   "@searchNoResultsTitle": {
     "description": "Dish search screen."
@@ -174,11 +174,11 @@
   "@searchRetry": {
     "description": "Dish search screen."
   },
-  "vendorNoAddress": "العنوان غير متاح",
+  "vendorNoAddress": "مفيش عنوان",
   "@vendorNoAddress": {
     "description": "Vendor page: shown where the branch's address belongs, when the branch has not set one. Customer words, never the internal note the field may hold"
   },
-  "vendorAddressUnavailable": "تعذر تحميل العنوان",
+  "vendorAddressUnavailable": "معرفناش نحمّل العنوان",
   "@vendorAddressUnavailable": {
     "description": "Vendor page: shown where the branch's address belongs when the read that carries it failed. Not the same as the vendor having no address"
   },
@@ -226,15 +226,15 @@
   "@vendorWindowSeparator": {
     "description": "Vendor page: between two windows of a split shift"
   },
-  "vendorNextDay": " (اليوم التالي)",
+  "vendorNextDay": " (تاني يوم)",
   "@vendorNextDay": {
     "description": "Vendor page: a window that closes after midnight"
   },
-  "vendorAllDay": "٢٤ ساعة",
+  "vendorAllDay": "24 ساعة",
   "@vendorAllDay": {
     "description": "Vendor page: a window that opens and closes at the same time, which is a branch open around the clock"
   },
-  "vendorClosedUntil": "مغلق اليوم حتى {time}",
+  "vendorClosedUntil": "مغلق النهارده لحد {time}",
   "@vendorClosedUntil": {
     "description": "Vendor page: a holiday or one-off closure running now",
     "placeholders": {
@@ -288,7 +288,7 @@
   "@vendorDaySat": {
     "description": "Weekday name, the server's day 6"
   },
-  "vendorClosedTomorrow": "مغلق حتى الغد {time}",
+  "vendorClosedTomorrow": "مغلق لحد بكرة {time}",
   "@vendorClosedTomorrow": {
     "description": "Vendor page: a closure that ends tomorrow",
     "placeholders": {
@@ -297,7 +297,7 @@
       }
     }
   },
-  "vendorClosedOn": "مغلق حتى {day} {time}",
+  "vendorClosedOn": "مغلق لحد {day} {time}",
   "@vendorClosedOn": {
     "description": "Vendor page: a closure that ends on a later day",
     "placeholders": {
@@ -337,7 +337,7 @@
   "itemChooseAtLeast": "اختار {count}",
   "itemOptional": "اختياري",
   "itemRequired": "مطلوب",
-  "itemAddToCart": "أضف للسلة",
+  "itemAddToCart": "ضيف للسلة",
   "itemChooseOptions": "اختار الاختيارات",
   "itemPriceFrom": "من {amount} {currency}",
   "itemQuantity": "الكمية",
@@ -353,17 +353,17 @@
   "vendorMapDeliveryFee": "التوصيل بـ {fee} {currency}",
   "vendorMapDistance": "يبعد {distance} كم",
   "vendorMapOffer": "عرض",
-  "vendorMapFailed": "تعذّر تحميل الخريطة",
-  "vendorMapRetry": "حاول مرة أخرى",
+  "vendorMapFailed": "معرفناش نحمّل الخريطة",
+  "vendorMapRetry": "جرّب تاني",
   "vendorMapOnTheList": "كل المحلات في القائمة",
-  "vendorMapShow": "اعرض الخريطة",
-  "vendorMapHide": "اعرض القائمة",
-  "vendorMapOpenShop": "اعرض المحل",
-  "vendorMapFitAll": "اعرض كل المحلات",
+  "vendorMapShow": "شوف الخريطة",
+  "vendorMapHide": "شوف القائمة",
+  "vendorMapOpenShop": "شوف المحل",
+  "vendorMapFitAll": "شوف الكل",
   "vendorMapMyLocation": "موقعي",
-  "itemAddNamed": "أضف {item} إلى السلة",
-  "itemAddAnotherNamed": "أضف {item} آخر",
-  "itemRemoveOneNamed": "احذف واحداً من {item}",
+  "itemAddNamed": "ضيف {item} للسلة",
+  "itemAddAnotherNamed": "ضيف {item} كمان",
+  "itemRemoveOneNamed": "شيل واحد من {item}",
   "backAction": "رجوع",
   "vendorCardClosesAt": "يقفل {time}",
   "@vendorCardClosesAt": {

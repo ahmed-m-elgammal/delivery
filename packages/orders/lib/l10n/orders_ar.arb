@@ -1,5 +1,5 @@
 {
-  "headlineBagNote": "بخصوص شنطة {vendor}",
+  "headlineBagNote": "الشنطة بتاعة {vendor}",
   "@headlineBagNote": {
     "description": "Which bag the tracking headline names, when the order's parts are on different steps.",
     "placeholders": {
@@ -24,7 +24,7 @@
       }
     }
   },
-  "track": "تتبع",
+  "track": "تابع",
   "lastOrderTitle": "طلبك الأخير",
   "lastOrderMeta": "{vendor} · {items} · {total} {currency}",
   "lastOrderDelivered": "اتسلم {date}",
@@ -34,7 +34,7 @@
   "retry": "جرّب تاني",
   "ordersTitle": "الطلبات",
   "filterAll": "الكل",
-  "filterActive": "نشطة",
+  "filterActive": "اللي شغالة",
   "filterDelivered": "اتسلم",
   "pastOrdersTitle": "طلبات سابقة",
   "activeOrderBagsArrived": "وصل {done} من {total} شنطة",
@@ -46,8 +46,8 @@
   "emptyOrdersMessage": "طلباتك هتظهر هنا",
   "filteredEmptyTitle": "مفيش طلبات مطابقة",
   "filteredEmptyMessage": "جرّب فلتر تاني.",
-  "filteredEmptyAction": "اعرض كل الطلبات",
-  "emptyOrdersAction": "اطلب أول أوردر",
+  "filteredEmptyAction": "شوف كل الطلبات",
+  "emptyOrdersAction": "اطلب أول مرة",
   "moneyAmount": "{amount} {currency}",
   "@moneyAmount": {
     "description": "Amount with currency label",
@@ -72,7 +72,7 @@
   "@signIn": {
     "description": "Sign-in call to action on guest states"
   },
-  "orderStatusPreparing": "قيد التحضير",
+  "orderStatusPreparing": "بيتحضّر",
   "@orderStatusPreparing": {
     "description": "Active order status label"
   },
@@ -120,23 +120,23 @@
   "stepOnTheWay": "في الطريق",
   "stepDelivered": "اتسلم",
   "nowLabel": "دلوقتي",
-  "itemsAndTotal": "المنتجات والإجمالي",
+  "itemsAndTotal": "الأصناف والإجمالي",
   "cancelOrder": "إلغاء الطلب",
-  "cancelUnavailable": "المحل استلم طلبك. للإلغاء، كلّمنا.",
-  "cancelUnavailableOnItsWay": "طلبك في الطريق. للإلغاء، كلّمنا.",
+  "cancelUnavailable": "المحل استلم طلبك. عشان تلغي، كلّمنا.",
+  "cancelUnavailableOnItsWay": "طلبك في الطريق. عشان تلغي، كلّمنا.",
   "cancelFreeUntilAccepted": "تقدر تلغي مجانًا لحد ما المحل يقبل",
   "supportCall": "اتصل بنا",
   "supportWhatsApp": "كلمنا واتساب",
   "partMeta": "{items} · {total}",
   "vendorCountLabel": "{count, plural, =1{محل واحد} =2{محلين} few{{countText} محلات} many{{countText} محلًا} other{{countText} محل}}",
-  "itemCountLabel": "{count, plural, =1{منتج واحد} =2{منتجين} few{{countText} منتجات} many{{countText} منتجًا} other{{countText} منتج}}",
+  "itemCountLabel": "{count, plural, =1{صنف واحد} =2{صنفين} few{{countText} أصناف} many{{countText} صنف} other{{countText} صنف}}",
   "stepCancelled": "اتلغى",
   "stepRejected": "المحل رفضه",
   "cancelConfirmTitle": "تلغي الطلب؟",
   "cancelConfirmBody": "الطلب كله هيتلغي، لكل المحلات.",
   "cancelConfirmYes": "إلغاء الطلب",
   "cancelConfirmNo": "خلّي الطلب",
-  "cancelFailed": "لسه مش واضح إذا الإلغاء تم. بص على الطلب قبل ما تفترض إنه اتلغي.",
+  "cancelFailed": "لسه مش عارفين الطلب اتلغى ولا لأ. بص على الطلب قبل ما تفترض إنه اتلغي.",
   "helpWhatsAppMessage": "أهلاً، محتاج مساعدة في طلب رقم {orderId}",
   "trackingEmptyTitle": "مفيش طلب شغال",
   "trackingEmptyMessage": "الطلب الجاري هيظهر هنا",
@@ -153,7 +153,7 @@
   "@refusalReasonMissingItem": {
     "description": "Arabic: the customer is spoken to."
   },
-  "refusalReasonDamaged": "الأكل كان تالف",
+  "refusalReasonDamaged": "الأكل كان بايظ",
   "@refusalReasonDamaged": {
     "description": "Arabic: the customer is spoken to."
   },
@@ -177,7 +177,7 @@
   "@refusalReasonWrongAddress": {
     "description": "Arabic: the customer is spoken to."
   },
-  "refusalReasonRiderNeverArrived": "المندوب مجاش",
+  "refusalReasonRiderNeverArrived": "الطيار مجاش",
   "@refusalReasonRiderNeverArrived": {
     "description": "Arabic: the customer is spoken to."
   },
@@ -207,7 +207,7 @@
   "@cashAtTheDoorTitle": {
     "description": "Arabic: the tracking card that says what cash to have ready."
   },
-  "cashItemsLabel": "المنتجات",
+  "cashItemsLabel": "الأصناف",
   "@cashItemsLabel": {
     "description": "Arabic: the order's items total on the cash card."
   },
@@ -231,7 +231,7 @@
   "@cashCheckBag": {
     "description": "Arabic: check the bag before paying the rider."
   },
-  "cashHaveAmount": "خلي {amount} جاهزة.",
+  "cashHaveAmount": "خلي {amount} جاهزة معاك.",
   "@cashHaveAmount": {
     "description": "Arabic: the note the customer hands over. It names no change.",
     "placeholders": {

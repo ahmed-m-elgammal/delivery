@@ -7,6 +7,7 @@ import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { IconClock, IconPhone } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
+import type { Locale } from '@/i18n/locale-choice';
 import { formatClock, formatCount, formatCountdown, formatItemsLabel } from '@/lib/format';
 import { useNow } from '../useNow';
 import {
@@ -16,7 +17,7 @@ import {
   waitsForRider,
   type CardAction,
 } from '../../domain/card-view';
-import { nextVendorStep } from '../../domain/order-card';
+import { nextVendorStep, perUnitGrams } from '../../domain/order-card';
 import type { VendorOrder, VendorStep } from '../../domain/types';
 import styles from './orders.module.css';
 
@@ -41,6 +42,25 @@ const STEP_LABEL: Record<VendorStep, string> = {
   on_the_way: 'order.markOnTheWay',
   delivered: 'order.markDelivered',
 };
+
+/**
+ * The amount a weighed line is for, in the reader's language: whole kilos as
+ * kilos ("1 kg"), everything else in grams ("500 g"), the digits through the
+ * shared formatter so Arabic reads Western ones like every other number on the
+ * board. Null for a line sold by the piece, and for a payload from a server
+ * without 0381.
+ */
+function weightLabel(
+  grams: number | null,
+  locale: Locale,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+): string | null {
+  if (grams === null || grams <= 0) return null;
+  const wholeKilos = grams >= 1000 && grams % 1000 === 0;
+  return wholeKilos
+    ? t('order.lineKilograms', { value: formatCount(grams / 1000, locale) })
+    : t('order.lineGrams', { value: formatCount(grams, locale) });
+}
 
 /** The chip a card wears when the plain status word would mislead. */
 function statusChipKey(order: VendorOrder): string | null {
@@ -71,6 +91,11 @@ export function OrderCard({
     key: `${line.nameEn}-${line.quantity}-${index}`,
     text: `${formatCount(line.quantity, locale)}× ${locale === 'ar' ? line.nameAr : line.nameEn}`,
     note: line.note ?? null,
+    // what to put on the scale for ONE of them: the line already starts with
+    // the count, so the total would read as that many at that weight (0381).
+    // A line sold by the piece has no amount, and the card then says nothing
+    // rather than "0 g".
+    weight: weightLabel(perUnitGrams(line), locale, t),
   }));
 
   const secondsLeft =
@@ -133,6 +158,11 @@ export function OrderCard({
             {/* the dish name is the vendor's own text: isolated, so a Latin name
                 cannot reorder against the quantity beside it */}
             <BidiText>{line.text}</BidiText>
+            {line.weight ? (
+              // the amount a weighed line is for: the packer reads it here,
+              // under the dish, before the customer's own words about it
+              <span className={styles.lineWeight}>{line.weight}</span>
+            ) : null}
             {line.note ? (
               // what the customer asked for on this line: free text, its own
               // run, clamped to two lines and opened by a tap so a phone can

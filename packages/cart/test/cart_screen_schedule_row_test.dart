@@ -49,7 +49,7 @@ void main() {
       clock: () => clock,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('كمّل').first);
+    await tester.tap(find.text('كمّل الطلب').first);
     await tester.pumpAndSettle();
     expect(find.byType(ScheduleChoice), findsOneWidget);
     expect(find.text('متى؟'), findsOneWidget);

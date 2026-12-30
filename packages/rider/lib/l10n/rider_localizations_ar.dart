@@ -25,7 +25,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderRequestCodeUnusable => 'الكود مش شغال. راجعه مع الفريق.';
 
   @override
-  String get riderRequestNotEligible => 'وضع المندوب متقفل. كلّم الدعم يرجّعوه';
+  String get riderRequestNotEligible => 'وضع الطيار متقفل. كلّم الدعم يرجّعوه';
 
   @override
   String get riderRequestRejectedCode =>
@@ -55,7 +55,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
-  String get riderAccessOff => 'وضع المندوب اتقفل';
+  String get riderAccessOff => 'وضع الطيار اتقفل';
 
   @override
   String get riderBackAction => 'رجوع';
@@ -371,6 +371,16 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderItemsSection => 'الأصناف';
 
   @override
+  String riderItemWeightGrams(String value) {
+    return '$value جم';
+  }
+
+  @override
+  String riderItemWeightKilograms(String value) {
+    return '$value كجم';
+  }
+
+  @override
   String riderJobPickups(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -425,10 +435,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderLogOutTitle => 'تخرج من الحساب؟';
 
   @override
-  String get riderModeHint => 'افتح تطبيق المندوب';
+  String get riderModeHint => 'افتح تطبيق الطيار';
 
   @override
-  String get riderModeLabel => 'وضع المندوب';
+  String get riderModeLabel => 'وضع الطيار';
 
   @override
   String get riderNotARiderAction => 'اخرج من الحساب';

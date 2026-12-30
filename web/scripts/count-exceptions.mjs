@@ -19,6 +19,8 @@ export const EXCEPTIONS = new Map([
   ['admin.plain.orders.oldest', '«{minutes} د»: a duration with its unit.'],
   ['order.acceptedAt', '«{minutes} د»: a duration with its unit.'],
   ['order.riderAssigned', '«{minutes} د»: a duration with its unit.'],
+  ['order.lineGrams', '«{value} جم»: an amount with its unit; «جم» does not inflect for count.'],
+  ['order.lineKilograms', '«{value} كجم»: the same unit in kilos, does not inflect.'],
   ['admin.orders.itemLine', '«{qty}× {name}»: a quantity against its item name, the multiplication sign carries it.'],
   ['admin.orders.refusal.count', '«{used} من {max}»: two bare numbers, no noun to agree.'],
   ['admin.settings.error.range', '«من {min} إلى {max}»: two bare numbers.'],
