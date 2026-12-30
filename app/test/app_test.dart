@@ -41,8 +41,8 @@ void main() {
     await tester.pump(AppDuration.splash);
     await tester.pump(AppMotion.splashFade);
 
-    expect(find.text('تصفح كزائر'), findsOneWidget);
-    final context = tester.element(find.text('تصفح كزائر'));
+    expect(find.text('اتفرج كزائر'), findsOneWidget);
+    final context = tester.element(find.text('اتفرج كزائر'));
     expect(Directionality.of(context), TextDirection.rtl);
   });
 }

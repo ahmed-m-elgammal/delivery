@@ -13,7 +13,7 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get pushTitleOrder => 'طلبك';
 
   @override
-  String get pushStatusPlaced => 'وصلنا';
+  String get pushStatusPlaced => 'وصلك طلب جديد';
 
   @override
   String get pushStatusAccepted => 'اتقبل';
@@ -67,7 +67,7 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get pushTitleNewOrder => 'طلب جديد قريب منك';
 
   @override
-  String get pushBodyNewOrder => 'اضغط تشوفه وتاخده';
+  String get pushBodyNewOrder => 'دوس تشوفه وتاخده';
 
   @override
   String get riderPushPromptTitle => 'تحديثات الطلب';
@@ -84,5 +84,5 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
       'ماركتك بيطلب إذن الإشعارات عشان يبلّغك لما طلبك يتقبل ويبقى في الطريق ويوصل. تقدر تغيّر الإذن في أي وقت من إعدادات الموبايل.';
 
   @override
-  String get pushPromptAllow => 'متابعة';
+  String get pushPromptAllow => 'كمّل';
 }

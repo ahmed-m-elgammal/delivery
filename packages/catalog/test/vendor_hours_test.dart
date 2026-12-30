@@ -92,7 +92,7 @@ void main() {
     );
     expect(find.text('ساعات العمل'), findsOneWidget);
     expect(find.text('الأحد - الاثنين: 9:00 ص - 11:00 م'), findsOneWidget);
-    expect(find.text('مغلق اليوم حتى 6:30 م'), findsOneWidget);
+    expect(find.text('مغلق النهارده لحد 6:30 م'), findsOneWidget);
     expect(find.text('السبب: عيد'), findsOneWidget);
   });
 
@@ -221,6 +221,6 @@ void main() {
         ],
       ),
     );
-    expect(find.text('الجمعة - السبت: ٢٤ ساعة'), findsOneWidget);
+    expect(find.text('الجمعة - السبت: 24 ساعة'), findsOneWidget);
   });
 }

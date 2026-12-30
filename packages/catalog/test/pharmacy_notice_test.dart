@@ -108,9 +108,9 @@ void main() {
     );
     // the heading and the card's subtitle are the same words, so the sentence
     // under it is what proves the notice is on the page: it carries a word
-    // ("الأدوية") the subtitle does not
-    expect(ar.pharmacyNoticeBody, contains('الأدوية'));
-    expect(ar.kindPharmacySubtitle, isNot(contains('الأدوية')));
+    // ("أدوية") the subtitle does not
+    expect(ar.pharmacyNoticeBody, contains('أدوية'));
+    expect(ar.kindPharmacySubtitle, isNot(contains('أدوية')));
     expect(find.text(ar.pharmacyNoticeBody), findsOneWidget);
   });
 

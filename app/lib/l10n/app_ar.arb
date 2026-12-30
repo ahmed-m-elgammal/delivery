@@ -17,11 +17,11 @@
       }
     }
   },
-  "checkoutNoAddress": "لا يوجد عنوان توصيل بعد",
+  "checkoutNoAddress": "لسه مفيش عنوان توصيل",
   "@checkoutNoAddress": {
     "description": "Checkout address line on a configured build when the customer has no saved address."
   },
-  "legalRetry": "حاول مرة أخرى",
+  "legalRetry": "جرّب تاني",
   "splashHeadlineLead": "",
   "@splashHeadlineLead": {
     "description": "Splash: the run of the headline before the accent word. Empty in Arabic, whose first line is the accent word alone."

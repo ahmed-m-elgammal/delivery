@@ -112,7 +112,7 @@ void main() {
   testWidgets('the row in Arabic', (tester) async {
     await choice(RiderSide.customer);
     await pump(tester, const Locale('ar'), approved: true);
-    expect(find.text('وضع المندوب'), findsOneWidget);
+    expect(find.text('وضع الطيار'), findsOneWidget);
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/rider_mode_row_ar.png'),

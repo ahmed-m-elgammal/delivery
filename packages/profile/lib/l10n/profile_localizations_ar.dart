@@ -43,14 +43,14 @@ class ProfileLocalizationsAr extends ProfileLocalizations {
   String get loadError => 'معرفناش نحمّل عناوينك.';
 
   @override
-  String get actionFailed => 'ما تمتش العملية. جرب تاني.';
+  String get actionFailed => 'ما تمتش العملية. جرّب تاني.';
 
   @override
   String get addressWriteSignIn => 'سجّل دخول تاني عشان تعدّل عناوينك.';
 
   @override
   String get addressWriteConflict =>
-      'عنوان تاني بقى الافتراضي في نفس اللحظة. جرّب تاني.';
+      'عنوان تاني بقى الأساسي في نفس الوقت. جرّب تاني.';
 
   @override
   String get addressWriteBlocked =>

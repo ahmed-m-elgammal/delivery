@@ -149,7 +149,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('تحديثات الطلب'), findsOneWidget);
-    expect(find.text('متابعة'), findsOneWidget);
+    expect(find.text('كمّل'), findsOneWidget);
     expect(find.text('مش دلوقتي'), findsNothing);
   });
 
