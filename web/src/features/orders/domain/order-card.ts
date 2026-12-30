@@ -39,6 +39,8 @@ export interface RawCard {
         name_en?: string | null;
         quantity: number;
         note?: string | null;
+        /** order_items.ordered_grams (0369), sent from 0381. */
+        ordered_grams?: number | string | null;
       }[]
     | null;
   rider: { name: string | null; phone: string | null; assigned_at: string } | null;
@@ -108,6 +110,20 @@ export function nextVendorStep(order: {
 
 const text = (value: string | null | undefined): string => value?.trim() ?? '';
 
+/**
+ * A grams count from the payload: a positive whole number, or null.
+ *
+ * A card from a server before 0381 sends no field, a line sold by the piece
+ * sends null, and a zero is not a weight anyone packed - all three read null,
+ * so the card draws no amount rather than "0 g".
+ */
+const grams = (value: number | string | null | undefined): number | null => {
+  const number = typeof value === 'string' ? Number(value) : value;
+  if (typeof number !== 'number' || !Number.isFinite(number)) return null;
+  const whole = Math.round(number);
+  return whole > 0 ? whole : null;
+};
+
 export function parseCard(raw: RawCard): VendorOrder {
   const lines: OrderLine[] = (raw.lines ?? []).map((line) => {
     const ar = text(line.name_ar);
@@ -117,6 +133,7 @@ export function parseCard(raw: RawCard): VendorOrder {
       nameEn: en || ar,
       quantity: line.quantity,
       note: text(line.note) || null,
+      orderedGrams: grams(line.ordered_grams),
     };
   });
   const area = text(raw.area);

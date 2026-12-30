@@ -90,6 +90,9 @@ export const ar: Record<string, string> = {
   'order.pickupAtBranch': 'استلام من المحل، الدفع هناك',
   // كلام العميل على الطلب (0232) وعلى الصنف (0006)
   'order.note': 'ملاحظة العميل',
+  // كمية الصنف اللي بيتوزن (order_items.ordered_grams، 0381)
+  'order.lineGrams': '{value} جم',
+  'order.lineKilograms': '{value} كجم',
   'order.acceptedAt': 'اتقبل {time} · التحضير {minutes} د',
   'order.scheduledFor': 'مجدول الساعة {time}',
   'order.rider': 'الطيار: {name}',
