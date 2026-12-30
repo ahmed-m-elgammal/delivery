@@ -72,11 +72,15 @@ PY
 # has ever reached it.
 STATUS=""
 RESP=""
+RESPFILE=$(mktemp)
 api() {
-  local out
-  out=$(curl -s -w '\n%{http_code}' -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' "$@")
-  STATUS=$(printf '%s' "$out" | tail -n 1)
-  RESP=$(printf '%s' "$out" | sed '$d')
+  # The body goes to a file and the status is the only thing on stdout. Mixing
+  # them into one captured string and splitting it afterwards is what produced
+  # "000{ \"data\" : [ ] ..." on 52773400664 - a status prefix welded to the
+  # body, which then failed to parse as JSON.
+  STATUS=$(curl -s -o "$RESPFILE" -w '%{http_code}' \
+    -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' "$@")
+  RESP=$(cat "$RESPFILE")
 }
 
 body_error() { printf '%s' "$1" | head -c 400; }
