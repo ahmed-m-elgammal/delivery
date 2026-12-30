@@ -341,7 +341,13 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :teamID $TEAM" app/ios/ExportOptions.plist
           /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:com.jaylak.mobile $PROFILE" app/ios/ExportOptions.plist
           plutil -lint app/ios/ExportOptions.plist
-          if grep -q 'YOUR_TEAM_ID\|YOUR_PROFILE_NAME\|YOUR_EXTENSION_PROFILE_NAME' app/ios/ExportOptions.plist; then
+          # The extension's profile name is deliberately not in this guard: it
+          # is provisioned two steps below, from the App Store Connect API, and
+          # written into the plist by the step after that. Guarding it here
+          # failed every run at the first signing step, before the API was
+          # asked anything. The whole file is checked again there, once both
+          # names have been substituted.
+          if grep -q 'YOUR_TEAM_ID\|YOUR_PROFILE_NAME' app/ios/ExportOptions.plist; then
             echo "::error::ExportOptions.plist still holds a placeholder after the substitution; the export would fail."
             exit 1
           fi
@@ -434,6 +440,14 @@ jobs:
           PROVISIONING_PROFILE_SPECIFIER = $EXT_PROFILE
           XCCONFIG
           /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:com.jaylak.mobile.NotificationService $EXT_PROFILE" app/ios/ExportOptions.plist
+          plutil -lint app/ios/ExportOptions.plist
+          # Both names are in the file now, so this is the last place a
+          # placeholder can be caught before shorebird reads it.
+          if grep -q 'YOUR_' app/ios/ExportOptions.plist; then
+            echo "::error::ExportOptions.plist still holds a placeholder after both substitutions; the export would fail."
+            grep -n 'YOUR_' app/ios/ExportOptions.plist
+            exit 1
+          fi
           echo "extension signing: profile \"$EXT_PROFILE\" for com.jaylak.mobile.NotificationService" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: the menu photo gateway address
