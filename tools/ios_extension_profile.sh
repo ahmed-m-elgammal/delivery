@@ -74,12 +74,22 @@ STATUS=""
 RESP=""
 RESPFILE=$(mktemp)
 api() {
-  # The body goes to a file and the status is the only thing on stdout. Mixing
-  # them into one captured string and splitting it afterwards is what produced
-  # "000{ \"data\" : [ ] ..." on 52773400664 - a status prefix welded to the
-  # body, which then failed to parse as JSON.
-  STATUS=$(curl -s -o "$RESPFILE" -w '%{http_code}' \
-    -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' "$@")
+  # The method is taken off the front of the arguments, not handed to curl.
+  # It used to be: curl -o file "$@" with "$@" = GET URL, and curl reads every
+  # non-option argument as a URL - so it tried to fetch the host "GET" (status
+  # 000, and that is where the 000 came from), then fetched the real URL and
+  # wrote that body to stdout instead of the file. Every call was a GET for the
+  # same reason, including the POSTs. Two runs died on the symptom before the
+  # cause showed itself as "000{ ... }200" in the status.
+  local method="$1"
+  shift
+  if [ "$method" = "GET" ]; then
+    STATUS=$(curl -s -o "$RESPFILE" -w '%{http_code}' \
+      -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' "$@")
+  else
+    STATUS=$(curl -s -o "$RESPFILE" -w '%{http_code}' -X "$method" \
+      -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' "$@")
+  fi
   RESP=$(cat "$RESPFILE")
 }
 
