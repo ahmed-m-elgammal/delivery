@@ -62,12 +62,21 @@ print("%s.%s.%s" % (head, pay, b64(raw)))
 PY
 }
 
-# api METHOD PATH [curl args...] -> body on stdout, status in $STATUS
+# api METHOD PATH [curl args...] -> body in $RESP, status in $STATUS
+#
+# Two globals rather than stdout on purpose. It used to print the body and set
+# STATUS, and every caller wrote BODY=$(api ...): a command substitution is a
+# subshell, so STATUS never reached the caller and the first case "$STATUS"
+# died on "STATUS: unbound variable" under set -u - before Apple was asked
+# anything. That is the second bug this step never got to show, because no run
+# has ever reached it.
+STATUS=""
+RESP=""
 api() {
   local out
   out=$(curl -s -w '\n%{http_code}' -H "Authorization: Bearer $TOKEN" "$@")
   STATUS=$(printf '%s' "$out" | tail -n 1)
-  printf '%s' "$out" | sed '$d'
+  RESP=$(printf '%s' "$out" | sed '$d')
 }
 
 body_error() { printf '%s' "$1" | head -c 400; }
@@ -80,40 +89,51 @@ mkdir -p "$PROFILES_DIR"
 TOKEN=$(jwt)
 
 # ---- reads ---------------------------------------------------------------
-BODY=$(api GET "$API/bundleIds?filter%5Bidentifier%5D=$BUNDLE&limit=1")
+api GET "$API/bundleIds?filter%5Bidentifier%5D=$BUNDLE&limit=1"
+BODY=$RESP
 case "$STATUS" in
   200) ;;
   401|403) fallback "the App Store Connect key cannot read bundle ids (HTTP $STATUS). Apple said: $(body_error "$BODY")" ;;
   *) fallback "reading bundle ids from App Store Connect failed (HTTP $STATUS): $(body_error "$BODY")" ;;
 esac
 BID=$(printf '%s' "$BODY" | python3 -c 'import json,sys; d=json.load(sys.stdin)["data"]; print(d[0]["id"] if d else "")')
-say "bundle id $BUNDLE: ${BID:-absent}${BID:+ exists ($BID)}"
+if [ -n "$BID" ]; then say "bundle id $BUNDLE exists ($BID)"; else say "bundle id $BUNDLE is not registered yet"; fi
 
-BODY=$(api GET "$API/certificates?filter%5BcertificateType%5D=DISTRIBUTION&limit=200")
+api GET "$API/certificates?filter%5BcertificateType%5D=DISTRIBUTION&limit=200"
+BODY=$RESP
 [ "$STATUS" = "200" ] || fallback "listing certificates failed (HTTP $STATUS): $(body_error "$BODY")"
 
 # the certificate the runner actually holds, matched by SHA-1: a profile made
 # against a certificate this build cannot sign with is worse than no profile
 INSTALLED=$(security find-identity -v -p codesigning | sed -n 's/^ *[0-9]*) \([0-9A-F]\{40\}\).*/\1/p' | head -1)
 [ -n "$INSTALLED" ] || fallback "no code-signing identity is installed on the runner, so no profile could be created against one"
-CERT=$(printf '%s' "$BODY" | python3 - "$INSTALLED" <<'PY'
+# The body goes through a file, not a pipe: `python3 - args <<'PY'` reads the
+# program itself from stdin, so a body piped in beside the heredoc is empty by
+# the time json.load looks at it. Same fault in the profile match below.
+RESPFILE=$(mktemp)
+printf '%s' "$BODY" > "$RESPFILE"
+CERT=$(python3 - "$INSTALLED" "$RESPFILE" <<'PY'
 import base64, hashlib, json, sys
 want = sys.argv[1].replace(":", "").upper()
-for c in json.load(sys.stdin)["data"]:
+for c in json.load(open(sys.argv[2]))["data"]:
     if hashlib.sha1(base64.b64decode(c["attributes"]["certificateContent"])).hexdigest().upper() == want:
         print(c["id"])
         break
 PY
 )
-say "certificate: $INSTALLED ${CERT:+matches an App Store Connect certificate, id $CERT}${CERT:-is not among the distribution certificates of the account}"
+rm -f "$RESPFILE"
+if [ -n "$CERT" ]; then say "certificate: $INSTALLED matches an App Store Connect certificate, id $CERT"; else say "certificate: $INSTALLED is not among the distribution certificates of the account"; fi
 [ -n "$CERT" ] || fallback "the certificate installed on the runner ($INSTALLED) is not one App Store Connect returns for this account, so a profile created now could not sign the build"
 
-BODY=$(api GET "$API/profiles?filter%5BprofileType%5D=IOS_APP_STORE&limit=200")
+api GET "$API/profiles?filter%5BprofileType%5D=IOS_APP_STORE&limit=200"
+BODY=$RESP
 [ "$STATUS" = "200" ] || fallback "listing profiles failed (HTTP $STATUS): $(body_error "$BODY")"
-REUSE=$(printf '%s' "$BODY" | python3 - "$BUNDLE" "$CERT" <<'PY'
+RESPFILE=$(mktemp)
+printf '%s' "$BODY" > "$RESPFILE"
+REUSE=$(python3 - "$BUNDLE" "$CERT" "$RESPFILE" <<'PY'
 import json, sys
 bundle, cert = sys.argv[1], sys.argv[2]
-for p in json.load(sys.stdin)["data"]:
+for p in json.load(open(sys.argv[3]))["data"]:
     a = p["attributes"]
     rel = json.dumps(p.get("relationships", {}))
     if a.get("name", "").startswith(bundle) and cert in rel:
@@ -121,31 +141,35 @@ for p in json.load(sys.stdin)["data"]:
         break
 PY
 )
+rm -f "$RESPFILE"
 
 # ---- one write at most, and only what is absent --------------------------
 if [ -n "$REUSE" ]; then
   PID=${REUSE%%	*}
   PNAME=${REUSE#*	}
   say "reusing the existing App Store profile \"$PNAME\" ($PID)"
-  BODY=$(api GET "$API/profiles/$PID")
+  api GET "$API/profiles/$PID"
+  BODY=$RESP
   [ "$STATUS" = "200" ] || fallback "downloading the existing profile failed (HTTP $STATUS): $(body_error "$BODY")"
   SOURCE=reused
 else
   if [ -z "$BID" ]; then
-    BODY=$(api POST -H 'Content-Type: application/json' \
+    api POST -H 'Content-Type: application/json' \
       -d "{\"data\":{\"type\":\"bundleIds\",\"attributes\":{\"identifier\":\"$BUNDLE\",\"name\":\"Marketak Notification Service\",\"platform\":\"IOS\"}}}" \
-      "$API/bundleIds")
+      "$API/bundleIds"
+    BODY=$RESP
     case "$STATUS" in
       201) BID=$(printf '%s' "$BODY" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["id"])'); say "registered bundle id $BUNDLE ($BID)" ;;
-      409) BID=$(api GET "$API/bundleIds?filter%5Bidentifier%5D=$BUNDLE&limit=1" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"][0]["id"])'); say "bundle id $BUNDLE already registered ($BID)" ;;
+      409) api GET "$API/bundleIds?filter%5Bidentifier%5D=$BUNDLE&limit=1"; BID=$(printf '%s' "$RESP" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"][0]["id"])'); say "bundle id $BUNDLE already registered ($BID)" ;;
       401|403) fallback "the App Store Connect key can read the account but cannot register a bundle id (HTTP $STATUS). Apple said: $(body_error "$BODY")" ;;
       *) fallback "registering the bundle id failed (HTTP $STATUS): $(body_error "$BODY")" ;;
     esac
   fi
   PNAME="$BUNDLE App Store"
-  BODY=$(api POST -H 'Content-Type: application/json' \
+  api POST -H 'Content-Type: application/json' \
     -d "{\"data\":{\"type\":\"profiles\",\"attributes\":{\"name\":\"$PNAME\",\"profileType\":\"IOS_APP_STORE\"},\"relationships\":{\"bundleId\":{\"data\":{\"type\":\"bundleIds\",\"id\":\"$BID\"}},\"certificates\":{\"data\":[{\"type\":\"certificates\",\"id\":\"$CERT\"}]}}}}" \
-    "$API/profiles")
+    "$API/profiles"
+  BODY=$RESP
   case "$STATUS" in
     201) ;;
     401|403) fallback "the App Store Connect key can read the account but cannot create a provisioning profile (HTTP $STATUS). Apple said: $(body_error "$BODY")" ;;
