@@ -189,8 +189,9 @@ void main() {
 
     expect(
       find.text(
-        'We can\'t deliver this order: the address or the shop has no spot on '
-        'the map. Try another address, or call us and we\'ll sort it out.',
+        'We can\'t deliver this order yet: the address or the shop has no spot '
+        'on the map. Try another address, or get in touch from Help and '
+        'we\'ll check the shop\'s side.',
       ),
       findsOneWidget,
     );
