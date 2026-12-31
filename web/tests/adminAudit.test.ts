@@ -190,6 +190,64 @@ test('the order number finds the row about that order, in every form the box can
   assert.equal(unknown.total, 0);
 });
 
+test('a code typed with leading zeros is still a code', () => {
+  // the length is counted as typed, so '0012' finds MK-000012 and MK-0012
+  // keeps its bare companion, while a bare '12' and a bare '000' name nothing
+  // to search
+  assert.deepEqual(orderCodeTerms('12'), []);
+  assert.deepEqual(orderCodeTerms('000'), []);
+  assert.deepEqual(orderCodeTerms('0012'), ['0012']);
+  assert.deepEqual(orderCodeTerms('0001'), ['0001']);
+  assert.deepEqual(orderCodeTerms('MK-0012'), ['MK-000012', '0012']);
+});
+
+test('the filter flag and the query read the same rule', () => {
+  // hasFilters used the two-character rule while the query used the order-code
+  // rule, so a box holding '12' reported an active filter over a query that
+  // narrowed nothing: the full trail this change exists to stop, wearing a
+  // filter badge
+  assert.equal(hasFilters({ actorId: null, orderCode: '12', action: '', from: '', to: '' }), false);
+  assert.equal(hasFilters({ actorId: null, orderCode: '000', action: '', from: '', to: '' }), false);
+  assert.equal(hasFilters({ actorId: null, orderCode: '0012', action: '', from: '', to: '' }), true);
+});
+
+test('a bare number under three digits narrows nothing instead of most of the trail', async () => {
+  // A bare term that is not MK- used to return itself before the three-digit
+  // guard, so '12' searched %12% and answered most of a 12,000-row trail, and
+  // '000' answered nearly all of it - a wrong-looking page with nothing on
+  // screen saying why. A whole code of that length is still an order (MK-1 is
+  // order 1), so only the bare form loses its search: the box narrows nothing.
+  const all = await adminAuditRepository.list({ actorId: null, action: '', from: '', to: '', offset: 0, limit: 50 });
+  for (const typed of ['12', '000']) {
+    const found = await adminAuditRepository.list({ actorId: null, orderCode: typed, action: '', from: '', to: '', offset: 0, limit: 50 });
+    assert.equal(found.total, all.total, `${typed} must not narrow the trail`);
+  }
+  const whole = await adminAuditRepository.list({ actorId: null, orderCode: '1065', action: '', from: '', to: '', offset: 0, limit: 50 });
+  assert.equal(whole.total, 1);
+  assert.equal(whole.rows[0].orderCode, 'MK-001065');
+  const short = await adminAuditRepository.list({ actorId: null, orderCode: 'MK-1', action: '', from: '', to: '', offset: 0, limit: 50 });
+  assert.equal(short.total, 0, 'MK-1 is order 1, and no row is about order 1');
+});
+
+test('a code pasted from Word or a PDF still finds its order', async () => {
+  // Word autocorrect and a PDF copy write the separator after MK as an em dash,
+  // a non-breaking hyphen or a minus sign. None of the three was in the
+  // separator class, so each one left the code unread and the trail answered
+  // nothing, with no error: an admin asking who cancelled MK-1065 was told
+  // nothing happened.
+  const pasted: Array<{ typed: string; name: string }> = [
+    { typed: 'MK\u20141065', name: 'em dash' },
+    { typed: 'MK\u20111065', name: 'non-breaking hyphen' },
+    { typed: 'MK\u22121065', name: 'minus sign' },
+  ];
+  for (const { typed, name } of pasted) {
+    assert.deepEqual(orderCodeTerms(typed), ['MK-001065', '1065'], `${name} is the hyphen`);
+    const found = await adminAuditRepository.list({ actorId: null, orderCode: typed, action: '', from: '', to: '', offset: 0, limit: 50 });
+    assert.equal(found.total, 1, `${typed} (${name}) must find MK-001065`);
+    assert.equal(found.rows[0].orderCode, 'MK-001065');
+  }
+});
+
 test('a text filter counts as a filter only once it would narrow the list', () => {
   assert.equal(hasFilters({ actorId: null, actorText: 'zz', action: '', from: '', to: '' }), true);
   assert.equal(hasFilters({ actorId: null, orderCode: 'MK', action: '', from: '', to: '' }), true);
@@ -212,6 +270,11 @@ test('a text filter counts as a filter only once it would narrow the list', () =
   // a short number is not a partial code: MK-1 is order 1, and a bare %1% would
   // answer most of the trail with nothing saying why
   assert.deepEqual(orderCodeTerms('MK-1'), ['MK-000001']);
+  // the same rule on the bare path: 12 and 000 are not partial codes either,
+  // and a bare %12% or %000% answers most of the trail
+  assert.deepEqual(orderCodeTerms('12'), []);
+  assert.deepEqual(orderCodeTerms('000'), []);
+  assert.deepEqual(orderCodeTerms('1065'), ['1065']);
   assert.deepEqual(orderCodeTerms('MK-10'), ['MK-000010']);
   // a three-digit part still finds its rows
   assert.deepEqual(orderCodeTerms('MK-105'), ['MK-000105', '105']);

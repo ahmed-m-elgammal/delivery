@@ -145,9 +145,9 @@
   "@orderErrorOutstandingDebt": {
     "description": "Checkout refusal place_order:outstanding_debt: the customer owes money from an earlier order."
   },
-  "orderErrorBlocked": "This account can't place orders right now. Reach us from Help and we'll sort it out.",
+  "orderErrorBlocked": "This account can't place orders right now. Tell us and we'll sort it out.",
   "@orderErrorBlocked": {
-    "description": "Checkout refusal place_order:blocked: the customer account is blocked."
+    "description": "Checkout refusal place_order:blocked: the customer account is blocked. The line names no screen: the app has no Help screen (31 Dec 2026)."
   },
   "orderErrorTooManyVendors": "A cart holds a few shops at a time. Take shops out until the rest fit, then order them one shop at a time.",
   "@orderErrorTooManyVendors": {
@@ -829,7 +829,7 @@
   "@quoteErrorNoPoint": {
     "description": "Quote refusal quote_cart:no_location (0359). The server raises it for the address OR the shop branch and does not say which, so the line names both."
   },
-  "addressErrorBlocked": "This address can't be saved right now. Reach us from Help and we'll sort it out.",
+  "addressErrorBlocked": "This address can't be saved right now. Tell us and we'll sort it out.",
   "@addressErrorBlocked": {
     "description": "Address save refused by a table rule that is not the line rule (0156, 0173, 0175): nothing the customer typed is wrong."
   },

@@ -67,24 +67,44 @@ function asciiDigits(text: string): string {
  *
  * Two things are normalised before that, because each one would otherwise bring
  * the same silent empty trail back through a single keystroke: the separator
- * after MK (a space, a non-breaking space, an en dash, an underscore or a dot,
- * typed or pasted instead of the hyphen), and Arabic-Indic digits, which an
- * Arabic keyboard types. And a number shorter than three digits is never
- * searched as bare digits: MK-1 is order 1, and a bare %1% would answer most of
- * the trail with nothing saying why.
+ * after MK (a space, a non-breaking space, an en dash, an em dash, a
+ * non-breaking hyphen, a minus sign, an underscore or a dot, typed or pasted
+ * instead of the hyphen), and Arabic-Indic digits, which an Arabic keyboard
+ * types. The dashes matter because they are what Word autocorrect and a PDF
+ * copy write in place of the hyphen.
+ *
+ * And a number under three digits is never searched as bare digits, on either
+ * path: MK-1 is order 1, and a bare %1% - or a bare %12% or %000% - would
+ * answer most of the trail with nothing saying why. The digits are counted as
+ * typed, so a code typed with leading zeros keeps working: '0012' is a four
+ * character search and finds MK-000012.
  */
+/** True when the digits, as typed, name an order: at least three characters,
+ *  and not a run of zeros. The length is counted as typed, so a code typed with
+ *  leading zeros ('0012') is still a code and still finds MK-000012, while a
+ *  bare '12' and a bare '000' name nothing to search: %12% answers most of a
+ *  12,000-row trail and %000% nearly all of it, and a page like that reads as a
+ *  real answer with nothing on screen saying why. */
+function namesAnOrder(digits: string): boolean {
+  return digits.length >= 3 && Number(digits) > 0;
+}
+
 export function orderCodeTerms(text: string): string[] {
   const term = asciiDigits(orderCodeTerm(text));
   if (term === '') return [];
-  const code = term.replace(/^MK[\s\u00a0\u2013._-]*/i, 'MK-');
+  const code = term.replace(/^MK[\s\u00a0\u2013\u2014\u2011\u2212._-]*/i, 'MK-');
   const whole = /^MK-(\d+)$/.exec(code);
-  if (!whole) return [term];
+  if (!whole) {
+    // the same rule on the bare path: a bare number under three digits narrows
+    // nothing at all rather than most of the trail
+    return /^\d+$/.test(term) && !namesAnOrder(term) ? [] : [term];
+  }
   const digits = whole[1];
   const padded = `MK-${digits.padStart(6, '0')}`;
   // a code already in the padded form is one search, not the same one twice, and
-  // a one- or two-digit number is a whole code and nothing more
-  if (padded === code || digits.length < 3) return [padded];
-  return [padded, digits];
+  // a number under three digits is a whole code and nothing more
+  if (padded === code) return [padded];
+  return namesAnOrder(digits) ? [padded, digits] : [padded];
 }
 
 /** A filter is on when it would narrow the list. The two text boxes count only
@@ -94,7 +114,11 @@ export function hasFilters(query: AuditFilterState): boolean {
   return (
     Boolean(query.actorId) ||
     actorTextTerm(query.actorText ?? '') !== '' ||
-    orderCodeTerm(query.orderCode ?? '') !== '' ||
+    // the same rule the query itself runs: orderCodeTerm answers "long enough
+    // to be text", which is not the question here, and asking it left a box
+    // holding '12' reporting an active filter over a query that narrowed
+    // nothing
+    orderCodeTerms(query.orderCode ?? '').length > 0 ||
     query.action !== '' ||
     query.from !== '' ||
     query.to !== ''

@@ -43,7 +43,7 @@ void main() {
     expect(
       text,
       'One of your saved addresses can\'t be changed right now, so this didn\'t '
-      'go through. Contact support and we\'ll sort it out.',
+      'go through. Tell us and we\'ll sort it out.',
     );
   });
 

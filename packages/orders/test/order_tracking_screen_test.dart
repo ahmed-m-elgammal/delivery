@@ -77,20 +77,25 @@ void main() {
     expect(opened!.queryParameters['text'], contains('1042'));
   });
 
-  testWidgets('Help opens WhatsApp with the order number', (t) async {
-    Uri? opened;
+  testWidgets('the app bar carries the title and the back arrow, nothing else', (
+    t,
+  ) async {
     final repo = ScreenRepository(
       detailOf([
         partOf('V', ['placed']),
       ], number: '+201000000000'),
     );
-    await pumpScreen(t, repo, onOpenLink: (uri) => opened = uri);
+    await pumpScreen(t, repo, onOpenLink: (_) {});
 
-    await t.tap(find.widgetWithText(OutlinedButton, 'Help'));
-
-    expect(opened!.host, 'wa.me');
-    expect(opened!.path, '/201000000000');
-    expect(opened!.queryParameters['text'], contains('1042'));
+    // Ali, 31 Dec 2026, on a screenshot of a live order: the Help pill and the
+    // call icon come off the tracking app bar. The contact row under the
+    // timeline is the one place a customer reaches us from, so the bar keeps
+    // its title and the back arrow and nothing else.
+    final bar = t.widget<AppBar>(
+      find.byWidgetPredicate((widget) => widget is AppBar),
+    );
+    expect(bar.actions ?? const <Widget>[], isEmpty);
+    expect(find.text('Help'), findsNothing);
   });
 
   testWidgets('a cancelled order ends its timeline on Cancelled', (t) async {
@@ -167,8 +172,8 @@ void main() {
     expect(find.text('Call us'), findsNothing);
     expect(find.text('WhatsApp us'), findsNothing);
 
-    // with the app's launcher the call dials and both WhatsApp controls
-    // carry the order number
+    // with the app's launcher the contact row dials and its WhatsApp control
+    // carries the order number
     final opened = <Uri>[];
     await pumpScreen(
       t,
@@ -180,10 +185,9 @@ void main() {
       onOpenLink: opened.add,
     );
     await t.tap(find.text('Call us'));
-    await t.tap(find.widgetWithText(OutlinedButton, 'Help'));
     await t.tap(find.text('WhatsApp us'));
 
-    expect(opened, hasLength(3));
+    expect(opened, hasLength(2));
     expect(opened.first.toString(), 'tel:+201000000000');
     for (final link in opened.skip(1)) {
       expect(link.host, 'wa.me');

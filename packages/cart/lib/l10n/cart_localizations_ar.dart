@@ -121,7 +121,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorBlocked =>
-      'الحساب ده مش بيقدر يطلب دلوقتي. كلّمنا من صفحة المساعدة وهنظبطها.';
+      'الحساب ده مش بيقدر يطلب دلوقتي. قولنا وهنظبطه.';
 
   @override
   String get orderErrorTooManyVendors =>
@@ -720,7 +720,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get addressErrorBlocked =>
-      'العنوان ده مش قادرين نحفظه دلوقتي. كلّمنا من صفحة المساعدة وهنظبطه.';
+      'العنوان ده مش قادرين نحفظه دلوقتي. قولنا وهنظبطه.';
 
   @override
   String get promoCheckFailed =>

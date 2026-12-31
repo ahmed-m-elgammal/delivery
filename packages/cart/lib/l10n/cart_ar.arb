@@ -77,7 +77,7 @@
   "orderErrorItemNotFound": "صنف من اللي اخترته بقى مش في المنيو. شلناه من سلتك، فبص على الأصناف واطلب تاني.",
   "orderErrorWeightItem": "الصنف ده بيتوزن، فمش بينفع يبقى في الطلب. شيله عشان تقدر تطلب.",
   "orderErrorOutstandingDebt": "عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. قولنا وهنظبطه.",
-  "orderErrorBlocked": "الحساب ده مش بيقدر يطلب دلوقتي. كلّمنا من صفحة المساعدة وهنظبطها.",
+  "orderErrorBlocked": "الحساب ده مش بيقدر يطلب دلوقتي. قولنا وهنظبطه.",
   "orderErrorTooManyVendors": "السلة بتاخد كام محل بس. شيل محلات لحد ما الباقي يبقى مناسب، وبعدها اطلب من كل محل لوحده.",
   "orderErrorTotalMoved": "الإجمالي بقى {total}، فمفيش طلب اتسجل. شوفه واقبل تاني.",
   "orderErrorSlotFull": "الوقت ده اتاخد. اختار وقت تاني.",
@@ -420,7 +420,7 @@
   "@quoteErrorNoPoint": {
     "description": "Quote refusal quote_cart:no_location (0359)."
   },
-  "addressErrorBlocked": "العنوان ده مش قادرين نحفظه دلوقتي. كلّمنا من صفحة المساعدة وهنظبطه.",
+  "addressErrorBlocked": "العنوان ده مش قادرين نحفظه دلوقتي. قولنا وهنظبطه.",
   "@addressErrorBlocked": {
     "description": "Address save refused by a table rule that is not the line rule."
   },

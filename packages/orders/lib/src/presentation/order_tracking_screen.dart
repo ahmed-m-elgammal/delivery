@@ -14,8 +14,10 @@ import 'order_tracking_view_model.dart';
 /// and the step timeline, all drawn from the status config. Help and Call
 /// (tasks 5.13) reach Ali's own number with the order number in the message,
 /// by call or WhatsApp, from the `help_whatsapp_number` setting (rules-v1
-/// 6.2). A build whose dashboard has no number draws neither control rather
-/// than a dead one.
+/// 6.2). They sit in the contact row under the timeline and nowhere else: the
+/// app bar carries the title and the back arrow (Ali, 31 Dec 2026, on a
+/// screenshot of a live order). A build whose dashboard has no number draws
+/// neither control rather than a dead one.
 class OrderTrackingScreen extends StatefulWidget {
   const OrderTrackingScreen({
     required this.repository,
@@ -122,25 +124,6 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             title: detail == null
                 ? l10n.ordersTitle
                 : l10n.trackingTitle(detail.displayId),
-            actions: [
-              // the app bar is the one place a customer can reach without
-              // scrolling, so both controls are here and in the body
-              if (call != null)
-                AppIconButton(
-                  icon: Icons.call_rounded,
-                  label: l10n.supportCall,
-                  onTap: call,
-                ),
-              if (help != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-                  child: AppButton(
-                    label: l10n.helpLabel,
-                    kind: AppButtonKind.secondary,
-                    onPressed: help,
-                  ),
-                ),
-            ],
           ),
           body: OrderTrackingBody(
             detail: detail,

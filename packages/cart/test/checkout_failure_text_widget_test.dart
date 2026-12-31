@@ -74,6 +74,51 @@ void main() {
     expect(find.text(en.orderPlaceFailed), findsNothing);
   });
 
+  testWidgets('a blocked account is told to tell us, and names no screen', (
+    tester,
+  ) async {
+    // "Reach us from Help" sent the customer to a screen this app does not
+    // have: packages/help ships no screen, and the only Help control is the
+    // order's own contact row. The line names no screen now and still says
+    // there is someone to tell (Ali, 31 Dec 2026).
+    await pumpCart(
+      tester,
+      const Locale('en'),
+      empty: false,
+      size: const Size(1170, 4200),
+      place: true,
+      addressBook: _Book(),
+      failureCode: 'place_order:blocked',
+    );
+    await walkToPayment(tester, const Locale('en'));
+    expect(
+      find.text(
+        'This account can\'t place orders right now. Tell us and we\'ll sort '
+        'it out.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the blocked account line in Arabic names no screen either', (
+    tester,
+  ) async {
+    await pumpCart(
+      tester,
+      const Locale('ar'),
+      empty: false,
+      size: const Size(1170, 4200),
+      place: true,
+      addressBook: _Book(),
+      failureCode: 'place_order:blocked',
+    );
+    await walkToPayment(tester, const Locale('ar'));
+    expect(
+      find.text('الحساب ده مش بيقدر يطلب دلوقتي. قولنا وهنظبطه.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a vendor_busy refusal shows its Arabic line on the cart', (
     tester,
   ) async {
