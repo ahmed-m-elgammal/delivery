@@ -9,7 +9,7 @@ export const arAudit: Record<string, string> = {
   'admin.audit.actorClear': 'أي أدمن',
   'admin.audit.actorUnknown': 'أدمن غير معروف',
   'admin.audit.order': 'رقم الأوردر',
-  'admin.audit.orderHint': 'MK-1065',
+  'admin.audit.orderHint': 'MK-001065',
   'admin.audit.openOrder': 'افتح الأوردر ده',
   'admin.audit.openRider': 'افتح الطيار ده',
   'admin.audit.action': 'ماذا',

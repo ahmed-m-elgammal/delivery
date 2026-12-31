@@ -1,6 +1,6 @@
 // Demo audit trail, for a build with no Supabase. Same filtering and paging as
 // the real one, so the screen behaves the same without a database.
-import { actorTextTerm, dayEnd, dayStart, orderCodeTerm, type AuditActor, type AuditEntry, type AuditPage, type AuditQuery } from '../domain/audit.ts';
+import { actorTextTerm, dayEnd, dayStart, orderCodeTerms, type AuditActor, type AuditEntry, type AuditPage, type AuditQuery } from '../domain/audit.ts';
 import type { AuditRepository } from './audit-repository.ts';
 
 const ACTORS: AuditActor[] = [
@@ -40,13 +40,13 @@ function entry(id: number, actor: AuditActor, action: string, tableName: string,
 }
 
 const ROWS: AuditEntry[] = [
-  entry(9, ACTORS[0], 'admin_record_refusal', 'order_parts', 'p-3f2a', 'MK-1069', 12, { reason: 'customer_refused', part_id: 'p-3f2a' }),
-  entry(8, ACTORS[1], 'admin_cancel_order', 'orders', 'o-1188', 'MK-1065', 40, { reason: 'vendor_closed', parts: 2 }),
-  entry(7, ACTORS[0], 'admin_assign_rider', 'orders', 'o-1187', 'MK-1064', 75, { rider_id: 'r-77', parts: 1 }),
-  entry(6, ACTORS[2], 'admin_assign_rider', 'orders', 'o-1182', 'MK-1058', 140, { rider_id: 'r-12', parts: 3 }),
-  entry(5, ACTORS[1], 'admin_record_refusal', 'order_parts', 'p-9c11', 'MK-1051', 190, { part_id: 'p-9c11' }),
-  entry(4, ACTORS[2], 'admin_cancel_order', 'orders', 'o-1171', 'MK-1044', 260, { parts: 1 }),
-  entry(3, ACTORS[0], 'admin_assign_rider', 'orders', 'o-1160', 'MK-1039', 320, { rider_id: 'r-77', parts: 1 }),
+  entry(9, ACTORS[0], 'admin_record_refusal', 'order_parts', 'p-3f2a', 'MK-001069', 12, { reason: 'customer_refused', part_id: 'p-3f2a' }),
+  entry(8, ACTORS[1], 'admin_cancel_order', 'orders', 'o-1188', 'MK-001065', 40, { reason: 'vendor_closed', parts: 2 }),
+  entry(7, ACTORS[0], 'admin_assign_rider', 'orders', 'o-1187', 'MK-001064', 75, { rider_id: 'r-77', parts: 1 }),
+  entry(6, ACTORS[2], 'admin_assign_rider', 'orders', 'o-1182', 'MK-001058', 140, { rider_id: 'r-12', parts: 3 }),
+  entry(5, ACTORS[1], 'admin_record_refusal', 'order_parts', 'p-9c11', 'MK-001051', 190, { part_id: 'p-9c11' }),
+  entry(4, ACTORS[2], 'admin_cancel_order', 'orders', 'o-1171', 'MK-001044', 260, { parts: 1 }),
+  entry(3, ACTORS[0], 'admin_assign_rider', 'orders', 'o-1160', 'MK-001039', 320, { rider_id: 'r-77', parts: 1 }),
 ];
 
 function inWindow(row: AuditEntry, query: AuditQuery): boolean {
@@ -60,9 +60,11 @@ function inWindow(row: AuditEntry, query: AuditQuery): boolean {
       (actor.name.toLowerCase().includes(actorText) || (actor.phone ?? '').includes(actorText));
     if (!matches) return false;
   }
-  // and the order number narrows by the code the row is about
-  const code = orderCodeTerm(query.orderCode ?? '').toLowerCase();
-  if (code !== '' && !(row.orderCode ?? '').toLowerCase().includes(code)) return false;
+  // and the order number narrows by the code the row is about, in every form
+  // the real repository searches for: the rows hold the padded code (0134)
+  const codes = orderCodeTerms(query.orderCode ?? '').map((code) => code.toLowerCase());
+  const code = (row.orderCode ?? '').toLowerCase();
+  if (codes.length > 0 && !codes.some((term) => code.includes(term))) return false;
   if (query.action !== '' && row.action !== query.action) return false;
   const from = dayStart(query.from);
   if (from && new Date(row.at).getTime() < new Date(from).getTime()) return false;

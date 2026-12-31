@@ -57,7 +57,7 @@ export function AuditFilters({ state }: { state: AdminAuditState }) {
       </div>
 
       {/* The order number: the trail can be asked who did something to one order,
-          which is the question an operator actually brings to it (MK-1065). */}
+          which is the question an operator actually brings to it (MK-001065). */}
       <div className={styles.orderBox}>
         <TextField
           label={t('admin.audit.order')}

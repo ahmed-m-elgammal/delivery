@@ -252,17 +252,35 @@ test('a failed admins lookup fails the page instead of showing an empty trail', 
   );
 });
 
-test('the order number narrows the feed by the code the server resolved for the row', async () => {
-  const calls: Call[] = [];
-  const client = fakeClient({ audit_feed: [SETTLE_ROW], users: [] }, calls);
-  const repository = createSupabaseAuditRepository(client);
-  await repository.list({ actorId: null, orderCode: 'mk-1065', action: '', from: '', to: '', offset: 0, limit: 50 });
+test('the order box searches the padded code the database stores, from the short form and the bare digits', async () => {
+  // 0134 stores the code as MK- plus the order number padded to six digits, so
+  // MK-1065 is stored as MK-001065. The box is typed short, and it used to send
+  // the short form alone: the pattern matched no stored code, the trail came
+  // back empty with no error, and the admin was told nothing happened.
+  const cases: [string, string][] = [
+    ['MK-1065', 'or order_code.ilike.%MK-001065%,order_code.ilike.%1065%'],
+    ['MK-001065', 'or order_code.ilike.%MK-001065%'],
+    ['1065', 'or order_code.ilike.%1065%'],
+    // a pasted dot or a non-breaking space is the same code, and nothing
+    // PostgREST reads as syntax reaches the expression
+    ['MK.1065', 'or order_code.ilike.%MK-001065%,order_code.ilike.%1065%'],
+    ['MK\u00a01065', 'or order_code.ilike.%MK-001065%,order_code.ilike.%1065%'],
+    // a stray dot or a quote never reaches the or() value
+    ['MK-1065.', 'or order_code.ilike.%MK-001065%,order_code.ilike.%1065%'],
+    ['"MK-1065"', 'or order_code.ilike.%MK-001065%,order_code.ilike.%1065%'],
+  ];
+  for (const [typed, expected] of cases) {
+    const calls: Call[] = [];
+    const client = fakeClient({ audit_feed: [SETTLE_ROW], users: [] }, calls);
+    const repository = createSupabaseAuditRepository(client);
+    await repository.list({ actorId: null, orderCode: typed, action: '', from: '', to: '', offset: 0, limit: 50 });
 
-  const feed = calls.find((call) => call.table === 'audit_feed');
-  assert.ok(feed);
-  assert.match(feed.filters.join('; '), /ilike order_code=%mk-1065%/);
+    const feed = calls.find((call) => call.table === 'audit_feed');
+    assert.ok(feed);
+    const search = feed.filters.find((filter) => filter.startsWith('or order_code.')) ?? '';
+    assert.equal(search, expected, `${typed} must search the code the database stores`);
+  }
 });
-
 test('one letter narrows nothing: neither box searches before it can', async () => {
   const calls: Call[] = [];
   const client = fakeClient({ audit_feed: [SETTLE_ROW], users: [] }, calls);

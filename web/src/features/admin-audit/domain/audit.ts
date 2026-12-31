@@ -34,7 +34,7 @@ export { humanizeCode, type DiffSegment } from './auditSegments.ts';
 export { idShown, shortId } from './auditIds.ts';
 // The search boxes' own rules live next door, in auditSearch.ts; re-exported so
 // a caller that already imports this module keeps working.
-export { AUDIT_TEXT_MIN, actorSearchTerm, actorTextTerm, hasFilters, orderCodeTerm } from './auditSearch.ts';
+export { AUDIT_TEXT_MIN, actorSearchTerm, actorTextTerm, hasFilters, orderCodeTerm, orderCodeTerms } from './auditSearch.ts';
 export { type DiffPair } from './auditSegments.ts';
 
 /** One audit_log row, as the screen shows it. */
@@ -70,7 +70,7 @@ export interface AuditQuery {
    * text that found it.
    */
   actorText?: string;
-  /** The order number typed in the trail's own search, such as MK-1065. */
+  /** The order number typed in the trail's own search, such as MK-001065. */
   orderCode?: string;
   /** '' means every action. */
   action: string;
