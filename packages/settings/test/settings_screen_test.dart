@@ -196,7 +196,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    expect(find.text('That did not go through. Try again.'), findsOneWidget);
     expect(deleted, isFalse);
     expect(repo.signOutCount, 0);
   });
@@ -218,7 +218,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    expect(find.text('That did not go through. Try again.'), findsOneWidget);
     expect(signedOut, isFalse);
   });
 

@@ -63,7 +63,7 @@ class SettingsLocalizationsEn extends SettingsLocalizations {
   String get confirmCancel => 'Cancel';
 
   @override
-  String get actionFailed => 'Something went wrong. Try again.';
+  String get actionFailed => 'That did not go through. Try again.';
 
   @override
   String get loadError => 'Could not load your settings.';

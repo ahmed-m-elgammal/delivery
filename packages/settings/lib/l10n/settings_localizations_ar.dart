@@ -63,7 +63,7 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
   String get confirmCancel => 'إلغاء';
 
   @override
-  String get actionFailed => 'في مشكلة. جرّب تاني.';
+  String get actionFailed => 'ما تمتش العملية. جرّب تاني.';
 
   @override
   String get loadError => 'معرفناش نحمّل إعداداتك.';

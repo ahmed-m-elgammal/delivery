@@ -68,7 +68,7 @@
   "@confirmCancel": {
     "description": "Dialog dismiss button"
   },
-  "actionFailed": "في مشكلة. جرّب تاني.",
+  "actionFailed": "ما تمتش العملية. جرّب تاني.",
   "@actionFailed": {
     "description": "Snackbar when a settings action fails"
   },
