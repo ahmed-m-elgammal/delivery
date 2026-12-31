@@ -45,6 +45,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: 350-line cap on hand-written source
         run: tools/check_file_size.sh
+      - name: the cap still sees every hand-written file
+        # The cap excluded every path ending in g<anything>dart for weeks: the
+        # glob *.g.dart reached the exclude regex with its dots unescaped, and
+        # nothing tested the gate itself. This runs the real script on a tree
+        # where that difference shows, so the escaping cannot quietly go back.
+        run: tools/test_check_file_size.sh
       - name: no committed secrets
         run: tools/check_secrets.sh
       - name: module dependencies and cycles
