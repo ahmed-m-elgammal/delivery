@@ -127,14 +127,16 @@ strings or theme values, shared widgets, the 350 line cap).
   and patch has been proved on a phone, and the iOS lane waits on the Apple
   account.
 
-- [ ] 0.34 Split `packages/orders/lib/src/domain/order_tracking.dart` (437
-  lines). **not started.** The file has been over the 350 line cap since it was
-  written and the gate never saw it: `tools/check_file_size.sh` escaped the glob
-  dots as `.` instead of `\.`, so `*.g.dart` excluded every path ending in
-  g<anything>dart. With that fixed, `tools/check_file_size.sh` lists this one
-  path as an explicit exception until the split lands. It is queued behind the
-  cash-card change that is open against the same file, and the exception line
-  comes out with this item.
+- [x] 0.34 Split `packages/orders/lib/src/domain/order_tracking.dart`.
+  **built.** The file was 564 lines and over the 350 line cap since it was
+  written, and the gate never saw it until `tools/check_file_size.sh` escaped the
+  glob dots (`*.g.dart` had been excluding every path ending in g<anything>dart).
+  It is now three files behind the same API - `order_tracking.dart` (273, the
+  order detail), `order_part_tracking.dart` (197, one part) and
+  `order_tracking_steps.dart` (121, the step and refusal vocabulary), the last
+  two re-exported by the first so no import changed - and the exception line in
+  `tools/check_file_size.sh` is empty. `tools/test_check_file_size.sh` now fails
+  if the escaping goes back to the unescaped form.
 
 ## Milestone 1: Customer app
 

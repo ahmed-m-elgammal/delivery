@@ -22,14 +22,12 @@ EXCLUDE="$(grep -v '^\s*#' tools/generated_paths.txt | grep -v '^\s*$' \
 # Files allowed over the cap for now, one exact path per line, each with the
 # reason and the work that ends the exception. Never a pattern: a pattern here is
 # how the *.g.dart hole happened in the first place.
-#   packages/orders/lib/src/domain/order_tracking.dart (437 lines): the gate never
-#   saw it until the escaping above was fixed. The cash-card change is open
-#   against this exact file right now, and splitting it in the same week would
-#   collide with that PR; the split is tasks.md 0.34 and this line comes out with
-#   it.
-OVERSIZE_ALLOWED=(
-  "packages/orders/lib/src/domain/order_tracking.dart"
-)
+# Empty since 31 Dec 2026. The last entry was order_tracking.dart, which the
+# escaping above made visible and which is now split (tasks.md 0.34) into
+# order_tracking_steps.dart, order_part_tracking.dart and the order detail that
+# stayed in order_tracking.dart. Nothing in the tree is over the cap today, so
+# the list is empty rather than carrying a line nobody needs.
+OVERSIZE_ALLOWED=()
 FAILED=0
 while IFS= read -r f; do
   lines=$(wc -l < "$f")
