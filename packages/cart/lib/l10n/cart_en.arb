@@ -113,7 +113,7 @@
   "@orderPlacedTrack": {
     "description": "Success state action that opens order tracking (tasks 5.12)."
   },
-  "orderPlaceFailed": "Your order didn't go through. Try again.",
+  "orderPlaceFailed": "We couldn't confirm your order. Try again.",
   "@orderPlaceFailed": {
     "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
   },
@@ -141,15 +141,15 @@
   "@orderErrorWeightItem": {
     "description": "Checkout refusal place_order:weight_item_not_supported: sold-by-weight items are not orderable in v1."
   },
-  "orderErrorOutstandingDebt": "There's an unpaid amount on your account, so this order can't go through yet. Call us and we'll sort it out.",
+  "orderErrorOutstandingDebt": "There's an unpaid amount on your account, so this order can't go through yet. Tell us and we'll sort it out.",
   "@orderErrorOutstandingDebt": {
     "description": "Checkout refusal place_order:outstanding_debt: the customer owes money from an earlier order."
   },
-  "orderErrorBlocked": "This account can't place orders right now. Contact support and we'll sort it out.",
+  "orderErrorBlocked": "This account can't place orders right now. Reach us from Help and we'll sort it out.",
   "@orderErrorBlocked": {
     "description": "Checkout refusal place_order:blocked: the customer account is blocked."
   },
-  "orderErrorTooManyVendors": "A cart holds a few shops at a time. Take one shop out to place the rest, then order from it.",
+  "orderErrorTooManyVendors": "A cart holds a few shops at a time. Take shops out until the rest fit, then order them one shop at a time.",
   "@orderErrorTooManyVendors": {
     "description": "Checkout refusal place_order:too_many_vendors: max_vendors_per_cart is exceeded."
   },
@@ -825,11 +825,11 @@
   "@quoteErrorInvalidLines": {
     "description": "Quote refusal quote_cart:invalid_lines (0359): no order was placed, so nothing is asked to be placed again."
   },
-  "quoteErrorNoPoint": "We can't deliver this order: the address or the shop has no spot on the map. Try another address, or call us and we'll sort it out.",
+  "quoteErrorNoPoint": "We can't deliver this order yet: the address or the shop has no spot on the map. Try another address, or tell us and we'll check the shop's side.",
   "@quoteErrorNoPoint": {
     "description": "Quote refusal quote_cart:no_location (0359). The server raises it for the address OR the shop branch and does not say which, so the line names both."
   },
-  "addressErrorBlocked": "This address can't be saved right now. Contact support and we'll sort it out.",
+  "addressErrorBlocked": "This address can't be saved right now. Reach us from Help and we'll sort it out.",
   "@addressErrorBlocked": {
     "description": "Address save refused by a table rule that is not the line rule (0156, 0173, 0175): nothing the customer typed is wrong."
   },

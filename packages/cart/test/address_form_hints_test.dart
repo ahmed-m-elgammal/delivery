@@ -95,7 +95,7 @@ void main() {
     expect(text, isNot('Write the address.'));
     expect(
       text,
-      'This address can\'t be saved right now. Contact support and we\'ll sort '
+      'This address can\'t be saved right now. Reach us from Help and we\'ll sort '
       'it out.',
     );
   });
@@ -175,7 +175,7 @@ void main() {
     // form has to say it without naming a field the customer can fix
     expect(
       find.text(
-        'This address can\'t be saved right now. Contact support and we\'ll '
+        'This address can\'t be saved right now. Reach us from Help and we\'ll '
         'sort it out.',
       ),
       findsOneWidget,

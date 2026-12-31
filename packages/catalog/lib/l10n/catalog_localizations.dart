@@ -351,7 +351,7 @@ abstract class CatalogLocalizations {
   /// Vendor page info card: the vendor delivers with its own riders.
   ///
   /// In en, this message translates to:
-  /// **'Delivered by the shop\'s riders'**
+  /// **'Delivered by the shop'**
   String get vendorFleetVendor;
 
   /// Vendor page info card: Marketak fleet delivers.

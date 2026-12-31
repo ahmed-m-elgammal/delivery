@@ -89,7 +89,7 @@ class CartLocalizationsEn extends CartLocalizations {
   String get orderPlacedTrack => 'Track your order';
 
   @override
-  String get orderPlaceFailed => 'Your order didn\'t go through. Try again.';
+  String get orderPlaceFailed => 'We couldn\'t confirm your order. Try again.';
 
   @override
   String get orderErrorVendorBusy =>
@@ -117,15 +117,15 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorOutstandingDebt =>
-      'There\'s an unpaid amount on your account, so this order can\'t go through yet. Call us and we\'ll sort it out.';
+      'There\'s an unpaid amount on your account, so this order can\'t go through yet. Tell us and we\'ll sort it out.';
 
   @override
   String get orderErrorBlocked =>
-      'This account can\'t place orders right now. Contact support and we\'ll sort it out.';
+      'This account can\'t place orders right now. Reach us from Help and we\'ll sort it out.';
 
   @override
   String get orderErrorTooManyVendors =>
-      'A cart holds a few shops at a time. Take one shop out to place the rest, then order from it.';
+      'A cart holds a few shops at a time. Take shops out until the rest fit, then order them one shop at a time.';
 
   @override
   String orderErrorTotalMoved(String total) {
@@ -702,11 +702,11 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get quoteErrorNoPoint =>
-      'We can\'t deliver this order: the address or the shop has no spot on the map. Try another address, or call us and we\'ll sort it out.';
+      'We can\'t deliver this order yet: the address or the shop has no spot on the map. Try another address, or tell us and we\'ll check the shop\'s side.';
 
   @override
   String get addressErrorBlocked =>
-      'This address can\'t be saved right now. Contact support and we\'ll sort it out.';
+      'This address can\'t be saved right now. Reach us from Help and we\'ll sort it out.';
 
   @override
   String get promoCheckFailed =>

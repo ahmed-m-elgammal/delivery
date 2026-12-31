@@ -71,8 +71,9 @@ void main() {
       expect(text, isNot(contains('Pick a point on the map')));
       expect(
         text,
-        'We can\'t deliver this order: the address or the shop has no spot on '
-        'the map. Try another address, or call us and we\'ll sort it out.',
+        'We can\'t deliver this order yet: the address or the shop has no spot '
+        'on the map. Try another address, or tell us and we\'ll check the '
+        'shop\'s side.',
       );
     });
   });

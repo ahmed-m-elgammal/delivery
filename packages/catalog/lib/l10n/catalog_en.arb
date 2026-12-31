@@ -212,7 +212,7 @@
   },
   "vendorFeeCaption": "Delivery fee",
   "vendorTimeCaption": "Delivery time",
-  "vendorFleetVendor": "Delivered by the shop's riders",
+  "vendorFleetVendor": "Delivered by the shop",
   "@vendorFleetVendor": {
     "description": "Vendor page info card: the vendor delivers with its own riders."
   },

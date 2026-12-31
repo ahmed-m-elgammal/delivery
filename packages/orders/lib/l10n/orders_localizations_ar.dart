@@ -102,7 +102,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get orderAgain => 'اطلب تاني';
 
   @override
-  String get orderAgainUnavailable => 'فيه أصناف مش هينفع تتطلب تاني.';
+  String get orderAgainUnavailable => 'الطلب ده مش هينفع يتطلب تاني.';
 
   @override
   String get emptyOrdersTitle => 'لسه مفيش طلبات';
@@ -213,7 +213,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get cancelFreeUntilAccepted => 'تقدر تلغي مجانًا لحد ما المحل يقبل';
 
   @override
-  String get supportCall => 'اتصل بنا';
+  String get supportCall => 'اتصل بينا';
 
   @override
   String get supportWhatsApp => 'كلمنا واتساب';
@@ -271,7 +271,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String get cancelFailed =>
-      'لسه مش عارفين الطلب اتلغى ولا لأ. بص على الطلب قبل ما تفترض إنه اتلغي.';
+      'لسه مش عارفين الطلب اتلغى ولا لأ. افتح الطلب تاني عشان تشوف وصل لفين قبل ما تفترض إنه اتلغي.';
 
   @override
   String helpWhatsAppMessage(String orderId) {

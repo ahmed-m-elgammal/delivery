@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
+import 'package:orders/src/presentation/widgets/meta_line.dart';
 import 'package:test_harness/test_harness.dart';
 
 /// The order card's meta line at the widths Ali's customers actually hold, in
@@ -95,6 +96,30 @@ void main() {
     }
   }
 
+  /// The stacked case the edge guard cannot see: a stacked meta line carries
+  /// no separator at all, so the assertion above skips it. Three segments, none
+  /// of them a separator, is what "stacked" is supposed to look like.
+  void expectStackedWithNoSeparator() {
+    final segments = find
+        .descendant(
+          of: find.byType(MetaLine),
+          matching: find.byType(Text),
+        )
+        .evaluate()
+        .map((element) => (element.widget as Text).data ?? '')
+        .toList();
+    expect(
+      segments,
+      hasLength(3),
+      reason: 'the meta line did not stack: $segments',
+    );
+    expect(
+      segments.where((segment) => segment.contains('·')),
+      isEmpty,
+      reason: 'a stacked line kept its separator: $segments',
+    );
+  }
+
   for (final locale in const [Locale('en'), Locale('ar')]) {
     for (final size in const [Size(320, 640), Size(360, 800)]) {
       final width = size.width.toInt();
@@ -106,6 +131,10 @@ void main() {
         // a RenderFlex overflow is reported as an exception in a widget test
         expect(tester.takeException(), isNull);
         expectNoSeparatorAtAnEdge();
+
+        // at 320 the line cannot fit, so it must be three plain segments. This
+        // is the half of the guard the separator probe cannot reach.
+        if (width == 320) expectStackedWithNoSeparator();
 
         // the payment phrase is one run, with the non-breaking spaces that keep
         // it whole: it can move to its own line, but it cannot be split
