@@ -66,10 +66,6 @@ abstract final class CatalogMapper {
       isNew: row['is_new'] as bool? ?? false,
       branchName: row['branch_name'] as String?,
       branchAddress: row['branch_address'] as String?,
-      branchPhones: [
-        for (final phone in (row['branch_phones'] as List?) ?? const [])
-          if ((phone as String?)?.trim().isNotEmpty ?? false) phone as String,
-      ],
       // 0228: the branch's point and, when the caller passed one, the distance
       // from the customer's. Absent on an older function, so both stay null
       // rather than defaulting to zero - zero is a real coordinate.

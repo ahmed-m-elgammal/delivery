@@ -77,7 +77,7 @@ class OfflineFailure implements Exception {
   const OfflineFailure();
 }
 
-Vendor _vendor({List<String> phones = const ['0100 123 4567']}) => Vendor(
+Vendor _vendor() => Vendor(
   id: 'abu-tarek',
   nameEn: 'Abu Tarek Restaurant',
   nameAr: 'مطعم أبو طارق',
@@ -93,7 +93,6 @@ Vendor _vendor({List<String> phones = const ['0100 123 4567']}) => Vendor(
   categoriesEn: const ['Falafel', 'Grills'],
   categoriesAr: const ['فلافل', 'مشويات'],
   fleet: DeliveryFleet.marketak,
-  branchPhones: phones,
   distanceMeters: 1200,
 );
 
@@ -144,7 +143,6 @@ void main() {
     expect(vendor.name('ar'), 'مطعم أبو طارق');
     expect(vendor.deliveryFeePiasters, 1500);
     expect(vendor.status, VendorStatus.open);
-    expect(vendor.branchPhones, ['0100 123 4567']);
     expect(vendor.distanceMeters, 1200);
     // the parts an offline home must not invent
     expect(kept.data.promos, isEmpty);

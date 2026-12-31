@@ -26,7 +26,6 @@ export 'src/domain/dish_search_repository.dart';
 export 'src/domain/search_text.dart';
 export 'src/domain/catalog_repository.dart';
 export 'src/domain/branch_hours.dart';
-export 'src/domain/contact_links.dart';
 export 'src/domain/home_cache.dart';
 export 'src/domain/home_data.dart';
 export 'src/domain/menu_section_group.dart';

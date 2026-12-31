@@ -92,7 +92,6 @@ void main() {
             categoriesEn: ['Falafel', 'Grills', 'Tagines'],
             categoriesAr: ['فلافل', 'مشويات', 'طواجن'],
             fleet: DeliveryFleet.vendor,
-            branchPhones: ['0100 123 4567'],
           ),
           Vendor(
             id: 'zaghoul',
@@ -109,7 +108,6 @@ void main() {
             categoriesEn: ['Groceries', 'Produce'],
             categoriesAr: ['بقالة', 'خضار وفاكهة'],
             fleet: DeliveryFleet.marketak,
-            branchPhones: ['0100 765 4321'],
           ),
           Vendor(
             id: 'closed-restaurant',

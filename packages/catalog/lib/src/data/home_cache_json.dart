@@ -119,7 +119,6 @@ abstract final class HomeCacheJson {
     'promoAr': vendor.promoAr,
     'branchName': vendor.branchName,
     'branchAddress': vendor.branchAddress,
-    'branchPhones': vendor.branchPhones,
     'lat': vendor.latitude,
     'lon': vendor.longitude,
     'distance': vendor.distanceMeters,
@@ -162,9 +161,6 @@ abstract final class HomeCacheJson {
     promoAr: row['promoAr'] as String?,
     branchName: row['branchName'] as String?,
     branchAddress: row['branchAddress'] as String?,
-    branchPhones: [
-      for (final phone in (row['branchPhones'] as List?) ?? const []) '$phone',
-    ],
     latitude: (row['lat'] as num?)?.toDouble(),
     longitude: (row['lon'] as num?)?.toDouble(),
     distanceMeters: (row['distance'] as num?)?.toDouble(),
