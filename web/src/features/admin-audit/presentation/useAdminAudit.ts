@@ -27,7 +27,7 @@ export interface AdminAuditState {
   actorQuery: string;
   actorMatches: AuditActor[];
   actorSearching: boolean;
-  /** The order number typed in the trail's own search, such as MK-1065. */
+  /** The order number typed in the trail's own search, such as MK-001065. */
   orderQuery: string;
   filtered: boolean;
   setAction: (action: string) => void;

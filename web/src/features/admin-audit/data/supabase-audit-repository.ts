@@ -8,7 +8,7 @@ import {
   auditFailureFor,
   dayEnd,
   dayStart,
-  orderCodeTerm,
+  orderCodeTerms,
   parseAuditRow,
   type AuditActor,
   type AuditEntry,
@@ -77,7 +77,7 @@ export function createSupabaseAuditRepository(client: SupabaseClient): AuditRepo
         request = request.eq('actor_id', query.actorId);
       } else {
         // The Who box narrows the trail by what is typed in it, not only by a
-        // picked suggestion: the admin who asks "who cancelled MK-1065" types a
+        // picked suggestion: the admin who asks "who cancelled MK-001065" types a
         // name, and the count has to answer for that name.
         const term = actorTextTerm(query.actorText ?? '');
         if (term !== '') {
@@ -88,8 +88,13 @@ export function createSupabaseAuditRepository(client: SupabaseClient): AuditRepo
           request = request.in('actor_id', ids);
         }
       }
-      const code = orderCodeTerm(query.orderCode ?? '');
-      if (code !== '') request = request.ilike('order_code', `%${code}%`);
+      // The trail prints the code the server resolved for the row (0219), which
+      // 0134 stores padded, while the box is typed short: ask for every form of
+      // the number at once, or the short form searches for a code no row holds.
+      const codes = orderCodeTerms(query.orderCode ?? '');
+      if (codes.length > 0) {
+        request = request.or(codes.map((code) => `order_code.ilike.%${code}%`).join(','));
+      }
       if (query.action !== '') request = request.eq('action', query.action);
       const from = dayStart(query.from);
       if (from) request = request.gte('at', from);

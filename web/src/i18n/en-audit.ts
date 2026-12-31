@@ -9,7 +9,7 @@ export const enAudit: Record<string, string> = {
   'admin.audit.actorClear': 'Any admin',
   'admin.audit.actorUnknown': 'Unknown admin',
   'admin.audit.order': 'Order number',
-  'admin.audit.orderHint': 'MK-1065',
+  'admin.audit.orderHint': 'MK-001065',
   'admin.audit.openOrder': 'Open this order',
   'admin.audit.openRider': 'Open this rider',
   'admin.audit.action': 'What',

@@ -11,6 +11,7 @@ import {
   hasFilters,
   localDay,
   orderCodeTerm,
+  orderCodeTerms,
   actorTextTerm,
   parseAuditRow,
   reasonLabel,
@@ -165,16 +166,25 @@ test('the Who box narrows the trail by what is typed, not only by a picked admin
   assert.ok(picked.rows.every((row) => row.actorId === 'a3'));
 });
 
-test('the order number finds the row about that order, a cancel included', async () => {
-  const cancelled = await adminAuditRepository.list({ actorId: null, orderCode: 'MK-1065', action: '', from: '', to: '', offset: 0, limit: 50 });
-  assert.equal(cancelled.total, 1);
-  assert.equal(cancelled.rows[0].action, 'admin_cancel_order');
-  assert.equal(cancelled.rows[0].orderCode, 'MK-1065');
+test('the order number finds the row about that order, in every form the box can be typed', async () => {
+  // 0134 stores the code as MK- plus the order number padded to six digits, and
+  // the demo trail now stores it the same way. The box is typed short - the hint
+  // said MK-1065 - so the short form, the padded form and the bare digits all
+  // have to find the row. Before this, the short form answered nothing, with no
+  // error, and an admin asking who cancelled MK-1065 was told nothing happened.
+  // every separator an operator can type or paste instead of the hyphen, and an
+  // Arabic keyboard's digits: the console is Arabic-first, so a code typed there
+  // arrives in Arabic-Indic digits unless the keyboard is switched
+  for (const typed of ['MK-1065', 'MK-001065', '1065', 'MK 1065', 'MK\u00a01065', 'MK\u20131065', 'MK_1065', 'MK.1065', 'MK1065', 'MK-\u0661\u0660\u0666\u0665']) {
+    const found = await adminAuditRepository.list({ actorId: null, orderCode: typed, action: '', from: '', to: '', offset: 0, limit: 50 });
+    assert.equal(found.total, 1, `${typed} must find the order the trail stores as MK-001065`);
+    assert.equal(found.rows[0].action, 'admin_cancel_order');
+    assert.equal(found.rows[0].orderCode, 'MK-001065');
+  }
 
-  // a part of a code is enough, and case does not matter
+  // a part of a code is still enough, and case does not matter
   const partial = await adminAuditRepository.list({ actorId: null, orderCode: 'mk-105', action: '', from: '', to: '', offset: 0, limit: 50 });
-  assert.ok(partial.total > 0);
-  assert.ok(partial.rows.every((row) => (row.orderCode ?? '').toLowerCase().includes('mk-105')));
+  assert.deepEqual(partial.rows.map((row) => row.orderCode).sort(), ['MK-001051', 'MK-001058']);
 
   const unknown = await adminAuditRepository.list({ actorId: null, orderCode: 'MK-9999', action: '', from: '', to: '', offset: 0, limit: 50 });
   assert.equal(unknown.total, 0);
@@ -186,5 +196,28 @@ test('a text filter counts as a filter only once it would narrow the list', () =
   assert.equal(hasFilters({ actorId: null, actorText: 'z', orderCode: 'M', action: '', from: '', to: '' }), false);
   // the punctuation PostgREST reads as syntax is dropped, and a code stays one token
   assert.equal(orderCodeTerm('  (MK-1065) '), 'MK-1065');
+  // the code the database stores, from each form the box is typed in
+  assert.deepEqual(orderCodeTerms('MK-1065'), ['MK-001065', '1065']);
+  assert.deepEqual(orderCodeTerms('mk-001065'), ['MK-001065']);
+  assert.deepEqual(orderCodeTerms('1065'), ['1065']);
+  assert.deepEqual(orderCodeTerms('M'), []);
+  // a separator typed or pasted instead of the hyphen is the same code
+  for (const typed of ['MK 1065', 'MK\u00a01065', 'MK\u20131065', 'MK_1065', 'MK.1065', 'MK1065']) {
+    assert.deepEqual(orderCodeTerms(typed), ['MK-001065', '1065'], `${typed} is MK-001065`);
+  }
+  // Arabic-Indic digits, which an Arabic keyboard types, are the digits the
+  // database stores
+  assert.deepEqual(orderCodeTerms('MK-\u0661\u0660\u0666\u0665'), ['MK-001065', '1065']);
+  assert.deepEqual(orderCodeTerms('\u0661\u0660\u0666\u0665'), ['1065']);
+  // a short number is not a partial code: MK-1 is order 1, and a bare %1% would
+  // answer most of the trail with nothing saying why
+  assert.deepEqual(orderCodeTerms('MK-1'), ['MK-000001']);
+  assert.deepEqual(orderCodeTerms('MK-10'), ['MK-000010']);
+  // a three-digit part still finds its rows
+  assert.deepEqual(orderCodeTerms('MK-105'), ['MK-000105', '105']);
+  // the two characters PostgREST reads as syntax in a value never reach the
+  // expression, even when they are pasted around the code
+  assert.deepEqual(orderCodeTerms('"MK-1065"'), ['MK-001065', '1065']);
+  assert.deepEqual(orderCodeTerms('MK-1065.'), ['MK-001065', '1065']);
   assert.equal(actorTextTerm('  Mona  '), 'Mona');
 });

@@ -203,7 +203,7 @@ abstract class SettingsLocalizations {
   /// Snackbar when a settings action fails
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong. Try again.'**
+  /// **'That did not go through. Try again.'**
   String get actionFailed;
 
   /// Error state message
