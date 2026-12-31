@@ -117,11 +117,11 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorOutstandingDebt =>
-      'عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. كلّمنا من صفحة المساعدة وهنظبطه.';
+      'عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. قولنا وهنظبطه.';
 
   @override
   String get orderErrorBlocked =>
-      'الحساب ده مش بيقدر يطلب دلوقتي. كلّم الدعم وإحنا نظبطها.';
+      'الحساب ده مش بيقدر يطلب دلوقتي. كلّمنا من صفحة المساعدة وهنظبطها.';
 
   @override
   String get orderErrorTooManyVendors =>
@@ -716,11 +716,11 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get quoteErrorNoPoint =>
-      'مش قادرين نوصّل الطلب ده لسه: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو كلّمنا من صفحة المساعدة وهنشوف من ناحية المحل.';
+      'مش قادرين نوصّل الطلب ده لسه: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو قولنا وهنشوف من ناحية المحل.';
 
   @override
   String get addressErrorBlocked =>
-      'العنوان ده مش قادرين نحفظه دلوقتي. كلّم الدعم وهنظبطه.';
+      'العنوان ده مش قادرين نحفظه دلوقتي. كلّمنا من صفحة المساعدة وهنظبطه.';
 
   @override
   String get promoCheckFailed =>

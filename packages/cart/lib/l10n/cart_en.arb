@@ -141,11 +141,11 @@
   "@orderErrorWeightItem": {
     "description": "Checkout refusal place_order:weight_item_not_supported: sold-by-weight items are not orderable in v1."
   },
-  "orderErrorOutstandingDebt": "There's an unpaid amount on your account, so this order can't go through yet. Get in touch from Help and we'll sort it out.",
+  "orderErrorOutstandingDebt": "There's an unpaid amount on your account, so this order can't go through yet. Tell us and we'll sort it out.",
   "@orderErrorOutstandingDebt": {
     "description": "Checkout refusal place_order:outstanding_debt: the customer owes money from an earlier order."
   },
-  "orderErrorBlocked": "This account can't place orders right now. Contact support and we'll sort it out.",
+  "orderErrorBlocked": "This account can't place orders right now. Reach us from Help and we'll sort it out.",
   "@orderErrorBlocked": {
     "description": "Checkout refusal place_order:blocked: the customer account is blocked."
   },
@@ -825,11 +825,11 @@
   "@quoteErrorInvalidLines": {
     "description": "Quote refusal quote_cart:invalid_lines (0359): no order was placed, so nothing is asked to be placed again."
   },
-  "quoteErrorNoPoint": "We can't deliver this order yet: the address or the shop has no spot on the map. Try another address, or get in touch from Help and we'll check the shop's side.",
+  "quoteErrorNoPoint": "We can't deliver this order yet: the address or the shop has no spot on the map. Try another address, or tell us and we'll check the shop's side.",
   "@quoteErrorNoPoint": {
     "description": "Quote refusal quote_cart:no_location (0359). The server raises it for the address OR the shop branch and does not say which, so the line names both."
   },
-  "addressErrorBlocked": "This address can't be saved right now. Contact support and we'll sort it out.",
+  "addressErrorBlocked": "This address can't be saved right now. Reach us from Help and we'll sort it out.",
   "@addressErrorBlocked": {
     "description": "Address save refused by a table rule that is not the line rule (0156, 0173, 0175): nothing the customer typed is wrong."
   },

@@ -117,11 +117,11 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorOutstandingDebt =>
-      'There\'s an unpaid amount on your account, so this order can\'t go through yet. Get in touch from Help and we\'ll sort it out.';
+      'There\'s an unpaid amount on your account, so this order can\'t go through yet. Tell us and we\'ll sort it out.';
 
   @override
   String get orderErrorBlocked =>
-      'This account can\'t place orders right now. Contact support and we\'ll sort it out.';
+      'This account can\'t place orders right now. Reach us from Help and we\'ll sort it out.';
 
   @override
   String get orderErrorTooManyVendors =>
@@ -702,11 +702,11 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get quoteErrorNoPoint =>
-      'We can\'t deliver this order yet: the address or the shop has no spot on the map. Try another address, or get in touch from Help and we\'ll check the shop\'s side.';
+      'We can\'t deliver this order yet: the address or the shop has no spot on the map. Try another address, or tell us and we\'ll check the shop\'s side.';
 
   @override
   String get addressErrorBlocked =>
-      'This address can\'t be saved right now. Contact support and we\'ll sort it out.';
+      'This address can\'t be saved right now. Reach us from Help and we\'ll sort it out.';
 
   @override
   String get promoCheckFailed =>

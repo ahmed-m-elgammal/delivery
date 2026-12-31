@@ -72,8 +72,8 @@ void main() {
       expect(
         text,
         'We can\'t deliver this order yet: the address or the shop has no spot '
-        'on the map. Try another address, or get in touch from Help and '
-        'we\'ll check the shop\'s side.',
+        'on the map. Try another address, or tell us and we\'ll check the '
+        'shop\'s side.',
       );
     });
   });

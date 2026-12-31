@@ -284,13 +284,13 @@ abstract class CartLocalizations {
   /// Checkout refusal place_order:outstanding_debt: the customer owes money from an earlier order.
   ///
   /// In en, this message translates to:
-  /// **'There\'s an unpaid amount on your account, so this order can\'t go through yet. Get in touch from Help and we\'ll sort it out.'**
+  /// **'There\'s an unpaid amount on your account, so this order can\'t go through yet. Tell us and we\'ll sort it out.'**
   String get orderErrorOutstandingDebt;
 
   /// Checkout refusal place_order:blocked: the customer account is blocked.
   ///
   /// In en, this message translates to:
-  /// **'This account can\'t place orders right now. Contact support and we\'ll sort it out.'**
+  /// **'This account can\'t place orders right now. Reach us from Help and we\'ll sort it out.'**
   String get orderErrorBlocked;
 
   /// Checkout refusal place_order:too_many_vendors: max_vendors_per_cart is exceeded.
@@ -1196,13 +1196,13 @@ abstract class CartLocalizations {
   /// Quote refusal quote_cart:no_location (0359). The server raises it for the address OR the shop branch and does not say which, so the line names both.
   ///
   /// In en, this message translates to:
-  /// **'We can\'t deliver this order yet: the address or the shop has no spot on the map. Try another address, or get in touch from Help and we\'ll check the shop\'s side.'**
+  /// **'We can\'t deliver this order yet: the address or the shop has no spot on the map. Try another address, or tell us and we\'ll check the shop\'s side.'**
   String get quoteErrorNoPoint;
 
   /// Address save refused by a table rule that is not the line rule (0156, 0173, 0175): nothing the customer typed is wrong.
   ///
   /// In en, this message translates to:
-  /// **'This address can\'t be saved right now. Contact support and we\'ll sort it out.'**
+  /// **'This address can\'t be saved right now. Reach us from Help and we\'ll sort it out.'**
   String get addressErrorBlocked;
 
   /// Promo Apply: the price call threw, so the code was never checked.

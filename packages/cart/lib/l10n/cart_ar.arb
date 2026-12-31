@@ -76,8 +76,8 @@
   "orderErrorItemUnavailable": "صنف من اللي اخترته مش متاح دلوقتي. شلناه من سلتك، فبص على الأصناف واطلب تاني.",
   "orderErrorItemNotFound": "صنف من اللي اخترته بقى مش في المنيو. شلناه من سلتك، فبص على الأصناف واطلب تاني.",
   "orderErrorWeightItem": "الصنف ده بيتوزن، فمش بينفع يبقى في الطلب. شيله عشان تقدر تطلب.",
-  "orderErrorOutstandingDebt": "عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. كلّمنا من صفحة المساعدة وهنظبطه.",
-  "orderErrorBlocked": "الحساب ده مش بيقدر يطلب دلوقتي. كلّم الدعم وإحنا نظبطها.",
+  "orderErrorOutstandingDebt": "عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. قولنا وهنظبطه.",
+  "orderErrorBlocked": "الحساب ده مش بيقدر يطلب دلوقتي. كلّمنا من صفحة المساعدة وهنظبطها.",
   "orderErrorTooManyVendors": "السلة بتاخد كام محل بس. شيل محلات لحد ما الباقي يبقى مناسب، وبعدها اطلب من كل محل لوحده.",
   "orderErrorTotalMoved": "الإجمالي بقى {total}، فمفيش طلب اتسجل. شوفه واقبل تاني.",
   "orderErrorSlotFull": "الوقت ده اتاخد. اختار وقت تاني.",
@@ -416,11 +416,11 @@
   "@quoteErrorInvalidLines": {
     "description": "Quote refusal quote_cart:invalid_lines (0359)."
   },
-  "quoteErrorNoPoint": "مش قادرين نوصّل الطلب ده لسه: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو كلّمنا من صفحة المساعدة وهنشوف من ناحية المحل.",
+  "quoteErrorNoPoint": "مش قادرين نوصّل الطلب ده لسه: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو قولنا وهنشوف من ناحية المحل.",
   "@quoteErrorNoPoint": {
     "description": "Quote refusal quote_cart:no_location (0359)."
   },
-  "addressErrorBlocked": "العنوان ده مش قادرين نحفظه دلوقتي. كلّم الدعم وهنظبطه.",
+  "addressErrorBlocked": "العنوان ده مش قادرين نحفظه دلوقتي. كلّمنا من صفحة المساعدة وهنظبطه.",
   "@addressErrorBlocked": {
     "description": "Address save refused by a table rule that is not the line rule."
   },
