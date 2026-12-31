@@ -174,7 +174,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get vendorTimeCaption => 'Delivery time';
 
   @override
-  String get vendorFleetVendor => 'Delivered by the shop\'s riders';
+  String get vendorFleetVendor => 'Delivered by the shop';
 
   @override
   String get vendorFleetMarketak => 'Delivered by Marketak riders';

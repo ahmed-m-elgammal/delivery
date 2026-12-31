@@ -89,7 +89,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get orderPlacedTrack => 'تابع طلبك';
 
   @override
-  String get orderPlaceFailed => 'طلبك ما اتبعتش. جرّب تاني.';
+  String get orderPlaceFailed => 'معرفناش نتأكد إن طلبك اتبعت. جرّب تاني.';
 
   @override
   String get orderErrorVendorBusy =>
@@ -117,7 +117,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorOutstandingDebt =>
-      'عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. كلّمنا وهنظبطه.';
+      'عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. كلّمنا من صفحة المساعدة وهنظبطه.';
 
   @override
   String get orderErrorBlocked =>
@@ -125,7 +125,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderErrorTooManyVendors =>
-      'السلة بتاخد كام محل بس. شيل محل واطلب الباقي، وبعدها اطلب منه لوحده.';
+      'السلة بتاخد كام محل بس. شيل محلات لحد ما الباقي يبقى مناسب، وبعدها اطلب من كل محل لوحده.';
 
   @override
   String orderErrorTotalMoved(String total) {
@@ -716,7 +716,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get quoteErrorNoPoint =>
-      'مش قادرين نوصّل الطلب ده: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو كلّمنا وهنظبطها.';
+      'مش قادرين نوصّل الطلب ده لسه: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو كلّمنا من صفحة المساعدة وهنشوف من ناحية المحل.';
 
   @override
   String get addressErrorBlocked =>

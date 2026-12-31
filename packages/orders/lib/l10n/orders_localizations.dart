@@ -234,7 +234,7 @@ abstract class OrdersLocalizations {
   /// Past order card: why Order again is disabled for this order (Ali 61983027)
   ///
   /// In en, this message translates to:
-  /// **'Some items can\'t be reordered.'**
+  /// **'This order can\'t be reordered.'**
   String get orderAgainUnavailable;
 
   /// Orders empty state title
@@ -510,7 +510,7 @@ abstract class OrdersLocalizations {
   /// Inline error when the cancel call fails.
   ///
   /// In en, this message translates to:
-  /// **'We can\'t tell yet whether that went through. Check the order before you assume it\'s cancelled.'**
+  /// **'We can\'t tell yet whether that went through. Open the order again to see where it stands before you assume it\'s cancelled.'**
   String get cancelFailed;
 
   /// Prefilled WhatsApp text for Help (rules-v1 6.2).

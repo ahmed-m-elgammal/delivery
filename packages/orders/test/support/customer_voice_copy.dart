@@ -5,8 +5,8 @@
 // English, exactly as the ARB ships it.
 const copyEn = <String, String>{
   'loadError': "Your orders aren't showing right now. Try again.",
-  'orderAgainUnavailable': "Some items can't be reordered.",
-  'cancelFailed': "We can't tell yet whether that went through. Check the order before you assume it's cancelled.",
+  'orderAgainUnavailable': "This order can't be reordered.",
+  'cancelFailed': "We can't tell yet whether that went through. Open the order again to see where it stands before you assume it's cancelled.",
   'stepRejected': "Not accepted by the shop",
   'vendorCountLabel': "{count, plural, =1{{countText} shop} other{{countText} shops}}",
   'activeOrderMeta': "{vendors} · {items} · {payment}",
@@ -18,8 +18,8 @@ const copyEn = <String, String>{
 /// Arabic, exactly as the ARB ships it.
 const copyAr = <String, String>{
   'loadError': "طلباتك مش ظاهرة دلوقتي. جرّب تاني.",
-  'orderAgainUnavailable': "فيه أصناف مش هينفع تتطلب تاني.",
-  'cancelFailed': "لسه مش عارفين الطلب اتلغى ولا لأ. بص على الطلب قبل ما تفترض إنه اتلغي.",
+  'orderAgainUnavailable': "الطلب ده مش هينفع يتطلب تاني.",
+  'cancelFailed': "لسه مش عارفين الطلب اتلغى ولا لأ. افتح الطلب تاني عشان تشوف وصل لفين قبل ما تفترض إنه اتلغي.",
   'stepRejected': "المحل رفضه",
   'vendorCountLabel': "{count, plural, =1{محل واحد} =2{محلين} few{{countText} محلات} many{{countText} محلًا} other{{countText} محل}}",
   'activeOrderMeta': "{vendors} · {items} · {payment}",

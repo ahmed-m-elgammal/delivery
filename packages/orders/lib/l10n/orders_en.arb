@@ -161,7 +161,7 @@
   "@orderAgain": {
     "description": "Past order card action (Ali 52366683: lives on Orders)"
   },
-  "orderAgainUnavailable": "Some items can't be reordered.",
+  "orderAgainUnavailable": "This order can't be reordered.",
   "@orderAgainUnavailable": {
     "description": "Past order card: why Order again is disabled for this order (Ali 61983027)"
   },
@@ -378,7 +378,7 @@
   "@cancelConfirmNo": {
     "description": "Cancel confirmation dismiss."
   },
-  "cancelFailed": "We can't tell yet whether that went through. Check the order before you assume it's cancelled.",
+  "cancelFailed": "We can't tell yet whether that went through. Open the order again to see where it stands before you assume it's cancelled.",
   "@cancelFailed": {
     "description": "Inline error when the cancel call fails."
   },

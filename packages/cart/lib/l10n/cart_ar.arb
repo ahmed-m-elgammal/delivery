@@ -63,7 +63,7 @@
   "@orderPlacedTrack": {
     "description": "Success state action that opens order tracking (tasks 5.12)."
   },
-  "orderPlaceFailed": "طلبك ما اتبعتش. جرّب تاني.",
+  "orderPlaceFailed": "معرفناش نتأكد إن طلبك اتبعت. جرّب تاني.",
   "@orderPlaceFailed": {
     "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
   },
@@ -76,9 +76,9 @@
   "orderErrorItemUnavailable": "صنف من اللي اخترته مش متاح دلوقتي. شلناه من سلتك، فبص على الأصناف واطلب تاني.",
   "orderErrorItemNotFound": "صنف من اللي اخترته بقى مش في المنيو. شلناه من سلتك، فبص على الأصناف واطلب تاني.",
   "orderErrorWeightItem": "الصنف ده بيتوزن، فمش بينفع يبقى في الطلب. شيله عشان تقدر تطلب.",
-  "orderErrorOutstandingDebt": "عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. كلّمنا وهنظبطه.",
+  "orderErrorOutstandingDebt": "عليك مبلغ لسه متدفعش، فالطلب مش هينفع يتبعت دلوقتي. كلّمنا من صفحة المساعدة وهنظبطه.",
   "orderErrorBlocked": "الحساب ده مش بيقدر يطلب دلوقتي. كلّم الدعم وإحنا نظبطها.",
-  "orderErrorTooManyVendors": "السلة بتاخد كام محل بس. شيل محل واطلب الباقي، وبعدها اطلب منه لوحده.",
+  "orderErrorTooManyVendors": "السلة بتاخد كام محل بس. شيل محلات لحد ما الباقي يبقى مناسب، وبعدها اطلب من كل محل لوحده.",
   "orderErrorTotalMoved": "الإجمالي بقى {total}، فمفيش طلب اتسجل. شوفه واقبل تاني.",
   "orderErrorSlotFull": "الوقت ده اتاخد. اختار وقت تاني.",
   "orderErrorDayFull": "اليوم ده كامل. جرّب يوم تاني.",
@@ -416,7 +416,7 @@
   "@quoteErrorInvalidLines": {
     "description": "Quote refusal quote_cart:invalid_lines (0359)."
   },
-  "quoteErrorNoPoint": "مش قادرين نوصّل الطلب ده: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو كلّمنا وهنظبطها.",
+  "quoteErrorNoPoint": "مش قادرين نوصّل الطلب ده لسه: العنوان أو المحل مالوش مكان على الخريطة. جرّب عنوان تاني، أو كلّمنا من صفحة المساعدة وهنشوف من ناحية المحل.",
   "@quoteErrorNoPoint": {
     "description": "Quote refusal quote_cart:no_location (0359)."
   },

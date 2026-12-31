@@ -10,7 +10,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   CatalogLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get deliverTo => 'التوصيل إلى';
+  String get deliverTo => 'التوصيل على';
 
   @override
   String get chooseAddress => 'اختار عنوانك';
