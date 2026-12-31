@@ -189,6 +189,36 @@ void main() {
     );
   });
 
+  // a table rule that is not the line rule (0156, 0173, 0175): nothing the
+  // customer typed is wrong, and the line used to send them to a Help screen
+  // this app does not have (Ali, 31 Dec 2026)
+  testWidgets('a table rule refuses the save: tell us, and name no screen', (
+    tester,
+  ) async {
+    await _saveAndRead(tester, const OrderFailure('add_address:blocked'));
+
+    expect(
+      find.text(
+        'This address can\'t be saved right now. Tell us and we\'ll sort it '
+        'out.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the Arabic of a refused save names no screen', (tester) async {
+    await _saveAndRead(
+      tester,
+      const OrderFailure('add_address:blocked'),
+      locale: const Locale('ar'),
+    );
+
+    expect(
+      find.text('العنوان ده مش قادرين نحفظه دلوقتي. قولنا وهنظبطه.'),
+      findsOneWidget,
+    );
+  });
+
   // the table's own rule (0086 addresses_line_is_an_address) refuses a line the
   // function let through: a raw constraint is the line rule, not a mystery
   testWidgets('a line the table refuses: the line rule, not a dead end', (

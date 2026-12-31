@@ -20,7 +20,7 @@
   "@addressWriteConflict": {
     "description": "A default address write lost a race with another phone (0037)."
   },
-  "addressWriteBlocked": "عنوان من عناوينك مش قادرين نعدّله دلوقتي، فالتغيير ما تمّش. كلّم الدعم وهنظبطه.",
+  "addressWriteBlocked": "عنوان من عناوينك مش قادرين نعدّله دلوقتي، فالتغيير ما تمّش. قولنا وهنظبطه.",
   "@addressWriteBlocked": {
     "description": "The database refused the write on a row rule (0086)."
   },

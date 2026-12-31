@@ -242,10 +242,6 @@
       }
     }
   },
-  "helpLabel": "Help",
-  "@helpLabel": {
-    "description": "Help pill on the tracking app bar (tasks 5.13)."
-  },
   "estimatedTimeLabel": "Estimated time",
   "@estimatedTimeLabel": {
     "description": "Label of the ETA row (Q-J rule pending; fixture value)."

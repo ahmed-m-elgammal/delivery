@@ -54,7 +54,7 @@ class ProfileLocalizationsAr extends ProfileLocalizations {
 
   @override
   String get addressWriteBlocked =>
-      'عنوان من عناوينك مش قادرين نعدّله دلوقتي، فالتغيير ما تمّش. كلّم الدعم وهنظبطه.';
+      'عنوان من عناوينك مش قادرين نعدّله دلوقتي، فالتغيير ما تمّش. قولنا وهنظبطه.';
 
   @override
   String get addressWriteDefaultAfterDelete =>

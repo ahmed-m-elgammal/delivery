@@ -121,7 +121,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get orderErrorBlocked =>
-      'This account can\'t place orders right now. Reach us from Help and we\'ll sort it out.';
+      'This account can\'t place orders right now. Tell us and we\'ll sort it out.';
 
   @override
   String get orderErrorTooManyVendors =>
@@ -706,7 +706,7 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get addressErrorBlocked =>
-      'This address can\'t be saved right now. Reach us from Help and we\'ll sort it out.';
+      'This address can\'t be saved right now. Tell us and we\'ll sort it out.';
 
   @override
   String get promoCheckFailed =>

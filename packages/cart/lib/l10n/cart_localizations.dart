@@ -287,10 +287,10 @@ abstract class CartLocalizations {
   /// **'There\'s an unpaid amount on your account, so this order can\'t go through yet. Tell us and we\'ll sort it out.'**
   String get orderErrorOutstandingDebt;
 
-  /// Checkout refusal place_order:blocked: the customer account is blocked.
+  /// Checkout refusal place_order:blocked: the customer account is blocked. The line names no screen: the app has no Help screen (31 Dec 2026).
   ///
   /// In en, this message translates to:
-  /// **'This account can\'t place orders right now. Reach us from Help and we\'ll sort it out.'**
+  /// **'This account can\'t place orders right now. Tell us and we\'ll sort it out.'**
   String get orderErrorBlocked;
 
   /// Checkout refusal place_order:too_many_vendors: max_vendors_per_cart is exceeded.
@@ -1202,7 +1202,7 @@ abstract class CartLocalizations {
   /// Address save refused by a table rule that is not the line rule (0156, 0173, 0175): nothing the customer typed is wrong.
   ///
   /// In en, this message translates to:
-  /// **'This address can\'t be saved right now. Reach us from Help and we\'ll sort it out.'**
+  /// **'This address can\'t be saved right now. Tell us and we\'ll sort it out.'**
   String get addressErrorBlocked;
 
   /// Promo Apply: the price call threw, so the code was never checked.

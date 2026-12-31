@@ -339,12 +339,6 @@ abstract class OrdersLocalizations {
   /// **'Order #{orderId}'**
   String trackingTitle(String orderId);
 
-  /// Help pill on the tracking app bar (tasks 5.13).
-  ///
-  /// In en, this message translates to:
-  /// **'Help'**
-  String get helpLabel;
-
   /// Label of the ETA row (Q-J rule pending; fixture value).
   ///
   /// In en, this message translates to:

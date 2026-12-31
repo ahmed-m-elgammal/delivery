@@ -162,9 +162,6 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   }
 
   @override
-  String get helpLabel => 'Help';
-
-  @override
   String get estimatedTimeLabel => 'Estimated time';
 
   @override

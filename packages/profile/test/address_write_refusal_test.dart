@@ -72,7 +72,7 @@ void main() {
       expect(
         addressWriteFailureText(en, code: 'blocked'),
         'One of your saved addresses can\'t be changed right now, so this '
-        'didn\'t go through. Contact support and we\'ll sort it out.',
+        'didn\'t go through. Tell us and we\'ll sort it out.',
       );
     });
 
@@ -128,7 +128,7 @@ void main() {
       expect(
         find.text(
           'One of your saved addresses can\'t be changed right now, so this '
-          'didn\'t go through. Contact support and we\'ll sort it out.',
+          'didn\'t go through. Tell us and we\'ll sort it out.',
         ),
         findsOneWidget,
       );
@@ -172,7 +172,7 @@ void main() {
 
       expect(
         find.text(
-          'عنوان من عناوينك مش قادرين نعدّله دلوقتي، فالتغيير ما تمّش. كلّم الدعم '
+          'عنوان من عناوينك مش قادرين نعدّله دلوقتي، فالتغيير ما تمّش. قولنا '
           'وهنظبطه.',
         ),
         findsOneWidget,

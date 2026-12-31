@@ -162,9 +162,6 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   }
 
   @override
-  String get helpLabel => 'مساعدة';
-
-  @override
   String get estimatedTimeLabel => 'الوقت المتوقع';
 
   @override

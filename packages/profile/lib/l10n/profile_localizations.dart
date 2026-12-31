@@ -185,7 +185,7 @@ abstract class ProfileLocalizations {
   /// The database refused the write on a row rule (0086 addresses_line_is_an_address), so the row cannot be updated until it is repaired.
   ///
   /// In en, this message translates to:
-  /// **'One of your saved addresses can\'t be changed right now, so this didn\'t go through. Contact support and we\'ll sort it out.'**
+  /// **'One of your saved addresses can\'t be changed right now, so this didn\'t go through. Tell us and we\'ll sort it out.'**
   String get addressWriteBlocked;
 
   /// The delete went through and the default step behind it did not, so the line says which half happened.
