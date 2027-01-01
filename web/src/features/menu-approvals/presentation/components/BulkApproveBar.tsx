@@ -57,7 +57,11 @@ export function BulkApproveBar({
       </span>
       {skipped > 0 ? <span className={styles.bulkNote}>{t('approvals.bulk.skipped')}</span> : null}
       <div className={styles.bulkActions}>
-        <Button variant="quiet" disabled={running || selected === vendorTotal} onClick={onSelectAll}>
+        <Button
+          variant="quiet"
+          disabled={running || vendorTotal === 0 || selected === vendorTotal}
+          onClick={onSelectAll}
+        >
           {t('approvals.bulk.selectAll')}
         </Button>
         <Button variant="quiet" disabled={running || selected === 0} onClick={onClear}>

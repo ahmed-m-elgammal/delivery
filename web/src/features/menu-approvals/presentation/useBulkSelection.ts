@@ -30,6 +30,10 @@ export interface BulkSelection {
 
 export function useBulkSelection(edits: PendingEdit[], shown: PendingEdit[]): BulkSelection {
   const [ticked, setTicked] = useState<Set<string>>(new Set());
+  // the store the last selection was made in. After a run the ticks are gone, and
+  // without this the bar would say "0 of 0" over rows still on the screen and
+  // offer no way to select them.
+  const [lastVendor, setLastVendor] = useState<string | null>(null);
 
   // a tick on a row that is gone means nothing: after a bulk approve, what is
   // still ticked is exactly what did not go through
@@ -39,20 +43,27 @@ export function useBulkSelection(edits: PendingEdit[], shown: PendingEdit[]): Bu
   }, [ticked, edits]);
 
   const vendor = selectionVendor(edits, selected);
+  // what the counts are about: the store being ticked, or the one just finished
+  const contextVendor = vendor ?? lastVendor;
   const shownForVendor = useMemo(
-    () => (vendor === null ? [] : shown.filter((edit) => edit.vendorId === vendor)),
-    [shown, vendor],
+    () => (contextVendor === null ? [] : shown.filter((edit) => edit.vendorId === contextVendor)),
+    [shown, contextVendor],
   );
   const plan = useMemo(() => targetsFor(edits, selected), [edits, selected]);
 
   const toggle = useCallback(
-    (id: string) => setTicked((current) => toggleOne(edits, current, id)),
-    [edits],
+    (id: string) => {
+      const next = toggleOne(edits, ticked, id);
+      const owner = selectionVendor(edits, next);
+      if (owner !== null) setLastVendor(owner);
+      setTicked(next);
+    },
+    [edits, ticked],
   );
-  const selectAllShown = useCallback(
-    () => setTicked(selectShown(shownForVendor.map((edit) => edit.id))),
-    [shownForVendor],
-  );
+  const selectAllShown = useCallback(() => {
+    if (contextVendor !== null) setLastVendor(contextVendor);
+    setTicked(selectShown(shownForVendor.map((edit) => edit.id)));
+  }, [shownForVendor, contextVendor]);
   const clear = useCallback(() => setTicked(new Set()), []);
 
   return { selected, vendor, vendorTotal: shownForVendor.length, plan, toggle, selectAllShown, clear };

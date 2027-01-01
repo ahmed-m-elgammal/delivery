@@ -125,3 +125,43 @@ test('a bulk approve is one store at a time, and sends only what is ticked', asy
     await act(async () => root.unmount());
   }
 });
+
+test('with nothing ticked the bar still counts the rows on screen and offers select all', async () => {
+  // QA found this by using it: after a run the ticks are gone, and the bar said
+  // "0 of 0 selected" over rows still on the screen, with select all disabled -
+  // so the obvious next action, select the rest, was dead.
+  const state = {
+    loading: false,
+    edits: [row('a1', 'Margherita pizza', 'v1', 'Pizza Corner'), row('a2', 'Fries', 'v1', 'Pizza Corner')],
+    busyId: null,
+    error: null,
+    bulkRunning: false,
+    // a finished run: this is the state QA was looking at, where the bar stays on
+    // screen after the ticks are gone
+    bulkOutcome: { approved: ['a3'], failed: [], skipped: [], notSent: [] },
+    bulkProgress: null,
+    approve: async () => {},
+    reject: async () => {},
+    reload: async () => {},
+    approveMany: async () => {},
+    cancelBulk: () => {},
+    clearBulkOutcome: () => {},
+  } as never;
+
+  const { root, host } = await mount(createElement(ApprovalsView as never, { state }));
+  try {
+    const boxes = [...host.querySelectorAll('input[type="checkbox"]')] as HTMLInputElement[];
+    await click(boxes[0]);
+    assert.match(host.textContent ?? '', /1 of 2 selected/);
+    // untick it: the ticks are gone, the rows are not
+    await click(boxes[0]);
+    assert.match(host.textContent ?? '', /0 of 2 selected/, 'the bar forgot the rows it is showing');
+    const selectAll = [...host.querySelectorAll('button')].find((button) =>
+      /Select all/.test(button.textContent ?? ''),
+    ) as HTMLButtonElement | undefined;
+    assert.ok(selectAll, 'the bar offers no select all');
+    assert.equal(selectAll.disabled, false, 'select all is dead while there are rows to select');
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
