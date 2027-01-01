@@ -24,6 +24,7 @@ const ERROR_KEY: Record<string, string> = {
   invalid: 'attach.error.invalid',
   failed: 'attach.error.failed',
   unreadable: 'attach.badHeaders',
+  itemsUnreadable: 'attach.error.itemsUnreadable',
 };
 
 const LABEL: Record<AttachStatus, string> = {

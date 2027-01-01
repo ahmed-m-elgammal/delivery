@@ -14,13 +14,18 @@ export type AttachFailure =
   | 'notAllowed'
   | 'gone'
   | 'invalid'
+  | 'unreadable'
+  | 'itemsUnreadable'
   | 'failed';
 
 export class AttachError extends Error {
   readonly code: AttachFailure;
-  constructor(code: AttachFailure) {
-    super(code);
+  /** The server's own words, kept for the console and for whoever reads a report. */
+  readonly detail?: string;
+  constructor(code: AttachFailure, detail?: string) {
+    super(detail ? `${code}: ${detail}` : code);
     this.code = code;
+    this.detail = detail;
   }
 }
 
@@ -79,25 +84,27 @@ export function createSupabasePhotoAttachGateway(
       for (let from = 0; ; from += PAGE) {
         const { data, error } = await client
           .from('items')
-          .select('id,name_en,name_ar,category_id,image_key')
+          // `name` is one two-language object ({"ar", "en"}), not two columns.
+          // Asking for name_en/name_ar is refused by the server (42703), and a
+          // refused read must never be read as an empty shop.
+          .select('id,name,category_id,image_key')
           .eq('vendor_id', vendorId)
           .is('deleted_at', null)
           .order('sort_order', { ascending: true })
           .order('id', { ascending: true })
           .range(from, from + PAGE - 1);
-        if (error) throw new AttachError('failed');
+        if (error) throw new AttachError('itemsUnreadable', error.message);
         const rows = (data ?? []) as {
           id: string;
-          name_en: string | null;
-          name_ar: string | null;
+          name: { ar?: string | null; en?: string | null } | null;
           category_id: string | null;
           image_key: string | null;
         }[];
         for (const row of rows) {
           all.push({
             id: row.id,
-            nameEn: row.name_en ?? '',
-            nameAr: row.name_ar ?? '',
+            nameEn: row.name?.en ?? '',
+            nameAr: row.name?.ar ?? '',
             categoryId: row.category_id,
             imageKey: row.image_key ?? '',
           });
@@ -110,15 +117,17 @@ export function createSupabasePhotoAttachGateway(
     async categories(vendorId) {
       const { data, error } = await client
         .from('categories')
-        .select('id,name_en,name_ar')
+        .select('id,name')
         .eq('vendor_id', vendorId)
         .order('sort_order', { ascending: true });
-      if (error) throw new AttachError('failed');
-      return ((data ?? []) as { id: string; name_en: string | null; name_ar: string | null }[]).map((row) => ({
-        id: row.id,
-        nameEn: row.name_en ?? '',
-        nameAr: row.name_ar ?? '',
-      }));
+      if (error) throw new AttachError('itemsUnreadable', error.message);
+      return ((data ?? []) as { id: string; name: { ar?: string | null; en?: string | null } | null }[]).map(
+        (row) => ({
+          id: row.id,
+          nameEn: row.name?.en ?? '',
+          nameAr: row.name?.ar ?? '',
+        }),
+      );
     },
 
     async checkKey(key) {
