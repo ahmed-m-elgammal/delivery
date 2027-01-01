@@ -67,6 +67,18 @@ interface PendingRow {
 }
 
 /**
+ * One page size for every read that can be longer than a screen: PostgREST
+ * answers a bare select with at most the project's max-rows, which is 1000 by
+ * default, and this shop has 4,147 items. attach-gateway.ts pages the same
+ * table the same way for the same reason. A read that stops at the cap would
+ * classify the items past it as absent - no match on an update, or a duplicate
+ * on a create - so every such read here goes through this loop.
+ */
+const PAGE = 1000;
+
+type PageResult = { data: unknown; error: unknown };
+
+/**
  * Runs on the vendor's own session. Row level security is the gate: the vendor
  * sees only their own staff row, their own queue and the live menu, and may
  * insert only pending rows for their own vendor (migration 0031). The staff
@@ -101,18 +113,42 @@ export function createSupabaseMenuImportRepository(client: SupabaseClient): Menu
     return { userId, vendorId };
   }
 
+  /** Every page of one query, in the query's own order. */
+  async function pages<T>(query: (from: number, to: number) => PromiseLike<PageResult>): Promise<T[]> {
+    const all: T[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await query(from, from + PAGE - 1);
+      if (error) throw new ImportWriteError('failed');
+      const rows = (data ?? []) as T[];
+      all.push(...rows);
+      if (rows.length < PAGE) break;
+    }
+    return all;
+  }
+
   /** The shop's live items and the items already waiting for approval. Reads only. */
   async function nameState(vendorId: string): Promise<{ items: LiveNameItem[]; pendingItemIds: string[] }> {
-    const live = await client.from('items').select('id, name').eq('vendor_id', vendorId).is('deleted_at', null);
-    if (live.error) throw new ImportWriteError('failed');
-    const items = ((live.data ?? []) as unknown as LiveItemRow[]).map((row) => ({ id: row.id, name: row.name }));
-    const pending = await client
-      .from('item_edits')
-      .select('item_id')
-      .eq('vendor_id', vendorId)
-      .eq('status', 'pending');
-    if (pending.error) throw new ImportWriteError('failed');
-    const pendingItemIds = ((pending.data ?? []) as PendingRow[])
+    const live = await pages<LiveItemRow>((from, to) =>
+      client
+        .from('items')
+        .select('id, name')
+        .eq('vendor_id', vendorId)
+        .is('deleted_at', null)
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, to),
+    );
+    const items = live.map((row) => ({ id: row.id, name: row.name }));
+    const pending = await pages<PendingRow>((from, to) =>
+      client
+        .from('item_edits')
+        .select('item_id')
+        .eq('vendor_id', vendorId)
+        .eq('status', 'pending')
+        .order('id', { ascending: true })
+        .range(from, to),
+    );
+    const pendingItemIds = pending
       .map((row) => row.item_id)
       .filter((id): id is string => typeof id === 'string' && id !== '');
     return { items, pendingItemIds };
@@ -128,23 +164,33 @@ export function createSupabaseMenuImportRepository(client: SupabaseClient): Menu
     async submit(products) {
       const { userId, vendorId } = await resolveVendor();
 
+      // both reads are paged: the key set is the only thing that stops a create
+      // row duplicating a live item, and a read that stopped at the project's
+      // max-rows would miss everything past the cap and send it again
       const existing = new Set<string>();
-      const pending = await client
-        .from('item_edits')
-        .select('proposed')
-        .eq('vendor_id', vendorId)
-        .eq('status', 'pending');
-      if (pending.error) throw new ImportWriteError('failed');
-      for (const row of (pending.data ?? []) as { proposed: NamedRow }[]) {
+      const pending = await pages<{ proposed: NamedRow }>((from, to) =>
+        client
+          .from('item_edits')
+          .select('proposed')
+          .eq('vendor_id', vendorId)
+          .eq('status', 'pending')
+          .order('id', { ascending: true })
+          .range(from, to),
+      );
+      for (const row of pending) {
         for (const key of itemKeys(row.proposed?.name ?? {}, row.proposed?.category ?? {})) existing.add(key);
       }
-      const live = await client
-        .from('items')
-        .select('name, categories(name)')
-        .eq('vendor_id', vendorId)
-        .is('deleted_at', null);
-      if (live.error) throw new ImportWriteError('failed');
-      for (const row of (live.data ?? []) as unknown as LiveRow[]) {
+      const live = await pages<LiveRow>((from, to) =>
+        client
+          .from('items')
+          .select('name, categories(name)')
+          .eq('vendor_id', vendorId)
+          .is('deleted_at', null)
+          .order('sort_order', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, to),
+      );
+      for (const row of live) {
         const category = Array.isArray(row.categories) ? row.categories[0] : row.categories;
         for (const key of itemKeys(row.name ?? {}, category?.name ?? {})) existing.add(key);
       }

@@ -187,13 +187,14 @@ export function ImportView({ state }: { state: MenuImportState }) {
         <li>{t(names ? 'import.names.step2' : 'import.step2')}</li>
         <li>{t(names ? 'import.names.step3' : 'import.step3')}</li>
       </ol>
-      {names ? null : (
-        <div className={styles.actions}>
-          <Button variant="secondary" onClick={state.downloadTemplate}>
-            {t('import.template')}
-          </Button>
-        </div>
-      )}
+      <div className={styles.actions}>
+        <Button
+          variant="secondary"
+          onClick={names ? state.downloadNameTemplate : state.downloadTemplate}
+        >
+          {t(names ? 'import.names.template' : 'import.template')}
+        </Button>
+      </div>
       <div className={styles.actions}>
         <label className={styles.fileButton}>
           {t('import.chooseFile')}

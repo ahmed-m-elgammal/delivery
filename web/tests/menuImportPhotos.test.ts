@@ -108,12 +108,17 @@ function fakeClient(vendorId: string, calls: Call[]): SupabaseClient {
       if (table === 'vendor_staff') return { data: [{ vendor_id: vendorId }], error: null };
       return { data: [], error: null };
     };
-    for (const m of ['select', 'eq', 'is', 'limit']) {
+    for (const m of ['select', 'eq', 'is', 'limit', 'order']) {
       chain[m] = (...args: unknown[]) => {
         calls.push({ table, op: m, arg: args.length > 1 ? args : args[0] });
         return chain;
       };
     }
+    // the repository pages every read; this shop is empty, so one page ends it
+    chain.range = (from: number, to: number) => {
+      calls.push({ table, op: 'range', arg: [from, to] });
+      return chain;
+    };
     chain.then = (resolve: (value: unknown) => void) => resolve(result());
     chain.insert = (rows: unknown) => {
       calls.push({ table, op: 'insert', arg: rows });

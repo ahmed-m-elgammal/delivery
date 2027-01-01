@@ -109,18 +109,28 @@ type Call = { table: string; op: string; arg?: unknown };
 function fakeClient(opts: { staff?: unknown[]; live?: unknown[]; pending?: unknown[]; insertError?: boolean }, calls: Call[]) {
   const reply = (table: string, columns: string) => {
     const chain: Record<string, unknown> = {};
-    const result = () => {
-      if (table === 'vendor_staff') return { data: opts.staff ?? [], error: null };
-      if (table === 'item_edits') return { data: opts.pending ?? [], error: null };
-      return { data: opts.live ?? [], error: null };
+    let from = 0;
+    let to = Number.MAX_SAFE_INTEGER;
+    const rowsOf = () => {
+      if (table === 'vendor_staff') return opts.staff ?? [];
+      if (table === 'item_edits') return opts.pending ?? [];
+      return opts.live ?? [];
     };
-    for (const m of ['select', 'eq', 'is', 'limit']) {
+    // pages like PostgREST does, so the repository's paging loop terminates
+    const result = () => ({ data: rowsOf().slice(from, to + 1), error: null });
+    for (const m of ['select', 'eq', 'is', 'limit', 'order']) {
       chain[m] = (...args: unknown[]) => {
         calls.push({ table, op: m, arg: args.length > 1 ? args : args[0] });
         if (m === 'select') return reply(table, String(args[0] ?? ''));
         return chain;
       };
     }
+    chain.range = (start: number, end: number) => {
+      calls.push({ table, op: 'range', arg: [start, end] });
+      from = start;
+      to = end;
+      return chain;
+    };
     chain.then = (resolve: (value: unknown) => void) => resolve(result());
     chain.insert = (rows: unknown) => {
       calls.push({ table, op: 'insert', arg: rows });
@@ -208,4 +218,33 @@ test('the create import is unchanged when no mode is asked for', () => {
   // and a create proposal still carries its photo, stock and variants
   const proposal = planSubmission(products, []).toSend[0];
   assert.deepEqual(Object.keys(proposal ?? {}).sort(), ['category', 'is_available', 'name', 'photo_ref', 'variants']);
+});
+
+test('a shop bigger than one page is read whole, so an item past the cap still matches', async () => {
+  // PostgREST answers a bare select with at most the project's max-rows (1000 by
+  // default). This shop has 4,147 items, so a read that stopped at the cap would
+  // call every row past it "no item has this name".
+  const live = Array.from({ length: 1500 }, (_, index) => ({ id: `i${index}`, name: { en: `Item ${index}`, ar: '' } }));
+  const calls: Call[] = [];
+  const repo = createSupabaseMenuImportRepository(fakeClient({ staff: [{ vendor_id: 'v1' }], live }, calls));
+  const sheet = previewNameSheet(parseDelimited(['name_en,name_ar', 'Item 1200,صنف'].join('\n')));
+  const result = await repo.submitNameUpdates(sheet.rows, false);
+  assert.equal(result.sent, 1);
+  assert.equal(calls.filter((call) => call.table === 'items' && call.op === 'range').length, 2);
+});
+
+test('a create import still sees a live item past the first page', async () => {
+  const live = Array.from({ length: 1200 }, (_, index) => ({
+    name: { ar: `صنف ${index}` },
+    categories: { name: { ar: 'قسم' } },
+  }));
+  live[1100] = { name: { ar: 'كولا' }, categories: { name: { ar: 'مشروبات' } } };
+  const calls: Call[] = [];
+  const repo = createSupabaseMenuImportRepository(fakeClient({ staff: [{ vendor_id: 'v1' }], live }, calls));
+  const products = previewImport(
+    parseDelimited(['name_ar,name_en,category,price', 'كولا,,مشروبات,15'].join('\n')),
+  ).products;
+  const result = await repo.submit(products);
+  assert.deepEqual(result, { sent: 0, alreadyThere: 1 });
+  assert.equal(calls.filter((call) => call.op === 'insert').length, 0);
 });

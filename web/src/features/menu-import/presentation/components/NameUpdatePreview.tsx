@@ -4,6 +4,8 @@
 // Arabic name, how many would replace one that exists, and every row that is
 // refused with its line and reason. A refused row is never silent here, which is
 // the whole difference between this mode and the create import's skip counter.
+import { useState } from 'react';
+import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill } from '@/components/ui/Pill';
@@ -54,8 +56,11 @@ function UpdateRow({ row }: { row: NameUpdateRowPlan }) {
     <div className={styles.row}>
       <span className={styles.line}>{formatCount(row.line, locale)}</span>
       <div className={styles.rowText}>
-        <span className={styles.rowName}>
-          <bdi>{row.nameEn}</bdi> ← <bdi>{row.nameAr}</bdi>
+        {/* the English name the item was found by, then the Arabic name it gets:
+            a bare arrow between two scripts reads either way round, so the line
+            also carries the sentence for a screen reader and for Arabic */}
+        <span className={styles.rowName} aria-label={t('import.names.updateLine', { en: row.nameEn, ar: row.nameAr })}>
+          <bdi>{row.nameEn}</bdi> <span aria-hidden="true">→</span> <bdi>{row.nameAr}</bdi>
         </span>
         {row.status === 'replace' && row.currentNameAr !== '' ? (
           <span className={styles.rowMeta}>
@@ -69,6 +74,7 @@ function UpdateRow({ row }: { row: NameUpdateRowPlan }) {
 
 export function NameUpdatePreview({ state }: { state: MenuImportState }) {
   const { t, locale } = useI18n();
+  const [showAll, setShowAll] = useState(false);
   const sheet = state.nameSheet;
   if (!sheet || !sheet.headerOk) {
     return <EmptyState title={t('import.names.headerTitle')} hint={t('import.names.headerHint')} />;
@@ -102,11 +108,20 @@ export function NameUpdatePreview({ state }: { state: MenuImportState }) {
       {replacing > 0 ? <Callout tone="warning">{t('import.names.replaceWarning')}</Callout> : null}
       {refused.length > 0 ? (
         <section className={styles.list} aria-label={t('import.names.refusedTitle')}>
-          {refused.slice(0, ROWS_SHOWN).map((row) => (
+          {(showAll ? refused : refused.slice(0, ROWS_SHOWN)).map((row) => (
             <RefusedRow key={row.line} row={row} />
           ))}
+          {/* every refused row is named by its line, so a count is not enough:
+              a sheet can refuse thousands, and the vendor has to be able to read
+              them all and fix them */}
           {refused.length > ROWS_SHOWN ? (
-            <p className={styles.hint}>{plural(t, locale, 'import.names.andMoreRefused', refused.length - ROWS_SHOWN)}</p>
+            <div className={styles.actions}>
+              <Button variant="quiet" onClick={() => setShowAll(!showAll)}>
+                {showAll
+                  ? t('import.names.showFewer')
+                  : plural(t, locale, 'import.names.showAll', refused.length - ROWS_SHOWN)}
+              </Button>
+            </div>
           ) : null}
         </section>
       ) : null}

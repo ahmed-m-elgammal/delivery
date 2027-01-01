@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { parseDelimited } from '../domain/csv';
 import { previewImport, type ImportPreview } from '../domain/importRows';
 import { previewNameSheet, REFUSED, type NameSheetPreview, type NameUpdatePlan } from '../domain/nameUpdates';
-import { templateCsv } from '../domain/template';
+import { nameTemplateCsv, templateCsv } from '../domain/template';
 import { importWritesToBackend, menuImportRepository } from '../data';
 import { ImportWriteError, type ImportWriteFailure } from '../data/menu-import-repository';
 
@@ -51,6 +51,7 @@ export interface MenuImportState {
   back: () => void;
   startOver: () => void;
   downloadTemplate: () => void;
+  downloadNameTemplate: () => void;
 }
 
 /**
@@ -173,16 +174,22 @@ export function useMenuImport(): MenuImportState {
     setStep('input');
   }, []);
 
-  const downloadTemplate = useCallback(() => {
-    const blob = new Blob([templateCsv()], { type: 'text/csv;charset=utf-8' });
+  const download = useCallback((csv: string, fileName: string) => {
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'marketak-menu-template.csv';
+    link.download = fileName;
     link.click();
     // let the browser start the download before the address is released
     setTimeout(() => URL.revokeObjectURL(url), 0);
   }, []);
+
+  const downloadTemplate = useCallback(() => download(templateCsv(), 'marketak-menu-template.csv'), [download]);
+  const downloadNameTemplate = useCallback(
+    () => download(nameTemplateCsv(), 'marketak-arabic-names-template.csv'),
+    [download],
+  );
 
   return useMemo(
     () => ({
@@ -213,6 +220,7 @@ export function useMenuImport(): MenuImportState {
       },
       startOver,
       downloadTemplate,
+      downloadNameTemplate,
     }),
     [
       step,
@@ -237,6 +245,7 @@ export function useMenuImport(): MenuImportState {
       confirm,
       startOver,
       downloadTemplate,
+      downloadNameTemplate,
     ],
   );
 }

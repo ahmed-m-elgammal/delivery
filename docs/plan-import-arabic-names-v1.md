@@ -159,6 +159,22 @@ an item already queued would therefore fail the entire insert, not just that row
 The `pendingEdit` status is what keeps a catalogue-wide sheet from failing
 wholesale.
 
+## Every shop read is paged
+
+PostgREST answers a bare select with at most the project's `max-rows`, which is
+1000 unless the project changed it, and this shop holds 4,147 items. The repo
+already says so in its own code: `attach-gateway.ts:79-109` pages the same
+`items` table 1000 at a time. I could not read the test project's `max-rows`
+setting from here, and with the loop it does not matter.
+
+So all three reads in `menu-import-repository.ts` page: the live items for a
+name sheet, the pending edits, and - this one is a fix to code that was already
+there - the two reads that build the create import's `existing` key set. That
+key set is the only thing stopping a create row duplicating a live item, and a
+read that stopped at the cap would miss every item past it and send it again.
+The tests cover both: a 1,500-item shop matches a row at position 1,200, and a
+create import still sees a live item at position 1,100.
+
 ## What the vendor sees
 
 The import screen (`web/src/features/menu-import/presentation/components/ImportView.tsx`)
@@ -168,13 +184,17 @@ default) and "Fill in Arabic names on existing items". In the second mode:
 * The sheet needs an English name column and an Arabic name column. The same
   header aliases already accepted (`importRows.ts:18-29`: `name_en`, `english
   name`, `الاسم بالانجليزي`, `name_ar`, `arabic name`, ...) are used, so a vendor
-  can export the list from the dashboard and add one column.
+  can export the list from the dashboard and add one column. This mode has its
+  own two-column template (`nameTemplateCsv()` in `template.ts`) rather than
+  leaving the vendor to guess the header from the hint.
 * Check reads the shop's live items and pending proposals through the vendor's
   own session and shows, before anything is sent: how many rows will update an
   item, how many will replace an existing Arabic name (only when the switch is
   on), and how many are refused, broken down by reason, with each refused row
   named by its line number - the same shape as today's ready and problem counts
-  (`ImportView.tsx:70-99`).
+  (`ImportView.tsx:70-99`). The first ten refusals are drawn and a "show all"
+  button draws the rest, so a sheet that refuses thousands can still be read
+  line by line rather than summarised into a number nobody can act on.
 * Confirm queues one pending row per update, with `item_id` set, in one insert,
   and the done screen says "sent for approval", never "live".
 
@@ -206,8 +226,13 @@ default) and "Fill in Arabic names on existing items". In the second mode:
 * `web/src/features/menu-import/presentation/useMenuImport.ts` and
   `ImportView.tsx` - the mode switch, the replace switch, the update preview and
   the confirm branch.
-* `web/src/i18n/en.ts`, `web/src/i18n/ar.ts` - the new strings, both languages in
-  the same commit.
+* `web/src/features/menu-import/domain/template.ts` - the two-column names
+  template.
+* `web/src/i18n/en-importnames.ts`, `web/src/i18n/ar-importnames.ts` - the new
+  strings, both languages in the same commit, in their own files the way
+  `en-photoattach.ts` already does it: `en.ts` and `ar.ts` sit at 327 lines
+  against the repo's 350-line cap, and `tools/check_file_size.sh` runs first in
+  CI.
 * new test: `web/tests/menuImportNameUpdates.test.ts`.
 
 ## What this plan does not do
@@ -216,6 +241,12 @@ default) and "Fill in Arabic names on existing items". In the second mode:
   approval queue. The other agent working in that shop is not disturbed.
 * It does not run against the test project. The feature is proven by unit tests
   and by a run the shop's owner makes when they choose to.
-* It does not fix the counts above, or the fact that the import's create mode
-  matches name and category in both languages. Both are noted, neither is in
-  scope.
+* It does not fix the fact that the import's create mode matches name and
+  category in both languages. Noted, not in scope.
+* It carries the item's English name as it was when the sheet was checked,
+  because `0169:64-66` rebuilds the name and would drop an absent `en`. If the
+  item is renamed in the dashboard between the check and the approval, approving
+  the queued edit puts the older English name back. Narrow window, one pending
+  edit per item, and the alternative (sending only `ar`) would delete the English
+  name outright - so it is a trade, written down here rather than discovered
+  later.
