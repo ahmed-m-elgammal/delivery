@@ -59,7 +59,6 @@ const promo = (id: string, uses: number, discountGiven: number): Promo => ({
 const vendorPromo = (id: string, status: VendorPromo['status']): VendorPromo => ({
   id,
   code: id.toUpperCase(),
-  vendorId: 'v1',
   vendorName: { ar: 'محل', en: 'Shop' },
   appliesTo: 'products',
   discountType: 'percent',
