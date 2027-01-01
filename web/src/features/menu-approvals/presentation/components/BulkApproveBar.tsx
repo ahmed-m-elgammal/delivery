@@ -27,7 +27,8 @@ export interface BulkApproveBarProps {
   hidden: number;
   running: boolean;
   progress: BulkProgress | null;
-  outcome: BulkOutcome | null;
+  /** The last run's result. Undefined counts as none: a state without it must render, not crash. */
+  outcome?: BulkOutcome | null;
   onSelectAll: () => void;
   onClear: () => void;
   onApprove: () => void;
@@ -52,7 +53,10 @@ export function BulkApproveBar({
   const count = (value: number) => formatCount(value, locale);
   const ready = selected - skipped;
   // the reasons a run came back short, said in words rather than counted
-  const reasons = outcome === null ? [] : [...new Set(outcome.failed.map((failure) => failure.code))];
+  // undefined is "no run yet", the same as null: the screens that build a state
+  // object by hand leave it out, and reading through it blanked the page
+  const result = outcome ?? null;
+  const reasons = result === null ? [] : [...new Set(result.failed.map((failure) => failure.code))];
   return (
     <div className={styles.bulkBar}>
       <span className={styles.bulkCount}>
@@ -99,26 +103,26 @@ export function BulkApproveBar({
         </Callout>
       ) : null}
 
-      {!outcome ? null : (
+      {result === null ? null : (
         <Callout
-          tone={outcome.failed.length > 0 ? 'danger' : outcome.notSent.length > 0 ? 'warning' : 'success'}
+          tone={result.failed.length > 0 ? 'danger' : result.notSent.length > 0 ? 'warning' : 'success'}
         >
-          {outcome.failed.length === 0
-            ? t('approvals.bulk.done', { approved: count(outcome.approved.length) })
+          {result.failed.length === 0
+            ? t('approvals.bulk.done', { approved: count(result.approved.length) })
             : t('approvals.bulk.partial', {
-                approved: count(outcome.approved.length),
-                failed: count(outcome.failed.length),
+                approved: count(result.approved.length),
+                failed: count(result.failed.length),
               })}
-          {outcome.skipped.length > 0
-            ? ` ${formatPlural(outcome.skipped.length, locale, t, {
+          {result.skipped.length > 0
+            ? ` ${formatPlural(result.skipped.length, locale, t, {
                 one: 'approvals.bulk.left.one',
                 two: 'approvals.bulk.left.two',
                 few: 'approvals.bulk.left.few',
                 many: 'approvals.bulk.left.many',
               })}`
             : ''}
-          {outcome.notSent.length > 0
-            ? ` ${formatPlural(outcome.notSent.length, locale, t, {
+          {result.notSent.length > 0
+            ? ` ${formatPlural(result.notSent.length, locale, t, {
                 one: 'approvals.bulk.notSent.one',
                 two: 'approvals.bulk.notSent.two',
                 few: 'approvals.bulk.notSent.few',

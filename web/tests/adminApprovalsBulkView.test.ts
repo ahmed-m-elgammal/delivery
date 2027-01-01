@@ -159,6 +159,8 @@ test('with nothing ticked the bar still counts the rows on screen and offers sel
 
   const { root, host } = await mount(createElement(ApprovalsView as never, { state }));
   try {
+    // before the first tick: the count is the rows on screen, and select all works
+    assert.match(host.textContent ?? '', /0 of 2 selected/, 'the bar did not count the rows on screen');
     const boxes = [...host.querySelectorAll('input[type="checkbox"]')] as HTMLInputElement[];
     await click(boxes[0]);
     assert.match(host.textContent ?? '', /1 of 2 selected/);
@@ -259,6 +261,28 @@ test('a search that hides a ticked row says so, and cannot send it', async () =>
     ) as HTMLButtonElement | undefined;
     assert.equal(approve?.disabled, true, 'approve was live with only a hidden row ticked');
     assert.deepEqual(sent, []);
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+test('a state with no outcome at all renders rather than blanking the screen', async () => {
+  // the approval screens that build a state object by hand leave bulkOutcome out,
+  // and the bar read through it: three tests died on "reading 'failed'". Undefined
+  // is "no run yet", the same as null.
+  const state = {
+    loading: false,
+    edits: [row('a1', 'Beef shawarma', 'v1', 'Abu Tarek')],
+    busyId: null,
+    error: null,
+    approve: async () => {},
+    reject: async () => {},
+    reload: async () => {},
+  } as never;
+  const { root, host } = await mount(createElement(ApprovalsView as never, { state }));
+  try {
+    assert.match(host.textContent ?? '', /Beef shawarma/, 'the queue did not render');
+    assert.doesNotMatch(host.textContent ?? '', /approved/, 'a run that never happened was reported');
   } finally {
     await act(async () => root.unmount());
   }

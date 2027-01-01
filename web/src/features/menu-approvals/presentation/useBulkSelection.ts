@@ -77,10 +77,20 @@ export function useBulkSelection(
     [edits, ticked],
   );
   const selectAllShown = useCallback(() => {
-    if (contextVendor !== null) setLastVendor(contextVendor);
-    setTicked(selectShown(shownForVendor.map((edit) => edit.id)));
-  }, [shownForVendor, contextVendor]);
+    if (contextVendor !== null) {
+      setLastVendor(contextVendor);
+      setTicked(selectShown(shownForVendor.map((edit) => edit.id)));
+      return;
+    }
+    // no store chosen: everything on screen. A selection that spans two stores
+    // is refused by the plan and said out loud, which is the honest answer to
+    // "select all" over a queue that holds more than one shop.
+    setTicked(selectShown(shown.map((edit) => edit.id)));
+  }, [shown, shownForVendor, contextVendor]);
   const clear = useCallback(() => setTicked(new Set()), []);
 
-  return { selected, hidden, vendor, vendorTotal: shownForVendor.length, plan, toggle, selectAllShown, clear };
+  // with nothing ticked the count is what is on screen - the chip, the search and
+  // the kind filter decide it - so select all is pressable before the first tick
+  const vendorTotal = selected.size > 0 ? shownForVendor.length : shown.length;
+  return { selected, hidden, vendor, vendorTotal, plan, toggle, selectAllShown, clear };
 }
