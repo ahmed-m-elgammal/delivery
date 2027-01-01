@@ -24,7 +24,7 @@
 //   add --dry-run to count what it would upload and touch nothing.
 
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 
 const arg = (name, fallback = null) => {
@@ -139,10 +139,17 @@ async function main() {
     return summary
   }
 
+  // the fence is checked again on the real path: a zip can carry a symlink that
+  // points outside the catalog, which resolve alone would follow
+  const ROOT_REAL = realpathSync(CATALOG)
   const door = cloudflare()
   let done = 0
   for (const photo of photos) {
     if (!existsSync(photo.path)) throw new Error(`photo missing from the zip: ${photo.path}`)
+    const real = realpathSync(photo.path)
+    if (real !== ROOT_REAL && !real.startsWith(ROOT_REAL + sep)) {
+      throw new Error(`a photo resolves outside the catalog: ${photo.image}`)
+    }
     if (await door.has(photo.key)) {
       summary.already_there += 1
     } else {

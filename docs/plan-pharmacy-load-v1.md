@@ -54,6 +54,8 @@ Every imported row waits in the admin queue, and the queue approved one item per
 
 What it does not do is decide anything. It calls the same `approve_item_edit` / `approve_category_edit` the single button calls, one id at a time, in a loop. A selection is always one store's queue - a tick on another store's row is refused rather than merged. A row whose choices cannot be read is skipped, because the single button is disabled for it, and the bar says how many were left alone.
 
+**The queue also carries a chip per store now, and that is how you reach the pharmacy.** The queue is one list for every shop, oldest first, and it draws a hundred rows at a time - so a new pharmacy's 3,919 rows would sit at the bottom and never be drawn. Picking the pharmacy's chip narrows the list to that shop, and select-all then means that shop's rows on screen. Nothing else about the queue changes: the counts at the top are still every shop's.
+
 **A refusal halfway does not undo what landed.** There is no transaction across separate calls and inventing one would mean a second approval path, which is the thing this must not add. So the run keeps going, reports "N approved, M not approved", and leaves the M rows ticked in the queue so they can be looked at one at a time. `web/tests/menuApprovalsBulk.test.ts` pins that behaviour, including the failure in the middle.
 
 ### The photos, which the dashboards cannot do at this size
@@ -62,7 +64,11 @@ The CSV's `photo` column does not upload anything: `importRows.ts` says it plain
 
 So the photos are the one part that cannot go through a dashboard. The route that remains is the bucket directly, with the credentials the repo's own workflows already hold, under `menus/<pharmacy vendor uuid>/` - the pharmacy's own folder, not the shared library.
 
-`tools/import_pharmacy_photos.mjs` and `.github/workflows/pharmacy-load.yml` on this branch are that route, and they do one thing: upload. The script writes no database row and creates no item. The workflow refuses unless `test` is typed in the confirm box, and it applies no migrations - `db-apply-branch-to-test.yml` exists because applying a branch's schema to the shared test project bit the project on 6 December, and a photo upload has no business changing a schema.
+`tools/import_pharmacy_photos.mjs` and `.github/workflows/pharmacy-load.yml` on this branch are that route, and they upload. The script writes no database row and creates no item, and it refuses a photo whose path resolves outside the catalog it was given.
+
+The workflow refuses unless `test` is typed in the confirm box, and it applies no migrations - `db-apply-branch-to-test.yml` exists because applying a branch's schema to the shared test project bit the project on 6 December, and a photo upload has no business changing a schema.
+
+**It does read the test project once, before it uploads anything.** One query proves the vendor id is a pharmacy on the test project, and it refuses to run at all if it cannot prove it is holding test rather than production. That read is the only database access the job has; it writes nothing. It is here because a valid but wrong id would otherwise put 3,918 photos in another shop's folder.
 
 **What this leaves open, plainly:** the import's `photo` column is a file name and nothing matches it to an object yet, so after this load the items have no picture attached and the bucket holds 3,918 photos that nothing points at. Attaching them is a small piece of work - write the key onto each item after the import - and it is not in this branch. It has to be decided before the shop is shown to anyone, because a pharmacy with 3,919 blank tiles is not a shop.
 

@@ -83,7 +83,9 @@ export function BulkApproveBar({
       {refused ? <Callout tone="warning">{t('approvals.bulk.twoStores')}</Callout> : null}
 
       {!outcome ? null : (
-        <Callout tone={outcome.failed.length === 0 ? 'success' : 'danger'}>
+        <Callout
+          tone={outcome.failed.length > 0 ? 'danger' : outcome.notSent.length > 0 ? 'warning' : 'success'}
+        >
           {outcome.failed.length === 0
             ? t('approvals.bulk.done', { approved: count(outcome.approved.length) })
             : t('approvals.bulk.partial', {

@@ -94,10 +94,10 @@ export function useMenuApprovals(): MenuApprovalsState {
    * Approve a selection one row at a time, through the same call the single
    * button makes. A refusal does not stop the run and does not undo what landed.
    *
-   * The outcome carries three numbers that have to add up to the selection: what
-   * was approved, what the server refused, and what was never sent. The rows
-   * that failed stay ticked in the queue, so a count that does not reconcile is
-   * visible rather than papered over.
+   * The outcome carries four numbers that have to add up to the selection: what
+   * was approved, what the server refused, what was skipped before the run, and
+   * what a stop left unsent. The rows that failed stay ticked in the queue, so a
+   * count that does not reconcile is visible rather than papered over.
    */
   const approveMany = useCallback(
     async (plan: BulkPlan) => {
