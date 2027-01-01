@@ -37,6 +37,31 @@ test('a sheet that names files in the picture column is refused row by row, befo
   assert.equal(preview.photoProblemCount, 2, 'the screen needs one number for the whole sheet');
 });
 
+test('a mixed sheet imports the rows it can and names the one it cannot', () => {
+  // the real pharmacy case: a sheet where some rows carry a picture and some do
+  // not. The good rows must still go in, and the refused one must be visible by
+  // its line number - not silently dropped, and not dragged in with a bad field.
+  const preview = previewImport(
+    parseDelimited(
+      `${header}شامبو,Shampoo,Care,45,yes,images/94475.webp\nصابون,Soap,Care,20,yes,${KEY}\nفوط,Towels,Home,60,yes,\n`,
+    ),
+  );
+  assert.equal(preview.errorCount, 1);
+  assert.equal(preview.validCount, 2);
+  assert.equal(preview.photoProblemCount, 1);
+  assert.deepEqual(
+    preview.rows.filter((row) => row.errors.length > 0).map((row) => [row.line, row.errors]),
+    [[2, ['photoNotStored']]],
+  );
+  assert.deepEqual(
+    preview.products.map((product) => [product.nameEn, product.photoRef]),
+    [
+      ['Soap', KEY],
+      ['Towels', null],
+    ],
+  );
+});
+
 test('a photo key this shop stores is kept, and travels into the proposal', () => {
   const preview = previewImport(parseDelimited(`${header}شامبو,Shampoo,Care,45,yes,${KEY}\n`));
   assert.equal(preview.errorCount, 0);

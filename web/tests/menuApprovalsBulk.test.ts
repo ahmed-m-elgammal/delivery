@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PendingEdit } from '../src/features/menu-approvals/domain/approvals.ts';
 import {
+  progressOf,
   runBulkApproval,
   selectShown,
   selectionVendor,
@@ -162,6 +163,21 @@ test('a run that refuses every row reports no approvals, not a finished bar', as
     { approved: 0, failed: 2 },
     { approved: 0, failed: 3 },
   ]);
+});
+
+test('the numbers the bar shows are read off the outcome, never off the attempts', async () => {
+  // the exact mapping useMenuApprovals calls while a run is going: 3,700 calls
+  // and 0 approvals must read as 0, because that is what the server said
+  const outcome = await runBulkApproval(async () => {
+    const error = new Error('invalid') as Error & { code: string };
+    error.code = 'invalid';
+    throw error;
+  }, [{ id: 'a1', kind: 'new' }, { id: 'a2', kind: 'new' }]);
+  assert.deepEqual(progressOf(outcome, 2), { approved: 0, failed: 2, total: 2 });
+  const mixed = await runBulkApproval(async (target) => {
+    if (target.id === 'a2') throw Object.assign(new Error('invalid'), { code: 'invalid' });
+  }, [{ id: 'a1', kind: 'new' }, { id: 'a2', kind: 'new' }]);
+  assert.deepEqual(progressOf(mixed, 2), { approved: 1, failed: 1, total: 2 });
 });
 
 test('a run that is half refused reports both numbers from the outcome', async () => {

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { menuApprovalsRepository } from '../data';
 import { ApprovalError, type ApprovalFailure, type PendingEdit } from '../domain/approvals';
-import { runBulkApproval, type BulkOutcome, type BulkPlan } from '../domain/bulkApprove';
+import { progressOf, runBulkApproval, type BulkOutcome, type BulkPlan } from '../domain/bulkApprove';
 
 /**
  * How far a bulk approve has got, so a 3,000-row run is not a frozen screen.
@@ -137,11 +137,14 @@ export function useMenuApprovals(): MenuApprovalsState {
             onProgress: (done, total, running) => {
               approved.length = 0;
               for (const id of running.approved) if (!flushed.has(id)) approved.push(id);
-              if (done % FLUSH_EVERY === 0 || done === total) {
+              // the first decision lands on screen at once: flushing every
+              // FLUSH_EVERY rows leaves a 60-row run reading "0 of 60 approved"
+              // while rows are visibly being decided (QA, 1 Jan 2027)
+              if (done === 1 || done % FLUSH_EVERY === 0 || done === total) {
                 flush();
                 // read off the outcome, exactly as the final line does: a count
                 // of attempts is what made this bar lie
-                setBulkProgress({ approved: running.approved.length, failed: running.failed.length, total });
+                setBulkProgress(progressOf(running, total));
               }
             },
             shouldStop: () => stopRef.current,
@@ -150,7 +153,7 @@ export function useMenuApprovals(): MenuApprovalsState {
         flush();
         const final: BulkOutcome = { ...outcome, skipped: plan.skipped };
         setBulkOutcome(final);
-        setBulkProgress({ approved: outcome.approved.length, failed: outcome.failed.length, total: plan.targets.length });
+        setBulkProgress(progressOf(outcome, plan.targets.length));
         // a row decided by someone else means the list is stale, exactly as it
         // does on the single path
         if (outcome.failed.some((failure) => failure.code === 'gone')) void reload();
