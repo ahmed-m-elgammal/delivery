@@ -119,7 +119,7 @@ export function NameUpdatePreview({ state }: { state: MenuImportState }) {
               <Button variant="quiet" onClick={() => setShowAll(!showAll)}>
                 {showAll
                   ? t('import.names.showFewer')
-                  : plural(t, locale, 'import.names.showAll', refused.length - ROWS_SHOWN)}
+                  : plural(t, locale, 'import.names.showAll', refused.length)}
               </Button>
             </div>
           ) : null}

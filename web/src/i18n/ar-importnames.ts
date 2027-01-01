@@ -40,7 +40,7 @@ export const arImportNames: Record<string, string> = {
   'import.names.refused.one': 'سطر واحد مرفوض',
   'import.names.refused.two': 'سطرين مرفوضين',
   'import.names.refused.few': '{count} سطور مرفوضة',
-  'import.names.refused.many': '{count} سطرًا مرفوضة',
+  'import.names.refused.many': '{count} سطرًا مرفوضًا',
   'import.names.confirm.one': 'ابعت تحديث واحد للموافقة',
   'import.names.confirm.two': 'ابعت تحديثين للموافقة',
   'import.names.confirm.few': 'ابعت {count} تحديثات للموافقة',
@@ -63,6 +63,6 @@ export const arImportNames: Record<string, string> = {
   'import.names.showAll.one': 'اعرض السطر المرفوض',
   'import.names.showAll.two': 'اعرض السطرين المرفوضين',
   'import.names.showAll.few': 'اعرض كل {count} سطور مرفوضة',
-  'import.names.showAll.many': 'اعرض كل {count} سطرًا مرفوضة',
+  'import.names.showAll.many': 'اعرض كل {count} سطرًا مرفوضًا',
   'import.names.showFewer': 'اعرض سطور أقل',
 };

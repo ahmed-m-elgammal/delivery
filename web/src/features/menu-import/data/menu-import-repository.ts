@@ -121,6 +121,9 @@ export function createSupabaseMenuImportRepository(client: SupabaseClient): Menu
       if (error) throw new ImportWriteError('failed');
       const rows = (data ?? []) as T[];
       all.push(...rows);
+      // the stop condition trusts the server's max-rows to be at least PAGE:
+      // the loop ends on a short page, so a lower cap would truncate the shop
+      // silently instead of failing. That setting cannot be read from here.
       if (rows.length < PAGE) break;
     }
     return all;
