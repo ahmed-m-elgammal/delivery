@@ -58,7 +58,7 @@ export function BulkApproveBar({
           {running ? t('approvals.bulk.working') : t('approvals.bulk.approve')}
         </Button>
       </div>
-      {outcome === null ? null : (
+      {outcome ? (
         <Callout tone={outcome.failed.length === 0 ? 'success' : 'danger'}>
           {outcome.failed.length === 0
             ? t('approvals.bulk.done', { approved: count(outcome.approved.length) })
