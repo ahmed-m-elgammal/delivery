@@ -1,0 +1,147 @@
+name: Pharmacy load
+
+# One run puts Ali's pharmacy catalogue on a project: the vendor, its 12
+# categories, its 3,919 items with their prices, and the 3,918 photos into the
+# bucket under the pharmacy's own folder (menus/<vendor uuid>/).
+#
+# This is not the item library. item-library-import.yml writes library_products,
+# the shelf every vendor browses; this writes one vendor's menu. The plan is
+# docs/plan-pharmacy-load-v1.md.
+#
+# Manual only, and it refuses to run unless the word "test" is typed into the
+# confirm box: the first load is a test-project load, and production is not
+# touched until Ali has looked at the shop there.
+#
+# Secrets: the same ones item-library-import.yml already uses, so nothing new is
+# provisioned. CLOUDFLARE_API_TOKEN (Workers R2 Storage: Edit) and
+# CLOUDFLARE_ACCOUNT_ID for the bucket, SUPABASE_PROJECT_REF and
+# SUPABASE_DB_PASSWORD for the test project, SUPABASE_PROD_PROJECT_REF read only
+# to prove which project this run holds.
+on:
+  workflow_dispatch:
+    inputs:
+      catalog_url:
+        description: 'the catalog zip, a direct download link (data.zip: 12 json files and images/)'
+        required: true
+        type: string
+      target:
+        description: 'test only until Ali has looked at the shop'
+        required: true
+        default: 'test'
+        type: choice
+        options: [test]
+      confirm:
+        description: 'type test to confirm'
+        required: true
+        default: ''
+        type: string
+      hold_file:
+        description: 'optional: path in the repo to a list of item names to load hidden, one per line'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketak-test
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    # 3,918 photos paced under Cloudflare's 1,200-per-five-minutes window is
+    # about 20 minutes, then the rows. A re-dispatch skips every photo already in
+    # the bucket.
+    timeout-minutes: 120
+    env:
+      R2_BUCKET: marketak-menu-photos
+      PHARMACY_LOAD_TARGET: ${{ inputs.target }}
+    steps:
+      - name: refuse an unconfirmed target, and refuse to write production
+        env:
+          TARGET: ${{ inputs.target }}
+          CONFIRM: ${{ inputs.confirm }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+        run: |
+          set -euo pipefail
+          if [ "${CONFIRM}" != "${TARGET}" ]; then
+            echo "::error::nothing loaded: type ${TARGET} in the confirm box."
+            exit 1
+          fi
+          if [ "${TARGET}" != "test" ]; then
+            echo "::error::nothing loaded: this workflow only writes the test project. Production waits until Ali has seen the shop."
+            exit 1
+          fi
+          if [ -z "${SUPABASE_PROJECT_REF}" ] || [ -z "${SUPABASE_PROD_PROJECT_REF}" ]; then
+            echo '::error::nothing loaded: the project refs are not set, so this run cannot prove which project it holds.'
+            exit 1
+          fi
+          if [ "${SUPABASE_PROJECT_REF}" = "${SUPABASE_PROD_PROJECT_REF}" ]; then
+            echo '::error::nothing loaded: the test ref and the production ref are the same.'
+            exit 1
+          fi
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::nothing loaded: ${name} is not set, so no photo could be uploaded."
+              exit 1
+            fi
+          done
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: apply the branch's migrations to the test project
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+        run: tools/apply_migrations_supabase.sh
+
+      - name: fetch and unpack the catalog
+        env:
+          CATALOG_URL: ${{ inputs.catalog_url }}
+        run: |
+          set -euo pipefail
+          curl -sSL --fail -o /tmp/catalog.zip "${CATALOG_URL}"
+          mkdir -p /tmp/pharmacy-work/catalog
+          unzip -q -o /tmp/catalog.zip -d /tmp/pharmacy-work/catalog
+          echo "catalog: $(wc -c < /tmp/catalog.zip) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: load it
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOLD_FILE: ${{ inputs.hold_file }}
+        run: |
+          set -euo pipefail
+          export PGPASSWORD="${SUPABASE_DB_PASSWORD}"
+          export SUPABASE_DB_URL="$(source tools/supabase_conn.sh)"
+          args=(--work /tmp/pharmacy-work --vendor-slug pharmacy --summary /tmp/pharmacy-summary.json)
+          if [ -n "${HOLD_FILE}" ]; then args+=(--hold-file "${HOLD_FILE}"); fi
+          node tools/import_pharmacy_catalog.mjs "${args[@]}" | tee /tmp/pharmacy-load.log
+          {
+            echo '### The load'
+            echo '```json'
+            cat /tmp/pharmacy-summary.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: keep the run's record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pharmacy-load-${{ github.run_id }}
+          path: |
+            /tmp/pharmacy-summary.json
+            /tmp/pharmacy-load.log
+          if-no-files-found: warn
+          retention-days: 90
