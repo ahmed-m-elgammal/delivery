@@ -49,7 +49,12 @@ test('an unknown status falls back to draft rather than showing nothing', () => 
 });
 
 test('the switch asks for approval or off, and never for live', () => {
-  const base: Promo = parseVendorPromo(raw);
+  // the shared fixture's window closed on 2026-12-31, and a promo whose window
+  // has closed cannot be switched either way - so on 1 January 2027 this test
+  // began failing on a date rather than on a behaviour. The question here is the
+  // status, so the window is pinned open: a fixed far date, not now plus a day,
+  // so it cannot expire again in a different way.
+  const base: Promo = { ...parseVendorPromo(raw), expiresAt: '2099-12-31' };
   assert.equal(switchDirection({ ...base, status: 'draft' }), true);
   assert.equal(switchDirection({ ...base, status: 'active' }), false);
   assert.equal(switchDirection({ ...base, status: 'pending' }), null);

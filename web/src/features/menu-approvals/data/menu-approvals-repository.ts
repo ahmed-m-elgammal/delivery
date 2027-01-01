@@ -39,12 +39,12 @@ export function createSupabaseMenuApprovalsRepository(client: SupabaseClient): M
       const [edits, catalogEdits] = await Promise.all([
         client
           .from('item_edits')
-          .select('id, item_id, proposed, submitted_at, vendors(name), items(name, item_variants(id, label, price))')
+          .select('id, item_id, proposed, submitted_at, vendors(id, name), items(name, item_variants(id, label, price))')
           .eq('status', 'pending')
           .order('submitted_at', { ascending: true }),
         client
           .from('category_edits')
-          .select('id, category_id, proposed, submitted_at, vendors(name), categories(name)')
+          .select('id, category_id, proposed, submitted_at, vendors(id, name), categories(name)')
           .eq('status', 'pending')
           .order('submitted_at', { ascending: true }),
       ]);

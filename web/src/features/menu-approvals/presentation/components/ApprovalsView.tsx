@@ -20,14 +20,13 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
-import { TextField } from '@/components/ui/TextField';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
 import { cairoDayIso } from '@/features/hours/domain/hours';
 import { matchesApprovalQuery, pick, type PendingEdit } from '../../domain/approvals';
+import { useBulkSelection } from '../useBulkSelection';
 import {
-  APPROVAL_FILTERS,
   changeKeys,
   countKinds,
   filterApprovals,
@@ -35,22 +34,53 @@ import {
 } from '../approval-rows';
 import type { MenuApprovalsState } from '../useMenuApprovals';
 import { ApprovalDetail } from './ApprovalDetail';
+import { ApprovalsToolbar } from './ApprovalsToolbar';
+import { BulkApproveBar } from './BulkApproveBar';
 import styles from './approvals.module.css';
+
+/**
+ * How many rows the table draws. The queue holds every shop's pending rows and
+ * one pharmacy load adds thousands, so the page is capped and says what it is
+ * showing; the counts above the table are always the real totals.
+ */
+const ROWS_SHOWN = 100;
 
 export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   const { t, locale } = useI18n();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<ApprovalFilter>('all');
   const [openId, setOpenId] = useState<string | null>(null);
+  // one shop at a time: the queue is oldest-first and capped, so a store's rows
+  // are unreachable without narrowing it, and the store that matters most (a new
+  // pharmacy with thousands of rows) sorts to the bottom of the pile
+  const [store, setStore] = useState<string | null>(null);
+
 
   const counts = useMemo(() => countKinds(state.edits), [state.edits]);
-  const searched = state.edits.filter((edit) => matchesApprovalQuery(edit, query));
+  const stores = useMemo(() => {
+    const byId = new Map<string, { name: string; count: number }>();
+    for (const edit of state.edits) {
+      if (edit.vendorId === '') continue;
+      const entry = byId.get(edit.vendorId) ?? { name: pick(edit.vendorName, locale), count: 0 };
+      entry.count += 1;
+      byId.set(edit.vendorId, entry);
+    }
+    return [...byId.entries()]
+      .map(([id, entry]) => ({ id, ...entry }))
+      .sort((left, right) => left.name.localeCompare(right.name));
+  }, [state.edits, locale]);
+  const inStore = store === null ? state.edits : state.edits.filter((edit) => edit.vendorId === store);
+  const searched = inStore.filter((edit) => matchesApprovalQuery(edit, query));
   const shown = filterApprovals(searched, filter);
   const searching = query.trim() !== '';
   const filtering = filter !== 'all';
   const open = openId === null ? null : (state.edits.find((edit) => edit.id === openId) ?? null);
+  const selection = useBulkSelection(state.edits, shown, store);
   const nameOf = (edit: PendingEdit) => pick(edit.name, locale);
   const count = (value: number) => formatCount(value, locale);
+  // the queue is unbounded by design (every shop's pending rows in one list), so
+  // the table draws a page of it. The counts above are the real totals.
+  const page = shown.slice(0, ROWS_SHOWN);
 
   if (state.loading) {
     return (
@@ -64,6 +94,16 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   if (state.edits.length === 0) {
     return (
       <div className={layout.page}>
+        {!state.bulkOutcome ? null : (
+          <Callout tone={state.bulkOutcome.failed.length === 0 ? 'success' : 'danger'}>
+            {state.bulkOutcome.failed.length === 0
+              ? t('approvals.bulk.done', { approved: count(state.bulkOutcome.approved.length) })
+              : t('approvals.bulk.partial', {
+                  approved: count(state.bulkOutcome.approved.length),
+                  failed: count(state.bulkOutcome.failed.length),
+                })}
+          </Callout>
+        )}
         <EmptyState
           title={t('approvals.empty.title')}
           hint={t('approvals.empty.hint')}
@@ -100,44 +140,48 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
         />
       </StatRow>
 
-      <div className={layout.toolbar}>
-        <div className={layout.toolbarSearch}>
-          <TextField
-            label={t('approvals.searchLabel')}
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
-        <div className={layout.toolbarFilters} role="group" aria-label={t('approvals.filterLabel')}>
-          {APPROVAL_FILTERS.map((entry) => (
-            <Button
-              key={entry}
-              variant="quiet"
-              aria-pressed={filter === entry}
-              onClick={() => setFilter(entry)}
-            >
-              <span className={styles.filterLabel}>
-                <span>{t(`approvals.filter.${entry}`)}</span>
-                <span className={styles.filterCount}>{count(counts[entry])}</span>
-              </span>
-            </Button>
-          ))}
-        </div>
-        {searching || filtering ? (
-          <div className={layout.toolbarEnd}>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setQuery('');
-                setFilter('all');
-              }}
-            >
-              {t('approvals.noMatch.clear')}
-            </Button>
-          </div>
-        ) : null}
-      </div>
+      <ApprovalsToolbar
+        query={query}
+        onQuery={setQuery}
+        filter={filter}
+        onFilter={setFilter}
+        store={store}
+        onStore={(next) => {
+          // a tick that refers to a row you can no longer see must not survive:
+          // the row it names is not on this screen any more
+          setStore(next);
+          selection.clear();
+        }}
+        stores={stores}
+        counts={counts}
+        narrowed={searching || filtering || store !== null}
+        onClear={() => {
+          setQuery('');
+          setFilter('all');
+          setStore(null);
+        }}
+      />
+
+      {shown.length > 0 || Boolean(state.bulkOutcome) ? (
+        <BulkApproveBar
+          selected={selection.selected.size}
+          vendorTotal={selection.vendorTotal}
+          skipped={selection.plan.skipped.length}
+          refused={selection.plan.refused !== null}
+          hidden={selection.hidden}
+          canSelectAll={selection.canSelectAll}
+          running={state.bulkRunning}
+          progress={state.bulkProgress}
+          outcome={state.bulkOutcome}
+          onSelectAll={selection.selectAllShown}
+          onClear={() => {
+            selection.clear();
+            state.clearBulkOutcome();
+          }}
+          onApprove={() => void state.approveMany(selection.plan)}
+          onCancel={() => state.cancelBulk()}
+        />
+      ) : null}
 
       {shown.length === 0 ? (
         <EmptyState
@@ -149,6 +193,7 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
               onClick={() => {
                 setQuery('');
                 setFilter('all');
+                setStore(null);
               }}
             >
               {t('approvals.noMatch.clear')}
@@ -159,6 +204,7 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
         <Table label={t('approvals.title')}>
           <TableHead>
             <TableRow>
+              <TableHeaderCell>{''}</TableHeaderCell>
               <TableHeaderCell>{t('approvals.tableItem')}</TableHeaderCell>
               <TableHeaderCell>{t('approvals.tableVendor')}</TableHeaderCell>
               <TableHeaderCell>{t('approvals.tableWhat')}</TableHeaderCell>
@@ -167,8 +213,21 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
             </TableRow>
           </TableHead>
           <TableBody>
-            {shown.map((edit) => (
+            {page.map((edit) => (
               <TableRow key={edit.id}>
+                <TableCell>
+                  <input
+                    type="checkbox"
+                    className={styles.tick}
+                    aria-label={t('approvals.bulk.tick', { item: nameOf(edit) || t('approvals.noName') })}
+                    checked={selection.selected.has(edit.id)}
+                    disabled={
+                      state.bulkRunning ||
+                      (selection.vendor !== null && selection.vendor !== edit.vendorId)
+                    }
+                    onChange={() => selection.toggle(edit.id)}
+                  />
+                </TableCell>
                 <TableCell wrap>
                   <span className={styles.identity}>
                     <span className={styles.name}>
@@ -207,6 +266,10 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
         </Table>
       )}
 
+      {shown.length > ROWS_SHOWN ? (
+        <p className={styles.capped}>{t('approvals.matching', { shown: count(page.length), total: count(shown.length) })}</p>
+      ) : null}
+
       {open ? (
         <Sheet
           title={nameOf(open) || t('approvals.noName')}
@@ -217,11 +280,15 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
           onClose={() => setOpenId(null)}
           footer={
             <div className={styles.sheetActions}>
-              <Button variant="secondary" disabled={state.busyId !== null} onClick={() => void state.reject(open)}>
+              <Button
+                variant="secondary"
+                disabled={state.busyId !== null || state.bulkRunning}
+                onClick={() => void state.reject(open)}
+              >
                 {t('approvals.reject')}
               </Button>
               <Button
-                disabled={state.busyId !== null || Boolean(open.optionsProblem)}
+                disabled={state.busyId !== null || state.bulkRunning || Boolean(open.optionsProblem)}
                 onClick={() => void state.approve(open)}
               >
                 {state.busyId === open.id ? t('approvals.working') : t('approvals.approve')}

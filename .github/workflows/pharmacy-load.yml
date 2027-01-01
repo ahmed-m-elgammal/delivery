@@ -1,0 +1,144 @@
+name: Pharmacy photos
+
+# Put the pharmacy catalogue's photos in the bucket, under the pharmacy's own
+# folder (menus/<vendor uuid>/). Photos only: it writes no database row and
+# creates no item. The catalogue's rows arrive through the vendor dashboard's
+# menu import and the admin approval queue, which is the route Ali asked for.
+# See docs/plan-pharmacy-load-v1.md.
+#
+# Manual only. It refuses unless "test" is typed into the confirm box, and it
+# never touches production: this run writes one bucket, and the plan is that
+# production is not touched until Ali has looked at the shop on test.
+#
+# It does NOT apply migrations. db-apply-branch-to-test.yml exists because
+# applying a branch's migrations to the shared test project bit the project on
+# 6 December, and a photo upload has no business changing a schema.
+#
+# It does read the test project once, before uploading: one query proving the id
+# is a pharmacy on the test project and not production. A uuid that is valid but
+# wrong would otherwise put 3,918 objects in another shop's folder.
+#
+# Secrets: CLOUDFLARE_API_TOKEN (Workers R2 Storage: Edit) and
+# CLOUDFLARE_ACCOUNT_ID, the same two item-library-import.yml uses.
+on:
+  workflow_dispatch:
+    inputs:
+      catalog_url:
+        description: 'the catalog zip, a direct download link (data.zip: 12 json files and images/)'
+        required: true
+        type: string
+      vendor_id:
+        description: 'the pharmacy vendor''s uuid on test - the folder the photos land in'
+        required: true
+        type: string
+      confirm:
+        description: 'type test to confirm'
+        required: true
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketak-test
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    # 3,918 photos paced under Cloudflare's 1,200-per-five-minutes window is
+    # about 20 minutes. A re-dispatch skips every object already in the bucket.
+    timeout-minutes: 120
+    env:
+      R2_BUCKET: marketak-menu-photos
+    steps:
+      - name: refuse an unconfirmed run
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          VENDOR_ID: ${{ inputs.vendor_id }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ "${CONFIRM}" != "test" ]; then
+            echo "::error::nothing uploaded: type test in the confirm box. This run only ever writes the test bucket."
+            exit 1
+          fi
+          if ! printf '%s' "${VENDOR_ID}" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
+            echo "::error::nothing uploaded: vendor_id must be the pharmacy's uuid, which is the folder the photos land in."
+            exit 1
+          fi
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::nothing uploaded: ${name} is not set, so no photo could be uploaded."
+              exit 1
+            fi
+          done
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: the id is a pharmacy on the test project
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+          VENDOR_ID: ${{ inputs.vendor_id }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_PROJECT_REF}" ] || [ "${SUPABASE_PROJECT_REF}" = "${SUPABASE_PROD_PROJECT_REF}" ]; then
+            echo "::error::nothing uploaded: this run cannot prove it holds the test project."
+            exit 1
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          export PGPASSWORD="${SUPABASE_DB_PASSWORD}"
+          CONN="$(source tools/supabase_conn.sh)"
+          # one read, and the id was already checked to be a uuid by the guard
+          kind="$(psql "$CONN" -v ON_ERROR_STOP=1 -t -A -c "select coalesce((select type_code from vendors where id = '${VENDOR_ID}'::uuid), '')")"
+          if [ "${kind}" != "pharmacy" ]; then
+            echo "::error::nothing uploaded: ${VENDOR_ID} is '${kind}' on the test project, not a pharmacy. A photo folder is a shop's own."
+            exit 1
+          fi
+          echo "vendor ${VENDOR_ID} is a pharmacy on the test project" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: fetch and unpack the catalog
+        env:
+          CATALOG_URL: ${{ inputs.catalog_url }}
+        run: |
+          set -euo pipefail
+          curl -sSL --fail -o /tmp/catalog.zip "${CATALOG_URL}"
+          mkdir -p /tmp/pharmacy-work/catalog
+          unzip -q -o /tmp/catalog.zip -d /tmp/pharmacy-work/catalog
+          echo "catalog: $(wc -c < /tmp/catalog.zip) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: upload the photos
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VENDOR_ID: ${{ inputs.vendor_id }}
+        run: |
+          set -euo pipefail
+          node tools/import_pharmacy_photos.mjs \
+            --catalog /tmp/pharmacy-work/catalog \
+            --vendor-id "${VENDOR_ID}" \
+            --summary /tmp/pharmacy-photos.json | tee /tmp/pharmacy-photos.log
+          {
+            echo '### The upload'
+            echo '```json'
+            cat /tmp/pharmacy-photos.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: keep the run's record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pharmacy-photos-${{ github.run_id }}
+          path: |
+            /tmp/pharmacy-photos.json
+            /tmp/pharmacy-photos.log
+          if-no-files-found: warn
+          retention-days: 90

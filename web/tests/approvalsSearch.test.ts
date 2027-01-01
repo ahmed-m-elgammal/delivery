@@ -12,6 +12,7 @@ function edit(over: Partial<PendingEdit> = {}): PendingEdit {
     moveToCategory: null,
     archive: false,
     preparation: null,
+    vendorId: 'v1',
     vendorName: { en: 'Abu Tarek', ar: 'أبو طارق' },
     name: { en: 'Koshary', ar: 'كشري' },
     category: { en: 'Mains', ar: 'أطباق' },

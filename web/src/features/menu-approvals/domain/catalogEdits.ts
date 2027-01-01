@@ -14,7 +14,7 @@ export interface CatalogEditRow {
   category_id: string | null;
   proposed: unknown;
   submitted_at: string;
-  vendors?: { name?: unknown } | { name?: unknown }[] | null;
+  vendors?: { id?: unknown; name?: unknown } | { id?: unknown; name?: unknown }[] | null;
   categories?: { name?: unknown } | { name?: unknown }[] | null;
 }
 
@@ -53,6 +53,7 @@ export function parseCatalogEdit(row: CatalogEditRow): PendingEdit {
       preparation: null,
       optionGroups: null,
       optionsProblem: null,
+      vendorId: typeof vendor?.id === 'string' ? vendor.id : '',
       vendorName: text(vendor?.name),
       name: to,
       category: {},
@@ -74,6 +75,7 @@ export function parseCatalogEdit(row: CatalogEditRow): PendingEdit {
     preparation: null,
     optionGroups: null,
     optionsProblem: null,
+    vendorId: typeof vendor?.id === 'string' ? vendor.id : '',
     vendorName: text(vendor?.name),
     name: to,
     category: from,

@@ -84,6 +84,7 @@ const edit = (id: string, over: Partial<PendingEdit> = {}): PendingEdit => ({
   preparation: null,
   optionGroups: null,
   optionsProblem: null,
+  vendorId: 'v1',
   vendorName: { ar: 'محل', en: 'Shop' },
   name: { ar: 'طبق', en: 'Dish' },
   category: { ar: 'رئيسي', en: 'Main' },

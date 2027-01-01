@@ -16,7 +16,7 @@ const ROWS: PendingEditRow[] = [
     item_id: 'sh-2',
     submitted_at: '2026-12-12T09:10:00+02:00',
     items: { name: { ar: 'شاورما لحمة', en: 'Beef shawarma' }, item_variants: [{ id: 'sh-2-s', label: { en: 'Medium' }, price: 5500 }] },
-    vendors: { name: { ar: 'أبو طارق', en: 'Abu Tarek' } },
+    vendors: { id: 'v-demo', name: { ar: 'أبو طارق', en: 'Abu Tarek' } },
     proposed: {
       option_groups: [
         {
@@ -47,7 +47,7 @@ const ROWS: PendingEditRow[] = [
     item_id: 'gr-2',
     submitted_at: '2026-12-12T09:20:00+02:00',
     items: { name: { ar: 'مشكل مشاوي', en: 'Mixed grill' }, item_variants: [{ id: 'gr-2-v', label: {}, price: 18000 }] },
-    vendors: { name: { ar: 'أبو طارق', en: 'Abu Tarek' } },
+    vendors: { id: 'v-demo', name: { ar: 'أبو طارق', en: 'Abu Tarek' } },
     proposed: { option_groups: [] },
   },
   {
@@ -55,7 +55,7 @@ const ROWS: PendingEditRow[] = [
     item_id: 'sd-1',
     submitted_at: '2026-12-12T09:30:00+02:00',
     items: { name: { ar: 'أرز', en: 'Rice' }, item_variants: [{ id: 'sd-1-v', label: {}, price: 3000 }] },
-    vendors: { name: { ar: 'أبو طارق', en: 'Abu Tarek' } },
+    vendors: { id: 'v-demo', name: { ar: 'أبو طارق', en: 'Abu Tarek' } },
     // not a list: the card must say it cannot read this rather than show an
     // empty set, which would read as "clears every choice"
     proposed: { option_groups: 'send-it-again' },
@@ -70,7 +70,7 @@ const CATALOG_ROWS: CatalogEditRow[] = [
     category_id: 'cat-grills',
     submitted_at: '2026-12-12T09:40:00+02:00',
     categories: { name: { ar: 'مشاوي', en: 'Grills' } },
-    vendors: { name: { ar: 'أبو طارق', en: 'Abu Tarek' } },
+    vendors: { id: 'v-demo', name: { ar: 'أبو طارق', en: 'Abu Tarek' } },
     proposed: { name: { ar: 'مشاوي على الفحم', en: 'Charcoal grills' } },
   },
 ];

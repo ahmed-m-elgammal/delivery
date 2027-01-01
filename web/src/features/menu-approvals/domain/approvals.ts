@@ -91,6 +91,7 @@ export interface PendingEdit {
    * options, would fail at 0168 after the admin had already approved it.
    */
   optionsProblem?: 'unreadable' | 'incomplete' | null;
+  vendorId: string;
   vendorName: LocalizedText;
   name: LocalizedText;
   category: LocalizedText;
@@ -155,7 +156,7 @@ export interface PendingEditRow {
   submitted_at: string;
   item_id?: string | null;
   items?: LiveItemRow | LiveItemRow[] | null;
-  vendors?: { name?: unknown } | { name?: unknown }[] | null;
+  vendors?: { id?: unknown; name?: unknown } | { id?: unknown; name?: unknown }[] | null;
 }
 
 /** Category names by id, for the move-to line. */
@@ -192,6 +193,7 @@ export function parseEdit(row: PendingEditRow, categories: CategoryNames = new M
       isChange && typeof proposed.needs_preparation === 'boolean' ? proposed.needs_preparation : null,
     optionGroups: readOptions(proposed).groups,
     optionsProblem: readOptions(proposed).problem,
+    vendorId: typeof vendor?.id === 'string' ? vendor.id : '',
     vendorName: text(vendor?.name),
     name: text(isChange ? live?.name : proposed.name),
     category: text(proposed.category),
