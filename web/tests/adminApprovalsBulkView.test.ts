@@ -287,3 +287,45 @@ test('a state with no outcome at all renders rather than blanking the screen', a
     await act(async () => root.unmount());
   }
 });
+
+test('select all is off, with a reason, when the rows on screen are more than one store', async () => {
+  // a bulk approve is one store's decision, so a select-all over two stores could
+  // only ever be refused. The button says why instead of failing when pressed.
+  const state = {
+    loading: false,
+    edits: [row('a1', 'Beef shawarma', 'v1', 'Abu Tarek'), row('p1', 'Paracetamol', 'v2', 'Al Noor Pharmacy')],
+    busyId: null,
+    error: null,
+    bulkRunning: false,
+    bulkOutcome: null,
+    bulkProgress: null,
+    approve: async () => {},
+    reject: async () => {},
+    reload: async () => {},
+    approveMany: async () => {},
+    cancelBulk: () => {},
+    clearBulkOutcome: () => {},
+  } as never;
+
+  const { root, host } = await mount(createElement(ApprovalsView as never, { state }));
+  try {
+    const selectAll = [...host.querySelectorAll('button')].find((button) =>
+      /Select all/.test(button.textContent ?? ''),
+    ) as HTMLButtonElement | undefined;
+    assert.ok(selectAll, 'the bar offers no select all');
+    assert.equal(selectAll.disabled, true, 'select all was live across two stores');
+    assert.match(host.textContent ?? '', /Pick a store to select all/, 'the control does not say why');
+
+    // and with one store chosen it comes back
+    const pharmacyChip = [...host.querySelectorAll('button')].find((button) =>
+      /Al Noor Pharmacy/.test(button.textContent ?? ''),
+    );
+    await click(pharmacyChip);
+    const after = [...host.querySelectorAll('button')].find((button) =>
+      /Select all/.test(button.textContent ?? ''),
+    ) as HTMLButtonElement | undefined;
+    assert.equal(after?.disabled, false, 'select all stayed dead after picking a store');
+  } finally {
+    await act(async () => root.unmount());
+  }
+});

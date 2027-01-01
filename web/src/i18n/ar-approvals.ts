@@ -92,6 +92,7 @@ export const arApprovals: Record<string, string> = {
   'approvals.bulk.selected': '{count} من {total} مختار',
   'approvals.bulk.skipped': 'في طلبات مينفعش تتوافق عليها وهتتساب زي ما هي',
   'approvals.bulk.selectAll': 'اختار الكل',
+  'approvals.bulk.pickStore': 'اختار متجر عشان تختار الكل',
   'approvals.bulk.clear': 'إلغاء الاختيار',
   'approvals.bulk.approve': 'وافق على المختار',
   'approvals.bulk.stop': 'وقف',

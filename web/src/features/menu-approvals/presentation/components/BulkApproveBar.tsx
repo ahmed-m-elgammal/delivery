@@ -25,6 +25,8 @@ export interface BulkApproveBarProps {
   refused: boolean;
   /** Ticked rows the search, the filter or a chip change has hidden. Never sent. */
   hidden: number;
+  /** False when the rows on screen belong to more than one store. */
+  canSelectAll: boolean;
   running: boolean;
   progress: BulkProgress | null;
   /** The last run's result. Undefined counts as none: a state without it must render, not crash. */
@@ -41,6 +43,7 @@ export function BulkApproveBar({
   skipped,
   refused,
   hidden,
+  canSelectAll,
   running,
   progress,
   outcome,
@@ -66,11 +69,12 @@ export function BulkApproveBar({
       <div className={styles.bulkActions}>
         <Button
           variant="quiet"
-          disabled={running || vendorTotal === 0 || selected === vendorTotal}
+          disabled={running || vendorTotal === 0 || selected === vendorTotal || !canSelectAll}
           onClick={onSelectAll}
         >
           {t('approvals.bulk.selectAll')}
         </Button>
+        {canSelectAll ? null : <span className={styles.bulkNote}>{t('approvals.bulk.pickStore')}</span>}
         <Button variant="quiet" disabled={running || selected === 0} onClick={onClear}>
           {t('approvals.bulk.clear')}
         </Button>

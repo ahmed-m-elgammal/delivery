@@ -92,6 +92,7 @@ export const enApprovals: Record<string, string> = {
   'approvals.bulk.selected': '{count} of {total} selected',
   'approvals.bulk.skipped': 'Some requests cannot be approved and are left alone',
   'approvals.bulk.selectAll': 'Select all',
+  'approvals.bulk.pickStore': 'Pick a store to select all',
   'approvals.bulk.clear': 'Clear',
   'approvals.bulk.approve': 'Approve selected',
   'approvals.bulk.stop': 'Stop',

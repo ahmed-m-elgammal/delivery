@@ -23,6 +23,8 @@ export interface BulkSelection {
   vendor: string | null;
   /** Rows of that store the screen is showing, which is what select-all covers. */
   vendorTotal: number;
+  /** False when the rows on screen belong to more than one store, so select all cannot mean anything. */
+  canSelectAll: boolean;
   /** What a run would send, and what it would leave behind. */
   plan: ReturnType<typeof targetsFor>;
   toggle: (id: string) => void;
@@ -92,5 +94,10 @@ export function useBulkSelection(
   // with nothing ticked the count is what is on screen - the chip, the search and
   // the kind filter decide it - so select all is pressable before the first tick
   const vendorTotal = selected.size > 0 ? shownForVendor.length : shown.length;
-  return { selected, hidden, vendor, vendorTotal, plan, toggle, selectAllShown, clear };
+  // a bulk approve is one store's decision, so a select-all over rows from two
+  // stores could only ever be refused. The control is disabled and says why; the
+  // refusal underneath stays, because that is the safety and this is the manner.
+  const shownVendors = new Set(shown.map((edit) => edit.vendorId).filter((id) => id !== ''));
+  const canSelectAll = contextVendor !== null || shownVendors.size <= 1;
+  return { selected, hidden, vendor, vendorTotal, canSelectAll, plan, toggle, selectAllShown, clear };
 }

@@ -169,6 +169,7 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
           skipped={selection.plan.skipped.length}
           refused={selection.plan.refused !== null}
           hidden={selection.hidden}
+          canSelectAll={selection.canSelectAll}
           running={state.bulkRunning}
           progress={state.bulkProgress}
           outcome={state.bulkOutcome}
