@@ -10,6 +10,7 @@ import { useI18n } from '@/i18n';
 import type { MenuImportState } from '../useMenuImport';
 import { ImportProductItem } from './ImportProductItem';
 import { ImportRowItem } from './ImportRowItem';
+import { NameUpdatePreview } from './NameUpdatePreview';
 import styles from './import.module.css';
 
 /** Items listed on screen; the rest are counted, not drawn (100+ item sheets). */
@@ -27,18 +28,26 @@ export function ImportView({ state }: { state: MenuImportState }) {
       few: `${base}.few`,
       many: `${base}.many`,
     });
+  const names = state.mode === 'names';
+  const updates = state.namePlan
+    ? state.namePlan.rows.filter((row) => row.status === 'update' || row.status === 'replace').length
+    : 0;
 
   if (state.step === 'done') {
     return (
       <div className={styles.page}>
         <EmptyState
-          title={plural(
-            state.sentForApproval ? 'import.sentTitle' : 'import.doneTitle',
-            state.importedCount,
-          )}
-          hint={t(state.sentForApproval ? 'import.sentHint' : 'import.doneHint')}
+          title={
+            names
+              ? plural('import.names.doneTitle', state.importedCount)
+              : plural(state.sentForApproval ? 'import.sentTitle' : 'import.doneTitle', state.importedCount)
+          }
+          hint={t(names ? 'import.names.doneHint' : state.sentForApproval ? 'import.sentHint' : 'import.doneHint')}
         />
-        {state.alreadyThereCount > 0 ? (
+        {names && state.refusedCount > 0 ? (
+          <p className={styles.hint}>{plural('import.names.refusedLine', state.refusedCount)}</p>
+        ) : null}
+        {!names && state.alreadyThereCount > 0 ? (
           <p className={styles.hint}>{plural('import.alreadyThere', state.alreadyThereCount)}</p>
         ) : null}
         <div className={`${styles.actions} ${styles.actionsCentered}`}>
@@ -48,6 +57,31 @@ export function ImportView({ state }: { state: MenuImportState }) {
           <Link href="/menu/" className={styles.link}>
             {t('import.backToMenu')}
           </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (state.step === 'preview' && names) {
+    const headerOk = state.nameSheet?.headerOk ?? false;
+    return (
+      <div className={styles.page}>
+        <NameUpdatePreview state={state} />
+        {state.writeError ? (
+          <p className={styles.errorText} role="alert">
+            {t(`import.writeError.${state.writeError}`)}
+          </p>
+        ) : null}
+        <div className={styles.actions}>
+          <Button variant="secondary" onClick={state.back} disabled={state.submitting}>
+            {t('import.fixSheet')}
+          </Button>
+          <Button
+            onClick={() => void state.confirm()}
+            disabled={!headerOk || updates === 0 || state.submitting || state.checking}
+          >
+            {state.submitting ? t('import.sending') : plural('import.names.confirm', updates)}
+          </Button>
         </div>
       </div>
     );
@@ -131,16 +165,36 @@ export function ImportView({ state }: { state: MenuImportState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.hint}>{t('import.intro')}</p>
-      <ol className={styles.steps}>
-        <li>{t('import.step1')}</li>
-        <li>{t('import.step2')}</li>
-        <li>{t('import.step3')}</li>
-      </ol>
-      <div className={styles.actions}>
-        <Button variant="secondary" onClick={state.downloadTemplate}>
-          {t('import.template')}
+      <div className={styles.modes} role="group" aria-label={t('import.mode.label')}>
+        <Button
+          variant={names ? 'secondary' : 'tonal'}
+          onClick={() => state.setMode('create')}
+          aria-pressed={!names}
+        >
+          {t('import.mode.create')}
         </Button>
+        <Button
+          variant={names ? 'tonal' : 'secondary'}
+          onClick={() => state.setMode('names')}
+          aria-pressed={names}
+        >
+          {t('import.mode.names')}
+        </Button>
+      </div>
+      <p className={styles.hint}>{t(names ? 'import.names.intro' : 'import.intro')}</p>
+      <ol className={styles.steps}>
+        <li>{t(names ? 'import.names.step1' : 'import.step1')}</li>
+        <li>{t(names ? 'import.names.step2' : 'import.step2')}</li>
+        <li>{t(names ? 'import.names.step3' : 'import.step3')}</li>
+      </ol>
+      {names ? null : (
+        <div className={styles.actions}>
+          <Button variant="secondary" onClick={state.downloadTemplate}>
+            {t('import.template')}
+          </Button>
+        </div>
+      )}
+      <div className={styles.actions}>
         <label className={styles.fileButton}>
           {t('import.chooseFile')}
           <input
@@ -164,8 +218,8 @@ export function ImportView({ state }: { state: MenuImportState }) {
         />
       </label>
       <div className={styles.actions}>
-        <Button onClick={state.check} disabled={state.text.trim() === ''}>
-          {t('import.check')}
+        <Button onClick={() => void state.check()} disabled={state.text.trim() === '' || state.checking}>
+          {state.checking ? t('import.names.checking') : t('import.check')}
         </Button>
       </div>
     </div>

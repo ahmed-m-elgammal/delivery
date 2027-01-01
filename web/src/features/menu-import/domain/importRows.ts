@@ -154,7 +154,7 @@ function parseInStock(raw: string): boolean | null {
   return null;
 }
 
-function mapHeader(header: string[]): Partial<Record<ImportColumn, number>> {
+export function mapHeader(header: string[]): Partial<Record<ImportColumn, number>> {
   const columns: Partial<Record<ImportColumn, number>> = {};
   header.forEach((cell, index) => {
     const word = normalizeText(cell);
