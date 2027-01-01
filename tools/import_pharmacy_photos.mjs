@@ -25,7 +25,7 @@
 
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 
 const arg = (name, fallback = null) => {
   const i = process.argv.indexOf(`--${name}`)
@@ -49,6 +49,17 @@ function idOf(...parts) {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`
 }
 
+/**
+ * What the bytes actually are, not what the file is called. A webp starts with
+ * RIFF....WEBP; anything else is uploaded as bytes rather than served to a phone
+ * as a picture it cannot decode.
+ */
+function typeOf(bytes) {
+  const riff = bytes.subarray(0, 4).toString('ascii') === 'RIFF'
+  const webp = bytes.subarray(8, 12).toString('ascii') === 'WEBP'
+  return riff && webp ? 'image/webp' : 'application/octet-stream'
+}
+
 function cloudflare() {
   const token = (process.env.CLOUDFLARE_API_TOKEN || '').trim()
   const account = (process.env.CLOUDFLARE_ACCOUNT_ID || '').trim()
@@ -67,7 +78,7 @@ function cloudflare() {
     async put(key, bytes) {
       const res = await fetch(`${base}/${encodeURI(key)}`, {
         method: 'PUT',
-        headers: { ...auth, 'content-type': 'image/webp' },
+        headers: { ...auth, 'content-type': typeOf(bytes) },
         body: bytes,
       })
       if (!res.ok) throw new Error(`put ${key} answered ${res.status}: ${(await res.text()).slice(0, 200)}`)
@@ -87,10 +98,16 @@ function readCatalog() {
     for (const row of data) {
       const image = String(row.image ?? '').trim()
       if (!image) continue
+      // the row's own path, resolved and fenced: a name with ../ in it must not
+      // read a file from outside the catalog and upload it
+      const full = resolve(CATALOG, image)
+      if (full !== CATALOG && !full.startsWith(CATALOG + sep)) {
+        throw new Error(`a row in ${file} points outside the catalog: ${image}`)
+      }
       photos.push({
         file,
         image,
-        path: join(CATALOG, image),
+        path: full,
         // the only key shape the public read route serves that is not the library
         key: `menus/${VENDOR_ID}/${idOf('photo', VENDOR_ID, image)}.webp`,
       })

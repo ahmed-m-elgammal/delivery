@@ -157,3 +157,25 @@ test('a stop leaves what was already approved approved, and sends nothing more',
   assert.deepEqual(sent, ['a1']);
   assert.deepEqual(outcome.approved, ['a1']);
 });
+
+test('a stopped run accounts for every row it was given, not just the ones it sent', async () => {
+  let stop = false;
+  const outcome = await runBulkApproval(
+    async () => {
+      stop = true;
+    },
+    targetsFor(queue, new Set(['a1', 'a2', 'a3'])).targets,
+    { shouldStop: () => stop },
+  );
+  // one approved, two never sent: a callout reading "1 approved" alone would be
+  // a lie by omission after a cancel
+  assert.deepEqual(outcome.approved, ['a1']);
+  assert.deepEqual(outcome.notSent, ['a2', 'a3']);
+  const accounted = outcome.approved.length + outcome.failed.length + outcome.notSent.length;
+  assert.equal(accounted, 3);
+});
+
+test('a run that is not stopped leaves nothing unsent', async () => {
+  const outcome = await runBulkApproval(async () => {}, targetsFor(queue, new Set(['a1', 'a2', 'a3'])).targets);
+  assert.deepEqual(outcome.notSent, []);
+});

@@ -78,7 +78,9 @@ So the photos are the one part that cannot go through a dashboard. The route tha
 
 ### The price unit
 
-`item_variants.price` is `bigint` and the schema does not say pounds or piastres. The app settles it: `packages/catalog/lib/src/data/catalog_mapper.dart:163` maps the variant price straight into the app's `pricePiasters` field, so the column is piasters and Ali's 143 EGP is written as 14300. The load prints three prices it finds in the project before it writes anything, so the unit is visible in the run log, and section 6 compares ten items against the file afterwards. A wrong unit is a 100x price on 3,919 products, so it is checked in two places rather than trusted once.
+`item_variants.price` is `bigint` and the schema does not say pounds or piastres. The app settles it: `packages/catalog/lib/src/data/catalog_mapper.dart:163` maps the variant price straight into the app's `pricePiasters` field, and the menu import's own row type is called `pricePiasters`, so the column is piasters and Ali's 143 EGP is stored as 14300.
+
+The CSV carries whole pounds, because that is what his file has, and the import multiplies. That multiplication is the one place a 100x error could enter, so section 6 checks it where it can be seen: ten items read off the shop page against the same ten in his file. A price check in the upload script would prove nothing now - the script only moves photos.
 
 ## 4. Medicines: what this load does with them
 
@@ -86,7 +88,7 @@ So the photos are the one part that cannot go through a dashboard. The route tha
 
 What is still true: the repo rule in `AGENTS.md` rule 6 says no medicine. This load does not change that rule, and the PR that carries the pharmacy kind still has to reconcile it with the spec and both store listings. Loading the rows and changing the written rule are two different acts, and only the first one is happening here.
 
-The mechanism to hide items stays in place at no cost: `--hold-category` and `--hold-file` write a row with `deleted_at` set and `attributes = {"rx_only": true}`, which keeps it out of the menu, the search, the cart and the library while leaving it findable. Nothing uses it on this run. If the pharmacy later supplies a prescription list, holding those items is one re-run with a file, not a code change.
+Hiding an item later is not a code change either, but it is not this load's job: `items.deleted_at` keeps a row out of the menu, the search, the cart and the library while leaving it findable, and `items.is_available` is the sold-out switch. Both are ordinary admin and vendor actions, and neither needs a script. The photo upload writes no rows at all, so it cannot hide or unhide anything.
 
 The split inside the 626 - which are prescription-only - is still an open item, and it is a clinical call that needs a list from Ali or from the pharmacy's pharmacist, not a keyword filter. It no longer blocks the load.
 
@@ -105,7 +107,7 @@ After the run, with the admin console and the app pointed at test:
 2. the shop page lists 12 categories in the file's order;
 3. open ten items chosen at random and compare name, price and photo against the source file - the photo has to be the item's own, not a placeholder;
 4. search for a medicine by name and confirm it comes back, since this load holds nothing back;
-5. count what the database holds: items visible, items held (expected zero), photos with a key, and categories - and compare against the numbers the run printed.
+5. count what the database holds: items, categories, and how many items carry a photo key - the last one is zero until the photos are attached, which section 3 says is not built yet, so it is a check of what was expected rather than a failure.
 
 ## 7. Open items for Ali
 

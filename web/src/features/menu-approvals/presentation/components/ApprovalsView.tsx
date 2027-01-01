@@ -51,11 +51,28 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<ApprovalFilter>('all');
   const [openId, setOpenId] = useState<string | null>(null);
+  // one shop at a time: the queue is oldest-first and capped, so a store's rows
+  // are unreachable without narrowing it, and the store that matters most (a new
+  // pharmacy with thousands of rows) sorts to the bottom of the pile
+  const [store, setStore] = useState<string | null>(null);
   // a selection is always one store's queue: toggleOne refuses a second store
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const counts = useMemo(() => countKinds(state.edits), [state.edits]);
-  const searched = state.edits.filter((edit) => matchesApprovalQuery(edit, query));
+  const stores = useMemo(() => {
+    const byId = new Map<string, { name: string; count: number }>();
+    for (const edit of state.edits) {
+      if (edit.vendorId === '') continue;
+      const entry = byId.get(edit.vendorId) ?? { name: pick(edit.vendorName, locale), count: 0 };
+      entry.count += 1;
+      byId.set(edit.vendorId, entry);
+    }
+    return [...byId.entries()]
+      .map(([id, entry]) => ({ id, ...entry }))
+      .sort((left, right) => left.name.localeCompare(right.name));
+  }, [state.edits, locale]);
+  const inStore = store === null ? state.edits : state.edits.filter((edit) => edit.vendorId === store);
+  const searched = inStore.filter((edit) => matchesApprovalQuery(edit, query));
   const shown = filterApprovals(searched, filter);
   const searching = query.trim() !== '';
   const filtering = filter !== 'all';
@@ -162,13 +179,34 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
             </Button>
           ))}
         </div>
-        {searching || filtering ? (
+        {stores.length > 1 ? (
+          <div className={styles.storeFilter} role="group" aria-label={t('approvals.storeFilter')}>
+            <Button variant="quiet" aria-pressed={store === null} onClick={() => setStore(null)}>
+              {t('approvals.storeAll')}
+            </Button>
+            {stores.map((entry) => (
+              <Button
+                key={entry.id}
+                variant="quiet"
+                aria-pressed={store === entry.id}
+                onClick={() => setStore(entry.id)}
+              >
+                <span className={styles.filterLabel}>
+                  <span>{entry.name}</span>
+                  <span className={styles.filterCount}>{count(entry.count)}</span>
+                </span>
+              </Button>
+            ))}
+          </div>
+        ) : null}
+        {searching || filtering || store !== null ? (
           <div className={layout.toolbarEnd}>
             <Button
               variant="secondary"
               onClick={() => {
                 setQuery('');
                 setFilter('all');
+                setStore(null);
               }}
             >
               {t('approvals.noMatch.clear')}
@@ -206,6 +244,7 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
               onClick={() => {
                 setQuery('');
                 setFilter('all');
+                setStore(null);
               }}
             >
               {t('approvals.noMatch.clear')}

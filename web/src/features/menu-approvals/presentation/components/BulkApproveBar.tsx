@@ -9,7 +9,7 @@
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
 import { useI18n } from '@/i18n';
-import { formatCount } from '@/lib/format';
+import { formatCount, formatPlural } from '@/lib/format';
 import type { BulkOutcome } from '../../domain/bulkApprove';
 import type { BulkProgress } from '../useMenuApprovals';
 import styles from './approvals.module.css';
@@ -90,7 +90,22 @@ export function BulkApproveBar({
                 approved: count(outcome.approved.length),
                 failed: count(outcome.failed.length),
               })}
-          {outcome.skipped.length > 0 ? ` ${t('approvals.bulk.left', { count: count(outcome.skipped.length) })}` : ''}
+          {outcome.skipped.length > 0
+            ? ` ${formatPlural(outcome.skipped.length, locale, t, {
+                one: 'approvals.bulk.left.one',
+                two: 'approvals.bulk.left.two',
+                few: 'approvals.bulk.left.few',
+                many: 'approvals.bulk.left.many',
+              })}`
+            : ''}
+          {outcome.notSent.length > 0
+            ? ` ${formatPlural(outcome.notSent.length, locale, t, {
+                one: 'approvals.bulk.notSent.one',
+                two: 'approvals.bulk.notSent.two',
+                few: 'approvals.bulk.notSent.few',
+                many: 'approvals.bulk.notSent.many',
+              })}`
+            : ''}
           {reasons.length === 0 ? '' : ` ${reasons.map((code) => t(`approvals.error.${code}`)).join(' · ')}`}
         </Callout>
       )}

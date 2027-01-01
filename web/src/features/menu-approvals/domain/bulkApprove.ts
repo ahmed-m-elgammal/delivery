@@ -26,6 +26,8 @@ export interface BulkOutcome {
   failed: Array<{ id: string; code: ApprovalFailure }>;
   /** Selected ids that were never sent: unreadable choices, or no store id. */
   skipped: string[];
+  /** Targets the run did not reach, because it was stopped before them. */
+  notSent: string[];
 }
 
 export interface BulkPlan {
@@ -118,7 +120,7 @@ export async function runBulkApproval(
     shouldStop?: () => boolean
   } = {},
 ): Promise<BulkOutcome> {
-  const outcome: BulkOutcome = { approved: [], failed: [], skipped: [] };
+  const outcome: BulkOutcome = { approved: [], failed: [], skipped: [], notSent: [] };
   const total = targets.length;
   for (const target of targets) {
     if (hooks.shouldStop?.()) break;
@@ -131,5 +133,9 @@ export async function runBulkApproval(
     }
     hooks.onProgress?.(outcome.approved.length + outcome.failed.length, total, outcome);
   }
+  // a stopped run leaves the rest unsent, and the outcome has to say so: a count
+  // that reads "40 approved" after a cancel at 40 of 100 is a lie by omission
+  const reached = new Set([...outcome.approved, ...outcome.failed.map((failure) => failure.id)]);
+  outcome.notSent = targets.filter((target) => !reached.has(target.id)).map((target) => target.id);
   return outcome;
 }
