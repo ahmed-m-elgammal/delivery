@@ -70,9 +70,19 @@ function cloudflare() {
   const auth = { authorization: `Bearer ${token}` }
   return {
     async has(key) {
-      const res = await fetch(`${base}/${encodeURI(key)}`, { method: 'HEAD', headers: auth })
+      // GET with a one-byte range, not HEAD: the R2 object endpoint answers a
+      // HEAD with 405, which the first run of this script took as a failure and
+      // stopped on before uploading anything. The range keeps the answer cheap
+      // and the body is cancelled, so an object that is already there costs a
+      // header round trip and no bytes.
+      const res = await fetch(`${base}/${encodeURI(key)}`, {
+        method: 'GET',
+        headers: { ...auth, range: 'bytes=0-0' },
+      })
       if (res.status === 404) return false
-      if (res.ok) return true
+      const ok = res.ok || res.status === 206
+      await res.body?.cancel?.().catch?.(() => {})
+      if (ok) return true
       throw new Error(`head ${key} answered ${res.status}`)
     },
     async put(key, bytes) {
