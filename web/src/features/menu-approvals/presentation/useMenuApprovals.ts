@@ -5,9 +5,22 @@ import { menuApprovalsRepository } from '../data';
 import { ApprovalError, type ApprovalFailure, type PendingEdit } from '../domain/approvals';
 import { runBulkApproval, type BulkOutcome, type BulkPlan } from '../domain/bulkApprove';
 
-/** How far a bulk approve has got, so a 3,000-row run is not a frozen screen. */
+/**
+ * How far a bulk approve has got, so a 3,000-row run is not a frozen screen.
+ *
+ * The two numbers are what the server answered, not what the run attempted:
+ * `approved` is the same array the outcome line at the end prints, and `failed`
+ * is the same list of refusals. On 1 Jan 2027 this line read "3,700 of 3,919"
+ * while every one of those 3,700 had been refused - the count was of the calls
+ * made, and Ali read it as 3,700 items live. A run that is refusing rows must
+ * say so while it is running, not only when it stops.
+ */
 export interface BulkProgress {
-  done: number;
+  /** Rows the server accepted. */
+  approved: number;
+  /** Rows the server refused, with a reason in the outcome. */
+  failed: number;
+  /** Rows the run was given. */
   total: number;
 }
 
@@ -106,7 +119,7 @@ export function useMenuApprovals(): MenuApprovalsState {
       setBulkRunning(true);
       setError(null);
       setBulkOutcome(null);
-      setBulkProgress({ done: 0, total: plan.targets.length });
+      setBulkProgress({ approved: 0, failed: 0, total: plan.targets.length });
       const approved: string[] = [];
       const flushed = new Set<string>();
       const flush = () => {
@@ -126,7 +139,9 @@ export function useMenuApprovals(): MenuApprovalsState {
               for (const id of running.approved) if (!flushed.has(id)) approved.push(id);
               if (done % FLUSH_EVERY === 0 || done === total) {
                 flush();
-                setBulkProgress({ done, total });
+                // read off the outcome, exactly as the final line does: a count
+                // of attempts is what made this bar lie
+                setBulkProgress({ approved: running.approved.length, failed: running.failed.length, total });
               }
             },
             shouldStop: () => stopRef.current,
@@ -135,7 +150,7 @@ export function useMenuApprovals(): MenuApprovalsState {
         flush();
         const final: BulkOutcome = { ...outcome, skipped: plan.skipped };
         setBulkOutcome(final);
-        setBulkProgress({ done: outcome.approved.length + outcome.failed.length, total: plan.targets.length });
+        setBulkProgress({ approved: outcome.approved.length, failed: outcome.failed.length, total: plan.targets.length });
         // a row decided by someone else means the list is stale, exactly as it
         // does on the single path
         if (outcome.failed.some((failure) => failure.code === 'gone')) void reload();

@@ -56,10 +56,13 @@ test('price: pounds to piasters, any digits, decimal comma, thousands', () => {
 });
 
 const header = 'name_ar,name_en,category,price,in_stock,photo\n';
+// a picture the platform stored for a shop: the only shape the approve step
+// accepts (photoRef.ts). A file name from the sheet is refused before queueing.
+const KEY = 'menus/8f0c1f5c-0e33-4f0b-9a57-1f0d1d5e6a01/2b6a5b9e-3f2b-4a41-9d33-8c1f0a7b5d22.webp';
 
 test('preview: a good sheet gives items in piasters with stock and photo ref', () => {
   const preview = previewImport(
-    parseDelimited(`${header}شاورما,Shawarma,Sandwiches,45,yes,shawarma.jpg\n,Fries,Sides,35,no,`),
+    parseDelimited(`${header}شاورما,Shawarma,Sandwiches,45,yes,${KEY}\n,Fries,Sides,35,no,`),
   );
   assert.equal(preview.headerOk, true);
   assert.equal(preview.validCount, 2);
@@ -72,7 +75,7 @@ test('preview: a good sheet gives items in piasters with stock and photo ref', (
     size: '',
     pricePiasters: 4500,
     available: true,
-    photoRef: 'shawarma.jpg',
+    photoRef: KEY,
   });
   assert.equal(preview.rows[1]?.item?.available, false);
   assert.equal(preview.rows[1]?.item?.photoRef, null);
@@ -164,7 +167,7 @@ const sizedHeader = 'name_ar,name_en,category,size,price,in_stock,photo\n';
 test('sizes: rows with the same name and category become one item with a variant per row', () => {
   const preview = previewImport(
     parseDelimited(
-      `${sizedHeader}فتة شاورما,,الفتات,وسط,125,,\nفتة شاورما,,الفتات,كبير,150,,f.jpg\nتومية,,المقبلات,,10,,\nBox,,Combos,250 g,40,no,\nBox,,Combos,500 g,70,,`,
+      `${sizedHeader}فتة شاورما,,الفتات,وسط,125,,\nفتة شاورما,,الفتات,كبير,150,,${KEY}\nتومية,,المقبلات,,10,,\nBox,,Combos,250 g,40,no,\nBox,,Combos,500 g,70,,`,
     ),
   );
   assert.equal(preview.errorCount, 0);
@@ -172,7 +175,7 @@ test('sizes: rows with the same name and category become one item with a variant
   assert.equal(preview.products.length, 3);
   const [fatta, tomia, box] = preview.products;
   assert.deepEqual(fatta?.variants.map((v) => [v.size, v.pricePiasters]), [['وسط', 12500], ['كبير', 15000]]);
-  assert.equal(fatta?.photoRef, 'f.jpg');
+  assert.equal(fatta?.photoRef, KEY);
   assert.deepEqual(tomia?.variants.map((v) => v.size), ['']);
   assert.deepEqual(box?.variants.map((v) => v.available), [false, true]);
 });

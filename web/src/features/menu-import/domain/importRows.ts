@@ -2,6 +2,7 @@
 // here writes anything: the screen shows the result and the vendor confirms.
 // Errors are codes, never sentences, so the screen can show them in both
 // languages from the dictionaries (AGENTS.md rule 2).
+import { isStoredMenuPhotoKey } from './photoRef.ts';
 
 export type ImportColumn =
   | 'name'
@@ -34,7 +35,12 @@ export type ImportErrorCode =
   | 'priceInvalid'
   | 'inStockInvalid'
   | 'duplicate'
-  | 'sizeMissing';
+  | 'sizeMissing'
+  /**
+   * The picture cell is not a photo this shop already stores, so approval would
+   * refuse the row (0373). Caught here, once, instead of 3,918 times at approve.
+   */
+  | 'photoNotStored';
 
 export interface ImportItem {
   /** Spreadsheet row number, header being row 1, so the vendor can find it. */
@@ -47,8 +53,10 @@ export interface ImportItem {
   pricePiasters: number;
   available: boolean;
   /**
-   * File name of a photo to match later. Kept as typed; matching photos to items
-   * is a later slice, this is the place it plugs in.
+   * A photo key this shop already stores (menus/<shop>/<photo>.<ext>), or null.
+   * A file name from the sheet is never kept: the approve step can only accept a
+   * stored key, so a sheet that names a file is refused row by row instead of
+   * being queued to fail (see photoRef.ts).
    */
   photoRef: string | null;
 }
@@ -92,6 +100,12 @@ export interface ImportPreview {
   errorCount: number;
   /** Items the valid rows make up: rows sharing name and category are one item. */
   products: ImportProduct[];
+  /**
+   * Rows refused because the picture column named a file rather than a stored
+   * photo. The screen says so once, above the list, instead of leaving the
+   * vendor to read a thousand identical chips.
+   */
+  photoProblemCount: number;
 }
 
 const ARABIC_INDIC = '٠١٢٣٤٥٦٧٨٩';
@@ -181,7 +195,7 @@ export function previewImport(sheet: string[][]): ImportPreview {
   const hasName =
     columns.nameAr !== undefined || columns.nameEn !== undefined || columns.name !== undefined;
   if (headerIndex < 0 || !hasName || columns.category === undefined || columns.price === undefined) {
-    return { headerOk: false, rows: [], validCount: 0, errorCount: 0, products: [] };
+    return { headerOk: false, rows: [], validCount: 0, errorCount: 0, products: [], photoProblemCount: 0 };
   }
   const body = sheet.slice(headerIndex + 1).map((row, offset) => ({ row, line: headerIndex + offset + 2 }));
   const cell = (row: string[], column: ImportColumn): string => {
@@ -209,6 +223,10 @@ export function previewImport(sheet: string[][]): ImportPreview {
     if (available === null) errors.push('inStockInvalid');
 
     const photo = cell(row, 'photo');
+    // the picture column can only name a photo this shop already stores. A file
+    // name is refused here: approve_item_edit refuses it too (0373), and the
+    // vendor has to hear that before the sheet is sent, not after 3,918 refusals.
+    if (photo !== '' && !isStoredMenuPhotoKey(photo)) errors.push('photoNotStored');
     const item: ImportItem = {
       line,
       nameAr,
@@ -235,6 +253,7 @@ export function previewImport(sheet: string[][]): ImportPreview {
     validCount: rows.length - errorCount,
     errorCount,
     products: groupProducts(rows),
+    photoProblemCount: rows.filter((row) => row.errors.includes('photoNotStored')).length,
   };
 }
 

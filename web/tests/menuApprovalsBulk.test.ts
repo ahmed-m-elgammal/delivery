@@ -143,6 +143,45 @@ test('progress is reported for every decision, so a long run is not a frozen scr
   assert.deepEqual(seen, ['1/3', '2/3', '3/3']);
 });
 
+test('a run that refuses every row reports no approvals, not a finished bar', async () => {
+  // 1 Jan 2027: 3,700 refusals read as "3,700 of 3,919" on the bar, because the
+  // progress counted the calls made. The count a person reads while a run is
+  // going has to be the same count the outcome line prints at the end.
+  const seen: Array<{ approved: number; failed: number }> = [];
+  await runBulkApproval(
+    async () => {
+      const error = new Error('invalid') as Error & { code: string };
+      error.code = 'invalid';
+      throw error;
+    },
+    targetsFor(queue, new Set(['a1', 'a2', 'a3'])).targets,
+    { onProgress: (_done, _total, outcome) => seen.push({ approved: outcome.approved.length, failed: outcome.failed.length }) },
+  );
+  assert.deepEqual(seen, [
+    { approved: 0, failed: 1 },
+    { approved: 0, failed: 2 },
+    { approved: 0, failed: 3 },
+  ]);
+});
+
+test('a run that is half refused reports both numbers from the outcome', async () => {
+  const seen: Array<{ approved: number; failed: number }> = [];
+  const outcome = await runBulkApproval(
+    async (target) => {
+      if (target.id !== 'a1') {
+        const error = new Error('invalid') as Error & { code: string };
+        error.code = 'invalid';
+        throw error;
+      }
+    },
+    targetsFor(queue, new Set(['a1', 'a2', 'a3'])).targets,
+    { onProgress: (_done, _total, running) => seen.push({ approved: running.approved.length, failed: running.failed.length }) },
+  );
+  assert.deepEqual(seen.at(-1), { approved: 1, failed: 2 });
+  assert.equal(outcome.approved.length, 1);
+  assert.equal(outcome.failed.length, 2);
+});
+
 test('a stop leaves what was already approved approved, and sends nothing more', async () => {
   const sent: string[] = [];
   let stop = false;
