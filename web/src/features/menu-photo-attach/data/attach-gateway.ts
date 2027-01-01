@@ -15,6 +15,7 @@ export type AttachFailure =
   | 'gone'
   | 'invalid'
   | 'unreadable'
+  | 'itemsUnreadable'
   | 'failed';
 
 export class AttachError extends Error {
@@ -92,7 +93,7 @@ export function createSupabasePhotoAttachGateway(
           .order('sort_order', { ascending: true })
           .order('id', { ascending: true })
           .range(from, from + PAGE - 1);
-        if (error) throw new AttachError('unreadable', error.message);
+        if (error) throw new AttachError('itemsUnreadable', error.message);
         const rows = (data ?? []) as {
           id: string;
           name: { ar?: string | null; en?: string | null } | null;
@@ -119,7 +120,7 @@ export function createSupabasePhotoAttachGateway(
         .select('id,name')
         .eq('vendor_id', vendorId)
         .order('sort_order', { ascending: true });
-      if (error) throw new AttachError('unreadable', error.message);
+      if (error) throw new AttachError('itemsUnreadable', error.message);
       return ((data ?? []) as { id: string; name: { ar?: string | null; en?: string | null } | null }[]).map(
         (row) => ({
           id: row.id,
