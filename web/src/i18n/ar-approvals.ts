@@ -87,4 +87,13 @@ export const arApprovals: Record<string, string> = {
   'approvals.removalNote': 'ده بيشيل القسم نفسه. مينفعش يتوافق عليه والقسم فيه أصناف: انقل الأصناف أو شيلها الأول، وبعدها يوافق.',
   'approvals.error.hasItems': 'القسم ده بقى فيه أصناف من وقت الطلب. ارفض الطلب واطلب من التاجر ينقل الأصناف الأول.',
   'approvals.row.change': 'تعديل',
+  'approvals.bulk.selected': '{count} من {total} مختار',
+  'approvals.bulk.skipped': '{count} مينفعش يتوافق عليه وهيتساب زي ما هو',
+  'approvals.bulk.selectAll': 'اختار كل الـ {total}',
+  'approvals.bulk.clear': 'إلغاء الاختيار',
+  'approvals.bulk.approve': 'وافق على {count}',
+  'approvals.bulk.working': 'بيوافق…',
+  'approvals.bulk.done': 'اتوافق على {approved}',
+  'approvals.bulk.partial': 'اتوافق على {approved}، و{failed} مااتوافقش عليهم',
+  'approvals.bulk.tick': 'اختار {item}',
 };

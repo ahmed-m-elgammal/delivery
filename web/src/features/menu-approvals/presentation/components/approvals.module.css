@@ -150,3 +150,45 @@
     gap: var(--space-2xs);
   }
 }
+
+/* The bar above the queue while one store's proposals are approved in one go.
+   It reports the selection and nothing else: the decision is still the same
+   per-item call the sheet makes. */
+.bulkBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+}
+
+.bulkCount {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.bulkNote {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+}
+
+.bulkActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+/* the tick that selects one row; a row from another store is disabled */
+.tick {
+  width: var(--space-md);
+  height: var(--space-md);
+  accent-color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.tick:disabled {
+  cursor: not-allowed;
+}

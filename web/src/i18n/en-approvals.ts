@@ -87,4 +87,13 @@ export const enApprovals: Record<string, string> = {
   'approvals.removalNote': 'This removes the section itself. It cannot be approved while the section holds items: the vendor has to move or remove them first.',
   'approvals.error.hasItems': 'This section has items in it since the request. Reject it and ask the vendor to move them out first.',
   'approvals.row.change': 'Edit',
+  'approvals.bulk.selected': '{count} of {total} selected',
+  'approvals.bulk.skipped': '{count} cannot be approved and will be left alone',
+  'approvals.bulk.selectAll': 'Select all {total}',
+  'approvals.bulk.clear': 'Clear',
+  'approvals.bulk.approve': 'Approve {count}',
+  'approvals.bulk.working': 'Approving…',
+  'approvals.bulk.done': '{approved} approved',
+  'approvals.bulk.partial': '{approved} approved, {failed} not approved',
+  'approvals.bulk.tick': 'Select {item}',
 };

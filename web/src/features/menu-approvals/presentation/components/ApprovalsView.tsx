@@ -26,6 +26,7 @@ import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
 import { cairoDayIso } from '@/features/hours/domain/hours';
 import { matchesApprovalQuery, pick, type PendingEdit } from '../../domain/approvals';
+import { selectVendor, selectionVendor, targetsFor, toggleOne } from '../../domain/bulkApprove';
 import {
   APPROVAL_FILTERS,
   changeKeys,
@@ -35,6 +36,7 @@ import {
 } from '../approval-rows';
 import type { MenuApprovalsState } from '../useMenuApprovals';
 import { ApprovalDetail } from './ApprovalDetail';
+import { BulkApproveBar } from './BulkApproveBar';
 import styles from './approvals.module.css';
 
 export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
@@ -42,6 +44,8 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<ApprovalFilter>('all');
   const [openId, setOpenId] = useState<string | null>(null);
+  // a selection is always one store's queue: toggleOne refuses a second store
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const counts = useMemo(() => countKinds(state.edits), [state.edits]);
   const searched = state.edits.filter((edit) => matchesApprovalQuery(edit, query));
@@ -51,6 +55,17 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   const open = openId === null ? null : (state.edits.find((edit) => edit.id === openId) ?? null);
   const nameOf = (edit: PendingEdit) => pick(edit.name, locale);
   const count = (value: number) => formatCount(value, locale);
+  // a tick on a row that is no longer pending means nothing, so the selection is
+  // read against the queue as it stands: after a bulk approve, what is still
+  // ticked is exactly what did not go through
+  const liveSelection = useMemo(() => {
+    const ids = new Set(state.edits.map((edit) => edit.id));
+    return new Set([...selected].filter((id) => ids.has(id)));
+  }, [selected, state.edits]);
+  const selectedVendor = selectionVendor(state.edits, liveSelection);
+  const vendorTotal =
+    selectedVendor === null ? 0 : state.edits.filter((edit) => edit.vendorId === selectedVendor).length;
+  const plan = targetsFor(state.edits, liveSelection);
 
   if (state.loading) {
     return (
@@ -64,6 +79,16 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   if (state.edits.length === 0) {
     return (
       <div className={layout.page}>
+        {state.bulkOutcome === null ? null : (
+          <Callout tone={state.bulkOutcome.failed.length === 0 ? 'success' : 'danger'}>
+            {state.bulkOutcome.failed.length === 0
+              ? t('approvals.bulk.done', { approved: count(state.bulkOutcome.approved.length) })
+              : t('approvals.bulk.partial', {
+                  approved: count(state.bulkOutcome.approved.length),
+                  failed: count(state.bulkOutcome.failed.length),
+                })}
+          </Callout>
+        )}
         <EmptyState
           title={t('approvals.empty.title')}
           hint={t('approvals.empty.hint')}
@@ -139,6 +164,24 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
         ) : null}
       </div>
 
+      {liveSelection.size > 0 || state.bulkOutcome !== null ? (
+        <BulkApproveBar
+          selected={liveSelection.size}
+          vendorTotal={vendorTotal}
+          skipped={plan.skipped.length}
+          running={state.bulkRunning}
+          outcome={state.bulkOutcome}
+          onSelectAll={() => {
+            if (selectedVendor !== null) setSelected(selectVendor(state.edits, selectedVendor));
+          }}
+          onClear={() => {
+            setSelected(new Set());
+            state.clearBulkOutcome();
+          }}
+          onApprove={() => void state.approveMany(plan.targets)}
+        />
+      ) : null}
+
       {shown.length === 0 ? (
         <EmptyState
           title={t('approvals.noMatch.title')}
@@ -159,6 +202,7 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
         <Table label={t('approvals.title')}>
           <TableHead>
             <TableRow>
+              <TableHeaderCell>{''}</TableHeaderCell>
               <TableHeaderCell>{t('approvals.tableItem')}</TableHeaderCell>
               <TableHeaderCell>{t('approvals.tableVendor')}</TableHeaderCell>
               <TableHeaderCell>{t('approvals.tableWhat')}</TableHeaderCell>
@@ -169,6 +213,19 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
           <TableBody>
             {shown.map((edit) => (
               <TableRow key={edit.id}>
+                <TableCell>
+                  <input
+                    type="checkbox"
+                    className={styles.tick}
+                    aria-label={t('approvals.bulk.tick', { item: nameOf(edit) || t('approvals.noName') })}
+                    checked={liveSelection.has(edit.id)}
+                    disabled={
+                      state.bulkRunning ||
+                      (selectedVendor !== null && selectedVendor !== edit.vendorId)
+                    }
+                    onChange={() => setSelected((current) => toggleOne(state.edits, current, edit.id))}
+                  />
+                </TableCell>
                 <TableCell wrap>
                   <span className={styles.identity}>
                     <span className={styles.name}>
