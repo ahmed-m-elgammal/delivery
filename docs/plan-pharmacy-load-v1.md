@@ -28,16 +28,13 @@ One item has no photo of its own, which is why there are 3,918 images.
 
 **The load is an admin bulk insert, not the approval queue.** `AGENTS.md` rule 6 says a vendor's item goes live only after an admin approves it. 3,919 items through that queue one at a time is not a load, it is a month. So this load writes `items` directly as an admin, and says so here rather than quietly working around the rule. What makes that defensible: the rows come from a file Ali supplied, they are written by an admin-run job, and the run prints what it wrote. What it does not do is review 3,919 items for the medicine rule - see section 4.
 
-## 2. Phase 0: the kind
+## 2. Phase 0: the kind, which already exists
 
-One migration, `0382_the_pharmacy_kind.sql`:
+`supabase/migrations/0341_a_pharmacy_is_a_kind.sql` already inserts the `vendor_types` row - `pharmacy`, both languages, `sort_order` 3, `on conflict (code) do nothing` - and moves supermarket, store and home_kitchen up one so the pharmacy card sits between restaurants and market. It has been on `main` since 26 December, and the test suite asserts the order it produces (`the pharmacy kind sorts at 3`).
 
-- insert the `vendor_types` row: `pharmacy`, `{"ar":"صيدلية","en":"Pharmacy"}`, sort order 5, active.
-- add `vendors.notice_i18n jsonb` and return it from the vendor card function, so the shop page can carry the one line that says what the shop does and does not sell. (Section 2.4 of `plan-pharmacy-vendor-kind-v1.md`; not built there either.)
+So there is no migration to write for the kind, and this branch does not add one. An earlier draft of this plan carried a `0382` that inserted the same code with `on conflict (code) do update set sort_order = 5`: on a project that already has 0341's row that does not crash, it quietly moves the pharmacy card from position 3 to 5 and overwrites its name. It was dropped, and the test that failed on it is the test that would have caught it in production.
 
-The app already ships the pharmacy badge, both labels (`kindPharmacy` in both ARBs) and a card that builds itself from `vendor_types`. `vendor_card.dart:25-28` draws a shopfront glyph for any kind that is not `restaurant`; a pharmacy case there is a nicety, not a blocker, and is left for the same PR that adds the notice widget.
-
-The documents move in the same PR, because a pharmacy card contradicts three of them: `docs/spec-v3.1.md:19` and `:174`, `AGENTS.md` rule 6, and the keyword reasoning in `docs/app-store/listing-en.md:44-46` and `listing-ar.md:43`. `docs/decisions-log.md` gains the row.
+What is left of the kind work is the documents, because a pharmacy card contradicts three of them: `docs/spec-v3.1.md:19` and `:174`, `AGENTS.md` rule 6, and the keyword reasoning in `docs/app-store/listing-en.md:44-46` and `listing-ar.md:43`. `docs/decisions-log.md` gains the row. That is copy, not schema.
 
 ## 3. The load itself
 
