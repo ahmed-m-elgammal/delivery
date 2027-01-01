@@ -70,10 +70,16 @@ function cloudflare() {
   const auth = { authorization: `Bearer ${token}` }
   return {
     async has(key) {
-      const res = await fetch(`${base}/${encodeURI(key)}`, { method: 'HEAD', headers: auth })
+      // A HEAD is answered 405 by this API, so ask for the first byte instead:
+      // the same refusal that made 914 switch the photo worker to a ranged GET.
+      // 200 or 206 means the object is there, 404 means it is not.
+      const res = await fetch(`${base}/${encodeURI(key)}`, {
+        method: 'GET',
+        headers: { ...auth, range: 'bytes=0-0' },
+      })
       if (res.status === 404) return false
-      if (res.ok) return true
-      throw new Error(`head ${key} answered ${res.status}`)
+      if (res.ok || res.status === 206) return true
+      throw new Error(`read ${key} answered ${res.status}`)
     },
     async put(key, bytes) {
       const res = await fetch(`${base}/${encodeURI(key)}`, {
