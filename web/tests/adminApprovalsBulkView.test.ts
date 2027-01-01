@@ -1,0 +1,127 @@
+// The bulk approve, rendered. Everything else about it is a pure function with
+// its own test (menuApprovalsBulk.test.ts); this is the wiring those cannot
+// reach - the tick on a row, the other store's row refusing one, select-all
+// taking the rows on screen, and the call the bar makes.
+//
+// Same DOM harness as adminUiStates.test.ts: real jsdom, real hooks, real
+// components, and the English locale from the URL.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { JSDOM } from 'jsdom';
+import './harness/register.mjs';
+
+const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
+  url: 'http://localhost/admin/approvals/',
+  pretendToBeVisual: true,
+});
+const win = dom.window as unknown as Window & typeof globalThis;
+const g = globalThis as unknown as Record<string, unknown>;
+for (const key of [
+  'window', 'document', 'navigator', 'HTMLElement', 'HTMLInputElement', 'Element', 'Node',
+  'Event', 'MouseEvent', 'KeyboardEvent', 'localStorage', 'getComputedStyle',
+  'requestAnimationFrame', 'cancelAnimationFrame', 'history', 'location',
+]) {
+  Object.defineProperty(g, key, {
+    value: (win as unknown as Record<string, unknown>)[key],
+    configurable: true,
+    writable: true,
+  });
+}
+Object.defineProperty(g, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true, writable: true });
+win.localStorage.setItem('marketak.vendor.locale', 'en');
+
+const { createElement } = await import('react');
+const { act } = await import('react');
+const { createRoot } = await import('react-dom/client');
+const { LocaleProvider } = await import('../src/i18n/index.tsx');
+const { ApprovalsView } = await import('../src/features/menu-approvals/presentation/components/ApprovalsView.tsx');
+
+async function mount(element: ReturnType<typeof createElement>) {
+  const host = win.document.createElement('div');
+  win.document.body.appendChild(host);
+  const root = createRoot(host);
+  await act(async () => {
+    root.render(createElement(LocaleProvider as never, { initialLocale: 'en', children: element }));
+  });
+  return { root, host };
+}
+
+const click = async (node: Element | undefined | null) => {
+  assert.ok(node, 'nothing to click');
+  await act(async () => {
+    node.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  });
+};
+
+const row = (id: string, name: string, vendorId: string, vendorName: string) => ({
+  id,
+  kind: 'new' as const,
+  catalog: null,
+  changes: [],
+  renameTo: null,
+  moveToCategory: null,
+  archive: false,
+  preparation: null,
+  optionsProblem: null,
+  vendorId,
+  vendorName: { ar: vendorName, en: vendorName },
+  name: { ar: name, en: name },
+  category: { ar: 'أساسي', en: 'Mains' },
+  variants: [],
+  photoKey: null,
+  submittedAt: '2026-12-07T08:00:00+02:00',
+});
+
+test('a bulk approve is one store at a time, and sends only what is ticked', async () => {
+  const sent: Array<{ id: string; kind: string }> = [];
+  const state = {
+    loading: false,
+    edits: [
+      row('a1', 'Margherita pizza', 'v1', 'Pizza Corner'),
+      row('a2', 'Fries', 'v1', 'Pizza Corner'),
+      row('b1', 'Grilled chicken', 'v2', 'Abu Tarek'),
+    ],
+    busyId: null,
+    error: null,
+    bulkRunning: false,
+    bulkOutcome: null,
+    bulkProgress: null,
+    approve: async () => {},
+    reject: async () => {},
+    reload: async () => {},
+    approveMany: async (plan: { targets: Array<{ id: string; kind: string }> }) => {
+      sent.push(...plan.targets);
+    },
+    cancelBulk: () => {},
+    clearBulkOutcome: () => {},
+  } as never;
+
+  const { root, host } = await mount(createElement(ApprovalsView as never, { state }));
+  try {
+    const boxes = [...host.querySelectorAll('input[type="checkbox"]')] as HTMLInputElement[];
+    assert.equal(boxes.length, 3, 'every row should carry a tick');
+
+    await click(boxes[0]);
+    assert.equal(boxes[0]?.checked, true, 'the tick did not take');
+    assert.equal(boxes[2]?.disabled, true, 'a row from another store could be ticked');
+    assert.match(host.textContent ?? '', /1 of 2 selected/);
+
+    const selectAll = [...host.querySelectorAll('button')].find((button) =>
+      /Select all/.test(button.textContent ?? ''),
+    );
+    await click(selectAll);
+    assert.match(host.textContent ?? '', /2 of 2 selected/, 'select all did not take that store\'s rows');
+
+    const approve = [...host.querySelectorAll('button')].find((button) =>
+      /Approve selected/.test(button.textContent ?? ''),
+    );
+    await click(approve);
+    assert.deepEqual(
+      sent.map((target) => target.id),
+      ['a1', 'a2'],
+      'the approve did not send exactly the ticked rows of one store',
+    );
+  } finally {
+    await act(async () => root.unmount());
+  }
+});

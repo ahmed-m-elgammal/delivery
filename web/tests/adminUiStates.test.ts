@@ -262,62 +262,6 @@ test('the approvals search narrows the queue, says when nothing matches, and cle
   }
 });
 
-test('a bulk approve is one store at a time, and sends only what is ticked', async () => {
-  // The wiring the pure tests cannot reach: the tick, the disabled row of another
-  // store, select-all taking the rows on screen, and the call the bar makes.
-  const sent: Array<{ id: string; kind: string }> = [];
-  const twoStores = {
-    loading: false,
-    edits: [
-      { ...edit('a1', 'Margherita pizza', 'Pizza Corner'), vendorId: 'v1' },
-      { ...edit('a2', 'Fries', 'Pizza Corner', 'Sides'), vendorId: 'v1' },
-      { ...edit('b1', 'Grilled chicken', 'Abu Tarek'), vendorId: 'v2' },
-    ],
-    busyId: null,
-    error: null,
-    bulkRunning: false,
-    bulkOutcome: null,
-    bulkProgress: null,
-    approve: async () => {},
-    reject: async () => {},
-    reload: async () => {},
-    approveMany: async (plan: { targets: Array<{ id: string; kind: string }> }) => {
-      sent.push(...plan.targets);
-    },
-    cancelBulk: () => {},
-    clearBulkOutcome: () => {},
-  } as never;
-  const { root, host } = await mount(createElement(ApprovalsView as never, { state: twoStores }));
-  try {
-    const boxes = [...host.querySelectorAll('input[type="checkbox"]')] as HTMLInputElement[];
-    assert.equal(boxes.length, 3, 'every row should carry a tick');
-    await act(async () => boxes[0]?.dispatchEvent(new win.MouseEvent('click', { bubbles: true })));
-    assert.equal(boxes[0]?.checked, true, 'the tick did not take');
-    assert.equal(boxes[2]?.disabled, true, 'a row from another store could be ticked');
-    assert.match(host.textContent ?? '', /1 of 2 selected/);
-
-    const selectAll = [...host.querySelectorAll('button')].find((button) =>
-      /Select all/.test(button.textContent ?? ''),
-    );
-    assert.ok(selectAll, 'the bar offers no select all');
-    await act(async () => selectAll?.dispatchEvent(new win.MouseEvent('click', { bubbles: true })));
-    assert.match(host.textContent ?? '', /2 of 2 selected/, 'select all did not take the store\'s rows');
-
-    const approve = [...host.querySelectorAll('button')].find((button) =>
-      /Approve selected/.test(button.textContent ?? ''),
-    );
-    assert.ok(approve, 'the bar offers no approve');
-    await act(async () => approve?.dispatchEvent(new win.MouseEvent('click', { bubbles: true })));
-    assert.deepEqual(
-      sent.map((target) => target.id),
-      ['a1', 'a2'],
-      'the approve did not send exactly the ticked rows of one store',
-    );
-  } finally {
-    await act(async () => root.unmount());
-  }
-});
-
 test('the approvals count stays the queue total while a search is on', async () => {
   // A count that reads as "waiting" must not become "0" just because the
   // search matched nothing: the queue is not empty, the filter is narrow.
