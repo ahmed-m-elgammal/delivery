@@ -60,7 +60,7 @@ What it does not do is decide anything. It calls the same `approve_item_edit` / 
 
 ### The photos, which the dashboards cannot do at this size
 
-The import does not upload or attach a picture at all. Photos go in one at a time through the item photo picker, and the per-account allowance is 60 a day. 3,918 photos is about 65 days of picking by hand.
+The import does not upload anything. A picture cell that carries a stored key does attach that picture, at approval and in the same call (0373 validates the key against the item's own vendor with `menu_photo_key_of_vendor` and writes it into `items.image_key`); the upload itself, and any picture on a sheet with no key, goes in one at a time through the item photo picker, where the per-account allowance is 60 a day. 3,918 photos is about 65 days of picking by hand.
 
 So the photos are the one part that cannot go through a dashboard. The route that remains is the bucket directly, with the credentials the repo's own workflows already hold, under `menus/<pharmacy vendor uuid>/` - the pharmacy's own folder, not the shared library.
 
@@ -70,7 +70,11 @@ The workflow refuses unless `test` is typed in the confirm box, and it applies n
 
 **It does read the test project once, before it uploads anything.** One query proves the vendor id is a pharmacy on the test project, and it refuses to run at all if it cannot prove it is holding test rather than production. That read is the only database access the job has; it writes nothing. It is here because a valid but wrong id would otherwise put 3,918 photos in another shop's folder.
 
-**What this leaves open, plainly:** the bucket holds 3,918 photos and the items have no picture attached until something writes each key onto its item. The import cannot: a picture cell would have to be a stored key, and a spreadsheet of Ali's catalogue does not have one. Attaching them is a small piece of work of its own - the bulk photo attach screen at `/menu/photos` (PR 913), which takes a name, category and key per row - and it runs after the items are approved. It has to happen before the shop is shown to anyone, because a pharmacy with 3,919 blank tiles is not a shop.
+**What this leaves open, plainly, depends on which sheet goes in.**
+
+A sheet whose picture column carries stored keys attaches its pictures itself: each approval validates the key against the item's own shop and writes it into `items.image_key`, so there is no second step. That is the load running tonight, whose sheet was built with real keys.
+
+A sheet with no picture column - which is what `tools/pharmacy_catalog_to_csv.mjs` now writes, because a spreadsheet cannot carry a key - leaves the bucket's 3,918 photos pointing at nothing. Attaching those is a small piece of work of its own: the bulk photo attach screen at `/menu/photos` (PR 913), which takes a name, category and key per row and runs after the items are approved. Either way it has to be settled before the shop is shown to anyone, because a pharmacy with 3,919 blank tiles is not a shop.
 
 ### The order of work
 
