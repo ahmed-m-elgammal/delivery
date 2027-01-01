@@ -56,17 +56,27 @@ type Call = { table: string; op: string; arg?: unknown };
 function fakeClient(opts: { user?: boolean; staff?: unknown[]; pending?: unknown[]; live?: unknown[]; insertError?: boolean }, calls: Call[]) {
   const reply = (table: string) => {
     const chain: Record<string, unknown> = {};
-    const result = () => {
-      if (table === 'vendor_staff') return { data: opts.staff ?? [], error: null };
-      if (table === 'item_edits') return { data: opts.pending ?? [], error: null };
-      return { data: opts.live ?? [], error: null };
+    let from = 0;
+    let to = Number.MAX_SAFE_INTEGER;
+    const rowsOf = () => {
+      if (table === 'vendor_staff') return opts.staff ?? [];
+      if (table === 'item_edits') return opts.pending ?? [];
+      return opts.live ?? [];
     };
-    for (const m of ['select', 'eq', 'is', 'limit']) {
+    // pages like PostgREST does, so the repository's paging loop terminates
+    const result = () => ({ data: rowsOf().slice(from, to + 1), error: null });
+    for (const m of ['select', 'eq', 'is', 'limit', 'order']) {
       chain[m] = (...args: unknown[]) => {
         calls.push({ table, op: m, arg: args.length > 1 ? args : args[0] });
         return chain;
       };
     }
+    chain.range = (start: number, end: number) => {
+      calls.push({ table, op: 'range', arg: [start, end] });
+      from = start;
+      to = end;
+      return chain;
+    };
     chain.then = (resolve: (value: unknown) => void) => resolve(result());
     chain.insert = (rows: unknown) => {
       calls.push({ table, op: 'insert', arg: rows });

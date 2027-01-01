@@ -2,6 +2,7 @@ import { arMoney } from './ar-money.ts';
 import { arPhoto } from './ar-photo.ts';
 import { arApprovals } from './ar-approvals.ts';
 import { arPhotoAttach } from './ar-photoattach.ts';
+import { arImportNames } from './ar-importnames.ts';
 import { arHistory } from './ar-history.ts';
 import { arAuth } from './ar-auth.ts';
 import { arHours } from './ar-hours.ts';
@@ -323,5 +324,6 @@ export const ar: Record<string, string> = {
   ...arVendorPromos,
   ...arBranding,
   ...arPhotoAttach,
+  ...arImportNames,
   'menu.noPrep': 'من غير تحضير',
 };

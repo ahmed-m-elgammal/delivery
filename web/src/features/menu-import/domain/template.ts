@@ -24,3 +24,20 @@ export function templateCsv(): string {
   const lines = [TEMPLATE_HEADER, ...EXAMPLE_ROWS].map((row) => row.map(quoteCell).join(','));
   return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
+
+/**
+ * The template for the names mode: two columns, the English name the row is
+ * matched on and the Arabic name it fills in. No price and no category, because
+ * this sheet writes onto items that already have them.
+ */
+export const NAME_TEMPLATE_HEADER = ['name_en', 'name_ar'];
+
+const NAME_EXAMPLE_ROWS = [
+  ['Chicken shawarma', 'شاورما فراخ'],
+  ['Panadol 500 mg', 'بنادول ٥٠٠ مجم'],
+];
+
+export function nameTemplateCsv(): string {
+  const lines = [NAME_TEMPLATE_HEADER, ...NAME_EXAMPLE_ROWS].map((row) => row.map(quoteCell).join(','));
+  return `\uFEFF${lines.join('\r\n')}\r\n`;
+}

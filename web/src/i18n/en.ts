@@ -2,6 +2,7 @@ import { enMoney } from './en-money.ts';
 import { enPhoto } from './en-photo.ts';
 import { enApprovals } from './en-approvals.ts';
 import { enPhotoAttach } from './en-photoattach.ts';
+import { enImportNames } from './en-importnames.ts';
 import { enHistory } from './en-history.ts';
 import { enAuth } from './en-auth.ts';
 import { enHours } from './en-hours.ts';
@@ -323,5 +324,6 @@ export const en: Record<string, string> = {
   ...enVendorPromos,
   ...enBranding,
   ...enPhotoAttach,
+  ...enImportNames,
   'menu.noPrep': 'No prep',
 };
