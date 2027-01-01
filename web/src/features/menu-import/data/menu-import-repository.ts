@@ -2,8 +2,16 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { actingStoreId } from '../../session/data/acting-store.ts';
 import type { ImportProduct } from '../domain/importRows.ts';
 import { itemKeys, planSubmission, type LocalizedText } from '../domain/proposals.ts';
+import { isPhotoKeyForShop } from '../domain/photoRef.ts';
 
-export type ImportWriteFailure = 'noSession' | 'noVendor' | 'chooseStore' | 'notYourStore' | 'failed';
+export type ImportWriteFailure =
+  | 'noSession'
+  | 'noVendor'
+  | 'chooseStore'
+  | 'notYourStore'
+  /** A picture in the sheet is not a photo this shop stores, so nothing was sent. */
+  | 'photoNotOurs'
+  | 'failed';
 
 export class ImportWriteError extends Error {
   readonly code: ImportWriteFailure;
@@ -93,6 +101,15 @@ export function createSupabaseMenuImportRepository(client: SupabaseClient): Menu
 
       const plan = planSubmission(products, existing);
       if (plan.toSend.length === 0) return { sent: 0, alreadyThere: plan.alreadyThere };
+      // the last gate before the insert: approve_item_edit accepts only a photo
+      // key in this shop's own folder (0373, 0168), so a row carrying anything
+      // else is refused once, here, instead of failing at approval with the
+      // vendor watching a queue that never drains. The screen checks the same
+      // rule; this one cannot be skipped by another caller.
+      const strayPhoto = plan.toSend.some(
+        (proposed) => proposed.photo_ref !== null && !isPhotoKeyForShop(proposed.photo_ref, vendorId),
+      );
+      if (strayPhoto) throw new ImportWriteError('photoNotOurs');
       const rows = plan.toSend.map((proposed) => ({
         vendor_id: vendorId,
         item_id: null,

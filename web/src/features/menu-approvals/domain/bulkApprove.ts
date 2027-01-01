@@ -104,6 +104,19 @@ export function targetsFor(edits: PendingEdit[], ids: ReadonlySet<string>): Bulk
 }
 
 /**
+ * What the bar shows while a run is going, built from the same outcome the final
+ * line prints. It exists as a function so the two numbers cannot be counted from
+ * somewhere else: on 1 Jan 2027 the bar counted the calls the run made, and
+ * 3,700 refusals read as "3,700 of 3,919" approved.
+ */
+export function progressOf(
+  outcome: BulkOutcome,
+  total: number,
+): { approved: number; failed: number; total: number } {
+  return { approved: outcome.approved.length, failed: outcome.failed.length, total };
+}
+
+/**
  * Approve one target at a time and keep the honest count.
  *
  * A refusal is recorded and the run carries on: stopping at the first refusal

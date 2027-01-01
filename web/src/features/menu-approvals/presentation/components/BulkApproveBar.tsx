@@ -90,8 +90,11 @@ export function BulkApproveBar({
       </div>
 
       {running && progress ? (
+        // what the server said, not what the run has attempted: this line used
+        // to count calls made, so 3,700 refusals read as 3,700 approvals
         <span className={styles.bulkNote} role="status">
-          {t('approvals.bulk.progress', { done: count(progress.done), total: count(progress.total) })}
+          {t('approvals.bulk.progress', { approved: count(progress.approved), total: count(progress.total) })}
+          {progress.failed > 0 ? ` · ${t('approvals.bulk.progressFailed', { failed: count(progress.failed) })}` : ''}
         </span>
       ) : null}
 

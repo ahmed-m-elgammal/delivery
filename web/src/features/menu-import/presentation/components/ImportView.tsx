@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
+import { Callout } from '@/components/ui/Callout';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill } from '@/components/ui/Pill';
 import { formatPlural } from '@/lib/format';
@@ -78,6 +79,12 @@ export function ImportView({ state }: { state: MenuImportState }) {
             <p className={styles.hint}>
               {preview.errorCount > 0 ? t('import.skipHint') : t('import.nothingWritten')}
             </p>
+            {/* One line for the whole sheet: a picture column that names files is
+                the mistake that queued 3,918 rows nobody could approve, and it
+                would otherwise show up as a thousand identical chips */}
+            {preview.photoProblemCount > 0 ? (
+              <Callout tone="warning">{t('import.photoColumn')}</Callout>
+            ) : null}
             {failed.length > 0 ? (
               <section className={styles.list} aria-label={t('import.problemsTitle')}>
                 {failed.slice(0, PROBLEM_ROWS_SHOWN).map((row) => (

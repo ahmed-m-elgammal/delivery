@@ -44,9 +44,9 @@ What is left of the kind work is the documents, because a pharmacy card contradi
 
 ### The items
 
-The vendor dashboard's menu import (`web/src/features/menu-import`) already takes a file. Its columns, read from `domain/importRows.ts`, are `name` or `name_ar`/`name_en`, `category`, `size`, `price`, `in_stock`, `photo`, with header aliases in both languages. It turns the file into a preview, and on confirm it writes every row as one bulk insert into `item_edits` with `status = 'pending'` - one statement, so it lands whole or not at all. 3,919 rows in one statement is untested here and may hit a request-size limit; if it does, it fails loudly rather than halfway, and the answer is to submit the file in a few parts.
+The vendor dashboard's menu import (`web/src/features/menu-import`) already takes a file. Its columns, read from `domain/importRows.ts`, are `name` or `name_ar`/`name_en`, `category`, `size`, `price`, `in_stock`, with header aliases in both languages. There is no picture column in what it expects, and a picture cell - if a sheet carries one - may only be a photo key the shop already stores (`menus/<shop uuid>/<photo uuid>.<jpg|png|webp>`, `domain/photoRef.ts`), and a sheet that names a file is refused row by row before anything is queued - a file name would be queued as a `photo_ref` that `approve_item_edit` refuses (0373). It turns the file into a preview, and on confirm it writes every row as one bulk insert into `item_edits` with `status = 'pending'` - one statement, so it lands whole or not at all. 3,919 rows in one statement is untested here and may hit a request-size limit; if it does, it fails loudly rather than halfway, and the answer is to submit the file in a few parts.
 
-The converter this plan needs is therefore small and it is a CSV, not a script that writes: Ali's 12 JSON files become one CSV in that shape, with `name_en` filled and `name_ar` left empty, `category` from the file's own `category`, `price` in whole pounds as his file has it, `in_stock` true, and `photo` the image's file name.
+The converter this plan needs is therefore small and it is a CSV, not a script that writes: Ali's 12 JSON files become one CSV in that shape, with `name_en` filled and `name_ar` left empty, `category` from the file's own `category`, `price` in whole pounds as his file has it, and `in_stock` true. It writes no picture column: the pictures go on the items after they are approved.
 
 ### The approvals, which is the part that had to be built
 
@@ -60,7 +60,7 @@ What it does not do is decide anything. It calls the same `approve_item_edit` / 
 
 ### The photos, which the dashboards cannot do at this size
 
-The CSV's `photo` column does not upload anything: `importRows.ts` says it plainly - "File name of a photo to match later... matching photos to items is a later slice". Photos go in one at a time through the item photo picker, and the per-account allowance is 60 a day. 3,918 photos is about 65 days of picking by hand.
+The import does not upload anything. A picture cell that carries a stored key does attach that picture, at approval and in the same call (0373 validates the key against the item's own vendor with `menu_photo_key_of_vendor` and writes it into `items.image_key`); the upload itself, and any picture on a sheet with no key, goes in one at a time through the item photo picker, where the per-account allowance is 60 a day. 3,918 photos is about 65 days of picking by hand.
 
 So the photos are the one part that cannot go through a dashboard. The route that remains is the bucket directly, with the credentials the repo's own workflows already hold, under `menus/<pharmacy vendor uuid>/` - the pharmacy's own folder, not the shared library.
 
@@ -70,7 +70,11 @@ The workflow refuses unless `test` is typed in the confirm box, and it applies n
 
 **It does read the test project once, before it uploads anything.** One query proves the vendor id is a pharmacy on the test project, and it refuses to run at all if it cannot prove it is holding test rather than production. That read is the only database access the job has; it writes nothing. It is here because a valid but wrong id would otherwise put 3,918 photos in another shop's folder.
 
-**What this leaves open, plainly:** the import's `photo` column is a file name and nothing matches it to an object yet, so after this load the items have no picture attached and the bucket holds 3,918 photos that nothing points at. Attaching them is a small piece of work - write the key onto each item after the import - and it is not in this branch. It has to be decided before the shop is shown to anyone, because a pharmacy with 3,919 blank tiles is not a shop.
+**What this leaves open, plainly, depends on which sheet goes in.**
+
+A sheet whose picture column carries stored keys attaches its pictures itself: each approval validates the key against the item's own shop and writes it into `items.image_key`, so there is no second step. That is the load running tonight, whose sheet was built with real keys.
+
+A sheet with no picture column - which is what `tools/pharmacy_catalog_to_csv.mjs` now writes, because a spreadsheet cannot carry a key - leaves the bucket's 3,918 photos pointing at nothing. Attaching those is a small piece of work of its own: the bulk photo attach screen at `/menu/photos` (PR 913), which takes a name, category and key per row and runs after the items are approved. Either way it has to be settled before the shop is shown to anyone, because a pharmacy with 3,919 blank tiles is not a shop.
 
 ### The order of work
 

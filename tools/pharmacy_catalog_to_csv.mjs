@@ -8,7 +8,11 @@
 // row is good.
 //
 // The source is the 12 json files: category, name, price, image. The output is
-// name_en,category,price,in_stock,photo.
+// name_en,category,price,in_stock - and no picture column, on purpose. A
+// picture cell must be a stored photo key in the shop's own folder
+// (web/src/features/menu-import/domain/photoRef.ts), which a spreadsheet cannot
+// carry; the image file name would make the import refuse every row. The
+// pictures are attached to the items after they are approved.
 //
 // What it does NOT do: translate. The file is English only, so name_ar stays
 // out and the Arabic name is empty. 3,919 product names are not machine
@@ -54,13 +58,16 @@ function main() {
       if (!category) throw new Error(`${file}: ${name} has no category`)
       if (!Number.isFinite(price) || price < 0) throw new Error(`${file}: ${name} has price ${row.price}`)
       // the price column is whole pounds, as Ali's file has it; the dashboard
-      // reads it into pricePiasters itself
-      rows.push([cell(name), cell(category), cell(price), 'yes', cell(row.image ?? '')])
+      // reads it into pricePiasters itself. The image is deliberately not a
+      // column: a sheet can only name a photo the shop already stores, and the
+      // import refuses a file name rather than queueing a row approval can
+      // never accept (1 Jan 2027: 3,918 rows lost that way).
+      rows.push([cell(name), cell(category), cell(price), 'yes'])
     }
   }
 
   // the header words come from the import's own aliases, not from a guess
-  const lines = [['name_en', 'category', 'price', 'in_stock', 'photo'].join(','), ...rows.map((row) => row.join(','))]
+  const lines = [['name_en', 'category', 'price', 'in_stock'].join(','), ...rows.map((row) => row.join(','))]
   writeFileSync(OUT, `${lines.join('\n')}\n`)
   console.log(`wrote ${rows.length} rows to ${OUT}`)
   for (const [file, n] of Object.entries(perFile)) console.log(`  ${file}: ${n}`)

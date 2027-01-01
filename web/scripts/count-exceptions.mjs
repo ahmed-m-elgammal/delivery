@@ -32,5 +32,6 @@ export const EXCEPTIONS = new Map([
   ['approvals.bulk.selected', '«{count} من {total} مختار»: a position in an of-all pair, the same shape as approvals.matching; the noun follows the total.'],
   ['approvals.bulk.done', '«اتوافق على {approved}»: a preposition carries the number and no noun follows it.'],
   ['approvals.bulk.partial', '«اتوافق على {approved}، و{failed} مااتوافقش عليها»: two counts, each followed by a verb rather than a noun.'],
-  ['approvals.bulk.progress', '«{done} من {total}»: a position in a run, two bare numbers, the same shape as approvals.matching.'],
+  ['approvals.bulk.progress', '«اتوافق على {approved} من {total}»: a position in a run, two bare numbers, the same shape as approvals.matching.'],
+  ['approvals.bulk.progressFailed', '«ولحد دلوقتي مااتوافقش على {failed}»: the number ends the sentence, so no noun follows it.'],
 ]);
