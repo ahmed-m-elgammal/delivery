@@ -45,17 +45,17 @@ export function BulkApproveBar({
         {t('approvals.bulk.selected', { count: count(selected), total: count(vendorTotal) })}
       </span>
       {skipped > 0 ? (
-        <span className={styles.bulkNote}>{t('approvals.bulk.skipped', { count: count(skipped) })}</span>
+        <span className={styles.bulkNote}>{t('approvals.bulk.skipped')}</span>
       ) : null}
       <div className={styles.bulkActions}>
         <Button variant="quiet" disabled={running || selected === vendorTotal} onClick={onSelectAll}>
-          {t('approvals.bulk.selectAll', { total: count(vendorTotal) })}
+          {t('approvals.bulk.selectAll')}
         </Button>
         <Button variant="quiet" disabled={running || selected === 0} onClick={onClear}>
           {t('approvals.bulk.clear')}
         </Button>
         <Button disabled={running || ready === 0} onClick={onApprove}>
-          {running ? t('approvals.bulk.working') : t('approvals.bulk.approve', { count: count(ready) })}
+          {running ? t('approvals.bulk.working') : t('approvals.bulk.approve')}
         </Button>
       </div>
       {outcome === null ? null : (
