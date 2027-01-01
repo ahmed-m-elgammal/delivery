@@ -202,6 +202,7 @@ const edit = (id: string, name: string, vendor: string, category = 'Mains') => (
   moveToCategory: null,
   archive: false,
   preparation: null,
+  vendorId: 'v1',
   vendorName: { ar: vendor === 'Pizza Corner' ? 'بيتزا كورنر' : 'أبو طارق', en: vendor },
   name: { ar: name, en: name },
   category: { ar: category, en: category },

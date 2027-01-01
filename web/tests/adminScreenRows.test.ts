@@ -59,6 +59,7 @@ const promo = (id: string, uses: number, discountGiven: number): Promo => ({
 const vendorPromo = (id: string, status: VendorPromo['status']): VendorPromo => ({
   id,
   code: id.toUpperCase(),
+  vendorId: 'v1',
   vendorName: { ar: 'محل', en: 'Shop' },
   appliesTo: 'products',
   discountType: 'percent',
@@ -84,6 +85,7 @@ const edit = (id: string, over: Partial<PendingEdit> = {}): PendingEdit => ({
   preparation: null,
   optionGroups: null,
   optionsProblem: null,
+  vendorId: 'v1',
   vendorName: { ar: 'محل', en: 'Shop' },
   name: { ar: 'طبق', en: 'Dish' },
   category: { ar: 'رئيسي', en: 'Main' },

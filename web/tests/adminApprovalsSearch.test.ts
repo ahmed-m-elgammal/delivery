@@ -16,6 +16,7 @@ const edit = (over: Partial<PendingEdit> = {}): PendingEdit => ({
   moveToCategory: null,
   archive: false,
   preparation: null,
+  vendorId: 'v1',
   vendorName: { ar: 'بيتزا كورنر', en: 'Pizza Corner' },
   name: { ar: 'مارجريتا', en: 'Margherita pizza' },
   category: { ar: 'أساسي', en: 'Mains' },
