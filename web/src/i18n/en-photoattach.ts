@@ -48,6 +48,7 @@ export const enPhotoAttach: Record<string, string> = {
   'attach.error.gone': 'An item in this file was removed before the run reached it. The run stopped there; nothing after it was attached.',
   'attach.error.invalid': 'The server refused one picture key, so the run stopped there. The rows before it stayed attached.',
   'attach.error.failed': 'The run stopped before it finished. What was attached stays attached; run the same file again to carry on.',
+  'attach.error.unreadable': "The shop's items could not be read, so nothing was attached. Try the file again; if it keeps failing, tell support.",
   'attach.error.noGateway': 'This build cannot reach the picture storage, so pictures cannot be attached here.',
   'attach.loading': 'Reading the shop\'s items...',
 };

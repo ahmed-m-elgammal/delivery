@@ -22,6 +22,7 @@ const ERROR_KEY: Record<string, string> = {
   notAllowed: 'attach.error.notAllowed',
   gone: 'attach.error.gone',
   invalid: 'attach.error.invalid',
+  unreadable: 'attach.error.unreadable',
   failed: 'attach.error.failed',
   unreadable: 'attach.badHeaders',
 };
