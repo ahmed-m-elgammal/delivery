@@ -1,52 +1,61 @@
 'use client';
 
 // The bar above the queue while a store's proposals are being approved in one
-// go. It never decides anything itself: it reports what is selected and hands
-// the selection back to the hook, which calls the same per-item approve the
-// single button calls. A bulk action that could approve something the single
-// button could not would be a break, so this bar has no rule of its own.
+// go. It never decides anything itself: it reports what is selected, how far a
+// run has got, and what came back, and hands the selection to the hook, which
+// calls the same per-item approve the single button calls. A bulk action that
+// could approve something the single button could not would be a break, so this
+// bar has no rule of its own.
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import type { BulkOutcome } from '../../domain/bulkApprove';
+import type { BulkProgress } from '../useMenuApprovals';
 import styles from './approvals.module.css';
 
 export interface BulkApproveBarProps {
   /** Rows ticked right now. */
   selected: number;
-  /** Every pending row the store has, ticked or not. */
+  /** Rows of that store the screen is showing, which is what select-all covers. */
   vendorTotal: number;
   /** Selected rows the single button would refuse too, so the run skips them. */
   skipped: number;
+  /** True when the selection spans two stores, or rows with no store id. */
+  refused: boolean;
   running: boolean;
+  progress: BulkProgress | null;
   outcome: BulkOutcome | null;
   onSelectAll: () => void;
   onClear: () => void;
   onApprove: () => void;
+  onCancel: () => void;
 }
 
 export function BulkApproveBar({
   selected,
   vendorTotal,
   skipped,
+  refused,
   running,
+  progress,
   outcome,
   onSelectAll,
   onClear,
   onApprove,
+  onCancel,
 }: BulkApproveBarProps) {
   const { t, locale } = useI18n();
   const count = (value: number) => formatCount(value, locale);
   const ready = selected - skipped;
+  // the reasons a run came back short, said in words rather than counted
+  const reasons = outcome === null ? [] : [...new Set(outcome.failed.map((failure) => failure.code))];
   return (
     <div className={styles.bulkBar}>
       <span className={styles.bulkCount}>
         {t('approvals.bulk.selected', { count: count(selected), total: count(vendorTotal) })}
       </span>
-      {skipped > 0 ? (
-        <span className={styles.bulkNote}>{t('approvals.bulk.skipped')}</span>
-      ) : null}
+      {skipped > 0 ? <span className={styles.bulkNote}>{t('approvals.bulk.skipped')}</span> : null}
       <div className={styles.bulkActions}>
         <Button variant="quiet" disabled={running || selected === vendorTotal} onClick={onSelectAll}>
           {t('approvals.bulk.selectAll')}
@@ -54,10 +63,25 @@ export function BulkApproveBar({
         <Button variant="quiet" disabled={running || selected === 0} onClick={onClear}>
           {t('approvals.bulk.clear')}
         </Button>
-        <Button disabled={running || ready === 0} onClick={onApprove}>
-          {running ? t('approvals.bulk.working') : t('approvals.bulk.approve')}
-        </Button>
+        {running ? (
+          <Button variant="secondary" onClick={onCancel}>
+            {t('approvals.bulk.stop')}
+          </Button>
+        ) : (
+          <Button disabled={refused || ready === 0} onClick={onApprove}>
+            {t('approvals.bulk.approve')}
+          </Button>
+        )}
       </div>
+
+      {running && progress ? (
+        <span className={styles.bulkNote} role="status">
+          {t('approvals.bulk.progress', { done: count(progress.done), total: count(progress.total) })}
+        </span>
+      ) : null}
+
+      {refused ? <Callout tone="warning">{t('approvals.bulk.twoStores')}</Callout> : null}
+
       {!outcome ? null : (
         <Callout tone={outcome.failed.length === 0 ? 'success' : 'danger'}>
           {outcome.failed.length === 0
@@ -66,6 +90,8 @@ export function BulkApproveBar({
                 approved: count(outcome.approved.length),
                 failed: count(outcome.failed.length),
               })}
+          {outcome.skipped.length > 0 ? ` ${t('approvals.bulk.left', { count: count(outcome.skipped.length) })}` : ''}
+          {reasons.length === 0 ? '' : ` ${reasons.map((code) => t(`approvals.error.${code}`)).join(' · ')}`}
         </Callout>
       )}
     </div>

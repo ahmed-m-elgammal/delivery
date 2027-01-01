@@ -1,10 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { menuApprovalsRepository } from '../data';
 import { ApprovalError, type ApprovalFailure, type PendingEdit } from '../domain/approvals';
-import { runBulkApproval, type BulkOutcome } from '../domain/bulkApprove';
-import type { ApprovalTarget } from '../data/menu-approvals-repository';
+import { runBulkApproval, type BulkOutcome, type BulkPlan } from '../domain/bulkApprove';
+
+/** How far a bulk approve has got, so a 3,000-row run is not a frozen screen. */
+export interface BulkProgress {
+  done: number;
+  total: number;
+}
 
 export interface MenuApprovalsState {
   loading: boolean;
@@ -12,16 +17,23 @@ export interface MenuApprovalsState {
   /** The edit being approved or rejected right now. */
   busyId: string | null;
   error: ApprovalFailure | null;
-  /** True while a bulk approve is running: every decision is held meanwhile. */
+  /** True while a bulk approve is running: every single decision is held meanwhile. */
   bulkRunning: boolean;
-  /** What the last bulk approve did, or null before one has run. */
+  /** What the last bulk approve did, or null before one has run or after a reload. */
   bulkOutcome: BulkOutcome | null;
+  /** Where the running bulk approve has got to, or null when none is running. */
+  bulkProgress: BulkProgress | null;
   approve: (edit: PendingEdit) => Promise<void>;
   reject: (edit: PendingEdit) => Promise<void>;
-  approveMany: (targets: ApprovalTarget[]) => Promise<void>;
+  approveMany: (plan: BulkPlan) => Promise<void>;
+  /** Ask the running bulk approve to stop. What it already approved stays approved. */
+  cancelBulk: () => void;
   clearBulkOutcome: () => void;
   reload: () => Promise<void>;
 }
+
+/** How often a long run touches state: often enough to move, not once per row. */
+const FLUSH_EVERY = 20;
 
 /** The admin's pending queue. A decision removes the row only after the server accepted it. */
 export function useMenuApprovals(): MenuApprovalsState {
@@ -31,9 +43,15 @@ export function useMenuApprovals(): MenuApprovalsState {
   const [error, setError] = useState<ApprovalFailure | null>(null);
   const [bulkRunning, setBulkRunning] = useState(false);
   const [bulkOutcome, setBulkOutcome] = useState<BulkOutcome | null>(null);
+  const [bulkProgress, setBulkProgress] = useState<BulkProgress | null>(null);
+  const stopRef = useRef(false);
 
   const reload = useCallback(async () => {
     setLoading(true);
+    // the outcome described the queue as it was; after a reload it would describe
+    // rows that are no longer there
+    setBulkOutcome(null);
+    setBulkProgress(null);
     try {
       setEdits(await menuApprovalsRepository.listPending());
       setError(null);
@@ -50,7 +68,9 @@ export function useMenuApprovals(): MenuApprovalsState {
 
   const decide = useCallback(
     async (edit: PendingEdit, action: 'approve' | 'reject') => {
-      if (busyId) return;
+      // a bulk run owns the queue while it is going: two decisions on one row
+      // would interleave
+      if (busyId || bulkRunning) return;
       setBusyId(edit.id);
       setError(null);
       try {
@@ -67,28 +87,58 @@ export function useMenuApprovals(): MenuApprovalsState {
         setBusyId(null);
       }
     },
-    [busyId, reload],
+    [busyId, bulkRunning, reload],
   );
 
   /**
    * Approve a selection one row at a time, through the same call the single
-   * button makes. A refusal does not stop the run and does not undo what landed:
-   * what is true afterwards is what the outcome says, and the rows that failed
-   * stay in the queue for a look one at a time.
+   * button makes. A refusal does not stop the run and does not undo what landed.
+   *
+   * The outcome carries three numbers that have to add up to the selection: what
+   * was approved, what the server refused, and what was never sent. The rows
+   * that failed stay ticked in the queue, so a count that does not reconcile is
+   * visible rather than papered over.
    */
   const approveMany = useCallback(
-    async (targets: ApprovalTarget[]) => {
-      if (bulkRunning || busyId !== null || targets.length === 0) return;
+    async (plan: BulkPlan) => {
+      if (bulkRunning || busyId !== null || plan.targets.length === 0) return;
+      stopRef.current = false;
       setBulkRunning(true);
       setError(null);
       setBulkOutcome(null);
+      setBulkProgress({ done: 0, total: plan.targets.length });
+      const approved: string[] = [];
+      const flushed = new Set<string>();
+      const flush = () => {
+        if (approved.length === 0) return;
+        for (const id of approved) flushed.add(id);
+        const gone = new Set(approved);
+        setEdits((current) => current.filter((row) => !gone.has(row.id)));
+        approved.length = 0;
+      };
       try {
-        const outcome = await runBulkApproval((target) => menuApprovalsRepository.approve(target), targets);
-        setBulkOutcome(outcome);
-        if (outcome.approved.length > 0) {
-          const approved = new Set(outcome.approved);
-          setEdits((current) => current.filter((row) => !approved.has(row.id)));
-        }
+        const outcome = await runBulkApproval(
+          (target) => menuApprovalsRepository.approve(target),
+          plan.targets,
+          {
+            onProgress: (done, total, running) => {
+              approved.length = 0;
+              for (const id of running.approved) if (!flushed.has(id)) approved.push(id);
+              if (done % FLUSH_EVERY === 0 || done === total) {
+                flush();
+                setBulkProgress({ done, total });
+              }
+            },
+            shouldStop: () => stopRef.current,
+          },
+        );
+        flush();
+        const final: BulkOutcome = { ...outcome, skipped: plan.skipped };
+        setBulkOutcome(final);
+        setBulkProgress({ done: outcome.approved.length + outcome.failed.length, total: plan.targets.length });
+        // a row decided by someone else means the list is stale, exactly as it
+        // does on the single path
+        if (outcome.failed.some((failure) => failure.code === 'gone')) void reload();
         // a refusal of the whole queue, not of one row, is the only thing the
         // banner above the table should shout about
         if (outcome.approved.length === 0 && outcome.failed.length > 0) {
@@ -96,10 +146,15 @@ export function useMenuApprovals(): MenuApprovalsState {
         }
       } finally {
         setBulkRunning(false);
+        setBulkProgress(null);
       }
     },
-    [bulkRunning, busyId],
+    [bulkRunning, busyId, reload],
   );
+
+  const cancelBulk = useCallback(() => {
+    stopRef.current = true;
+  }, []);
 
   return {
     loading,
@@ -108,9 +163,11 @@ export function useMenuApprovals(): MenuApprovalsState {
     error,
     bulkRunning,
     bulkOutcome,
+    bulkProgress,
     approve: (edit) => decide(edit, 'approve'),
     reject: (edit) => decide(edit, 'reject'),
     approveMany,
+    cancelBulk,
     clearBulkOutcome: () => setBulkOutcome(null),
     reload,
   };

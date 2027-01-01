@@ -1,22 +1,21 @@
-name: Pharmacy load
+name: Pharmacy photos
 
-# One run puts Ali's pharmacy catalogue on a project: the vendor, its 12
-# categories, its 3,919 items with their prices, and the 3,918 photos into the
-# bucket under the pharmacy's own folder (menus/<vendor uuid>/).
+# Put the pharmacy catalogue's photos in the bucket, under the pharmacy's own
+# folder (menus/<vendor uuid>/). Photos only: it writes no database row and
+# creates no item. The catalogue's rows arrive through the vendor dashboard's
+# menu import and the admin approval queue, which is the route Ali asked for.
+# See docs/plan-pharmacy-load-v1.md.
 #
-# This is not the item library. item-library-import.yml writes library_products,
-# the shelf every vendor browses; this writes one vendor's menu. The plan is
-# docs/plan-pharmacy-load-v1.md.
+# Manual only. It refuses unless "test" is typed into the confirm box, and it
+# never touches production: this run writes one bucket, and the plan is that
+# production is not touched until Ali has looked at the shop on test.
 #
-# Manual only, and it refuses to run unless the word "test" is typed into the
-# confirm box: the first load is a test-project load, and production is not
-# touched until Ali has looked at the shop there.
+# It does NOT apply migrations. db-apply-branch-to-test.yml exists because
+# applying a branch's migrations to the shared test project bit the project on
+# 6 December, and a photo upload has no business changing a schema.
 #
-# Secrets: the same ones item-library-import.yml already uses, so nothing new is
-# provisioned. CLOUDFLARE_API_TOKEN (Workers R2 Storage: Edit) and
-# CLOUDFLARE_ACCOUNT_ID for the bucket, SUPABASE_PROJECT_REF and
-# SUPABASE_DB_PASSWORD for the test project, SUPABASE_PROD_PROJECT_REF read only
-# to prove which project this run holds.
+# Secrets: CLOUDFLARE_API_TOKEN (Workers R2 Storage: Edit) and
+# CLOUDFLARE_ACCOUNT_ID, the same two item-library-import.yml uses.
 on:
   workflow_dispatch:
     inputs:
@@ -24,20 +23,13 @@ on:
         description: 'the catalog zip, a direct download link (data.zip: 12 json files and images/)'
         required: true
         type: string
-      target:
-        description: 'test only until Ali has looked at the shop'
+      vendor_id:
+        description: 'the pharmacy vendor''s uuid on test - the folder the photos land in'
         required: true
-        default: 'test'
-        type: choice
-        options: [test]
+        type: string
       confirm:
         description: 'type test to confirm'
         required: true
-        default: ''
-        type: string
-      hold_file:
-        description: 'optional: path in the repo to a list of item names to load hidden, one per line'
-        required: false
         default: ''
         type: string
 
@@ -49,60 +41,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  load:
+  photos:
     runs-on: ubuntu-latest
     # 3,918 photos paced under Cloudflare's 1,200-per-five-minutes window is
-    # about 20 minutes, then the rows. A re-dispatch skips every photo already in
-    # the bucket.
+    # about 20 minutes. A re-dispatch skips every object already in the bucket.
     timeout-minutes: 120
     env:
       R2_BUCKET: marketak-menu-photos
-      PHARMACY_LOAD_TARGET: ${{ inputs.target }}
     steps:
-      - name: refuse an unconfirmed target, and refuse to write production
+      - name: refuse an unconfirmed run
         env:
-          TARGET: ${{ inputs.target }}
           CONFIRM: ${{ inputs.confirm }}
-          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-          SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+          VENDOR_ID: ${{ inputs.vendor_id }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          if [ "${CONFIRM}" != "${TARGET}" ]; then
-            echo "::error::nothing loaded: type ${TARGET} in the confirm box."
+          if [ "${CONFIRM}" != "test" ]; then
+            echo "::error::nothing uploaded: type test in the confirm box. This run only ever writes the test bucket."
             exit 1
           fi
-          if [ "${TARGET}" != "test" ]; then
-            echo "::error::nothing loaded: this workflow only writes the test project. Production waits until Ali has seen the shop."
-            exit 1
-          fi
-          if [ -z "${SUPABASE_PROJECT_REF}" ] || [ -z "${SUPABASE_PROD_PROJECT_REF}" ]; then
-            echo '::error::nothing loaded: the project refs are not set, so this run cannot prove which project it holds.'
-            exit 1
-          fi
-          if [ "${SUPABASE_PROJECT_REF}" = "${SUPABASE_PROD_PROJECT_REF}" ]; then
-            echo '::error::nothing loaded: the test ref and the production ref are the same.'
+          if ! printf '%s' "${VENDOR_ID}" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
+            echo "::error::nothing uploaded: vendor_id must be the pharmacy's uuid, which is the folder the photos land in."
             exit 1
           fi
           for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
-            if [ -z "${!name:-}" ]; then
-              echo "::error::nothing loaded: ${name} is not set, so no photo could be uploaded."
+            if [ -z "${!name}" ]; then
+              echo "::error::nothing uploaded: ${name} is not set, so no photo could be uploaded."
               exit 1
             fi
           done
 
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-
-      - name: install psql
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
-
-      - name: apply the branch's migrations to the test project
-        env:
-          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
-        run: tools/apply_migrations_supabase.sh
+          fetch-depth: 1
 
       - name: fetch and unpack the catalog
         env:
@@ -114,24 +86,21 @@ jobs:
           unzip -q -o /tmp/catalog.zip -d /tmp/pharmacy-work/catalog
           echo "catalog: $(wc -c < /tmp/catalog.zip) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: load it
+      - name: upload the photos
         env:
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-          SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          HOLD_FILE: ${{ inputs.hold_file }}
+          VENDOR_ID: ${{ inputs.vendor_id }}
         run: |
           set -euo pipefail
-          export PGPASSWORD="${SUPABASE_DB_PASSWORD}"
-          export SUPABASE_DB_URL="$(source tools/supabase_conn.sh)"
-          args=(--work /tmp/pharmacy-work --vendor-slug pharmacy --summary /tmp/pharmacy-summary.json)
-          if [ -n "${HOLD_FILE}" ]; then args+=(--hold-file "${HOLD_FILE}"); fi
-          node tools/import_pharmacy_catalog.mjs "${args[@]}" | tee /tmp/pharmacy-load.log
+          node tools/import_pharmacy_photos.mjs \
+            --catalog /tmp/pharmacy-work/catalog \
+            --vendor-id "${VENDOR_ID}" \
+            --summary /tmp/pharmacy-photos.json | tee /tmp/pharmacy-photos.log
           {
-            echo '### The load'
+            echo '### The upload'
             echo '```json'
-            cat /tmp/pharmacy-summary.json
+            cat /tmp/pharmacy-photos.json
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -139,9 +108,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pharmacy-load-${{ github.run_id }}
+          name: pharmacy-photos-${{ github.run_id }}
           path: |
-            /tmp/pharmacy-summary.json
-            /tmp/pharmacy-load.log
+            /tmp/pharmacy-photos.json
+            /tmp/pharmacy-photos.log
           if-no-files-found: warn
           retention-days: 90

@@ -26,7 +26,7 @@ import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
 import { cairoDayIso } from '@/features/hours/domain/hours';
 import { matchesApprovalQuery, pick, type PendingEdit } from '../../domain/approvals';
-import { selectVendor, selectionVendor, targetsFor, toggleOne } from '../../domain/bulkApprove';
+import { selectShown, selectionVendor, targetsFor, toggleOne } from '../../domain/bulkApprove';
 import {
   APPROVAL_FILTERS,
   changeKeys,
@@ -38,6 +38,13 @@ import type { MenuApprovalsState } from '../useMenuApprovals';
 import { ApprovalDetail } from './ApprovalDetail';
 import { BulkApproveBar } from './BulkApproveBar';
 import styles from './approvals.module.css';
+
+/**
+ * How many rows the table draws. The queue holds every shop's pending rows and
+ * one pharmacy load adds thousands, so the page is capped and says what it is
+ * showing; the counts above the table are always the real totals.
+ */
+const ROWS_SHOWN = 100;
 
 export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   const { t, locale } = useI18n();
@@ -63,9 +70,15 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
     return new Set([...selected].filter((id) => ids.has(id)));
   }, [selected, state.edits]);
   const selectedVendor = selectionVendor(state.edits, liveSelection);
-  const vendorTotal =
-    selectedVendor === null ? 0 : state.edits.filter((edit) => edit.vendorId === selectedVendor).length;
+  // what select-all covers: the rows of that store the screen is showing, not the
+  // store's whole queue. A search or a filter must never widen a selection.
+  const shownForVendor =
+    selectedVendor === null ? [] : shown.filter((edit) => edit.vendorId === selectedVendor);
+  const vendorTotal = shownForVendor.length;
   const plan = targetsFor(state.edits, liveSelection);
+  // the queue is unbounded by design (every shop's pending rows in one list), so
+  // the table draws a page of it. The counts above are the real totals.
+  const page = shown.slice(0, ROWS_SHOWN);
 
   if (state.loading) {
     return (
@@ -169,16 +182,17 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
           selected={liveSelection.size}
           vendorTotal={vendorTotal}
           skipped={plan.skipped.length}
+          refused={plan.refused !== null}
           running={state.bulkRunning}
+          progress={state.bulkProgress}
           outcome={state.bulkOutcome}
-          onSelectAll={() => {
-            if (selectedVendor !== null) setSelected(selectVendor(state.edits, selectedVendor));
-          }}
+          onSelectAll={() => setSelected(selectShown(shownForVendor.map((edit) => edit.id)))}
           onClear={() => {
             setSelected(new Set());
             state.clearBulkOutcome();
           }}
-          onApprove={() => void state.approveMany(plan.targets)}
+          onApprove={() => void state.approveMany(plan)}
+          onCancel={() => state.cancelBulk()}
         />
       ) : null}
 
@@ -211,7 +225,7 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
             </TableRow>
           </TableHead>
           <TableBody>
-            {shown.map((edit) => (
+            {page.map((edit) => (
               <TableRow key={edit.id}>
                 <TableCell>
                   <input
@@ -264,6 +278,10 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
         </Table>
       )}
 
+      {shown.length > ROWS_SHOWN ? (
+        <p className={styles.capped}>{t('approvals.matching', { shown: count(page.length), total: count(shown.length) })}</p>
+      ) : null}
+
       {open ? (
         <Sheet
           title={nameOf(open) || t('approvals.noName')}
@@ -274,11 +292,15 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
           onClose={() => setOpenId(null)}
           footer={
             <div className={styles.sheetActions}>
-              <Button variant="secondary" disabled={state.busyId !== null} onClick={() => void state.reject(open)}>
+              <Button
+                variant="secondary"
+                disabled={state.busyId !== null || state.bulkRunning}
+                onClick={() => void state.reject(open)}
+              >
                 {t('approvals.reject')}
               </Button>
               <Button
-                disabled={state.busyId !== null || Boolean(open.optionsProblem)}
+                disabled={state.busyId !== null || state.bulkRunning || Boolean(open.optionsProblem)}
                 onClick={() => void state.approve(open)}
               >
                 {state.busyId === open.id ? t('approvals.working') : t('approvals.approve')}

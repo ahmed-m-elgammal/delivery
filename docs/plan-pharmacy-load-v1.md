@@ -26,7 +26,9 @@ One item has no photo of its own, which is why there are 3,918 images.
 
 **Photos go in the pharmacy's own folder, not the shared library.** The bucket's public read route serves exactly four key shapes (`workers/menu-photos/src/config.ts`): `menus/<vendor uuid>/<uuid>.<ext>`, `brands/<vendor uuid>/<uuid>.<ext>`, the derived thumb, and `library/<product uuid>/<uuid>.webp`. The shared product library is the `library/` shape, and that is the shelf every vendor browses. The pharmacy's photos therefore go under `menus/<pharmacy vendor uuid>/<uuid>.webp` - its own folder, keyed by its own vendor id, invisible to the library and to every other shop. No worker change is needed and no new key pattern is introduced.
 
-**The load is an admin bulk insert, not the approval queue.** `AGENTS.md` rule 6 says a vendor's item goes live only after an admin approves it. 3,919 items through that queue one at a time is not a load, it is a month. So this load writes `items` directly as an admin, and says so here rather than quietly working around the rule. What makes that defensible: the rows come from a file Ali supplied, they are written by an admin-run job, and the run prints what it wrote. What it does not do is review 3,919 items for the medicine rule - see section 4.
+**The rows go in through the dashboards, and the queue still decides.** `AGENTS.md` rule 6 says a vendor's item goes live only after an admin approves it, and that rule stays. The items arrive through the vendor dashboard's menu import, they land in `item_edits` as pending, and an admin approves them - in bulk, because the queue approves one click at a time today and 3,919 clicks is not a load. Nothing in this plan writes `items` directly.
+
+The one part that cannot go through a dashboard is the photos, at this size: the item photo picker takes one picture at a time and the allowance is 60 a day. Those go to the bucket directly, under the pharmacy's own folder, and section 3 says exactly what that does and does not do.
 
 ## 2. Phase 0: the kind, which already exists
 
@@ -58,16 +60,21 @@ What it does not do is decide anything. It calls the same `approve_item_edit` / 
 
 The CSV's `photo` column does not upload anything: `importRows.ts` says it plainly - "File name of a photo to match later... matching photos to items is a later slice". Photos go in one at a time through the item photo picker, and the per-account allowance is 60 a day. 3,918 photos is about 65 days of picking by hand.
 
-So the photos are the one part that cannot go through a dashboard. The route that remains is the bucket directly, with the credentials the repo's own workflows already hold, under `menus/<pharmacy vendor uuid>/` - the pharmacy's own folder, not the shared library. `tools/import_pharmacy_catalog.mjs` and `.github/workflows/pharmacy-load.yml` on this branch are that route: the workflow refuses any target but `test`, and the script can upload photos without writing a row. What it must not do, and does not do on this plan, is create the items as well: those arrive through the import.
+So the photos are the one part that cannot go through a dashboard. The route that remains is the bucket directly, with the credentials the repo's own workflows already hold, under `menus/<pharmacy vendor uuid>/` - the pharmacy's own folder, not the shared library.
+
+`tools/import_pharmacy_photos.mjs` and `.github/workflows/pharmacy-load.yml` on this branch are that route, and they do one thing: upload. The script writes no database row and creates no item. The workflow refuses unless `test` is typed in the confirm box, and it applies no migrations - `db-apply-branch-to-test.yml` exists because applying a branch's schema to the shared test project bit the project on 6 December, and a photo upload has no business changing a schema.
+
+**What this leaves open, plainly:** the import's `photo` column is a file name and nothing matches it to an object yet, so after this load the items have no picture attached and the bucket holds 3,918 photos that nothing points at. Attaching them is a small piece of work - write the key onto each item after the import - and it is not in this branch. It has to be decided before the shop is shown to anyone, because a pharmacy with 3,919 blank tiles is not a shop.
 
 ### The order of work
 
 1. one CSV built from the 12 files;
-2. photos uploaded to `menus/<vendor uuid>/` for the pharmacy vendor on test;
-3. the pharmacy vendor created on test from the admin console (`vendor_types` already carries the kind, from 0341);
+2. the pharmacy vendor created on test from the admin console (`vendor_types` already carries the kind, from 0341) - first, because its id is the folder the photos go in;
+3. photos uploaded to `menus/<vendor uuid>/` by the workflow, with that id;
 4. the CSV imported in the vendor dashboard, in one submission or a few if the size refuses;
-5. the queue approved in bulk, one store, in the admin console;
-6. the shop opened and checked against the file.
+5. the queue approved in bulk, one store at a time, in the admin console;
+6. the photos attached to their items, if that piece is built by then;
+7. the shop opened and checked against the file.
 
 ### The price unit
 

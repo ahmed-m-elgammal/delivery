@@ -1,15 +1,15 @@
 // Approving a store's queue in one go. The bar and the hook decide nothing:
 // they build a list of the same per-item targets the single button sends and run
-// them one after another. These tests pin the three things that would make a
-// bulk action a break if they were wrong - it never spans two stores, it never
-// sends a row the single button would refuse, and a refusal halfway leaves an
-// honest count rather than a silent success.
+// them one after another. These tests pin what would make a bulk action a break
+// if it were wrong - it never spans two stores, it never sends a row the single
+// button would refuse, select-all only takes what is on screen, a run can be
+// stopped, and a refusal halfway leaves an honest count.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PendingEdit } from '../src/features/menu-approvals/domain/approvals.ts';
 import {
   runBulkApproval,
-  selectVendor,
+  selectShown,
   selectionVendor,
   targetsFor,
   toggleOne,
@@ -49,36 +49,54 @@ test('a selection is one store, and a second store is refused rather than merged
   let selected = new Set<string>();
   selected = toggleOne(queue, selected, 'a1');
   assert.equal(selectionVendor(queue, selected), 'vendor-a');
-  // a row from another store does not join it
   selected = toggleOne(queue, selected, 'b1');
   assert.deepEqual([...selected], ['a1']);
-  assert.equal(selectionVendor(queue, selected), 'vendor-a');
-  // unticking is always allowed
   selected = toggleOne(queue, selected, 'a1');
   assert.equal(selected.size, 0);
 });
 
-test('a selection that somehow spans two stores reports no vendor, so it cannot be sent', () => {
+test('a row with no store id cannot be ticked at all', () => {
+  const withNone = [...queue, edit('n1', '')];
+  const selected = toggleOne(withNone, new Set(), 'n1');
+  assert.equal(selected.size, 0);
+});
+
+test('a selection that spans two stores sends nothing, and says why', () => {
   const mixed = new Set(['a1', 'b1']);
   assert.equal(selectionVendor(queue, mixed), null);
+  const plan = targetsFor(queue, mixed);
+  assert.deepEqual(plan.targets, []);
+  assert.equal(plan.refused, 'twoStores');
 });
 
-test('select all takes every pending row of that store and nothing else', () => {
-  const all = selectVendor(queue, 'vendor-a');
-  assert.deepEqual([...all].sort(), ['a1', 'a2', 'a3']);
-  assert.equal(selectionVendor(queue, all), 'vendor-a');
+test('a selection that somehow holds a row with no store id is refused too', () => {
+  const withNone = [...queue, edit('n1', '')];
+  const plan = targetsFor(withNone, new Set(['a1', 'n1']));
+  assert.deepEqual(plan.targets, []);
+  assert.equal(plan.refused, 'twoStores');
 });
 
-test('a row the single button refuses is left out of the run, not sent and not silently dropped', () => {
+test('select all takes only the rows it is shown, never the store behind a search', () => {
+  // the screen is showing one row of vendor-a after a search
+  const shownIds = ['a2'];
+  const selected = selectShown(shownIds);
+  assert.deepEqual([...selected], ['a2']);
+  const plan = targetsFor(queue, selected);
+  assert.deepEqual(
+    plan.targets.map((target) => target.id),
+    ['a2'],
+  );
+});
+
+test('a row the single button refuses is left out of the run and reported as skipped', () => {
   const withBroken = [...queue, edit('a4', 'vendor-a', { optionsProblem: 'incomplete' })];
-  const plan = targetsFor(withBroken, selectVendor(withBroken, 'vendor-a'));
+  const plan = targetsFor(withBroken, new Set(['a1', 'a2', 'a3', 'a4']));
   assert.deepEqual(
     plan.targets.map((target) => target.id),
     ['a1', 'a2', 'a3'],
   );
   assert.deepEqual(plan.skipped, ['a4']);
-  // the kind travels with the id, because an item edit and a catalog rename are
-  // two different functions on the server
+  assert.equal(plan.refused, null);
   assert.deepEqual(plan.targets[2], { id: 'a3', kind: 'change' });
 });
 
@@ -86,7 +104,7 @@ test('every target lands: one call each, in the queue order, nothing left over',
   const sent: string[] = [];
   const outcome = await runBulkApproval(async (target) => {
     sent.push(target.id);
-  }, targetsFor(queue, selectVendor(queue, 'vendor-a')).targets);
+  }, targetsFor(queue, new Set(['a1', 'a2', 'a3'])).targets);
   assert.deepEqual(sent, ['a1', 'a2', 'a3']);
   assert.deepEqual(outcome.approved, ['a1', 'a2', 'a3']);
   assert.deepEqual(outcome.failed, []);
@@ -101,8 +119,7 @@ test('a refusal halfway keeps what landed, keeps going, and counts both', async 
       error.code = 'gone';
       throw error;
     }
-  }, targetsFor(queue, selectVendor(queue, 'vendor-a')).targets);
-  // the run does not stop at the refusal: a3 is still attempted
+  }, targetsFor(queue, new Set(['a1', 'a2', 'a3'])).targets);
   assert.deepEqual(sent, ['a1', 'a2', 'a3']);
   assert.deepEqual(outcome.approved, ['a1', 'a3']);
   assert.deepEqual(outcome.failed, [{ id: 'a2', code: 'gone' }]);
@@ -114,4 +131,29 @@ test('a failure with no code is reported as failed rather than crashing the run'
   }, [{ id: 'a1', kind: 'new' }]);
   assert.deepEqual(outcome.approved, []);
   assert.deepEqual(outcome.failed, [{ id: 'a1', code: 'failed' }]);
+});
+
+test('progress is reported for every decision, so a long run is not a frozen screen', async () => {
+  const seen: string[] = [];
+  await runBulkApproval(
+    async () => {},
+    targetsFor(queue, new Set(['a1', 'a2', 'a3'])).targets,
+    { onProgress: (done, total) => seen.push(`${done}/${total}`) },
+  );
+  assert.deepEqual(seen, ['1/3', '2/3', '3/3']);
+});
+
+test('a stop leaves what was already approved approved, and sends nothing more', async () => {
+  const sent: string[] = [];
+  let stop = false;
+  const outcome = await runBulkApproval(
+    async (target) => {
+      sent.push(target.id);
+      stop = true; // asked to stop after the first decision
+    },
+    targetsFor(queue, new Set(['a1', 'a2', 'a3'])).targets,
+    { shouldStop: () => stop },
+  );
+  assert.deepEqual(sent, ['a1']);
+  assert.deepEqual(outcome.approved, ['a1']);
 });

@@ -6,16 +6,16 @@
 // approve_item_edit and approve_category_edit, called with one edit id each, so
 // a bulk action can never approve something the single button could not.
 //
-// Two consequences that are worth stating because they are choices, not
-// accidents:
+// Three consequences that are choices, not accidents:
 //
 //   * a proposal whose choices cannot be read is skipped, because the single
-//     button is disabled for it (ApprovalsView, `open.optionsProblem`).
+//     button is disabled for it (ApprovalsView, `open.optionsProblem`);
+//   * a row with no store id is skipped and cannot be ticked. An empty id is not
+//     a store: two rows without one would otherwise look like one shop's queue;
 //   * a failure halfway does not undo what already landed. There is no
 //     transaction across separate calls, and inventing one would mean a new
 //     approval path, which is the thing this must not add. So the run reports
-//     what was approved and what was not, and the rows that failed stay in the
-//     queue where they can be looked at one at a time.
+//     what was approved, what was not, and what it never sent.
 import type { ApprovalFailure, PendingEdit } from './approvals.ts';
 import type { ApprovalTarget } from '../data/menu-approvals-repository.ts';
 
@@ -24,6 +24,8 @@ export interface BulkOutcome {
   approved: string[];
   /** Edit ids the server refused, with the reason it gave. */
   failed: Array<{ id: string; code: ApprovalFailure }>;
+  /** Selected ids that were never sent: unreadable choices, or no store id. */
+  skipped: string[];
 }
 
 export interface BulkPlan {
@@ -31,6 +33,8 @@ export interface BulkPlan {
   targets: ApprovalTarget[];
   /** Selected rows left alone because the single button would refuse them too. */
   skipped: string[];
+  /** Set when the selection spans two stores: nothing is sent, and why. */
+  refused: 'twoStores' | null;
 }
 
 /** The store a selection belongs to, or null when it is empty or spans two. */
@@ -46,8 +50,9 @@ export function selectionVendor(edits: PendingEdit[], ids: ReadonlySet<string>):
 
 /**
  * Add or remove one row. A row belonging to another store is refused rather
- * than merged: a bulk action is always one store's queue, and a selection that
- * quietly grew to two stores is the mistake this prevents.
+ * than merged, and so is a row with no store id: a bulk action is always one
+ * store's queue, and a selection that quietly grew to two stores is the mistake
+ * this prevents.
  */
 export function toggleOne(edits: PendingEdit[], ids: ReadonlySet<string>, id: string): Set<string> {
   const next = new Set(ids);
@@ -56,31 +61,44 @@ export function toggleOne(edits: PendingEdit[], ids: ReadonlySet<string>, id: st
     return next;
   }
   const edit = edits.find((row) => row.id === id);
-  if (!edit) return next;
+  if (!edit || edit.vendorId === '') return next;
   const vendor = selectionVendor(edits, next);
   if (vendor !== null && vendor !== edit.vendorId) return next;
   next.add(id);
   return next;
 }
 
-/** Every pending row for one store. The queue arrives oldest first, so this is too. */
-export function selectVendor(edits: PendingEdit[], vendorId: string): Set<string> {
-  return new Set(edits.filter((edit) => edit.vendorId === vendorId).map((edit) => edit.id));
+/**
+ * Select every row of one store that the screen is actually showing.
+ *
+ * It takes the shown ids, not the whole queue: an admin who typed a search or
+ * picked a filter and then pressed select-all must not get the rows the filter
+ * was hiding. Ticking what you can see is the only reading of "select all" that
+ * cannot approve a row nobody looked at.
+ */
+export function selectShown(shownIds: string[]): Set<string> {
+  return new Set(shownIds);
 }
 
 /** What a bulk approve would send, and what it would leave behind. */
 export function targetsFor(edits: PendingEdit[], ids: ReadonlySet<string>): BulkPlan {
   const targets: ApprovalTarget[] = [];
   const skipped: string[] = [];
-  for (const edit of edits) {
-    if (!ids.has(edit.id)) continue;
+  const selected = edits.filter((edit) => ids.has(edit.id));
+  // a selection with rows from two stores, or with no store id on them, is not
+  // a store's queue and nothing is sent from it
+  const vendors = new Set(selected.map((edit) => edit.vendorId));
+  if (selected.length > 0 && (vendors.size > 1 || vendors.has(''))) {
+    return { targets: [], skipped: selected.map((edit) => edit.id), refused: 'twoStores' };
+  }
+  for (const edit of selected) {
     if (edit.optionsProblem) {
       skipped.push(edit.id);
       continue;
     }
     targets.push({ id: edit.id, kind: edit.kind });
   }
-  return { targets, skipped };
+  return { targets, skipped, refused: null };
 }
 
 /**
@@ -88,14 +106,22 @@ export function targetsFor(edits: PendingEdit[], ids: ReadonlySet<string>): Bulk
  *
  * A refusal is recorded and the run carries on: stopping at the first refusal
  * would leave the rest of a 3,000-row selection untouched with no way to tell
- * how far it got. What is true afterwards is what the two lists say.
+ * how far it got. `onProgress` fires after each decision so a long run shows
+ * where it is, and `shouldStop` is read before each one so a run can be called
+ * off - what it already approved stays approved, and the outcome says so.
  */
 export async function runBulkApproval(
   approve: (target: ApprovalTarget) => Promise<void>,
   targets: ApprovalTarget[],
+  hooks: {
+    onProgress?: (done: number, total: number, outcome: BulkOutcome) => void
+    shouldStop?: () => boolean
+  } = {},
 ): Promise<BulkOutcome> {
-  const outcome: BulkOutcome = { approved: [], failed: [] };
+  const outcome: BulkOutcome = { approved: [], failed: [], skipped: [] };
+  const total = targets.length;
   for (const target of targets) {
+    if (hooks.shouldStop?.()) break;
     try {
       await approve(target);
       outcome.approved.push(target.id);
@@ -103,6 +129,7 @@ export async function runBulkApproval(
       const code = (caught as { code?: ApprovalFailure }).code ?? 'failed';
       outcome.failed.push({ id: target.id, code });
     }
+    hooks.onProgress?.(outcome.approved.length + outcome.failed.length, total, outcome);
   }
   return outcome;
 }

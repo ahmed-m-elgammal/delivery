@@ -29,7 +29,9 @@ export const EXCEPTIONS = new Map([
   ['list.capped.of', '«{shown} من {total}»: a page position, two bare numbers.'],
   ['insights.countOf', '«{count} من أصل {orders}»: a position in an of-all pair; the noun follows the total, which is routed.'],
   ['approvals.matching', '«{shown} من {total}»: the same page position over the approvals queue.'],
-  ['approvals.bulk.selected', '«{count} من {total}»: a position in an of-all pair over the selected rows; the noun is in the label beside it.'],
+  ['approvals.bulk.selected', '«{count} من {total} مختار»: a position in an of-all pair, the same shape as approvals.matching; the noun follows the total.'],
   ['approvals.bulk.done', '«اتوافق على {approved}»: a preposition carries the number and no noun follows it.'],
   ['approvals.bulk.partial', '«اتوافق على {approved}، و{failed} مااتوافقش عليهم»: two counts, each followed by a verb rather than a noun.'],
+  ['approvals.bulk.left', '«و{count} اتسابوا»: a verb carries the number and no noun follows it.'],
+  ['approvals.bulk.progress', '«{done} من {total}»: a position in a run, two bare numbers, the same shape as approvals.matching.'],
 ]);
