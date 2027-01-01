@@ -75,7 +75,7 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   const searching = query.trim() !== '';
   const filtering = filter !== 'all';
   const open = openId === null ? null : (state.edits.find((edit) => edit.id === openId) ?? null);
-  const selection = useBulkSelection(state.edits, shown);
+  const selection = useBulkSelection(state.edits, shown, store);
   const nameOf = (edit: PendingEdit) => pick(edit.name, locale);
   const count = (value: number) => formatCount(value, locale);
   // the queue is unbounded by design (every shop's pending rows in one list), so
@@ -146,7 +146,12 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
         filter={filter}
         onFilter={setFilter}
         store={store}
-        onStore={setStore}
+        onStore={(next) => {
+          // a tick that refers to a row you can no longer see must not survive:
+          // the row it names is not on this screen any more
+          setStore(next);
+          selection.clear();
+        }}
         stores={stores}
         counts={counts}
         narrowed={searching || filtering || store !== null}
@@ -157,12 +162,13 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
         }}
       />
 
-      {selection.selected.size > 0 || Boolean(state.bulkOutcome) ? (
+      {shown.length > 0 || Boolean(state.bulkOutcome) ? (
         <BulkApproveBar
           selected={selection.selected.size}
           vendorTotal={selection.vendorTotal}
           skipped={selection.plan.skipped.length}
           refused={selection.plan.refused !== null}
+          hidden={selection.hidden}
           running={state.bulkRunning}
           progress={state.bulkProgress}
           outcome={state.bulkOutcome}

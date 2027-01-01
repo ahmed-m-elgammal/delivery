@@ -53,6 +53,15 @@ const click = async (node: Element | undefined | null) => {
   });
 };
 
+
+async function type(input: HTMLInputElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value')?.set;
+  await act(async () => {
+    setter?.call(input, value);
+    input.dispatchEvent(new win.Event('input', { bubbles: true }));
+  });
+}
+
 const row = (id: string, name: string, vendorId: string, vendorName: string) => ({
   id,
   kind: 'new' as const,
@@ -161,6 +170,95 @@ test('with nothing ticked the bar still counts the rows on screen and offers sel
     ) as HTMLButtonElement | undefined;
     assert.ok(selectAll, 'the bar offers no select all');
     assert.equal(selectAll.disabled, false, 'select all is dead while there are rows to select');
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+test('changing the store chip clears the selection, and nothing from the old store can be sent', async () => {
+  // QA pressed this on the demo build: a tick in Abu Tarek, then the pharmacy's
+  // chip, and Approve sent a row that was not on the screen. A tick that names a
+  // row you can no longer see must not survive the chip change.
+  const sent: Array<{ id: string; kind: string }> = [];
+  const state = {
+    loading: false,
+    edits: [
+      row('a1', 'Beef shawarma', 'v1', 'Abu Tarek'),
+      row('a2', 'Grilled chicken', 'v1', 'Abu Tarek'),
+      row('p1', 'Paracetamol 500mg', 'v2', 'Al Noor Pharmacy'),
+    ],
+    busyId: null,
+    error: null,
+    bulkRunning: false,
+    bulkOutcome: null,
+    bulkProgress: null,
+    approve: async () => {},
+    reject: async () => {},
+    reload: async () => {},
+    approveMany: async (plan: { targets: Array<{ id: string; kind: string }> }) => {
+      sent.push(...plan.targets);
+    },
+    cancelBulk: () => {},
+    clearBulkOutcome: () => {},
+  } as never;
+
+  const { root, host } = await mount(createElement(ApprovalsView as never, { state }));
+  try {
+    const boxes = [...host.querySelectorAll('input[type="checkbox"]')] as HTMLInputElement[];
+    await click(boxes[0]);
+    assert.match(host.textContent ?? '', /1 of 2 selected/);
+
+    const pharmacyChip = [...host.querySelectorAll('button')].find((button) =>
+      /Al Noor Pharmacy/.test(button.textContent ?? ''),
+    );
+    await click(pharmacyChip);
+    assert.match(host.textContent ?? '', /0 of 1 selected/, 'the old tick survived the chip change');
+    const approve = [...host.querySelectorAll('button')].find((button) =>
+      /Approve selected/.test(button.textContent ?? ''),
+    ) as HTMLButtonElement | undefined;
+    assert.equal(approve?.disabled, true, 'approve was live with nothing ticked in this store');
+    assert.deepEqual(sent, [], 'something was sent after the chip change');
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+test('a search that hides a ticked row says so, and cannot send it', async () => {
+  const sent: Array<{ id: string; kind: string }> = [];
+  const state = {
+    loading: false,
+    edits: [row('a1', 'Beef shawarma', 'v1', 'Abu Tarek'), row('a2', 'Grilled chicken', 'v1', 'Abu Tarek')],
+    busyId: null,
+    error: null,
+    bulkRunning: false,
+    bulkOutcome: null,
+    bulkProgress: null,
+    approve: async () => {},
+    reject: async () => {},
+    reload: async () => {},
+    approveMany: async (plan: { targets: Array<{ id: string; kind: string }> }) => {
+      sent.push(...plan.targets);
+    },
+    cancelBulk: () => {},
+    clearBulkOutcome: () => {},
+  } as never;
+
+  const { root, host } = await mount(createElement(ApprovalsView as never, { state }));
+  try {
+    const boxes = [...host.querySelectorAll('input[type="checkbox"]')] as HTMLInputElement[];
+    await click(boxes[0]);
+    assert.match(host.textContent ?? '', /1 of 2 selected/);
+
+    const input = host.querySelector('input[type="search"]') as HTMLInputElement;
+    await type(input, 'grilled');
+    // the ticked row is out of sight: it is not selected, it is not sent, and the
+    // screen says so rather than leaving it armed
+    assert.match(host.textContent ?? '', /1 ticked row is not shown here/);
+    const approve = [...host.querySelectorAll('button')].find((button) =>
+      /Approve selected/.test(button.textContent ?? ''),
+    ) as HTMLButtonElement | undefined;
+    assert.equal(approve?.disabled, true, 'approve was live with only a hidden row ticked');
+    assert.deepEqual(sent, []);
   } finally {
     await act(async () => root.unmount());
   }

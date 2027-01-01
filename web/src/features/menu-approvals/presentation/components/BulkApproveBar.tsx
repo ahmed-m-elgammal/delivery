@@ -23,6 +23,8 @@ export interface BulkApproveBarProps {
   skipped: number;
   /** True when the selection spans two stores, or rows with no store id. */
   refused: boolean;
+  /** Ticked rows the search, the filter or a chip change has hidden. Never sent. */
+  hidden: number;
   running: boolean;
   progress: BulkProgress | null;
   outcome: BulkOutcome | null;
@@ -37,6 +39,7 @@ export function BulkApproveBar({
   vendorTotal,
   skipped,
   refused,
+  hidden,
   running,
   progress,
   outcome,
@@ -85,6 +88,16 @@ export function BulkApproveBar({
       ) : null}
 
       {refused ? <Callout tone="warning">{t('approvals.bulk.twoStores')}</Callout> : null}
+      {hidden > 0 ? (
+        <Callout tone="warning">
+          {formatPlural(hidden, locale, t, {
+            one: 'approvals.bulk.hidden.one',
+            two: 'approvals.bulk.hidden.two',
+            few: 'approvals.bulk.hidden.few',
+            many: 'approvals.bulk.hidden.many',
+          })}
+        </Callout>
+      ) : null}
 
       {!outcome ? null : (
         <Callout
