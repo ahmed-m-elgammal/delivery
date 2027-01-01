@@ -79,7 +79,7 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   if (state.edits.length === 0) {
     return (
       <div className={layout.page}>
-        {state.bulkOutcome ? (
+        {!state.bulkOutcome ? null : (
           <Callout tone={state.bulkOutcome.failed.length === 0 ? 'success' : 'danger'}>
             {state.bulkOutcome.failed.length === 0
               ? t('approvals.bulk.done', { approved: count(state.bulkOutcome.approved.length) })
