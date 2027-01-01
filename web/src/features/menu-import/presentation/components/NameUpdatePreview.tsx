@@ -56,10 +56,17 @@ function UpdateRow({ row }: { row: NameUpdateRowPlan }) {
     <div className={styles.row}>
       <span className={styles.line}>{formatCount(row.line, locale)}</span>
       <div className={styles.rowText}>
-        {/* the English name the item was found by, then the Arabic name it gets:
-            a bare arrow between two scripts reads either way round, so the line
-            also carries the sentence for a screen reader and for Arabic */}
-        <span className={styles.rowName} aria-label={t('import.names.updateLine', { en: row.nameEn, ar: row.nameAr })}>
+        {/* the English name the item was found by, then the Arabic name it gets.
+            The row's own direction is fixed to left-to-right: left to inherit the
+            paragraph's, an RTL page mirrors the arrow and reorders the pair, so
+            "English → Arabic" drew as "Arabic ← English". Each name keeps its
+            own isolation, so the Arabic still reads right to left inside itself,
+            and the line reads the same way round in both languages. */}
+        <span
+          className={styles.rowName}
+          dir="ltr"
+          aria-label={t('import.names.updateLine', { en: row.nameEn, ar: row.nameAr })}
+        >
           <bdi>{row.nameEn}</bdi> <span aria-hidden="true">→</span> <bdi>{row.nameAr}</bdi>
         </span>
         {row.status === 'replace' && row.currentNameAr !== '' ? (
