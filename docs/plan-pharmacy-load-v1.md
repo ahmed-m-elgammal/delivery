@@ -36,21 +36,38 @@ So there is no migration to write for the kind, and this branch does not add one
 
 What is left of the kind work is the documents, because a pharmacy card contradicts three of them: `docs/spec-v3.1.md:19` and `:174`, `AGENTS.md` rule 6, and the keyword reasoning in `docs/app-store/listing-en.md:44-46` and `listing-ar.md:43`. `docs/decisions-log.md` gains the row. That is copy, not schema.
 
-## 3. The load itself
+## 3. The load itself, through the dashboards
 
-One script, `tools/import_pharmacy_catalog.mjs`, run by one workflow, `pharmacy-load.yml`, dispatched by hand with `target` and `confirm` exactly as `item-library-import.yml` does. It reuses that workflow's secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for the bucket, `SUPABASE_PROJECT_REF` / `SUPABASE_DB_PASSWORD` for test. Nothing new has to be provisioned.
+**Ali's constraint, 1 January: "just about loadign data not through sql but through dashboards okay ?"** So the rows go in the way a vendor's rows go in, and nothing writes the tables directly.
 
-Why a separate script rather than an extension of `import_item_library.mjs`: that script's whole job is `library_products` and `library_sections` through the import functions in `0327`, and it is idempotent on a product `code`. A vendor catalogue is different rows in different tables (`vendors`, `categories`, `items`, `item_variants`) with a different key space, and a pharmacy item is not a library product. Bolting a second target onto it would put two unrelated writes behind one guard. The parts worth reusing are reused as they are: the R2 upload call, the resumable manifest, the target/confirm guard, and the read-back check.
+### The items
 
-Steps in one run:
+The vendor dashboard's menu import (`web/src/features/menu-import`) already takes a file. Its columns, read from `domain/importRows.ts`, are `name` or `name_ar`/`name_en`, `category`, `size`, `price`, `in_stock`, `photo`, with header aliases in both languages. It turns the file into a preview, and on confirm it writes every row as one bulk insert into `item_edits` with `status = 'pending'` - one statement, so it lands whole or not at all. 3,919 rows in one statement is untested here and may hit a request-size limit; if it does, it fails loudly rather than halfway, and the answer is to submit the file in a few parts.
 
-1. download the catalog zip from the dispatch form and unzip to a work folder;
-2. read the 12 JSON files, refuse a row without a name or a price, and print per-file counts;
-3. create or find the pharmacy vendor (`vendors.type_code = 'pharmacy'`, slug `pharmacy`), its single branch and its opening hours;
-4. create the 12 categories from the file's own `category` field, in the file's order;
-5. upload each photo to `menus/<vendor uuid>/<uuid>.webp`, skipping any object already in the bucket, so a stopped run resumes instead of starting over. Paced under Cloudflare's 1,200-per-five-minutes window: 3,918 photos is about 17 minutes of calls;
-6. write `items` and one `item_variants` row per item (the price lives on the variant, not the item), in batches of 500, idempotent on `(vendor_id, name->>'en')` so a second run updates instead of duplicating;
-7. read the counts back out of the database and fail unless they are the counts the file says.
+The converter this plan needs is therefore small and it is a CSV, not a script that writes: Ali's 12 JSON files become one CSV in that shape, with `name_en` filled and `name_ar` left empty, `category` from the file's own `category`, `price` in whole pounds as his file has it, `in_stock` true, and `photo` the image's file name.
+
+### The approvals, which is the part that had to be built
+
+Every imported row waits in the admin queue, and the queue approved one item per click. At 3,919 that is 3,919 clicks, so this branch adds a bulk approve to the admin console (`web/src/features/menu-approvals`): a tick per row, select-all for one store, and a bar that approves the selection.
+
+What it does not do is decide anything. It calls the same `approve_item_edit` / `approve_category_edit` the single button calls, one id at a time, in a loop. A selection is always one store's queue - a tick on another store's row is refused rather than merged. A row whose choices cannot be read is skipped, because the single button is disabled for it, and the bar says how many were left alone.
+
+**A refusal halfway does not undo what landed.** There is no transaction across separate calls and inventing one would mean a second approval path, which is the thing this must not add. So the run keeps going, reports "N approved, M not approved", and leaves the M rows ticked in the queue so they can be looked at one at a time. `web/tests/menuApprovalsBulk.test.ts` pins that behaviour, including the failure in the middle.
+
+### The photos, which the dashboards cannot do at this size
+
+The CSV's `photo` column does not upload anything: `importRows.ts` says it plainly - "File name of a photo to match later... matching photos to items is a later slice". Photos go in one at a time through the item photo picker, and the per-account allowance is 60 a day. 3,918 photos is about 65 days of picking by hand.
+
+So the photos are the one part that cannot go through a dashboard. The route that remains is the bucket directly, with the credentials the repo's own workflows already hold, under `menus/<pharmacy vendor uuid>/` - the pharmacy's own folder, not the shared library. `tools/import_pharmacy_catalog.mjs` and `.github/workflows/pharmacy-load.yml` on this branch are that route: the workflow refuses any target but `test`, and the script can upload photos without writing a row. What it must not do, and does not do on this plan, is create the items as well: those arrive through the import.
+
+### The order of work
+
+1. one CSV built from the 12 files;
+2. photos uploaded to `menus/<vendor uuid>/` for the pharmacy vendor on test;
+3. the pharmacy vendor created on test from the admin console (`vendor_types` already carries the kind, from 0341);
+4. the CSV imported in the vendor dashboard, in one submission or a few if the size refuses;
+5. the queue approved in bulk, one store, in the admin console;
+6. the shop opened and checked against the file.
 
 ### The price unit
 
