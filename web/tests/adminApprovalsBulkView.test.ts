@@ -282,7 +282,15 @@ test('a state with no outcome at all renders rather than blanking the screen', a
   const { root, host } = await mount(createElement(ApprovalsView as never, { state }));
   try {
     assert.match(host.textContent ?? '', /Beef shawarma/, 'the queue did not render');
-    assert.doesNotMatch(host.textContent ?? '', /approved/, 'a run that never happened was reported');
+    // the bar's callouts are the only role="status" on this screen; the stat tiles
+    // say "Cannot be approved" in ordinary text, so the whole page is the wrong
+    // place to look for the word
+    const announced = [...host.querySelectorAll('[role="status"]')].map((node) => node.textContent ?? '');
+    assert.equal(
+      announced.some((text) => /approved/.test(text)),
+      false,
+      'a run that never happened was reported',
+    );
   } finally {
     await act(async () => root.unmount());
   }
