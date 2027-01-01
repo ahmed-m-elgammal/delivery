@@ -1,0 +1,7 @@
+/* The way from the menu to the bulk photo attach, which is a menu job but not a
+   tenth destination in the sidebar. */
+.attachLink {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md) 0;
+  font-size: var(--text-body);
+}
