@@ -77,6 +77,12 @@ function cloudflare() {
         method: 'GET',
         headers: { ...auth, range: 'bytes=0-0' },
       })
+      // drain the byte: an unpaced re-run asks about every photo back to back,
+      // and an undrained body on each of those is what stalls connections
+      // instead of failing cleanly. A body without cancel is nothing to drain.
+      try {
+        await res.body?.cancel?.()
+      } catch {}
       if (res.status === 404) return false
       if (res.ok || res.status === 206) return true
       throw new Error(`read ${key} answered ${res.status}`)
