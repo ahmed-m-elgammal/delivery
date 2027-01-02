@@ -15,8 +15,13 @@ name: Pharmacy photos
 # 6 December, and a photo upload has no business changing a schema.
 #
 # It does read the test project once, before uploading: one query proving the id
-# is a pharmacy on the test project and not production. A uuid that is valid but
-# wrong would otherwise put 3,918 objects in another shop's folder.
+# is a shop on the test project and not production, and reporting which kind of
+# shop it is. A uuid that is valid but wrong would otherwise put thousands of
+# objects in another shop's folder.
+#
+# The kind is reported, not enforced (Ali, 2 January: six preset shops on test
+# are markets and stores, and a photo load is not pharmacy-specific). The
+# production refusal and the confirm box are what still gate a run.
 #
 # Secrets: CLOUDFLARE_API_TOKEN (Workers R2 Storage: Edit) and
 # CLOUDFLARE_ACCOUNT_ID, the same two item-library-import.yml uses.
@@ -28,7 +33,7 @@ on:
         required: true
         type: string
       vendor_id:
-        description: 'the pharmacy vendor''s uuid on test - the folder the photos land in'
+        description: 'the shop''s vendor uuid on test - the folder the photos land in'
         required: true
         type: string
       confirm:
@@ -80,7 +85,7 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: the id is a pharmacy on the test project
+      - name: the id is a shop on the test project, and not production
         env:
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
           SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
@@ -98,11 +103,11 @@ jobs:
           CONN="$(source tools/supabase_conn.sh)"
           # one read, and the id was already checked to be a uuid by the guard
           kind="$(psql "$CONN" -v ON_ERROR_STOP=1 -t -A -c "select coalesce((select type_code from vendors where id = '${VENDOR_ID}'::uuid), '')")"
-          if [ "${kind}" != "pharmacy" ]; then
-            echo "::error::nothing uploaded: ${VENDOR_ID} is '${kind}' on the test project, not a pharmacy. A photo folder is a shop's own."
+          if [ -z "${kind}" ]; then
+            echo "::error::nothing uploaded: ${VENDOR_ID} is not a vendor on the test project. A photo folder is a shop's own."
             exit 1
           fi
-          echo "vendor ${VENDOR_ID} is a pharmacy on the test project" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "vendor ${VENDOR_ID} is a '${kind}' shop on the test project" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: fetch and unpack the catalog
         env:
